@@ -773,11 +773,8 @@
 	linked_shadow.set_icon_state(FALSE)
 	for(var/obj/structure/machinery/door/poddoor/railing/railme in linked_railings)
 		railme.close()
-	lower_ramp(first_ramps)
-	lower_ramp(second_ramps)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), third_ramps), 2.5 SECONDS, TIMER_STOPPABLE)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), fourth_ramps), 5 SECONDS, TIMER_STOPPABLE)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), fifth_ramps, TRUE), 5 SECONDS, TIMER_STOPPABLE)
+	// Keep the deck intact until the entire exit can be lowered together.
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), first_ramps + second_ramps + third_ramps + fourth_ramps + fifth_ramps, TRUE), 5 SECONDS, TIMER_STOPPABLE)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/set_transit_ramp(opened)
 	playsound(loc, 'sound/machines/omaha_ramp.ogg', 50, FALSE)
@@ -798,7 +795,6 @@
 	var/turf/open/our_turf
 	var/turf/turf_beneath
 	for(rampazoid in ramp_group)
-		crush_mobs(rampazoid)
 		our_turf = rampazoid.loc
 		turf_beneath = SSmapping.get_turf_below(our_turf)
 
@@ -812,8 +808,9 @@
 			preserved_baseturfs += turf_beneath.type
 			turf_beneath.ChangeTurf(rampazoid.deployable, preserved_baseturfs)
 			rampazoid.linked_deployable = new rampazoid.deployable2(our_turf)
-			for(var/mob/living/carbon/morbius in our_turf.contents)
-				rampazoid.loc.Entered(morbius)
+			var/obj/structure/stairs/multiz/ramp_stairs = rampazoid.linked_deployable
+			for(var/atom/movable/occupant in our_turf.contents)
+				ramp_stairs.on_stairs_moved(our_turf, occupant)
 		else
 			if(rampazoid.deployable2)
 				rampazoid.linked_deployable = new rampazoid.deployable2(turf_beneath)
@@ -837,16 +834,8 @@
 	var/turf/turf_below = SSmapping.get_turf_below(our_deployer.loc)
 	if(turf_below)
 		for(var/atom/movable/movablius in rampazoid.loc.contents)
-			if(!movablius.anchored)
+			if(!movablius.anchored || istype(movablius, /obj/vehicle/powerloader))
 				movablius.forceMove(turf_below)
-
-/obj/structure/machinery/door_control/shuttle_ramp/proc/crush_mobs(obj/our_deployer) // eh
-	var/turf/open/turf_below = SSmapping.get_turf_below(our_deployer.loc)
-	for(var/mob/living/carbon/morbius in turf_below.contents)
-		morbius.throw_random_direction(2, 3, spin = TRUE)
-		morbius.apply_effect(5, WEAKEN)
-		shake_camera(morbius, 10, 1)
-		morbius.apply_armoured_damage(40, ARMOR_MELEE, BRUTE, rand_zone())
 
 /obj/structure/machinery/door_control/shuttle_ramp/beforeShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	.=..()

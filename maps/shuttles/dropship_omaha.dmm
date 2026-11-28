@@ -100,7 +100,9 @@
 /area/shuttle/multiz/drop_omaha/omaha)
 "cW" = (
 /obj/structure/machinery/light/dropship/double,
-/obj/effect/attach_point/crew_weapon/dropship_omaha/floor,
+/obj/effect/attach_point/crew_weapon/dropship_omaha/floor{
+	attach_id = 8
+	},
 /turf/open/shuttle/dropship/omaha/marked,
 /area/shuttle/multiz/drop_omaha/omaha)
 "dK" = (
@@ -191,7 +193,7 @@
 /obj/effect/attach_point/weapon/dropship_omaha/right_fore,
 /obj/deployer/shuttle/dropship/hardpoints/omaha{
 	map_offset_y = -1;
-	map_offset_x = -1;
+	map_offset_x = 0;
 	offset_y = 1
 	},
 /turf/open/shuttle/dropship/omaha/basic,
@@ -397,7 +399,7 @@
 /obj/effect/attach_point/weapon/dropship_omaha/left_fore,
 /obj/deployer/shuttle/dropship/hardpoints/omaha{
 	map_offset_y = -1;
-	map_offset_x = 1;
+	map_offset_x = 0;
 	offset_y = 1
 	},
 /turf/open/shuttle/dropship/omaha/basic,
@@ -783,7 +785,9 @@
 	pixel_y = 32
 	},
 /obj/deployer/shuttle/dropship/roof_loader/omaha,
-/obj/effect/attach_point/crew_weapon/dropship_omaha/floor,
+/obj/effect/attach_point/crew_weapon/dropship_omaha/floor{
+	attach_id = 7
+	},
 /turf/open/shuttle/dropship/omaha/marked,
 /area/shuttle/multiz/drop_omaha/omaha)
 "Dy" = (

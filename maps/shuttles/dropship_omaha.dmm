@@ -1,8 +1,4 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
-"aa" = (
-/obj/effect/attach_point/computer/dropship_omaha,
-/turf/open/shuttle/dropship/omaha/basic,
-/area/shuttle/multiz/drop_omaha/omaha)
 "ap" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/body/body_51,
 /turf/template_noop,
@@ -125,6 +121,10 @@
 "ej" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/bottom/bottom_06,
 /turf/template_noop,
+/area/shuttle/multiz/drop_omaha/omaha)
+"en" = (
+/obj/effect/attach_point/computer/dropship_omaha,
+/turf/open/shuttle/dropship/omaha/basic,
 /area/shuttle/multiz/drop_omaha/omaha)
 "er" = (
 /obj/item/device/radio/intercom/omaha{
@@ -1670,7 +1670,7 @@ pc
 Lr
 Ux
 sM
-aa
+en
 kk
 Dw
 Pi

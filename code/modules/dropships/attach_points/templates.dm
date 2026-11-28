@@ -416,8 +416,14 @@
 /obj/effect/attach_point/computer/dropship1
 	ship_tag = DROPSHIP_ALAMO
 
+/obj/effect/attach_point/computer/dropship_omaha
+	ship_tag = DROPSHIP_OMAHA
+
 /obj/effect/attach_point/computer/dropship2
 	ship_tag = DROPSHIP_NORMANDY
+
+/obj/effect/attach_point/computer/dropship_midway
+	ship_tag = DROPSHIP_MIDWAY
 
 /obj/effect/attach_point/computer/dropship3
 	ship_tag = DROPSHIP_SAIPAN

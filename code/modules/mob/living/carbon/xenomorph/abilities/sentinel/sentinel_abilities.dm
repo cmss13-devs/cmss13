@@ -71,7 +71,7 @@ XENO_ABILITY_STATS(activable_tail_stab_sentinel, datum/action/xeno_action/activa
 	return list(
 		XENO_STAT_NUMBER(minimal_armor_buff_amount, "Armor gained"),
 		XENO_STAT_DURATION(duration, "Buff duration"),
-		XENO_STAT_BURN(burn_damage_per_stack, "Bonus burn damage per neurotoxin stack"),
+		XENO_STAT_BURN(burn_damage_per_stack, "Burn damage per neurotoxin stack"),
 	)
 
 /datum/action/xeno_action/activable/tail_stab/sentinel/ability_act(mob/living/carbon/xenomorph/stabbing_xeno, mob/living/carbon/target, obj/limb/limb)

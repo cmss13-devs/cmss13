@@ -433,6 +433,18 @@
 	var/auto_open = FALSE
 	var/xeno_announce = FALSE
 	var/faction = FACTION_MARINE
+//JUst copied this from the way FB handled it
+/obj/docking_port/stationary/marine_dropship/Initialize(mapload)
+	. = ..()
+	if(!is_ground_level(z) || faction != FACTION_MARINE || GLOB.master_mode == GAMEMODE_SURVIVE || istype(src, /obj/docking_port/stationary/marine_dropship/crash_site))
+		return
+	var/turf/cabin_level = SSmapping.get_turf_above(get_turf(src))
+	forceMove(cabin_level)
+	area_type = cabin_level.loc.type
+	width = 17
+	height = 24
+	dwidth = 8
+	dheight = 12
 
 /obj/docking_port/stationary/marine_dropship/Destroy()
 	. = ..()

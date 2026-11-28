@@ -14,6 +14,17 @@
 	speed = XENO_SPEED_TIER_5
 
 	behavior_delegate_type = /datum/behavior_delegate/bruiser_base
+	base_actions = list(
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab,
+		/datum/action/xeno_action/activable/bludgeon,
+		/datum/action/xeno_action/activable/pounce/blitz,
+		/datum/action/xeno_action/activable/fling/bash,
+		/datum/action/xeno_action/activable/brutalize,
+		//datum/action/xeno_action/onclick/tacmap,
+	)
 
 	evolves_to = list(XENO_CASTE_CRUSHER)
 	deevolves_to = list(XENO_CASTE_DEFENDER)
@@ -28,6 +39,7 @@
 	minimum_evolve_time = 9 MINUTES
 
 	minimap_icon = "warrior"
+	organ_type = /obj/item/organ/xeno/bruiser
 
 /mob/living/carbon/xenomorph/bruiser
 	caste_type = XENO_CASTE_BRUISER
@@ -41,18 +53,6 @@
 	old_x = -16
 	tier = 2
 	pull_speed = 2
-	organ_value = 2000
-	base_actions = list(
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/activable/bludgeon,
-		/datum/action/xeno_action/activable/pounce/blitz,
-		/datum/action/xeno_action/activable/fling/bash,
-		/datum/action/xeno_action/activable/brutalize,
-		/datum/action/xeno_action/onclick/tacmap,
-	)
 
 	claw_type = CLAW_TYPE_SHARP
 
@@ -65,6 +65,14 @@
 
 	skull = /obj/item/skull/warrior
 	pelt = /obj/item/pelt/warrior
+
+/obj/item/organ/xeno/bruiser
+	name = "bruiser heart"
+	icon_state = "heart_t2"
+	item_state = "heart_t2"
+	research_value = 2000
+
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_HARDENED
 
 /datum/behavior_delegate/bruiser_base
 	name = "Base Bruiser Behavior Delegate"
@@ -130,7 +138,7 @@
 	if (!action_cooldown_check())
 		return
 
-	if (!xeno.check_state() || xeno.agility)
+	if (!xeno.check_state())
 		return
 
 	if (!check_and_use_plasma_owner())

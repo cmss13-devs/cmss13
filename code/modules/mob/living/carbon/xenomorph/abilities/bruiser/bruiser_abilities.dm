@@ -19,9 +19,9 @@
 	xeno_cooldown = 8 SECONDS
 
 	fling_distance = 4
-	stun_power = 1
-	weaken_power = 1
-	slowdown = 2
+	stun_duration = 1
+	knockdown_duration = 1
+	slow_duration = 2
 	fling_damage = 30
 	range = 2
 

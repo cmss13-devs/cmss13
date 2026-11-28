@@ -30504,7 +30504,7 @@
 	pixel_x = 4;
 	pixel_y = 13
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "enj" = (
 /obj/effect/decal/cleanable/dirt,

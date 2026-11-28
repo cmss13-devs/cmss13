@@ -27,11 +27,6 @@
 	behavior_delegate_type = /datum/behavior_delegate/warrior_bulwark
 
 /datum/xeno_strain/bulwark/apply_strain(mob/living/carbon/xenomorph/warrior/warrior)
-	warrior.explosivearmor_modifier += XENO_EXPLOSIVE_ARMOR_TIER_1
-	warrior.health_modifier += XENO_HEALTH_MOD_VERY_LARGE
-	warrior.armor_modifier += XENO_ARMOR_MOD_SMALL
-	warrior.add_plasma += XENO_PLASMA_TIER_2
-	warrior.speed_modifier += XENO_SPEED_SLOWMOD_TIER_8
 	..() // stat modifiers
 	warrior.melee_vulnerability_mult += 1.5
 
@@ -350,6 +345,7 @@
 		return
 
 	REMOVE_TRAIT(xeno_player, TRAIT_ABILITY_REFLECTIVE_PLATES, TRAIT_SOURCE_ABILITY("reflective_plates"))
+	xeno_player.flags_atom &= ~DIRLOCK
 	xeno_player.update_icons()
 	xeno_player.remove_suit_layer()
 	button.icon_state = "template_xeno"

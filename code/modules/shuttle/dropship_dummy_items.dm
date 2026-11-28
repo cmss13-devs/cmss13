@@ -169,6 +169,8 @@
 				linked_point.alpha = 225
 				linked_point.pixel_x = offset_x
 				linked_point.pixel_y = offset_y
+	else
+		linked_point?.installed_equipment?.moveToNullspace()
 
 /obj/deployer/shuttle/dropship/hardpoints
 	icon_state = "deployer_gun"
@@ -245,14 +247,19 @@
 	density = FALSE
 	invisibility = 101
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	can_block_movement = FALSE
-	flags_atom = NO_ZFALL
+	can_block_movement = TRUE
+	flags_atom = NO_ZFALL|ON_BORDER
 
 	var/stored_icon_state
 	var/obj/structure/linked_deployable
 	var/deployable2
 	var/cached_icon
 	var/cached_icon_state
+
+/obj/deployer/shuttle/dropship/dummy_part/BlockedExitDirs(atom/movable/mover, target_dir)
+	if(..())
+		return BLOCKED_MOVEMENT
+	return NO_BLOCKED_MOVEMENT
 
 /obj/deployer/shuttle/dropship/dummy_part/omaha
 	deployable = /turf/open_space

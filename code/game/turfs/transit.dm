@@ -4,6 +4,7 @@
 	dir = SOUTH
 	baseturfs = /turf/open/space/transit
 	var/auto_space_icon = TRUE
+	var/throw_on_enter = TRUE
 
 /turf/open/space/transit/Entered(atom/movable/crosser, atom/old_loc)
 	. = ..()
@@ -15,9 +16,9 @@
 		return
 
 	if(!istype(old_loc, /turf/open/space))
-		var/turf/projected = get_ranged_target_turf(crosser, dir, 10)
-
-		INVOKE_ASYNC(crosser, TYPE_PROC_REF(/atom/movable, throw_atom), projected, 50, SPEED_FAST, null, TRUE)
+		if(throw_on_enter)
+			var/turf/projected = get_ranged_target_turf(crosser, dir, 10)
+			INVOKE_ASYNC(crosser, TYPE_PROC_REF(/atom/movable, throw_atom), projected, 50, SPEED_FAST, null, TRUE)
 
 		addtimer(CALLBACK(src, PROC_REF(handle_crosser), crosser), 0.5 SECONDS)
 
@@ -265,6 +266,7 @@
 /turf/open/space/transit/dropship/omaha
 	shuttle_tag = DROPSHIP_OMAHA
 	dir = SOUTH
+	throw_on_enter = FALSE
 
 /turf/open/space/transit/dropship/normandy
 	shuttle_tag = DROPSHIP_NORMANDY
@@ -273,6 +275,7 @@
 /turf/open/space/transit/dropship/midway
 	shuttle_tag = DROPSHIP_MIDWAY
 	dir = SOUTH
+	throw_on_enter = FALSE
 
 /turf/open/space/transit/dropship/saipan
 	shuttle_tag = DROPSHIP_SAIPAN

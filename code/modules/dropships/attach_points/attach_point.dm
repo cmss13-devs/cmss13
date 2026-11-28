@@ -66,7 +66,7 @@
 	ds_equipment.plane = plane
 	ds_equipment.setDir(src.dir)
 	ds_equipment.layer = src.layer + 0.01
-	if(round_slot)
+	if(round_slot || category_flag == DROPSHIP_CATEGORY_CREW_WEAPON)
 		ds_equipment.pixel_x = src.pixel_x
 		ds_equipment.pixel_y = src.pixel_y
 	if(linked_bottom_point)

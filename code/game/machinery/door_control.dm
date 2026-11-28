@@ -652,6 +652,7 @@
 	var/obj/effect/drosphip_ramp_shadow/linked_shadow
 
 /obj/structure/machinery/door_control/shuttle_ramp/Destroy()
+	set_ramp_blocked(FALSE)
 	linked_dropship = null
 	first_ramps = list()
 	second_ramps = list()
@@ -695,6 +696,7 @@
 		for(var/timer_id in ramp_timers)
 			deltimer(timer_id)
 		ramp_timers.Cut()
+		set_ramp_blocked(FALSE)
 		if(!linked_single_controller)
 			return
 	else if(linked_single_controller?.status == SHUTTLE_DOOR_LOCKED || busy)
@@ -725,6 +727,10 @@
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/raise_forced()
 	raise(forced = TRUE)
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/set_ramp_blocked(blocked)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp in fifth_ramps)
+		ramp.density = blocked
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/raise_things(obj/our_deployer)
 	var/turf/turf_below = SSmapping.get_turf_below(our_deployer.loc)
@@ -764,6 +770,7 @@
 		return
 
 	busy = TRUE
+	set_ramp_blocked(TRUE)
 
 	playsound(src.loc, 'sound/machines/omaha_ramp.ogg', 50, 0)
 	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
@@ -773,8 +780,11 @@
 	linked_shadow.set_icon_state(FALSE)
 	for(var/obj/structure/machinery/door/poddoor/railing/railme in linked_railings)
 		railme.close()
-	// Keep the deck intact until the entire exit can be lowered together.
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), first_ramps + second_ramps + third_ramps + fourth_ramps + fifth_ramps, TRUE), 5 SECONDS, TIMER_STOPPABLE)
+	lower_ramp(first_ramps)
+	lower_ramp(second_ramps)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), third_ramps), 2.5 SECONDS, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), fourth_ramps), 5 SECONDS, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), fifth_ramps, TRUE), 5 SECONDS, TIMER_STOPPABLE)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/set_transit_ramp(opened)
 	playsound(loc, 'sound/machines/omaha_ramp.ogg', 50, FALSE)
@@ -829,6 +839,7 @@
 			linked_single_controller.status = SHUTTLE_DOOR_BROKEN
 		else
 			linked_single_controller.status = SHUTTLE_DOOR_UNLOCKED
+		set_ramp_blocked(FALSE)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/lower_things(obj/our_deployer)
 	var/turf/turf_below = SSmapping.get_turf_below(our_deployer.loc)

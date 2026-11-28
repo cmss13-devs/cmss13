@@ -1,5 +1,6 @@
 /datum/xeno_strain/bulwark
 	name = WARRIOR_BULWARK
+	summary = "Face incoming fire to make the most of your directional armor. You breach wired barricades more easily but move slower and take more melee damage."
 	description = "We give up all of our normal abilities, as well as some damage, speed, and tackle reliability, and we take 50% more melee damage in exchange for plasma, slightly stronger explosive resistance, and directional defenses. We take 50% less damage from wired cades, have a 75% chance to strike enemies behind wired cades, and gain bonus directional armor with no directional-lock slowdown. Our Encasing Plates ability lets us enter a defensive stance that slows our movement and reduces tackle efficiency, but increases directional armor, makes us immune to knockbacks, and allows us to tear openings in walls. Plate Bash dashes up to 3 tiles and strikes a target; while encased, it instead launches the target up to 3 tiles away and knocks them down. Tail Swing trips enemies around us; if used on a grenade instead, it reflects it up to 3 tiles away with a reduced cooldown. Reflective Shield allows us to reflect bullets coming from the front back toward enemies for up to 6 seconds with a 100% reflection chance. While active, it locks our facing direction to the direction it was activated in. We can stop this ability at any time, but its minimum cooldown is 6 seconds, and each additional 1 second of use adds 2 seconds to the cooldown."
 	flavor_description = "Where there's a sword, there's a shield."
 	icon_state_prefix = "Bulwark"
@@ -8,6 +9,8 @@
 	armor_mod = XENO_ARMOR_MOD_SMALL
 	plasma_mod = XENO_PLASMA_TIER_2 // Normally has 0
 	speed_mod = XENO_SPEED_SLOWMOD_TIER_8
+
+	tackle_max_change = 1
 
 	actions_to_remove = list(
 		/datum/action/xeno_action/activable/warrior_punch,
@@ -25,14 +28,14 @@
 
 /datum/xeno_strain/bulwark/apply_strain(mob/living/carbon/xenomorph/warrior/warrior)
 	..() // stat modifiers
-	warrior.tackle_max_modifier += 1
 	warrior.melee_vulnerability_mult += 1.5
 
 //
 // bulwark config
 //
 
-#define BULWARK_DIR_ARMOR 10
+#define BULWARK_FRONTDIR_ARMOR 10
+#define BULWARK_SIDEDIR_ARMOR 5
 #define BULWARK_GRENADE_SWEEP_THROW 3
 #define BULWARK_REFLECTION_CHANCE_FRONT 100
 #define BULWARK_REFLECTED_BULLET_DAMAGE 0.5
@@ -45,8 +48,8 @@
 /datum/behavior_delegate/warrior_bulwark
 	name = "Bulwark Warrior Behavior Delegate"
 
-	var/frontal_armor = BULWARK_DIR_ARMOR
-	var/sided_armor = BULWARK_DIR_ARMOR
+	var/frontal_armor = BULWARK_FRONTDIR_ARMOR
+	var/sided_armor = BULWARK_SIDEDIR_ARMOR
 
 /datum/behavior_delegate/warrior_bulwark/append_to_stat()
 	. = list()
@@ -63,7 +66,6 @@
 
 /datum/behavior_delegate/warrior_bulwark/add_to_xeno()
 	RegisterSignal(bound_xeno, COMSIG_XENO_PRE_CALCULATE_ARMOURED_DAMAGE_PROJECTILE, PROC_REF(apply_directional_armor))
-	ADD_TRAIT(bound_xeno, TRAIT_NO_DIR_LOCK_SLOWDOWN, TRAIT_SOURCE_ABILITY("no_dir_lock_slowdown"))
 
 /datum/behavior_delegate/warrior_bulwark/proc/apply_directional_armor(mob/living/carbon/xenomorph/xeno_player, list/damagedata)
 	SIGNAL_HANDLER
@@ -130,8 +132,8 @@
 	xeno_player.ability_speed_modifier += speed_debuff
 	xeno_player.mob_size = MOB_SIZE_BIG //knockback immune
 	button.icon_state = "template_active"
-	behavior.frontal_armor += BULWARK_DIR_ARMOR
-	behavior.sided_armor -= BULWARK_DIR_ARMOR
+	behavior.frontal_armor += BULWARK_FRONTDIR_ARMOR
+	behavior.sided_armor -= BULWARK_SIDEDIR_ARMOR
 	xeno_player.damage_modifier -= XENO_DAMAGE_MOD_BULWARK
 	xeno_player.tackle_min_modifier += 2
 
@@ -153,8 +155,8 @@
 	xeno_player.ability_speed_modifier -= speed_debuff
 	xeno_player.mob_size = MOB_SIZE_XENO //no longer knockback immune
 	button.icon_state = "template_xeno"
-	behavior.frontal_armor -= BULWARK_DIR_ARMOR
-	behavior.sided_armor += BULWARK_DIR_ARMOR
+	behavior.frontal_armor -= BULWARK_FRONTDIR_ARMOR
+	behavior.sided_armor += BULWARK_SIDEDIR_ARMOR
 	xeno_player.damage_modifier += XENO_DAMAGE_MOD_BULWARK
 	xeno_player.tackle_min_modifier -= 2
 
@@ -343,6 +345,7 @@
 		return
 
 	REMOVE_TRAIT(xeno_player, TRAIT_ABILITY_REFLECTIVE_PLATES, TRAIT_SOURCE_ABILITY("reflective_plates"))
+	xeno_player.flags_atom &= ~DIRLOCK
 	xeno_player.update_icons()
 	xeno_player.remove_suit_layer()
 	button.icon_state = "template_xeno"

@@ -184,10 +184,6 @@
 	var/leader_aura_strength = 0 //Pheromone strength inherited from Queen
 	var/leader_current_aura = "" //Pheromone type inherited from Queen
 
-	/// List of actions (typepaths) that a
-	/// xenomorph type is given upon spawn
-	var/base_actions
-
 	/// this is the resin mark that is currently being tracked by the xeno
 	var/obj/effect/alien/resin/marker/tracked_marker
 	///The type of minimap this xeno has access too
@@ -332,6 +328,10 @@
 	var/obj/effect/alien/resin/design/selected_design = null
 	var/list/available_design = list()
 	var/list/current_design = list()
+
+	/// All building nodes this creature holds, for deletion on death or transfer on d/evolution.
+	var/list/obj/effect/alien/resin/building_node/current_building_nodes
+
 	var/max_design_nodes = 0
 	var/selected_design_mark
 
@@ -498,6 +498,11 @@
 	toggle_xeno_hostilehud()
 	recalculate_everything()
 	toggle_xeno_mobhud() //This is a verb, but fuck it, it just werks
+
+	// Create empty overlays so they aren't loaded mid-combat
+	for(var/i in HUD_PAIN_STATES_XENO)
+		overlay_fullscreen("xeno_pain", /atom/movable/screen/fullscreen/xeno_pain, i)
+		clear_fullscreen("xeno_pain")
 
 	. = ..()
 
@@ -800,6 +805,7 @@
 		QDEL_NULL(backpack_icon_holder)
 
 	QDEL_NULL(iff_tag)
+	QDEL_NULL_LIST(current_building_nodes)
 
 	if(hardcore)
 		attack_log?.Cut() // Completely clear out attack_log to limit mem usage if we fail to delete

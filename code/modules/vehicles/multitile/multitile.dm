@@ -219,6 +219,9 @@
 		return
 
 /obj/vehicle/multitile/Destroy()
+	QDEL_NULL(camera)
+	QDEL_NULL(camera_int)
+	QDEL_NULL(lighting_holder)
 	if(!QDELETED(interior))
 		QDEL_NULL(interior)
 

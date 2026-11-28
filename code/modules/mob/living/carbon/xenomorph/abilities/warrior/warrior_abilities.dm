@@ -14,6 +14,8 @@
 	var/stun_duration = 0.5
 	var/knockdown_duration = 0.5
 	var/slow_duration = 2
+	var/fling_damage = 0
+	var/range = 1
 
 XENO_ABILITY_STATS(activable_fling, datum/action/xeno_action/activable/fling)
 	return list(

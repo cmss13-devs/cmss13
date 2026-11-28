@@ -262,7 +262,9 @@
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/announce_destruction()
 	linked_hive.evolution_bonus++
-	xeno_announcement("Our hive core at [get_area_name(src)] has been destroyed! Our remaining sisters will evolve faster. Vengeance!", linked_hive.hivenumber, XENO_GENERAL_ANNOUNCE)
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	mode.destroyed_hive_cores++
+	xeno_announcement("Our hive core at [get_area_name(src)] has been destroyed! Our remaining sisters will evolve faster, and our hive can support one more sister. Vengeance!", linked_hive.hivenumber, XENO_GENERAL_ANNOUNCE)
 
 /obj/effect/alien/resin/special/pylon/core/Initialize(mapload, datum/hive_status/hive_ref)
 	. = ..()

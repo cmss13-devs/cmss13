@@ -7,8 +7,8 @@
 	latejoin_larva_drop = 0
 	latejoin_larva_drop_early = 0
 	var/hive_core_count = 3
+	var/destroyed_hive_cores = 0
 	xeno_respawn_delay = 60 SECONDS
-	var/xeno_join_pending = FALSE
 	role_mappings = list(
 		/datum/job/command/commander/bug_hunt = JOB_CO,
 		/datum/job/command/executive/bug_hunt = JOB_XO,
@@ -89,6 +89,9 @@
 			if(istype(action, /datum/action/xeno_action/onclick/plant_weeds) || istype(action, /datum/action/xeno_action/activable/secrete_resin))
 				action.plasma_cost = initial(action.plasma_cost)
 
+/datum/game_mode/bug_hunt/proc/get_xeno_population_limit()
+	return max(2, floor(count_marines() / 3)) + destroyed_hive_cores
+
 /datum/game_mode/bug_hunt/check_xeno_late_join(mob/xeno_candidate, check_population = FALSE)
 	if(SSticker.current_state != GAME_STATE_PLAYING || !xeno_candidate?.client || !..() || round_finished)
 		return FALSE
@@ -96,7 +99,7 @@
 		var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 		var/marine_count = count_marines()
 		var/xeno_count = hive.get_real_total_xeno_count()
-		var/xeno_limit = max(2, floor(marine_count / 3))
+		var/xeno_limit = get_xeno_population_limit()
 		if(xeno_count >= xeno_limit)
 			to_chat(xeno_candidate, SPAN_WARNING("The hive has reached its population limit of ([xeno_limit] xenomorphs for [marine_count] living marines)."))
 			return FALSE
@@ -108,33 +111,6 @@
 	var/mob/dead/observer/observer = xeno_candidate
 	observer.client.prefs.be_special |= BE_ALIEN
 	observer.admin_larva_protection = FALSE
-	observer.bug_hunt_xeno_queue = TRUE
-	observer.larva_pool_cached_message = null
-	to_chat(observer, SPAN_XENONOTICE("You have joined the xenomorph queue. You will be prompted when you are eligible and a slot is available."))
-	message_alien_candidate_observer(observer)
-	return TRUE
-
-/datum/game_mode/bug_hunt/process()
-	set waitfor = FALSE
-	. = ..()
-	if(round_finished || xeno_join_pending)
-		return
-	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
-	if(!hive.has_structure(XENO_STRUCTURE_CORE) || hive.get_real_total_xeno_count() >= max(2, floor(count_marines() / 3)))
-		return
-	var/list/candidates = get_alien_candidates(hive)
-	if(!length(candidates))
-		return
-	message_alien_candidates(candidates, dequeued = 0, cache_only = TRUE)
-	for(var/mob/dead/observer/xeno_candidate as anything in candidates)
-		if(!check_xeno_late_join(xeno_candidate))
-			continue
-		xeno_join_pending = TRUE
-		spawn_xeno_from_pool(xeno_candidate)
-		xeno_join_pending = FALSE
-		return
-
-/datum/game_mode/bug_hunt/proc/spawn_xeno_from_pool(mob/dead/observer/xeno_candidate)
 	if(!check_xeno_late_join(xeno_candidate, check_population = TRUE))
 		return FALSE
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
@@ -148,9 +124,6 @@
 		return FALSE
 	var/caste_choice = tgui_input_list(xeno_candidate, "Choose a caste.", "Join as Xeno", castes, timeout = 10 SECONDS, theme = "hive_status")
 	if(!caste_choice)
-		if(xeno_candidate)
-			xeno_candidate.bug_hunt_xeno_queue = FALSE
-			xeno_candidate.larva_pool_cached_message = null
 		return FALSE
 
 	var/list/cores = hive.hive_structures[XENO_STRUCTURE_CORE]
@@ -162,12 +135,9 @@
 		core_choices[avoid_assoc_duplicate_keys(get_area_name(spawn_core), area_name_counts)] = spawn_core
 	var/core_choice = tgui_input_list(xeno_candidate, "Choose a hive core to spawn at.", "Join as Xeno", core_choices, timeout = 10 SECONDS, theme = "hive_status")
 	if(!core_choice)
-		if(xeno_candidate)
-			xeno_candidate.bug_hunt_xeno_queue = FALSE
-			xeno_candidate.larva_pool_cached_message = null
 		return FALSE
 	var/obj/effect/alien/resin/special/pylon/core/core = core_choices[core_choice]
-	if(QDELETED(core) || !check_xeno_late_join(xeno_candidate) || !(xeno_candidate in get_alien_candidates(hive)))
+	if(QDELETED(core) || !check_xeno_late_join(xeno_candidate, check_population = TRUE) || !(xeno_candidate in get_alien_candidates(hive)))
 		return FALSE
 	var/xeno_type = GLOB.RoleAuthority.get_caste_by_text(caste_choice)
 	var/mob/living/carbon/xenomorph/new_xeno = new xeno_type(get_turf(core), null, hive.hivenumber)

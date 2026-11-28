@@ -768,6 +768,11 @@
 /obj/effect/alien/resin/acid_pillar/strong/bug_hunt
 	health = HEALTH_RESIN_XENO_ACID_PILLAR * 3
 
+/obj/effect/alien/resin/acid_pillar/strong/bug_hunt/BlockedPassDirs(atom/movable/mover, target_dir)
+	if(istype(mover, /obj/vehicle))
+		return BLOCKED_MOVEMENT
+	return ..()
+
 /obj/effect/alien/resin/shield_pillar
 	name = "shield pillar"
 	desc = "A resin pillar that is oozing with acid."

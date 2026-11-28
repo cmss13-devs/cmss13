@@ -1,81 +1,38 @@
-/datum/caste_datum/bruiser
-	caste_type = XENO_CASTE_BRUISER
-	tier = 2
+/datum/xeno_strain/bruiser
+	name = WARRIOR_BRUISER
+	summary = "Pummel enemies with your abilities!"
+	description = "We trade most of our abilities for the power to discombobulate our enemies."
+	flavor_description = "You are the fist"
+	icon_state_prefix = "Bruiser"
+	health_mod = XENO_HEALTH_MOD_SMALL
+	explosive_armor_mod = XENO_EXPLOSIVE_ARMOR_TIER_2
+	armor_mod = XENO_ARMOR_MOD_SMALL
+	plasma_mod = XENO_PLASMA_TIER_2 // Normally has 0
+	speed_mod = XENO_SPEED_SLOWMOD_TIER_8
 
-	melee_damage_lower = XENO_DAMAGE_TIER_3
-	melee_damage_upper = XENO_DAMAGE_TIER_3
-	melee_vehicle_damage = XENO_DAMAGE_TIER_5
-	max_health = XENO_HEALTH_TIER_7
-	plasma_gain = XENO_PLASMA_GAIN_TIER_9
-	plasma_max = XENO_NO_PLASMA
-	xeno_explosion_resistance = XENO_EXPLOSIVE_ARMOR_TIER_6
-	armor_deflection = XENO_ARMOR_TIER_3
-	evasion = XENO_EVASION_NONE
-	speed = XENO_SPEED_TIER_5
+	tackle_max_change = 1
 
-	behavior_delegate_type = /datum/behavior_delegate/bruiser_base
-	base_actions = list(
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/activable/bludgeon,
-		/datum/action/xeno_action/activable/pounce/blitz,
-		/datum/action/xeno_action/activable/fling/bash,
-		/datum/action/xeno_action/activable/brutalize,
-		//datum/action/xeno_action/onclick/tacmap,
+	actions_to_remove = list(
+		/datum/action/xeno_action/activable/warrior_punch,
+		/datum/action/xeno_action/activable/lunge,
+		/datum/action/xeno_action/activable/fling,
+	)
+	actions_to_add = list(
+		/datum/action/xeno_action/activable/bludgeon, //1
+		/datum/action/xeno_action/activable/pounce/blitz, //2
+		/datum/action/xeno_action/activable/fling/bash, //3
+		/datum/action/xeno_action/activable/brutalize, //4
 	)
 
-	evolves_to = list(XENO_CASTE_CRUSHER)
-	deevolves_to = list(XENO_CASTE_DEFENDER)
-	caste_desc = "A powerful front line combatant."
-	can_vent_crawl = 0
+	behavior_delegate_type = /datum/behavior_delegate/warrior_bruiser
 
-	tackle_min = 2
-	tackle_max = 4
+//
+// Passive benefits
+//
 
-	heal_resting = 1.4
 
-	minimum_evolve_time = 9 MINUTES
-
-	minimap_icon = "warrior"
-	organ_type = /obj/item/organ/xeno/bruiser
-
-/mob/living/carbon/xenomorph/bruiser
-	caste_type = XENO_CASTE_BRUISER
-	name = XENO_CASTE_BRUISER
-	desc = "A beefy alien with an armored carapace."
-	icon = 'icons/mob/xenos/castes/tier_2/bruiser.dmi'
-	icon_size = 64
-	icon_state = "Bruiser Walking"
-	plasma_types = list(PLASMA_CHITIN)
-	pixel_x = -16
-	old_x = -16
-	tier = 2
-	pull_speed = 2
-
-	claw_type = CLAW_TYPE_SHARP
-
-	icon_xeno = 'icons/mob/xenos/castes/tier_2/bruiser.dmi'
-	icon_xenonid = 'icons/mob/xenonids/castes/tier_2/warrior.dmi'
-
-	weed_food_icon = 'icons/mob/xenos/weeds_64x64.dmi'
-	weed_food_states = list("Warrior_1","Warrior_2","Warrior_3")
-	weed_food_states_flipped = list("Warrior_1","Warrior_2","Warrior_3")
-
-	skull = /obj/item/skull/warrior
-	pelt = /obj/item/pelt/warrior
-
-/obj/item/organ/xeno/bruiser
-	name = "bruiser heart"
-	icon_state = "heart_t2"
-	item_state = "heart_t2"
-	research_value = 2000
-
-	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_HARDENED
-
-/datum/behavior_delegate/bruiser_base
-	name = "Base Bruiser Behavior Delegate"
+/datum/behavior_delegate/warrior_bruiser
+	name = "Warrior Bruiser Behavior Delegate"
 
 	var/lifesteal_percent = 7
 	var/max_lifesteal = 9
@@ -84,8 +41,21 @@
 	var/color = "#6c6f24"
 	var/emote_cooldown = 0
 	var/dashing = FALSE
-
-/datum/behavior_delegate/bruiser_base/melee_attack_additional_effects_target(mob/living/carbon/carbon)
+/*
+/datum/behavior_delegate/warrior_bruiser/append_to_stat()
+	. = list()
+	. += "Front Armor: +[frontal_armor]"
+	. += "Side Armor: +[sided_armor]"
+	if(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_ENCLOSED_PLATES))
+		. += "Encased Plates: -[XENO_DAMAGE_MOD_BULWARK] Claws Damage."
+	var/datum/action/xeno_action/onclick/reflective_shield/ability_used = get_action(bound_xeno, /datum/action/xeno_action/onclick/reflective_shield)
+	if(ability_used.reflective_start_time != -1)
+		var/time_left = null
+		time_left = (BULWARK_REFLECTIVE_TIME - (world.time - ability_used.reflective_start_time)) / 10
+		. += "Reflective Plates Remaining Time: [time_left] second\s."
+		return
+*/
+/datum/behavior_delegate/warrior_bruiser/melee_attack_additional_effects_target(mob/living/carbon/carbon)
 	..()
 
 	if(SEND_SIGNAL(bound_xeno, COMSIG_XENO_PRE_HEAL) & COMPONENT_CANCEL_XENO_HEAL)
@@ -119,10 +89,10 @@
 
 	bound_xeno.gain_health(clamp(final_lifesteal / 100 * (bound_xeno.maxHealth - bound_xeno.health), 20, 40))
 
-/datum/behavior_delegate/bruiser_base/proc/lifesteal_lock()
+/datum/behavior_delegate/warrior_bruiser/proc/lifesteal_lock()
 	bound_xeno.remove_filter("empower_rage")
 
-/datum/behavior_delegate/bruiser_base/override_intent(mob/living/carbon/target_carbon)
+/datum/behavior_delegate/warrior_bruiser/override_intent(mob/living/carbon/target_carbon)
 	. = ..()
 	if(!isxeno_human(target_carbon))
 		return
@@ -226,7 +196,7 @@
 	var/turf/after_turf = get_turf(xeno)
 	var/list/turf/path = get_line(before_turf, after_turf)
 
-	var/datum/behavior_delegate/bruiser_base/behavior = xeno.behavior_delegate
+	var/datum/behavior_delegate/warrior_bruiser/behavior = xeno.behavior_delegate
 	behavior.dashing = TRUE
 	var/did_reset = FALSE
 	for(var/turf/current_turf in path)

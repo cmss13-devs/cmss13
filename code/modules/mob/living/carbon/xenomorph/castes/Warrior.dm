@@ -26,9 +26,7 @@
 
 	behavior_delegate_type = /datum/behavior_delegate/warrior_base
 
-	available_strains = list(/datum/xeno_strain/bulwark)
-
-	available_strains = list(/datum/xeno_strain/bulwark)
+	available_strains = list(/datum/xeno_strain/bulwark, /datum/xeno_strain/bruiser)
 	evolves_to = list(XENO_CASTE_PRAETORIAN)
 	deevolves_to = list(XENO_CASTE_DEFENDER)
 	caste_desc = "A powerful front line combatant."

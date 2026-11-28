@@ -345,11 +345,7 @@ export function XenoStrainPreview() {
           <Stack.Item>
             <HorizontalButtons
               selected={selected}
-              buttonColors={{
-                Evolve: 'good',
-                Mutate: 'good',
-                'De-Evolve': 'bad',
-              }}
+              selectedColors={{ 'De-Evolve': 'bad' }}
             />
           </Stack.Item>
         </Stack>

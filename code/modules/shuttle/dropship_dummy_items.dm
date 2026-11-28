@@ -392,6 +392,8 @@
 			var/turf/our_loc
 			for(var/obj/faux_turf/open/dropship/roof/fauxie in linked_fauxes)
 				our_loc = fauxie.loc
+				if(!our_loc)
+					continue
 				our_loc.ScrapeAway()
 				fauxie.saved_turf = fauxie.loc
 				fauxie.moveToNullspace()

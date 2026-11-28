@@ -87,4 +87,3 @@
 /obj/structure/machinery/door/poddoor/railing/midway
 	icon = 'icons/obj/structures/machinery/midway/railing.dmi'
 	id = DROPSHIP_MIDWAY
-

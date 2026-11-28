@@ -64,7 +64,6 @@ XENO_ABILITY_STATS(paralyzing_slash, datum/action/xeno_action/onclick/paralyzing
 	var/max_speed_buff_amount = 0.6
 	var/max_armor_buff_amount = 25
 	var/plasma_gain = 100
-	var/duration = 3.5 SECONDS
 	var/burn_damage_per_stack = 1
 
 XENO_ABILITY_STATS(activable_tail_stab_sentinel, datum/action/xeno_action/activable/tail_stab/sentinel)

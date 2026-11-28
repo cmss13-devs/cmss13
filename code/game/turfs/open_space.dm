@@ -73,6 +73,9 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 /turf/open_space/update_vis_contents()
 	if(!istransparentturf(src))
 		return
+	if(SSatoms.initialized == INITIALIZATION_INSSATOMS)
+		SSatoms.late_loaders |= src
+		return
 
 	vis_contents.Cut()
 	for(var/obj/vis_contents_holder/holder in src)

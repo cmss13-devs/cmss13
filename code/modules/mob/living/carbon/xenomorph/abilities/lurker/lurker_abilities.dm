@@ -36,7 +36,7 @@ XENO_ABILITY_STATS(activable_pounce_lurker, datum/action/xeno_action/activable/p
 
 XENO_ABILITY_STATS(onclick_lurker_invisibility, datum/action/xeno_action/onclick/lurker_invisibility)
 	return list(
-		XENO_STAT_DURATION(duration, "Maximum duration"),
+		XENO_STAT_DURATION(invis_duration, "Maximum duration"),
 	)
 
 // tightly coupled 'buff next slash' action

@@ -6140,6 +6140,12 @@
 "awT" = (
 /turf/open/floor/whitegreencorner/west,
 /area/bigredv2/outside/medical)
+"awU" = (
+/obj/effect/landmark/nightmare{
+	insert_tag = "forward-base"
+	},
+/turf/closed/cordon,
+/area/space)
 "awV" = (
 /obj/effect/decal/cleanable/blood,
 /obj/structure/pipes/standard/simple/hidden/green,
@@ -24105,12 +24111,6 @@
 /obj/effect/decal/cleanable/blood/gibs/body,
 /turf/open/asphalt/cement_sunbleached,
 /area/bigredv2/outside/virology)
-"hPS" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_wall,
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_wall,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_wall,
-/turf/open/mars_cave/mars_cave_2,
-/area/bigredv2/caves_se)
 "hQD" = (
 /obj/effect/decal/cleanable/blood/drip,
 /turf/open/floor/asteroidwarning/east,
@@ -29828,12 +29828,6 @@
 /obj/effect/decal/remains/human,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
-"nXw" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_door,
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_door,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_door,
-/turf/open/floor/dark,
-/area/bigredv2/caves/eta/xenobiology)
 "nXC" = (
 /turf/open/mars_cave/mars_cave_15,
 /area/bigredv2/caves_research)
@@ -40338,7 +40332,7 @@ aab
 aab
 aab
 aab
-aab
+awU
 "}
 (2,1,1) = {"
 aab
@@ -60763,7 +60757,7 @@ bCV
 qTC
 qTC
 qTC
-nXw
+nUK
 qTC
 qTC
 qTC
@@ -82901,7 +82895,7 @@ izh
 izh
 izh
 izh
-hPS
+otb
 otb
 izh
 izh

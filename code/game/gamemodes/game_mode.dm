@@ -83,6 +83,17 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 /datum/game_mode/proc/pre_setup()
 	SHOULD_CALL_PARENT(TRUE)
 	setup_structures()
+	for(var/obj/docking_port/stationary/marine_dropship/landing_port in SSshuttle.stationary)
+		if((flags_round_type & MODE_SURVIVE) || !is_ground_level(landing_port.z) || landing_port.faction != FACTION_MARINE)
+			continue
+		// The cabin docks above the mapped pad; the ramp and landing gear deploy below it.
+		var/turf/cabin_level = SSmapping.get_turf_above(get_turf(landing_port))
+		landing_port.forceMove(cabin_level)
+		landing_port.area_type = cabin_level.loc.type
+		landing_port.width = 17
+		landing_port.height = 24
+		landing_port.dwidth = 8
+		landing_port.dheight = 12
 	if(static_comms_amount)
 		spawn_static_comms()
 	if(corpses_to_spawn)

@@ -2,16 +2,20 @@
 	var/direction
 	layer = OBJ_LAYER // Cannot be obstructed by weeds
 	var/list/blockers = list()
+	var/not_ramp = TRUE
 
 /obj/structure/stairs/multiz/Initialize(mapload, ...)
 	. = ..()
 	// COMSIG_MOVABLE_TURF_ENTERED to handle ChangeTurf
 	RegisterSignal(src, COMSIG_MOVABLE_TURF_ENTERED, PROC_REF(register_with_turf))
-	if(!mapload)
+	var/turf/stair_turf = get_turf(src)
+	// Fixes NM insert stairs as they may be loaded after their turf has initialized
+	if(!mapload || (stair_turf?.flags_atom & INITIALIZED))
 		register_with_turf()
-	for(var/turf/blocked_turf in range(1, src))
-		blockers += WEAKREF(new /obj/effect/build_blocker(blocked_turf, src))
-		blockers += WEAKREF(new /obj/structure/blocker/anti_cade(blocked_turf))
+	if(not_ramp)
+		for(var/turf/blocked_turf in range(1, src))
+			blockers += WEAKREF(new /obj/effect/build_blocker(blocked_turf, src))
+			blockers += WEAKREF(new /obj/structure/blocker/anti_cade(blocked_turf))
 	return INITIALIZE_HINT_LATELOAD
 
 /obj/structure/stairs/multiz/Destroy()
@@ -25,11 +29,14 @@
 
 /obj/structure/stairs/multiz/proc/on_stairs_moved(turf/source, atom/movable/enterer)
 	SIGNAL_HANDLER
-	if(!istype(enterer, /mob))
-		return
-
-	RegisterSignal(enterer, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove))
-	RegisterSignal(enterer, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave))
+	if(ismob(enterer))
+		RegisterSignal(enterer, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove))
+		RegisterSignal(enterer, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave))
+	else if(istype(enterer, /obj/vehicle/powerloader))
+		var/obj/vehicle/powerloader/our_loader = enterer
+		if(our_loader.buckled_mob)
+			RegisterSignal(our_loader, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove))
+			RegisterSignal(our_loader, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave))
 
 /obj/structure/stairs/multiz/proc/on_leave(atom/movable/mover, atom/oldloc, newDir)
 	SIGNAL_HANDLER
@@ -71,6 +78,10 @@
 
 	var/datum/staircase/staircase
 
+/obj/structure/stairs/multiz/up/Destroy()
+	QDEL_NULL(staircase)
+	return ..()
+
 /obj/structure/stairs/multiz/up/LateInitialize()
 	. = ..()
 
@@ -88,10 +99,12 @@
 
 			stairs += up_ladder
 			adjacent_turf = get_step(adjacent_turf, direction)
-
 	staircase = new(stairs, dir)
 
 /datum/staircase
+
+	/// Stairs that share this view.
+	var/list/connected_stairs
 
 	/// The direction that this staircase is going in
 	var/dir
@@ -103,6 +116,7 @@
 	var/in_range_mob = list()
 
 /datum/staircase/New(list/obj/structure/stairs/multiz/up/stairs, dir)
+	connected_stairs = stairs
 	src.dir = dir
 
 	var/alist/destination_turf_images = alist()
@@ -153,6 +167,18 @@
 		if(length(from_turf_to_images[from_turf]))
 			RegisterSignal(from_turf, COMSIG_TURF_ENTERED, PROC_REF(handle_entered), override=TRUE)
 			RegisterSignal(from_turf, COMSIG_PRE_TURF_CHANGE, PROC_REF(handle_pre_turf_change), override=TRUE)
+
+/datum/staircase/Destroy()
+	for(var/obj/structure/stairs/multiz/up/stair as anything in connected_stairs)
+		if(stair.staircase == src)
+			stair.staircase = null
+	connected_stairs = null
+	for(var/mob/mobius in in_range_mob)
+		for(var/index, image in from_turf_to_images)
+			mobius.client?.images -= image
+	in_range_mob = null
+	from_turf_to_images = null
+	return ..()
 
 /// Handler for COMSIG_PRE_TURF_CHANGE to set post_change_callbacks
 /datum/staircase/proc/handle_pre_turf_change(turf/source, path, list/new_baseturfs, flags, list/post_change_callbacks)
@@ -233,3 +259,28 @@ GLOBAL_DATUM_INIT(above_blackness_backdrop, /atom/movable/above_blackness_backdr
 
 /obj/structure/stairs/multiz/down
 	direction = DOWN
+
+/obj/structure/stairs/multiz/up/dropship_ramp
+	icon = 'icons/turf/omaha/ramp.dmi'
+	icon_state = "ramp-1"
+	dir = NORTH
+	direction = UP
+	not_ramp = FALSE
+
+/obj/structure/stairs/multiz/down/dropship_ramp
+	icon = 'icons/turf/omaha/ramp.dmi'
+	icon_state = "ramp-11"
+	dir = NORTH
+	direction = DOWN
+	not_ramp = FALSE
+/obj/structure/stairs/multiz/up/dropship_ramp/omaha
+	icon = 'icons/turf/omaha/ramp.dmi'
+
+/obj/structure/stairs/multiz/down/dropship_ramp/omaha
+	icon = 'icons/turf/omaha/ramp.dmi'
+
+/obj/structure/stairs/multiz/up/dropship_ramp/midway
+	icon = 'icons/turf/midway/ramp.dmi'
+
+/obj/structure/stairs/multiz/down/dropship_ramp/midway
+	icon = 'icons/turf/midway/ramp.dmi'

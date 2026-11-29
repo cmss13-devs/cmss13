@@ -25,8 +25,6 @@
 	var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer
 	///Is drawing enabled
 	var/drawing
-	///Is this tacmap embedded in parent UI
-	var/is_embedded = FALSE
 	/// List of paths to the kinds tools we will be using (stored in interactees[user]["drawing_tools"])
 	var/list/atom/movable/screen/minimap_tool/drawing_tools = list(
 		/atom/movable/screen/minimap_tool/up,
@@ -202,10 +200,6 @@
 	INVOKE_ASYNC(src, PROC_REF(reset))
 
 /datum/component/tacmap/ui_status(mob/user, datum/ui_state/state)
-	// For embedded tacmap, delegate to parent's UI status
-	if(is_embedded)
-		return parent.ui_status(user, state)
-
 	if(get_dist(parent, user) > 1)
 		return UI_CLOSE
 

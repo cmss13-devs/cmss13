@@ -18,7 +18,7 @@ GLOBAL_LIST_EMPTY(spawned_survivors)
 	var/static/total_spawned = 0
 
 /datum/job/civilian/survivor/set_spawn_positions(count)
-	spawn_positions = clamp((floor(count * SURVIVOR_TO_TOTAL_SPAWN_RATIO)), 2, 8)
+	spawn_positions = clamp((floor(count * SURVIVOR_TO_TOTAL_SPAWN_RATIO)), 1, 8)
 	total_positions = spawn_positions
 
 /datum/job/civilian/survivor/equip_job(mob/living/survivor)

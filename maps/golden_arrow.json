@@ -4,7 +4,12 @@
     "map_file": "Golden_Arrow.dmm",
     "traits": [
         {
-            "Marine Main Ship": true
+            "Marine Main Ship": true,
+            "Up": 1
+        },
+        {
+            "Marine Main Ship": true,
+            "Down": -1
         }
     ]
 }

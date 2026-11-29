@@ -730,6 +730,8 @@
 	var/turf/turf_below = SSmapping.get_turf_below(our_deployer.loc)
 	if(turf_below)
 		for(var/atom/movable/movabius in turf_below.contents)
+			if(movabius.loc != turf_below)
+				continue
 			movabius.forceMove(our_deployer.loc)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/raise_ramp(list/ramp_group, finality = FALSE)

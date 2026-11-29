@@ -56,6 +56,16 @@
 	hive.hive_structure_types -= XENO_STRUCTURE_CORE
 	LAZYADD(hive.blacklisted_castes, XENO_CASTE_QUEEN)
 	setup_hive_cores()
+	for(var/obj/docking_port/stationary/marine_dropship/dock in SSshuttle.stationary)
+		if(!is_ground_level(dock.z) || dock.faction != FACTION_MARINE)
+			continue
+		var/turf/cabin_turf = SSmapping.get_turf_above(get_turf(dock))
+		dock.forceMove(cabin_turf)
+		dock.area_type = cabin_turf.loc.type
+		dock.width = 17
+		dock.height = 24
+		dock.dwidth = 8
+		dock.dheight = 12
 	SSradio.update_cache()
 
 /datum/game_mode/bug_hunt/proc/setup_hive_cores()

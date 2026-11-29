@@ -535,12 +535,6 @@
 	auto_open = TRUE
 	roundstart_template = /datum/map_template/shuttle/normandy
 
-/obj/docking_port/stationary/marine_dropship/golden_arrow
-	name = "Halcyon Hangar"
-	id = ALMAYER_DROPSHIP_LZ1
-	auto_open = TRUE
-	roundstart_template = /datum/map_template/shuttle/alamo/typhoon
-
 /obj/docking_port/stationary/marine_dropship/almayer_hangar_midway
 	name = "Almayer Hangar bay 2"
 	id = ALMAYER_DROPSHIP_LZ2

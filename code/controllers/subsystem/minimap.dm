@@ -1188,6 +1188,11 @@ SUBSYSTEM_DEF(minimaps)
 
 	return toggle_minimap()
 
+/// SIGNAL_HANDLER for COMSIG_MOB_GHOSTIZE and COMSIG_PARENT_QDELETING to close the tacmap
+/datum/action/minimap/proc/on_mob_lost(mob/user)
+	SIGNAL_HANDLER
+	toggle_minimap(force_state=FALSE)
+
 /// Toggles the minimap, has a variable to force on or off (most likely only going to be used to close it)
 /datum/action/minimap/proc/toggle_minimap(force_state)
 	// No force state? Invert the current state
@@ -1229,6 +1234,7 @@ SUBSYSTEM_DEF(minimaps)
 				owner.actions.Add(ceiling_action)
 			owner.update_action_buttons()
 		locator.RegisterSignal(tracking, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
+		RegisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	else
 		if(owner.client)
 			owner.client.remove_from_screen(locator)
@@ -1241,6 +1247,7 @@ SUBSYSTEM_DEF(minimaps)
 		var/datum/action/minimap_ceiling/ceiling_action = locate() in owner.actions
 		ceiling_action?.hide_from(owner)
 		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
+		UnregisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING))
 	minimap_displayed = force_state
 	return TRUE
 

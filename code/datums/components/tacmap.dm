@@ -57,6 +57,9 @@
 		drawing_tools += /atom/movable/screen/minimap_tool/update
 
 /datum/component/tacmap/Destroy(force, silent)
+	for(var/mob/interactee in interactees)
+		on_unset_interaction(interactee)
+		close_popout_tacmaps(interactee)
 	. = ..()
 	map = null
 	QDEL_NULL(map_holder)
@@ -93,6 +96,12 @@
 	else
 		close_popout_tacmaps(user)
 
+/// SIGNAL_HANDLER for COMSIG_MOB_GHOSTIZE and COMSIG_PARENT_QDELETING to close the tacmap
+/datum/component/tacmap/proc/on_mob_lost(mob/user)
+	SIGNAL_HANDLER
+	on_unset_interaction(user)
+	close_popout_tacmaps(user)
+
 /datum/component/tacmap/proc/on_unset_interaction(mob/user)
 	if(!user.client)
 		return
@@ -123,6 +132,7 @@
 	winset(user, "drawingtools", "reset=true")
 	user.client.using_main_tacmap = FALSE
 	UnregisterSignal(user.client, COMSIG_CLIENT_CEILING_PREF_CHANGED)
+	UnregisterSignal(user, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING))
 
 /datum/component/tacmap/proc/show_tacmap(mob/user)
 	if(user.client.using_tacmap())
@@ -182,6 +192,7 @@
 		"ceiling_action" = ceiling_action,
 		)
 
+	RegisterSignal(user, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	user.client.using_main_tacmap = TRUE
 	return TRUE
 

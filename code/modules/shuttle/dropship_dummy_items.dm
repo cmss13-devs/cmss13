@@ -248,7 +248,7 @@
 	invisibility = 101
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	can_block_movement = TRUE
-	flags_atom = NO_ZFALL|ON_BORDER
+	flags_atom = NO_ZFALL
 
 	var/stored_icon_state
 	var/obj/structure/linked_deployable
@@ -285,6 +285,7 @@
 
 /obj/deployer/shuttle/dropship/dummy_part/omaha/adjustable_fifth
 	mode = "fifth"
+	flags_atom = NO_ZFALL|ON_BORDER
 	deployable = /turf/closed/shuttle/dropship_omaha/wall_mid_52
 	deployable2 = /obj/structure/stairs/multiz/down/dropship_ramp/omaha
 
@@ -314,6 +315,7 @@
 
 /obj/deployer/shuttle/dropship/dummy_part/midway/adjustable_fifth
 	mode = "fifth"
+	flags_atom = NO_ZFALL|ON_BORDER
 	deployable = /turf/closed/shuttle/dropship_midway/wall_mid_52
 	deployable2 = /obj/structure/stairs/multiz/down/dropship_ramp/midway
 

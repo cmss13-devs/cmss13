@@ -730,7 +730,7 @@
 	raise(forced = TRUE)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/set_ramp_blocked(blocked)
-	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp in fifth_ramps)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp in first_ramps + second_ramps + third_ramps + fourth_ramps + fifth_ramps)
 		ramp.density = blocked
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/raise_things(obj/our_deployer)
@@ -814,6 +814,9 @@
 			rampazoid.cached_icon_state = "[our_turf.icon_state]-low"
 
 		if(rampazoid.mode == "fifth")
+			for(var/atom/movable/occupant in turf_beneath.contents)
+				if(!occupant.anchored || istype(occupant, /obj/vehicle/powerloader))
+					occupant.forceMove(our_turf)
 			var/list/preserved_baseturfs = list()
 			preserved_baseturfs.Add(turf_beneath.baseturfs)
 			preserved_baseturfs += turf_beneath.type

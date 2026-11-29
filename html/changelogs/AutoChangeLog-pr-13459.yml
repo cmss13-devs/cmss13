@@ -1,0 +1,13 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - rscadd: "Restored multiz tacmap buttons again as well as added support for them in the tgui viewers too"
+  - rscadd: "Added multiz tacmap and tactical (drawing) overlay buttons to dropship weapons panel"
+  - bugfix: "Fixed/Changes various aspects with the ceiling overlay button namely it shows its cooldown differently, displays its initial state correctly based on your existing pref, and no longer is sometimes shared with other players"
+  - refactor: "Refactored ceiling overlay maps from client based to be shared (each map can just have a global variant with ceiling overlay on it and should reflect all changes as expected)"
+  - bugfix: "Fixed tacmap announcement button not showing a cooldown on open if applicable"
+  - admin: "Fixed admin tacmap delete not fully clearing all drawings"
+  - code_imp: "Unified various aspects of tacmap code to more unify some of the duplicated logic"
+  - bugfix: "Changed live popout map (from drawing panels) to maybe be more reliable (instead of staying black)"
+  - code_imp: "Removed all usage of GetComponent(/datum/component/tacmap) in favor of just keeping a reference"
+  - bugfix: "Fixed dropship weapons tacmap showing unsubmitted CIC drawings"

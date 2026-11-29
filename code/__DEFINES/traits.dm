@@ -142,6 +142,10 @@
 /// Example trait
 // #define TRAIT_X "t_x"
 
+//-- atom traits --
+/// This item can be ignited by items that can ignite (have the trait TRAIT_IGNITES)
+#define TRAIT_IGNITABLE "ignitable"
+
 //-- atom/movable traits --
 /// Apply this trait when a movable atom is launched
 #define TRAIT_LAUNCHED "launched"
@@ -280,6 +284,10 @@
 
 
 // -- specific ability traits --
+/// Used by dancer dodge ability.
+#define TRAIT_ABILITY_ASSASSINATE "t_ability_assassinate"
+#define TRAIT_ABILITY_INVIS "t_ability_invis"
+#define TRAIT_ABILITY_DODGE "t_ability_dodge"
 /// Used by ravager pounce to charge at enemies.
 #define TRAIT_ABILITY_POUNCE_CHARGE "t_ability_pounce_charge"
 /// Used for empower windup before ravager get empowered.
@@ -352,6 +360,9 @@
 
 //This item is being dissolved. Used by yautja_cleaner.
 #define TRAIT_ITEM_DISSOLVING "item_dissolving"
+
+/// This item can ignite other atoms
+#define TRAIT_IGNITER "t_item_igniter"
 
 //-- structure traits --
 // TABLE TRAITS

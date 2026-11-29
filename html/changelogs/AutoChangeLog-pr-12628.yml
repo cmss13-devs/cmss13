@@ -1,0 +1,4 @@
+author: "Venuska1117"
+delete-after: True
+changes:
+  - refactor: "Updates Lurker code with new define and replaced some vars with traits."

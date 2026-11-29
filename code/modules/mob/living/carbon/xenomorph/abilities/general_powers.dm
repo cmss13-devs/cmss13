@@ -472,7 +472,7 @@
 		return FALSE
 
 	if(!acid_level)
-		to_chat(src, SPAN_XENONOTICE("We can't secrete any acid into [target]."))
+		to_chat(src, SPAN_XENONOTICE("We can't secrete any acid into [target_trap]."))
 		return FALSE
 
 	var/trap_acid_level = 0

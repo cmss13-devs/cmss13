@@ -1,5 +1,18 @@
 /datum/caste_datum/predalien
 	caste_type = XENO_CASTE_PREDALIEN
+	playstyle = "Collect Trophies from kills. Close the gap with Feral Rush, slam prey with Feral Smash, and use Roar to break nearby hunter cloaks and empower allied xenomorphs."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab,
+		/datum/action/xeno_action/onclick/feralrush,
+		/datum/action/xeno_action/onclick/predalien_roar,
+		/datum/action/xeno_action/activable/feral_smash,
+		/datum/action/xeno_action/activable/feralfrenzy,
+		/datum/action/xeno_action/onclick/toggle_gut_targeting,
+	)
 	display_name = "Abomination"
 
 	melee_damage_lower = XENO_DAMAGE_TIER_4
@@ -54,18 +67,6 @@
 	show_age_prefix = FALSE
 	small_explosives_stun = FALSE
 
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/onclick/feralrush,
-		/datum/action/xeno_action/onclick/predalien_roar,
-		/datum/action/xeno_action/activable/feral_smash,
-		/datum/action/xeno_action/activable/feralfrenzy,
-		/datum/action/xeno_action/onclick/toggle_gut_targeting,
-	)
 
 	skull = /obj/item/skull/abomination
 	pelt = /obj/item/pelt/abomination
@@ -149,9 +150,12 @@ You must still listen to the queen.
 
 /datum/behavior_delegate/predalien_base
 	name = "Base Predalien Behavior Delegate"
+	resource_name = "Trophies"
+	resource_capacity = 10
+	resource_icon_state = "butchering"
+	resource_description = "Earn 1 Trophy per kill and keep it for life. Each adds 2.5 slash damage, increases Feral Smash and Feral Frenzy damage, and makes Roar's buff to allies stronger and longer."
 
 	var/kills = 0
-	var/max_kills = 10
 
 	// Used by append_to_start()
 	var/roar_damage = 0
@@ -162,10 +166,22 @@ You must still listen to the queen.
 	var/rush_speed_buff = FALSE
 	var/rush_armor_buff = FALSE
 
+	// Used by append_to_start()
+	var/roar_damage = 0
+	var/roar_speed = 0
+	var/roar_buff = FALSE
+	var/rush_speed = 0
+	var/rush_armor = 0
+	var/rush_speed_buff = FALSE
+	var/rush_armor_buff = FALSE
+
+/datum/behavior_delegate/predalien_base/preview_resource_amount()
+	return kills
+
 /datum/behavior_delegate/predalien_base/append_to_stat()
 	predalien_ats()
 	. = list()
-	. += "Kills: [kills]/[max_kills]"
+	. += "Trophies: [kills]/[resource_capacity]"
 	. += "Melee Increase: +[((kills != 0 ? (kills * 2.5) : 0) + (roar_buff ? (roar_damage * kills) : 0))]"
 	. += "Armor Increase: +[rush_armor_buff ? rush_armor : 0]"
 	. += "Walking Speed: [(((roar_buff ? (roar_speed * kills) : 0) + (rush_speed_buff ? rush_speed : 0)) * 100)]%"
@@ -185,7 +201,7 @@ You must still listen to the queen.
 /datum/behavior_delegate/predalien_base/on_kill_mob(mob/target_mob)
 	. = ..()
 
-	kills = min(kills + 1, max_kills)
+	kills = min(kills + 1, resource_capacity)
 
 /datum/behavior_delegate/predalien_base/melee_attack_modify_damage(original_damage, mob/living/carbon/attacked_mob)
 	if(ishuman(attacked_mob))
@@ -434,7 +450,7 @@ You must still listen to the queen.
 	playsound(target_carbon, 'sound/effects/bang.ogg', 25, 0)
 	playsound(target_carbon,"slam", 50, 1)
 	animate(target_carbon, pixel_y = 0, time = 4, easing = BOUNCE_EASING) //animates the smash
-	target_carbon.apply_armoured_damage(get_xeno_damage_slash(target_carbon, smash_damage + smash_scale * predalienbehavior.kills), ARMOR_MELEE, BRUTE, "chest", 20)
+	target_carbon.apply_armoured_damage(get_xeno_damage_slash(target_carbon, base_damage + damage_scale * predalienbehavior.kills), ARMOR_MELEE, BRUTE, "chest", 20)
 
 /mob/living/carbon/xenomorph/predalien/stop_pulling()
 	if(isliving(pulling) && smashing)

@@ -3,8 +3,9 @@
 /obj/item/proc/attack_self(mob/user)
 	SHOULD_CALL_PARENT(TRUE)
 	if(HAS_TRAIT(user, TRAIT_HAULED))
-		return
-	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_SELF, user)
+		return TRUE //Return 1 on fail
+	if(SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_SELF, user) & COMPONENT_ITEM_CANCEL_ATTACK_SELF)
+		return TRUE //Return 1 on fail
 	SEND_SIGNAL(user, COMSIG_MOB_ITEM_ATTACK_SELF, src)
 
 	if(flags_item & CAN_DIG_SHRAPNEL && ishuman(user))
@@ -36,6 +37,7 @@
 // Proximity_flag is 1 if this afterattack was called on something adjacent, in your square, or on your person.
 // Click parameters is the params string from byond Click() code, see that documentation.
 /obj/item/proc/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
+	SEND_SIGNAL(src, COMSIG_PARENT_AFTERATTACK, target, user, click_parameters)
 	return FALSE
 
 

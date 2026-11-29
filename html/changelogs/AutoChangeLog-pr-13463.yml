@@ -1,0 +1,7 @@
+author: "TrollerNoob"
+delete-after: True
+changes:
+  - ui: "Centered the Xenomorph Information Panel's Evolve/De-Evolve/Mutate buttons."
+  - ui: "Recolored Evolve/De-Evolve/Mutate buttons to make them stand out more."
+  - ui: "Recolored Hive Status' filter buttons to be green when selected instead of purple."
+  - qol: "Enter key now automatically selects Evolve/De-Evolve/Mutate on press."

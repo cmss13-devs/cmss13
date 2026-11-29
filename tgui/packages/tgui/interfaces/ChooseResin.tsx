@@ -67,7 +67,7 @@ export const ChooseResin = (props) => {
                 icon="eject"
               />
             }
-          ></Section>
+          />
           <Tabs vertical fluid fill>
             {constructions.map((val, index) => (
               <Tabs.Tab

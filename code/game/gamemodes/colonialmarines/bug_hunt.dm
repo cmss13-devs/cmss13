@@ -2,7 +2,8 @@
 	name = GAMEMODE_BUG_HUNT
 	config_tag = GAMEMODE_BUG_HUNT
 	required_players = 1
-	votable = FALSE
+	votable = TRUE
+	max_players = 50
 	flags_round_type = MODE_INFESTATION|MODE_PREDATOR|MODE_NEW_SPAWN
 	latejoin_larva_drop = 0
 	latejoin_larva_drop_early = 0
@@ -67,6 +68,7 @@
 		dock.dwidth = 8
 		dock.dheight = 12
 	SSradio.update_cache()
+	setup_auto_queen()
 
 /datum/game_mode/bug_hunt/proc/setup_hive_cores()
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
@@ -99,8 +101,8 @@
 			if(istype(action, /datum/action/xeno_action/onclick/plant_weeds) || istype(action, /datum/action/xeno_action/activable/secrete_resin))
 				action.plasma_cost = initial(action.plasma_cost)
 
-/datum/game_mode/bug_hunt/proc/get_xeno_population_limit()
-	return max(2, floor(count_marines() / 3)) + destroyed_hive_cores
+/datum/game_mode/bug_hunt/proc/get_xeno_population_limit(marine_count = count_marines())
+	return max(2, floor(marine_count / 3)) + floor(marine_count / 10) + destroyed_hive_cores
 
 /datum/game_mode/bug_hunt/check_xeno_late_join(mob/xeno_candidate, check_population = FALSE)
 	if(SSticker.current_state != GAME_STATE_PLAYING || !xeno_candidate?.client || !..() || round_finished)
@@ -109,20 +111,19 @@
 		var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 		var/marine_count = count_marines()
 		var/xeno_count = hive.get_real_total_xeno_count()
-		var/xeno_limit = get_xeno_population_limit()
+		var/xeno_limit = get_xeno_population_limit(marine_count)
 		if(xeno_count >= xeno_limit)
 			to_chat(xeno_candidate, SPAN_WARNING("The hive has reached its population limit of ([xeno_limit] xenomorphs for [marine_count] living marines)."))
 			return FALSE
 	return TRUE
 
+/** Offers the existing support Queen or a tier-one xeno at a selected core, rechecking eligibility after dialogs. */
 /datum/game_mode/bug_hunt/attempt_to_join_as_xeno(mob/xeno_candidate, instant_join = FALSE)
-	if(!isobserver(xeno_candidate))
+	if(!isobserver(xeno_candidate) || !check_xeno_late_join(xeno_candidate))
 		return FALSE
 	var/mob/dead/observer/observer = xeno_candidate
 	observer.client.prefs.be_special |= BE_ALIEN
 	observer.admin_larva_protection = FALSE
-	if(!check_xeno_late_join(xeno_candidate, check_population = TRUE))
-		return FALSE
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 	var/list/castes = XENO_T1_CASTES
 	castes -= hive.blacklisted_castes
@@ -130,10 +131,27 @@
 		var/datum/caste_datum/caste = GLOB.xeno_datum_list[caste_name]
 		if(caste.minimum_evolve_time > ROUND_TIME || !caste.can_play_caste(xeno_candidate.client))
 			castes -= caste_name
+	var/queen_option = "Queen (off-map, permanently on ovipositor)"
+	var/mob/living/carbon/xenomorph/queen/bug_hunt/queen = hive.living_xeno_queen
+	if(istype(queen) && !queen.client && queen.stat != DEAD)
+		castes += queen_option
 	if(!length(castes))
 		return FALSE
 	var/caste_choice = tgui_input_list(xeno_candidate, "Choose a caste.", "Join as Xeno", castes, timeout = 10 SECONDS, theme = "hive_status")
 	if(!caste_choice)
+		return FALSE
+	if(caste_choice == queen_option)
+		if(QDELETED(queen) || queen.client || queen.stat == DEAD || !check_xeno_late_join(xeno_candidate) || !(xeno_candidate in get_alien_candidates(hive)))
+			return FALSE
+		var/datum/job/antag/xenos/queen/queen_job = GLOB.RoleAuthority.roles_by_path[/datum/job/antag/xenos/queen]
+		if(!GLOB.RoleAuthority.check_role_entry(xeno_candidate, queen_job, ignore_positions = TRUE))
+			to_chat(xeno_candidate, SPAN_WARNING("You do not meet the requirements to play as Queen."))
+			return FALSE
+		if(!transfer_xeno(xeno_candidate, queen))
+			return FALSE
+		queen.aghosted = TRUE
+		return queen
+	if(!check_xeno_late_join(xeno_candidate, check_population = TRUE))
 		return FALSE
 
 	var/list/cores = hive.hive_structures[XENO_STRUCTURE_CORE]
@@ -164,6 +182,15 @@
 /datum/game_mode/bug_hunt/check_fax_responder_late_join(mob/responder, show_warning = TRUE)
 	return FALSE
 
+/datum/game_mode/bug_hunt/pick_queen_spawn(mob/player, hivenumber = XENO_HIVE_NORMAL)
+	var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
+	var/mob/living/carbon/xenomorph/queen/bug_hunt/queen = hive.living_xeno_queen
+	if(!transfer_xeno(player, queen))
+		return
+	queen.aghosted = TRUE
+	qdel(player)
+	return get_turf(queen)
+
 /datum/game_mode/bug_hunt/proc/setup_auto_queen()
 	var/turf/queen_turf = locate(1, 1, SSmapping.levels_by_trait(ZTRAIT_GROUND)[1])
 	for(var/turf/wall_turf as anything in RANGE_TURFS(1, queen_turf))
@@ -171,8 +198,7 @@
 			wall_turf.ChangeTurf(/turf/closed/wall/mineral/bone_resin)
 	queen_turf = queen_turf.ChangeTurf(/turf/open/floor/plating)
 
-	var/mob/living/carbon/xenomorph/queen/queen = new(queen_turf, null, XENO_HIVE_NORMAL)
-	queen.counts_for_slots = FALSE
+	var/mob/living/carbon/xenomorph/queen/bug_hunt/queen = new(queen_turf, null, XENO_HIVE_NORMAL)
 	queen.aghosted = TRUE //so people can't take over her by ctrl-clicking
 	queen.status_flags |= GODMODE
 	var/obj/effect/alien/weeds/node/pylon/queen_weeds = new(queen_turf, null, queen)
@@ -182,8 +208,9 @@
 
 /datum/game_mode/bug_hunt/post_setup()
 	initialize_post_marine_gear_list()
-	setup_auto_queen()
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
+	if(!hive.living_xeno_queen.client)
+		notify_ghosts("The Bug Hunt Queen is available: off-map and permanently on her ovipositor. Use Join as Xeno to take control.", source = hive.living_xeno_queen)
 	hive.stored_larva = 0
 	hive.hive_ui.update_all_data()
 	addtimer(CALLBACK(src, PROC_REF(ares_online)), 5 SECONDS)
@@ -212,23 +239,37 @@
 	if(SSticker.current_state != GAME_STATE_PLAYING || round_finished)
 		return
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
-	if(!hive.has_structure(XENO_STRUCTURE_CORE))
-		round_finished = MODE_INFESTATION_M_MAJOR
-		return
-	if(!SSobjectives.first_drop_complete)
-		return
-	for(var/mob/living/carbon/human/marine as anything in GLOB.alive_human_list)
-		if(marine.faction != FACTION_MARINE || iszombie(marine) || marine.hivenumber)
-			continue
-		var/turf/location = get_turf(marine)
-		if(!location)
-			continue
-		if(SSinterior.in_interior(location))
-			var/datum/interior/interior = SSinterior.get_interior_by_coords(location.x, location.y, location.z)
-			location = get_turf(interior?.exterior)
-		if(is_ground_level(location?.z))
+	var/cores_remaining = hive.has_structure(XENO_STRUCTURE_CORE)
+	if(cores_remaining)
+		if(!SSobjectives.first_drop_complete)
 			return
-	round_finished = MODE_INFESTATION_X_MAJOR
+		hive.check_antidelay(force = TRUE)
+		for(var/mob/living/carbon/human/marine as anything in GLOB.alive_human_list)
+			if(marine.faction != FACTION_MARINE || iszombie(marine) || marine.hivenumber)
+				continue
+			var/turf/location = get_turf(marine)
+			if(!location)
+				continue
+			if(SSinterior.in_interior(location))
+				var/datum/interior/interior = SSinterior.get_interior_by_coords(location.x, location.y, location.z)
+				location = get_turf(interior?.exterior)
+			if(is_ground_level(location?.z) || is_reserved_level(location?.z))
+				return
+
+	var/surviving_marines = 0
+	for(var/mob/living/carbon/human/marine as anything in GLOB.human_mob_list)
+		if(marine.stat != DEAD && marine.faction == FACTION_MARINE && !iszombie(marine) && !marine.hivenumber)
+			surviving_marines++
+	var/datum/entity/statistic/marine_participants = round_stats?.participants[FACTION_MARINE]
+	if(!cores_remaining)
+		if(marine_participants?.value > 0 && surviving_marines <= marine_participants.value * 0.5)
+			round_finished = MODE_INFESTATION_M_MINOR
+		else
+			round_finished = MODE_INFESTATION_M_MAJOR
+	else if(destroyed_hive_cores >= 2 || (marine_participants?.value > 0 && surviving_marines >= marine_participants.value * 0.5))
+		round_finished = MODE_INFESTATION_X_MINOR
+	else
+		round_finished = MODE_INFESTATION_X_MAJOR
 
 /datum/game_mode/bug_hunt/check_finished()
 	check_win()
@@ -236,7 +277,7 @@
 
 /datum/game_mode/bug_hunt/declare_completion()
 	announce_ending()
-	var/marine_victory = round_finished == MODE_INFESTATION_M_MAJOR
+	var/marine_victory = round_finished == MODE_INFESTATION_M_MAJOR || round_finished == MODE_INFESTATION_M_MINOR
 	send_end_round_music(marine_victory ? 'sound/theme/winning_triumph1.ogg' : 'sound/theme/sad_loss1.ogg')
 	if(GLOB.round_statistics)
 		GLOB.round_statistics.game_mode = name
@@ -245,7 +286,12 @@
 		GLOB.round_statistics.end_round_player_population = length(GLOB.clients)
 		GLOB.round_statistics.log_round_statistics()
 	calculate_end_statistics()
-	show_end_statistics(marine_victory ? "marine_major" : "xeno_major")
+	var/end_icon = marine_victory ? "marine_major" : "xeno_major"
+	if(round_finished == MODE_INFESTATION_M_MINOR)
+		end_icon = "marine_minor"
+	else if(round_finished == MODE_INFESTATION_X_MINOR)
+		end_icon = "xeno_minor"
+	show_end_statistics(end_icon)
 	GLOB.round_statistics?.save()
 
 /datum/game_mode/bug_hunt/end_round_message()

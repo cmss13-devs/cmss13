@@ -667,7 +667,7 @@
 	node_range = WEED_RANGE_CORE
 
 /obj/effect/alien/weeds/node/pylon/core/bug_hunt
-	node_range = WEED_RANGE_CORE * 2
+	node_range = WEED_RANGE_CORE * 1.5
 
 /obj/effect/alien/weeds/node/pylon/hunted
 	hivenumber = XENO_HIVE_HUNTED

@@ -1829,9 +1829,11 @@
 		return FALSE
 	return TRUE
 
-/// Call this to perform antidelay checks for this hive when a person dies or is nested (force to ignore checking person)
 /datum/hive_status/proc/check_antidelay(mob/living/carbon/human/person, force)
 	var/is_forward_base = istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base)
+	var/is_bug_hunt = istype(SSticker.mode, /datum/game_mode/bug_hunt)
+	if(is_bug_hunt && (!SSobjectives.first_drop_complete || SSticker.mode.round_finished))
+		return
 	if(!force && !is_forward_base && !ishuman_strict(person))
 		return
 
@@ -1843,15 +1845,20 @@
 
 	var/survive_mode = MODE_HAS_FLAG(MODE_SURVIVE)
 	var/relevant_z = force || is_mainship_level(person_loc.z) || (survive_mode && is_ground_level(person_loc.z))
-	if(is_forward_base)
+	if(is_forward_base || is_bug_hunt)
 		relevant_z = force || is_ground_level(person_loc.z) || is_reserved_level(person_loc.z)
-	if((SSticker.mode?.is_in_endgame || survive_mode || is_forward_base) && SSticker.current_state != GAME_STATE_FINISHED && relevant_z)
+	if((SSticker.mode?.is_in_endgame || survive_mode || is_forward_base || is_bug_hunt) && SSticker.current_state != GAME_STATE_FINISHED && relevant_z)
 		var/mob/last_living_human
 		var/human_count = 0
 
 		for(var/mob/living/carbon/human/cur_human as anything in GLOB.alive_human_list)
-			if(is_forward_base)
+			if(!is_forward_base && (HAS_TRAIT(cur_human, TRAIT_NESTED) || !ishuman_strict(cur_human)))
+				continue
+			if(is_forward_base || is_bug_hunt)
 				var/turf/human_turf = get_turf(cur_human)
+				if(is_bug_hunt && SSinterior.in_interior(human_turf))
+					var/datum/interior/interior = SSinterior.get_interior_by_coords(human_turf.x, human_turf.y, human_turf.z)
+					human_turf = get_turf(interior?.exterior)
 				if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
 					continue
 			else if(!survive_mode)
@@ -1860,10 +1867,6 @@
 			else
 				if(!is_ground_level(cur_human.z)) // This doesn't detect lockers or vans
 					continue
-			if(!is_forward_base && HAS_TRAIT(cur_human, TRAIT_NESTED))
-				continue
-			if(!is_forward_base && !ishuman_strict(cur_human))
-				continue
 			human_count++
 			if(last_living_human && see_humans_on_tacmap)
 				last_living_human = null

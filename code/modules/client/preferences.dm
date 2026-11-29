@@ -828,6 +828,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 			continue
 		if(job.flags_startup_parameters & ROLE_HIDDEN)
 			continue
+		var/job_display_title = job.gamemode_display_titles?[GLOB.master_mode] || job.disp_title
 		index++
 		if((index >= limit) || (job.title in splitJobs))
 			HTML += "</table></td><td valign='top' width='20%'><table width='100%' cellpadding='1' cellspacing='0'>"
@@ -838,20 +839,20 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		HTML += "<tr class='[job_classes][is_job_leader(job.title) ? " job_leader" : ""]'><td width='40%' align='right'>"
 
 		if(jobban_isbanned(user, job.title))
-			HTML += "<del>[job.disp_title]</del></td><td width='10%' align='center'></td><td><b>BANNED</b></td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='10%' align='center'></td><td><b>BANNED</b></td></tr>"
 			continue
 		else if(!job.check_whitelist_status(user))
-			HTML += "<del>[job.disp_title]</del></td><td width='10%' align='center'></td><td>WHITELISTED</td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='10%' align='center'></td><td>WHITELISTED</td></tr>"
 			continue
 		else if(!job.can_play_role(user.client))
 			var/list/missing_requirements = job.get_role_requirements(user.client)
-			HTML += "<del>[job.disp_title]</del></td><td width='10%' align='center'></td><td>TIMELOCKED</td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='10%' align='center'></td><td>TIMELOCKED</td></tr>"
 			for(var/r in missing_requirements)
 				var/datum/timelock/T = r
 				HTML += "<tr class='[job_classes]'><td width='40%' align='middle'>[T.name]</td><td width='10%' align='center'></td><td>[duration2text(missing_requirements[r])] Hours</td></tr>"
 			continue
 
-		HTML += "[job.disp_title]</td><td width='10%' align='center'>"
+		HTML += "[job_display_title]</td><td width='10%' align='center'>"
 
 		if(job.job_options)
 			if(pref_special_job_options)
@@ -946,6 +947,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		if(!job)
 			debug_log("Missing job for prefs: [role_name]")
 			continue
+		var/job_display_title = job.gamemode_display_titles?[GLOB.master_mode] || job.disp_title
 		index++
 		if((index >= limit) || (job.title in splitJobs))
 			HTML += "</table></td><td valign='top' width='20%'><table width='100%' cellpadding='1' cellspacing='0'>"
@@ -955,16 +957,16 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		var/job_classes = "[job.selection_class][department ? " job_department_[department]" : ""]"
 		HTML += "<tr class='[job_classes][is_job_leader(job.title) ? " job_leader" : ""]'><td width='40%' align='right'>"
 		if(jobban_isbanned(user, job.title))
-			HTML += "<del>[job.disp_title]</del></td><td width='60%'><b>BANNED</b></td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='60%'><b>BANNED</b></td></tr>"
 			continue
 		else if(!job.check_whitelist_status(user))
-			HTML += "<del>[job.disp_title]</del></td><td width='60%'>WHITELISTED</td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='60%'>WHITELISTED</td></tr>"
 			continue
 		else if(!job.can_play_role(user.client))
-			HTML += "<del>[job.disp_title]</del></td><td width='60%'>TIMELOCKED</td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='60%'>TIMELOCKED</td></tr>"
 			continue
 
-		HTML += "[job.disp_title]</td>"
+		HTML += "[job_display_title]</td>"
 
 		var/slot_name = get_job_slot_name(job.title)
 		HTML += "<td width='60%'><a href='byond://?_src_=prefs;preference=job_slot;task=assign;target_job=[job.title];'>[slot_name]</a>"

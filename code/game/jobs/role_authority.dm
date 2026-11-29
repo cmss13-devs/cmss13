@@ -182,7 +182,7 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 	var/marine_count = 0
 	for(var/title in temp_roles_for_mode)
 		var/datum/job/J = temp_roles_for_mode[title]
-		if(istype(G, /datum/game_mode/bug_hunt) && title != JOB_XENOMORPH)
+		if(istype(G, /datum/game_mode/bug_hunt) && !(title in GLOB.ROLES_XENO))
 			marine_count += J.current_positions
 		J.current_positions = 0
 
@@ -191,7 +191,7 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 	var/datum/job/antag/xenos/XJ = temp_roles_for_mode[JOB_XENOMORPH]
 	if(istype(XJ) && !isnull(XJ.scaled))
 		if(istype(G, /datum/game_mode/bug_hunt))
-			XJ.spawn_positions = job_slot_formula(marine_count, 3, 0, 2, max(2, XJ.spawn_positions))
+			XJ.spawn_positions = job_slot_formula(marine_count, 3, 0, 2, max(2, XJ.spawn_positions)) + floor(marine_count / 10)
 			XJ.total_positions = XJ.spawn_positions
 		else
 			XJ.set_spawn_positions(GLOB.players_preassigned)

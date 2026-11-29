@@ -248,7 +248,7 @@
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt
 	health = 6000
-	cover_range = WEED_RANGE_CORE * 2
+	cover_range = WEED_RANGE_CORE * 1.5
 	node_type = /obj/effect/alien/weeds/node/pylon/core/bug_hunt
 	var/attack_announced = FALSE
 

@@ -615,7 +615,7 @@
 	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
 	if(!shuttle)
 		return
-	shuttle.door_control.control_doors("force-lock", "aft", TRUE)
+	shuttle.door_control.control_doors(shuttle.multiz_ship ? "force-lock-launch" : "force-lock", "aft", TRUE)
 	visible_message(SPAN_WARNING("[src] displays an alert as it loses the paradrop target."))
 	for(var/obj/structure/dropship_equipment/paradrop_system/parad in shuttle.equipments)
 		parad.visible_message(SPAN_WARNING("[parad] displays an alert as it loses the paradrop target."))

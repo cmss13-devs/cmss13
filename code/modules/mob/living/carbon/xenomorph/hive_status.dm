@@ -1846,7 +1846,7 @@
 		for(var/mob/living/carbon/human/cur_human as anything in GLOB.alive_human_list)
 			if(is_forward_base)
 				var/turf/human_turf = get_turf(cur_human)
-				if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
+				if(SSticker.mode.is_holding(cur_human) || (!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z)))
 					continue
 			else if(!survive_mode)
 				if(!is_mainship_level(cur_human.z)) // This doesn't detect lockers or vans

@@ -376,7 +376,6 @@
 	icon_state = "shuttlered"
 	base_muffle = MUFFLE_HIGH
 	base_lighting_alpha = 0
-	is_resin_allowed = FALSE
 
 /area/shuttle/multiz/drop_omaha/Enter(atom/movable/O, atom/oldloc)
 	if(istype(O, /obj/structure/barricade))
@@ -390,7 +389,6 @@
 	icon_state = "shuttlered"
 	base_muffle = MUFFLE_HIGH
 	base_lighting_alpha = 0 // 255
-	is_resin_allowed = FALSE
 
 /area/shuttle/multiz/drop_midway/midway/Enter(atom/movable/O, atom/oldloc)
 	if(istype(O, /obj/structure/barricade))

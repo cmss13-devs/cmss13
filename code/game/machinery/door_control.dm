@@ -510,7 +510,13 @@
 	dir = EAST
 	normaldoorcontrol = CONTROL_NORMAL_DOORS
 	var/obj/structure/ladder/multiz/dropship/linked_ladder
+	var/obj/structure/machinery/door_control/hatch_ladder_dummy/ground_button
 	id = ""
+
+/obj/structure/machinery/door_control/hatch_ladder/Destroy()
+	QDEL_NULL(ground_button)
+	linked_ladder = null
+	return ..()
 
 /obj/structure/machinery/door_control/hatch_ladder/omaha
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
@@ -522,6 +528,8 @@
 
 /obj/structure/machinery/door_control/hatch_ladder/attack_hand(mob/living/user)
 	add_fingerprint(user)
+	if(isxeno(user) && !isqueen(user))
+		return
 	if(!linked_ladder)
 		for(var/obj/structure/ladder/multiz/dropship/target_ladder in range(1, src.loc))
 			if(target_ladder.id == id)
@@ -530,8 +538,14 @@
 	if(is_reserved_level(z))
 		to_chat(user, SPAN_NOTICE("You almost press \the [name] button, but then reconsider killing yourself by venting atmo."))
 		return
-	else
+	if(linked_ladder)
 		use_button(user)
+
+/obj/structure/machinery/door_control/hatch_ladder/attack_alien(mob/living/carbon/xenomorph/xeno)
+	if(!isqueen(xeno))
+		return
+	attack_hand(xeno)
+	return XENO_NO_DELAY_ACTION
 
 /obj/structure/machinery/door_control/hatch_ladder/handle_door()
 	if(linked_ladder.deployed)
@@ -541,8 +555,40 @@
 
 /obj/structure/machinery/door_control/hatch_ladder/beforeShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)
 	. = ..()
-	if(linked_ladder?.deployed)
-		linked_ladder.undeploy() // forced true
+	ground_button?.moveToNullspace()
+
+/obj/structure/machinery/door_control/hatch_ladder/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
+	. = ..()
+	var/turf/turf_below = SSmapping.get_turf_below(get_turf(src))
+	if(is_reserved_level(z) || !turf_below)
+		return
+	if(!ground_button)
+		ground_button = new(turf_below)
+		ground_button.linked_control = src
+	else
+		ground_button.forceMove(turf_below)
+	ground_button.icon = icon
+	ground_button.dir = dir
+	ground_button.pixel_x = pixel_x
+	ground_button.pixel_y = pixel_y
+
+/obj/structure/machinery/door_control/hatch_ladder_dummy
+	name = "Hatch Ladder Access"
+	desc = "Deploys or retracts the cockpit access ladder."
+	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
+	icon_state = "doorctrl"
+	layer = FLY_LAYER
+	var/obj/structure/machinery/door_control/hatch_ladder/linked_control
+
+/obj/structure/machinery/door_control/hatch_ladder_dummy/Destroy()
+	linked_control = null
+	return ..()
+
+/obj/structure/machinery/door_control/hatch_ladder_dummy/attack_hand(mob/living/user)
+	return linked_control.attack_hand(user)
+
+/obj/structure/machinery/door_control/hatch_ladder_dummy/attack_alien(mob/living/carbon/xenomorph/xeno)
+	return linked_control.attack_alien(xeno)
 
 /obj/structure/machinery/door_control/side_hatch
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
@@ -702,9 +748,6 @@
 			return
 	else if(linked_single_controller?.status == SHUTTLE_DOOR_LOCKED || busy)
 		return
-	if(is_reserved_level(z))
-		set_transit_ramp(FALSE)
-		return
 	busy = TRUE
 
 	playsound(src.loc, 'sound/machines/omaha_ramp.ogg', 60, 0)
@@ -714,7 +757,7 @@
 
 	linked_shadow.set_icon_state(TRUE, forced)
 	for(var/obj/structure/machinery/door/poddoor/railing/railme in linked_railings)
-		railme.open()
+		railme.open(forced)
 	raise_ramp(fifth_ramps)
 	raise_ramp(fourth_ramps)
 	if(forced)
@@ -757,6 +800,10 @@
 		rampazoid.lowered = FALSE
 		our_turf.update_vis_contents()
 		raise_things(rampazoid)
+		if(is_reserved_level(z))
+			var/turf/below = SSmapping.get_turf_below(our_turf)
+			if(istype(below, /turf/open/shuttle/dropship/paradrop))
+				below.ScrapeAway()
 	if(finality)
 		busy = FALSE
 		ramp_timers.Cut()
@@ -765,9 +812,7 @@
 /obj/structure/machinery/door_control/shuttle_ramp/proc/lower()
 	if(linked_single_controller?.status == SHUTTLE_DOOR_UNLOCKED || busy || linked_dropship.is_hijacked)
 		return
-	if(is_reserved_level(z))
-		if(linked_dropship.mode == SHUTTLE_CALL && linked_dropship.paradrop_signal)
-			set_transit_ramp(TRUE)
+	if(is_reserved_level(z) && (linked_dropship.mode != SHUTTLE_CALL || !linked_dropship.paradrop_signal))
 		return
 
 	busy = TRUE
@@ -780,27 +825,12 @@
 
 	linked_shadow.set_icon_state(FALSE)
 	for(var/obj/structure/machinery/door/poddoor/railing/railme in linked_railings)
-		railme.close()
+		railme.close(TRUE)
 	lower_ramp(first_ramps)
 	lower_ramp(second_ramps)
 	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), third_ramps), 2.5 SECONDS, TIMER_STOPPABLE)
 	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), fourth_ramps), 5 SECONDS, TIMER_STOPPABLE)
 	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), fifth_ramps, TRUE), 5 SECONDS, TIMER_STOPPABLE)
-
-/obj/structure/machinery/door_control/shuttle_ramp/proc/set_transit_ramp(opened)
-	playsound(loc, 'sound/machines/omaha_ramp.ogg', 50, FALSE)
-	for(var/obj/structure/machinery/door/poddoor/railing/railing in linked_railings)
-		if(opened)
-			railing.close()
-		else
-			railing.open(TRUE)
-	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp in first_ramps + second_ramps + third_ramps + fourth_ramps)
-		var/turf/ramp_turf = get_turf(ramp)
-		if(opened)
-			ramp_turf.place_on_top(linked_dropship.get_transit_path_type())
-		else if(istype(ramp_turf, /turf/open/space/transit))
-			ramp_turf.ScrapeAway()
-	linked_single_controller.status = opened ? SHUTTLE_DOOR_UNLOCKED : SHUTTLE_DOOR_LOCKED
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/lower_ramp(list/ramp_group, finality = FALSE)
 	var/turf/open/our_turf
@@ -813,6 +843,14 @@
 			rampazoid.cached_icon = our_turf.icon
 			rampazoid.cached_icon_state = "[our_turf.icon_state]-low"
 
+		if(is_reserved_level(z))
+			if(rampazoid.mode == "first")
+				var/turf/ramp_edge = get_step(our_turf, REVERSE_DIR(rampazoid.dir))
+				for(var/atom/movable/occupant in our_turf.contents)
+					if(!occupant.anchored || istype(occupant, /obj/vehicle/powerloader))
+						occupant.forceMove(ramp_edge)
+			else if(rampazoid.mode != "fifth")
+				turf_beneath = turf_beneath.place_on_top(/turf/open/shuttle/dropship/paradrop)
 		if(rampazoid.mode == "fifth")
 			for(var/atom/movable/occupant in turf_beneath.contents)
 				if(!occupant.anchored || istype(occupant, /obj/vehicle/powerloader))

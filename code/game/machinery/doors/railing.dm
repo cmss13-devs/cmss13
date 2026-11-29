@@ -58,7 +58,7 @@
 	SEND_SIGNAL(src, COMSIG_DOOR_OPEN)
 
 /obj/structure/machinery/door/poddoor/railing/close(forced = FALSE)
-	if(operating)
+	if(operating && !forced)
 		return FALSE
 
 	density = TRUE

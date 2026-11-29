@@ -29,14 +29,9 @@
 
 /obj/structure/stairs/multiz/proc/on_stairs_moved(turf/source, atom/movable/enterer)
 	SIGNAL_HANDLER
-	if(ismob(enterer))
+	if(ismob(enterer) || istype(enterer, /obj/vehicle/powerloader))
 		RegisterSignal(enterer, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove))
 		RegisterSignal(enterer, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave))
-	else if(istype(enterer, /obj/vehicle/powerloader))
-		var/obj/vehicle/powerloader/our_loader = enterer
-		if(our_loader.buckled_mob)
-			RegisterSignal(our_loader, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove))
-			RegisterSignal(our_loader, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave))
 
 /obj/structure/stairs/multiz/proc/on_leave(atom/movable/mover, atom/oldloc, newDir)
 	SIGNAL_HANDLER
@@ -135,12 +130,15 @@
 			source_vectors[from_turf] = vector(from_turf.x, from_turf.y) // offset by half a tile so it checks the center
 
 		for(var/turf/target_turf in view(SSmapping.get_turf_above(under_the_stairs)))
-			if((dir == NORTH && target_turf.y <= stair.y) || (dir == EAST && target_turf.x <= stair.x) || (dir == SOUTH && target_turf.y >= stair.y) || (dir == WEST && target_turf.x >= stair.x))
+			var/turf/projected_turf = SSmapping.get_turf_below(target_turf)
+			if(!projected_turf)
+				continue
+			if((dir == NORTH && projected_turf.y <= stair.y) || (dir == EAST && projected_turf.x <= stair.x) || (dir == SOUTH && projected_turf.y >= stair.y) || (dir == WEST && projected_turf.x >= stair.x))
 				continue
 			// Don't skip transparent turfs here; vis_contents_holder has VIS_HIDE and will not be copied
 			// So we'll just get the turf itself (for catwalks, etc) and anything on it, like lights or flying objects
-			destination_turf_images[target_turf] = create_vis_contents_screen(stair.loc, target_turf)
-			destination_vectors[target_turf] = vector(target_turf.x, target_turf.y)
+			destination_turf_images[target_turf] = create_vis_contents_screen(stair.loc, target_turf, projected_turf)
+			destination_vectors[target_turf] = vector(projected_turf.x, projected_turf.y)
 
 	for(var/from_turf, from_vector in source_vectors)
 		for(var/to_turf, to_vector in destination_vectors)
@@ -233,11 +231,11 @@
 
 	in_range_mob -= updater
 
-/proc/create_vis_contents_screen(atom/appear_where, turf/clone_what)
+/proc/create_vis_contents_screen(atom/appear_where, turf/clone_what, turf/projected_turf)
 	var/image/clone = image('icons/turf/floors/floors.dmi', appear_where, "transparent")
 	// Trick byond into thinking we're rendering something on the stairs but they're actually over there
-	clone.pixel_x = (clone_what.x - appear_where.x) * world.icon_size
-	clone.pixel_y = (clone_what.y - appear_where.y) * world.icon_size
+	clone.pixel_x = (projected_turf.x - appear_where.x) * world.icon_size
+	clone.pixel_y = (projected_turf.y - appear_where.y) * world.icon_size
 	clone.vis_contents += clone_what
 	clone.vis_contents += GLOB.above_blackness_backdrop
 	//clone.override must be false

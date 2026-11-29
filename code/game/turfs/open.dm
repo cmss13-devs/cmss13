@@ -1444,6 +1444,12 @@
 	icon_state = "rasputin1"
 	var/linked_door
 	var/exterior = FALSE
+
+/turf/open/shuttle/dropship/paradrop
+	name = "ramp"
+	icon = 'icons/turf/floors/floors.dmi'
+	icon_state = "transparent"
+
 // No. You can not hide in a stasis bag to avoid being flung off the DS
 /turf/open/shuttle/dropship/Entered(atom/movable/occupant, atom/old_loc)
 	. = ..()

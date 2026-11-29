@@ -215,11 +215,12 @@ SUBSYSTEM_DEF(shuttle)
 */
 
 	var/transit_path = M.get_transit_path_type()
+	var/transit_levels = M.multiz_ship ? 2 : 1
 
 	var/datum/turf_reservation/proposal = SSmapping.request_turf_block_reservation(
 		transit_width,
 		transit_height,
-		z_size = 1, //if this is changed the turf uncontain code below has to be updated to support multiple zs
+		z_size = transit_levels,
 		reservation_type = /datum/turf_reservation/transit,
 		turf_type_override = transit_path,
 	)
@@ -228,7 +229,7 @@ SUBSYSTEM_DEF(shuttle)
 		log_debug("generate_transit_dock() failed to get a block reservation from mapping system")
 		return FALSE
 
-	var/turf/bottomleft = proposal.bottom_left_turfs[1]
+	var/turf/bottomleft = proposal.bottom_left_turfs[transit_levels]
 	// Then create a transit docking port in the middle
 	var/coords = M.return_coords(0, 0, dock_dir)
 	/*  0------2

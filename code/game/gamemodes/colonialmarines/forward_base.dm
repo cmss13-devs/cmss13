@@ -117,6 +117,21 @@
 	var/obj/structure/machinery/sentry_holder/landing_zone/forward_base/holder = new(target)
 	holder.deploy_sentry()
 
+/datum/game_mode/colonialmarines/forward_base/is_holding(atom/target)
+	var/turf/location = get_turf(target)
+	if(!location)
+		return FALSE
+	if(SSinterior.in_interior(location))
+		var/datum/interior/interior = SSinterior.get_interior_by_coords(location.x, location.y, location.z)
+		if(interior?.exterior)
+			location = get_turf(interior.exterior)
+	for(var/obj/docking_port/mobile/marine_dropship/shuttle in SSshuttle.mobile)
+		if(!shuttle.forward_base_lz || !is_reserved_level(shuttle.z))
+			continue
+		if(shuttle.is_in_shuttle_bounds(location) || (location in shuttle.assigned_transit?.reserved_area?.reserved_turfs))
+			return TRUE
+	return FALSE
+
 /datum/game_mode/colonialmarines/forward_base/check_win()
 	if(SSticker.current_state != GAME_STATE_PLAYING || round_finished)
 		return
@@ -133,7 +148,7 @@
 		var/living_humans = 0
 		for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
 			var/turf/human_turf = get_turf(human)
-			if(is_ground_level(human_turf?.z) || is_reserved_level(human_turf?.z))
+			if(!is_holding(human) && (is_ground_level(human_turf?.z) || is_reserved_level(human_turf?.z)))
 				living_humans++
 		if(living_humans < main_hive.get_real_total_xeno_count() * HIJACK_RATIO_FOR_TACMAP)
 			main_hive.see_humans_on_tacmap = TRUE

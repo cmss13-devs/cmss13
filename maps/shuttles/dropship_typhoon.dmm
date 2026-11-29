@@ -728,7 +728,10 @@
 	layer = 5;
 	name = "co-pilot seat"
 	},
-/obj/structure/machinery/computer/dropship_weapons/dropship1/small{
+/obj/structure/machinery/computer/dropship_weapons/dropship1{
+	icon = 'icons/obj/structures/machinery/computer.dmi';
+	icon_state = "cameras";
+	density = 0;
 	pixel_x = 8;
 	pixel_y = 8;
 	name = "Typhoon equipment controls"

@@ -1180,11 +1180,6 @@
 	firemission_envelope = new /datum/cas_fire_envelope/uscm_dropship()
 	shuttle_tag = DROPSHIP_ALAMO
 
-/obj/structure/machinery/computer/dropship_weapons/dropship1/small
-	icon = 'icons/obj/structures/machinery/computer.dmi'
-	icon_state = "cameras"
-	density = FALSE
-
 /obj/structure/machinery/computer/dropship_weapons/dropship_omaha
 	name = "\improper 'Omaha' weapons controls"
 	icon = 'icons/obj/structures/machinery/omaha/controls.dmi'

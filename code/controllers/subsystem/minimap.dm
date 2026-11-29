@@ -1442,6 +1442,7 @@ SUBSYSTEM_DEF(minimaps)
 					tacmap_component.on_unset_interaction(queen)
 					tacmap_component.close_popout_tacmaps(queen)
 				else
+					tacmap_component.close_popout_tacmaps(queen)
 					tacmap_component.show_tacmap(queen)
 				return
 	// Is a queen required for tacmap?

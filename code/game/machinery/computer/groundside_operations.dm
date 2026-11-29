@@ -230,6 +230,7 @@
 	usr.set_interaction(src)
 	switch(href_list["operation"])
 		if("mapview")
+			tacmap.close_popout_tacmaps(usr)
 			tacmap.show_tacmap(usr)
 
 		if("announce")

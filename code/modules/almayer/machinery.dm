@@ -95,6 +95,7 @@
 	if(!user.client)
 		return TRUE
 
+	tacmap.close_popout_tacmaps(user)
 	if(tacmap.show_tacmap(user))
 		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(on_move), user)
 	return TRUE

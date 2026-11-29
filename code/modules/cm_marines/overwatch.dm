@@ -777,6 +777,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			if(user in tacmap.interactees)
 				tacmap.on_unset_interaction(user)
 			else
+				tacmap.close_popout_tacmaps(user)
 				tacmap.show_tacmap(user)
 
 		if("dropbomb")

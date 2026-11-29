@@ -134,6 +134,7 @@
 			if(user in tacmap.interactees)
 				tacmap.on_unset_interaction(user)
 			else
+				tacmap.close_popout_tacmaps(user)
 				tacmap.show_tacmap(user)
 			. = TRUE
 

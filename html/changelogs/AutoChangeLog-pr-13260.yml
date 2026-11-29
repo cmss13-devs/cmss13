@@ -1,0 +1,9 @@
+author: "TheDonkified"
+delete-after: True
+changes:
+  - refactor: "Created an IGNITER element for items that can light other objects on fire"
+  - refactor: "Created an IGNITABLE element for atoms that can be lit on fire"
+  - refactor: "Updated a few items like lighters, flares, flamethrowers, and cauteries to use the IGNITER element"
+  - refactor: "Updated a few items like cigarettes and candles to use the IGNITABLE element"
+  - rscadd: "Can now light cigars, cigarettes, and other items with an IGNITABLE trait in a person's mouth as long as you are using an item with an IGNITER trait"
+  - code_imp: "Setup string templates and procs to handle inserting text into string templates"

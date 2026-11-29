@@ -79,6 +79,7 @@
 	if(turf)
 		turf.weeds = src
 		weeded_turf = turf
+		layer = turf.layer == UNDER_WATER_TURF_LAYER ? UNDER_WATER_WEEDS_LAYER : initial(layer)
 		if(turf.is_weedable == HARDLY_WEEDABLE)
 			health *= 0.5
 		SEND_SIGNAL(turf, COMSIG_WEEDNODE_GROWTH) // Currently for weed_food wakeup
@@ -93,12 +94,14 @@
 	if(area && area.linked_lz)
 		AddComponent(/datum/component/resin_cleanup)
 
+
 /obj/effect/alien/weeds/proc/set_turf_weeded(datum/source, turf/T)
 	SIGNAL_HANDLER
 	if(weeded_turf)
 		weeded_turf.weeds = null
 
 	T.weeds = src
+
 
 /obj/effect/alien/weeds/proc/forsaken_handling()
 	SIGNAL_HANDLER
@@ -154,6 +157,8 @@
 
 
 /obj/effect/alien/weeds/Destroy()
+	for(var/atom/thingy in get_turf(src))
+		SEND_SIGNAL(thingy, COMSIG_TURF_WEED_DESTROYED)
 	if(parent)
 		if(istype(parent, /obj/effect/alien/weeds/node/pylon))
 			var/obj/effect/alien/weeds/node/pylon/P = parent

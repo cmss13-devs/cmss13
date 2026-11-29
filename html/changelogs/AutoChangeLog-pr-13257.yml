@@ -1,0 +1,5 @@
+author: "bilary, steelpoint, detectivegoogle"
+delete-after: True
+changes:
+  - rscadd: "A new gamemode variant of Distress Signal, known as Forward Base, has been added to the game. This mode replaces the USS Almayer with a USCM ground base. All shipside personnel are also relocated to this ground base."
+  - rscadd: "Forward Base is currently compatible with Solaris Ridge, Kutjevo Refinery, Chances Claim, LV-624 and LV-1021 Falcons Fury."

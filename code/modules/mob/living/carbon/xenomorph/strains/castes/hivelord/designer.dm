@@ -1,8 +1,13 @@
 /datum/xeno_strain/architect
 	name = HIVELORD_ARCHITECT
-	description = "You give up direct resin building, lose some plasma and health, but gain stronger pheromones and longer vision. You can place up to 36 design nodes: optimized nodes boost building by 50%, flexible nodes reduce plasma cost by 50%, and construct nodes allow anyone to donate plasma to build weedbound resin walls or doors, even on surfaces where we can't normally build. Some castes like hivelord, carrier, burrower and queen can stimulate construct nodes to make thick weedbound variant including gardener drone. You can mark nodes as walls or doors, remotely upgrade weed nodes, control doors, and remove nodes. Using Greater Resin Surge turns all design nodes into weaker reflective walls for temporary hive defense. Your tackle is slightly stronger, causing longer knockdowns."
-	flavor_description = "You are hive's architect, while you no longer build with your own claws, your influence shapes the very foundation of the swarm, allowing it to expand beyond limits."
+	summary = "Direct hive construction from a distance. Design nodes speed up building, reduce plasma costs or let sisters contribute to a structure."
+	description = "We give up direct resin building and lose some plasma and health to gain stronger pheromones and longer vision. We can place up to 36 design nodes: optimized nodes boost building by 50%, flexible nodes reduce plasma cost by 50%, and construct nodes allow anyone to donate plasma to build weedbound resin walls or doors, even on surfaces where we can't normally build. Some castes, like hivelord, carrier, burrower, and queen, can stimulate construct nodes to make thick weedbound variants, including gardener drone. We can mark nodes as walls or doors and remotely upgrade weed nodes, control doors, and remove nodes. Using Greater Resin Surge turns all design nodes into weaker reflective walls for temporary hive defense. Our tackle is slightly stronger, causing longer knockdowns."
+	flavor_description = "You are the hive's architect. While you no longer build with your own claws, your influence shapes the very foundation of the swarm, allowing it to expand and adapt beyond limits."
 	icon_state_prefix = "Architect"
+	health_mod = -XENO_HEALTH_MOD_LARGE
+	phero_mod = XENO_PHERO_MOD_LARGE
+	speed_mod = XENO_SPEED_TIER_3 //Lost 30% plasma in sac, you lost some weight
+	plasma_mod = -(/datum/caste_datum/hivelord::plasma_max * 0.3) //-30% plasma pool
 
 	actions_to_remove = list(
 		/datum/action/xeno_action/activable/secrete_resin/hivelord,
@@ -17,13 +22,13 @@
 		/datum/action/xeno_action/onclick/toggle_design_icons, //macro 4
 		/datum/action/xeno_action/activable/greater_resin_surge, //macro 5
 		/datum/action/xeno_action/onclick/toggle_long_range/architect,
-		/datum/action/xeno_action/active_toggle/toggle_speed,
 		/datum/action/xeno_action/active_toggle/toggle_meson_vision,
 	)
 
 	behavior_delegate_type = /datum/behavior_delegate/hivelord_architect
 
 /datum/xeno_strain/architect/apply_strain(mob/living/carbon/xenomorph/hivelord/hivelord)
+	..() // stat modifiers
 	hivelord.available_design = list(
 		/obj/effect/alien/resin/design/speed_node,
 		/obj/effect/alien/resin/design/cost_node,
@@ -37,6 +42,7 @@
 	hivelord.viewsize = WHISPERER_VIEWRANGE
 	hivelord.health_modifier -= XENO_HEALTH_MOD_LARGE
 	hivelord.phero_modifier += XENO_PHERO_MOD_LARGE
+	hivelord.speed_modifier += XENO_SPEED_TIER_3 //Lost 30% plasma in sac, you lost some weight
 	hivelord.plasmapool_modifier = 0.7 //-30% plasma pool
 	hivelord.tacklestrength_min_modifier += 1
 	hivelord.tacklestrength_max_modifier += 1
@@ -89,6 +95,7 @@
 //------------------------------------------//
 
 /datum/action/xeno_action/activable/greater_resin_surge
+	ability_description = "Temporarily turn your design nodes into reflective resin walls."
 	name = "Greater Resin Surge (150)"
 	action_icon_state = "greater_resin_surge"
 	plasma_cost = 150
@@ -161,6 +168,8 @@
 //------------------------------------------//
 
 /datum/action/xeno_action/activable/place_design
+	ability_stats_type = /datum/xeno_ability_stats/activable_place_design
+	ability_description = "Apply the selected design action to a node or structure from a distance."
 	name = "Influence"
 	action_icon_state = "secrete_resin"
 	plasma_cost = 0
@@ -172,6 +181,18 @@
 	var/max_reach = 10
 	/// Toggle state for design icon.
 	var/design_toggle = TRUE
+
+XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/place_design)
+	return list(
+		XENO_STAT_TILES(max_reach, "Range"),
+	)
+
+/datum/action/xeno_action/verb/place_design()
+	set category = "Alien"
+	set name = "Place Design"
+	set hidden = TRUE
+	var/action_name = "Place Design"
+	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/activable/place_design/use_ability(atom/target_atom, mods, use_plasma = TRUE, message = TRUE)
 	var/mob/living/carbon/xenomorph/xeno = owner
@@ -234,7 +255,7 @@
 			return
 
 		if(target_node.hivenumber != xeno.hivenumber)
-			to_chat(xeno, SPAN_XENOWARNING("This node does not belong to your hive!"))
+			to_chat(xeno, SPAN_XENOWARNING("This node does not belong to our hive!"))
 			return
 
 		if(target_node.bound_xeno != xeno)
@@ -247,7 +268,7 @@
 		return
 
 	if(length(xeno.current_design) >= xeno.max_design_nodes) //Check if there are more nodes than length that was defined
-		to_chat(xeno, SPAN_XENOWARNING("We cannot sustain another node, one will wither away to allow this one to live!"))
+		to_chat(xeno, SPAN_XENOWARNING("We cannot sustain another node! Another node must wither away to allow this one to live!"))
 		var/obj/effect/alien/resin/design/old_design = xeno.current_design[1] //Check with node is first for deletion on list
 		xeno.current_design.Remove(old_design) //Removes first node stored inside list
 		qdel(old_design) //Delete node.
@@ -305,7 +326,7 @@
 			return
 		if(!check_and_use_plasma_owner(plasma_cost))
 			return
-		xeno.visible_message(SPAN_XENONOTICE("\The [xeno] channels nutrients and shapes it into a node!"))
+		xeno.visible_message(SPAN_XENONOTICE("[xeno] channels nutrients and shapes it into a node!"))
 		var/obj/effect/alien/resin/design/design = new xeno.selected_design(target_weeds.loc, target_weeds, xeno) //Create node you selected from list
 		if(!design)
 			to_chat(xeno, SPAN_XENOHIGHDANGER("Couldn't find node to place! Contact a coder!"))
@@ -329,7 +350,7 @@
 			return
 		if(!check_and_use_plasma_owner(plasma_cost))
 			return
-		xeno.visible_message(SPAN_XENONOTICE("The [xeno] channels nutrients and shapes it into a node!"))
+		xeno.visible_message(SPAN_XENONOTICE("[xeno] channels nutrients and shapes it into a node!"))
 		var/obj/effect/alien/resin/design/design = new xeno.selected_design(target_weeds.loc, target_weeds, xeno)
 		if(!design)
 			to_chat(xeno, SPAN_XENOHIGHDANGER("Couldn't find placeholder to place! Contact a coder!"))
@@ -355,7 +376,7 @@
 			return
 		if(!check_and_use_plasma_owner(plasma_cost))
 			return
-		xeno.visible_message(SPAN_XENONOTICE("The [xeno] channels nutrients and shapes it into a node!"))
+		xeno.visible_message(SPAN_XENONOTICE("[xeno] channels nutrients and shapes it into a node!"))
 		var/obj/effect/alien/resin/design/design = new xeno.selected_design(target_weeds.loc, target_weeds, xeno)
 		if(!design)
 			to_chat(xeno, SPAN_XENOHIGHDANGER("Couldn't find placeholder to place! Contact a coder!"))
@@ -408,6 +429,7 @@
 //------------------------------------------//
 
 /datum/action/xeno_action/onclick/toggle_design_icons
+	ability_description = "Switch the design mark between a resin wall and a door."
 	name = "Change Design Mark"
 	action_icon_state = "design_mark_1"
 	plasma_cost = 0
@@ -455,6 +477,7 @@
 //------------------------------------------//
 
 /datum/action/xeno_action/onclick/change_design
+	ability_description = "Choose which node or resin operation Influence will apply."
 	name = "Choose Action"
 	action_icon_state = "static_speednode"
 	plasma_cost = 0

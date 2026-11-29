@@ -20,6 +20,7 @@
 	behavior_delegate_type = /datum/behavior_delegate/defender_steelcrest
 
 /datum/xeno_strain/steel_crest/apply_strain(mob/living/carbon/xenomorph/defender/defender)
+	..()
 	defender.damage_modifier -= XENO_DAMAGE_MOD_VERY_SMALL
 	defender.recalculate_stats()
 

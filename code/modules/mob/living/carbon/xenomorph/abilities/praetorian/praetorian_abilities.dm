@@ -310,7 +310,7 @@ XENO_ABILITY_STATS(activable_prae_tail_trip, datum/action/xeno_action/activable/
 	xeno_cooldown = 2 SECONDS
 
 XENO_ABILITY_STATS(praetorian_spit, datum/action/xeno_action/activable/xeno_spit/praetorian)
-	var/shield = /datum/behavior_delegate/praetorian_base::max_shield
+	var/shield = /datum/behavior_delegate/praetorian_base::maximum_shield
 	return list(
 		XENO_STAT_VALUE("Maximum shield", shield, "shield", "."),
 	) + projectile_stats(/datum/ammo/xeno/acid/praetorian) + praetorian_acid_stats()

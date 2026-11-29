@@ -166,15 +166,6 @@ You must still listen to the queen.
 	var/rush_speed_buff = FALSE
 	var/rush_armor_buff = FALSE
 
-	// Used by append_to_start()
-	var/roar_damage = 0
-	var/roar_speed = 0
-	var/roar_buff = FALSE
-	var/rush_speed = 0
-	var/rush_armor = 0
-	var/rush_speed_buff = FALSE
-	var/rush_armor_buff = FALSE
-
 /datum/behavior_delegate/predalien_base/preview_resource_amount()
 	return kills
 

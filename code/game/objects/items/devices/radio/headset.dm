@@ -1130,7 +1130,7 @@
 						"Delta SL" = TRACKER_DSL,
 						"Echo SL" = TRACKER_ESL,
 						"Foxtrot SL" = TRACKER_FSL,
-						"Intel SL" = TRACKER_ISL
+						"Intel SL" = TRACKER_ISL,
 					)
 				if(JOB_SQUAD_MEDIC)
 					name = "marine hospital corpsman " + name

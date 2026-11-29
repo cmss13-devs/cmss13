@@ -3,7 +3,7 @@
 /client/var/using_popout_tacmap = FALSE
 
 /client/proc/using_tacmap()
-	return using_main_tacmap || using_popout_tacmap
+	return using_main_tacmap || using_popout_tacmap || (locate(/atom/movable/screen/minimap) in screen)
 
 /**
 	Tacmap component
@@ -125,9 +125,9 @@
 	UnregisterSignal(user.client, COMSIG_CLIENT_CEILING_PREF_CHANGED)
 
 /datum/component/tacmap/proc/show_tacmap(mob/user)
-	if (user.client.using_tacmap())
+	if(user.client.using_tacmap())
 		to_chat(user.client, SPAN_WARNING("You're already using a tacmap. Close it to open another one."))
-		return
+		return FALSE
 
 	// Get ceiling respective minimap
 	RegisterSignal(user.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
@@ -183,6 +183,7 @@
 		)
 
 	user.client.using_main_tacmap = TRUE
+	return TRUE
 
 /// SIGNAL_HANDLER for COMSIG_CLIENT_CEILING_PREF_CHANGED
 /datum/component/tacmap/proc/on_ceiling_change(client/target, ceiling_setting)

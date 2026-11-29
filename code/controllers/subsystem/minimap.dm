@@ -1179,8 +1179,12 @@ SUBSYSTEM_DEF(minimaps)
 			to_chat(owner, SPAN_WARNING("Minimap data is not available for this area yet. Please try again in a moment."))
 			return FALSE
 
-	if(!minimap_displayed && !isobserver(owner) && owner.is_mob_incapacitated())
-		return FALSE
+	if(!minimap_displayed)
+		if(!isobserver(owner) && owner.is_mob_incapacitated())
+			return FALSE
+		if(owner.client?.using_tacmap())
+			to_chat(owner, SPAN_WARNING("You're already using a tacmap. Close it to open another one."))
+			return FALSE
 
 	return toggle_minimap()
 

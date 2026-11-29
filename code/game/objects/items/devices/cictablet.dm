@@ -19,6 +19,7 @@
 
 	///flags that we want to be shown when you interact with this table
 	var/minimap_flag = MINIMAP_FLAG_USCM
+	var/datum/component/tacmap/tacmap
 
 	COOLDOWN_DECLARE(announcement_cooldown)
 	COOLDOWN_DECLARE(distress_cooldown)
@@ -28,7 +29,11 @@
 		add_pmcs = FALSE
 	else if(SSticker.current_state < GAME_STATE_PLAYING)
 		RegisterSignal(SSdcs, COMSIG_GLOB_MODE_PRESETUP, PROC_REF(disable_pmc))
-	AddComponent(/datum/component/tacmap, has_drawing_tools=TRUE, minimap_flag=minimap_flag, has_update=TRUE)
+	tacmap = AddComponent(/datum/component/tacmap, has_drawing_tools=TRUE, minimap_flag=minimap_flag, has_update=TRUE)
+	return ..()
+
+/obj/item/device/cotablet/Destroy()
+	tacmap = null
 	return ..()
 
 /obj/item/device/cotablet/proc/disable_pmc()
@@ -46,9 +51,9 @@
 		to_chat(user, SPAN_DANGER("Access denied."))
 
 /obj/item/device/cotablet/ui_close(mob/user)
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.on_unset_interaction(user)
-	tacmap_component.close_popout_tacmaps(user)
+	if(tacmap) // It could be destroyed now
+		tacmap.on_unset_interaction(user)
+		tacmap.close_popout_tacmaps(user)
 
 /obj/item/device/cotablet/ui_static_data(mob/user)
 	var/list/data = list()
@@ -126,12 +131,10 @@
 			. = TRUE
 
 		if("mapview")
-			var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-
-			if(user in tacmap_component.interactees)
-				tacmap_component.on_unset_interaction(user)
+			if(user in tacmap.interactees)
+				tacmap.on_unset_interaction(user)
 			else
-				tacmap_component.show_tacmap(user)
+				tacmap.show_tacmap(user)
 			. = TRUE
 
 		if("evacuation_start")

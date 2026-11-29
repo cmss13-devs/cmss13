@@ -39,6 +39,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 	var/marine_filter_enabled = TRUE
 	var/faction = FACTION_MARINE
 	var/obj/structure/orbital_cannon/current_orbital_cannon
+	var/datum/component/tacmap/tacmap
 
 	var/minimap_flag = MINIMAP_FLAG_USCM
 	var/list/possible_options = list("Blue" = "crtblue", "Green" = "crtgreen", "Yellow" = "crtyellow", "Red" = "crtred", "Purple" = "crtpurple")
@@ -87,15 +88,15 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 		current_orbital_cannon = GLOB.almayer_orbital_cannon
 		ob_cannon_safety = GLOB.ob_cannon_safety
 
-	AddComponent(/datum/component/tacmap, has_drawing_tools=TRUE, minimap_flag=minimap_flag, has_update=TRUE, drawing=TRUE)
+	tacmap = AddComponent(/datum/component/tacmap, has_drawing_tools=TRUE, minimap_flag=minimap_flag, has_update=TRUE, drawing=TRUE)
 
 /obj/structure/machinery/computer/overwatch/Destroy()
 	GLOB.active_overwatch_consoles -= src
 	current_orbital_cannon = null
 	concurrent_users = null
-	if(!camera_holder)
-		return ..()
-	disconnect_holder()
+	tacmap = null
+	if(camera_holder)
+		disconnect_holder()
 	return ..()
 
 /obj/structure/machinery/computer/overwatch/groundside_operations/Destroy()
@@ -106,9 +107,8 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 	GLOB.active_overwatch_consoles -= src
 	current_orbital_cannon = null
 	concurrent_users = null
-	if(!camera_holder)
-		return ..()
-	disconnect_holder()
+	if(camera_holder)
+		disconnect_holder()
 	return ..()
 
 /obj/structure/machinery/computer/overwatch/proc/connect_holder(new_holder)
@@ -774,11 +774,10 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			return TRUE
 
 		if("tacmap_unpin")
-			var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-			if(user in tacmap_component.interactees)
-				tacmap_component.on_unset_interaction(user)
+			if(user in tacmap.interactees)
+				tacmap.on_unset_interaction(user)
 			else
-				tacmap_component.show_tacmap(user)
+				tacmap.show_tacmap(user)
 
 		if("dropbomb")
 			if(isnull(params["x"]) || isnull(params["y"]) || isnull(params["z"]))
@@ -1279,9 +1278,9 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 	..()
 	if(user.interactee == src)
 		user.unset_interaction()
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.on_unset_interaction(user)
-	tacmap_component.close_popout_tacmaps(user)
+	if(tacmap) // It could be destroyed now
+		tacmap.on_unset_interaction(user)
+		tacmap.close_popout_tacmaps(user)
 
 /// checks if the human has an overwatch camera at all
 /obj/structure/machinery/computer/overwatch/proc/marine_has_camera(mob/living/carbon/human/marine)

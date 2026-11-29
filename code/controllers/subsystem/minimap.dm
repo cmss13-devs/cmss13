@@ -1436,7 +1436,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(isqueen(xeno) && minimap_flags == MINIMAP_FLAG_XENO)
 		var/mob/living/carbon/xenomorph/queen/queen = xeno
 		if(queen.ovipositor)
-			var/datum/component/tacmap/tacmap_component = queen.GetComponent(/datum/component/tacmap)
+			var/datum/component/tacmap/tacmap_component = queen.tacmap
 			if(tacmap_component)
 				if(queen in tacmap_component.interactees)
 					tacmap_component.on_unset_interaction(queen)

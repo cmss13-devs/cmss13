@@ -38,6 +38,7 @@
 	var/registered = FALSE
 
 	var/minimap_flag = MINIMAP_FLAG_USCM
+	var/datum/component/tacmap/tacmap
 	/// tacmap embedded in the console's ui
 	var/datum/tacmap_holder/tacmap_holder
 	/// client ceiling layers used by the user viewing this console.
@@ -65,10 +66,11 @@
 
 	// camera setup
 	AddComponent(/datum/component/camera_manager)
-	AddComponent(/datum/component/tacmap, has_drawing_tools = FALSE, minimap_flag = minimap_flag, has_update = TRUE)
+	tacmap = AddComponent(/datum/component/tacmap, has_drawing_tools = FALSE, minimap_flag = minimap_flag, has_update = TRUE)
 	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR)
 
 /obj/structure/machinery/computer/dropship_weapons/Destroy()
+	tacmap = null
 	QDEL_LIST_ASSOC_VAL(ceiling_layers)
 	QDEL_NULL(tacmap_holder)
 	if(selected_cas_signal)
@@ -103,8 +105,7 @@
 /obj/structure/machinery/computer/dropship_weapons/on_unset_interaction(mob/user)
 	. = ..()
 
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.on_unset_interaction(user)
+	tacmap.on_unset_interaction(user)
 
 /obj/structure/machinery/computer/dropship_weapons/attack_hand(mob/user)
 	if(..())
@@ -189,24 +190,22 @@
 
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-		if(tacmap_component)
-			if(!tacmap_holder)
-				var/list/ground_zlevels = SSmapping.levels_by_trait(ZTRAIT_GROUND)
-				if(length(ground_zlevels))
-					tacmap_holder = new(null, ground_zlevels[1], minimap_flag, popup=FALSE, drawing=TRUE, uncached=TRUE)
-					tacmap_component.is_embedded = TRUE
-			if(tacmap_holder?.map)
-				var/matrix/transform = matrix()
-				transform.Translate(-16, 14)
-				tacmap_holder.map.transform = transform
-				tacmap_holder.map.del_on_map_removal = FALSE
-				user.client.register_map_obj(tacmap_holder.map)
-				var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
-				ceiling_layers[user] = ceiling_layer
-				user.client.register_map_obj(ceiling_layer)
-			else
-				QDEL_NULL(tacmap_holder)
+		if(!tacmap_holder)
+			var/list/ground_zlevels = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+			if(length(ground_zlevels))
+				tacmap_holder = new(null, ground_zlevels[1], minimap_flag, popup=FALSE, drawing=TRUE, uncached=TRUE)
+				tacmap.is_embedded = TRUE
+		if(tacmap_holder?.map)
+			var/matrix/transform = matrix()
+			transform.Translate(-16, 14)
+			tacmap_holder.map.transform = transform
+			tacmap_holder.map.del_on_map_removal = FALSE
+			user.client.register_map_obj(tacmap_holder.map)
+			var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
+			ceiling_layers[user] = ceiling_layer
+			user.client.register_map_obj(ceiling_layer)
+		else
+			QDEL_NULL(tacmap_holder)
 		SEND_SIGNAL(src, COMSIG_CAMERA_REGISTER_UI, user)
 		ui = new(user, src, "DropshipWeaponsConsole", "Weapons Console")
 		ui.open()
@@ -214,9 +213,9 @@
 /obj/structure/machinery/computer/dropship_weapons/ui_close(mob/user)
 	. = ..()
 
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	if(tacmap_component)
-		tacmap_component.on_unset_interaction(user)
+	if(tacmap) // It could be destroyed now
+		tacmap.close_popout_tacmaps(user)
+		tacmap.on_unset_interaction(user)
 	unregister_tacmap(user)
 	SEND_SIGNAL(src, COMSIG_CAMERA_UNREGISTER_UI, user)
 	simulation.stop_watching(user)

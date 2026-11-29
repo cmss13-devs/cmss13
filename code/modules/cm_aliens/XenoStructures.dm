@@ -1658,7 +1658,7 @@
 	if(ishuman(user))
 		. += SPAN_NOTICE("On closer examination, this node looks like it has a big green oozing bulb at its center, making the weeds under it twitch...")
 	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We sense that building on top of this node will speed up your construction speed by [SPAN_BOLDNOTICE("50%")].")
+		. += SPAN_NOTICE("We sense that building on top of this node will speed up our construction speed by [SPAN_BOLDNOTICE("50%")].")
 		. += SPAN_HELPFUL("Hologram visible on node will NOT override builder selected structure.")
 
 //-----// Design Cost Node //-----//
@@ -1804,18 +1804,18 @@
 
 	var/total_plasma_cost = get_total_plasma_cost(xeno)
 	if(xeno.plasma_stored < total_plasma_cost)
-		to_chat(xeno, SPAN_WARNING("We lack the plasma to feed this node. [xeno.plasma_stored]/[total_plasma_cost]"))
+		to_chat(xeno, SPAN_WARNING("We need [total_plasma_cost - xeno.plasma_stored] more plasma to feed this node."))
 		return
 
 	xeno.plasma_stored -= total_plasma_cost
-	to_chat(xeno, SPAN_NOTICE("Our action activates the node, it latches onto us and it forcefully consumes [total_plasma_cost] of our plasma."))
+	to_chat(xeno, SPAN_NOTICE("We activate the node, it latches onto us and it forcefully consumes [total_plasma_cost] of our plasma."))
 
 	begin_construction(xeno)
 
 /obj/effect/alien/resin/design/construct_node/attackby(obj/item/item, mob/user)
 	if(isxeno(user) && user.a_intent != INTENT_HARM)
 		//Do NOT call attack_hand here — that bypasses destruction
-		to_chat(user, SPAN_NOTICE("You examine the node curiously, but nothing happens."))
+		to_chat(user, SPAN_NOTICE("We examine the node curiously, but nothing happens."))
 		return
 
 	. = ..()
@@ -1845,7 +1845,7 @@
 		return FALSE
 
 	if(xeno.hivenumber != src.hivenumber)
-		to_chat(xeno, SPAN_WARNING("This construct node does not belong to your hive."))
+		to_chat(xeno, SPAN_WARNING("This construct node does not belong to our hive."))
 		return FALSE
 
 	if(!mark_meaning)
@@ -1893,7 +1893,7 @@
 	if(isxeno(user) || isobserver(user))
 		var/mob/living/carbon/xenomorph/xeno = user
 		var/total_plasma_cost = get_total_plasma_cost(xeno)
-		. += SPAN_NOTICE("We sense that feeding [SPAN_BOLDNOTICE("[total_plasma_cost]")] plasma to this node will cause it to secrete a [SPAN_BOLDNOTICE("[mark_meaning]")]. The secretion thickness depends on the weeds it is placed on; hive weeds and hardened weeds produce a thicker variant. It will also become thicker if plasma is donated by a Queen, Hivelord, Burrower, Carrier, or Gardener.")
+		. += SPAN_NOTICE("We sense that feeding [SPAN_BOLDNOTICE("[total_plasma_cost]")] plasma with our hand to this node will secrete a [SPAN_BOLDNOTICE("[mark_meaning]")]. The secretion thickness depends on the weeds it is placed on; hive weeds and hardened weeds produce a thicker variant. It will also become thicker if plasma is donated by a Queen, Hivelord, Burrower, Carrier, or Gardener.")
 		. += SPAN_HELPFUL("Select Help intent and click on node to donate plasma.")
 
 //-------------------------------------//

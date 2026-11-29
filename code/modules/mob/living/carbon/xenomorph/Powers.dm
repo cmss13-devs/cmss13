@@ -121,8 +121,6 @@
 			return TRUE
 
 	// Weed check after thickening check for thickening walls and doors without weeds underneath.
-
-	var/turf/current_turf = get_turf(target)
 	if(!current_turf)
 		return
 	var/obj/effect/alien/weeds/alien_weeds = current_turf.weeds

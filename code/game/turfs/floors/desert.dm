@@ -188,9 +188,6 @@
 /turf/open/desert/desert_shore/get_all_possible_icon_files()
 	return list('icons/turf/floors/desert_water.dmi', 'icons/turf/floors/desert_water_transition.dmi', 'icons/turf/floors/desert_water_toxic.dmi')
 
-/turf/open/desert/desert_shore/get_all_possible_icon_files()
-	return list('icons/turf/floors/desert_water.dmi', 'icons/turf/floors/desert_water_transition.dmi', 'icons/turf/floors/desert_water_toxic.dmi')
-
 /turf/open/desert/desert_shore/desert_shore1
 	name = "shore"
 	icon_state = "shore1"

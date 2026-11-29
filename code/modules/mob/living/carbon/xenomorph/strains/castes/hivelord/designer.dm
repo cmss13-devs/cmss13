@@ -6,7 +6,7 @@
 	icon_state_prefix = "Architect"
 	health_mod = -XENO_HEALTH_MOD_LARGE
 	phero_mod = XENO_PHERO_MOD_LARGE
-	speed_mod = XENO_SPEED_TIER_3 //Lost 30% plasma in sac, you lost some weight
+	speed_mod = XENO_SPEED_DESIGNER //Lost 30% plasma in sac, you lost some weight
 	plasma_mod = -(/datum/caste_datum/hivelord::plasma_max * 0.3) //-30% plasma pool
 
 	actions_to_remove = list(
@@ -42,7 +42,7 @@
 	hivelord.viewsize = WHISPERER_VIEWRANGE
 	hivelord.health_modifier -= XENO_HEALTH_MOD_LARGE
 	hivelord.phero_modifier += XENO_PHERO_MOD_LARGE
-	hivelord.speed_modifier += XENO_SPEED_TIER_3 //Lost 30% plasma in sac, you lost some weight
+	hivelord.speed_modifier += XENO_SPEED_DESIGNER //Lost 30% plasma in sac, you lost some weight
 	hivelord.plasmapool_modifier = 0.7 //-30% plasma pool
 	hivelord.tacklestrength_min_modifier += 1
 	hivelord.tacklestrength_max_modifier += 1
@@ -186,13 +186,6 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 	return list(
 		XENO_STAT_TILES(max_reach, "Range"),
 	)
-
-/datum/action/xeno_action/verb/place_design()
-	set category = "Alien"
-	set name = "Place Design"
-	set hidden = TRUE
-	var/action_name = "Place Design"
-	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/activable/place_design/use_ability(atom/target_atom, mods, use_plasma = TRUE, message = TRUE)
 	var/mob/living/carbon/xenomorph/xeno = owner

@@ -101,7 +101,12 @@
 "cW" = (
 /obj/structure/machinery/light/dropship/double,
 /obj/effect/attach_point/crew_weapon/dropship_omaha/floor{
-	attach_id = 8
+	attach_id = 8;
+	dir = 4
+	},
+/obj/deployer/shuttle/dropship/hardpoints/omaha{
+	map_offset_x = 0;
+	map_offset_y = 0
 	},
 /turf/open/shuttle/dropship/omaha/marked,
 /area/shuttle/multiz/drop_omaha/omaha)
@@ -786,7 +791,8 @@
 	},
 /obj/deployer/shuttle/dropship/roof_loader/omaha,
 /obj/effect/attach_point/crew_weapon/dropship_omaha/floor{
-	attach_id = 7
+	attach_id = 7;
+	dir = 4
 	},
 /turf/open/shuttle/dropship/omaha/marked,
 /area/shuttle/multiz/drop_omaha/omaha)
@@ -1195,6 +1201,14 @@
 /obj/structure/machinery/computer/dropship_weapons/dropship_omaha{
 	pixel_x = -17;
 	pixel_y = -8
+	},
+/obj/structure/transmitter/rotary{
+	name = "Omaha Telephone";
+	layer = 3.03;
+	pixel_x = 11;
+	pixel_y = 16;
+	phone_category = "Dropship";
+	phone_id = "Omaha"
 	},
 /obj/structure/shuttle/part/dropship_omaha/transparent/cockpit/nose_02,
 /obj/structure/pipes/vents/dropship/panel_full,

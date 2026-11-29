@@ -648,6 +648,10 @@
 /obj/effect/attach_point/crew_weapon/dropship_midway/floor{
 	attach_id = 8
 	},
+/obj/deployer/shuttle/dropship/hardpoints/midway{
+	map_offset_x = 0;
+	map_offset_y = 0
+	},
 /obj/structure/pipes/standard/manifold/hidden/supply{
 	dir = 1
 	},
@@ -775,6 +779,14 @@
 /obj/structure/machinery/computer/dropship_weapons/dropship_midway{
 	pixel_y = -8;
 	pixel_x = -17
+	},
+/obj/structure/transmitter/rotary{
+	name = "Midway Telephone";
+	layer = 3.03;
+	pixel_x = 11;
+	pixel_y = 16;
+	phone_category = "Dropship";
+	phone_id = "Midway"
 	},
 /obj/structure/bed/chair/vehicle/omaha_pilot{
 	dir = 1;

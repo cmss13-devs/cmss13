@@ -634,6 +634,7 @@
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
 	icon_state = "ramp_control"
 	id = "aft_ramp"
+	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_MARINE_SENIOR)
 	var/dropship_id
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
 	var/list/first_ramps = list()
@@ -921,6 +922,7 @@
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
 	icon_state = "ramp_control"
 	id = "aft_ramp"
+	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_MARINE_SENIOR)
 	normaldoorcontrol = CONTROL_NORMAL_DOORS
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
 	var/obj/structure/machinery/door_control/shuttle_ramp/linked_ramp_control

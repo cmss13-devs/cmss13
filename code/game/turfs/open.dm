@@ -1443,6 +1443,30 @@
 	name = "floor"
 	icon_state = "rasputin1"
 	var/linked_door
+	var/exterior = FALSE
+// No. You can not hide in a stasis bag to avoid being flung off the DS
+/turf/open/shuttle/dropship/Entered(atom/movable/occupant, atom/old_loc)
+	. = ..()
+	if(old_loc)
+		eject_exterior_occupant(occupant)
+
+/turf/open/shuttle/dropship/lateShuttleMove(turf/oldT)
+	. = ..()
+	if(!exterior || !is_reserved_level(z))
+		return
+	for(var/atom/movable/occupant in src)
+		eject_exterior_occupant(occupant)
+
+/turf/open/shuttle/dropship/proc/eject_exterior_occupant(atom/movable/occupant)
+	if(!exterior || !is_reserved_level(z) || occupant.anchored || isobserver(occupant))
+		return
+	if(!isobj(occupant) && !isliving(occupant))
+		return
+	for(var/direction in GLOB.cardinals)
+		var/turf/open/space/transit/dropship/transit = get_step(src, direction)
+		if(istype(transit))
+			occupant.forceMove(transit)
+			return
 
 /turf/open/shuttle/dropship/light_grey_single_wide_left_to_right
 	icon_state = "floor8"
@@ -1534,6 +1558,7 @@
 
 /turf/open/shuttle/dropship/omaha/external
 	icon_state = "external"
+	exterior = TRUE
 
 /turf/open/shuttle/dropship/omaha/marked
 	icon_state = "marked"
@@ -1610,6 +1635,7 @@
 
 /turf/open/shuttle/dropship/midway/external
 	icon_state = "external"
+	exterior = TRUE
 
 /turf/open/shuttle/dropship/midway/marked
 	icon_state = "marked"

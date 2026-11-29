@@ -390,7 +390,13 @@
 	deployed_turret.turned_on = TRUE
 
 	if(ship_base.base_category == DROPSHIP_WEAPON)
-		deployed_turret.forceMove(get_step(src, dir))
+		if(ship_base.linked_bottom_point)
+			deployed_turret.forceMove(get_step(SSmapping.get_turf_below(loc), dir))
+			deployed_turret.setDir(dir)
+			deployed_turret.pixel_x = 0
+			deployed_turret.pixel_y = 0
+		else
+			deployed_turret.forceMove(get_step(src, dir))
 	else
 		deployed_turret.forceMove(src.loc)
 		deployed_turret.pixel_x = ship_base.pixel_x
@@ -568,17 +574,23 @@
 		playsound(loc, 'sound/machines/hydraulics_1.ogg', 40, 1)
 		deployment_cooldown = world.time + 20
 		if(ship_base.base_category == DROPSHIP_WEAPON)
-			switch(dir)
-				if(NORTH)
-					var/step_contents = get_step(src, EAST).contents
-					if(locate(/obj/structure) in step_contents)
-						deployed_mg.forceMove(get_step(src, WEST))
-					else
-						deployed_mg.forceMove(get_step(src, EAST))
-				if(EAST)
-					deployed_mg.forceMove(get_step(src, SOUTH))
-				if(WEST)
-					deployed_mg.forceMove(get_step(src, SOUTH))
+			if(ship_base.linked_bottom_point)
+				deployed_mg.forceMove(get_step(SSmapping.get_turf_below(loc), dir))
+				deployed_mg.setDir(dir)
+				deployed_mg.pixel_x = 0
+				deployed_mg.pixel_y = 0
+			else
+				switch(dir)
+					if(NORTH)
+						var/step_contents = get_step(src, EAST).contents
+						if(locate(/obj/structure) in step_contents)
+							deployed_mg.forceMove(get_step(src, WEST))
+						else
+							deployed_mg.forceMove(get_step(src, EAST))
+					if(EAST)
+						deployed_mg.forceMove(get_step(src, SOUTH))
+					if(WEST)
+						deployed_mg.forceMove(get_step(src, SOUTH))
 		else
 			deployed_mg.forceMove(src.loc)
 			deployed_mg.pixel_x = ship_base.pixel_x

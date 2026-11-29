@@ -149,6 +149,11 @@
 		else
 			icon_state = "[initial(icon_state)]"
 
+/obj/effect/attach_point_dummy/attack_hand(mob/user)
+	if(linked_attach_point.installed_equipment)
+		return linked_attach_point.installed_equipment.attack_hand(user)
+	return ..()
+
 /obj/effect/attach_point_dummy/attackby(obj/item/I, mob/user)
 	if(linked_attach_point.installed_equipment)
 		if(isxeno(user))

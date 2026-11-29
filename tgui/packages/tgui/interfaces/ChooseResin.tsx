@@ -57,6 +57,7 @@ export const ChooseResin = (props) => {
         >
           <Section
             title={`Nodes: ${nodes}`}
+            fitted
             buttons={
               <Button
                 color="transparent"
@@ -65,6 +66,7 @@ export const ChooseResin = (props) => {
                 selected={nodes}
                 onClick={() => act('clear_nodes')}
                 icon="eject"
+                mb
               />
             }
           />

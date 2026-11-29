@@ -60,8 +60,10 @@
 	for(var/obj/docking_port/stationary/marine_dropship/dock in SSshuttle.stationary)
 		if(!is_ground_level(dock.z) || dock.faction != FACTION_MARINE)
 			continue
-		var/turf/cabin_turf = SSmapping.get_turf_above(get_turf(dock))
-		dock.forceMove(cabin_turf)
+		var/turf/cabin_turf = get_turf(dock)
+		if(!istype(cabin_turf, /turf/open_space))
+			cabin_turf = SSmapping.get_turf_above(cabin_turf)
+			dock.forceMove(cabin_turf)
 		dock.area_type = cabin_turf.loc.type
 		dock.width = 17
 		dock.height = 24

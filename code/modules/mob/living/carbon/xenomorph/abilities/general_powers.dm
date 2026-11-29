@@ -369,7 +369,7 @@
 		to_chat(owner, SPAN_XENOWARNING("This area is too far away to affect!"))
 		return
 	apply_cooldown()
-	switch(xeno_owner.build_resin(target, thick, make_message, plasma_cost != 0, build_speed_mod))
+	switch(xeno_owner.build_resin(target, null, thick, make_message, plasma_cost != 0, build_speed_mod))
 		if(SECRETE_RESIN_INTERRUPT)
 			if(xeno_cooldown || xeno_cooldown_interrupt_penalty)
 				apply_cooldown_override(xeno_cooldown + xeno_cooldown_interrupt_penalty)
@@ -378,7 +378,20 @@
 			if(xeno_cooldown)
 				apply_cooldown_override(xeno_cooldown_fail)
 			return FALSE
+		if(SECRETE_RESIN_SUCCESS) // Try to fill nearby nodes after building.
+			var/obj/effect/fill_spot/spot_nearby = locate() in get_turf(owner)
+			if(spot_nearby)
+				spot_nearby.try_fill_node(xeno_owner)
 	return TRUE
+
+/datum/action/xeno_action/activable/secrete_resin/life_tick()
+	. = ..()
+	if(owner.action_busy)
+		return
+	var/obj/effect/fill_spot/fill_spot = locate() in get_turf(owner)
+	if(!fill_spot)
+		return
+	fill_spot.try_fill_node(owner)
 
 // leader Marker
 
@@ -411,6 +424,13 @@
 	if(!xeno.hive.living_xeno_queen || !SSmapping.same_z_map(xeno.hive.living_xeno_queen.z, xeno.z))
 		to_chat(xeno, SPAN_XENOWARNING("Our psychic link is gone, the Queen is either dead or too far away!"))
 		return
+
+	var/turf/view_origin = get_turf(xeno.client ? xeno.client.get_eye() : xeno)
+	var/fog_z = min(view_origin.z, target_turf.z)
+	for(var/turf/path_turf as anything in get_line(view_origin, target_turf, include_start_atom = FALSE))
+		if(IS_OPAQUE_TURF(path_turf) || (locate(/obj/structure/blocker/fog) in locate(path_turf.x, path_turf.y, fog_z)))
+			to_chat(xeno, SPAN_XENOWARNING("We cannot see that location clearly enough to mark it."))
+			return FALSE
 
 	var/tally = 0
 

@@ -475,7 +475,6 @@
 		var/list/ground_zlevels = SSmapping.levels_by_trait(ZTRAIT_GROUND)
 		if(length(ground_zlevels))
 			tacmap_holder = new(null, ground_zlevels[1], MINIMAP_FLAG_USCM, drawing = TRUE, popup = FALSE, uncached = TRUE)
-			tacmap_component.is_embedded = TRUE
 
 	if(!tacmap_holder?.map)
 		QDEL_NULL(tacmap_holder)

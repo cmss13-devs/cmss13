@@ -264,6 +264,9 @@
 		return
 
 	new /obj/effect/alien/resin/building_node(get_turf(target), src, resin_construct.type)
+
+	SEND_SIGNAL(src, COMSIG_XENO_CREATE_BUILDING_NODE)
+
 	return SECRETE_RESIN_NODE
 
 /obj/effect/alien/resin/building_node
@@ -321,6 +324,7 @@
 	node_image = new /obj/effect/client_image_holder/resin_building_node(get_turf(src), list(planter_xeno), resin_type, src, ovi_node)
 
 /obj/effect/alien/resin/building_node/Destroy()
+	SEND_SIGNAL(planter, COMSIG_XENO_BUILDING_NODE_DESTROYED)
 	QDEL_NULL_LIST(fill_spots)
 	QDEL_NULL(node_image)
 	var/mob/living/carbon/xenomorph/planter_xeno = planter

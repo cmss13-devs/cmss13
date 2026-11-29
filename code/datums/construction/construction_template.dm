@@ -48,7 +48,8 @@
 		return
 	to_chat(xeno, SPAN_NOTICE("We begin adding \the plasma to \the [name]."))
 	xeno_attack_delay(xeno)
-	if(!do_after(xeno, 40, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+	// Less plasma = Faster
+	if(!do_after(xeno, min(0.01 * xeno.plasma_stored, 4 SECONDS), INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
 		return
 	//double-check amount required
 	if(plasma_stored >= plasma_required)

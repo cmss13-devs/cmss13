@@ -64,7 +64,6 @@
 
 	shards = 0
 	shards_locked = TRUE
-	start_duration_display(shard_lock_duration)
 	addtimer(CALLBACK(src, PROC_REF(unlock_shards)), shard_lock_duration)
 
 /datum/behavior_delegate/ravager_hedgehog/proc/unlock_shards()
@@ -77,7 +76,6 @@
 	bound_xeno.speed_modifier += shard_lock_speed_mod
 	bound_xeno.recalculate_speed()
 	shards_locked = FALSE
-	end_duration_display()
 
 // Return true if we have enough shards, false otherwise
 /datum/behavior_delegate/ravager_hedgehog/proc/check_shards(amount)
@@ -251,6 +249,7 @@
 		return
 	behavior.use_shards(shard_cost)
 	behavior.lock_shards()
+	start_duration_display(behavior.shard_lock_duration)
 
 	xeno.visible_message(SPAN_XENOWARNING("[xeno] sheds their spikes, firing them in all directions!"), SPAN_XENOWARNING("We shed our spikes, firing them in all directions!!"))
 	xeno.spin_circle()

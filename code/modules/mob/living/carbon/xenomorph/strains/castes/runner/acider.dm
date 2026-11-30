@@ -53,7 +53,7 @@
 	var/list/caboom_sound = list('sound/effects/runner_charging_1.ogg','sound/effects/runner_charging_2.ogg')
 	var/caboom_loop = 1
 
-	var/caboom_acid_ratio = 200
+	var/caboom_acid_ratio = 2
 	var/caboom_burn_damage_ratio = 5
 	var/caboom_burn_range_ratio = 100
 	var/caboom_struct_acid_type = /obj/effect/xenomorph/acid
@@ -327,7 +327,7 @@
 	behavior_delegate.caboom_last_proc = 0
 	xeno.set_effect(behavior_delegate.caboom_timer*2, SUPERSLOW)
 
-	start_duration_display(caboom_left_display)
+	start_duration_display(behavior_delegate.caboom_left * 10)
 
 	xeno.say(";FOR THE HIVE!!!")
 	return ..()

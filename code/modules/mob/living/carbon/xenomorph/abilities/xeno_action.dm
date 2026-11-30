@@ -496,9 +496,6 @@
 /datum/action/xeno_action/proc/on_deselect(mob/user)
 	return
 
-#define XENO_ACTION_CHECK(X) if(!X.check_state() || !action_cooldown_check() || !check_plasma_owner(src.plasma_cost)) return
-#define XENO_ACTION_CHECK_USE_PLASMA(X) if(!X.check_state() || !action_cooldown_check() || !check_and_use_plasma_owner(src.plasma_cost)) return
-
 /// Type previews and real abilities share the same typed stat declarations
 /proc/get_xeno_ability_stats(datum/action/xeno_action/ability)
 	var/stats_type = initial(ability.ability_stats_type)

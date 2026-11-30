@@ -28,6 +28,7 @@ const CameraPanel = () => {
   return (
     <Box className="NavigationMenu">
       <ByondUi
+        key={data.camera_map_ref}
         winsetParams={{
           id: data.camera_map_ref,
           type: 'map',

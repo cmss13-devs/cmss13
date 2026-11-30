@@ -1,8 +1,12 @@
 /datum/xeno_strain/acider
 	name = RUNNER_ACIDER
-	description = "At the cost of a little bit of your speed and all of your current abilities, you gain a considerable amount of health, some armor, and a new organ that fills with volatile acid over time. When outside of combat, only a limited amount of acid will generate. Your Tail Stab and slashes apply acid to living lifeforms that slowly burns them and fills your acid glands. You also gain Corrosive Acid equivalent to that of a boiler that you can deploy more quickly than any other caste, at the cost of a chunk of your acid reserves with each use. Finally, after a twenty second windup, you can force your body to explode, covering everything near you with acid. The more acid you have stored, the more devastating the explosion will be, but during those twenty seconds before detonation you are slowed and give off several warning signals which give talls an opportunity to end you before you can detonate. If you successfully explode, you will reincarnate as a larva again!"
+	summary = "Build acid by slashing prey. You gain health and armor, move more slowly, and can spend your reserves on corrosion or a final explosion."
+	description = "At the cost of a little bit of our speed and all of our current abilities, we gain a considerable amount of health, some armor, and a new organ that fills with volatile acid over time. When outside of combat, only a limited amount of acid will generate. Our Tail Stab and slashes apply acid to living lifeforms that slowly burns them and fills our acid glands. We also gain Corrosive Acid equivalent to that of a boiler that we can deploy more quickly than any other caste, at the cost of a chunk of our acid reserves with each use. Finally, after a twenty second windup, we can force our body to explode, covering everything near us with acid. The more acid we have stored, the more devastating the explosion will be, but during those twenty seconds before detonation we are slowed and give off several warning signals, which give talls an opportunity to end us before we can detonate. If we successfully explode, we will reincarnate as a larva again!"
 	flavor_description = "This one will be the last thing they hear. A martyr."
 	icon_state_prefix = "Acider"
+	speed_mod = XENO_SPEED_SLOWMOD_TIER_5
+	armor_mod = XENO_ARMOR_MOD_MED
+	health_mod = XENO_HEALTH_MOD_ACIDER
 
 	actions_to_remove = list(
 		/datum/action/xeno_action/activable/pounce/runner,
@@ -16,17 +20,18 @@
 
 	behavior_delegate_type = /datum/behavior_delegate/runner_acider
 
-/datum/xeno_strain/acider/apply_strain(mob/living/carbon/xenomorph/runner/runner)
-	runner.speed_modifier += XENO_SPEED_SLOWMOD_TIER_5
-	runner.armor_modifier += XENO_ARMOR_MOD_MED
-	runner.health_modifier += XENO_HEALTH_MOD_ACIDER
-
-	runner.recalculate_everything()
-
 /datum/behavior_delegate/runner_acider
 	var/acid_amount = 0
 
-	var/max_acid = 1000
+	var/caboom_left = 20
+	var/caboom_trigger
+	var/caboom_last_proc
+
+	resource_name = "Acid"
+	resource_capacity = 1000
+	resource_icon_state = "corrosive_acid"
+	resource_description = "Acid builds passively up to 400. Attack prey to fill the rest. Spend acid on corrosion or store it for a stronger explosion."
+	var/caboom_timer = 20
 	var/acid_slash_regen_lying = 8
 	var/acid_slash_regen_standing = 14
 	var/acid_passive_regen = 1
@@ -45,6 +50,14 @@
 	/// How much acid is required to fill a trap
 	var/fill_acid_cost = 75
 
+	var/list/caboom_sound = list('sound/effects/runner_charging_1.ogg','sound/effects/runner_charging_2.ogg')
+	var/caboom_loop = 1
+
+	var/caboom_acid_ratio = 200
+	var/caboom_burn_damage_ratio = 5
+	var/caboom_burn_range_ratio = 100
+	var/caboom_struct_acid_type = /obj/effect/xenomorph/acid
+
 	var/drool_overlay_active = FALSE
 	var/mutable_appearance/drool_applied_icon
 	var/mutable_appearance/acid_overlays_icon
@@ -56,15 +69,15 @@
 
 /datum/behavior_delegate/runner_acider/proc/modify_acid(amount)
 	acid_amount += amount
-	if(acid_amount > max_acid)
-		acid_amount = max_acid
+	if(acid_amount > resource_capacity)
+		acid_amount = resource_capacity
 	if(acid_amount < 0)
 		acid_amount = 0
 	update_acid_overlays()
 
 /datum/behavior_delegate/runner_acider/append_to_stat() //The status panel info for Acid Runner is handed here.
 	. = list()
-	. += "Acid: [acid_amount]/[max_acid]"
+	. += "Acid: [acid_amount]/[resource_capacity]"
 	if(acid_amount >= acid_gen_cap)
 		. += "Passive acid generation cap ([acid_gen_cap]) reached"
 	. += "Battle acid generation: [combat_gen_active ? "Active" : "Inactive"]"
@@ -97,7 +110,6 @@
 		drool_overlay_active = TRUE //turns the overlay on
 
 /datum/behavior_delegate/runner_acider/on_life()
-	var/datum/action/xeno_action/activable/acider_for_the_hive/acider_fth = get_action(bound_xeno, /datum/action/xeno_action/activable/acider_for_the_hive)
 	if(acid_amount < acid_gen_cap)
 		modify_acid(acid_passive_regen)
 	if(combat_gen_active)
@@ -106,25 +118,25 @@
 		return
 	if(bound_xeno.stat == DEAD)
 		return
-	if(acider_fth.caboom_trigger)
+	if(caboom_trigger)
 		var/world_time = world.time
-		if(acider_fth.caboom_last_proc)
-			acider_fth.caboom_left -= (world_time - acider_fth.caboom_last_proc)/10
-		acider_fth.caboom_last_proc = world_time
-		var/amplitude = 50 + 50 * (acider_fth.caboom_timer - acider_fth.caboom_left) / acider_fth.caboom_timer
-		playsound(bound_xeno, acider_fth.caboom_sound[acider_fth.caboom_loop], amplitude, FALSE, 10)
-		acider_fth.caboom_loop++
-		if(acider_fth.caboom_loop > length(acider_fth.caboom_sound))
-			acider_fth.caboom_loop = 1
-	if(acider_fth.caboom_left <= 0)
-		acider_fth.caboom_trigger = FALSE
-		acider_fth.do_caboom()
+		if(caboom_last_proc)
+			caboom_left -= (world_time - caboom_last_proc)/10
+		caboom_last_proc = world_time
+		var/amplitude = 50 + 50 * (caboom_timer - caboom_left) / caboom_timer
+		playsound(bound_xeno, caboom_sound[caboom_loop], amplitude, FALSE, 10)
+		caboom_loop++
+		if(caboom_loop > length(caboom_sound))
+			caboom_loop = 1
+	if(caboom_left <= 0)
+		caboom_trigger = FALSE
+		do_caboom()
 		return
 
 	var/image/holder = bound_xeno.hud_list[SPECIAL_HUD]
 	holder.overlays.Cut()
-	var/percentage_acid = round((acid_amount / max_acid) * 100, 10)
-	var/percentage_acid_cap = round((acid_gen_cap /max_acid) * 100, 10)
+	var/percentage_acid = round((acid_amount / resource_capacity) * 100, 10)
+	var/percentage_acid_cap = round((acid_gen_cap /resource_capacity) * 100, 10)
 	if(percentage_acid)
 		holder.overlays += image('icons/mob/hud/hud.dmi', "xenoenergy[percentage_acid]")
 	if(acid_amount >= acid_gen_cap)
@@ -134,6 +146,65 @@
 	var/image/holder = bound_xeno.hud_list[SPECIAL_HUD]
 	holder.overlays.Cut()
 	STOP_PROCESSING(SSfasteffects, src)
+
+/datum/behavior_delegate/runner_acider/proc/do_caboom()
+	if(!bound_xeno)
+		return
+	var/acid_range = acid_amount / caboom_acid_ratio
+	var/max_burn_damage = acid_amount / caboom_burn_damage_ratio
+	var/burn_range = acid_amount / caboom_burn_range_ratio
+
+	for(var/barricades in dview(acid_range, bound_xeno))
+		if(istype(barricades, /obj/structure/barricade))
+			new caboom_struct_acid_type(get_turf(barricades), barricades)
+			continue
+		if(istype(barricades, /mob))
+			new /datum/effects/acid(barricades, bound_xeno, initial(bound_xeno.caste_type))
+			continue
+	var/x = bound_xeno.x
+	var/y = bound_xeno.y
+	FOR_DVIEW(var/mob/living/target_living, burn_range, bound_xeno, HIDE_INVISIBLE_OBSERVER)
+		if (!isxeno_human(target_living) || bound_xeno.can_not_harm(target_living))
+			continue
+		var/dist = 0
+		// such cheap, much fast
+		var/dx = abs(target_living.x - x)
+		var/dy = abs(target_living.y - y)
+		if(dx>=dy)
+			dist = (0.934*dx) + (0.427*dy)
+		else
+			dist = (0.427*dx) + (0.934*dy)
+		var/damage = floor((burn_range - dist) * max_burn_damage / burn_range)
+		if(isxeno(target_living))
+			damage *= XVX_ACID_DAMAGEMULT
+
+		target_living.apply_damage(damage, BURN)
+	FOR_DVIEW_END
+	FOR_DVIEW(var/turf/T, acid_range, bound_xeno, HIDE_INVISIBLE_OBSERVER)
+		new /obj/effect/particle_effect/smoke/acid_runner_harmless(T)
+	FOR_DVIEW_END
+	playsound(bound_xeno, 'sound/effects/blobattack.ogg', 75)
+	if(bound_xeno.client && bound_xeno.hive)
+		var/datum/hive_status/hive_status = bound_xeno.hive
+		var/turf/spawning_turf = get_turf(bound_xeno)
+		if(!hive_status.hive_location)
+			addtimer(CALLBACK(bound_xeno.hive, TYPE_PROC_REF(/datum/hive_status, respawn_on_turf), bound_xeno.client, spawning_turf), 0.5 SECONDS)
+		else
+			addtimer(CALLBACK(bound_xeno.hive, TYPE_PROC_REF(/datum/hive_status, free_respawn), bound_xeno.client), 5 SECONDS)
+	bound_xeno.gib(create_cause_data("internal acid rupture", src))
+
+/mob/living/carbon/xenomorph/runner/ventcrawl_carry()
+	var/datum/behavior_delegate/runner_acider/behavior_delegates = behavior_delegate
+	if(istype(behavior_delegates) && behavior_delegates.caboom_trigger)
+		to_chat(src, SPAN_XENOWARNING("We cannot ventcrawl when we are about to explode!"))
+		return FALSE
+	return ..()
+
+/mob/living/carbon/xenomorph/runner/get_examine_text(mob/user)
+	. = ..()
+	var/datum/behavior_delegate/runner_acider/behavior = behavior_delegate
+	if(istype(behavior) && isxeno(user))
+		. += "it has [SPAN_GREEN(behavior.acid_amount)] acid!"
 
 /datum/behavior_delegate/runner_acider/proc/combat_gen_end() //This proc is triggerd once the combat acid timer runs out.
 	combat_gen_active = FALSE //turns combat acid off
@@ -177,11 +248,11 @@
 
 	///Simplified image index change.
 	var/perc_index = 0
-	if(acid_amount > max_acid * 0.8)
+	if(acid_amount > resource_capacity * 0.8)
 		perc_index = 3
-	else if(acid_amount > max_acid * 0.5)
+	else if(acid_amount > resource_capacity * 0.5)
 		perc_index = 2
-	else if(acid_amount > max_acid * 0.2)
+	else if(acid_amount > resource_capacity * 0.2)
 		perc_index = 1
 
 	if(perc_index && bound_runner.stat != DEAD)
@@ -215,7 +286,7 @@
 	return ..()
 
 
-/datum/action/xeno_action/activable/acider_for_the_hive/use_ability()
+/datum/action/xeno_action/activable/acider_for_the_hive/use_ability(atom/affected_atom)
 	var/mob/living/carbon/xenomorph/xeno = owner
 
 	if(!istype(xeno))
@@ -236,7 +307,7 @@
 	if(!istype(behavior_delegate))
 		return
 
-	if(caboom_trigger)
+	if(behavior_delegate.caboom_trigger)
 		cancel_ability()
 		return
 
@@ -251,10 +322,10 @@
 	xeno.set_light_color("#22FF22")
 	xeno.set_light_range(3)
 
-	caboom_trigger = TRUE
-	caboom_left = caboom_timer
-	caboom_last_proc = 0
-	xeno.set_effect(caboom_timer*2, SUPERSLOW)
+	behavior_delegate.caboom_trigger = TRUE
+	behavior_delegate.caboom_left = behavior_delegate.caboom_timer
+	behavior_delegate.caboom_last_proc = 0
+	xeno.set_effect(behavior_delegate.caboom_timer*2, SUPERSLOW)
 
 	start_duration_display(caboom_left_display)
 
@@ -269,84 +340,17 @@
 	if(!istype(behavior_delegate))
 		return
 
-	caboom_trigger = FALSE
+	behavior_delegate.caboom_trigger = FALSE
 	xeno.color = null
 	xeno.set_light_range(0)
-	behavior_delegate.modify_acid(-behavior_delegate.max_acid / 4)
+	behavior_delegate.modify_acid(-behavior_delegate.resource_capacity / 4)
 
 	// Done this way rather than setting to 0 in case something else slowed us
 	// -Original amount set - (time exploding + timer inaccuracy) * how much gets removed per tick / 2
-	xeno.adjust_effect(caboom_timer * -2 - (caboom_timer - caboom_left + 2) * xeno.life_slow_reduction * 0.5, SUPERSLOW)
+	xeno.adjust_effect(behavior_delegate.caboom_timer * -2 - (behavior_delegate.caboom_timer - behavior_delegate.caboom_left + 2) * xeno.life_slow_reduction * 0.5, SUPERSLOW)
 
 	end_duration_display()
 	to_chat(xeno, SPAN_XENOWARNING("We remove all our explosive acid before it combusted."))
-
-/datum/action/xeno_action/activable/acider_for_the_hive/proc/do_caboom()
-	var/mob/living/carbon/xenomorph/xeno = owner
-	if(!istype(xeno))
-		return
-
-	var/datum/behavior_delegate/runner_acider/behavior_delegate = xeno.behavior_delegate
-	if(!istype(behavior_delegate))
-		return
-
-	var/acid_range = behavior_delegate.acid_amount / caboom_acid_ratio
-	var/max_burn_damage = behavior_delegate.acid_amount / caboom_burn_damage_ratio
-	var/burn_range = behavior_delegate.acid_amount / caboom_burn_range_ratio
-
-	for(var/barricades in dview(acid_range, xeno))
-		if(istype(barricades, /obj/structure/barricade))
-			new caboom_struct_acid_type(get_turf(barricades), barricades)
-			continue
-		if(istype(barricades, /mob))
-			new /datum/effects/acid(barricades, xeno, initial(xeno.caste_type))
-			continue
-	var/x = xeno.x
-	var/y = xeno.y
-	FOR_DVIEW(var/mob/living/target_living, burn_range, xeno, HIDE_INVISIBLE_OBSERVER)
-		if (!isxeno_human(target_living) || xeno.can_not_harm(target_living))
-			continue
-		var/dist = 0
-		// such cheap, much fast
-		var/dx = abs(target_living.x - x)
-		var/dy = abs(target_living.y - y)
-		if(dx>=dy)
-			dist = (0.934*dx) + (0.427*dy)
-		else
-			dist = (0.427*dx) + (0.934*dy)
-		var/damage = floor((burn_range - dist) * max_burn_damage / burn_range)
-		if(isxeno(target_living))
-			damage *= XVX_ACID_DAMAGEMULT
-
-		target_living.apply_damage(damage, BURN)
-	FOR_DVIEW_END
-	FOR_DVIEW(var/turf/target_turf, acid_range, xeno, HIDE_INVISIBLE_OBSERVER)
-		new /obj/effect/particle_effect/smoke/acid_runner_harmless(target_turf)
-	FOR_DVIEW_END
-	playsound(xeno, 'sound/effects/blobattack.ogg', 75)
-	if(xeno.client && xeno.hive)
-		var/datum/hive_status/hive_status = xeno.hive
-		var/turf/spawning_turf = get_turf(xeno)
-		if(!hive_status.hive_location)
-			addtimer(CALLBACK(xeno.hive, TYPE_PROC_REF(/datum/hive_status, respawn_on_turf), xeno.client, spawning_turf), 0.5 SECONDS)
-		else
-			addtimer(CALLBACK(xeno.hive, TYPE_PROC_REF(/datum/hive_status, free_respawn), xeno.client), 5 SECONDS)
-	xeno.gib(create_cause_data("internal acid rupture", src))
-
-
-
-/mob/living/carbon/xenomorph/runner/get_examine_text(mob/user)
-	. = ..()
-	var/datum/behavior_delegate/runner_acider/behavior = behavior_delegate
-	if(istype(behavior) && isxeno(user))
-		. += "it has [SPAN_GREEN(behavior.acid_amount)] acid!"
-
-/mob/living/carbon/xenomorph/runner/ventcrawl_carry()
-	var/datum/action/xeno_action/activable/acider_for_the_hive/acider_fth = get_action(src, /datum/action/xeno_action/activable/acider_for_the_hive)
-	if(acider_fth.caboom_trigger)
-		to_chat(src, SPAN_XENOWARNING("You cannot ventcrawl when you are about to explode!"))
-		return FALSE
-	return ..()
 
 /mob/living/carbon/xenomorph/runner/corrosive_acid(atom/affected_atom, acid_type, plasma_cost)
 	if(!istype(strain, /datum/xeno_strain/acider))
@@ -367,7 +371,7 @@
 
 	face_atom(affected_atom)
 
-	var/wait_time = 10
+	var/wait_time = 1 SECONDS
 
 	var/turf/turf = get_turf(affected_atom)
 
@@ -463,10 +467,10 @@
 		trap_acid_level = 1 + target.trap_type - RESIN_TRAP_ACID1
 
 	if(trap_acid_level >= ACIDER_ACID_LEVEL) // Acid runners apply /obj/effect/xenomorph/acid/strong generally
-		to_chat(src, SPAN_XENONOTICE("It already has good acid in."))
+		to_chat(src, SPAN_XENONOTICE("This trap has stronger acid than ours in it. That would have been a waste of our acid."))
 		return FALSE
 
-	to_chat(src, SPAN_XENONOTICE("You begin charging the resin trap with acid."))
+	to_chat(src, SPAN_XENONOTICE("We begin charging the resin trap with acid."))
 	xeno_attack_delay(src)
 	if(!do_after(src, 3 SECONDS, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE, src))
 		return FALSE
@@ -489,7 +493,7 @@
 
 	playsound(target, 'sound/effects/refill.ogg', 25, 1)
 	visible_message(SPAN_XENOWARNING("[src] pressurises the resin trap with acid!"),
-	SPAN_XENOWARNING("You pressurise the resin trap with acid!"), null, 5)
+	SPAN_XENOWARNING("We pressurise the resin trap with acid!"), null, 5)
 	return TRUE
 
 #undef ACIDER_ACID_LEVEL

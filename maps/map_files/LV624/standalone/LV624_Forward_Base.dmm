@@ -139,6 +139,8 @@
 /area/forward_base/lv624/hallways/west)
 "aF" = (
 /obj/structure/platform/metal/almayer_smooth,
+/obj/structure/surface/rack,
+/obj/item/prop/colony/usedbandage,
 /turf/open/floor/almayer/plate,
 /area/forward_base/lv624/hallways/west)
 "aG" = (
@@ -464,6 +466,7 @@
 /area/forward_base/lv624/hallways/west)
 "bx" = (
 /obj/structure/platform/metal/almayer_smooth,
+/obj/structure/machinery/cm_vending/sorted/medical/marinemed,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/lv624/hallways/west)
 "by" = (
@@ -1105,6 +1108,7 @@
 	name = "ship-grade camera";
 	dir = 1
 	},
+/obj/structure/surface/rack,
 /turf/open/floor/almayer/plate,
 /area/forward_base/lv624/hallways/west)
 "dA" = (
@@ -1343,6 +1347,15 @@
 "ed" = (
 /obj/structure/platform/metal/almayer_smooth,
 /obj/structure/machinery/light,
+/obj/structure/surface/rack,
+/obj/item/tool/extinguisher{
+	pixel_y = 4;
+	pixel_x = 2
+	},
+/obj/item/tool/extinguisher{
+	pixel_y = 4;
+	pixel_x = -7
+	},
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/lv624/hallways/west)
 "ee" = (
@@ -2824,6 +2837,12 @@
 /obj/effect/landmark/start/marine/medic/delta,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/lv624/preps/corpsman/cryo)
+"ih" = (
+/obj/structure/platform/metal/almayer_smooth,
+/obj/structure/surface/table/almayer,
+/obj/item/device/healthanalyzer,
+/turf/open/floor/almayer/plate,
+/area/forward_base/lv624/hallways/west)
 "ii" = (
 /obj/structure/flora/jungle/alienplant1,
 /obj/effect/landmark/lv624/fog_blocker/short,
@@ -16451,7 +16470,7 @@ bt
 bu
 bv
 ci
-aF
+ih
 by
 cj
 ck

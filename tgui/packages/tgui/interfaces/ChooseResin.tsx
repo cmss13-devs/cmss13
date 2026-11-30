@@ -1,9 +1,7 @@
-import { node } from '@rspack/core';
 import { classes } from 'common/react';
 import { useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Box, Button, Section, Stack, Tabs } from 'tgui/components';
-import { KeyEvent } from 'tgui/events';
 import { Window } from 'tgui/layouts';
 
 export const INFINITE_BUILD_AMOUNT = -1;

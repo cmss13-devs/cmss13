@@ -1,0 +1,4 @@
+author: "Venuska1117"
+delete-after: True
+changes:
+  - qol: "Xeno abilities with active duration, such as: Steelcrest \"Soak\", Lurker \"Invisibility\", Spitter \"Charge Spit\", Hedge \"Spike Shed\", Acider \"For The Hive\", Oppressor \"Abduct\" and Dancer \"Dodge\" , now they have their time displayed on action button similar how cooldown is displayed."

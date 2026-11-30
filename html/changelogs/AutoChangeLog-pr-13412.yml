@@ -1,0 +1,11 @@
+author: "TrollerNoob"
+delete-after: True
+changes:
+  - rscadd: "The USCM's Aerospace fleet has been outfitted with the cutting edge advanced computer subsystems, allowing even further performance in their flights!"
+  - rscadd: "Adds a new Dropship Equipment type, the Advanced Computer."
+  - rscadd: "Adds the APQ-117 Radar, capable of periodically detecting motion pulses beneath obstructed ceilings using the Weapon Camera."
+  - rscadd: "Adds the EDS-1361 Radar, capable of visualizing the terrain beneath obstructed ceilings using the Weapon Camera."
+  - rscadd: "Adds the AN/ALQ-2005O Offensive System, allowing the use of heavier weaponry during transport suborbital strikes. Currently only lets the Minirocket be direct fired during a transport flight."
+  - rscadd: "Adds the AN/ALQ-1630 Avionics System, allowing the use of firemissions during transport runs. Transport weapon restrictions still apply, currently limiting the arsenal to the GAU and Laser Cannon."
+  - imageadd: "Added icon states for the APQ-117 Radar, EDS-1361 Radar and AN/ALQ-2005O Offensive System."
+  - mapadd: "Adds a mount point for the Advanced Computer to the Alamo and Normandy, located by the central intercom system."

@@ -123,7 +123,8 @@
 /turf/template_noop,
 /area/shuttle/multiz/drop_omaha/omaha)
 "en" = (
-/turf/closed/shuttle/dropship_omaha/wall_mid_12,
+/obj/effect/attach_point/computer/dropship_omaha,
+/turf/open/shuttle/dropship/omaha/basic,
 /area/shuttle/multiz/drop_omaha/omaha)
 "er" = (
 /obj/item/device/radio/intercom/omaha{

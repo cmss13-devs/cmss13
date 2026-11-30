@@ -274,6 +274,7 @@
 
 	var/datum/behavior_delegate/lurker_base/behavior = xeno.behavior_delegate
 	behavior.on_invisibility()
+	start_duration_display(invis_duration)
 
 	var/datum/action/xeno_action/activable/pounce/lurker/buffed_pounce = get_action(xeno, /datum/action/xeno_action/activable/pounce/lurker)
 	buffed_pounce.display_buffed = TRUE
@@ -322,6 +323,7 @@
 	apply_cooldown_override(recharge_time)
 
 	behavior.on_invisibility_off()
+	end_duration_display()
 	var/datum/action/xeno_action/activable/pounce/lurker/buffed_pounce = get_action(xeno, /datum/action/xeno_action/activable/pounce/lurker)
 	buffed_pounce.display_buffed = FALSE
 

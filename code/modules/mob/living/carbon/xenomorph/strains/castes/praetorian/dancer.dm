@@ -294,6 +294,8 @@
 	dodge_user.recalculate_speed()
 	dodge_user.balloon_alert(dodge_user, "we start our evasive stance!", text_color = "#7d32bb", delay = 1 SECONDS)
 
+	start_duration_display(duration)
+
 	INVOKE_ASYNC(src, PROC_REF(create_afterimage_sequence), dodge_user, duration)
 
 	if(dodge_timer != TIMER_ID_NULL)
@@ -327,6 +329,8 @@
 	dodge_remove.recalculate_speed()
 	dodge_remove.reset_position_to_initial()
 	dodge_remove.balloon_alert(dodge_remove, "our evasive stance fades", text_color = "#bb5d32", delay = 1 SECONDS)
+
+	end_duration_display()
 
 	if(dodge_timer != TIMER_ID_NULL)
 		deltimer(dodge_timer)

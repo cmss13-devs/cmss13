@@ -7999,7 +7999,7 @@
 	pixel_x = -10;
 	pixel_y = 3
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "aub" = (
 /obj/effect/decal/cleanable/dirt,
@@ -13010,7 +13010,7 @@
 	color = "#9d7766";
 	dir = 8
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "aGh" = (
 /obj/structure/flora/jungle/vines/heavy,
@@ -21044,7 +21044,7 @@
 	pixel_y = 10
 	},
 /obj/effect/landmark/lv624/fog_blocker/short,
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_south)
 "baT" = (
 /obj/effect/landmark/lv624/fog_blocker/short,
@@ -21121,7 +21121,7 @@
 	pixel_x = -17
 	},
 /obj/effect/landmark/lv624/fog_blocker/short,
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_south)
 "bbc" = (
 /obj/structure/barricade/wooden{
@@ -24674,7 +24674,7 @@
 	pixel_x = 7
 	},
 /obj/effect/landmark/lv624/fog_blocker/short,
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/landing_zone_1/ceiling)
 "biq" = (
 /obj/effect/mist/steam{
@@ -26998,7 +26998,7 @@
 	pixel_x = -8;
 	pixel_y = -2
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "boH" = (
 /obj/effect/decal/lv_decals/red_mud_corner{
@@ -28400,11 +28400,91 @@
 	},
 /turf/closed/cordon,
 /area/space)
+"bsD" = (
+/obj/structure/prop/colorable_rock/colorable/alt{
+	color = "#9d796a";
+	dir = 4;
+	pixel_x = 11;
+	pixel_y = -10
+	},
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/central_south)
+"bsE" = (
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/central_south)
+"bsF" = (
+/obj/structure/prop/colorable_rock/colorable{
+	color = "#9d7766";
+	dir = 8;
+	pixel_y = 6;
+	pixel_x = -17
+	},
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/central_south)
+"bsG" = (
+/obj/structure/prop/colorable_rock/colorable{
+	color = "#9d796a";
+	dir = 9;
+	pixel_x = 5;
+	pixel_y = 9
+	},
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/central_south)
+"bsH" = (
+/obj/effect/landmark/lv624/fog_blocker/short,
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/central_south)
+"bsI" = (
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/east_river)
+"bsJ" = (
+/obj/structure/prop/colorable_rock/colorable/alt{
+	color = "#9d796a";
+	dir = 4;
+	pixel_x = -4;
+	pixel_y = -10
+	},
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/east_river)
+"bsK" = (
+/obj/structure/prop/colorable_rock/colorable{
+	color = "#9d7766";
+	dir = 8;
+	pixel_y = 6;
+	pixel_x = -17
+	},
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/east_river)
+"bsL" = (
+/obj/structure/prop/colorable_rock/colorable{
+	color = "#9d7766";
+	pixel_x = -7;
+	pixel_y = 3;
+	dir = 4
+	},
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/east_river)
+"bsM" = (
+/obj/structure/prop/colorable_rock/colorable{
+	color = "#9d7766"
+	},
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/east_river)
+"bsN" = (
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/central_north)
 "bsO" = (
 /obj/structure/flora/grass/tallgrass/jungle,
 /obj/structure/flora/jungle/vines/light_1,
 /turf/open/auto_turf/tyrargo_grass/layer0,
 /area/lv1021/outdoors/jungle/jungleC_mid)
+"bsP" = (
+/obj/structure/prop/colorable_rock/colorable{
+	color = "#9d7766";
+	pixel_x = 7
+	},
+/turf/open/gm/river/soro/shallow,
+/area/lv1021/outdoors/river/central_north)
 "btS" = (
 /obj/structure/machinery/power/apc/power/north,
 /obj/structure/closet{
@@ -28713,7 +28793,7 @@
 	color = "#9d7766";
 	pixel_x = 7
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "bNe" = (
 /obj/structure/flora/jungle/thickbush/large_jungle_bush{
@@ -28838,7 +28918,7 @@
 	pixel_x = 7;
 	pixel_y = 4
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "bRr" = (
 /obj/structure/flora/bush/ausbushes/reedbush{
@@ -29093,7 +29173,7 @@
 	pixel_x = 7;
 	pixel_y = -9
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "cpS" = (
 /turf/closed/wall/wood/blue,
@@ -30424,7 +30504,7 @@
 	pixel_x = 4;
 	pixel_y = 13
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "enj" = (
 /obj/effect/decal/cleanable/dirt,
@@ -30457,7 +30537,7 @@
 	pixel_x = 5;
 	pixel_y = 9
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "epg" = (
 /obj/structure/prop/colorable_rock/colorable{
@@ -31447,7 +31527,7 @@
 	pixel_x = -13;
 	pixel_y = 15
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "fGJ" = (
 /obj/structure/flora/jungle/alienplant1,
@@ -32436,7 +32516,7 @@
 	pixel_x = -5;
 	pixel_y = 6
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "hci" = (
 /turf/open/auto_turf/lv_grass_weedable/layer0_mud,
@@ -32530,7 +32610,7 @@
 	dir = 4;
 	pixel_y = -1
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "hkD" = (
 /obj/structure/flora/bush/ausbushes/var3/sparsegrass{
@@ -32583,7 +32663,7 @@
 	pixel_x = -13;
 	pixel_y = 15
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "hmP" = (
 /obj/structure/flora/bush/ausbushes/var3/sparsegrass{
@@ -32970,7 +33050,7 @@
 	pixel_y = 12;
 	pixel_x = -10
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "hPS" = (
 /obj/structure/platform_decoration/wood,
@@ -33434,7 +33514,7 @@
 	pixel_x = -10;
 	pixel_y = 3
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "iGB" = (
 /obj/structure/flora/wood/stick4,
@@ -33663,7 +33743,7 @@
 	color = "#9d7766";
 	pixel_x = 7
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "jaD" = (
 /obj/structure/flora/jungle/thickbush/large_jungle_bush{
@@ -33818,7 +33898,7 @@
 	dir = 8;
 	pixel_x = 3
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "jlP" = (
 /obj/structure/flora/grass/tallgrass/jungle/corner{
@@ -34662,7 +34742,7 @@
 	color = "#9d796a";
 	pixel_x = -9
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "kzR" = (
 /obj/structure/flora/jungle/vines/light_2,
@@ -34869,7 +34949,7 @@
 	pixel_x = 4;
 	pixel_y = -13
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_south)
 "kRJ" = (
 /obj/structure/stairs/perspective/kutjevo{
@@ -35884,7 +35964,7 @@
 	pixel_x = 5;
 	pixel_y = 10
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "mnx" = (
 /obj/structure/flora/jungle/vines/light_2,
@@ -35926,7 +36006,7 @@
 	color = "#9d7766";
 	dir = 8
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "mqH" = (
 /obj/structure/flora/jungle/vines/heavy,
@@ -36552,7 +36632,7 @@
 	pixel_x = 5;
 	pixel_y = -8
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_south)
 "npg" = (
 /obj/structure/platform/metal/strata/west,
@@ -36680,7 +36760,7 @@
 	pixel_x = 5;
 	pixel_y = 9
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "nzL" = (
 /obj/effect/decal/cleanable/dirt,
@@ -37417,7 +37497,7 @@
 /area/lv1021/indoors/clf_camp/ancil_e)
 "oDa" = (
 /obj/structure/platform/stone/soro/north,
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/jungle/jungleW_north)
 "oDj" = (
 /obj/structure/bed/chair/comfy{
@@ -37706,7 +37786,7 @@
 	pixel_y = -3;
 	pixel_x = 7
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_south)
 "oWP" = (
 /obj/structure/window/framed/wood/reinforced/teal,
@@ -38543,7 +38623,7 @@
 	pixel_x = 12;
 	pixel_y = -8
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "qom" = (
 /obj/effect/landmark/queen_spawn,
@@ -38653,7 +38733,7 @@
 	pixel_y = -3;
 	pixel_x = 7
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "qxT" = (
 /obj/structure/prop/colorable_rock/colorable{
@@ -39495,7 +39575,7 @@
 	pixel_x = -13;
 	pixel_y = 15
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "rOR" = (
 /obj/effect/decal/hybrisa/bloodtrail{
@@ -39806,7 +39886,7 @@
 	pixel_y = 12;
 	pixel_x = -10
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_south)
 "snM" = (
 /obj/structure/flora/bush/ausbushes/var3/sparsegrass{
@@ -39979,7 +40059,7 @@
 	pixel_x = 5;
 	pixel_y = 10
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_south)
 "sAr" = (
 /obj/structure/flora/bush/ausbushes/var3/sparsegrass{
@@ -40642,7 +40722,7 @@
 	pixel_y = 6;
 	dir = 1
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "ttp" = (
 /obj/effect/decal/strata_decals/mud_corner{
@@ -41712,7 +41792,7 @@
 	pixel_x = -13;
 	pixel_y = 15
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "vdp" = (
 /obj/structure/platform/wood/north,
@@ -43135,7 +43215,7 @@
 	pixel_y = 3;
 	dir = 4
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_south)
 "wYF" = (
 /obj/structure/prop/colorable_rock/colorable{
@@ -43365,7 +43445,7 @@
 	pixel_x = -13;
 	pixel_y = 15
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/east_river)
 "xsa" = (
 /obj/structure/flora/bush/ausbushes/var3/sparsegrass{
@@ -43933,7 +44013,7 @@
 	pixel_x = 8;
 	pixel_y = 2
 	},
-/turf/open/gm/river/soro,
+/turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "ygZ" = (
 /obj/structure/flora/grass/temperate{
@@ -47650,7 +47730,7 @@ nrj
 cAc
 pMM
 nXw
-nXw
+bsE
 nXw
 nXw
 aaw
@@ -47817,7 +47897,7 @@ cAc
 aJB
 tLZ
 goP
-pnj
+bsF
 nXw
 nXw
 heP
@@ -47982,7 +48062,7 @@ bWq
 cAc
 hLD
 pMM
-ltv
+bsG
 nXw
 nXw
 nXw
@@ -48320,7 +48400,7 @@ gfq
 gfq
 gfq
 iXh
-ltv
+bsG
 heP
 heP
 heP
@@ -49151,7 +49231,7 @@ bjR
 sqy
 bgH
 bec
-arK
+bsH
 arK
 arK
 arK
@@ -50157,7 +50237,7 @@ bgH
 bba
 baT
 baS
-arK
+bsH
 arK
 arK
 aog
@@ -50324,7 +50404,7 @@ pvE
 iCZ
 nKE
 saQ
-pnj
+bsF
 nXw
 nXw
 vtf
@@ -52666,7 +52746,7 @@ cAc
 gUk
 aJB
 tLZ
-nXw
+bsE
 nXw
 nXw
 nXw
@@ -52833,7 +52913,7 @@ aVU
 cAc
 pMM
 nXw
-pnj
+bsF
 nXw
 nXw
 nXw
@@ -54003,7 +54083,7 @@ nXw
 nXw
 nXw
 nXw
-kTL
+bsD
 nXw
 nXw
 nXw
@@ -54439,7 +54519,7 @@ get
 iYn
 gVn
 sIE
-gBU
+bsN
 vTg
 jKx
 gBU
@@ -54662,7 +54742,7 @@ nXw
 nXw
 nXw
 nXw
-nXw
+bsE
 opn
 tWK
 tWK
@@ -54991,9 +55071,9 @@ aJB
 tLZ
 nXw
 nXw
+bsE
 nXw
-nXw
-ltv
+bsG
 nXw
 opn
 xqk
@@ -55318,7 +55398,7 @@ uVK
 nXw
 nXw
 tGA
-pnj
+bsF
 opn
 tWK
 tWK
@@ -55454,7 +55534,7 @@ jKx
 gBU
 gBU
 vhQ
-gBU
+bsN
 cue
 bAi
 svv
@@ -56257,7 +56337,7 @@ gVn
 aTZ
 aTZ
 mdX
-gBU
+bsN
 rCX
 gBU
 gBU
@@ -56431,7 +56511,7 @@ gBU
 yfZ
 hmn
 vTg
-gBU
+bsN
 gBU
 aUb
 aUd
@@ -56733,7 +56813,7 @@ rxj
 gBU
 vTg
 vTg
-vtG
+bsP
 qxN
 jDT
 gBU
@@ -69523,7 +69603,7 @@ quY
 quY
 quY
 quY
-quY
+bsI
 gyi
 kfB
 shN
@@ -71683,8 +71763,8 @@ sdt
 aLn
 axo
 hef
-bMq
-quY
+bsJ
+bsI
 quY
 quY
 quY
@@ -75018,7 +75098,7 @@ sdt
 aLn
 aLn
 hef
-jrw
+bsL
 quY
 aaQ
 aaU
@@ -75682,7 +75762,7 @@ hXu
 hXu
 hXu
 aaD
-xEW
+bsM
 quY
 quY
 aaQ
@@ -75848,8 +75928,8 @@ hXu
 hXu
 hXu
 hXu
-bMq
-quY
+bsJ
+bsI
 quY
 quY
 aaR
@@ -77025,7 +77105,7 @@ quY
 lRU
 iwe
 bMq
-quY
+bsI
 quY
 xEW
 aaQ
@@ -80198,7 +80278,7 @@ boV
 boT
 abu
 boF
-quY
+bsI
 quY
 bol
 boj
@@ -80531,7 +80611,7 @@ wzQ
 wzQ
 wzQ
 boM
-bll
+bsK
 bow
 bos
 abA

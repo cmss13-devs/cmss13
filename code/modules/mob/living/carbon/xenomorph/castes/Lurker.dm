@@ -277,6 +277,7 @@
 
 	var/datum/behavior_delegate/lurker_base/behavior = xeno.behavior_delegate
 	behavior.on_invisibility()
+	start_duration_display(invis_duration)
 
 	// if we go off early, this also works fine.
 	invis_timer_id = addtimer(CALLBACK(src, PROC_REF(invisibility_off)), invis_duration, TIMER_STOPPABLE)
@@ -322,6 +323,7 @@
 	apply_cooldown_override(recharge_time)
 
 	behavior.on_invisibility_off()
+	end_duration_display()
 
 /datum/action/xeno_action/onclick/lurker_invisibility/ability_cooldown_over()
 	if(owner.client?.prefs.show_cooldown_messages)

@@ -31,6 +31,7 @@
 		xeno.ability_speed_modifier -= 3
 		xeno.damage_modifier += XENO_DAMAGE_MOD_SMALL
 
+
 /datum/action/xeno_action/onclick/soak/use_ability(atom/target_atom)
 	var/mob/living/carbon/xenomorph/steelcrest = owner
 
@@ -38,6 +39,7 @@
 
 	RegisterSignal(steelcrest, COMSIG_MOB_TAKE_DAMAGE, PROC_REF(damage_accumulate))
 	addtimer(CALLBACK(src, PROC_REF(stop_accumulating)), 6 SECONDS)
+	start_duration_display(6 SECONDS)
 
 	steelcrest.balloon_alert(steelcrest, "begins to tank incoming damage!")
 
@@ -61,11 +63,14 @@
 /datum/action/xeno_action/onclick/soak/proc/stop_accumulating()
 	UnregisterSignal(owner, COMSIG_MOB_TAKE_DAMAGE)
 
+	end_duration_display()
 	damage_accumulated = 0
 	to_chat(owner, SPAN_XENONOTICE("We stop taking incoming damage."))
 	owner.remove_filter("steelcrest_enraging")
 
 /datum/action/xeno_action/onclick/soak/proc/enraged()
+
+	end_duration_display()
 	owner.remove_filter("steelcrest_enraging")
 	owner.add_filter("steelcrest_enraged", 1, list("type" = "outline", "color" = "#ad1313", "size" = 1))
 	owner.visible_message(SPAN_XENOWARNING("[owner] gets enraged and their carapace start to rapidly mend!"), SPAN_XENOWARNING("We feel enraged after taking in oncoming damage! Our tail slam's cooldown is reset and our carapace start to rapidly mend!"))

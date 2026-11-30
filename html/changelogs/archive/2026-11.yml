@@ -618,3 +618,81 @@
   - mapadd: mapped a new ds based off of thwomp's file and concept
   - maptweak: changed almayer landing pads to accomodate thwomp's new ds
   - soundadd: added ladder climbing sounds and ramp sounds
+2026-11-29:
+  JHINgle4ce:
+  - balance: Sentinel Spit drains less reagents from marine per hit.
+  - balance: ' Removes instant super slowdown on Sentinel spit hit. Slowdown depends
+      on the current amount of stacks in marine. Up to super slowdown at max stacks.'
+  - balance: ' Removes instant 25 bonus armor from Sentinel tailstabbing. Bonus armor
+      depends on the amount of stacks before the hit. Up to 25 at max stacks. Minimum
+      bonus armor from tailstabbing is 15.'
+  - balance: ' Removes instant 0.8 bonus movement speed from Sentinel tailstabbing.
+      Bonus movement speed depends on the amount of stacks before the hit. Up to 0.6
+      at max stacks. Minimum bonus movement speed from tailstabbing is 0.2.'
+  - balance: Successful tailstab rewards Sentinel with plasma. Up to 100 plasma at
+      max stacks.
+  - balance: ' Increases the duration of buff after a succesful Sentinel tailstabbing.
+      From 3.5 to 4 seconds.'
+  - balance: ' Reduces damage from Sentinel tailstabbing making it no more than 1.2
+      * dmg of basic attack strength. 30 at max stacks.'
+  - balance: ' Reduces basic Sentinel speed from lurker level to despoiler.'
+  - bugfix: Bulwark now is slower than Warrior - same speed was not intended.
+  - balance: Bulwarks directional armor from the sides is now 5 making it weaker than
+      the front.
+  - balance: Now Bulwark gains a slowdown during dirlocked movement as everybody else
+  TheDonkified:
+  - refactor: Created an IGNITER element for items that can light other objects on
+      fire
+  - refactor: Created an IGNITABLE element for atoms that can be lit on fire
+  - refactor: Updated a few items like lighters, flares, flamethrowers, and cauteries
+      to use the IGNITER element
+  - refactor: Updated a few items like cigarettes and candles to use the IGNITABLE
+      element
+  - rscadd: Can now light cigars, cigarettes, and other items with an IGNITABLE trait
+      in a person's mouth as long as you are using an item with an IGNITER trait
+  - code_imp: Setup string templates and procs to handle inserting text into string
+      templates
+  TrollerNoob:
+  - ui: Centered the Xenomorph Information Panel's Evolve/De-Evolve/Mutate buttons.
+  - ui: Recolored Evolve/De-Evolve/Mutate buttons to make them stand out more.
+  - ui: Recolored Hive Status' filter buttons to be green when selected instead of
+      purple.
+  - qol: Enter key now automatically selects Evolve/De-Evolve/Mutate on press.
+  Venuska1117:
+  - refactor: Updates Lurker code with new define and replaced some vars with traits.
+  bilary, steelpoint, detectivegoogle:
+  - rscadd: A new gamemode variant of Distress Signal, known as Forward Base, has
+      been added to the game. This mode replaces the USS Almayer with a USCM ground
+      base. All shipside personnel are also relocated to this ground base.
+  - rscadd: Forward Base is currently compatible with Solaris Ridge, Kutjevo Refinery,
+      Chances Claim, LV-624 and LV-1021 Falcons Fury.
+  carlarcCM:
+  - rscadd: Damage overlays are loaded on spawn for xenos, hopefully meaning they
+      don't die to mid-combat freezes anymore
+  carlarctg:
+  - rscadd: Builder xenomorphs now place marks down when using the secrete resin ability
+      while building or from too far away. They can walk near their nodes to automatically
+      build them. They may dispel the nodes by using the ability again from a distance.
+  - rscadd: Queens on ovipositor gain a similar system, but the building is automatic.
+  - balance: Queens now build from the same distance as Drones and Hivelords.
+2026-11-30:
+  Drathek:
+  - rscadd: Restored multiz tacmap buttons again as well as added support for them
+      in the tgui viewers too
+  - rscadd: Added multiz tacmap and tactical (drawing) overlay buttons to dropship
+      weapons panel
+  - bugfix: Fixed/Changes various aspects with the ceiling overlay button namely it
+      shows its cooldown differently, displays its initial state correctly based on
+      your existing pref, and no longer is sometimes shared with other players
+  - refactor: Refactored ceiling overlay maps from client based to be shared (each
+      map can just have a global variant with ceiling overlay on it and should reflect
+      all changes as expected)
+  - bugfix: Fixed tacmap announcement button not showing a cooldown on open if applicable
+  - admin: Fixed admin tacmap delete not fully clearing all drawings
+  - code_imp: Unified various aspects of tacmap code to more unify some of the duplicated
+      logic
+  - bugfix: Changed live popout map (from drawing panels) to maybe be more reliable
+      (instead of staying black)
+  - code_imp: Removed all usage of GetComponent(/datum/component/tacmap) in favor
+      of just keeping a reference
+  - bugfix: Fixed dropship weapons tacmap showing unsubmitted CIC drawings

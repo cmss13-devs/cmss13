@@ -406,17 +406,30 @@
 	round_slot = TRUE
 
 /obj/effect/attach_point/computer
+	name = "advanced computer attach point"
+	icon = 'icons/obj/structures/props/almayer/almayer_props.dmi'
+	icon_state = "equip_base"
 	base_category = DROPSHIP_COMPUTER
+	attach_id = 12
 	category_flag = DROPSHIP_CATEGORY_COMPUTER
 
 /obj/effect/attach_point/computer/dropship1
 	ship_tag = DROPSHIP_ALAMO
 
+/obj/effect/attach_point/computer/dropship_omaha
+	ship_tag = DROPSHIP_OMAHA
+
 /obj/effect/attach_point/computer/dropship2
 	ship_tag = DROPSHIP_NORMANDY
+
+/obj/effect/attach_point/computer/dropship_midway
+	ship_tag = DROPSHIP_MIDWAY
 
 /obj/effect/attach_point/computer/dropship3
 	ship_tag = DROPSHIP_SAIPAN
 
 /obj/effect/attach_point/computer/dropship_upp
 	ship_tag = DROPSHIP_MORANA
+
+/obj/effect/attach_point/computer/dropship_upp2
+	ship_tag = DROPSHIP_DEVANA

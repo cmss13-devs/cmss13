@@ -1,9 +1,13 @@
 /datum/xeno_strain/dancer
 	// My name is Cuban Pete, I'm the King of the Rumba Beat
 	name = PRAETORIAN_DANCER
-	description = "You lose all acid-based abilities and a small amount of your armor in exchange for increased movement speed, evasion, and unparalleled agility. This strain excels at rapid repositioning, bullet dodging, and phasing effortlessly through enemies and allies alike. Slashing enemies applies a red tag, altering how your tail abilities function. Tagged enemies cause Impale to strike twice and transform Tail Trip into a powerful knockdown instead of a brief stun. Your new Tail Stab adapts to your intent. When used in Disarm mode, it becomes a Blunt, armor-piercing strike. When enemies are brought close to death, yellow tags will spread to nearby foes. Slashing yellow-tagged enemies reduces the cooldown of your tail abilities, and using a tail trip or impale ability on a yellow-tagged target grants no cooldown penalty."
+	summary = "Trade armor for speed and evasion. Slashes apply red tags that enhance Impale and Tail Trip. Slashing a target at critical health spreads golden tags, which reset abilities with a slash or enhance Impale or Tail Trip without a cooldown."
+	description = "We lose all acid-based abilities and a small amount of our armor in exchange for increased movement speed, evasion, and unparalleled agility. Our strain excels at rapid repositioning, bullet dodging, and phasing effortlessly through enemies and allies alike. Slashing enemies applies a red tag, altering how our tail abilities function. Tagged enemies cause Impale to strike twice and transform Tail Trip into a powerful knockdown instead of a brief stun. Our new Tail Stab adapts to our intent. When used in Disarm mode, it becomes a blunt, armor-piercing strike. When enemies are brought close to death, yellow tags will spread to nearby foes. Slashing yellow-tagged enemies reduces the cooldown of our tail abilities, and using a tail trip or impale ability on a yellow-tagged target grants no cooldown penalty."
 	flavor_description = "A performance fit for a Queen, this one will become my instrument of death."
 	icon_state_prefix = "Dancer"
+	armor_mod = -XENO_ARMOR_MOD_VERY_SMALL
+	speed_mod = XENO_SPEED_FASTMOD_TIER_5
+	regen_mult = XENO_REGEN_MULTIPLIER_TIER_7
 
 	actions_to_remove = list(
 		/datum/action/xeno_action/activable/tail_stab,
@@ -24,15 +28,12 @@
 	behavior_delegate_type = /datum/behavior_delegate/praetorian_dancer
 
 /datum/xeno_strain/dancer/apply_strain(mob/living/carbon/xenomorph/praetorian/prae)
-	prae.armor_modifier -= XENO_ARMOR_MOD_VERY_SMALL
-	prae.speed_modifier += XENO_SPEED_FASTMOD_TIER_5
-	prae.regeneration_multiplier = XENO_REGEN_MULTIPLIER_TIER_7
+	..() // stat modifiers
 	prae.claw_type = CLAW_TYPE_SHARP
 	prae.dodge_threshold = 6
-	prae.received_phero_caps["recovery"] = 3 //need to be limited, regens too fast with high strength phermones.
+	prae.received_phero_caps[XENO_PHERO_RECOVERY] = XENO_PHERO_STRENGTH_STRONG //need to be limited, regens too fast with high strength pheromones.
 
-	prae.recalculate_everything()
-
+#define ACTION_CURRENT_TAIL_MODE(X) (X.a_intent == INTENT_DISARM ? "Blunt" : "Normal")
 #define DANCER_YELLOW_TAG_SPREAD_DURATION 7 SECONDS
 #define DANCER_YELLOW_TAG_SPREAD_CD 20 SECONDS
 #define DANCER_YELLOW_TAG_SPREAD_DIST 5
@@ -41,9 +42,12 @@
 /datum/behavior_delegate/praetorian_dancer
 	name = "Praetorian Dancer Behavior Delegate"
 
-	/// How much time is left on timer. (used for status)
-	var/time_left = null
-
+	/// Used to countdown DANCER_DODGE_TIME.
+	var/dodge_start_time = -1
+	/// Check for slashed target that had yellow tag
+	var/spread_slash_triggered = FALSE
+	/// How much damage Harpoon Tail on DISARM mode do. (pierces armor)
+	var/blunt_damage = 8
 	/// Timer to prevent dancer from spreading yellow tags.
 	var/last_dancer_spread_time = 0
 
@@ -52,26 +56,23 @@
 	. += "Guaranteed Dodge every [bound_xeno.dodge_threshold] bullet\s."
 	. += "Yellow Tag Spread Delay: 5 seconds."
 
-	var/datum/action/xeno_action/activable/tail_stab/harpoon_tail/harpoon_action = get_action(bound_xeno, /datum/action/xeno_action/activable/tail_stab/harpoon_tail)
-	harpoon_action.intent_detection()
-	. += "Tail Lance Intent: [harpoon_action.tail_mode]"
-	if(harpoon_action.tail_mode == "Blunt")
-		. += "Damage: [harpoon_action.blunt_damage] AP"
+	. += "Tail Lance Intent: [ACTION_CURRENT_TAIL_MODE(bound_xeno)]"
+	if(bound_xeno.a_intent == INTENT_DISARM)
+		. += "Damage: [blunt_damage] AP"
 		. += "Cooldown: 3 seconds."
 
-	var/datum/action/xeno_action/onclick/prae_dodge/dodge_action = get_action(bound_xeno, /datum/action/xeno_action/onclick/prae_dodge)
-	if(dodge_action.dodge_start_time != -1)
-		time_left = (DANCER_DODGE_TIME - (world.time - dodge_action.dodge_start_time)) / 10
+	if(dodge_start_time != -1)
+		var/time_left = (DANCER_DODGE_TIME - (world.time - dodge_start_time)) / 10
 		. += "Dodge Remaining: [time_left] second\s."
 		return
 
 /datum/behavior_delegate/praetorian_dancer/melee_attack_additional_effects_self()
 	..()
 
-	if(!HAS_TRAIT(bound_xeno, TRAIT_ABILITY_YELLOW_TAG))
+	if(!spread_slash_triggered)
 		return
 
-	REMOVE_TRAIT(bound_xeno, TRAIT_ABILITY_YELLOW_TAG, TRAIT_SOURCE_ABILITY("yellow_tag"))
+	spread_slash_triggered = FALSE
 
 	var/datum/action/xeno_action/activable/prae_impale/impale_action = get_action(bound_xeno, /datum/action/xeno_action/activable/prae_impale)
 	if(!impale_action.action_cooldown_check())
@@ -102,7 +103,7 @@
 		break
 
 	if(consumed_spread)
-		ADD_TRAIT(bound_xeno, TRAIT_ABILITY_YELLOW_TAG, TRAIT_SOURCE_ABILITY("yellow_tag"))
+		spread_slash_triggered = TRUE
 
 	if(target_carbon.health <= 0)
 		try_spread_tags_from(target_carbon)
@@ -143,11 +144,12 @@
 		last_dancer_spread_time = world.time
 
 	if(spread_count >= 0)
-		to_chat(bound_xeno, SPAN_XENOHIGHDANGER("Fear spreads among the prey, their weakness fuels your instincts to strike them down!"))
+		to_chat(bound_xeno, SPAN_XENOHIGHDANGER("Fear spreads among our prey! Their weakness fuels our instincts to strike them down!"))
 
 
 
 /datum/action/xeno_action/activable/tail_stab/harpoon_tail/ability_act(mob/living/carbon/xenomorph/xeno, mob/living/carbon/target_carbon, obj/limb/limb)
+	var/datum/behavior_delegate/praetorian_dancer/behavior = xeno.behavior_delegate
 	if(!istype(xeno) || !istype(target_carbon))
 		return
 
@@ -165,21 +167,12 @@
 			xeno.behavior_delegate.melee_attack_additional_effects_target(target_carbon)
 
 		playsound(target_carbon, "punch", 25, TRUE)
-		target_carbon.apply_damage(blunt_damage, BRUTE, "chest")
+		target_carbon.apply_damage(behavior.blunt_damage, BRUTE, "chest")
 		apply_cooldown(cooldown_modifier = 0.3)
 		update_button_icon()
 		return target_carbon
 
 	return ..()
-
-/datum/action/xeno_action/activable/tail_stab/harpoon_tail/proc/intent_detection()
-	var/mob/living/carbon/xenomorph/xeno = owner
-	if(xeno && xeno.a_intent == INTENT_DISARM)
-		tail_mode = "Blunt"
-	else
-		tail_mode = "Normal"
-
-
 
 
 /datum/action/xeno_action/activable/prae_impale/use_ability(atom/target_atom)
@@ -219,18 +212,19 @@
 					to_chat(dancer_user, SPAN_WARNING("We can't attack through [atom_in_turf]!"))
 					return
 
-	XENO_ACTION_CHECK_USE_PLASMA(dancer_user)
+	if(!check_and_use_plasma_owner())
+		return
 
 	apply_cooldown()
-	REMOVE_TRAIT(dancer_user, TRAIT_ABILITY_RED_TAG, TRAIT_SOURCE_ABILITY("red_tag"))
+	var/buffed = FALSE
 	for(var/datum/effects/dancer_tag/spread/tag_spread in target_carbon.effects_list)
-		ADD_TRAIT(dancer_user, TRAIT_ABILITY_RED_TAG, TRAIT_SOURCE_ABILITY("red_tag"))
+		buffed = TRUE
 		qdel(tag_spread)
 		apply_cooldown_override()
 		break
 
 	for(var/datum/effects/dancer_tag/normal/dancer_tag_effect in target_carbon.effects_list)
-		ADD_TRAIT(dancer_user, TRAIT_ABILITY_RED_TAG, TRAIT_SOURCE_ABILITY("red_tag"))
+		buffed = TRUE
 		qdel(dancer_tag_effect)
 		break
 
@@ -242,7 +236,7 @@
 	dancer_user.face_atom(target_atom)
 
 	var/damage = get_xeno_damage_slash(target_carbon, rand(dancer_user.melee_damage_lower, dancer_user.melee_damage_upper))
-	var/buffed = HAS_TRAIT(dancer_user, TRAIT_ABILITY_RED_TAG)
+
 	dancer_user.visible_message(SPAN_DANGER("\The [dancer_user] violently slices [target_atom] with its tail[buffed?" twice":""]!"),
 					SPAN_DANGER("We slice [target_atom] with our tail[buffed?" twice":""]!"))
 
@@ -257,7 +251,10 @@
 
 
 /datum/action/xeno_action/activable/prae_impale/proc/impale_strike(mob/living/carbon/xenomorph/dancer_user, mob/living/carbon/target_carbon, damage)
-	if(!dancer_user || !target_carbon || target_carbon.stat == DEAD || QDELETED(dancer_user) || QDELETED(target_carbon))
+	if(QDELETED(dancer_user) || QDELETED(target_carbon))
+		return
+
+	if(target_carbon.stat == DEAD)
 		return
 
 	dancer_user.animation_attack_on(target_carbon)
@@ -274,6 +271,10 @@
 	if(!istype(dodge_user))
 		return
 
+	var/datum/behavior_delegate/praetorian_dancer/behavior = dodge_user.behavior_delegate
+	if(!behavior)
+		return
+
 	if(HAS_TRAIT(dodge_user, TRAIT_ABILITY_DODGE))
 		remove_effects()
 		return
@@ -284,7 +285,7 @@
 		return
 
 	ADD_TRAIT(dodge_user, TRAIT_ABILITY_DODGE, TRAIT_SOURCE_ABILITY("dodge"))
-	dodge_start_time = world.time
+	behavior.dodge_start_time = world.time
 	safe_click_cooldown = world.time + 1 SECONDS
 	button.icon_state = "template_active"
 	dodge_user.speed_modifier -= speed_buff_amount
@@ -309,6 +310,10 @@
 	if(!istype(dodge_remove))
 		return
 
+	var/datum/behavior_delegate/praetorian_dancer/behavior = dodge_remove.behavior_delegate
+	if(!behavior)
+		return
+
 	if(!HAS_TRAIT(dodge_remove, TRAIT_ABILITY_DODGE))
 		return
 
@@ -331,11 +336,11 @@
 		deltimer(dodge_timer)
 		dodge_timer = TIMER_ID_NULL
 
-	if(dodge_start_time > 0)
-		var/used_ratio = round((world.time - dodge_start_time) / duration, 0.1)
+	if(behavior.dodge_start_time > 0)
+		var/used_ratio = round((world.time - behavior.dodge_start_time) / duration, 0.1)
 		recharge_time = max(DANCER_DODGE_TIME * used_ratio * refund_multiplier, 5 SECONDS)
 
-	dodge_start_time = -1
+	behavior.dodge_start_time = -1
 	apply_cooldown_override(recharge_time)
 
 /datum/action/xeno_action/onclick/prae_dodge/proc/create_afterimage_sequence(mob/living/carbon/xenomorph/dodge_user, duration)
@@ -398,18 +403,20 @@
 		if(WEST)
 			directional_offset_x = 16
 
-	var/obj/effect/overlay/afterimage = new /obj/effect/overlay/afterimage(afterimage_location)
-	afterimage.icon = dodge_user.icon
-	afterimage.icon_state = dodge_user.icon_state
-	afterimage.color = dodge_user.color
-	afterimage.layer = dodge_user.layer
-	afterimage.dir = dodge_user.dir
-	afterimage.alpha = 200
-	afterimage.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	afterimage.pixel_x = dodge_user.pixel_x + directional_offset_x
-	afterimage.pixel_y = dodge_user.pixel_y + directional_offset_y
+	new /obj/effect/overlay/afterimage(afterimage_location, dodge_user, directional_offset_x, directional_offset_y)
 
-	addtimer(CALLBACK(afterimage, TYPE_PROC_REF(/obj/effect/overlay/afterimage, fade_out_afterimage)))
+/obj/effect/overlay/afterimage/Initialize(mapload, mob/living/carbon/xenomorph/source_xeno, offset_x = 0, offset_y = 0)
+	. = ..()
+	if(!source_xeno)
+		return INITIALIZE_HINT_QDEL
+	icon = source_xeno.icon
+	icon_state = source_xeno.icon_state
+	color = source_xeno.color
+	layer = source_xeno.layer
+	setDir(source_xeno.dir)
+	pixel_x = source_xeno.pixel_x + offset_x
+	pixel_y = source_xeno.pixel_y + offset_y
+	addtimer(CALLBACK(src, PROC_REF(fade_out_afterimage)))
 
 
 
@@ -446,7 +453,9 @@
 	var/turf/last_turf
 
 /obj/effect/overlay/afterimage
-	name = "Dancer Afterimage"
+	name = "afterimage"
+	alpha = 200
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	icon = 'icons/mob/xenos/castes/tier_3/praetorian.dmi'
 	layer = MOB_LAYER
 	var/fade_step = 0
@@ -478,7 +487,8 @@
 		to_chat(dancer_user, SPAN_XENOWARNING("[target_atom] is dead, why would we want to attack it?"))
 		return
 
-	XENO_ACTION_CHECK_USE_PLASMA(dancer_user)
+	if(!check_and_use_plasma_owner())
+		return
 
 	if(ishuman(target_carbon))
 		var/mob/living/carbon/human/target_human = target_carbon
@@ -501,31 +511,33 @@
 					to_chat(dancer_user, SPAN_WARNING("We can't attack through [atom_in_turf]!"))
 					return
 
+	apply_cooldown()
+
 	// Hmm today I will kill a marine while looking away from them
 	dancer_user.face_atom(target_carbon)
 	dancer_user.flick_attack_overlay(target_carbon, "disarm")
 
-	REMOVE_TRAIT(dancer_user, TRAIT_ABILITY_RED_TAG, TRAIT_SOURCE_ABILITY("red_tag"))
+	var/buffed = FALSE
 
 	var/datum/effects/dancer_tag/normal/dancer_tag_effect = locate() in target_carbon.effects_list
 	var/datum/effects/dancer_tag/spread/tag_spread = locate() in target_carbon.effects_list
 
 	if(tag_spread)
-		ADD_TRAIT(dancer_user, TRAIT_ABILITY_RED_TAG, TRAIT_SOURCE_ABILITY("red_tag"))
+		buffed = TRUE
 		qdel(tag_spread)
 		apply_cooldown_override()
 
 	if(dancer_tag_effect)
-		ADD_TRAIT(dancer_user, TRAIT_ABILITY_RED_TAG, TRAIT_SOURCE_ABILITY("red_tag"))
+		buffed = TRUE
 		qdel(dancer_tag_effect)
 
-	if(!HAS_TRAIT(dancer_user, TRAIT_ABILITY_RED_TAG))
+	if(!buffed)
 		new /datum/effects/xeno_slow(target_carbon, dancer_user, null, null, get_xeno_stun_duration(target_carbon, slow_duration))
 
 	var/stun_duration = stun_duration_default
 	var/daze_duration = 0
 
-	if(HAS_TRAIT(dancer_user, TRAIT_ABILITY_RED_TAG))
+	if(buffed)
 		stun_duration = stun_duration_buffed
 		daze_duration = daze_duration_buffed
 
@@ -536,14 +548,14 @@
 		if(target_xeno.mob_size >= MOB_SIZE_BIG)
 			xeno_smashed = TRUE
 			shake_camera(target_xeno, 10, 1)
-			dancer_user.visible_message(SPAN_XENODANGER("[dancer_user] smashes [target_xeno] with it's tail!"), SPAN_XENODANGER("We smash [target_xeno] with your tail!"))
-			to_chat(target_xeno, SPAN_XENOHIGHDANGER("You feel dizzy as [dancer_user] smashes you with their tail!"))
+			dancer_user.visible_message(SPAN_XENODANGER("[dancer_user] smashes [target_xeno] with its tail!"), SPAN_XENODANGER("We smash [target_xeno] with our tail!"))
+			to_chat(target_xeno, SPAN_XENOHIGHDANGER("We feel dizzy as [dancer_user] smashes us with their tail!"))
 			dancer_user.animation_attack_on(target_xeno)
 
 	if(!xeno_smashed)
 		if(stun_duration > 0)
 			target_carbon.apply_effect(stun_duration, WEAKEN)
-		dancer_user.visible_message(SPAN_XENODANGER("[dancer_user] trips [target_atom] with it's tail!"), SPAN_XENODANGER("We trip [target_atom] with our tail!"))
+		dancer_user.visible_message(SPAN_XENODANGER("[dancer_user] trips [target_atom] with its tail!"), SPAN_XENODANGER("We trip [target_atom] with our tail!"))
 		dancer_user.spin_circle()
 		dancer_user.emote("tail")
 		to_chat(target_carbon, SPAN_XENOHIGHDANGER("You are swept off your feet by [dancer_user]!"))
@@ -551,5 +563,6 @@
 		target_carbon.apply_effect(daze_duration, DAZE)
 	playsound(dancer_user, 'sound/effects/hit_kick.ogg', 75, 1)
 
-	apply_cooldown()
 	return ..()
+
+#undef ACTION_CURRENT_TAIL_MODE

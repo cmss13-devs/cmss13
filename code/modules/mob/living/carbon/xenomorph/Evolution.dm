@@ -211,6 +211,9 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	transfer_observers_to(new_xeno)
 	new_xeno._status_traits = _status_traits
 
+	// Transfer building nodes to new creature if possible
+	transfer_build_nodes(new_xeno)
+
 	// Freshly evolved xenos emerge standing.
 	// This resets density and resting status traits.
 	set_body_position(STANDING_UP)
@@ -244,8 +247,8 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	if(tier == 1 && hive.allow_queen_evolve && !hive.living_xeno_queen)
 		castes_available |= XENO_CASTE_QUEEN
 
-	// Allow drones to evo into any T2 before first drop
-	if(caste_type == XENO_CASTE_DRONE && !SSobjectives.first_drop_complete)
+	// Allow drones to evo into any T2 before first drop / fog drop on Forward Base.
+	if(caste_type == XENO_CASTE_DRONE && SSticker.mode.allow_early_drone_evolution())
 		castes_available = caste.early_evolves_to.Copy()
 	return castes_available
 
@@ -292,7 +295,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("We must be at full health to evolve."))
 		return FALSE
 
-	if(fortify || crest_defense || stealth || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
+	if(fortify || crest_defense || HAS_TRAIT(src, TRAIT_ABILITY_INVIS) || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
 		to_chat(src, SPAN_WARNING("We cannot evolve while in this stance."))
 		return FALSE
 
@@ -333,7 +336,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	if(tier == 0 || tier == 4)
 		to_chat(src, SPAN_XENOWARNING("We can't transmute."))
 		return
-	if(fortify || crest_defense || stealth || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
+	if(fortify || crest_defense || HAS_TRAIT(src, TRAIT_ABILITY_INVIS) || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
 		to_chat(src, SPAN_XENOWARNING("We can't transmute while in this stance."))
 		return
 	if(lock_evolve)
@@ -486,6 +489,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	new_xeno.visible_message(SPAN_XENODANGER("A [new_xeno.caste.caste_type] emerges from the husk of \the [src]."),
 	SPAN_XENODANGER(message))
 
+	transfer_build_nodes(new_xeno)
 	transfer_observers_to(new_xeno)
 	new_xeno._status_traits = src._status_traits
 
@@ -497,6 +501,28 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	qdel(src)
 
 	return new_xeno
+
+// Transfer building nodes to the new xenomorph. Used in transmute() and Evolve() (why are they different..?)
+// If the new xenomorph can't build (drone -> burrower) they're just deleted.
+/mob/living/carbon/xenomorph/proc/transfer_build_nodes(mob/living/carbon/xenomorph/new_xeno)
+	// Do we have the ability to build?
+	if(locate(/datum/action/xeno_action/activable/secrete_resin) in new_xeno.actions)
+		new_xeno.current_building_nodes = current_building_nodes
+		// Were there any nodes to begin with?
+		if(new_xeno.current_building_nodes)
+			// Transfer each node's 'planter' to the new xenomorph, and recreate the client holder image for the new mob.
+			for(var/obj/effect/alien/resin/building_node/node in new_xeno.current_building_nodes)
+				// If the new xeno can't build the old construction type or a variant thereof, delete node.
+				if(!node.check_construction_type(new_xeno))
+					qdel(node)
+					continue
+				node.planter = new_xeno
+				node.create_node_image(new_xeno)
+		// Wipe away the old list completely.
+		current_building_nodes = null
+	// We don't, delete everything in the list.
+	else
+		QDEL_LIST(current_building_nodes)
 
 /mob/living/carbon/xenomorph/proc/can_evolve(castepick, potential_queens)
 	var/slots = hive.get_tier_slots()

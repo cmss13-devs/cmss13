@@ -227,6 +227,9 @@
 /turf/proc/update_vis_contents()
 	if(!istransparentturf(src))
 		return
+	if(SSatoms.initialized == INITIALIZATION_INSSATOMS)
+		SSatoms.late_loaders |= src
+		return
 
 	vis_contents.Cut()
 	for(var/obj/vis_contents_holder/holder in src)

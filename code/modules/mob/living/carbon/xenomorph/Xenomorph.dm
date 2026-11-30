@@ -296,7 +296,6 @@
 
 	var/tunnel = FALSE
 	/// for check on lurker invisibility
-	var/stealth = FALSE
 	var/fortify = FALSE
 	var/crest_defense = FALSE
 	/// For drones/hivelords. Extends the maximum build range they have
@@ -328,6 +327,10 @@
 	var/obj/effect/alien/resin/design/selected_design = null
 	var/list/available_design = list()
 	var/list/current_design = list()
+
+	/// All building nodes this creature holds, for deletion on death or transfer on d/evolution.
+	var/list/obj/effect/alien/resin/building_node/current_building_nodes
+
 	var/max_design_nodes = 0
 	var/selected_design_mark
 
@@ -495,6 +498,11 @@
 	recalculate_everything()
 	toggle_xeno_mobhud() //This is a verb, but fuck it, it just werks
 
+	// Create empty overlays so they aren't loaded mid-combat
+	for(var/i in HUD_PAIN_STATES_XENO)
+		overlay_fullscreen("xeno_pain", /atom/movable/screen/fullscreen/xeno_pain, i)
+		clear_fullscreen("xeno_pain")
+
 	. = ..()
 
 					//Set leader to the new mob
@@ -542,7 +550,7 @@
 	if(hive.hivenumber != XENO_HIVE_NORMAL)
 		remove_verb(src, /mob/living/carbon/xenomorph/verb/view_tacmaps)
 
-	if(hive.hivenumber == XENO_HIVE_FORSAKEN)
+	if(hive.see_humans_on_tacmap)
 		update_minimap_see_humans()
 	else
 		minimap_ref = WEAKREF(new minimap_type(hive_number=hive.hivenumber))
@@ -796,6 +804,7 @@
 		QDEL_NULL(backpack_icon_holder)
 
 	QDEL_NULL(iff_tag)
+	QDEL_NULL_LIST(current_building_nodes)
 
 	if(hardcore)
 		attack_log?.Cut() // Completely clear out attack_log to limit mem usage if we fail to delete
@@ -836,7 +845,7 @@
 			return TRUE
 		playsound(puller.loc, 'sound/weapons/pierce.ogg', 25, 1)
 		puller.visible_message(SPAN_WARNING("[puller] tried to pull [src] but instead gets a tail swipe to the head!"))
-		if(stealth)
+		if(HAS_TRAIT(src, TRAIT_ABILITY_INVIS))
 			puller.apply_effect(caste.tacklestrength_min, WEAKEN)
 			return FALSE
 		puller.apply_effect(rand(caste.tacklestrength_min,caste.tacklestrength_max), WEAKEN)
@@ -979,7 +988,7 @@
 	if(!QDELETED(organ))
 		organ.hivenumber = new_hivenumber
 
-	if(new_hivenumber == XENO_HIVE_FORSAKEN)
+	if(new_hive.see_humans_on_tacmap)
 		update_minimap_see_humans()
 
 	generate_name()

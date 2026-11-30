@@ -104,6 +104,12 @@
 /obj/structure/blocker/door/survivor_evac/proc/cleanup()
 	QDEL_IN(src, rand(5 SECONDS))
 
+/obj/structure/blocker/door/alt
+	icon_state = "shutter_2"
+
+/obj/structure/blocker/door/alt/east
+	icon_state = "shutter_3"
+
 /obj/structure/blocker/preserve_edge
 	name = "dense fog"
 	desc = "You think you can see a way through."

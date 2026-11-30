@@ -2077,6 +2077,10 @@ SUBSYSTEM_DEF(minimaps)
 	announce(user)
 
 /atom/movable/screen/minimap_tool/update/proc/announce(mob/user)
+	var/flags = linked_map.minimap_flags
+	var/live = linked_map.live
+	var/drawing = linked_map.drawing
+
 	// Trigger a refresh of all non-live minimaps with new drawings
 	SSminimaps.refresh_static_minimaps(minimap_flag)
 
@@ -2089,13 +2093,13 @@ SUBSYSTEM_DEF(minimaps)
 		if(!client || !client.mob)
 			continue
 		var/mob/client_mob = client.mob
-		if(linked_map.minimap_flags & get_minimap_flag_for_faction(client_mob.faction))
+		if(flags & get_minimap_flag_for_faction(client_mob.faction))
 			faction_clients += client
 		else if(client_mob.faction == FACTION_NEUTRAL && isobserver(client_mob))
 			faction_clients += client
 		else if(isxeno(client_mob))
 			var/mob/living/carbon/xenomorph/xeno = client_mob
-			if(linked_map.minimap_flags & get_minimap_flag_for_faction(xeno.hivenumber))
+			if(flags & get_minimap_flag_for_faction(xeno.hivenumber))
 				faction_clients += client
 
 	// Figure out the lowest Z
@@ -2108,7 +2112,7 @@ SUBSYSTEM_DEF(minimaps)
 	var/alist/flat_maps = alist()
 	var/alist/flat_drawings = alist()
 	do
-		var/atom/movable/screen/minimap/current_map = SSminimaps.fetch_minimap_object(current_z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing)
+		var/atom/movable/screen/minimap/current_map = SSminimaps.fetch_minimap_object(current_z, flags, live, FALSE, drawing)
 		var/icon/flat_map = icon(user.client.RenderIcon(current_map))
 
 		var/image/current_image = SSminimaps.get_drawing_image(current_z, minimap_flag)
@@ -2135,7 +2139,7 @@ SUBSYSTEM_DEF(minimaps)
 		flat_drawings[current_z] = new_drawing
 	while(SSmapping.same_z_map(current_z, ++current_z))
 
-	if(linked_map.minimap_flags & MINIMAP_FLAG_ALL_XENOS)
+	if(flags & MINIMAP_FLAG_ALL_XENOS)
 		// Store the data
 		GLOB.xeno_flat_tacmap_data += list(flat_maps)
 		GLOB.xeno_drawing_tacmap_data += list(flat_drawings)

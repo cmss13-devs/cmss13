@@ -34,7 +34,10 @@ GLOBAL_LIST_EMPTY(spawned_survivors)
 	var/counts_for_larva = TRUE
 
 /datum/job/civilian/survivor/set_spawn_positions(count)
-	spawn_positions = clamp((floor(count * SURVIVOR_TO_TOTAL_SPAWN_RATIO)), 2, 8)
+	if (length(GLOB.clients) >= 60)
+		spawn_positions = clamp((floor(count * SURVIVOR_TO_TOTAL_SPAWN_RATIO)), 2, 8)
+	else
+		spawn_positions = 0
 	total_positions = spawn_positions
 
 /datum/job/civilian/survivor/get_total_positions(latejoin)

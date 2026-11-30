@@ -1,0 +1,4 @@
+author: "Venuska1117"
+delete-after: True
+changes:
+  - refactor: "Updates Hedge Ravager code to use new define and removed spaces in code."

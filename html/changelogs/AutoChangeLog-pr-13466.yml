@@ -1,0 +1,4 @@
+author: "carlarcCM"
+delete-after: True
+changes:
+  - bugfix: "Fixes queen building WAY too fast."

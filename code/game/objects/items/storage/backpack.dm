@@ -1061,8 +1061,8 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 
 	H.alpha = camo_alpha
 	H.FF_hit_evade = 1000
-	if(!allowed_stealth_shooting)
-		H.allow_gun_usage = allow_gun_usage
+	if(!allowed_stealth_shooting && !allow_gun_usage)
+		ADD_TRAIT(H, TRAIT_HUMAN_DISABLE_GUNS, REF(src))
 
 	var/datum/mob_hud/security/advanced/SA = GLOB.huds[MOB_HUD_SECURITY_ADVANCED]
 	SA.remove_from_hud(H)
@@ -1132,7 +1132,7 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 /obj/item/storage/backpack/marine/satchel/scout_cloak/proc/allow_shooting(mob/living/carbon/human/H)
 	if(camo_active && !allow_gun_usage && !allowed_stealth_shooting)
 		return
-	H.allow_gun_usage = TRUE
+	REMOVE_TRAIT(H, TRAIT_HUMAN_DISABLE_GUNS, REF(src))
 
 /datum/action/item_action/specialist/toggle_cloak
 	ability_primacy = SPEC_PRIMARY_ACTION_1

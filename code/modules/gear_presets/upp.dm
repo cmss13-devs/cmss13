@@ -3031,7 +3031,7 @@
 
 /datum/equipment_preset/synth/upp/combat/load_skills(mob/living/carbon/human/new_human)
 	. = ..()
-	new_human.allow_gun_usage = TRUE
+	REMOVE_TRAIT(new_human, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES)
 
 /datum/equipment_preset/synth/upp/combat/dressed/load_gear(mob/living/carbon/human/new_human)
 	//back

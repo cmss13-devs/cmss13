@@ -20,7 +20,7 @@
 
 /datum/equipment_preset/pmc/w_y_whiteout/load_race(mob/living/carbon/human/new_human)
 	new_human.set_species(SYNTH_COMBAT)
-	new_human.allow_gun_usage = TRUE //To allow usage of Guns/Grenades
+	REMOVE_TRAIT(new_human, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES)
 	new_human.r_eyes = 78
 	new_human.g_eyes = 74
 	new_human.b_eyes = 59
@@ -147,7 +147,7 @@
 
 /datum/equipment_preset/pmc/w_y_whiteout/cloaker/load_race(mob/living/carbon/human/new_human)
 	new_human.set_species("W-Y Combat Android Cloaker")
-	new_human.allow_gun_usage = TRUE //To allow usage of Guns/Grenades
+	REMOVE_TRAIT(new_human, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES)
 	new_human.r_eyes = 78
 	new_human.g_eyes = 74
 	new_human.b_eyes = 59
@@ -257,7 +257,7 @@
 
 /datum/equipment_preset/pmc/w_y_whiteout/low_threat/load_race(mob/living/carbon/human/new_human)
 	new_human.set_species("W-Y Combat Android (Weaker)")
-	new_human.allow_gun_usage = TRUE //To allow usage of Guns/Grenades
+	REMOVE_TRAIT(new_human, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES)
 	new_human.r_eyes = 78
 	new_human.g_eyes = 74
 	new_human.b_eyes = 59
@@ -370,7 +370,7 @@
 
 /datum/equipment_preset/pmc/w_y_whiteout/low_threat/cloaker/load_race(mob/living/carbon/human/new_human)
 	new_human.set_species("W-Y Combat Android Cloaker (Weaker)")
-	new_human.allow_gun_usage = TRUE //To allow usage of Guns/Grenades
+	REMOVE_TRAIT(new_human, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES)
 	new_human.r_eyes = 78
 	new_human.g_eyes = 74
 	new_human.b_eyes = 59

@@ -101,7 +101,7 @@
 
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		if(!H.allow_gun_usage)
+		if(HAS_TRAIT(H, TRAIT_HUMAN_DISABLE_GUNS))
 			if(issynth(user))
 				to_chat(user, SPAN_WARNING("Your programming does not allow you to use heavy weaponry."))
 			else
@@ -239,7 +239,7 @@
 /obj/structure/bed/chair/comfy/vehicle/support_gunner/do_buckle(mob/target, mob/user)
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		if(!H.allow_gun_usage)
+		if(HAS_TRAIT(H, TRAIT_HUMAN_DISABLE_GUNS))
 			if(issynth(user))
 				to_chat(user, SPAN_WARNING("Your programming does not allow you to use firearms."))
 			else

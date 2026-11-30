@@ -522,7 +522,7 @@
 
 	if(ishuman(user))
 		var/mob/living/carbon/human/human = user
-		if(!human.allow_gun_usage)
+		if(HAS_TRAIT_FROM(human, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES))
 			to_chat(user, SPAN_WARNING("Your programming prevents you from using this!"))
 			return
 		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))

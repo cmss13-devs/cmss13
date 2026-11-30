@@ -482,3 +482,87 @@
 	. = ..()
 	for(var/obj/effect/overlay/temp/dropship_reticle/reticle as anything in GLOB.dropship_reticles)
 		reticle.update_visibility_for_mob(user)
+
+/obj/item/device/helmet_visor/stabilizing
+	name = "stabilizing visor"
+	desc = "An early prototype that attempts to integrate gyroscopic stabilizer technology into M10 helmets that was sent to field testing and promptly tossed in storage due to jerking the user's head around in an almost equally confusing manner, and several snapped necks."
+	icon = 'icons/obj/items/clothing/helmet_visors.dmi'
+	icon_state = "stabilizing_sight"
+	w_class = SIZE_SMALL
+	hud_type = null
+
+/// Called to see if the user can even use this visor
+/obj/item/device/helmet_visor/stabilizing/can_toggle(mob/living/carbon/human/user)
+	return TRUE
+
+/// Called by toggle_visor() to activate the visor's effects
+/obj/item/device/helmet_visor/stabilizing/activate_visor(obj/item/clothing/head/helmet/marine/attached_helmet, mob/living/carbon/human/user)
+	to_chat(user, SPAN_NOTICE("You enable [src]. It will now try to keep your head stabilized... at all costs."))
+	RegisterSignal(user, COMSIG_MOB_SCREEN_SHAKE, PROC_REF(affect_shake))
+
+/// Called by toggle_visor() to deactivate the visor's effects
+/obj/item/device/helmet_visor/stabilizing/deactivate_visor(obj/item/clothing/head/helmet/marine/attached_helmet, mob/living/carbon/human/user)
+	UnregisterSignal(user, COMSIG_MOB_SCREEN_SHAKE)
+
+/obj/item/device/helmet_visor/stabilizing/proc/affect_shake(mob/living/carbon/human/user, steps, shake_strength, time_per_step)
+	SIGNAL_HANDLER
+
+	to_chat(user, SPAN_DANGER("Your head hurts as [src] forcibly tries to keep it steady!"))
+	balloon_alert(user, "dazed!")
+
+	var/daze_time = (steps * time_per_step) * 0.25
+	// Simulate disorientation
+	user.apply_effect(min(3, shake_strength), SUPERSLOW, max(3, shake_strength))
+	// Simulate failing to secure targets
+	user.apply_effect(min(5, daze_time), DAZE)
+
+	// And prevent sliming up close with a total inability to use guns
+	ADD_TRAIT(user, TRAIT_HUMAN_DISABLE_GUNS, REF(src))
+	addtimer(TRAIT_CALLBACK_REMOVE(user, TRAIT_HUMAN_DISABLE_GUNS, REF(src)), daze_time SECONDS)
+
+	return COMPONENT_CANCEL_SCREENSHAKE
+
+/mob/living/verb/shake_cam_l()
+	set name = "Shake Camera A Light"
+	set category = "IC"
+
+	shake_camera(usr, 2, 1)
+
+/mob/living/verb/shake_cam_m()
+	set name = "Shake Camera B Med"
+	set category = "IC"
+
+	shake_camera(usr, 4, 5)
+
+/mob/living/verb/shake_cam_h()
+	set name = "Shake Camera C Heav"
+	set category = "IC"
+
+	shake_camera(usr, 10, 10)
+
+/mob/living/verb/shake_cam_hi()
+	set name = "Shake Camera D Hijac"
+	set category = "IC"
+
+	shake_camera(usr, 110, 4)
+
+/mob/living/verb/shake_cam_c()
+	set name = "Shake Camera E Custom"
+	set category = "IC"
+
+	var/steps = input(usr, "steps", "steps", 1)
+	var/shake = input(usr, "shake", "shake", 1)
+	var/time_per_steps = input(usr, "timepersteps", "timepersteps", 1)
+
+	shake_camera(usr, steps, shake, time_per_steps)
+
+/mob/living/verb/spawn_helmet()
+	set name = "Spawn Helmet"
+	set category = "IC"
+
+	new /obj/item/clothing/head/helmet/marine(get_turf(usr))
+	new /obj/item/device/helmet_visor/stabilizing(get_turf(usr))
+
+/// Called by /obj/item/clothing/head/helmet/marine/get_examine_text(mob/user) to get extra examine text for this visor
+/obj/item/device/helmet_visor/stabilizing/get_helmet_examine_text()
+	return SPAN_NOTICE("\A [name] is flipped down.")

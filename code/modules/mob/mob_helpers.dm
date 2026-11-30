@@ -307,6 +307,9 @@ GLOBAL_LIST_INIT(limb_types_by_name, list(
 	if(!M?.client || (M.shakecamera > world.time))
 		return
 
+	if(SEND_SIGNAL(M, COMSIG_MOB_SCREEN_SHAKE, steps, strength, time_per_step) & COMPONENT_CANCEL_SCREENSHAKE)
+		return
+
 	M.shakecamera = world.time + steps * time_per_step
 	strength = abs(strength)*PIXELS_PER_STRENGTH_VAL
 	var/old_X = M.client.get_pixel_x()

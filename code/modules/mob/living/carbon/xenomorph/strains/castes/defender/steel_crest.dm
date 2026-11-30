@@ -37,9 +37,9 @@
 /datum/behavior_delegate/defender_steelcrest/append_to_stat()
 	ats_steelcrest()
 	. = list()
-	. += "Walking Speed: -[(bound_xeno.crest_defense ? (speed_debuff * 100) : 0) + (bound_xeno.fortify ? (fortify_speed * 100) : 0)]%"
-	. += "Armor Increase: +[(bound_xeno.crest_defense ? armor_buff : 0) + (bound_xeno.fortify ? fortify_armor : 0)]"
-	. += "Front Armor: +[bound_xeno.fortify ? front_armor : 0]"
+	. += "Walking Speed: -[(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_CREST) ? (speed_debuff * 100) : 0) + (HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? (fortify_speed * 100) : 0)]%"
+	. += "Armor Increase: +[(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_CREST) ? armor_buff : 0) + (HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? fortify_armor : 0)]"
+	. += "Front Armor: +[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? front_armor : 0]"
 	. += "Explosion Stun: [bound_xeno.small_explosives_stun ? "Yes" : "No"]"
 
 /datum/behavior_delegate/defender_steelcrest/proc/ats_steelcrest()
@@ -56,10 +56,10 @@
 	if(bound_xeno.stat == DEAD)
 		return
 
-	if(bound_xeno.fortify && bound_xeno.health > 0)
+	if(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) && bound_xeno.health > 0)
 		bound_xeno.icon_state = "[bound_xeno.get_strain_icon()] Defender Fortify"
 		return TRUE
-	if(bound_xeno.crest_defense && bound_xeno.health > 0)
+	if(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_CREST) && bound_xeno.health > 0)
 		bound_xeno.icon_state = "[bound_xeno.get_strain_icon()] Defender Crest"
 		return TRUE
 	if(HAS_TRAIT(bound_xeno, TRAIT_INCAPACITATED) && HAS_TRAIT(bound_xeno, TRAIT_FLOORED))

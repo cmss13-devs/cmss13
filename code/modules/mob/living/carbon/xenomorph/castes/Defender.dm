@@ -124,9 +124,9 @@
 /datum/behavior_delegate/defender_base/append_to_stat()
 	ats_defender()
 	. = list()
-	. += "Walking Speed: -[bound_xeno.crest_defense ? (speed_debuff * 100) : 0]%"
-	. += "Armor Increase: +[(bound_xeno.crest_defense ? armor_buff : 0) + (bound_xeno.fortify ? fortify_armor : 0)]"
-	. += "Front Armor: +[bound_xeno.fortify ? front_armor : 0]"
+	. += "Walking Speed: -[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? (speed_debuff * 100) : 0]%"
+	. += "Armor Increase: +[(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_CREST) ? armor_buff : 0) + (HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? fortify_armor : 0)]"
+	. += "Front Armor: +[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? front_armor : 0]"
 	. += "Explosion Stun: [bound_xeno.small_explosives_stun ? "Yes" : "No"]"
 
 /datum/behavior_delegate/defender_base/proc/ats_defender()
@@ -184,7 +184,7 @@
 	xeno.mob_size = MOB_SIZE_BIG //knockback immune
 	if(xeno.selected_ability != src)
 		button.icon_state = "template_active"
-	xeno.display_buffed = TRUE
+	display_buffed = TRUE
 	xeno.update_icons()
 	apply_cooldown()
 
@@ -196,10 +196,10 @@
 	to_chat(xeno, SPAN_XENOWARNING("We raise our crest."))
 	xeno.ability_speed_modifier -= speed_debuff
 	xeno.armor_deflection_buff -= armor_buff
-	headbutt_used.mob_size = MOB_SIZE_XENO //no longer knockback immune
+	xeno.mob_size = MOB_SIZE_XENO //no longer knockback immune
 	if(xeno.selected_ability != src)
 		button.icon_state = "template_xeno"
-	xeno.display_buffed = FALSE
+	display_buffed = FALSE
 	xeno.update_icons()
 	apply_cooldown()
 

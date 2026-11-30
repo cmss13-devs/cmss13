@@ -60,7 +60,7 @@
 
 	var/time_to_live = 10
 
-	///for despoiler acid that only removes two pats of flame not all of it
+	/// Reduce fire on mobs by 10 stacks
 	var/weak_extinguish = FALSE
 
 /obj/effect/xenomorph/spray/no_stun
@@ -124,7 +124,7 @@
 				if(!weak_extinguish)
 					mob.ExtinguishMob()
 				else
-					mob.adjust_fire_stacks(-10, min_stacks = 0) //two pats
+					mob.adjust_fire_stacks(-10, min_stacks = 0)
 
 			if(mob.stat == DEAD) // NO. DAMAGING. DEAD. MOBS.
 				continue
@@ -174,6 +174,8 @@
 		if(living_mob.ally_of_hivenumber(hivenumber))
 			if(!weak_extinguish)
 				living_mob.ExtinguishMob()
+			else
+				living_mob.adjust_fire_stacks(-10, min_stacks = 0)
 		else
 			apply_spray(living_mob)
 	else if(isVehicleMultitile(AM))

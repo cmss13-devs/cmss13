@@ -112,18 +112,15 @@
 	containername = "\improper M402 HTVSF-Incendiary mortar crate"
 	group = "Mortar"
 
-//Honestly due for removal.
-/datum/supply_packs/ammo_mortar_frag
-	name = "M402 mortar shells crate (x6 Frag)"
-	cost = 10
+/datum/supply_packs/ammo_mortar_random
+	name = "M402-Series Surplus Crate (various special shells x6)"
+	cost = 45
+	randomised_num_contained = 6
 	contains = list(
-		/obj/item/mortar_shell/frag,
-		/obj/item/mortar_shell/frag,
-		/obj/item/mortar_shell/frag,
-		/obj/item/mortar_shell/frag,
-		/obj/item/mortar_shell/frag,
-		/obj/item/mortar_shell/frag,
+		/obj/item/mortar_shell/incendiary/thermobaric,
+		/obj/item/mortar_shell/heplus,
+		/obj/item/mortar_shell/incendiary/pierce
 	)
 	containertype = /obj/structure/closet/crate/secure/mortar_ammo
-	containername = "\improper M402 mortar frag shells crate"
+	containername = "\improper M402 Surplus mortar crate"
 	group = "Mortar"

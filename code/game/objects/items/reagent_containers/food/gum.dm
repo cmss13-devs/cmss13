@@ -47,6 +47,9 @@
 	has_special_table_placement = TRUE
 	flags_equip_slot = SLOT_FACE
 	w_class = SIZE_TINY
+	item_icons = list(
+		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/masks.dmi',
+	)
 	var/base_icon_state = "stick"
 	var/gum_color = "#e58a9a"
 	var/wrapped = TRUE

@@ -176,7 +176,7 @@
 /datum/behavior_delegate/lurker_base/append_to_stat()
 	ats_lurker()
 	. = list()
-	. += "Walking Speed: +[bound_xeno.stealth ? (speed_buff * 100) : 0]%"
+	. += "Walking Speed: +[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_INVIS) ? (speed_buff * 100) : 0]%"
 	if(invis_start_time != -1) // Invisible
 		. += "Invisibility Remaining: [(invis_duration - (world.time - invis_start_time)) / 10] seconds."
 	if(!bound_xeno.client?.prefs.show_cooldown_messages)

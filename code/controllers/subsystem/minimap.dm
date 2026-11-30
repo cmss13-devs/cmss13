@@ -2249,6 +2249,8 @@ SUBSYSTEM_DEF(minimaps)
 	icon_state = "update"
 
 /atom/movable/screen/minimap_tool/change_map/clicked(mob/user, list/mods)
+	var/ground_zs = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+	var/ship_zs = SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
 	var/atom/movable/screen/minimap/new_linked_map
 	if(SSmapping.level_has_any_trait(linked_map.target, list(ZTRAIT_GROUND)))
@@ -2256,8 +2258,8 @@ SUBSYSTEM_DEF(minimaps)
 			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.add_to_screen(map.locator)
-		else
-			new_linked_map = SSminimaps.fetch_minimap_object(SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)[1], linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+		else if(length(ship_zs))
+			new_linked_map = SSminimaps.fetch_minimap_object(ship_zs[1], linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.remove_from_screen(map.locator)
 	else
@@ -2265,8 +2267,8 @@ SUBSYSTEM_DEF(minimaps)
 			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.add_to_screen(map.locator)
-		else
-			new_linked_map = SSminimaps.fetch_minimap_object(SSmapping.levels_by_trait(ZTRAIT_GROUND)[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+		else if(length(ground_zs))
+			new_linked_map = SSminimaps.fetch_minimap_object(ground_zs[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.remove_from_screen(map.locator)
 

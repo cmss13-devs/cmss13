@@ -284,6 +284,10 @@
 
 
 // -- specific ability traits --
+/// Used by defender to engage crest stance.
+#define TRAIT_ABILITY_CREST "t_ability_crest"
+/// Used by defender and steel crest to engage fortify stance.
+#define TRAIT_ABILITY_FORTIFY "t_ability_fortify"
 #define TRAIT_ABILITY_ASSASSINATE "t_ability_assassinate"
 #define TRAIT_ABILITY_INVIS "t_ability_invis"
 /// Used by dancer dodge ability.

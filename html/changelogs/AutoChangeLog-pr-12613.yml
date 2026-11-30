@@ -1,0 +1,9 @@
+author: "Venuska1117"
+delete-after: True
+changes:
+  - balance: "If Defender or Steelcrest is stunned, they lose their Fortify Stance."
+  - balance: "If Defender or Steelcrest is dead, they lose their Crest and Fortify Stance."
+  - balance: "If Bulwark is stunned, they lose their Reflective Stance."
+  - balance: "If Bulwark is dead, they lose their Encased Plates and Reflective Stance."
+  - bugfix: "Defender and Steelcrest now display \"knockdown\" sprite when stunned during lowered crest or fortify."
+  - bugfix: "Bulwark now display \"knockdown\" sprite when stunned during encased plates or reflective shield."

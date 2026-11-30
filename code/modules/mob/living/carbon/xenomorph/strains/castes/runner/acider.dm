@@ -53,7 +53,7 @@
 	var/list/caboom_sound = list('sound/effects/runner_charging_1.ogg','sound/effects/runner_charging_2.ogg')
 	var/caboom_loop = 1
 
-	var/caboom_acid_ratio = 2
+	var/caboom_acid_ratio = 200
 	var/caboom_burn_damage_ratio = 5
 	var/caboom_burn_range_ratio = 100
 	var/caboom_struct_acid_type = /obj/effect/xenomorph/acid

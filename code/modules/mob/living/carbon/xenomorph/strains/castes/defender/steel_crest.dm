@@ -132,7 +132,6 @@
 	if(slam_action && !slam_action.action_cooldown_check())
 		slam_action.end_cooldown()
 
-
 	addtimer(CALLBACK(src, PROC_REF(remove_enrage), owner), 3 SECONDS)
 
 

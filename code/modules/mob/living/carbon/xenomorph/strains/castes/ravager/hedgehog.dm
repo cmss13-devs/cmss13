@@ -239,6 +239,7 @@
 		return
 	behavior.use_shards(shard_cost)
 	behavior.lock_shards()
+	start_duration_display(behavior.shard_lock_duration)
 
 	xeno.visible_message(SPAN_XENOWARNING("[xeno] sheds their spikes, firing them in all directions!"), SPAN_XENOWARNING("We shed our spikes, firing them in all directions!!"))
 	xeno.spin_circle()

@@ -19,7 +19,7 @@
 	var/next_stat_check = 0
 	var/list/running_round_stats = list()
 	/// The shuttle (if any) spawned by initiate_evacuation
-	var/obj/docking_port/mobile/shuttle
+	var/obj/docking_port/mobile/emergency_response/shuttle
 	/// Whether the queen has been released
 	var/is_queen_released = FALSE
 
@@ -52,6 +52,18 @@
 		flags_round_type |= MODE_FOG_ACTIVATED
 
 	..()
+
+	for(var/obj/docking_port/stationary/marine_dropship/multiz/landing_port in SSshuttle.stationary)
+		if(!landing_port.multiz_ship || !is_ground_level(landing_port.z))
+			continue
+		var/turf/landing_surface = SSmapping.get_turf_below(get_turf(landing_port))
+		landing_port.forceMove(landing_surface)
+		landing_port.area_type = landing_surface.loc.type
+		landing_port.width = /obj/docking_port/stationary/marine_dropship::width
+		landing_port.height = /obj/docking_port/stationary/marine_dropship::height
+		landing_port.dwidth = /obj/docking_port/stationary/marine_dropship::dwidth
+		landing_port.dheight = /obj/docking_port/stationary/marine_dropship::dheight
+		landing_port.multiz_ship = FALSE
 
 	if(!length(GLOB.observer_starts))
 		var/obj/comms_poi = locate(/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms)
@@ -219,55 +231,38 @@
 
 	var/hostile = SSnightmare.get_scenario_is_hostile_survivor() // ASSUMPTION: Only hostile type is CLF
 
-	if(hostile)
-		var/obj/docking_port/mobile/emergency_response/clf_shuttle = SSshuttle.load_template_to_transit(SSmapping.shuttle_templates[MOBILE_SHUTTLE_ID_ERT1])
-		shuttle = clf_shuttle
-		clf_shuttle.control_doors("force-lock", force = TRUE, external_only = TRUE)
-	else
-		var/shuttle_id = pick(DROPSHIP_OMAHA, DROPSHIP_MIDWAY)
-		var/obj/docking_port/mobile/marine_dropship/multiz/marine_shuttle = SSshuttle.getShuttle(shuttle_id, warn = FALSE)
-		if(!marine_shuttle)
-			marine_shuttle = SSshuttle.load_template_to_transit(SSmapping.shuttle_templates[shuttle_id])
-		shuttle = marine_shuttle
-		marine_shuttle.automated_hangar_id = null
-		marine_shuttle.automated_lz_id = null
-		marine_shuttle.automated_delay = null
-		marine_shuttle.control_doors("force-lock", "all", force = TRUE)
-		var/obj/structure/machinery/computer/shuttle/dropship/flight/flight_console = shuttle.getControlConsole()
-		flight_console.req_one_access = list()
-		flight_console.skip_time_lock = TRUE
+	var/shuttle_id = hostile ? MOBILE_SHUTTLE_ID_ERT1 : MOBILE_SHUTTLE_ID_ERT_ALAMO
+	var/datum/map_template/shuttle/new_shuttle = SSmapping.shuttle_templates[shuttle_id]
+	shuttle = SSshuttle.load_template_to_transit(new_shuttle)
+	shuttle.control_doors("force-lock", force=TRUE, external_only=TRUE)
 
 	var/dock_options = list()
 	for(var/obj/docking_port/stationary/dock as anything in SSshuttle.stationary)
 		if(!is_ground_level(dock.z))
 			continue
-		if(dock.multiz_ship != shuttle.multiz_ship)
-			continue
 		if(shuttle.canDock(dock) != SHUTTLE_CAN_DOCK)
 			continue
 		dock_options += dock
 
-	if(hostile && !length(dock_options))
-		var/list/obj/docking_port/stationary/marine_dropship/multiz/landing_zones = list()
-		for(var/obj/docking_port/stationary/marine_dropship/multiz/landing_zone in SSshuttle.stationary)
-			if(!is_ground_level(landing_zone.z))
-				continue
-			if(landing_zone.get_docked())
-				continue
-			if(landing_zone.id != DROPSHIP_LZ1 && landing_zone.id != DROPSHIP_LZ2)
-				continue
-			landing_zones += landing_zone
-		if(length(landing_zones))
-			var/obj/docking_port/stationary/marine_dropship/multiz/landing_zone = pick(landing_zones)
-			var/turf/pad_center = SSmapping.get_turf_below(landing_zone.return_center_turf())
-			var/obj/docking_port/stationary/emergency_response/evacuation_dock = new(pad_center)
-			evacuation_dock.setDir(landing_zone.dir)
-			var/turf/dock_center = evacuation_dock.return_center_turf()
-			evacuation_dock.forceMove(locate(evacuation_dock.x + pad_center.x - dock_center.x, evacuation_dock.y + pad_center.y - dock_center.y, pad_center.z))
-			evacuation_dock.name = landing_zone.name
-			evacuation_dock.port_destinations = landing_zone.id
-			evacuation_dock.delete_after = TRUE
-			dock_options += evacuation_dock
+	// Fallback: Try to convert dropship sized pads to ert pads
+	if(!length(dock_options))
+		for(var/obj/docking_port/stationary/dock as anything in SSshuttle.stationary)
+			if(dock.dwidth != 0 && (dock.id == DROPSHIP_LZ1 || dock.id == DROPSHIP_LZ2))
+				dock.dwidth = 0
+				dock.width = 7
+				dock.dheight = 0
+				dock.height = 13
+				switch(dock.dir)
+					if(NORTH)
+						dock.forceMove(locate(dock.x-3, dock.y-6, dock.z))
+					if(EAST)
+						dock.forceMove(locate(dock.x-6, dock.y+3, dock.z))
+					if(SOUTH)
+						dock.forceMove(locate(dock.x+3, dock.y+6, dock.z))
+					if(WEST)
+						dock.forceMove(locate(dock.x+6, dock.y-3, dock.z))
+				if(shuttle.canDock(dock) == SHUTTLE_CAN_DOCK)
+					dock_options += dock
 
 	if(!length(dock_options))
 		message_admins("Auto shuttle has no lzs available.")
@@ -280,18 +275,7 @@
 
 	var/ert_type = hostile ? /datum/emergency_call/clf/survivor_response : /datum/emergency_call/solar_devils/survivor_response
 	var/datum/emergency_call/ert = SSticker.mode.get_specific_call(ert_type, TRUE, FALSE)
-	if(hostile)
-		var/obj/docking_port/mobile/emergency_response/clf_shuttle = shuttle
-		clf_shuttle.distress_beacon = ert
-	else
-		var/obj/docking_port/mobile/marine_dropship/multiz/marine_shuttle = shuttle
-		var/datum/turf_reservation/home_base = SSmapping.lazy_load_template(ert.home_base, force = TRUE)
-		for(var/obj/docking_port/stationary/marine_dropship/multiz/home_dock in SSshuttle.stationary)
-			if(!(get_turf(home_dock) in home_base.reserved_turfs))
-				continue
-			marine_shuttle.landing_zone_override = home_dock
-			RegisterSignal(home_dock, COMSIG_SHUTTLE_ARRIVAL, PROC_REF(on_shuttle_home_arrival))
-			break
+	shuttle.distress_beacon = ert
 	survivor_announcement("[ert.arrival_message] We are enroute to [dock].")
 
 /// SIGNAL_HANDLER for COMSIG_SHUTTLE_PREARRIVAL to handle weedkiller smoke
@@ -307,9 +291,9 @@
 	announcement_helper("Dropship dispersing [/obj/effect/particle_effect/smoke/weedkiller::name] due to potential biological infestation.", hostile ? CLF_COMMAND_ANNOUNCE : MAIN_AI_SYSTEM, announcement_mobs, 'sound/effects/rocketpod_fire.ogg')
 
 	var/obj/structure/machinery/computer/shuttle/console
-	if(port.port_destinations == DROPSHIP_LZ1)
+	if(port.id == /obj/structure/machinery/computer/shuttle/dropship/flight/lz1::linked_lz)
 		console = locate(/obj/structure/machinery/computer/shuttle/dropship/flight/lz1)
-	else if(port.port_destinations == DROPSHIP_LZ2)
+	else if(port.id == /obj/structure/machinery/computer/shuttle/dropship/flight/lz2::linked_lz)
 		console = locate(/obj/structure/machinery/computer/shuttle/dropship/flight/lz2)
 	clear_proximity_resin(console)
 
@@ -322,7 +306,7 @@
 	RegisterSignal(port, COMSIG_SHUTTLE_DEPARTURE, PROC_REF(on_shuttle_depart))
 
 	// Force LZ1 shutters to open on chances claim in case theres no responders to open it
-	if(port.port_destinations == DROPSHIP_LZ1 && SSmapping.configs[GROUND_MAP].map_name == MAP_LV522_CHANCES_CLAIM)
+	if(port.id == DROPSHIP_LZ1 && SSmapping.configs[GROUND_MAP].map_name == MAP_LV522_CHANCES_CLAIM)
 		for(var/obj/structure/machinery/door/poddoor/shutter in GLOB.machines)
 			if(shutter.id == "LZ1_Lockdown_Lo" && shutter.density)
 				INVOKE_ASYNC(shutter, TYPE_PROC_REF(/obj/structure/machinery/door, open))
@@ -333,14 +317,6 @@
 
 	var/datum/hive_status/main_hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 	main_hive?.check_antidelay(force=TRUE)
-
-/datum/game_mode/survive/proc/on_shuttle_home_arrival(obj/docking_port/stationary/port, obj/docking_port/mobile/arriving_shuttle)
-	SIGNAL_HANDLER
-
-	if(arriving_shuttle != shuttle)
-		return
-	var/obj/structure/machinery/computer/shuttle/dropship/flight/flight_console = arriving_shuttle.getControlConsole()
-	flight_console.disable()
 
 /datum/game_mode/survive/proc/clear_proximity_resin(obj/structure/machinery/computer/shuttle/dropship/flight/active_lz)
 	if(!active_lz)

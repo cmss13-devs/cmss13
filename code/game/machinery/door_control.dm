@@ -728,10 +728,10 @@
 	dropship_id = DROPSHIP_MIDWAY
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/borders_space()
-	return istype(linked_dropship.get_docked(), /obj/docking_port/stationary/transit)
+	return is_reserved_level(z)
 
 /obj/structure/machinery/door_control/shuttle_ramp/handle_door()
-	if(borders_space())
+	if(is_reserved_level(src.z))
 		return
 	if(linked_single_controller.status == SHUTTLE_DOOR_UNLOCKED)
 		linked_single_controller.control_doors("close")
@@ -798,7 +798,7 @@
 /obj/structure/machinery/door_control/shuttle_ramp/proc/lower()
 	if(linked_single_controller?.status == SHUTTLE_DOOR_UNLOCKED || busy || linked_dropship.is_hijacked)
 		return
-	if(borders_space() && (linked_dropship.mode != SHUTTLE_CALL || !linked_dropship.paradrop_signal))
+	if(is_reserved_level(z) && (linked_dropship.mode != SHUTTLE_CALL || !linked_dropship.paradrop_signal))
 		return
 	var/turf/controller_lower_turf = SSmapping.get_turf_below(get_turf(src))
 	if(!controller_lower_turf)
@@ -948,7 +948,7 @@
 	if(xeno.hive_pos != XENO_QUEEN)
 		return ..()
 
-	if(xeno.action_busy || borders_space() || linked_single_controller.status == SHUTTLE_DOOR_UNLOCKED)
+	if(xeno.action_busy || is_reserved_level(z) || linked_single_controller.status == SHUTTLE_DOOR_UNLOCKED)
 		return
 
 	if(linked_single_controller && linked_single_controller.status == SHUTTLE_DOOR_BROKEN)

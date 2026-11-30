@@ -99,12 +99,7 @@
 	home_base = /datum/lazy_template/ert/uscm_station_large_pad
 
 /datum/emergency_call/solar_devils/survivor_response/get_spawn_point(is_for_items)
-	if(istype(SSticker.mode, /datum/game_mode/survive))
+	if(!shuttle && istype(SSticker.mode, /datum/game_mode/survive))
 		var/datum/game_mode/survive/survival_mode = SSticker.mode
-		var/list/valid_turfs = list()
-		for(var/turf/open/shuttle/dropship/floor in survival_mode.shuttle?.return_turfs())
-			if(floor.exterior || istransparentturf(floor) || is_blocked_turf(floor))
-				continue
-			valid_turfs += floor
-		return SAFEPICK(valid_turfs)
+		shuttle = survival_mode.shuttle
 	return ..()

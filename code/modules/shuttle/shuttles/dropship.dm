@@ -42,7 +42,6 @@
 	var/automated_lz_id
 	var/automated_delay
 	var/automated_timer
-	var/obj/docking_port/stationary/landing_zone_override
 	var/datum/cas_signal/paradrop_signal
 	var/forward_base_lz
 	var/obj/structure/machinery/computer/shuttle/dropship/flight/forward_base_console

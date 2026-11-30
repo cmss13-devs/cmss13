@@ -18,7 +18,7 @@
 /obj/deployer/shuttle/dropship/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	. = ..()
 
-	if(istype(linked_dropship.get_docked(), /obj/docking_port/stationary/transit))
+	if(is_reserved_level(src.z))
 		if(length(linked_items))
 			for(var/obj/items in linked_items)
 				items.moveToNullspace()
@@ -35,7 +35,7 @@
 /obj/deployer/shuttle/dropship/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
 
-	if(istype(linked_dropship.get_docked(), /obj/docking_port/stationary/transit))
+	if(is_reserved_level(src.z))
 		if(length(linked_items))
 			for(var/obj/items in linked_items)
 				items.moveToNullspace()
@@ -191,7 +191,7 @@
 	if(.)
 		var/turf/open/t_below =  SSmapping.get_turf_below(src.loc)
 		if(t_below)
-			var/turf/open/target_turf = locate(t_below.x + map_offset_x, t_below.y + map_offset_y, t_below.z)
+			var/turf/open/target_turf = locate(loc.x + map_offset_x, loc.y + map_offset_y, t_below.z)
 			if(linked_bottom)
 				linked_bottom.forceMove(target_turf)
 			else

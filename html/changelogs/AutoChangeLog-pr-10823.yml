@@ -1,0 +1,8 @@
+author: "Steelpoint, dimdimich1996, Zenith"
+delete-after: True
+changes:
+  - mapadd: "The Con-Am 81 'Abyssal' space station has been added to the game. Set onboard a decrypt deep space transit station, this is a lowpop map that will not be voteable if the server population is greater than 85 players. It is a single-z map."
+  - mapadd: "Nightmare inserts for Abyssal has been created that simulates a rebuilt command/science deck. For greenshift events."
+  - imageadd: "New floor tile sprites with a space ship/station theme has been added to the game. (Thanks to dimdimich1996 and Zenith)"
+  - imageadd: "Additional directional floor sprites have been added; some of these were always present but were never accessible. This includes dark blue and dark green-white sprites."
+  - imageadd: "A new set of Con-Am themed props have been added, including floor sprites and faction flags."

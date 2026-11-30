@@ -280,7 +280,7 @@
 
 
 // -- specific ability traits --
-#define TRAIT_ABILITY_ASSASINATE "t_ability_assasinate"
+#define TRAIT_ABILITY_ASSASSINATE "t_ability_assasinate"
 #define TRAIT_ABILITY_INVIS "t_ability_invis"
 #define TRAIT_ABILITY_DODGE "t_ability_dodge"
 #define TRAIT_ABILITY_RED_TAG "t_ability_red_tag"

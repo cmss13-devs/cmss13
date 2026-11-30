@@ -124,7 +124,7 @@
 /datum/behavior_delegate/defender_base/append_to_stat()
 	ats_defender()
 	. = list()
-	. += "Walking Speed: -[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? (speed_debuff * 100) : 0]%"
+	. += "Walking Speed: -[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_CREST) ? (speed_debuff * 100) : 0]%"
 	. += "Armor Increase: +[(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_CREST) ? armor_buff : 0) + (HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? fortify_armor : 0)]"
 	. += "Front Armor: +[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? front_armor : 0]"
 	. += "Explosion Stun: [bound_xeno.small_explosives_stun ? "Yes" : "No"]"

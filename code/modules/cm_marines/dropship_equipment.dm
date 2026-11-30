@@ -1168,29 +1168,23 @@
 	else
 		icon_state = "launch_bay"
 
-/obj/structure/dropship_equipment/weapon/m90_minigun
+/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun
 	name = "\improper Twin-linked m90 miniguns"
+	desc = "A pair of rotary cannons built into the Midway's nose. Accepts PGU-27A1 ammo crates."
 	icon = 'icons/obj/structures/machinery/midway/misc_96x96.dmi'
-	icon_state = "m90_minigun"
+	icon_state = "m35_minigun"
 	layer = FLY_LAYER
 	alpha = 225
 	density = FALSE
-	firing_sound = 'sound/effects/gau_incockpit.ogg'
-	skill_required = SKILL_PILOT_TRAINED
+	point_cost = 0
 	gunnery_only = TRUE
-	fire_mission_only = FALSE
+	transport_firemission_allowed = FALSE
 	detachable = FALSE
 	firing_delay = 10
-	shorthand = "M90"
+	shorthand = "M35"
 
-/obj/structure/dropship_equipment/weapon/m90_minigun/update_icon() // change icons
-	if(ammo_equipped)
-		icon_state = "m90_minigun"
-	else
-		if(ship_base)
-			icon_state = "m90_minigun"
-		else
-			icon_state = "m90_minigun"
+/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun/update_icon()
+	icon_state = initial(icon_state)
 
 //================= OTHER EQUIPMENT =================//
 

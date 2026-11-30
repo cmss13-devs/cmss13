@@ -310,34 +310,34 @@
 	deployable = /turf/closed/shuttle/dropship_midway/wall_mid_52
 	deployable2 = /obj/structure/stairs/multiz/down/dropship_ramp/midway
 
-/obj/deployer/shuttle/dropship/m90_minigun
+/obj/deployer/shuttle/dropship/m35_minigun
 	icon = 'icons/obj/structures/machinery/midway/misc_96x96.dmi'
-	icon_state = "m90_minigun_deployer"
-	deployable = /obj/structure/dropship_equipment/weapon/m90_minigun
+	icon_state = "m35_minigun_deployer"
+	deployable = /obj/structure/dropship_equipment/weapon/heavygun/m35_minigun
 	var/deployable2 = /obj/effect/attach_point/weapon/dropship_midway/nose
 	invisibility = 0
 	layer = UNDER_TURF_LAYER
-	var/obj/structure/dropship_equipment/weapon/m90_minigun/linked_m90
+	var/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun/linked_m35
 	var/obj/effect/attach_point/weapon/dropship_midway/nose/linked_nose
 
-/obj/deployer/shuttle/dropship/m90_minigun/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
+/obj/deployer/shuttle/dropship/m35_minigun/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
 	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
 	if(turf_below)
-		if(linked_m90)
-			linked_m90.forceMove(turf_below)
+		if(linked_m35)
+			linked_m35.forceMove(turf_below)
 		else
-			linked_m90 = new deployable(turf_below)
+			linked_m35 = new deployable(turf_below)
 			linked_nose = new deployable2(turf_below)
-			linked_m90.linked_shuttle = src.linked_dropship
+			linked_m35.linked_shuttle = src.linked_dropship
 
-			linked_nose.install_equipment(linked_m90)
+			linked_nose.install_equipment(linked_m35)
 
-			linked_items += linked_m90
+			linked_items += linked_m35
 			linked_items += linked_nose
 
-			linked_m90.pixel_x = pixel_x
-			linked_m90.pixel_y = pixel_y
+			linked_m35.pixel_x = pixel_x
+			linked_m35.pixel_y = pixel_y
 			linked_nose.pixel_x = pixel_x
 			linked_nose.pixel_y = pixel_y
 

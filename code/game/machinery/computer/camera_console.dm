@@ -471,7 +471,7 @@
 	var/matrix_color = NV_COLOR_GREEN
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
 	var/obj/structure/bed/chair/vehicle/midway_gunner/linked_chair
-	var/obj/structure/dropship_equipment/weapon/m90_minigun/linked_m90
+	var/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun/linked_m35
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/Initialize()
 	.=..()
@@ -486,20 +486,20 @@
 		if(current_user)
 			to_chat(user, SPAN_WARNING("[current_user.name] is already using the [src.name]!"))
 			return
-	if(linked_m90)
+	if(linked_m35)
 		return ..()
 	else
-		for(var/obj/structure/dropship_equipment/weapon/m90_minigun/gun in linked_dropship.equipments)
-			linked_m90 = gun
+		for(var/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun/gun in linked_dropship.equipments)
+			linked_m35 = gun
 			return ..()
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/ui_data()
 	var/list/data = list()
 	data["activeCamera"] = null
-	if(linked_m90)
-		if(linked_m90.ammo_equipped)
-			data["currentAmmo"] = linked_m90.ammo_equipped.ammo_count
-			data["totalAmmo"] = linked_m90.ammo_equipped.max_ammo_count
+	if(linked_m35)
+		if(linked_m35.ammo_equipped)
+			data["currentAmmo"] = linked_m35.ammo_equipped.ammo_count
+			data["totalAmmo"] = linked_m35.ammo_equipped.max_ammo_count
 		else
 			data["currentAmmo"] = 0
 			data["totalAmmo"] = 0
@@ -537,15 +537,7 @@
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/ui_close(mob/user)
 	if(focused)
-		if(user_weakref)
-			var/client/clientino = user.client
-			if(clientino)
-				focus_mob()
-				if(!user.client?.prefs.custom_cursors)
-					current = null
-					user_weakref = null
-					return ..()
-				user.client.mouse_pointer_icon = initial(user.client.mouse_pointer_icon)
+		focus_mob()
 
 	current = null
 	user_weakref = null
@@ -590,23 +582,39 @@
 			prepare()
 		return TRUE
 
-/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/focus_mob()
-	var/mob/living/carbon/human/user = user_weakref.resolve()
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/focus_mob(reset_perspective = TRUE)
+	focused = FALSE
+	var/mob/living/carbon/human/user = user_weakref?.resolve()
 	if(user)
+		UnregisterSignal(user, list(COMSIG_HUMAN_POST_UPDATE_SIGHT, COMSIG_MOB_RESET_VIEW, COMSIG_MOB_POST_CLICK))
 		user.remove_client_color_matrix("gunnery_visor", 0.75 SECONDS)
 		user.clear_fullscreen("gunnery_visor", 0.4 SECONDS)
 		user.clear_fullscreen("gunnery_visor_blur", 0.4 SECONDS)
 		user.clear_fullscreen("gunnery_clouds", 0.1 SECONDS)
 		playsound(user, 'sound/handling/toggle_nv2.ogg', 25)
 
-		UnregisterSignal(user, COMSIG_MOB_POST_CLICK)
-
-		user.reset_view(user)
+		if(reset_perspective)
+			user.reset_view(user)
 		user.update_sight()
-		focused = FALSE
+
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/apply_gunnery_night_vision(mob/living/carbon/human/user)
+	SIGNAL_HANDLER
+
+	user.see_in_dark = max(user.see_in_dark, 12)
+	user.lighting_alpha = min(user.lighting_alpha, LIGHTING_PLANE_ALPHA_SOMEWHAT_INVISIBLE)
+
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/on_gunnery_view_reset(mob/living/carbon/human/user, atom/focus)
+	SIGNAL_HANDLER
+
+	if(focus && focus == current)
+		return
+	focus_mob(reset_perspective = FALSE)
+	current = null
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/focus_camera(selected_camera)
 	var/mob/living/carbon/human/user = user_weakref.resolve()
+	if(!user?.client)
+		return
 	if(user.client?.prefs?.night_vision_preference)
 		matrix_color = user.client.prefs.nv_color_list[user.client.prefs.night_vision_preference]
 	user.add_client_color_matrix("gunnery_visor", 99, color_matrix_multiply(color_matrix_saturation(0), color_matrix_from_string(matrix_color)), 0.75 SECONDS)
@@ -616,13 +624,16 @@
 	playsound(user, 'sound/handling/toggle_nv1.ogg', 25)
 
 	user.reset_view(selected_camera)
-	user.update_sight()
+	if(!focused)
+		RegisterSignal(user, COMSIG_HUMAN_POST_UPDATE_SIGHT, PROC_REF(apply_gunnery_night_vision))
+		RegisterSignal(user, COMSIG_MOB_RESET_VIEW, PROC_REF(on_gunnery_view_reset))
 	focused = TRUE
+	user.update_sight()
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/prepare()
 	var/mob/living/carbon/human/user = user_weakref.resolve()
 
-	if(!skillcheck(user, SKILL_PILOT, linked_m90.skill_required)) //only pilots can fire dropship weapons.
+	if(!skillcheck(user, SKILL_PILOT, linked_m35.skill_required)) //only pilots can fire dropship weapons.
 		to_chat(user, SPAN_WARNING("You don't have the training to fire this weapon!"))
 		return FALSE
 	if(!user.allow_gun_usage)
@@ -635,17 +646,17 @@
 	if(user.buckled == linked_chair)
 		if(user.client?.prefs?.custom_cursors)
 			user.client.mouse_pointer_icon = 'icons/effects/mouse_pointer/supplypod_target.dmi'
-		RegisterSignal(user, COMSIG_MOB_POST_CLICK, PROC_REF(fire_m90))
+		RegisterSignal(user, COMSIG_MOB_POST_CLICK, PROC_REF(fire_m35))
 	else
 		to_chat(user, SPAN_NOTICE("I need to be sitting in the gunnery chair in order to use the [src.name] properly."))
 
-/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/fire_m90(mob/living/carbon/human/user, atom/target, mods)
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/fire_m35(mob/living/carbon/human/user, atom/target, mods)
 	SIGNAL_HANDLER
-	if(linked_m90.last_fired > world.time - linked_m90.firing_delay)
-		to_chat(user, SPAN_WARNING("WARNING: [linked_m90.name] just fired, wait for it to cool down."))
+	if(linked_m35.last_fired > world.time - linked_m35.firing_delay)
+		to_chat(user, SPAN_WARNING("WARNING: [linked_m35.name] just fired, wait for it to cool down."))
 		return FALSE
-	if(!linked_m90.ammo_equipped || linked_m90.ammo_equipped.ammo_count <= 0)
-		to_chat(user, SPAN_WARNING("ERROR: The [linked_m90.name] has no ammo."))
+	if(!linked_m35.ammo_equipped || linked_m35.ammo_equipped.ammo_count <= 0)
+		to_chat(user, SPAN_WARNING("ERROR: The [linked_m35.name] has no ammo."))
 		return FALSE
 	if(linked_dropship.mode != SHUTTLE_CALL)
 		to_chat(user, SPAN_WARNING("ERROR: Dropship can only fire while in flight."))
@@ -661,14 +672,14 @@
 					is_outside = TRUE
 				if(CEILING_GLASS)
 					is_outside = TRUE
-		if(!is_outside) //cavebreaker doesn't care |> && !linked_m90.cavebreaker
+		if(!is_outside) //cavebreaker doesn't care |> && !linked_m35.cavebreaker
 			to_chat(user, SPAN_WARNING("INVALID TARGET: target must be visible from high altitude."))
 			return FALSE
 		if(protected_by_pylon(TURF_PROTECTION_CAS, target_turf))
 			to_chat(user, SPAN_WARNING("INVALID TARGET: biological-pattern interference with signal."))
 			return FALSE
 
-		linked_m90.open_fire(target_turf, user)
+		linked_m35.open_fire(target_turf, user)
 		ui_data()
 
 

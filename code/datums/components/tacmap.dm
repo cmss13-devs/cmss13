@@ -121,7 +121,6 @@
 
 		// Clean up drawing tool references and mark CIC minimap inactive
 		var/atom/movable/screen/minimap/user_map = user_objects["map"]
-		release_user_map(user_map, user)
 		user_map?.active_draw_tool = null
 		user_map?.is_cic_minimap = FALSE
 
@@ -144,7 +143,6 @@
 	if(!user_map)
 		return FALSE
 	RegisterSignal(user.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
-	configure_user_map(user_map, user)
 	var/atom/movable/screen/exit_map/user_close_button = new(null, src)
 
 	// Apply drawing overlays to minimap
@@ -294,25 +292,6 @@ GLOBAL_LIST_INIT(tacmap_holders, list())
 /datum/component/tacmap/proc/get_coordinate_console()
 	return null
 
-/// Console setup of a viewer's private map
-/datum/component/tacmap/proc/configure_user_map(atom/movable/screen/minimap/user_map, mob/user)
-	return
-
-/// Removes console state when a viewer closes their map
-/datum/component/tacmap/proc/release_user_map(atom/movable/screen/minimap/user_map, mob/user)
-	return
-
 /// Separate cache entries for each of the squads in the OW console's minimap
 /datum/component/tacmap/overwatch/get_coordinate_console()
 	return parent
-
-/// Dropship minimap reticle appears only for the pilot
-/datum/component/tacmap/dropship/configure_user_map(atom/movable/screen/minimap/user_map, mob/user)
-	user_map.aim_console = parent
-	user_map.aim_operator = user
-	user_map.update_operator_aim_marker()
-
-/datum/component/tacmap/dropship/release_user_map(atom/movable/screen/minimap/user_map, mob/user)
-	user_map.aim_console = null
-	user_map.aim_operator = null
-	user_map.update_operator_aim_marker()

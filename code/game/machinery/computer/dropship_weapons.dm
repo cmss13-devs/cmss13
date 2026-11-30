@@ -67,7 +67,6 @@
 
 	// camera setup
 	AddComponent(/datum/component/camera_manager/dropship)
-	AddComponent(/datum/component/tacmap/dropship, has_drawing_tools = FALSE, minimap_flag = minimap_flag | MINIMAP_FLAG_DROPSHIP, has_update = TRUE)
 	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR)
 
 /obj/structure/machinery/computer/dropship_weapons/Destroy()
@@ -224,8 +223,9 @@
 		qdel(tacmap_holder)
 		return
 	operator_tacmap_holders[user] = tacmap_holder
-	var/datum/component/tacmap/component = GetComponent(/datum/component/tacmap)
-	component.configure_user_map(tacmap_holder.map, user)
+	tacmap_holder.map.aim_console = src
+	tacmap_holder.map.aim_operator = user
+	tacmap_holder.map.update_operator_aim_marker()
 	var/matrix/transform = matrix()
 	transform.Translate(-16, 14)
 	tacmap_holder.map.transform = transform
@@ -696,10 +696,6 @@
 		operator_map_aims -= user
 	else
 		operator_map_aims[user] = list("signal" = signal, "x" = offset_x, "y" = offset_y)
-	var/datum/component/tacmap/component = GetComponent(/datum/component/tacmap)
-	var/list/user_objects = component?.interactees[user]
-	var/atom/movable/screen/minimap/user_map = user_objects?["map"]
-	user_map?.update_operator_aim_marker()
 	var/datum/tacmap_holder/embedded = operator_tacmap_holders[user]
 	embedded?.map?.update_operator_aim_marker()
 

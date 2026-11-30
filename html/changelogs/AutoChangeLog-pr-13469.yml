@@ -1,0 +1,4 @@
+author: "Kugamo"
+delete-after: True
+changes:
+  - maptweak: "Added missing ColMarTech MarineMed vendors to LV624 Forward Base."

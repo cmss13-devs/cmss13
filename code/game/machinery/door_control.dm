@@ -696,14 +696,17 @@
 	var/broken = FALSE
 	var/list/ramp_timers = list()
 	var/list/transition_stairs = list()
-	var/list/ramp_crush_targets = list()
+	var/list/ramp_hit_mobs = list()
+	var/list/ramp_warnings = list()
 	var/obj/effect/drosphip_ramp_shadow/linked_shadow
+	COOLDOWN_DECLARE(ramp_movement)
 
 /obj/structure/machinery/door_control/shuttle_ramp/Destroy()
 	for(var/timer_id in ramp_timers)
 		deltimer(timer_id)
 	QDEL_LIST(transition_stairs)
-	ramp_crush_targets = null
+	QDEL_LIST_ASSOC_VAL(ramp_warnings)
+	ramp_hit_mobs = null
 	linked_dropship = null
 	first_ramps = null
 	second_ramps = null
@@ -743,16 +746,20 @@
 		for(var/timer_id in ramp_timers)
 			deltimer(timer_id)
 		ramp_timers.Cut()
+		QDEL_LIST_ASSOC_VAL(ramp_warnings)
 		if(!linked_single_controller)
 			return
-	else if(linked_single_controller?.status == SHUTTLE_DOOR_LOCKED || busy)
-		return
+		COOLDOWN_RESET(src, ramp_movement)
+	else
+		if(linked_single_controller?.status == SHUTTLE_DOOR_LOCKED || busy || !COOLDOWN_FINISHED(src, ramp_movement))
+			return
+		COOLDOWN_START(src, ramp_movement, max(5 SECONDS, CEILING(rustg_sound_length('sound/machines/omaha_ramp.ogg'), 1 SECONDS)))
 	busy = TRUE
 
-	playsound(loc, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE)
+	playsound(src, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
 	if(turf_below)
-		playsound(turf_below, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE)
+		playsound(turf_below, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 
 	linked_shadow?.set_icon_state(raise = TRUE, forced = forced)
 	for(var/obj/structure/machinery/door/poddoor/railing/railing as anything in linked_railings)
@@ -789,14 +796,15 @@
 			lower_turf.ScrapeAway()
 		else
 			cabin_turf = cabin_turf.ScrapeAway()
-			move_ramp_riders(lower_turf, cabin_turf)
+			if(ramp_part.deployable2 || istype(lower_turf, /turf/open/shuttle/dropship/ramp_support))
+				move_ramp_riders(lower_turf, cabin_turf)
 			if(istype(lower_turf, /turf/open/shuttle/dropship/ramp_support))
 				lower_turf.ScrapeAway()
 		ramp_part.lowered = FALSE
 		cabin_turf.update_vis_contents()
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/lower()
-	if(linked_single_controller?.status == SHUTTLE_DOOR_UNLOCKED || busy || linked_dropship.is_hijacked)
+	if(linked_single_controller?.status == SHUTTLE_DOOR_UNLOCKED || busy || linked_dropship.is_hijacked || !COOLDOWN_FINISHED(src, ramp_movement))
 		return
 	if(is_reserved_level(z) && (linked_dropship.mode != SHUTTLE_CALL || !linked_dropship.paradrop_signal))
 		return
@@ -804,22 +812,25 @@
 	if(!controller_lower_turf)
 		return
 
+	COOLDOWN_START(src, ramp_movement, max(5 SECONDS, CEILING(rustg_sound_length('sound/machines/omaha_ramp.ogg'), 1 SECONDS)))
 	busy = TRUE
-	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in first_ramps + second_ramps + third_ramps + fourth_ramps + fifth_ramps)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
 		var/turf/lower_turf = SSmapping.get_turf_below(get_turf(ramp_part))
+		ramp_warnings[ramp_part] = new /obj/effect/warning/dropship_ramp(lower_turf)
 		for(var/mob/living/victim in lower_turf)
 			if(!victim.anchored && !victim.buckled)
-				ramp_crush_targets += victim
+				to_chat(victim, SPAN_HIGHDANGER("The dropship ramp above you is about to lower! Move out of the way!"))
 
-	playsound(loc, 'sound/machines/omaha_ramp.ogg', vol = 50, vary = FALSE)
-	playsound(controller_lower_turf, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE)
+	playsound(src, 'sound/machines/omaha_ramp.ogg', vol = 50, vary = FALSE, falloff = 8)
+	playsound(controller_lower_turf, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 
 	linked_shadow?.set_icon_state(raise = FALSE)
 	for(var/obj/structure/machinery/door/poddoor/railing/railing as anything in linked_railings)
 		railing.close(forced = TRUE)
-	set_ramp_stage(2)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 3), 1 SECONDS, TIMER_STOPPABLE)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 5), 2 SECONDS, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 2), 2 SECONDS, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 3), 3 SECONDS, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 5), 4 SECONDS, TIMER_STOPPABLE)
+	return TRUE
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/set_ramp_stage(lowered_row_count)
 	QDEL_LIST(transition_stairs)
@@ -834,7 +845,8 @@
 		return
 	busy = FALSE
 	ramp_timers.Cut()
-	ramp_crush_targets.Cut()
+	ramp_hit_mobs.Cut()
+	QDEL_LIST_ASSOC_VAL(ramp_warnings)
 	if(!lowered_row_count)
 		linked_single_controller.status = SHUTTLE_DOOR_LOCKED
 	else
@@ -862,14 +874,6 @@
 		if(!lower_turf)
 			continue
 
-		for(var/mob/living/victim in lower_turf)
-			if(!(victim in ramp_crush_targets))
-				continue
-			ramp_crush_targets -= victim
-			to_chat(victim, SPAN_DANGER("The lowering ramp strikes you!"))
-			victim.apply_damage(40, BRUTE)
-			victim.KnockDown((5 SECONDS) / GLOBAL_STATUS_MULTIPLIER)
-
 		if(!ramp_part.cached_icon)
 			ramp_part.cached_icon = cabin_turf.icon
 			ramp_part.cached_icon_state = "[cabin_turf.icon_state]-low"
@@ -888,10 +892,21 @@
 					lower_turf.icon = cabin_turf.icon
 					lower_turf.icon_state = cabin_turf.icon_state
 			if(ramp_part.deployable2)
+				for(var/mob/living/victim in lower_turf)
+					if(victim.anchored || victim.buckled || (victim in ramp_hit_mobs))
+						continue
+					ramp_hit_mobs += victim
+					to_chat(victim, SPAN_DANGER("The lowering ramp strikes you!"))
+					playsound(victim, prob(1) ? get_sfx("pipe_crash") : "bonk", vol = 75, vary = FALSE)
+					victim.apply_damage(40, BRUTE)
+					victim.KnockDown((5 SECONDS) / GLOBAL_STATUS_MULTIPLIER)
 				ramp_part.linked_deployable = new ramp_part.deployable2(lower_turf)
 			move_ramp_riders(cabin_turf, lower_turf)
 			cabin_turf.place_on_top(/turf/open_space/dropship_ramp)
 		ramp_part.lowered = TRUE
+		var/obj/effect/warning/dropship_ramp/warning = ramp_warnings[ramp_part]
+		ramp_warnings -= ramp_part
+		qdel(warning)
 
 		if(ramp_part.linked_deployable)
 			ramp_part.linked_deployable.icon = ramp_part.cached_icon
@@ -957,10 +972,12 @@
 
 	to_chat(xeno, SPAN_WARNING("You start messing with the ramp controls!"))
 	if(do_after(xeno, 5 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
+		if(!lower())
+			to_chat(xeno, SPAN_WARNING("The ramp cannot be lowered yet."))
+			return
 		if(linked_single_controller)
 			linked_single_controller.status = SHUTTLE_DOOR_BROKEN
 			broken = TRUE
-		lower()
 
 /obj/structure/machinery/door_control/dropship_ramp_dummy
 	name = "Ramp Access"

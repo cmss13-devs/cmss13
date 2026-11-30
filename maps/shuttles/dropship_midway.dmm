@@ -9,6 +9,12 @@
 	},
 /turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
+"ab" = (
+/obj/structure/shuttle/part/decal/dropship_midway/stairs_decal_bot,
+/obj/structure/pipes/standard/simple/hidden/supply,
+/obj/structure/blocker/forcefield/multitile_vehicles,
+/turf/open/shuttle/dropship/midway/basic,
+/area/shuttle/multiz/drop_midway/midway)
 "ac" = (
 /turf/closed/shuttle/dropship_midway/wall_25,
 /area/shuttle/multiz/drop_midway/midway)
@@ -462,11 +468,6 @@
 /area/space)
 "rP" = (
 /turf/closed/shuttle/dropship_midway/wall_11,
-/area/shuttle/multiz/drop_midway/midway)
-"rS" = (
-/obj/structure/shuttle/part/decal/dropship_midway/stairs_decal_bot,
-/obj/structure/pipes/standard/simple/hidden/supply,
-/turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
 "rX" = (
 /obj/structure/shuttle/part/dropship_midway/transparent/body/body_20{
@@ -1591,7 +1592,7 @@ hP
 hH
 YI
 xc
-rS
+ab
 Kn
 kS
 qr

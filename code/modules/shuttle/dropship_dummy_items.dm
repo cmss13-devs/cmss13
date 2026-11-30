@@ -22,12 +22,14 @@
 		if(length(linked_items))
 			for(var/obj/items in linked_items)
 				items.moveToNullspace()
+				items.update_light()
 			return FALSE
 
 	if(linked_dropship?.is_hijacked)
 		if(length(linked_items))
 			for(var/obj/items in linked_items)
 				items.moveToNullspace()
+				items.update_light()
 			return FALSE
 
 	return TRUE
@@ -39,12 +41,14 @@
 		if(length(linked_items))
 			for(var/obj/items in linked_items)
 				items.moveToNullspace()
+				items.update_light()
 			return FALSE
 
 	if(linked_dropship.is_hijacked)
 		if(length(linked_items))
 			for(var/obj/items in linked_items)
 				items.moveToNullspace()
+				items.update_light()
 			return FALSE
 
 	return TRUE
@@ -117,6 +121,12 @@
 /obj/deployer/shuttle/dropship/landing_gear/midway
 	deployable = /obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/midway
 	deployable2 = /obj/structure/shuttle/part/dropship_mohawk/landing_hatch_big/midway
+
+/obj/deployer/shuttle/dropship/landing_gear/Destroy()
+	QDEL_LIST(linked_items)
+	land_gear = null
+	hatch_big = null
+	return ..()
 
 /obj/deployer/shuttle/dropship/landing_gear/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()

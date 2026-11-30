@@ -63,15 +63,21 @@
 	if(!not_ramp && (!actual_turf || actual_turf.density || istype(actual_turf, /turf/open_space)))
 		to_chat(mover, SPAN_WARNING("Something is blocking the way."))
 		return COMPONENT_CANCEL_MOVE
-	if(direction == DOWN)
-		mover.plane = ABOVE_BLACKNESS_PLANE
-		addtimer(VARSET_CALLBACK(mover, plane, GAME_PLANE), 0.5 SECONDS)
-
 	if(!actual_turf)
 		return COMPONENT_CANCEL_MOVE
 	if(actual_turf.check_blocked())
 		to_chat(mover, SPAN_WARNING("Something is blocking the way."))
 		return COMPONENT_CANCEL_MOVE
+	if(!not_ramp)
+		var/travel_direction = direction == UP ? dir : REVERSE_DIR(dir)
+		for(var/obj/obstacle in actual_turf)
+			if(!obstacle.can_block_movement || !obstacle.BlockedPassDirs(mover, travel_direction))
+				continue
+			mover.Collide(obstacle, travel_direction)
+			return COMPONENT_CANCEL_MOVE
+	if(direction == DOWN)
+		mover.plane = ABOVE_BLACKNESS_PLANE
+		addtimer(VARSET_CALLBACK(mover, plane, GAME_PLANE), 0.5 SECONDS)
 	if(istype(rider))
 		rider.trainteleport(actual_turf)
 	else
@@ -274,6 +280,7 @@ GLOBAL_DATUM_INIT(above_blackness_backdrop, /atom/movable/above_blackness_backdr
 /obj/structure/stairs/multiz/up/dropship_ramp
 	icon = 'icons/turf/omaha/ramp.dmi'
 	icon_state = "ramp-1"
+	layer = LADDER_LAYER
 	dir = NORTH
 	direction = UP
 	not_ramp = FALSE
@@ -281,6 +288,7 @@ GLOBAL_DATUM_INIT(above_blackness_backdrop, /atom/movable/above_blackness_backdr
 /obj/structure/stairs/multiz/down/dropship_ramp
 	icon = 'icons/turf/omaha/ramp.dmi'
 	icon_state = "ramp-11"
+	layer = LADDER_LAYER
 	dir = NORTH
 	direction = DOWN
 	not_ramp = FALSE

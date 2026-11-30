@@ -119,7 +119,7 @@
 	contains = list(
 		/obj/item/mortar_shell/incendiary/thermobaric,
 		/obj/item/mortar_shell/heplus,
-		/obj/item/mortar_shell/incendiary/pierce
+		/obj/item/mortar_shell/incendiary/pierce,
 	)
 	containertype = /obj/structure/closet/crate/secure/mortar_ammo
 	containername = "\improper M402 Surplus mortar crate"

@@ -40,13 +40,8 @@
 	hivelord.selected_design_mark = /datum/design_mark/resin_wall
 	hivelord.max_design_nodes = 36
 	hivelord.viewsize = WHISPERER_VIEWRANGE
-	hivelord.health_modifier -= XENO_HEALTH_MOD_LARGE
-	hivelord.phero_modifier += XENO_PHERO_MOD_LARGE
-	hivelord.speed_modifier += XENO_SPEED_DESIGNER //Lost 30% plasma in sac, you lost some weight
-	hivelord.plasmapool_modifier = 0.7 //-30% plasma pool
 	hivelord.tacklestrength_min_modifier += 1
 	hivelord.tacklestrength_max_modifier += 1
-	hivelord.recalculate_everything()
 
 	// Also change the primacy value for our abilities (because we want the same place but have another primacy ability)
 	for(var/datum/action/xeno_action/action in hivelord.actions)

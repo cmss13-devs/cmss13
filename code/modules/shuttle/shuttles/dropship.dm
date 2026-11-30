@@ -42,6 +42,7 @@
 	var/automated_lz_id
 	var/automated_delay
 	var/automated_timer
+	var/obj/docking_port/stationary/landing_zone_override
 	var/datum/cas_signal/paradrop_signal
 	var/forward_base_lz
 	var/obj/structure/machinery/computer/shuttle/dropship/flight/forward_base_console
@@ -540,6 +541,22 @@
 	name = "LZ2 Landing Zone"
 	id = DROPSHIP_LZ2
 	auto_open = TRUE
+
+/obj/docking_port/stationary/marine_dropship/multiz
+	width = 17
+	height = 24
+	dwidth = 8
+	dheight = 12
+	multiz_ship = TRUE
+	auto_open = TRUE
+
+/obj/docking_port/stationary/marine_dropship/multiz/lz1
+	name = "LZ1 Landing Zone"
+	id = DROPSHIP_LZ1
+
+/obj/docking_port/stationary/marine_dropship/multiz/lz2
+	name = "LZ2 Landing Zone"
+	id = DROPSHIP_LZ2
 
 /obj/docking_port/stationary/marine_dropship/almayer_hangar_1
 	name = "Almayer Hangar bay 1"

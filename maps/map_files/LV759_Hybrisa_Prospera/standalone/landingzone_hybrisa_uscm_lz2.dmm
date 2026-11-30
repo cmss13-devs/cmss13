@@ -2,6 +2,12 @@
 "a" = (
 /turf/open/floor/plating,
 /area/lv759/outdoors/landing_zone_1)
+"b" = (
+/turf/template_noop,
+/area/template_noop)
+"c" = (
+/turf/open_space,
+/area/template_noop)
 "e" = (
 /obj/docking_port/stationary/marine_dropship/lz1{
 	faction = "Yautja"
@@ -26,4 +32,20 @@ U
 a
 U
 a
+"}
+
+(1,1,2) = {"
+b
+b
+b
+"}
+(2,1,2) = {"
+b
+c
+b
+"}
+(3,1,2) = {"
+b
+b
+b
 "}

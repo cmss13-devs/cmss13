@@ -60,6 +60,9 @@
 	compatible_landing_zones = null
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/proc/get_landing_zones()
+	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttleId, warn = FALSE)
+	if(shuttle?.landing_zone_override)
+		return list(shuttle.landing_zone_override)
 	. = list()
 	for(var/obj/docking_port/stationary/marine_dropship/dock in SSshuttle.stationary)
 		if(use_factions && dock.faction != faction)
@@ -69,7 +72,9 @@
 		. += list(dock)
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/is_disabled()
-	return disabled
+	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttleId, warn = FALSE)
+	var/obj/structure/machinery/computer/shuttle/dropship/flight/primary_console = shuttle?.getControlConsole()
+	return disabled || primary_console?.disabled
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/disable()
 	disabled = TRUE
@@ -519,12 +524,12 @@
 	.["shuttle_id"] = shuttle?.id
 	.["shuttle_mode"] = shuttle?.mode
 	.["flight_time"] = shuttle?.timeLeft(0)
-	.["is_disabled"] = disabled
+	.["is_disabled"] = is_disabled()
 	if(shuttle?.is_hijacked || shuttle?.forward_base_lz)
 		.["is_disabled"] = TRUE
 	.["locked_down"] = FALSE
-	.["can_fly_by"] = !is_remote
-	.["can_set_automated"] = is_remote
+	.["can_fly_by"] = !is_remote && !shuttle?.landing_zone_override
+	.["can_set_automated"] = is_remote && !shuttle?.landing_zone_override
 	.["automated_control"] = list(
 		"is_automated" = shuttle?.automated_hangar_id != null || shuttle?.automated_lz_id != null,
 		"hangar_lz" = shuttle?.automated_hangar_id,
@@ -542,7 +547,7 @@
 
 	.["destinations"] = list()
 	// add flight
-	if(!is_remote)
+	if(!is_remote && !shuttle?.landing_zone_override)
 		.["destinations"] += list(
 			list(
 				"id" = DROPSHIP_FLYBY_ID,
@@ -572,7 +577,7 @@
 	if(.)
 		return
 	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttleId, warn=!can_change_shuttle)
-	if(disabled || (shuttle && shuttle.is_hijacked))
+	if(is_disabled() || (shuttle && shuttle.is_hijacked))
 		switch(action)
 			if ("change_shuttle")
 				var/new_shuttle = params["new_shuttle"]
@@ -609,6 +614,8 @@
 
 			var/dock_id = params["target"]
 			if(dock_id == DROPSHIP_FLYBY_ID)
+				if(shuttle.landing_zone_override)
+					return FALSE
 				if(!skillcheck(user, SKILL_PILOT, SKILL_PILOT_EXPERT))
 					to_chat(user, SPAN_WARNING("You don't have the skill to perform a flyby."))
 					return FALSE
@@ -669,7 +676,7 @@
 				playsound(loc, 'sound/machines/terminal_error.ogg', KEYBOARD_SOUND_VOLUME, 1)
 				to_chat(user, SPAN_WARNING("Door controls have been overridden. Please call technical support."))
 		if("set-automate")
-			if(!shuttle)
+			if(!shuttle || shuttle.landing_zone_override)
 				return FALSE
 			var/almayer_lz = params["hangar_id"]
 			var/ground_lz = params["ground_id"]

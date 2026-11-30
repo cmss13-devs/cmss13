@@ -1562,6 +1562,12 @@
 /obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/strata/white_cyan1/east,
 /area/white_antre/indoors/upper_level/medical)
+"aeK" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "White Antre - Supply Pad - Landing Zone"
+	},
+/turf/open_space,
+/area/white_antre/landing_zone)
 "aeO" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "door_warning2_red";
@@ -46608,12 +46614,6 @@
 /obj/structure/machinery/big_computers/computerwhite/computer4,
 /turf/open/floor/almayer/silvercorner/north,
 /area/white_antre/indoors/main_level/research)
-"fRY" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "White Antre - Supply Pad - Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/white_antre/landing_zone)
 "fSq" = (
 /turf/open/floor/prison/redcorner/east,
 /area/white_antre/indoors/main_level/east_containment)
@@ -94639,7 +94639,7 @@ aLy
 aLy
 aLy
 aLy
-fRY
+aLy
 aLy
 aLy
 aLy
@@ -135128,7 +135128,7 @@ cmO
 cmO
 cmO
 cmO
-cmO
+aeK
 cmO
 cmO
 cmO

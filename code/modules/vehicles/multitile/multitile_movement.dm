@@ -25,6 +25,19 @@
 		Any questions? Ask Atebite
 */
 
+/obj/vehicle/multitile/Moved(atom/oldloc, direction, Forced = FALSE)
+	. = ..()
+	update_viewers_dropship_roof()
+
+/obj/vehicle/multitile/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
+	. = ..()
+	update_viewers_dropship_roof()
+
+/obj/vehicle/multitile/proc/update_viewers_dropship_roof()
+	for(var/mob/viewer as anything in get_passengers())
+		if(viewer.client?.get_eye() == src)
+			viewer.update_dropship_roof(src)
+
 // Called when someone tries to move the vehicle
 /obj/vehicle/multitile/relaymove(mob/user, direction)
 	if(user != seats[VEHICLE_DRIVER])

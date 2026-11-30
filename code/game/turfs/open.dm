@@ -1445,7 +1445,7 @@
 	var/linked_door
 	var/exterior = FALSE
 
-/turf/open/shuttle/dropship/paradrop
+/turf/open/shuttle/dropship/ramp_support
 	name = "ramp"
 	icon = 'icons/turf/floors/floors.dmi'
 	icon_state = "transparent"

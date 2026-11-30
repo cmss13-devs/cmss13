@@ -473,15 +473,6 @@ Works together with spawning an observer, noted above.
 		hud_used = new /datum/hud/ghost(src)
 	update_dropship_roof()
 
-/mob/dead/observer/proc/update_dropship_roof()
-	var/atom/movable/screen/plane_master/roof_dropship/roof_plane = hud_used?.plane_masters["[DROPSHIP_ROOF_PLANE]"]
-	if(!roof_plane)
-		return
-	if(istype(get_area(src), /area/shuttle/multiz))
-		roof_plane.Hide()
-	else
-		roof_plane.Show()
-
 /mob/proc/ghostize(can_reenter_corpse = TRUE, aghosted = FALSE)
 	if(isaghost(src) || !key)
 		return

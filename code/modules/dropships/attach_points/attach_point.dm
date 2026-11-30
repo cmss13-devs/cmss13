@@ -142,6 +142,13 @@
 	QDEL_NULL(linked_attach_point)
 	return ..()
 
+/obj/effect/attach_point_dummy/get_examine_text(mob/user)
+	if(linked_attach_point?.installed_equipment)
+		return linked_attach_point.installed_equipment.get_examine_text(user)
+	if(linked_attach_point)
+		return linked_attach_point.get_examine_text(user)
+	return ..()
+
 /obj/effect/attach_point_dummy/update_icon()
 	if(linked_attach_point)
 		if(linked_attach_point.installed_equipment)

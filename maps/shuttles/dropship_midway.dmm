@@ -189,7 +189,9 @@
 	map_offset_y = -1;
 	offset_y = 1
 	},
-/obj/effect/attach_point/electronics/dropship_midway,
+/obj/effect/attach_point/electronics/dropship_midway{
+	attach_id = 5
+	},
 /turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
 "hP" = (
@@ -680,7 +682,9 @@
 	map_offset_y = -1;
 	offset_y = 1
 	},
-/obj/effect/attach_point/electronics/dropship_midway,
+/obj/effect/attach_point/electronics/dropship_midway{
+	attach_id = 6
+	},
 /turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
 "Cg" = (

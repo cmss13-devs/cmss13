@@ -4,8 +4,10 @@
 	var/list/blockers = list()
 	var/not_ramp = TRUE
 
-/obj/structure/stairs/multiz/Initialize(mapload, ...)
+/obj/structure/stairs/multiz/Initialize(mapload, stair_direction)
 	. = ..()
+	if(stair_direction)
+		setDir(stair_direction)
 	// COMSIG_MOVABLE_TURF_ENTERED to handle ChangeTurf
 	RegisterSignal(src, COMSIG_MOVABLE_TURF_ENTERED, PROC_REF(register_with_turf))
 	var/turf/stair_turf = get_turf(src)
@@ -16,6 +18,9 @@
 		for(var/turf/blocked_turf in range(1, src))
 			blockers += WEAKREF(new /obj/effect/build_blocker(blocked_turf, src))
 			blockers += WEAKREF(new /obj/structure/blocker/anti_cade(blocked_turf))
+	else
+		for(var/atom/movable/occupant as anything in stair_turf)
+			on_stairs_moved(stair_turf, occupant)
 	return INITIALIZE_HINT_LATELOAD
 
 /obj/structure/stairs/multiz/Destroy()
@@ -29,9 +34,10 @@
 
 /obj/structure/stairs/multiz/proc/on_stairs_moved(turf/source, atom/movable/enterer)
 	SIGNAL_HANDLER
-	if(ismob(enterer) || istype(enterer, /obj/vehicle/powerloader))
-		RegisterSignal(enterer, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove))
-		RegisterSignal(enterer, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave))
+	if(!ismob(enterer) && !istype(enterer, /obj/vehicle/powerloader))
+		return
+	RegisterSignal(enterer, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove), override = !not_ramp)
+	RegisterSignal(enterer, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave), override = !not_ramp)
 
 /obj/structure/stairs/multiz/proc/on_leave(atom/movable/mover, atom/oldloc, newDir)
 	SIGNAL_HANDLER
@@ -39,10 +45,13 @@
 		return
 	UnregisterSignal(mover, list(COMSIG_MOVABLE_PRE_MOVE, COMSIG_MOVABLE_MOVED))
 
-/obj/structure/stairs/multiz/proc/on_premove(atom/movable/mover, atom/newLoc)
+/obj/structure/stairs/multiz/proc/on_premove(atom/movable/mover, atom/new_location)
 	SIGNAL_HANDLER
+	var/mob/rider = mover
+	if(!not_ramp && istype(rider) && rider.buckled)
+		return
 
-	if(direction == UP && get_dir(src, newLoc) != dir || direction == DOWN && get_dir(src, newLoc) != REVERSE_DIR(dir))
+	if((direction == UP && get_dir(src, new_location) != dir) || (direction == DOWN && get_dir(src, new_location) != REVERSE_DIR(dir)))
 		return
 
 	var/turf/target_turf = get_step(src, direction == UP ? dir : REVERSE_DIR(dir))
@@ -51,20 +60,24 @@
 		actual_turf = SSmapping.get_turf_above(target_turf)
 	else
 		actual_turf = SSmapping.get_turf_below(target_turf)
+	if(!not_ramp && (!actual_turf || actual_turf.density || istype(actual_turf, /turf/open_space)))
+		to_chat(mover, SPAN_WARNING("Something is blocking the way."))
+		return COMPONENT_CANCEL_MOVE
+	if(direction == DOWN)
 		mover.plane = ABOVE_BLACKNESS_PLANE
 		addtimer(VARSET_CALLBACK(mover, plane, GAME_PLANE), 0.5 SECONDS)
 
-	if(actual_turf)
-		if(actual_turf.check_blocked())
-			to_chat(mover, SPAN_WARNING("Something is blocking the way."))
-			return COMPONENT_CANCEL_MOVE
-		if(istype(mover, /mob))
-			var/mob/mover_mob = mover
-			mover_mob.trainteleport(actual_turf)
-		else
-			mover.forceMove(actual_turf)
-		if(!(mover.flags_atom & DIRLOCK))
-			mover.setDir(direction == UP ? dir : REVERSE_DIR(dir))
+	if(!actual_turf)
+		return COMPONENT_CANCEL_MOVE
+	if(actual_turf.check_blocked())
+		to_chat(mover, SPAN_WARNING("Something is blocking the way."))
+		return COMPONENT_CANCEL_MOVE
+	if(istype(rider))
+		rider.trainteleport(actual_turf)
+	else
+		mover.forceMove(actual_turf)
+	if(!(mover.flags_atom & DIRLOCK))
+		mover.setDir(direction == UP ? dir : REVERSE_DIR(dir))
 
 	return COMPONENT_CANCEL_MOVE
 
@@ -271,6 +284,16 @@ GLOBAL_DATUM_INIT(above_blackness_backdrop, /atom/movable/above_blackness_backdr
 	dir = NORTH
 	direction = DOWN
 	not_ramp = FALSE
+
+/obj/structure/stairs/multiz/up/dropship_ramp/transition
+	invisibility = INVISIBILITY_ABSTRACT
+
+/obj/structure/stairs/multiz/up/dropship_ramp/transition/LateInitialize()
+	return
+
+/obj/structure/stairs/multiz/down/dropship_ramp/transition
+	invisibility = INVISIBILITY_ABSTRACT
+
 /obj/structure/stairs/multiz/up/dropship_ramp/omaha
 	icon = 'icons/turf/omaha/ramp.dmi'
 

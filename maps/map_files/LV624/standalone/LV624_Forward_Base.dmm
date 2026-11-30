@@ -2469,17 +2469,6 @@
 /obj/effect/landmark/start/marine/medic/bravo,
 /turf/open/floor/almayer/plate,
 /area/forward_base/lv624/preps/corpsman/cryo)
-"hx" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	id = "lv624-fb-hangar";
-	name = "LZ2: Forward Base Landing Pad";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
-	},
-/turf/open/floor/plating,
-/area/forward_base/lv624/landing_zones/lz2)
 "hy" = (
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/gm/river,
@@ -2824,6 +2813,13 @@
 /obj/effect/landmark/start/marine/medic/delta,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/lv624/preps/corpsman/cryo)
+"ih" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	id = "lv624-fb-hangar";
+	name = "LZ2: Forward Base Landing Pad"
+	},
+/turf/open_space,
+/area/template_noop)
 "ii" = (
 /obj/structure/flora/jungle/alienplant1,
 /obj/effect/landmark/lv624/fog_blocker/short,
@@ -23380,7 +23376,7 @@ pV
 pV
 pV
 pV
-hx
+pV
 pV
 pV
 pV
@@ -62581,7 +62577,7 @@ aa
 aa
 aa
 aa
-aa
+ih
 aa
 aa
 aa

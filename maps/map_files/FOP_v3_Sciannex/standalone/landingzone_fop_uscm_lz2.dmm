@@ -2,6 +2,12 @@
 "a" = (
 /turf/open/floor/plating/prison,
 /area/fiorina/lz/near_lzI)
+"b" = (
+/turf/template_noop,
+/area/template_noop)
+"c" = (
+/turf/open_space,
+/area/template_noop)
 "p" = (
 /obj/docking_port/stationary/marine_dropship/lz1{
 	name = "LZ1: Hangar Landing Zone";
@@ -24,4 +30,20 @@ a
 a
 a
 a
+"}
+
+(1,1,2) = {"
+b
+b
+b
+"}
+(2,1,2) = {"
+b
+c
+b
+"}
+(3,1,2) = {"
+b
+b
+b
 "}

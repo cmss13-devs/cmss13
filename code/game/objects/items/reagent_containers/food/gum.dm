@@ -31,7 +31,7 @@
 /obj/bubblegum_bubble
 	name = "YOU SHOULD NOT SEE THIS"
 	desc = "notify a maintainer if you can see this, should only exist attached to humans"
-	icon = 'icons/mob/humans/onmob/mask.dmi'
+	icon = 'icons/mob/humans/onmob/clothing/masks/masks.dmi'
 	icon_state = "bubblegum"
 	layer = FLOAT_LAYER
 	vis_flags = VIS_INHERIT_DIR|VIS_INHERIT_PLANE|VIS_INHERIT_ID
@@ -47,9 +47,6 @@
 	has_special_table_placement = TRUE
 	flags_equip_slot = SLOT_FACE
 	w_class = SIZE_TINY
-	item_icons = list(
-		WEAR_FACE = 'icons/mob/humans/onmob/mask.dmi',
-	)
 	var/base_icon_state = "stick"
 	var/gum_color = "#e58a9a"
 	var/wrapped = TRUE

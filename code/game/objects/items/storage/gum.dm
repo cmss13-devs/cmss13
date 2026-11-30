@@ -100,7 +100,7 @@
 		if(gum)
 			remove_from_storage(gum, get_turf(user))
 			target.put_in_hands(gum)
-			target.visible_message(SPAN_NOTICE("You take a stick of gum out of the pack offered by [user]."), SPAN_NOTICE("[target] took a stick of gum from the pack offered by [user]."))
+			target.visible_message(SPAN_NOTICE("[target] takes a stick of gum from the pack offered by [user]."), SPAN_NOTICE("You take a stick of gum out of the pack offered by [user]."))
 	else
 		..()
 
@@ -287,6 +287,12 @@
 	for(var/obj/item/reagent_container/food/gum/gum in contents)
 		tally++
 	. += SPAN_NOTICE("It looks like it has [tally] bits left.")
+
+////////////////////////////// SOUTO //////////////////////////////
+
+/obj/item/storage/gum/souto/Initialize()
+	. = ..()
+	AddElement(/datum/element/corp_label/souta)
 
 /obj/item/storage/gum/souto/classic
 	name = "Souto Classic Gum"

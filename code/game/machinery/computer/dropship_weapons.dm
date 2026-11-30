@@ -76,8 +76,7 @@
 	selected_equipment = null
 	clear_direct_fire_reticle()
 	QDEL_NULL(firemission_envelope)
-	UnregisterSignal(src, COMSIG_CAMERA_MAPNAME_ASSIGNED)
-	UnregisterSignal(src, COMSIG_ATOM_AFTER_SHUTTLE_MOVE)
+	UnregisterSignal(src, list(COMSIG_CAMERA_MAPNAME_ASSIGNED, COMSIG_ATOM_AFTER_SHUTTLE_MOVE))
 	. = ..()
 
 /obj/structure/machinery/computer/dropship_weapons/proc/clear_direct_fire_reticle(atom/movable/screen/plane_master/above_lighting = null)
@@ -95,7 +94,6 @@
 	qdel(ceiling_layers[user])
 	user.client?.clear_map(tacmap_holder?.map_ref)
 	ceiling_layers -= user
-	QDEL_NULL(tacmap_holder)
 
 /obj/structure/machinery/computer/dropship_weapons/attack_hand(mob/user)
 	if(..())
@@ -174,17 +172,15 @@
 /obj/structure/machinery/computer/dropship_weapons/tgui_interact(mob/user, datum/tgui/ui)
 	if(!registered)
 		var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
-		RegisterSignal(dropship, COMSIG_DROPSHIP_ADD_EQUIPMENT, PROC_REF(equipment_update))
-		RegisterSignal(dropship, COMSIG_DROPSHIP_REMOVE_EQUIPMENT, PROC_REF(equipment_update))
+		RegisterSignal(dropship, list(COMSIG_DROPSHIP_ADD_EQUIPMENT, COMSIG_DROPSHIP_REMOVE_EQUIPMENT), PROC_REF(equipment_update))
 		registered = TRUE
 
-	ui = SStgui.try_update_ui(user, src, ui)
+	ui = SStgui.try_update_ui(user, src, ui) // This may result in ui_close and thus unregister_tacmap
 	if(!ui)
-		if(!tacmap_holder)
-			setup_tacmap(user)
-		SEND_SIGNAL(src, COMSIG_CAMERA_REGISTER_UI, user)
 		ui = new(user, src, "DropshipWeaponsConsole", "Weapons Console")
-		ui.open()
+		if(ui.open()) // Only if we made a UI and opened it now do we want to set up stuff
+			setup_tacmap(user)
+			SEND_SIGNAL(src, COMSIG_CAMERA_REGISTER_UI, user)
 
 /obj/structure/machinery/computer/dropship_weapons/proc/setup_tacmap(mob/user, zlevel, drawing=TRUE)
 	if(!user.client)

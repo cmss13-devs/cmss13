@@ -1,5 +1,19 @@
 /datum/caste_datum/boiler
 	caste_type = XENO_CASTE_BOILER
+	playstyle = "Scout from long range and bombard an area with corrosive or weakening gas. Your selected gas also determines what Acid Shroud releases and what Toxic Tail Stab injects."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab/boiler,
+		/datum/action/xeno_action/activable/corrosive_acid/strong,
+		/datum/action/xeno_action/activable/xeno_spit/bombard, //1st macro
+		/datum/action/xeno_action/onclick/shift_spits/boiler, //2nd macro
+		/datum/action/xeno_action/activable/spray_acid/boiler, //3rd macro
+		/datum/action/xeno_action/onclick/toggle_long_range/boiler, //4th macro
+		/datum/action/xeno_action/onclick/acid_shroud, //5th macro
+	)
 	tier = 3
 
 	melee_damage_lower = XENO_DAMAGE_TIER_1
@@ -64,19 +78,6 @@
 
 	var/datum/effect_system/smoke_spread/xeno_acid/smoke
 
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab/boiler,
-		/datum/action/xeno_action/activable/corrosive_acid/strong,
-		/datum/action/xeno_action/activable/xeno_spit/bombard, //1st macro
-		/datum/action/xeno_action/onclick/shift_spits/boiler, //2nd macro
-		/datum/action/xeno_action/activable/spray_acid/boiler, //3rd macro
-		/datum/action/xeno_action/onclick/toggle_long_range/boiler, //4th macro
-		/datum/action/xeno_action/onclick/acid_shroud, //5th macro
-	)
 	skull = /obj/item/skull/boiler
 	pelt = /obj/item/pelt/boiler
 
@@ -114,9 +115,9 @@
 		return FALSE
 	var/mob/living/carbon/xenomorph/xeno = owner
 	if(!action_cooldown_check()) // activate c/d only if we already spit
-		for (var/action_type in action_types_to_cd)
+		for(var/action_type in action_types_to_cd)
 			var/datum/action/xeno_action/xeno_action = get_action(xeno, action_type)
-			if (!istype(xeno_action))
+			if(!istype(xeno_action))
 				continue
 
 			xeno_action.apply_cooldown_override(cooldown_duration)
@@ -125,21 +126,17 @@
 /datum/action/xeno_action/onclick/acid_shroud/use_ability(atom/affected_atom)
 	var/datum/effect_system/smoke_spread/xeno_acid/spicy_gas
 	var/mob/living/carbon/xenomorph/xeno = owner
-	if (!isxeno(owner))
+	if(!isxeno(owner))
 		return
 
-	if (!action_cooldown_check())
-		return
-
-	if (!xeno.check_state())
-		return
+	XENO_ACTION_CHECK(xeno)
 
 	if(sound_play)
 		playsound(xeno,"acid_strike", 35, 1)
 		sound_play = FALSE
 		addtimer(VARSET_CALLBACK(src, sound_play, TRUE), 2 SECONDS)
 
-	if (!do_after(xeno, xeno.ammo.spit_windup/6.5, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_HOSTILE, numticks = 2)) /// 0.7 seconds
+	if(!do_after(xeno, xeno.ammo.spit_windup / 6.5, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_HOSTILE, numticks = 2)) /// 0.7 seconds
 		to_chat(xeno, SPAN_XENODANGER("We decide to cancel our gas shroud."))
 		return
 
@@ -156,9 +153,9 @@
 	spicy_gas.start()
 	to_chat(xeno, SPAN_XENOHIGHDANGER("We dump our acid through our pores, creating a shroud of gas!"))
 
-	for (var/action_type in action_types_to_cd)
+	for(var/action_type in action_types_to_cd)
 		var/datum/action/xeno_action/xeno_action = get_action(xeno, action_type)
-		if (!istype(xeno_action))
+		if(!xeno_action)
 			continue
 
 		xeno_action.apply_cooldown_override(cooldown_duration)

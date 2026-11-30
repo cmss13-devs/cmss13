@@ -1,5 +1,17 @@
 /datum/caste_datum/spitter
 	caste_type = XENO_CASTE_SPITTER
+	playstyle = "Fight at range with acid spit and use Spray Acid to cover an approach. Charge Spit trades range for a stronger shot and gives you a brief burst of speed and armor."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab/spitter,
+		/datum/action/xeno_action/activable/corrosive_acid,
+		/datum/action/xeno_action/activable/xeno_spit/spitter,
+		/datum/action/xeno_action/onclick/charge_spit,
+		/datum/action/xeno_action/activable/spray_acid/spitter,
+	)
 	tier = 2
 
 	melee_damage_lower = XENO_DAMAGE_TIER_1
@@ -43,17 +55,6 @@
 	old_x = -12
 	xenonid_pixel_x = -9
 	tier = 2
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab/spitter,
-		/datum/action/xeno_action/activable/corrosive_acid,
-		/datum/action/xeno_action/activable/xeno_spit/spitter,
-		/datum/action/xeno_action/onclick/charge_spit,
-		/datum/action/xeno_action/activable/spray_acid/spitter,
-	)
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
@@ -103,6 +104,7 @@
 	zenomorf.armor_modifier += armor_buff_amount
 	zenomorf.recalculate_speed()
 	zenomorf.recalculate_armor()
+	start_duration_display(duration)
 
 	/// Though the ability's other buffs are supposed to last for its duration, it's only supposed to enhance one spit.
 	RegisterSignal(zenomorf, COMSIG_XENO_POST_SPIT, PROC_REF(disable_spatter))
@@ -120,6 +122,7 @@
 		zenomorf.balloon_alert(zenomorf, "our spits are back to normal", text_color = "#93ec78")
 		zenomorf.ammo = GLOB.ammo_list[/datum/ammo/xeno/acid] // el codigo de mierda es mi ciudad
 	UnregisterSignal(zenomorf, COMSIG_XENO_POST_SPIT)
+	end_duration_display()
 
 /datum/action/xeno_action/onclick/charge_spit/proc/remove_effects()
 	var/mob/living/carbon/xenomorph/zenomorf = owner

@@ -66,7 +66,7 @@
 	RegisterSignal(src, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(on_feedback_shuttle_move))
 
 	// camera setup
-	AddComponent(/datum/component/camera_manager)
+	AddComponent(/datum/component/camera_manager/dropship)
 	AddComponent(/datum/component/tacmap/dropship, has_drawing_tools = FALSE, minimap_flag = minimap_flag | MINIMAP_FLAG_DROPSHIP, has_update = TRUE)
 	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR)
 
@@ -99,17 +99,12 @@
 		return
 
 	var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = ceiling_layers[user]
+	user.client?.using_popout_tacmap = FALSE
 	user.client?.clear_map(tacmap_holder.map_ref)
 	QDEL_NULL(ceiling_layer)
 	ceiling_layers -= user
 	operator_tacmap_holders -= user
 	qdel(tacmap_holder)
-
-/obj/structure/machinery/computer/dropship_weapons/on_unset_interaction(mob/user)
-	. = ..()
-
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.on_unset_interaction(user)
 
 /obj/structure/machinery/computer/dropship_weapons/attack_hand(mob/user)
 	if(..())
@@ -195,38 +190,57 @@
 	var/datum/tacmap_holder/tacmap_holder = operator_tacmap_holders[user]
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
-		var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-		if(tacmap_component)
-			if(!tacmap_holder)
-				var/list/ground_zlevels = SSmapping.levels_by_trait(ZTRAIT_GROUND)
-				if(length(ground_zlevels))
-					tacmap_holder = new(null, ground_zlevels[1], minimap_flag | MINIMAP_FLAG_DROPSHIP, drawing = TRUE, popup = FALSE, for_client = user.client, uncached = TRUE)
-					operator_tacmap_holders[user] = tacmap_holder
-					tacmap_component.is_embedded = TRUE
-			if(tacmap_holder?.map)
-				tacmap_component.configure_user_map(tacmap_holder.map, user)
-				var/matrix/transform = matrix()
-				transform.Translate(-16, 14)
-				tacmap_holder.map.transform = transform
-				tacmap_holder.map.del_on_map_removal = FALSE
-				user.client.register_map_obj(tacmap_holder.map)
-				var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
-				ceiling_layers[user] = ceiling_layer
-				user.client.register_map_obj(ceiling_layer)
-			else
-				operator_tacmap_holders -= user
-				QDEL_NULL(tacmap_holder)
+		if(!tacmap_holder)
+			setup_tacmap(user)
 		SEND_SIGNAL(src, COMSIG_CAMERA_REGISTER_UI, user)
 		ui = new(user, src, "DropshipWeaponsConsole", "Weapons Console")
 		ui.open()
+
+/obj/structure/machinery/computer/dropship_weapons/proc/setup_tacmap(mob/user, zlevel, drawing=TRUE)
+	if(!user.client)
+		return
+	if(!zlevel)
+		var/list/ground_zlevels = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+		zlevel = ground_zlevels[1]
+	if(!zlevel)
+		return
+
+	user.client.using_popout_tacmap = TRUE
+
+	var/was_ceiling_on = FALSE
+	var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = ceiling_layers[user]
+	if(ceiling_layer)
+		was_ceiling_on = ceiling_layer.enabled
+		qdel(ceiling_layer)
+
+	var/datum/tacmap_holder/tacmap_holder = operator_tacmap_holders[user]
+	user.client.clear_map(tacmap_holder?.map?.assigned_map)
+	qdel(tacmap_holder)
+	tacmap_holder = new(null, zlevel, minimap_flag | MINIMAP_FLAG_DROPSHIP, popup=FALSE, drawing=drawing, for_client=user.client, uncached=TRUE)
+	if(!tacmap_holder.map)
+		operator_tacmap_holders -= user
+		ceiling_layers -= user
+		user.client.using_popout_tacmap = FALSE
+		qdel(tacmap_holder)
+		return
+	operator_tacmap_holders[user] = tacmap_holder
+	var/datum/component/tacmap/component = GetComponent(/datum/component/tacmap)
+	component.configure_user_map(tacmap_holder.map, user)
+	var/matrix/transform = matrix()
+	transform.Translate(-16, 14)
+	tacmap_holder.map.transform = transform
+	tacmap_holder.map.del_on_map_removal = FALSE
+	user.client.register_map_obj(tacmap_holder.map)
+
+	ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
+	ceiling_layer.set_enabled(was_ceiling_on)
+	ceiling_layers[user] = ceiling_layer
+	user.client.register_map_obj(ceiling_layer)
 
 /obj/structure/machinery/computer/dropship_weapons/ui_close(mob/user)
 	. = ..()
 	operator_map_aims -= user
 
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	if(tacmap_component)
-		tacmap_component.on_unset_interaction(user)
 	unregister_tacmap(user)
 	SEND_SIGNAL(src, COMSIG_CAMERA_UNREGISTER_UI, user)
 	simulation.stop_watching(user)
@@ -245,13 +259,6 @@
 /obj/structure/machinery/computer/dropship_weapons/ui_state(mob/user)
 	return GLOB.not_incapacitated_and_adjacent_strict_state
 
-/obj/structure/machinery/computer/dropship_weapons/ui_static_data(mob/user)
-	. = list()
-	.["camera_map_ref"] = camera_map_name
-	var/datum/tacmap_holder/tacmap_holder = operator_tacmap_holders[user]
-	if(tacmap_holder)
-		.["tactical_map_ref"] = tacmap_holder.map_ref
-
 /obj/structure/machinery/computer/dropship_weapons/ui_data(mob/user)
 	. = list()
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
@@ -263,10 +270,14 @@
 		set_camera_target(null)
 
 	.["screen_mode"] = get_screen_mode()
+	var/datum/tacmap_holder/tacmap_holder = operator_tacmap_holders[user]
+	.["camera_map_ref"] = camera_map_name
+	if(tacmap_holder)
+		.["tactical_map_ref"] = tacmap_holder.map_ref
 
 	// dropship info
 	.["shuttle_state"] = dropship.mode
-	.["fire_mission_enabled"] = dropship.in_flyby
+	.["fire_mission_enabled"] = dropship.in_flyby || dropship.has_transport_firemission_computer()
 	.["flight_time"] = dropship.timeLeft(10)
 	.["max_flight_duration"] = dropship.callTime * 0.1
 	.["max_refuel_duration"] = dropship.rechargeTime * 0.1
@@ -309,7 +320,7 @@
 
 	// firemission info
 	.["has_firemission"] = !!firemission_envelope
-	.["can_firemission"] = !!selected_firemission && dropship.mode == SHUTTLE_CALL
+	.["can_firemission"] = selected_firemission && dropship.mode == SHUTTLE_CALL
 	if(editing_firemission)
 		.["editing_firemission"] = editing_firemission
 		.["editing_firemission_length"] = editing_firemission ? editing_firemission.mission_length : 0
@@ -318,7 +329,7 @@
 		.["firemission_edit_data"] = get_edit_firemission_data()
 
 	if(firemission_envelope)
-		.["can_launch_firemission"] = !!selected_firemission && dropship.mode == SHUTTLE_CALL && firemission_envelope.stat != FIRE_MISSION_STATE_IDLE
+		.["can_launch_firemission"] = selected_firemission && dropship.mode == SHUTTLE_CALL && firemission_envelope.stat != FIRE_MISSION_STATE_IDLE
 		.["firemission_data"] = get_firemission_data(user)
 		.["firemission_max_length"] = firemission_envelope.fire_length
 		.["firemission_state"] = firemission_envelope.stat
@@ -332,7 +343,6 @@
 		.["firemission_cooldown_period"] = firemission_envelope.cooldown_period
 
 	.["configuration"] = configuration
-	.["ceiling_overlay_enabled"] = ceiling_layers[user]?.enabled
 	.["dummy_mode"] = simulation.dummy_mode
 	.["worldtime"] = world.time
 	.["nextdetonationtime"] = simulation.detonation_cooldown
@@ -360,14 +370,8 @@
 		return
 
 	var/mob/user = ui.user
+	var/datum/tacmap_holder/tacmap_holder = operator_tacmap_holders[user]
 	switch(action)
-		if("toggle-ceiling-overlay")
-			var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = ceiling_layers[user]
-			if(!ceiling_layer)
-				return FALSE
-			ceiling_layer.set_enabled(!ceiling_layer.enabled)
-			return TRUE
-
 		if("button_push")
 			playsound(src, get_sfx("terminal_button"), 25, FALSE)
 			return FALSE
@@ -617,6 +621,38 @@
 			RegisterSignal(linked_shuttle.paradrop_signal, COMSIG_PARENT_QDELETING, PROC_REF(clear_locked_turf_and_lock_aft))
 			RegisterSignal(linked_shuttle, COMSIG_SHUTTLE_SETMODE, PROC_REF(clear_locked_turf_and_lock_aft))
 			return TRUE
+
+		if("tacmap-ceiling-toggle")
+			var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = ceiling_layers[user]
+			if(!ceiling_layer)
+				return FALSE
+			ceiling_layer.set_enabled(!ceiling_layer.enabled)
+			return TRUE
+
+		if("tacmap-drawing-toggle")
+			if(!tacmap_holder)
+				return FALSE
+			setup_tacmap(user, tacmap_holder.map.target, !tacmap_holder.map.drawing)
+			return TRUE
+
+		if("tacmap-up")
+			if(!tacmap_holder)
+				return FALSE
+			if(!SSmapping.same_z_map(tacmap_holder.map.target, tacmap_holder.map.target+1))
+				to_chat(user, SPAN_WARNING("This is already the highest Z-level."))
+				return FALSE
+			setup_tacmap(user, tacmap_holder.map.target+1, tacmap_holder.map.drawing)
+			return TRUE
+
+		if("tacmap-down")
+			if(!tacmap_holder)
+				return FALSE
+			if(!SSmapping.same_z_map(tacmap_holder.map.target, tacmap_holder.map.target-1))
+				to_chat(user, SPAN_WARNING("This is already the lowest Z-level."))
+				return FALSE
+			setup_tacmap(user, tacmap_holder.map.target-1, tacmap_holder.map.drawing)
+			return TRUE
+
 /obj/structure/machinery/computer/dropship_weapons/proc/open_aft_for_paradrop()
 	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
 	if(!shuttle || !shuttle.paradrop_signal || shuttle.mode != SHUTTLE_CALL)
@@ -866,8 +902,12 @@
 		return FALSE//no faction, no weapons
 	if(dropship.door_override)
 		return FALSE
-	if(!dropship.in_flyby && DEW.fire_mission_only)
+	if(!dropship.in_flyby && !DEW.can_fire_during_transport())
 		to_chat(weapon_operator, SPAN_WARNING("[DEW] requires a Fire Mission flight type to be fired."))
+		return FALSE
+
+	if(DEW.gunnery_only)
+		to_chat(weapon_operator, SPAN_WARNING("[DEW] can only be fired manually via the gunnery console."))
 		return FALSE
 
 	if(!DEW.ammo_equipped || DEW.ammo_equipped.ammo_count <= 0)
@@ -1033,8 +1073,11 @@
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
 	if (!istype(dropship))
 		return FALSE
-	if (!dropship.in_flyby || dropship.mode != SHUTTLE_CALL)
-		to_chat(user, SPAN_WARNING("Has to be in Fly By mode."))
+	if(dropship.mode != SHUTTLE_CALL)
+		to_chat(user, SPAN_WARNING("Dropship must be in flight."))
+		return FALSE
+	if(!dropship.in_flyby && !dropship.has_transport_firemission_computer())
+		to_chat(user, SPAN_WARNING("Has to be in Fly By mode or have an installed avionics computer."))
 		return FALSE
 	if (dropship.timer && dropship.timeLeft(1) < firemission_envelope.flyoff_period)
 		to_chat(user, SPAN_WARNING("Not enough time to complete the Fire Mission."))
@@ -1214,11 +1257,31 @@
 	firemission_envelope = new /datum/cas_fire_envelope/uscm_dropship()
 	shuttle_tag = DROPSHIP_ALAMO
 
+/obj/structure/machinery/computer/dropship_weapons/dropship_omaha
+	name = "\improper 'Omaha' weapons controls"
+	icon = 'icons/obj/structures/machinery/omaha/controls.dmi'
+	icon_state = "system_monitor"
+	density = FALSE
+	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_WY_FLIGHT)
+	firemission_envelope = new /datum/cas_fire_envelope/uscm_dropship()
+	shuttle_tag = DROPSHIP_OMAHA
+	layer = OBJ_LAYER + 0.01
+
 /obj/structure/machinery/computer/dropship_weapons/dropship2
 	name = "\improper 'Normandy' weapons controls"
 	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_WY_FLIGHT)
 	firemission_envelope = new /datum/cas_fire_envelope/uscm_dropship()
 	shuttle_tag = DROPSHIP_NORMANDY
+
+/obj/structure/machinery/computer/dropship_weapons/dropship_midway
+	name = "\improper 'Midway' weapons controls"
+	icon = 'icons/obj/structures/machinery/midway/controls.dmi'
+	icon_state = "system_monitor"
+	density = FALSE
+	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_WY_FLIGHT)
+	firemission_envelope = new /datum/cas_fire_envelope/uscm_dropship()
+	shuttle_tag = DROPSHIP_MIDWAY
+	layer = OBJ_LAYER + 0.01
 
 /obj/structure/machinery/computer/dropship_weapons/dropship3
 	name = "\improper 'Saipan' weapons controls"

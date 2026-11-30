@@ -490,6 +490,13 @@
 					to_chat(src, SPAN_WARNING("There is a little one here already. Best move it."))
 				return
 		if(istype(O, /obj/effect/alien/egg))
+			var/obj/effect/alien/egg/eggo = O
+			if(eggo.status == EGG_DESTROYED || eggo.status == EGG_BURST)
+				var/obj/effect/alien/weeds/weeds_on_turf = current_turf.weeds
+				if(weeds_on_turf)
+					to_chat(src, SPAN_NOTICE("You influence the [weeds_on_turf] to consume the remains of [eggo]."))
+					playsound(weeds_on_turf, "alien_resin_break", 25)
+					qdel(eggo)
 			if(!silent)
 				to_chat(src, SPAN_WARNING("There's already an egg."))
 			return

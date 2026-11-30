@@ -201,16 +201,17 @@
 
 	user.client.clear_map(tacmap_holder?.map?.assigned_map)
 	tacmap_holder = new(null, zlevel, minimap_flag, drawing=drawing)
-	var/matrix/transform = matrix()
-	transform.Translate(-16, 14)
-	tacmap_holder.map.transform = transform
-	tacmap_holder.map.del_on_map_removal = FALSE
-	user.client.register_map_obj(tacmap_holder.map)
+	if(tacmap_holder.map)
+		var/matrix/transform = matrix()
+		transform.Translate(-16, 14)
+		tacmap_holder.map.transform = transform
+		tacmap_holder.map.del_on_map_removal = FALSE
+		user.client.register_map_obj(tacmap_holder.map)
 
-	ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
-	ceiling_layer.set_enabled(was_ceiling_on)
-	ceiling_layers[user] = ceiling_layer
-	user.client.register_map_obj(ceiling_layer)
+		ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
+		ceiling_layer.set_enabled(was_ceiling_on)
+		ceiling_layers[user] = ceiling_layer
+		user.client.register_map_obj(ceiling_layer)
 
 /obj/structure/machinery/computer/dropship_weapons/ui_close(mob/user)
 	. = ..()

@@ -332,6 +332,10 @@
 		to_chat(owner, SPAN_XENOHIGHDANGER("We are ready to use our invisibility again!"))
 	..()
 
+/datum/action/xeno_action/onclick/lurker_invisibility/remove_from(mob/L)
+	invisibility_off() // Full cooldown
+	. = ..()
+
 /datum/action/xeno_action/onclick/lurker_assassinate/use_ability(atom/targeted_atom)
 	var/mob/living/carbon/xenomorph/xeno = owner
 

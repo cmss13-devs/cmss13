@@ -1,7 +1,0 @@
-author: "carlarcCM"
-delete-after: True
-changes:
-  - qol: "Added a building node counter and clearing button to the resin UI"
-  - rscadd: "Designating a cluster/plasma/recov node takes 1 second instead of two and costs 100 plasma instead of 200."
-  - rscadd: "Filling up a construction resin node takes 1 second per 100 plasma, capped to a maximum of 5 (up from 4, originally)"
-  - qol: "You can clear used eggs at range. They get eaten by weeds"

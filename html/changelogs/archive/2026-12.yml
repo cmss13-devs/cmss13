@@ -1,0 +1,64 @@
+2026-12-01:
+  Kugamo:
+  - maptweak: Added missing ColMarTech MarineMed vendors to LV624 Forward Base.
+  - maptweak: Made all the rocks in water on Falcon's Fury have shallow water under
+      them, preventing mobs clipping under them while standing in water.
+  Steelpoint, dimdimich1996, Zenith:
+  - mapadd: The Con-Am 81 'Abyssal' space station has been added to the game. Set
+      onboard a decrypt deep space transit station, this is a lowpop map that will
+      not be voteable if the server population is greater than 85 players. It is a
+      single-z map.
+  - mapadd: Nightmare inserts for Abyssal has been created that simulates a rebuilt
+      command/science deck. For greenshift events.
+  - imageadd: New floor tile sprites with a space ship/station theme has been added
+      to the game. (Thanks to dimdimich1996 and Zenith)
+  - imageadd: Additional directional floor sprites have been added; some of these
+      were always present but were never accessible. This includes dark blue and dark
+      green-white sprites.
+  - imageadd: A new set of Con-Am themed props have been added, including floor sprites
+      and faction flags.
+  TrollerNoob:
+  - rscadd: The USCM's Aerospace fleet has been outfitted with the cutting edge advanced
+      computer subsystems, allowing even further performance in their flights!
+  - rscadd: Adds a new Dropship Equipment type, the Advanced Computer.
+  - rscadd: Adds the APQ-117 Radar, capable of periodically detecting motion pulses
+      beneath obstructed ceilings using the Weapon Camera.
+  - rscadd: Adds the EDS-1361 Radar, capable of visualizing the terrain beneath obstructed
+      ceilings using the Weapon Camera.
+  - rscadd: Adds the AN/ALQ-2005O Offensive System, allowing the use of heavier weaponry
+      during transport suborbital strikes. Currently only lets the Minirocket be direct
+      fired during a transport flight.
+  - rscadd: Adds the AN/ALQ-1630 Avionics System, allowing the use of firemissions
+      during transport runs. Transport weapon restrictions still apply, currently
+      limiting the arsenal to the GAU and Laser Cannon.
+  - imageadd: Added icon states for the APQ-117 Radar, EDS-1361 Radar and AN/ALQ-2005O
+      Offensive System.
+  - mapadd: Adds a mount point for the Advanced Computer to the Alamo and Normandy,
+      located by the central intercom system.
+  Venuska1117:
+  - refactor: Updates Hedge Ravager code to use new define and removed spaces in code.
+  - refactor: Updates General Ability and Hellhound code for cleaner look and making
+      it easier to follow.
+  - refactor: Updates Boiler code for cleaner look and making it easier to follow.
+  - qol: 'Xeno abilities with active duration, such as: Steelcrest "Soak", Lurker
+      "Invisibility", Spitter "Charge Spit", Hedge "Spike Shed", Acider "For The Hive",
+      Oppressor "Abduct" and Dancer "Dodge" , now they have their time displayed on
+      action button similar how cooldown is displayed.'
+  - balance: If Defender or Steelcrest is stunned, they lose their Fortify Stance.
+  - balance: If Defender or Steelcrest is dead, they lose their Crest and Fortify
+      Stance.
+  - balance: If Bulwark is stunned, they lose their Reflective Stance.
+  - balance: If Bulwark is dead, they lose their Encased Plates and Reflective Stance.
+  - bugfix: Defender and Steelcrest now display "knockdown" sprite when stunned during
+      lowered crest or fortify.
+  - bugfix: Bulwark now display "knockdown" sprite when stunned during encased plates
+      or reflective shield.
+  carlarcCM:
+  - bugfix: Fixes queen building WAY too fast.
+  - qol: Added a building node counter and clearing button to the resin UI
+  - rscadd: Designating a cluster/plasma/recov node takes 1 second instead of two
+      and costs 100 plasma instead of 200.
+  - rscadd: Filling up a construction resin node takes 1 second per 100 plasma, capped
+      to a maximum of 5 (up from 4, originally)
+  - qol: You can clear used eggs at range. They get eaten by weeds
+  - bugfix: Vampires can no longer become permanently invisible

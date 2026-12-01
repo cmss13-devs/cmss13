@@ -4,7 +4,11 @@ import { useBackend } from 'tgui/backend';
 import { Button, Flex, Stack, Tabs } from 'tgui/components';
 import { Window } from 'tgui/layouts';
 
-import { DrawnMap, type FireSupportWarning } from './DrawnMap';
+import {
+  DrawnMap,
+  type FireSupportWarning,
+  type PersonalTacmapPoint,
+} from './DrawnMap';
 
 const PAGES = [
   {
@@ -21,6 +25,7 @@ const PAGES = [
 
 type Data = {
   fire_support_warnings: FireSupportWarning[][];
+  personal_points: PersonalTacmapPoint[][];
   uscm_maps: string[] | null;
   uscm_drawings: string[] | null;
   xeno_maps: string[] | null;
@@ -106,6 +111,9 @@ export const TacmapViewer = (props) => {
               <DrawnMap
                 key={current_map + pageIndex}
                 flatImage={current_map}
+                personalPoints={
+                  pageIndex === 0 ? data.personal_points?.[currentZ] : undefined
+                }
                 backupImage={map_fallback}
                 fireSupportWarnings={
                   pageIndex === 0

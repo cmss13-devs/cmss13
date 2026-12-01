@@ -102,31 +102,14 @@ SUBSYSTEM_DEF(minimaps)
 
 		var/atom/movable/screen/minimap/target = updater.minimap
 		var/is_live = FALSE
-		var/is_observer = FALSE
 		if(istype(target))
 			is_live = target.live
-			is_observer = target.is_observer_minimap
 
 		if(!is_live)
 			update_targets_unsorted -= updater
 			continue
 
-		// Preserve drawing overlays when updating minimap overlays
-		var/list/combined_overlays = list()
-
-		// Filter raw_blips for observer maps to exclude labels
-		if(is_observer)
-			// For observer maps, filter out any labels
-			for(var/image/blip as anything in updater.raw_blips)
-				if(!blip.maptext)
-					combined_overlays += blip
-		else
-			// For non-observer maps, use all raw_blips
-			combined_overlays += updater.raw_blips
-
-		if(length(target.current_drawing_overlays))
-			combined_overlays += target.current_drawing_overlays
-		updater.minimap.overlays = combined_overlays
+		updater.apply_live_blips(target)
 		if(target.should_refresh_transient_markers())
 			target.update_fire_support_warnings(shared_comms_cache)
 		depthcount++
@@ -311,6 +294,18 @@ SUBSYSTEM_DEF(minimaps)
 	update_targets_unsorted += holder
 	RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(remove_updater))
 
+/// Draw ordinary markers both on first display and when their positions change.
+/datum/minimap_updater/proc/apply_live_blips(atom/movable/screen/minimap/map)
+	var/list/visible = list()
+	if(map.is_observer_minimap)
+		for(var/image/blip as anything in raw_blips)
+			if(!blip.maptext)
+				visible += blip
+	else
+		visible += raw_blips
+	visible += map.current_drawing_overlays
+	map.overlays = visible
+
 /// Applies existing drawings to live minimaps after a Live Update is sent
 /datum/controller/subsystem/minimaps/proc/apply_drawings_to_live_minimaps(minimap_flag)
 	// First, copy CIC drawings to transmitted storage for this update
@@ -464,7 +459,7 @@ SUBSYSTEM_DEF(minimaps)
 	client_minimap_copies -= source
 	for(var/hash in hashed_minimaps)
 		if(hashed_minimaps[hash] == source)
-			hash -= source // TODO: Does this work/necessary?
+			hashed_minimaps -= hash
 			break
 	UnregisterSignal(source, COMSIG_PARENT_QDELETING)
 
@@ -710,7 +705,7 @@ SUBSYSTEM_DEF(minimaps)
  * * zlevel: zlevel to fetch map for
  * * flags: map flags to fetch from
  */
-/datum/controller/subsystem/minimaps/proc/fetch_minimap_object(zlevel, flags, live, popup, drawing, ceiling, client/for_client, uncached = FALSE, obj/structure/machinery/computer/overwatch/coordinate_console)
+/datum/controller/subsystem/minimaps/proc/fetch_minimap_object(zlevel, flags, live, popup, drawing, ceiling, client/for_client, uncached = FALSE, obj/structure/machinery/computer/overwatch/coordinate_console, cic_drawings_visible = FALSE)
 	if(!zlevel || zlevel <= 0 || !SSminimaps.initialized)
 		return null
 	if(!SSminimaps.minimaps_by_z["[zlevel]"])
@@ -722,105 +717,37 @@ SUBSYSTEM_DEF(minimaps)
 	var/hash = "[zlevel]-[flags]-[!!live]-[!!popup]-[!!drawing]-[!!ceiling]"
 	if(coordinate_console)
 		hash += "-overwatch-[REF(coordinate_console)]"
+	if(cic_drawings_visible)
+		hash += "-cic"
 
-	if(for_client || uncached || (!popup && !live))
-		var/client_hash = "[hash][for_client ? "-[REF(for_client)]" : ""]"
-
-		if(!uncached && hashed_minimaps[client_hash])
-			var/atom/movable/screen/minimap/cached_map = hashed_minimaps[client_hash]
-			cached_map.update_fire_support_warnings()
-			return cached_map
-
-		if(!hashed_minimaps[hash])
-			// Create and cache the base minimap
-			var/atom/movable/screen/minimap/base_map = new(null, null, zlevel, flags, live, popup, drawing)
-			base_map.coordinate_console = coordinate_console
-			base_map.is_cache_template = TRUE
-			if(base_map.live)
-				remove_updater(base_map)
-			if(!base_map.icon)
-				CRASH("Empty and unusable minimap generated for '[hash]'")
-			hashed_minimaps[hash] = base_map
-
-
-		var/atom/movable/screen/minimap/cached_base = hashed_minimaps[hash]
-		var/atom/movable/screen/minimap/map = new()
-
-		// Copy essential properties and basic overlay filters
-		map.icon = cached_base.icon
-		map.target = cached_base.target
-		map.minimap_flags = cached_base.minimap_flags
-		map.live = cached_base.live
-		map.drawing = cached_base.drawing
-		map.screen_loc = cached_base.screen_loc
-		map.name = cached_base.name
-		map.dir = cached_base.dir
-		map.x_max = cached_base.x_max
-		map.y_max = cached_base.y_max
-		map.choices_by_mob = list()
-		map.warning_client = for_client
-		map.is_personal_copy = !!for_client
-		map.coordinate_console = coordinate_console
-		map.stop_polling = list()
-
-		// Set observer flag based on flags
-		if(flags == MINIMAP_FLAG_ALL)
-			map.is_observer_minimap = TRUE
-
-		// Apply standard minimap filters
-		map.apply_minimap_filters()
-
-		// Apply ceiling overlay if needed
-		if(ceiling)
-			var/icon/ceiling_overlay = SSminimaps.create_ceiling_overlay(zlevel)
-			if(ceiling_overlay)
-				map.add_filter("ceiling_protection", 9, layering_filter(icon = ceiling_overlay, blend_mode = BLEND_OVERLAY))
-
-		// Register for live updates if needed
-		if(live)
-			SSminimaps.add_to_updaters(map, flags, zlevel, drawing, labels=drawing)
-			// Apply drawing overlays for live maps
-			if(drawing)
-				map.update_drawing_overlay(show_cic_drawings = FALSE)
-		else
-			// Track non-live individual copies for tacmap updates
-			client_minimap_copies += map
-			RegisterSignal(map, COMSIG_PARENT_QDELETING, PROC_REF(remove_client_copy))
-
-			// Apply existing drawings to non-live minimaps for late joiners
-			if(drawing)
-				var/frozen_key = "[zlevel]-[flags]"
-				if(frozen_overlay_states[frozen_key])
-					// Use the frozen state from when the last update was sent
-					var/list/safe_overlays = list()
-					for(var/image/overlay in frozen_overlay_states[frozen_key])
-						safe_overlays += overlay
-					map.overlays = safe_overlays
-				else
-					// No frozen state available, apply current transmitted drawings only
-					map.update_drawing_overlay(show_cic_drawings = FALSE)
-
-		if(!uncached)
-			hashed_minimaps[client_hash] = map
-		map.update_fire_support_warnings()
-		return map
-
-	var/atom/movable/screen/minimap/map = hashed_minimaps[hash]
+	if(for_client)
+		uncached = TRUE
+	var/atom/movable/screen/minimap/map
+	if(!uncached)
+		map = hashed_minimaps[hash]
 	if(!map)
 		map = new(null, null, zlevel, flags, live, popup, drawing)
 		map.coordinate_console = coordinate_console
-		if(!map.icon) //Don't wanna save an unusable minimap for a z-level.
-			CRASH("Empty and unusable minimap generated for '[zlevel]-[flags]-[live]-[popup]'") //Can be caused by atoms calling this proc before minimap subsystem initializing.
-		hashed_minimaps[hash] = map
-
-	if(ceiling && !map.get_filter("ceiling_protection"))
-		var/icon/ceiling_overlay = SSminimaps.create_ceiling_overlay(zlevel)
-		if(ceiling_overlay)
-			map.add_filter("ceiling_protection", 9, layering_filter(icon = ceiling_overlay, blend_mode = BLEND_OVERLAY))
-	if(map.is_cache_template)
-		map.is_cache_template = FALSE
-		if(map.live && !updaters_by_datum[map])
-			add_to_updaters(map, flags, zlevel, drawing, labels=drawing)
+		map.is_cic_minimap = cic_drawings_visible
+		if(uncached)
+			map.warning_client = for_client
+		if(!map.icon)
+			CRASH("Empty and unusable minimap generated for '[hash]'")
+		if(!uncached)
+			hashed_minimaps[hash] = map
+		if(ceiling)
+			var/icon/ceiling_overlay = create_ceiling_overlay(zlevel)
+			if(ceiling_overlay)
+				map.add_filter("ceiling_protection", 9, layering_filter(icon = ceiling_overlay, blend_mode = BLEND_OVERLAY))
+		if(!live && !popup)
+			client_minimap_copies += map
+			RegisterSignal(map, COMSIG_PARENT_QDELETING, PROC_REF(remove_client_copy))
+			if(drawing)
+				var/list/frozen = frozen_overlay_states["[zlevel]-[flags]"]
+				if(frozen)
+					map.overlays = frozen
+				else
+					map.update_drawing_overlay(show_cic_drawings = FALSE)
 	map.update_fire_support_warnings()
 	return map
 
@@ -902,10 +829,8 @@ SUBSYSTEM_DEF(minimaps)
 	var/list/fire_support_warning_overlays = list()
 	/// Owner of a personal map, console minimaps don't apply to the shared minimap
 	var/client/warning_client
-	/// Identifies personal copies even when someone dcs
-	var/is_personal_copy = FALSE
-	/// Undisplayed base copy used to initialize personal map objects
-	var/is_cache_template = FALSE
+	/// Native viewers and their optional private marker HUD layers.
+	var/list/personal_marker_layers
 	/// Whether refresh eligibility is determined by the registered popout viewers
 	var/track_popout_viewers = FALSE
 	/// Clients currently displaying the popout map
@@ -918,12 +843,6 @@ SUBSYSTEM_DEF(minimaps)
 	var/list/saved_coordinate_cache = list()
 	/// Active CAS signals visible to this dropship
 	var/list/cas_signal_overlays = list()
-	/// Dropship weapons console showing  the pilot's targeting reticle
-	var/obj/structure/machinery/computer/dropship_weapons/aim_console
-	/// Operator whose selected signal are shown on this map
-	var/mob/aim_operator
-	/// Reusable aim reticle, excluded from cic tacmap updates
-	var/image/operator_aim_marker
 	/// Max ratio to x_max/y_max you can scroll the map to
 	var/max_scroll_ratio = 0.8
 
@@ -980,16 +899,17 @@ SUBSYSTEM_DEF(minimaps)
 	choices_by_mob = list()
 	stop_polling = list()
 	icon = SSminimaps.minimaps_by_z["[target]"].hud_image
-	if(live)
-		SSminimaps.add_to_updaters(src, minimap_flags, target, drawing, labels=drawing)
 	src.drawing = drawing
 	src.minimap_flags = minimap_flags
 	src.target = target
 	src.live = live
-
 	// Set observer flag based on flags
 	if(minimap_flags == MINIMAP_FLAG_ALL)
 		src.is_observer_minimap = TRUE
+	if(live)
+		SSminimaps.add_to_updaters(src, minimap_flags, target, drawing, labels=drawing)
+		var/datum/minimap_updater/updater = SSminimaps.updaters_by_datum[src]
+		updater.apply_live_blips(src)
 
 	x_max = SSminimaps.minimaps_by_z["[target]"].x_max
 	y_max = SSminimaps.minimaps_by_z["[target]"].y_max
@@ -1084,9 +1004,9 @@ SUBSYSTEM_DEF(minimaps)
 	stop_polling = null
 	warning_client = null
 	coordinate_console = null
-	aim_console = null
-	aim_operator = null
-	operator_aim_marker = null
+	for(var/client/viewer as anything in personal_marker_layers)
+		release_personal_markers(viewer)
+	personal_marker_layers = null
 	popout_viewers = null
 	fire_support_warning_overlays = null
 	saved_coordinate_overlays = null
@@ -1276,7 +1196,7 @@ SUBSYSTEM_DEF(minimaps)
 			for(var/path in tool_paths)
 				LAZYADD(tool_references, new path(null, owner.z, minimap_flags, map, null))
 			owner.client.add_to_screen(tool_references)
-			owner.client.add_to_screen(map)
+			map.show_to(owner.client)
 			owner.client.add_to_screen(locator)
 		locator.link_locator(map, owner)
 		locator.update(tracking, null, null)
@@ -1297,7 +1217,7 @@ SUBSYSTEM_DEF(minimaps)
 	else
 		if(owner.client)
 			owner.client.remove_from_screen(locator)
-			owner.client.remove_from_screen(map)
+			map.hide_from(owner.client)
 			owner.client.remove_from_screen(tool_references)
 			QDEL_NULL_LIST(tool_references)
 			UnregisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED)
@@ -1316,9 +1236,9 @@ SUBSYSTEM_DEF(minimaps)
 
 	if(minimap_displayed)
 		map.stop_polling -= owner
-		target.remove_from_screen(map)
-		map = SSminimaps.fetch_minimap_object(map.target, map.minimap_flags, map.live, FALSE, map.drawing, ceiling_setting, for_client=target)
-		target.add_to_screen(map)
+		map.hide_from(target)
+		map = SSminimaps.fetch_minimap_object(map.target, map.minimap_flags, map.live, FALSE, map.drawing, ceiling_setting)
+		map.show_to(target)
 		locator.link_locator(map, owner)
 		locator.update(locator_override || owner)
 		for(var/atom/movable/screen/minimap_tool/tool in target.screen)
@@ -1463,11 +1383,11 @@ SUBSYSTEM_DEF(minimaps)
 	if(default_overwatch_level)
 		if(!SSminimaps.minimaps_by_z["[default_overwatch_level]"] || !SSminimaps.minimaps_by_z["[default_overwatch_level]"].hud_image)
 			return null
-		map = SSminimaps.fetch_minimap_object(default_overwatch_level, minimap_flags, live, FALSE, drawing, ceiling, for_client=owner.client)
+		map = SSminimaps.fetch_minimap_object(default_overwatch_level, minimap_flags, live, FALSE, drawing, ceiling)
 	else
 		if(!SSminimaps.minimaps_by_z["[owner.z]"] || !SSminimaps.minimaps_by_z["[owner.z]"].hud_image)
 			return null
-		map = SSminimaps.fetch_minimap_object(owner.z, minimap_flags, live, FALSE, drawing, ceiling, for_client=owner.client)
+		map = SSminimaps.fetch_minimap_object(owner.z, minimap_flags, live, FALSE, drawing, ceiling)
 	return map
 
 /datum/action/minimap/xeno
@@ -2163,15 +2083,9 @@ SUBSYSTEM_DEF(minimaps)
 	var/alist/flat_drawings = alist()
 	do
 		var/atom/movable/screen/minimap/current_map = SSminimaps.fetch_minimap_object(current_z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing)
-		var/image/map_snapshot = current_map.snapshot_without_fire_support_warnings()
-		user.client.images += map_snapshot
-		var/icon/flat_map = icon(user.client.RenderIcon(map_snapshot))
-		user.client.images -= map_snapshot
-
+		var/icon/flat_map = current_map?.publication_icon(user.client)
 		var/image/current_image = SSminimaps.get_drawing_image(current_z, minimap_flag)
-		user.client.images += current_image
-		var/icon/flat_drawing = icon(user.client.RenderIcon(current_image))
-		user.client.images -= current_image
+		var/icon/flat_drawing = current_image.icon
 
 		if(!flat_map || !flat_drawing)
 			to_chat(user, SPAN_WARNING("A critical error has occurred!! Contact a coder."))
@@ -2262,7 +2176,7 @@ SUBSYSTEM_DEF(minimaps)
 		return
 
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
-	var/atom/movable/screen/minimap/new_linked_map = SSminimaps.fetch_minimap_object(linked_map.target+1, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling, for_client=user.client)
+	var/atom/movable/screen/minimap/new_linked_map = SSminimaps.fetch_minimap_object(linked_map.target+1, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 	update_shown_map(user, new_linked_map)
 
 /atom/movable/screen/minimap_tool/down
@@ -2284,15 +2198,15 @@ SUBSYSTEM_DEF(minimaps)
 		return
 
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
-	var/atom/movable/screen/minimap/new_linked_map = SSminimaps.fetch_minimap_object(linked_map.target-1, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling, for_client=user.client)
+	var/atom/movable/screen/minimap/new_linked_map = SSminimaps.fetch_minimap_object(linked_map.target-1, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 	update_shown_map(user, new_linked_map)
 
 /atom/movable/screen/minimap_tool/proc/update_shown_map(mob/user, atom/movable/screen/minimap/new_linked_map)
 	if(!user.client)
 		return // Is this even possible?
 
-	user.client.remove_from_screen(linked_map)
-	user.client.add_to_screen(new_linked_map)
+	linked_map.hide_from(user.client)
+	new_linked_map.show_to(user.client)
 	for(var/datum/action/minimap/user_map in user.actions)
 		user_map.map = new_linked_map
 	for(var/atom/movable/screen/minimap_tool/tool in user.client.screen)
@@ -2308,20 +2222,20 @@ SUBSYSTEM_DEF(minimaps)
 	var/atom/movable/screen/minimap/new_linked_map
 	if(SSmapping.level_has_any_trait(linked_map.target, list(ZTRAIT_GROUND)))
 		if(SSmapping.level_has_any_trait(user.z, list(ZTRAIT_MARINE_MAIN_SHIP)))
-			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling, for_client=user.client)
+			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.add_to_screen(map.locator)
 		else
-			new_linked_map = SSminimaps.fetch_minimap_object(SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)[1], linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling, for_client=user.client)
+			new_linked_map = SSminimaps.fetch_minimap_object(SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)[1], linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.remove_from_screen(map.locator)
 	else
 		if(SSmapping.level_has_any_trait(user.z, list(ZTRAIT_GROUND)))
-			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling, for_client=user.client)
+			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.add_to_screen(map.locator)
 		else
-			new_linked_map = SSminimaps.fetch_minimap_object(SSmapping.levels_by_trait(ZTRAIT_GROUND)[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling, for_client=user.client)
+			new_linked_map = SSminimaps.fetch_minimap_object(SSmapping.levels_by_trait(ZTRAIT_GROUND)[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.remove_from_screen(map.locator)
 

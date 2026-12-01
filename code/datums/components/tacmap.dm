@@ -107,7 +107,8 @@
 	// Clean up per client objects
 	var/list/user_objects = interactees[user]
 	if(user_objects)
-		user.client.remove_from_screen(user_objects["map"])
+		var/atom/movable/screen/minimap/user_map = user_objects["map"]
+		user_map?.hide_from(user.client)
 		user.client.remove_from_screen(user_objects["drawing_tools"])
 		user.client.remove_from_screen(user_objects["close_button"])
 		for(var/atom/movable/screen/tool as anything in user_objects["drawing_tools"])
@@ -120,9 +121,7 @@
 		ceiling_action?.hide_from(user)
 
 		// Clean up drawing tool references and mark CIC minimap inactive
-		var/atom/movable/screen/minimap/user_map = user_objects["map"]
 		user_map?.active_draw_tool = null
-		user_map?.is_cic_minimap = FALSE
 
 	interactees -= user
 	user.client.mouse_pointer_icon = null
@@ -139,7 +138,7 @@
 
 	// Get ceiling respective minimap
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
-	var/atom/movable/screen/minimap/user_map = SSminimaps.fetch_minimap_object(targetted_zlevel, minimap_flag, live=TRUE, popup=FALSE, drawing=drawing, ceiling=ceiling, for_client=user.client, coordinate_console=get_coordinate_console())
+	var/atom/movable/screen/minimap/user_map = SSminimaps.fetch_minimap_object(targetted_zlevel, minimap_flag, live=TRUE, popup=FALSE, drawing=drawing, ceiling=ceiling, coordinate_console=get_coordinate_console(), cic_drawings_visible=drawing)
 	if(!user_map)
 		return FALSE
 	RegisterSignal(user.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
@@ -147,7 +146,6 @@
 
 	// Apply drawing overlays to minimap
 	if(drawing)
-		user_map.is_cic_minimap = TRUE
 		user_map.update_drawing_overlay(show_cic_drawings = TRUE)
 
 	var/list/atom/movable/screen/user_drawing_tools = list()
@@ -156,7 +154,7 @@
 
 	user.client.add_to_screen(user_drawing_tools)
 	user.client.add_to_screen(user_close_button)
-	user.client.add_to_screen(user_map)
+	user_map.show_to(user.client)
 
 	// Give ceiling protection toggle action when CIC tactical map opens
 	var/datum/action/minimap_ceiling/ceiling_action = locate() in user.actions
@@ -222,6 +220,7 @@
 
 	user.client.register_map_obj(map_holder.map)
 	map_holder.map.popout_viewers |= user.client
+	map_holder.map.track_personal_markers(user.client)
 	map_holder.map.update_fire_support_warnings()
 
 	user.client.register_map_obj(ceiling_layer)
@@ -255,6 +254,7 @@
 		return
 
 	map_holder.map.popout_viewers -= user.client
+	map_holder.map.release_personal_markers(user.client)
 	user.client.clear_map(map_holder?.map?.assigned_map)
 	user.client.using_popout_tacmap = FALSE
 

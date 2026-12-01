@@ -16,6 +16,8 @@
 
 /// stores the last gotten world coordinates from a marine's designator, specifically as a check for OW console's saved coords feature
 /mob/living/carbon/human/var/list/last_binocular_coordinate
+/// Cached marker for this marine's most recent binocular reading.
+/mob/living/carbon/human/var/image/last_binocular_marker
 
 /// Exact planetside marine binocular readings acquired this round, shared across squads
 GLOBAL_LIST_EMPTY(acquired_binocular_coordinates)
@@ -24,6 +26,7 @@ GLOBAL_LIST_EMPTY(acquired_binocular_coordinates)
 /mob/living/carbon/human/proc/save_binocular_coordinate(turf/location)
 	if(!location)
 		return
+	last_binocular_marker = null
 	last_binocular_coordinate = list("x" = location.x, "y" = location.y, "z" = location.z)
 	if(is_ground_level(location.z) && (faction == FACTION_MARINE || (FACTION_MARINE in faction_group)))
 		GLOB.acquired_binocular_coordinates["[location.x],[location.y],[location.z]"] = TRUE
@@ -40,9 +43,9 @@ GLOBAL_LIST_EMPTY(acquired_binocular_coordinates)
 		return
 	if((minimap_flags & MINIMAP_FLAG_USCM) && SSminimaps.has_personal_tacmap_radio(warning_client?.mob))
 		var/mob/living/carbon/human/marine = warning_client.mob
-		var/list/coordinate = marine.last_binocular_coordinate
-		if(coordinate && coordinate["z"] == target)
-			add_saved_coordinate_marker(coordinate["x"], coordinate["y"], "COORD", "#ffff55", display, new_cache)
+		var/image/marker = marine.get_binocular_marker(target)
+		if(marker)
+			saved_coordinate_overlays += marker
 	if(!QDELETED(coordinate_console) && coordinate_console.current_squad)
 		for(var/index in 1 to length(coordinate_console.saved_coordinates))
 			var/list/coordinate = coordinate_console.saved_coordinates[index]
@@ -64,20 +67,32 @@ GLOBAL_LIST_EMPTY(acquired_binocular_coordinates)
 	var/key = "[world_x]-[world_y]-[label]-[marker_color]-[display.x_offset]-[display.y_offset]"
 	var/image/marker = saved_coordinate_cache[key]
 	if(!marker)
-		var/icon/marker_icon = icon('icons/ui_icons/minimap.dmi')
-		marker_icon.Crop(1, 1, 7, 7)
-		marker_icon.DrawBox(marker_color, 1, 4, 7, 4)
-		marker_icon.DrawBox(marker_color, 4, 1, 4, 7)
-		marker = image(marker_icon)
-		marker.pixel_x = MINIMAP_PIXEL_FROM_WORLD(world_x) + display.x_offset - 3
-		marker.pixel_y = MINIMAP_PIXEL_FROM_WORLD(world_y) + display.y_offset - 3
-		marker.layer = FLOAT_LAYER
-		marker.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-		marker.maptext = MAPTEXT("<span style='color: [marker_color]'>[label]</span>")
-		marker.maptext_width = 160
-		marker.maptext_y = 9
+		marker = display.coordinate_marker(world_x, world_y, label, marker_color)
 	new_cache[key] = marker
 	saved_coordinate_overlays += marker
+
+/mob/living/carbon/human/proc/get_binocular_marker(zlevel)
+	if(last_binocular_coordinate?["z"] != zlevel)
+		return
+	if(!last_binocular_marker)
+		var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[zlevel]"]
+		last_binocular_marker = display.coordinate_marker(last_binocular_coordinate["x"], last_binocular_coordinate["y"], "COORD", "#ffff55")
+	return last_binocular_marker
+
+/datum/hud_displays/proc/coordinate_marker(world_x, world_y, label, marker_color)
+	var/icon/marker_icon = icon('icons/ui_icons/minimap.dmi')
+	marker_icon.Crop(1, 1, 7, 7)
+	marker_icon.DrawBox(marker_color, 1, 4, 7, 4)
+	marker_icon.DrawBox(marker_color, 4, 1, 4, 7)
+	var/image/marker = image(marker_icon)
+	marker.pixel_x = MINIMAP_PIXEL_FROM_WORLD(world_x) + x_offset - 3
+	marker.pixel_y = MINIMAP_PIXEL_FROM_WORLD(world_y) + y_offset - 3
+	marker.layer = FLOAT_LAYER
+	marker.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	marker.maptext = MAPTEXT("<span style='color: [marker_color]'>[label]</span>")
+	marker.maptext_width = 160
+	marker.maptext_y = 9
+	return marker
 
 /datum/cas_signal/New(location)
 	z_initial = z_descend(location)
@@ -89,20 +104,27 @@ GLOBAL_LIST_EMPTY(acquired_binocular_coordinates)
 	minimap_blip = null
 	. = ..()
 
-/atom/movable/screen/minimap/proc/update_operator_aim_marker()
-	if(operator_aim_marker)
-		overlays -= operator_aim_marker
-	if(!(minimap_flags & MINIMAP_FLAG_DROPSHIP) || QDELETED(aim_console) || QDELETED(aim_operator))
+/atom/movable/screen/personal_tacmap_markers/dropship_reticle
+	var/image/operator_aim_marker
+	var/turf/displayed_aim
+
+/atom/movable/screen/personal_tacmap_markers/dropship_reticle/proc/set_aim(turf/aim, target)
+	if(aim?.z != target)
+		aim = null
+	if(aim == displayed_aim)
 		return
-	var/turf/aim = aim_console.get_operator_map_aim(aim_operator)
+	displayed_aim = aim
+	overlays.Cut()
+	if(!aim)
+		return
 	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[target]"]
-	if(!aim || aim.z != target || !display)
-		return
 	if(!operator_aim_marker)
-		var/icon/reticle = icon('icons/ui_icons/minimap.dmi')
-		reticle.Crop(1, 1, 11, 11)
-		reticle.DrawBox("#ffffff", 4, 6, 8, 6)
-		reticle.DrawBox("#ffffff", 6, 4, 6, 8)
+		var/static/icon/reticle
+		if(!reticle)
+			reticle = icon('icons/ui_icons/minimap.dmi')
+			reticle.Crop(1, 1, 11, 11)
+			reticle.DrawBox("#ffffff", 4, 6, 8, 6)
+			reticle.DrawBox("#ffffff", 6, 4, 6, 8)
 		operator_aim_marker = image(reticle)
 		operator_aim_marker.layer = FLOAT_LAYER + 0.1
 		operator_aim_marker.mouse_opacity = MOUSE_OPACITY_TRANSPARENT

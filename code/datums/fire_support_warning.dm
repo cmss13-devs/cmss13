@@ -94,9 +94,7 @@
 
 /// force a refresh when fetching a map
 /atom/movable/screen/minimap/proc/should_refresh_transient_markers()
-	if(is_cache_template)
-		return FALSE
-	if(is_personal_copy || warning_client)
+	if(warning_client)
 		return (src in warning_client?.screen)
 	if(track_popout_viewers)
 		for(var/client/viewer as anything in popout_viewers)
@@ -133,7 +131,9 @@
 	overlays -= fire_support_warning_overlays
 	fire_support_warning_overlays = list()
 	var/comms_available = FALSE
-	if(length(SSminimaps.fire_support_warnings) && (minimap_flags & MINIMAP_FLAG_USCM))
+	// Ignore fire support warnings
+	var/faction_flags = minimap_flags & ~MINIMAP_FLAG_DROPSHIP
+	if(length(SSminimaps.fire_support_warnings) && (faction_flags == MINIMAP_FLAG_USCM || is_observer_minimap))
 		if(shared_comms_cache)
 			var/key = "[target]"
 			if(!(key in shared_comms_cache))
@@ -149,19 +149,122 @@
 					fire_support_warning_overlays += blip
 	overlays += fire_support_warning_overlays
 	update_cas_signal_markers()
-	update_operator_aim_marker()
 	update_saved_coordinate_markers()
+	if(length(personal_marker_layers))
+		update_personal_marker_layers(comms_available)
 
-/// Copies map appearance while excluding all fire support warnings
-/atom/movable/screen/minimap/proc/snapshot_without_fire_support_warnings()
+/// Each equipped viewer gets a transparent HUD layer above the shared map.
+/atom/movable/screen/personal_tacmap_markers
+	icon = null
+	plane = TACMAP_PLANE
+	layer = TACMAP_LAYER + 0.2
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	appearance_flags = TILE_BOUND|PIXEL_SCALE
+
+/atom/movable/screen/personal_tacmap_markers/Initialize()
+	. = ..()
+	var/static/icon/canvas
+	if(!canvas)
+		canvas = icon('icons/ui_icons/minimap.dmi')
+		canvas.Crop(1, 1, MINIMAP_PIXEL_SIZE, MINIMAP_PIXEL_SIZE)
+	icon = canvas
+
+/atom/movable/screen/minimap/proc/show_to(client/viewer)
+	viewer.add_to_screen(src)
+	track_personal_markers(viewer)
+	if(viewer in personal_marker_layers)
+		update_fire_support_warnings()
+
+/atom/movable/screen/minimap/proc/track_personal_markers(client/viewer)
+	if((minimap_flags & MINIMAP_FLAG_USCM) && ishuman(viewer.mob))
+		LAZYINITLIST(personal_marker_layers)
+		personal_marker_layers |= viewer
+
+/atom/movable/screen/minimap/proc/hide_from(client/viewer)
+	viewer.remove_from_screen(src)
+	release_personal_markers(viewer)
+
+/atom/movable/screen/minimap/proc/release_personal_markers(client/viewer)
+	var/atom/movable/screen/personal_tacmap_markers/markers = personal_marker_layers?[viewer]
+	if(markers)
+		viewer?.remove_from_screen(markers)
+		qdel(markers)
+	LAZYREMOVE(personal_marker_layers, viewer)
+
+/atom/movable/screen/minimap/proc/update_personal_marker_layers(comms_available)
+	for(var/client/viewer as anything in personal_marker_layers)
+		var/atom/movable/screen/personal_tacmap_markers/marker_layer = personal_marker_layers[viewer]
+		if(!viewer || !(src in viewer.screen))
+			release_personal_markers(viewer)
+			continue
+		if(!SSminimaps.has_personal_tacmap_radio(viewer.mob))
+			if(marker_layer)
+				viewer.remove_from_screen(marker_layer)
+				qdel(marker_layer)
+				personal_marker_layers[viewer] = null
+			continue
+		if(!marker_layer)
+			marker_layer = new
+			marker_layer.screen_loc = screen_loc
+			marker_layer.assigned_map = assigned_map
+			marker_layer.transform = transform
+			personal_marker_layers[viewer] = marker_layer
+			viewer.add_to_screen(marker_layer)
+		var/list/markers = list()
+		if(!comms_available)
+			for(var/datum/fire_support_warning/warning as anything in SSminimaps.fire_support_warnings)
+				if(warning.target.z == target)
+					markers += warning.get_blip()
+		var/mob/living/carbon/human/marine = viewer.mob
+		var/list/personal = marine.personal_tacmap_points(target)
+		for(var/label in personal)
+			if(!(personal[label] in cas_signal_overlays))
+				markers += personal[label]
+		marker_layer.overlays = markers
+
+/mob/living/carbon/human/proc/personal_tacmap_points(zlevel)
+	var/list/points = list()
+	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[zlevel]"]
+	if(!display || !SSminimaps.has_personal_tacmap_radio(src))
+		return points
+	var/image/coordinate = get_binocular_marker(zlevel)
+	if(coordinate)
+		points["COORD"] = coordinate
+	var/datum/cas_iff_group/group = GLOB.cas_groups[faction]
+	for(var/datum/cas_signal/signal as anything in group?.cas_signals)
+		var/obj/location = signal.signal_loc
+		if(signal.is_personal_laser_for(src) && isturf(location.loc) && location.z == zlevel && signal.z_initial == zlevel)
+			points["LASER [signal.target_id]"] = signal.get_minimap_blip(display)
+	return points
+
+/// Capture current faction blips even when the displayed map has not processed its first tick.
+/atom/movable/screen/minimap/proc/publication_icon(client/publisher)
 	var/image/snapshot = image(icon)
 	snapshot.appearance = appearance
-	snapshot.overlays -= fire_support_warning_overlays
-	snapshot.overlays -= cas_signal_overlays
-	snapshot.overlays -= saved_coordinate_overlays
-	if(operator_aim_marker)
-		snapshot.overlays -= operator_aim_marker
-	return snapshot
+	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[target]"]
+	var/list/public_overlays = list()
+	for(var/flag in bitfield2list(minimap_flags))
+		public_overlays |= display.images_raw["[flag]"]
+		public_overlays |= display.images_raw["[flag]label"]
+	snapshot.overlays = public_overlays
+	var/icon/terrain = getFlatIcon(snapshot)
+	if(publisher)
+		var/atom/movable/screen/public_map = new
+		public_map.icon = terrain
+		public_map.plane = plane
+		public_map.filters = filters.Copy()
+		var/list/transmitted = SSminimaps.frozen_overlay_states["[target]-[minimap_flags]"]
+		for(var/image/marker as anything in public_overlays + (transmitted || list()))
+			if(marker.maptext)
+				public_map.overlays |= marker
+		var/rendered = publisher.RenderIcon(public_map)
+		qdel(public_map)
+		if(rendered)
+			var/icon/filtered = icon(rendered)
+			var/x = 1 + round((terrain.Width() - filtered.Width()) * 0.5)
+			var/y = 1 + round((terrain.Height() - filtered.Height()) * 0.5)
+			terrain.Blend(filtered, ICON_OVERLAY, x, y)
+	return terrain
 
 /// Exports eligible coverage to the published map's size
 /datum/controller/subsystem/minimaps/proc/fire_support_warning_data(zlevel, mob/user)

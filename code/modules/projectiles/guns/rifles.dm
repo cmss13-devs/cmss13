@@ -933,7 +933,6 @@
 		/obj/item/attachable/reflex,
 		/obj/item/attachable/flashlight,
 		/obj/item/attachable/flashlight/under_barrel,
-		/obj/item/attachable/magnetic_harness,
 		/obj/item/attachable/scope/slavic,
 	)
 	random_spawn_chance = 38
@@ -941,7 +940,6 @@
 		/obj/item/attachable/reddot,
 		/obj/item/attachable/reflex,
 		/obj/item/attachable/scope/slavic,
-		/obj/item/attachable/magnetic_harness,
 	)
 	random_spawn_under = list() //prevents equipping invalid attachments from base
 	random_spawn_muzzle = list()

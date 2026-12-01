@@ -3439,6 +3439,7 @@
 /obj/effect/decal/lv_decals/red_mud_corner{
 	dir = 9
 	},
+/obj/effect/sentry_landmark/lz_1/bottom_left,
 /turf/open/floor/interior/wood,
 /area/forward_base/lv624/tent_camp/lv1021)
 "hQ" = (
@@ -6217,6 +6218,7 @@
 /area/forward_base/lv624/tent_camp/lv1021)
 "ow" = (
 /obj/structure/flora/wood/trunk2,
+/obj/effect/sentry_landmark/lz_1/top_right,
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/lv624/tent_camp/lv1021)
 "ox" = (
@@ -6616,6 +6618,10 @@
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/lv1021/outdoors/jungle/jungleW_north)
+"pB" = (
+/obj/effect/sentry_landmark/lz_1/bottom_right,
+/turf/open/auto_turf/lv_sand,
+/area/forward_base/lv624/tent_camp/lv1021)
 "pC" = (
 /obj/structure/machinery/cm_vending/clothing/tl{
 	density = 0;
@@ -7277,6 +7283,14 @@
 /obj/structure/tunnel,
 /turf/open/auto_turf/lv_sand,
 /area/lv1021/outdoors/jungle/jungleW_north)
+"re" = (
+/obj/structure/flora/bush/ausbushes/var3/sparsegrass{
+	pixel_x = -9;
+	pixel_y = -6
+	},
+/obj/effect/sentry_landmark/lz_1/top_left,
+/turf/open/auto_turf/tyrargo_grass/layer1,
+/area/forward_base/lv624/tent_camp/lv1021)
 "ta" = (
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/underdeck/hangar/lv1021)
@@ -18230,7 +18244,7 @@ er
 er
 eG
 er
-er
+pB
 hQ
 kv
 kw
@@ -20390,7 +20404,7 @@ fG
 fY
 fU
 or
-oK
+re
 ls
 ls
 oL

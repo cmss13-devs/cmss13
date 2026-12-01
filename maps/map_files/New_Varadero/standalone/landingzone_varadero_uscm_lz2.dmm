@@ -9,12 +9,6 @@
 	},
 /turf/open/gm/dirt,
 /area/varadero/exterior/lz2_near)
-"c" = (
-/turf/template_noop,
-/area/template_noop)
-"d" = (
-/turf/open_space,
-/area/template_noop)
 
 (1,1,1) = {"
 a
@@ -30,20 +24,4 @@ a
 a
 a
 a
-"}
-
-(1,1,2) = {"
-c
-c
-c
-"}
-(2,1,2) = {"
-c
-d
-c
-"}
-(3,1,2) = {"
-c
-c
-c
 "}

@@ -109,10 +109,13 @@
 		var/datum/interior/interior = SSinterior.get_interior_by_coords(location.x, location.y, location.z)
 		if(interior?.exterior)
 			location = get_turf(interior.exterior)
+	if(!is_reserved_level(location?.z))
+		return FALSE
+	var/datum/turf_reservation/reservation = istype(location, /turf/closed/cordon) ? null : SSmapping.used_turfs[location]
 	for(var/obj/docking_port/mobile/marine_dropship/shuttle in SSshuttle.mobile)
 		if(!shuttle.forward_base_lz || !is_reserved_level(shuttle.z))
 			continue
-		if(shuttle.is_in_shuttle_bounds(location) || (location in shuttle.assigned_transit?.reserved_area?.reserved_turfs))
+		if((reservation && reservation == shuttle.assigned_transit?.reserved_area) || shuttle.is_in_shuttle_bounds(location))
 			return TRUE
 	return FALSE
 

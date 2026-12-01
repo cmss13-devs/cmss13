@@ -563,7 +563,7 @@
 			if(linked_shuttle.mode != SHUTTLE_CALL)
 				return FALSE
 			if(linked_shuttle.paradrop_signal)
-				clear_locked_turf_and_lock_aft()
+				clear_paradrop_target()
 				return TRUE
 			var/datum/cas_signal/sig = get_cas_signal(camera_target_id)
 			if(!sig)
@@ -591,9 +591,9 @@
 			linked_shuttle.paradrop_signal = sig
 			if(paradrop_system)
 				paradrop_system.on_signal_lock()
-			addtimer(CALLBACK(src, PROC_REF(open_aft_for_paradrop)), 2 SECONDS)
-			RegisterSignal(linked_shuttle.paradrop_signal, COMSIG_PARENT_QDELETING, PROC_REF(clear_locked_turf_and_lock_aft))
-			RegisterSignal(linked_shuttle, COMSIG_SHUTTLE_SETMODE, PROC_REF(clear_locked_turf_and_lock_aft))
+			addtimer(CALLBACK(src, PROC_REF(open_paradrop_doors)), 2 SECONDS)
+			RegisterSignal(linked_shuttle.paradrop_signal, COMSIG_PARENT_QDELETING, PROC_REF(clear_paradrop_target))
+			RegisterSignal(linked_shuttle, COMSIG_SHUTTLE_SETMODE, PROC_REF(clear_paradrop_target))
 			return TRUE
 
 		if("tacmap-ceiling-toggle")
@@ -627,18 +627,24 @@
 			setup_tacmap(user, tacmap_holder.map.target-1, tacmap_holder.map.drawing)
 			return TRUE
 
-/obj/structure/machinery/computer/dropship_weapons/proc/open_aft_for_paradrop()
+/obj/structure/machinery/computer/dropship_weapons/proc/open_paradrop_doors()
 	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
 	if(!shuttle || !shuttle.paradrop_signal || shuttle.mode != SHUTTLE_CALL)
 		return
 	shuttle.door_control.control_doors("force-unlock", "all", TRUE)
 
-/obj/structure/machinery/computer/dropship_weapons/proc/clear_locked_turf_and_lock_aft()
+/obj/structure/machinery/computer/dropship_weapons/proc/clear_paradrop_target()
 	SIGNAL_HANDLER
 	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
 	if(!shuttle)
 		return
-	shuttle.door_control.control_doors(shuttle.multiz_ship ? "force-lock-launch" : "force-lock", "all", TRUE)
+	var/datum/door_controller/aggregate/door_control = shuttle.door_control
+	if(shuttle.multiz_ship)
+		for(var/direction in door_control.door_controllers)
+			var/datum/door_controller/single/controller = door_control.door_controllers[direction]
+			controller.control_doors(controller.is_ramp ? "force-lock-launch" : "force-lock", TRUE)
+	else
+		door_control.control_doors("force-lock", "all", TRUE)
 	visible_message(SPAN_WARNING("[src] displays an alert as it loses the paradrop target."))
 	for(var/obj/structure/dropship_equipment/paradrop_system/parad in shuttle.equipments)
 		parad.visible_message(SPAN_WARNING("[parad] displays an alert as it loses the paradrop target."))

@@ -27,6 +27,10 @@
 
 /obj/vehicle/multitile/Moved(atom/oldloc, direction, Forced = FALSE)
 	. = ..()
+	var/was_in_dropship = istype(get_area(oldloc), /area/shuttle/multiz)
+	var/is_in_dropship = istype(get_area(src), /area/shuttle/multiz)
+	if(was_in_dropship == is_in_dropship)
+		return
 	update_viewers_dropship_roof()
 
 /obj/vehicle/multitile/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)

@@ -18,40 +18,27 @@
 /obj/deployer/shuttle/dropship/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	. = ..()
 
-	if(is_reserved_level(src.z))
-		if(length(linked_items))
-			for(var/obj/items in linked_items)
-				items.moveToNullspace()
-				items.update_light()
-			return FALSE
-
-	if(linked_dropship?.is_hijacked)
-		if(length(linked_items))
-			for(var/obj/items in linked_items)
-				items.moveToNullspace()
-				items.update_light()
-			return FALSE
+	if(length(linked_items) && (is_reserved_level(z) || linked_dropship?.is_hijacked))
+		hide_linked_items()
+		return FALSE
 
 	return TRUE
 
 /obj/deployer/shuttle/dropship/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
 
-	if(is_reserved_level(src.z))
-		if(length(linked_items))
-			for(var/obj/items in linked_items)
-				items.moveToNullspace()
-				items.update_light()
-			return FALSE
-
-	if(linked_dropship.is_hijacked)
-		if(length(linked_items))
-			for(var/obj/items in linked_items)
-				items.moveToNullspace()
-				items.update_light()
-			return FALSE
+	if(length(linked_items) && (is_reserved_level(z) || linked_dropship?.is_hijacked))
+		hide_linked_items()
+		return FALSE
 
 	return TRUE
+
+/obj/deployer/shuttle/dropship/proc/hide_linked_items()
+	for(var/obj/item in linked_items)
+		if(!item.loc)
+			continue
+		item.moveToNullspace()
+		item.update_light()
 
 /obj/deployer/shuttle/dropship/ramp_button
 	var/obj/structure/machinery/door_control/dropship_ramp_dummy/linked_button

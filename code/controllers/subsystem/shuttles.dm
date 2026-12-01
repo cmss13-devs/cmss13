@@ -268,7 +268,7 @@ SUBSYSTEM_DEF(shuttle)
 	new_transit_dock.setDir(angle2dir(dock_angle))
 
 	// Proposals use 2 extra hidden tiles of space, from the cordons that surround them
-	transit_utilized += (proposal.width + 2) * (proposal.height + 2)
+	transit_utilized += (proposal.width + 2) * (proposal.height + 2) * proposal.z_size
 	M.assigned_transit = new_transit_dock
 	RegisterSignal(proposal, COMSIG_PARENT_QDELETING, PROC_REF(transit_space_clearing))
 
@@ -277,7 +277,7 @@ SUBSYSTEM_DEF(shuttle)
 /// Gotta manage our space brother
 /datum/controller/subsystem/shuttle/proc/transit_space_clearing(datum/turf_reservation/source)
 	SIGNAL_HANDLER
-	transit_utilized -= (source.width + 2) * (source.height + 2)
+	transit_utilized -= (source.width + 2) * (source.height + 2) * source.z_size
 
 /datum/controller/subsystem/shuttle/Recover()
 	if (istype(SSshuttle.mobile))

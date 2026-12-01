@@ -200,7 +200,7 @@
 	pixel_z = 360
 	forceMove(target)
 	animate(src, pixel_z = 360, time = 0, flags = ANIMATION_END_NOW)
-	animate(pixel_z = 0, time = 6)
+	animate(pixel_z = 0, time = 0.6 SECONDS)
 	INVOKE_ASYNC(target, TYPE_PROC_REF(/turf, ceiling_debris))
 	REMOVE_TRAIT(src, TRAIT_IMMOBILIZED, TRAIT_SOURCE_DROPSHIP_INTERACTION)
 

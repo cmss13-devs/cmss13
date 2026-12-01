@@ -1246,7 +1246,7 @@ SUBSYSTEM_DEF(minimaps)
 			owner.client.remove_from_screen(tool_references)
 			QDEL_NULL_LIST(tool_references)
 			UnregisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED)
-		map.stop_polling -= owner
+		map?.stop_polling -= owner
 		// Hide ceiling protection toggle action when minimap closes
 		var/datum/action/minimap_ceiling/ceiling_action = locate() in owner.actions
 		ceiling_action?.hide_from(owner)
@@ -1260,7 +1260,7 @@ SUBSYSTEM_DEF(minimaps)
 	SIGNAL_HANDLER
 
 	if(minimap_displayed)
-		map.stop_polling -= owner
+		map?.stop_polling -= owner
 		target.remove_from_screen(map)
 		map = SSminimaps.fetch_minimap_object(map.target, map.minimap_flags, map.live, FALSE, map.drawing, ceiling_setting)
 		target.add_to_screen(map)
@@ -2235,6 +2235,8 @@ SUBSYSTEM_DEF(minimaps)
 /atom/movable/screen/minimap_tool/proc/update_shown_map(mob/user, atom/movable/screen/minimap/new_linked_map)
 	if(!user.client)
 		return // Is this even possible?
+	if(!new_linked_map)
+		CRASH("update_shown_map called with a null new_linked_map!")
 
 	user.client.remove_from_screen(linked_map)
 	user.client.add_to_screen(new_linked_map)
@@ -2262,6 +2264,8 @@ SUBSYSTEM_DEF(minimaps)
 			new_linked_map = SSminimaps.fetch_minimap_object(ship_zs[1], linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.remove_from_screen(map.locator)
+		else
+			return
 	else
 		if(SSmapping.level_has_any_trait(user.z, list(ZTRAIT_GROUND)))
 			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
@@ -2271,6 +2275,8 @@ SUBSYSTEM_DEF(minimaps)
 			new_linked_map = SSminimaps.fetch_minimap_object(ground_zs[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.remove_from_screen(map.locator)
+		else
+			return
 
 	update_shown_map(user, new_linked_map)
 

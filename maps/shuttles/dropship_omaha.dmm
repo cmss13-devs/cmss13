@@ -1026,7 +1026,9 @@
 "Nf" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/nose/right_11,
 /obj/structure/shuttle/part/dropship_omaha/transparent/weapon_hardpoint_right,
-/obj/effect/attach_point/electronics/dropship_omaha,
+/obj/effect/attach_point/electronics/dropship_omaha{
+	attach_id = 6
+	},
 /obj/deployer/shuttle/dropship/hardpoints/omaha{
 	map_offset_y = -1;
 	map_offset_x = -1;
@@ -1116,7 +1118,9 @@
 /area/shuttle/multiz/drop_omaha/omaha)
 "Qc" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/nose/left_14,
-/obj/effect/attach_point/electronics/dropship_omaha,
+/obj/effect/attach_point/electronics/dropship_omaha{
+	attach_id = 5
+	},
 /obj/structure/shuttle/part/dropship_omaha/transparent/weapon_hardpoint_left,
 /obj/deployer/shuttle/dropship/hardpoints/omaha{
 	map_offset_y = -1;

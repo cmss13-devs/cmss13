@@ -1,4 +1,5 @@
 import { range } from 'common/collections';
+import type { ReactNode } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Box, Icon, Stack } from 'tgui/components';
 
@@ -8,7 +9,7 @@ import { mfdState, useWeaponState } from './stateManagers';
 import {
   getLastTargetName,
   lazeMapper,
-  TargetLines,
+  TargetLinePaths,
   useTargetOffset,
 } from './TargetAquisition';
 import type { LazeTarget } from './types';
@@ -21,124 +22,110 @@ interface EquipmentContext {
   targets_data: Array<LazeTarget>;
 }
 
-const WeaponPanel = (props: {
-  readonly panelId: string;
-  readonly equipment: DropshipEquipment;
-}) => {
-  const { data } = useBackend<EquipmentContext>();
-  const ammoReadout =
-    props.equipment.ammo === null || props.equipment.ammo === undefined
-      ? 'DEPLETED'
-      : props.equipment.ammo + ' / ' + props.equipment.max_ammo;
+type WeaponAmmoProps = {
+  weaponName: string;
+  ammoName?: string | null;
+  ammo?: number | null;
+  maxAmmo?: number | null;
+};
 
-  return (
-    <Stack>
+const WeaponAmmoReadout = ({
+  weaponName,
+  ammoName,
+  ammo,
+  maxAmmo,
+}: WeaponAmmoProps) => (
+  <Stack vertical className="WeaponsDesc">
+    <Stack.Item>
+      <h3>{weaponName}</h3>
+    </Stack.Item>
+    {ammoName && (
       <Stack.Item>
-        <svg height="501" width="100" overflow="visible">
-          <text stroke="#00e94e" x={60} y={230} textAnchor="start">
+        <h3>{ammoName}</h3>
+      </Stack.Item>
+    )}
+    <Stack.Item>
+      <h3>
+        Ammo {typeof ammo === 'number' ? `${ammo} / ${maxAmmo}` : 'DEPLETED'}
+      </h3>
+    </Stack.Item>
+  </Stack>
+);
+
+export const WeaponPanelDisplay = ({
+  targetCount,
+  visibleTargetCount,
+  latestTarget,
+  readoutStatus,
+  showActions = false,
+  accent = '#00e94e',
+  ...ammoProps
+}: WeaponAmmoProps & {
+  targetCount: number;
+  visibleTargetCount: number;
+  latestTarget?: string;
+  readoutStatus?: ReactNode;
+  showActions?: boolean;
+  accent?: string;
+}) => (
+  <Box className="WeaponPanelDisplay">
+    <Box className="WeaponPanelReadout">
+      <WeaponAmmoReadout {...ammoProps} />
+    </Box>
+    {readoutStatus && <Box className="WeaponPanelStatus">{readoutStatus}</Box>}
+    <svg
+      className="WeaponPanelDiagram"
+      viewBox="0 0 500 500"
+      preserveAspectRatio="none"
+    >
+      {showActions && (
+        <>
+          <text stroke={accent} x={60} y={230}>
             ACTIONS
           </text>
-          {true && (
-            <path
-              fillOpacity="0"
-              stroke="#00e94e"
-              d="M 50 210 l -20 0 l -20 -180 l -40 0"
-            />
-          )}
-          {false && (
-            <path
-              fillOpacity="0"
-              stroke="#00e94e"
-              d="M 50 220 l -25 0 l -15 -90 l -40 0"
-            />
-          )}
-          {false && (
-            <path
-              fillOpacity="0"
-              stroke="#00e94e"
-              d="M 50 230 l -20 0 l -20 0 l -40 0"
-            />
-          )}
-
-          {false && (
-            <path
-              fillOpacity="0"
-              stroke="#00e94e"
-              d="M 50 240 l -25 0 l -15 90 l -40 0"
-            />
-          )}
-          {false && (
-            <path
-              fillOpacity="0"
-              stroke="#00e94e"
-              d="M 50 250 l -20 0 l -20 180 l -40 0"
-            />
-          )}
-        </svg>
-      </Stack.Item>
-      <Stack.Item>
-        <Box width="300px">
-          <Stack vertical className="WeaponsDesc">
-            <Stack.Item>
-              <h3>{props.equipment.name}</h3>
-            </Stack.Item>
-            <Stack.Item>
-              <h3>{props.equipment.ammo_name}</h3>
-            </Stack.Item>
-            <Stack.Item>
-              <h3>Ammo {ammoReadout}</h3>
-            </Stack.Item>
-          </Stack>
-        </Box>
-      </Stack.Item>
-      <Stack.Item>
-        <svg width="50px" height="500px" overflow="visible">
-          <g transform="translate(-10)">
-            {data.targets_data.length === 0 && (
-              <text
-                stroke="#00e94e"
-                x={-20}
-                y={210}
-                textAnchor="end"
-                transform="rotate(-90 20 210)"
-                fontSize="2em"
-              >
-                <tspan x={50} y={250} dy="1.2em">
-                  NO TARGETS
-                </tspan>
-              </text>
-            )}
-            {data.targets_data.length > 0 && (
-              <text stroke="#00e94e" x={20} y={190} textAnchor="end">
-                <tspan x={40} dy="1.2em">
-                  SELECT
-                </tspan>
-                <tspan x={40} dy="1.2em">
-                  TARGETS
-                </tspan>
-                <tspan x={40} dy="1.2em">
-                  {Math.min(5, data.targets_data.length)} of{' '}
-                  {data.targets_data.length}
-                </tspan>
-                {data.targets_data.length > 0 && (
-                  <>
-                    <tspan x={40} dy="1.2em">
-                      LATEST
-                    </tspan>
-                    <tspan x={40} dy="1.2em">
-                      {getLastTargetName(data)}
-                    </tspan>
-                  </>
-                )}
-              </text>
-            )}
-            <TargetLines panelId={props.panelId} />
-          </g>
-        </svg>
-      </Stack.Item>
-    </Stack>
-  );
-};
+          <path
+            fill="none"
+            stroke={accent}
+            d="M 50 210 l -20 0 l -20 -180 l -40 0"
+          />
+        </>
+      )}
+      <g transform="translate(402)">
+        {targetCount ? (
+          <text stroke={accent} y={190} textAnchor="end">
+            <tspan x={40} dy="1.2em">
+              SELECT
+            </tspan>
+            <tspan x={40} dy="1.2em">
+              TARGETS
+            </tspan>
+            <tspan x={40} dy="1.2em">
+              {visibleTargetCount} of {targetCount}
+            </tspan>
+            <tspan x={40} dy="1.2em">
+              LATEST
+            </tspan>
+            <tspan x={40} dy="1.2em">
+              {latestTarget}
+            </tspan>
+          </text>
+        ) : (
+          <text
+            stroke={accent}
+            textAnchor="end"
+            transform="rotate(-90 20 210)"
+            fontSize="2em"
+          >
+            <tspan x={50} y={250} dy="1.2em">
+              NO TARGETS
+            </tspan>
+          </text>
+        )}
+        <TargetLinePaths count={visibleTargetCount} color={accent} />
+      </g>
+    </svg>
+  </Box>
+);
 
 export const WeaponMfdPanel = (props: MfdProps) => {
   const { setPanelState } = mfdState(props.panelStateId);
@@ -211,7 +198,19 @@ export const WeaponMfdPanel = (props: MfdProps) => {
     >
       <Box className="NavigationMenu">
         {weap ? (
-          <WeaponPanel equipment={weap} panelId={props.panelStateId} />
+          <WeaponPanelDisplay
+            weaponName={weap.name}
+            ammoName={weap.ammo_name}
+            ammo={weap.ammo}
+            maxAmmo={weap.max_ammo}
+            targetCount={data.targets_data.length}
+            visibleTargetCount={Math.max(
+              0,
+              Math.min(5, data.targets_data.length - targetOffset),
+            )}
+            latestTarget={getLastTargetName(data)}
+            showActions
+          />
         ) : (
           <EmptyWeaponPanel />
         )}

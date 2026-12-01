@@ -117,6 +117,37 @@
 
   .WeaponsDesc {
     text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .WeaponPanelDisplay {
+    position: relative;
+    display: flow-root;
+    height: 100%;
+  }
+
+  .WeaponPanelStatus {
+    position: absolute;
+    inset: 0 20%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  .WeaponPanelReadout {
+    width: 60%;
+    margin-inline: auto;
+  }
+
+  .WeaponPanelDiagram {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
   .MapPanel {
@@ -245,6 +276,102 @@
   }
   .Screw_cell_left {
     text-align: left;
+  }
+}
+
+.GunnerConsoleBackground {
+  overflow: auto;
+}
+
+.WeaponsConsole.GunnerConsole {
+  --gunner-display-size: clamp(240px, calc(50vw - 150px), 512px);
+  --gunner-accent: hsl(45, 100%, 50%);
+
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  align-items: start;
+  gap: 16px;
+
+  @media (max-width: 800px) {
+    --gunner-display-size: clamp(240px, calc(100vw - 150px), 512px);
+
+    grid-template-columns: max-content;
+  }
+
+  .primarypanel {
+    width: auto;
+    height: auto;
+  }
+
+  .NavigationMenu {
+    width: var(--gunner-display-size);
+    height: var(--gunner-display-size);
+    border-color: var(--gunner-accent);
+  }
+
+  .HorizontalButtonPanel .Flex__item {
+    width: calc(var(--gunner-display-size) / 5);
+  }
+
+  .VerticalButtonPanel .Flex__item {
+    width: 50px;
+    height: calc(var(--gunner-display-size) / 5);
+    line-height: normal;
+  }
+
+  .mfd_button,
+  .mfd_button_active {
+    width: min(50px, calc(var(--gunner-display-size) / 6));
+    background-color: hsl(0, 0%, 8%);
+  }
+
+  .mfd_button {
+    cursor: default;
+  }
+
+  .mfd_button_active {
+    border-color: hsl(0, 0%, 24%);
+
+    &:hover,
+    &:focus-visible {
+      background-color: hsl(0, 0%, 15%);
+    }
+  }
+
+  .WeaponPanelDisplay {
+    color: var(--gunner-accent);
+  }
+
+  .GunnerTargetLabel {
+    position: absolute;
+    top: 50%;
+    inset-inline: 2px;
+    transform: translateY(-50%);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 0.8em;
+    line-height: 1.1;
+
+    &[data-selected='true'] {
+      color: var(--gunner-accent);
+      font-weight: bold;
+    }
+  }
+
+  .GunnerCamera {
+    display: grid;
+    place-items: center;
+    background-color: black;
+
+    .CameraPanel {
+      max-width: calc(var(--gunner-display-size) - 8px);
+      max-height: calc(var(--gunner-display-size) - 8px);
+    }
   }
 }
 

@@ -346,16 +346,63 @@
 	metalbreaker = TRUE
 
 /obj/structure/ship_ammo/heavygun/m35_minigun
-	name = "\improper PGU-27A1 Multi-Purpose 35mm"
+	name = "\improper PGU-27A1 Multi-Purpose 35mm ammo crate"
+	icon_state = "30mm_crate_bg"
+	density = FALSE
+	anchored = FALSE
 	desc = "A crate full of PGU-27A1 35mm Multi-Purpose ammo designed to penetrate light (non-reinforced) structures, as well as shred infantry, IAVs, LAVs, IMVs, and MRAPs. Works in large areas for use on Class 4 and superior alien insectoid infestations, as well as fitting within the armaments allowed for use against a tier 4 insurgency as well as higher tiers."
 	equipment_type = /obj/structure/dropship_equipment/weapon/heavygun/m35_minigun
 	travelling_time = 20
 	accuracy_range = 1
 	bullet_spread_range = 2
-	directhit_damage = 145
+	directhit_damage = 100
 	penetration = 30
 	shot_delay = 0.75 DECISECONDS
 	metalbreaker = TRUE
+
+/obj/structure/ship_ammo/heavygun/m35_minigun/update_icon()
+	icon_state = initial(icon_state)
+
+/obj/structure/ship_ammo/heavygun/m35_minigun/attack_hand(mob/user)
+	if(!ishuman(user) || !isturf(loc) || anchored || check_pickup_blocked(user))
+		return ..()
+	if(user.buckled || user.is_mob_restrained() || user.is_mob_incapacitated(TRUE))
+		return
+
+	var/obj/item/m35_ammo_crate/crate = new(get_turf(src))
+	if(!user.put_in_hands(crate, drop_on_fail = FALSE))
+		qdel(crate)
+		to_chat(user, SPAN_WARNING("You need a free hand to pick up [src]."))
+		return
+	crate.stored_ammo = src
+	forceMove(crate)
+	return TRUE
+
+/obj/item/m35_ammo_crate
+	name = "\improper PGU-27A1 Multi-Purpose 35mm ammo crate"
+	desc = "A crate of 35mm ammunition for the M35 twin rotary cannons."
+	icon = 'icons/obj/structures/props/dropship/dropship_ammo.dmi'
+	icon_state = "35mm_crate_bg"
+	item_state = "heavygun_bg"
+	item_icons = list(
+		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items/dropship_ammo_lefthand.dmi',
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/dropship_ammo_righthand.dmi',
+	)
+	w_class = SIZE_HUGE
+	/// The original crate, with its current round count.
+	var/obj/structure/ship_ammo/heavygun/m35_minigun/stored_ammo
+
+/obj/item/m35_ammo_crate/Destroy()
+	QDEL_NULL(stored_ammo)
+	return ..()
+
+/obj/item/m35_ammo_crate/dropped(mob/user)
+	. = ..()
+	if(!QDELETED(src) && stored_ammo && isturf(loc))
+		var/obj/structure/ship_ammo/heavygun/m35_minigun/ammo = stored_ammo
+		stored_ammo = null
+		ammo.forceMove(loc)
+		qdel(src)
 
 //laser battery
 

@@ -257,3 +257,6 @@
 /atom/movable/screen/fullscreen/pilot_camera/
 	icon_state = "CAS_Camera"
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+/atom/movable/screen/fullscreen/pilot_camera/gunner
+	icon_state = "Bellygun_Camera"

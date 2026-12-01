@@ -24,6 +24,8 @@
 	var/nvg_enabled = FALSE
 	/// Camera snapshots of pings detected by an installed radar
 	var/list/radar_contacts
+	/// World impact reticles mapped to their camera-only copies.
+	var/list/impact_reticles
 	/// Time remaining until the next pulse and contact cleanup
 	var/radar_pulse_remaining = 0
 	var/radar_reveal_remaining = 0
@@ -62,6 +64,7 @@
 /datum/component/camera_manager/Destroy(force, ...)
 	STOP_PROCESSING(SSobj, src)
 	clear_radar_contacts()
+	clear_impact_reticles()
 	clear_meson_contacts()
 	. = ..()
 	range_turfs = null
@@ -86,12 +89,19 @@
 	cam_plane_masters["[instance.plane]"] = instance
 
 /datum/component/camera_manager/proc/show_pilot_camera(mob/user)
-	if(!user || !istype(parent, /obj/structure/machinery/computer/dropship_weapons))
+	if(!user || length(cas_hud_overlays))
 		return
-	if(length(cas_hud_overlays))
+
+	var/overlay_type
+	if(istype(parent, /obj/structure/machinery/computer/dropship_weapons))
+		overlay_type = /atom/movable/screen/fullscreen/pilot_camera
+	else if(istype(parent, /obj/structure/machinery/computer/cameras/dropship/midway/gunnery))
+		overlay_type = /atom/movable/screen/fullscreen/pilot_camera/gunner
+	else
 		return
+
 	var/atom/movable/screen/plane_master/screen_plane = cam_plane_masters["[FULLSCREEN_PLANE]"]
-	var/atom/movable/screen/fullscreen/pilot_camera/pilot_overlay = new()
+	var/atom/movable/screen/fullscreen/pilot_camera/pilot_overlay = new overlay_type()
 	pilot_overlay.assigned_map = map_name
 	pilot_overlay.pixel_x = -224
 	pilot_overlay.pixel_y = -224
@@ -196,6 +206,8 @@
 /datum/component/camera_manager/proc/set_camera(source, atom/target, w, h)
 	SIGNAL_HANDLER
 	clear_radar_contacts()
+	if(current != target)
+		clear_impact_reticles()
 	render_mode = RENDER_MODE_TARGET
 	if(current)
 		UnregisterSignal(current, COMSIG_PARENT_QDELETING)
@@ -208,6 +220,7 @@
 /datum/component/camera_manager/proc/set_camera_area(source, datum/shape/new_area, z)
 	SIGNAL_HANDLER
 	clear_radar_contacts()
+	clear_impact_reticles()
 	render_mode = RENDER_MODE_AREA
 	if(current)
 		UnregisterSignal(current, COMSIG_PARENT_QDELETING)
@@ -250,6 +263,7 @@
 /datum/component/camera_manager/proc/show_camera_static()
 	SIGNAL_HANDLER
 	clear_radar_contacts()
+	clear_impact_reticles()
 	clear_meson_contacts()
 	cam_screen.vis_contents.Cut()
 	cam_screen.pixel_x = 0
@@ -400,6 +414,8 @@
 		render_meson_tiles(visible_turfs, bbox)
 	else
 		cam_screen.vis_contents = visible_turfs
+	if(length(impact_reticles))
+		update_impact_reticles(visible_turfs, bbox)
 	cam_background.icon_state = "clear"
 	cam_background.fill_rect(1, 1, size_x, size_y)
 
@@ -483,6 +499,48 @@
 	contact_plane.vis_contents += contact
 	return contact
 
+/// Mirror an impact marker into this feed without adding it to the viewer's HUD.
+/datum/component/camera_manager/proc/show_impact_reticle(obj/effect/overlay/temp/dropship_reticle/direct/reticle)
+	var/list/visible_turfs = cam_screen.vis_contents
+	var/turf/impact_turf = get_turf(reticle)
+	if(!impact_turf || !length(visible_turfs) || impact_reticles?[reticle])
+		return
+	var/atom/movable/screen/contact = create_camera_contact(reticle, impact_turf, reticle.layer)
+	LAZYSET(impact_reticles, reticle, contact)
+	RegisterSignal(reticle, COMSIG_PARENT_QDELETING, PROC_REF(remove_impact_reticle))
+	update_impact_reticles(visible_turfs, get_bbox_of_atoms(visible_turfs))
+
+/datum/component/camera_manager/proc/update_impact_reticles(list/visible_turfs, list/bounds)
+	// The camera's plane master is anchored to the center of its rendered bounds.
+	var/center_x = (bounds[1] + bounds[3]) * 0.5
+	var/center_y = (bounds[2] + bounds[4]) * 0.5
+	for(var/obj/effect/overlay/temp/dropship_reticle/direct/reticle as anything in impact_reticles)
+		var/atom/movable/screen/contact = impact_reticles[reticle]
+		var/turf/impact_turf = get_turf(reticle)
+		if(!(impact_turf in visible_turfs))
+			contact.alpha = 0
+			continue
+		contact.pixel_x = (impact_turf.x - center_x) * world.icon_size + reticle.pixel_x
+		contact.pixel_y = (impact_turf.y - center_y) * world.icon_size + reticle.pixel_y
+		contact.alpha = 255
+
+/datum/component/camera_manager/proc/remove_impact_reticle(obj/effect/overlay/temp/dropship_reticle/direct/reticle)
+	SIGNAL_HANDLER
+	var/atom/movable/screen/contact = impact_reticles?[reticle]
+	if(!contact)
+		return
+	UnregisterSignal(reticle, COMSIG_PARENT_QDELETING)
+	var/atom/movable/screen/plane_master/contact_plane = cam_plane_masters["[ABOVE_LIGHTING_PLANE]"]
+	contact_plane.vis_contents -= contact
+	LAZYREMOVE(impact_reticles, reticle)
+	qdel(contact)
+
+/datum/component/camera_manager/proc/clear_impact_reticles()
+	if(!length(impact_reticles))
+		return
+	for(var/obj/effect/overlay/temp/dropship_reticle/direct/reticle as anything in impact_reticles.Copy())
+		remove_impact_reticle(reticle)
+
 /// Keep radar pings on the camera's own plane
 /datum/component/camera_manager/proc/clear_radar_contacts()
 	clear_camera_contacts(radar_contacts, cam_plane_masters?["[ABOVE_LIGHTING_PLANE]"])
@@ -506,6 +564,89 @@
 
 /datum/component/camera_manager/proc/is_firemission_view_active()
 	return FALSE
+
+/datum/component/camera_manager/gunner
+	/// Copies of the Pilot Eyepiece's icons, keyed by the mob in the feed.
+	var/list/iff_contacts
+
+/datum/component/camera_manager/gunner/Destroy(force, ...)
+	STOP_PROCESSING(SSfastobj, src)
+	clear_iff_contacts()
+	return ..()
+
+/datum/component/camera_manager/gunner/set_camera(source, atom/target, w, h)
+	if(current != target)
+		clear_iff_contacts()
+	return ..()
+
+/datum/component/camera_manager/gunner/update_target_camera()
+	. = ..()
+	if(last_camera_turf)
+		START_PROCESSING(SSfastobj, src)
+
+/datum/component/camera_manager/gunner/show_camera_static()
+	STOP_PROCESSING(SSfastobj, src)
+	clear_iff_contacts()
+	return ..()
+
+/datum/component/camera_manager/gunner/enable_nvg(source, power, matrixcol)
+	. = ..()
+	// Keep friendly and hostile colors readable through night vision.
+	var/atom/movable/screen/plane_master/iff_plane = cam_plane_masters["[HUD_PLANE]"]
+	iff_plane.remove_filter("nvg")
+
+/datum/component/camera_manager/gunner/process(delta_time)
+	update_target_camera()
+	if(last_camera_turf)
+		update_iff_contacts()
+
+/datum/component/camera_manager/gunner/proc/update_iff_contacts()
+	var/datum/mob_hud/dropship/dropship_hud = GLOB.huds[MOB_HUD_DROPSHIP]
+	var/atom/movable/screen/plane_master/iff_plane = cam_plane_masters["[HUD_PLANE]"]
+	var/list/visible_turfs = cam_screen.vis_contents
+	var/list/visible_targets = list()
+	var/list/bounds
+	var/center_x
+	var/center_y
+	for(var/turf/visible_turf as anything in visible_turfs)
+		for(var/mob/living/target in visible_turf)
+			if(target.invisibility || !target.alpha || HAS_TRAIT(target, TRAIT_CLOAKED))
+				continue
+			var/image/iff_icon = dropship_hud.get_iff_image(target)
+			if(!iff_icon)
+				continue
+			if(!bounds)
+				bounds = get_bbox_of_atoms(visible_turfs)
+				center_x = (bounds[1] + bounds[3]) * 0.5
+				center_y = (bounds[2] + bounds[4]) * 0.5
+			visible_targets += target
+			var/atom/movable/screen/contact = iff_contacts?[target]
+			if(!contact)
+				contact = new
+				contact.icon = iff_icon.icon
+				contact.plane = HUD_PLANE
+				contact.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+				iff_plane.vis_contents += contact
+				LAZYSET(iff_contacts, target, contact)
+			contact.icon_state = iff_icon.icon_state
+			contact.pixel_x = (visible_turf.x - center_x) * world.icon_size + target.pixel_x + iff_icon.pixel_x
+			contact.pixel_y = (visible_turf.y - center_y) * world.icon_size + target.pixel_y + iff_icon.pixel_y
+	if(length(iff_contacts))
+		for(var/mob/living/target as anything in iff_contacts - visible_targets)
+			remove_iff_contact(target)
+
+/datum/component/camera_manager/gunner/proc/remove_iff_contact(mob/living/target)
+	var/atom/movable/screen/contact = iff_contacts[target]
+	var/atom/movable/screen/plane_master/iff_plane = cam_plane_masters["[HUD_PLANE]"]
+	iff_plane.vis_contents -= contact
+	LAZYREMOVE(iff_contacts, target)
+	qdel(contact)
+
+/datum/component/camera_manager/gunner/proc/clear_iff_contacts()
+	if(!length(iff_contacts))
+		return
+	for(var/mob/living/target as anything in iff_contacts.Copy())
+		remove_iff_contact(target)
 
 /datum/component/camera_manager/dropship/is_firemission_view_active()
 	var/obj/structure/machinery/computer/dropship_weapons/console = parent

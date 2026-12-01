@@ -35,6 +35,7 @@
 		linked_shuttle = null
 	if(ship_base)
 		ship_base.installed_equipment = null
+		ship_base.linked_bottom_point?.update_icon()
 		ship_base = null
 	if(linked_console)
 		if(linked_console.selected_equipment && linked_console.selected_equipment == src)
@@ -46,8 +47,6 @@
 	health = min(initial(health), health-damage)
 	if(health <= 0)
 		visible_message(SPAN_DANGER("[src] is destroyed!"))
-		if(ship_base.linked_bottom_point)
-			ship_base.linked_bottom_point.icon_state = "[initial(ship_base.linked_bottom_point.icon_state)]"
 		qdel(src)
 
 /obj/structure/dropship_equipment/attack_alien(mob/living/carbon/xenomorph/current_xenomorph)
@@ -217,15 +216,13 @@
 	powerloader_clamp.grab_object(user, src, "ds_gear", 'sound/machines/hydraulics_1.ogg')
 	if(ship_base)
 		ship_base.installed_equipment = null
-		if(ship_base.linked_bottom_point)
-			ship_base.linked_bottom_point.update_icon()
+		ship_base.linked_bottom_point?.update_icon()
 		if(linked_shuttle)
 			on_removed_from_shuttle()
 			SEND_SIGNAL(linked_shuttle, COMSIG_DROPSHIP_REMOVE_EQUIPMENT, src)
 			linked_shuttle = null
 			if(linked_console && linked_console.selected_equipment == src)
 				linked_console.selected_equipment = null
-		ship_base.installed_equipment = null
 		if(ship_base.category_flag == DROPSHIP_CATEGORY_CREW_WEAPON)
 			pixel_x = initial(pixel_x)
 			pixel_y = initial(pixel_y)

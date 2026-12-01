@@ -207,7 +207,7 @@
 /obj/effect/attach_point/weapon/dropship_omaha/right_fore,
 /obj/deployer/shuttle/dropship/hardpoints/omaha{
 	map_offset_y = -1;
-	map_offset_x = 0;
+	map_offset_x = -1;
 	offset_y = 1
 	},
 /turf/open/shuttle/dropship/omaha/basic,
@@ -413,7 +413,7 @@
 /obj/effect/attach_point/weapon/dropship_omaha/left_fore,
 /obj/deployer/shuttle/dropship/hardpoints/omaha{
 	map_offset_y = -1;
-	map_offset_x = 0;
+	map_offset_x = 1;
 	offset_y = 1
 	},
 /turf/open/shuttle/dropship/omaha/basic,

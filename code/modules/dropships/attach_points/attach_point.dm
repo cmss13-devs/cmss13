@@ -69,8 +69,7 @@
 	if(round_slot || category_flag == DROPSHIP_CATEGORY_CREW_WEAPON)
 		ds_equipment.pixel_x = src.pixel_x
 		ds_equipment.pixel_y = src.pixel_y
-	if(linked_bottom_point)
-		linked_bottom_point.update_icon()
+	linked_bottom_point?.update_icon()
 
 	for(var/obj/docking_port/mobile/marine_dropship/shuttle in SSshuttle.mobile)
 		if(shuttle.id == ship_tag)
@@ -150,11 +149,20 @@
 	return ..()
 
 /obj/effect/attach_point_dummy/update_icon()
-	if(linked_attach_point)
-		if(linked_attach_point.installed_equipment)
-			icon_state = "hardpoint_closed"
-		else
-			icon_state = "[initial(icon_state)]"
+	var/obj/structure/dropship_equipment/installed = linked_attach_point?.installed_equipment
+	icon_state = installed ? "hardpoint_closed" : initial(icon_state)
+	if(linked_attach_point?.category_flag != DROPSHIP_CATEGORY_CREW_WEAPON)
+		return
+
+	var/obj/structure/dropship_equipment/previous = locate() in vis_contents
+	if(previous == installed)
+		return
+	if(previous)
+		vis_contents -= previous
+		previous.vis_flags &= ~(VIS_INHERIT_ID | VIS_INHERIT_LAYER)
+	if(installed)
+		installed.vis_flags |= VIS_INHERIT_ID | VIS_INHERIT_LAYER
+		vis_contents += installed
 
 /obj/effect/attach_point_dummy/attack_hand(mob/user)
 	if(linked_attach_point.installed_equipment)

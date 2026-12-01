@@ -769,8 +769,8 @@
 	if(forced)
 		set_ramp_stage(0)
 	else
-		set_ramp_stage(2)
-		ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 1), 1 SECONDS, TIMER_STOPPABLE)
+		set_ramp_stage(4)
+		ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 3), 1 SECONDS, TIMER_STOPPABLE)
 		ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 0), 2 SECONDS, TIMER_STOPPABLE)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/raise_forced()
@@ -827,21 +827,23 @@
 	linked_shadow?.set_icon_state(raise = FALSE)
 	for(var/obj/structure/machinery/door/poddoor/railing/railing as anything in linked_railings)
 		railing.close(forced = TRUE)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 2), 2 SECONDS, TIMER_STOPPABLE)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 3), 3 SECONDS, TIMER_STOPPABLE)
+	// Move the three cabin-side rows together to keep the temporary slope clear of the cabin stairs.
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 3), 2 SECONDS, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 4), 3 SECONDS, TIMER_STOPPABLE)
 	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 5), 4 SECONDS, TIMER_STOPPABLE)
 	return TRUE
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/set_ramp_stage(lowered_row_count)
 	QDEL_LIST(transition_stairs)
-	var/list/ramp_rows = list(first_ramps, second_ramps, third_ramps, fourth_ramps, fifth_ramps)
+	// The mapped rows are numbered from the tip back to the cabin.
+	var/list/ramp_rows = list(fifth_ramps, fourth_ramps, third_ramps, second_ramps, first_ramps)
 	for(var/row_index = length(ramp_rows); row_index > lowered_row_count; row_index--)
 		raise_ramp(ramp_rows[row_index])
 	for(var/row_index in 1 to lowered_row_count)
 		lower_ramp(ramp_rows[row_index])
-	if(lowered_row_count > 0 && lowered_row_count < 4)
-		connect_ramp_rows(ramp_rows[lowered_row_count], ramp_rows[lowered_row_count + 1])
 	if(lowered_row_count != 0 && lowered_row_count != length(ramp_rows))
+		if(lowered_row_count >= 3)
+			connect_ramp_rows(ramp_rows[lowered_row_count], ramp_rows[lowered_row_count + 1])
 		return
 	busy = FALSE
 	ramp_timers.Cut()

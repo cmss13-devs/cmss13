@@ -743,7 +743,7 @@
 /obj/structure/shuttle/part/dropship_midway/transparent/nose/right_01,
 /obj/structure/shuttle/part/dropship_midway/transparent/weapon_hardpoint_right,
 /obj/deployer/shuttle/dropship/hardpoints/midway{
-	map_offset_x = 0;
+	map_offset_x = -1;
 	map_offset_y = -1;
 	offset_y = 1
 	},
@@ -993,7 +993,7 @@
 /obj/structure/shuttle/part/dropship_midway/transparent/nose/left_04,
 /obj/structure/shuttle/part/dropship_midway/transparent/weapon_hardpoint_left,
 /obj/deployer/shuttle/dropship/hardpoints/midway{
-	map_offset_x = 0;
+	map_offset_x = 1;
 	map_offset_y = -1;
 	offset_y = 1
 	},

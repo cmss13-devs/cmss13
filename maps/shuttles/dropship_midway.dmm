@@ -654,7 +654,8 @@
 	},
 /obj/deployer/shuttle/dropship/hardpoints/midway{
 	map_offset_x = 0;
-	map_offset_y = 0
+	map_offset_y = 1;
+	offset_y = -15
 	},
 /obj/structure/pipes/standard/manifold/hidden/supply{
 	dir = 1

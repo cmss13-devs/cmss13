@@ -114,7 +114,8 @@
 	},
 /obj/deployer/shuttle/dropship/hardpoints/omaha{
 	map_offset_x = 0;
-	map_offset_y = 0
+	map_offset_y = 2;
+	offset_y = -15
 	},
 /turf/open/shuttle/dropship/omaha/marked,
 /area/shuttle/multiz/drop_omaha/omaha)

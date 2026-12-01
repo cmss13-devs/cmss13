@@ -149,20 +149,7 @@
 	return ..()
 
 /obj/effect/attach_point_dummy/update_icon()
-	var/obj/structure/dropship_equipment/installed = linked_attach_point?.installed_equipment
-	icon_state = installed ? "hardpoint_closed" : initial(icon_state)
-	if(linked_attach_point?.category_flag != DROPSHIP_CATEGORY_CREW_WEAPON)
-		return
-
-	var/obj/structure/dropship_equipment/previous = locate() in vis_contents
-	if(previous == installed)
-		return
-	if(previous)
-		vis_contents -= previous
-		previous.vis_flags &= ~(VIS_INHERIT_ID | VIS_INHERIT_LAYER)
-	if(installed)
-		installed.vis_flags |= VIS_INHERIT_ID | VIS_INHERIT_LAYER
-		vis_contents += installed
+	icon_state = linked_attach_point?.installed_equipment ? "hardpoint_closed" : initial(icon_state)
 
 /obj/effect/attach_point_dummy/attack_hand(mob/user)
 	if(linked_attach_point.installed_equipment)

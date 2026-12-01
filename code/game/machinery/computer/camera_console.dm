@@ -773,6 +773,7 @@
 	density = FALSE
 	layer = OBJ_LAYER + 0.01
 	network = list(CAMERA_NET_OMAHA, CAMERA_NET_LASER_TARGETS)
+	shuttle_tag = DROPSHIP_OMAHA
 
 /obj/structure/machinery/computer/cameras/dropship/two
 	name = "\improper 'Normandy' auxiliary support controls"
@@ -787,6 +788,7 @@
 	density = FALSE
 	layer = OBJ_LAYER + 0.01
 	network = list(CAMERA_NET_MIDWAY, CAMERA_NET_LASER_TARGETS)
+	shuttle_tag = DROPSHIP_MIDWAY
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery
 	name = "\improper 'Midway' gunnery controls"

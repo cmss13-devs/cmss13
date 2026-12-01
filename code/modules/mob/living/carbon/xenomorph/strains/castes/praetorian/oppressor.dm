@@ -160,7 +160,9 @@
 	abduct_user.emote("roar")
 
 	ADD_TRAIT(abduct_user, TRAIT_IMMOBILIZED, TRAIT_SOURCE_ABILITY("Abduct"))
+	start_duration_display(windup)
 	if(!do_after(abduct_user, windup, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE, numticks = 1))
+		end_duration_display(windup)
 		to_chat(abduct_user, SPAN_XENOWARNING("We relax our tail."))
 		apply_cooldown()
 

@@ -1,0 +1,4 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - bugfix: "Fixed some runtimes with tacmaps: Walking away from a weapon console, closing drawing UI mid announcement, and swapping to ship Z on a gamemode without ship Zs"

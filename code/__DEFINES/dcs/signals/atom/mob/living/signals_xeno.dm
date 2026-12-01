@@ -104,3 +104,7 @@
 
 ///from /datum/action/xeno_action/activable/pounce/use_ability()
 #define COMSIG_XENO_POUNCE_STARTED "xeno_pounce_start"
+
+#define COMSIG_XENO_FINISH_BUILDING "xeno_finish_building"
+#define COMSIG_XENO_CREATE_BUILDING_NODE "xeno_create_building_node"
+#define COMSIG_XENO_BUILDING_NODE_DESTROYED "xeno_destroy_building_node"

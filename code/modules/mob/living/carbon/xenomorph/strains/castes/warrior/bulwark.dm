@@ -51,20 +51,23 @@
 	var/frontal_armor = BULWARK_FRONTDIR_ARMOR
 	var/sided_armor = BULWARK_SIDEDIR_ARMOR
 
-	/// Used to countdown BULWARK_REFLECTIVE_TIME.
-	var/reflective_start_time = -1
+	// Used by append_to_start()
+	var/reflective_timer = -1
 
 /datum/behavior_delegate/warrior_bulwark/append_to_stat()
+	ats_bulwark()
 	. = list()
 	. += "Front Armor: +[frontal_armor]"
 	. += "Side Armor: +[sided_armor]"
 	if(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_ENCLOSED_PLATES))
 		. += "Encased Plates: -[XENO_DAMAGE_MOD_BULWARK] Claws Damage."
-	if(reflective_start_time != -1)
-		var/time_left = null
-		time_left = (BULWARK_REFLECTIVE_TIME - (world.time - reflective_start_time)) / 10
-		. += "Reflective Plates Remaining Time: [time_left] second\s."
+	if(reflective_timer != -1)
+		. += "Reflective Plates Duration: [(BULWARK_REFLECTIVE_TIME - (world.time - reflective_timer)) / 10] seconds."
 		return
+
+/datum/behavior_delegate/warrior_bulwark/proc/ats_bulwark()
+	var/datum/action/xeno_action/onclick/reflective_shield/ability_used = get_action(bound_xeno, /datum/action/xeno_action/onclick/reflective_shield)
+	reflective_timer = ability_used.reflective_start_time
 
 /datum/behavior_delegate/warrior_bulwark/add_to_xeno()
 	RegisterSignal(bound_xeno, COMSIG_XENO_PRE_CALCULATE_ARMOURED_DAMAGE_PROJECTILE, PROC_REF(apply_directional_armor))
@@ -308,9 +311,6 @@
 
 /datum/action/xeno_action/onclick/reflective_shield/use_ability()
 	var/mob/living/carbon/xenomorph/warrior/xeno_player = owner
-	var/datum/behavior_delegate/warrior_bulwark/behavior = xeno_player.behavior_delegate
-	if(!behavior)
-		return
 
 	XENO_ACTION_CHECK(xeno_player)
 
@@ -331,7 +331,7 @@
 	xeno_player.update_icons()
 	xeno_player.create_shield(BULWARK_REFLECTIVE_TIME, "shield2")
 	button.icon_state = "template_active"
-	behavior.reflective_start_time = world.time
+	reflective_start_time = world.time
 	reflective_safe_click_cooldown = world.time + 1 SECONDS
 
 	to_chat(xeno_player, SPAN_XENOWARNING("We adjust our plates and prepare for incoming frontal attacks!"))
@@ -347,9 +347,6 @@
 
 /datum/action/xeno_action/onclick/reflective_shield/proc/remove_reflective_shield()
 	var/mob/living/carbon/xenomorph/warrior/xeno_player = owner
-	var/datum/behavior_delegate/warrior_bulwark/behavior = xeno_player.behavior_delegate
-	if(!behavior)
-		return
 
 	var/datum/action/xeno_action/onclick/reflective_shield/ability_used = get_action(xeno_player, /datum/action/xeno_action/onclick/reflective_shield)
 	if(!istype(ability_used))
@@ -373,18 +370,14 @@
 		deltimer(ability_used.reflective_shield_timer_id)
 		ability_used.reflective_shield_timer_id = TIMER_ID_NULL
 
-	if(behavior.reflective_start_time > 0)
-		var/used_ratio = round((world.time - behavior.reflective_start_time) / ability_used.duration, 0.1)
+	if(reflective_start_time > 0)
+		var/used_ratio = round((world.time - reflective_start_time) / ability_used.duration, 0.1)
 		ability_used.reflective_recharge_time = (BULWARK_REFLECTIVE_TIME * used_ratio * ability_used.reflective_refund_multiplier) + 6 SECONDS
 
-	behavior.reflective_start_time = -1
+	reflective_start_time = -1
 	apply_cooldown_override(ability_used.reflective_recharge_time)
 
 /mob/living/carbon/xenomorph/warrior/get_reflection_chance(obj/projectile/bullet)
-	var/datum/behavior_delegate/warrior_bulwark/behavior = src.behavior_delegate
-	if(!istype(behavior))
-		return
-
 	if(!HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
 		return
 

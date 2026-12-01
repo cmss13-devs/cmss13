@@ -301,6 +301,9 @@
 			groundside_weight += job.role_weight
 		total_marine_weight += job.role_weight
 
+	if(total_marine_weight <= 0)
+		return 1 // No marines at all - what a sad day
+
 	return groundside_weight / total_marine_weight
 
 /// Checks if the hive can afford to purchase the buff returns TRUE if they can purchase and FALSE if not.

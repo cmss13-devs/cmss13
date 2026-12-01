@@ -1168,11 +1168,11 @@ SUBSYSTEM_DEF(minimaps)
 		marker_flags = new_marker_flags
 
 /datum/action/minimap/Destroy()
+	. = ..() // Parent will perform remove_from
 	map = null
 	locator_override = null
 	QDEL_NULL(locator)
 	QDEL_NULL_LIST(tool_references)
-	return ..()
 
 /datum/action/minimap/action_activate()
 	. = ..()
@@ -2202,6 +2202,8 @@ SUBSYSTEM_DEF(minimaps)
 	return TRUE
 
 /atom/movable/screen/minimap_tool/up/simple/clicked(mob/user, list/modifiers)
+	if(QDELETED(src))
+		return // Seemingly even if we're removed from user's screen its still possible for them to click the deleted button while its getting recreated
 	if(!SSmapping.same_z_map(linked_map.target, linked_map.target+1))
 		to_chat(user, SPAN_WARNING("This is already the highest Z-level."))
 		return
@@ -2224,6 +2226,8 @@ SUBSYSTEM_DEF(minimaps)
 	return TRUE
 
 /atom/movable/screen/minimap_tool/down/simple/clicked(mob/user, list/modifiers)
+	if(QDELETED(src))
+		return // Seemingly even if we're removed from user's screen its still possible for them to click the deleted button while its getting recreated
 	if(!SSmapping.same_z_map(linked_map.target, linked_map.target-1))
 		to_chat(user, SPAN_WARNING("This is already the lowest Z-level."))
 		return
@@ -2251,6 +2255,9 @@ SUBSYSTEM_DEF(minimaps)
 	icon_state = "update"
 
 /atom/movable/screen/minimap_tool/change_map/clicked(mob/user, list/mods)
+	if(QDELETED(src))
+		return // Seemingly even if we're removed from user's screen its still possible for them to click the deleted button while its getting recreated
+
 	var/ground_zs = SSmapping.levels_by_trait(ZTRAIT_GROUND)
 	var/ship_zs = SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection

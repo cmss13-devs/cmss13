@@ -285,12 +285,12 @@
 	if(xeno.action_busy)
 		return
 
-	var/mob/living/carbon/carbon = affected_atom
+	var/mob/living/slammed = affected_atom
 
-	if(!carbon.Adjacent(xeno))
+	if(!slammed.Adjacent(xeno))
 		return
 
-	if(carbon.stat == DEAD)
+	if(slammed.stat == DEAD)
 		return
 
 	if(!isliving(affected_atom))
@@ -299,32 +299,32 @@
 	if(!check_and_use_plasma_owner())
 		return
 
-	xeno.visible_message(SPAN_XENOWARNING("[xeno] begins slowly lifting [carbon] into the air."),
-	SPAN_XENOWARNING("You begin focusing your anger as you slowly lift [carbon] into the air."))
+	xeno.visible_message(SPAN_XENOWARNING("[xeno] begins lifting [slammed] into the air."),
+	SPAN_XENOWARNING("You begin focusing your anger as you lift [slammed] into the air."))
 
 	if(!do_after(xeno, 5 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
 		return
 
-	if(!carbon.Adjacent(xeno))
+	if(!slammed.Adjacent(xeno))
 		return
 
-	if(carbon.stat == DEAD)
+	if(slammed.stat == DEAD)
 		return
 
 	if(!isliving(affected_atom))
 		return
 
-	xeno.visible_message(SPAN_XENOWARNING("[xeno] brutally slams [carbon] into the ground!"),
-	SPAN_XENOWARNING("You slam [carbon] brutally into the ground!"))
+	xeno.visible_message(SPAN_XENOWARNING("[xeno] brutally slams [slammed] into the ground!"),
+	SPAN_XENOWARNING("You slam [slammed] brutally into the ground!"))
 
 	apply_cooldown()
-	playsound(carbon, 'sound/effects/bang.ogg', 25, 0)
-	animate(carbon, pixel_y = carbon.pixel_y + 32, time = 4, easing = SINE_EASING)
-	addtimer(CALLBACK(src, PROC_REF(slam), carbon), 0.4 SECONDS)
+	playsound(slammed, 'sound/effects/bang.ogg', 25, 0)
+	animate(slammed, pixel_y = slammed.pixel_y + 32, time = 4, easing = SINE_EASING)
+	addtimer(CALLBACK(src, PROC_REF(slam), slammed), 0.4 SECONDS)
 
 	. = ..()
 
-/datum/action/xeno_action/activable/brutalize/proc/slam(mob/living/carbon/target)
+/datum/action/xeno_action/activable/brutalize/proc/slam(mob/living/target)
 	playsound(target, 'sound/effects/bang.ogg', 25, 0)
 	playsound(target,"slam", 50, 1)
 	animate(target, pixel_y = 0, time = 4, easing = BOUNCE_EASING)

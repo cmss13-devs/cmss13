@@ -264,6 +264,9 @@
 		return
 
 	new /obj/effect/alien/resin/building_node(get_turf(target), src, resin_construct.type)
+
+	SEND_SIGNAL(src, COMSIG_XENO_CREATE_BUILDING_NODE)
+
 	return SECRETE_RESIN_NODE
 
 /obj/effect/alien/resin/building_node
@@ -332,6 +335,7 @@
 	return ..()
 
 /obj/effect/alien/resin/building_node/proc/on_weed_removal()
+	SEND_SIGNAL(planter, COMSIG_XENO_BUILDING_NODE_DESTROYED)
 	qdel(src)
 
 /obj/effect/alien/resin/building_node/proc/clear_fill_spots()

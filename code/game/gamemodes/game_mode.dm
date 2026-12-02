@@ -50,6 +50,9 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 	var/loaded_fax_base = null
 	var/loaded_predsurv_base = null
 
+	///Whether we refund predrop xenomorph deaths or not.
+	var/refund_early_xeno_death = FALSE
+
 /datum/game_mode/New()
 	..()
 	if(taskbar_icon)

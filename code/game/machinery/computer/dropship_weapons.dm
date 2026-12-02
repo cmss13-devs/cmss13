@@ -246,6 +246,7 @@
 		map.transform = map_transform
 		map.del_on_map_removal = FALSE
 		map.track_popout_viewers = TRUE
+		map.update_drawing_overlay(show_cic_drawings = FALSE)
 	return map
 
 /obj/structure/machinery/computer/dropship_weapons/ui_close(mob/user)

@@ -1,0 +1,4 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - bugfix: "Fix some runtimes with component_parts namely one that seemed to prevent a seedmachine from properly dismantling"

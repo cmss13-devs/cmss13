@@ -1,4 +1,0 @@
-author: "Drathek"
-delete-after: True
-changes:
-  - bugfix: "Fixed a scenario where a human somehow having an invalid job could prevent gear scale or admin cryoing from working at all"

@@ -347,7 +347,7 @@
 
 /obj/structure/ship_ammo/heavygun/m35_minigun
 	name = "\improper PGU-27A1 Multi-Purpose 35mm ammo crate"
-	icon_state = "30mm_crate_bg"
+	icon_state = "35mm_crate_bg"
 	density = FALSE
 	anchored = FALSE
 	desc = "A crate full of PGU-27A1 35mm Multi-Purpose ammo designed to penetrate light (non-reinforced) structures, as well as shred infantry, IAVs, LAVs, IMVs, and MRAPs. Works in large areas for use on Class 4 and superior alien insectoid infestations, as well as fitting within the armaments allowed for use against a tier 4 insurgency as well as higher tiers."

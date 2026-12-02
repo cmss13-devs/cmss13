@@ -705,7 +705,7 @@
 	desc = "A targeting system for dropships. It improves firing accuracy on laser targets. Fits on electronics attach points. You need a powerloader to lift this."
 	point_cost = 800
 	is_interactable = TRUE
-	var/system_enabled = FALSE
+	var/system_enabled = TRUE
 
 /obj/structure/dropship_equipment/electronics/targeting_system/equipment_interact(mob/user)
 	if(!ship_base)

@@ -35,7 +35,7 @@ const CameraPanel = () => {
 export const CameraView = ({
   mapRef,
 }: {
-  mapRef: CameraProps['camera_map_ref'];
+  readonly mapRef: CameraProps['camera_map_ref'];
 }) => (
   <ByondUi
     key={mapRef}

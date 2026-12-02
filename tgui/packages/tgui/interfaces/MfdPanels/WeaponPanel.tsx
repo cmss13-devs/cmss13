@@ -23,10 +23,10 @@ interface EquipmentContext {
 }
 
 type WeaponAmmoProps = {
-  weaponName: string;
-  ammoName?: string | null;
-  ammo?: number | null;
-  maxAmmo?: number | null;
+  readonly weaponName: string;
+  readonly ammoName?: string | null;
+  readonly ammo?: number | null;
+  readonly maxAmmo?: number | null;
 };
 
 const WeaponAmmoReadout = ({
@@ -62,13 +62,13 @@ export const WeaponPanelDisplay = ({
   accent = '#00e94e',
   ...ammoProps
 }: WeaponAmmoProps & {
-  targetCount: number;
-  visibleTargetCount: number;
-  latestTarget?: string;
-  readoutStatus?: ReactNode;
-  showAmmoBar?: boolean;
-  showActions?: boolean;
-  accent?: string;
+  readonly targetCount: number;
+  readonly visibleTargetCount: number;
+  readonly latestTarget?: string;
+  readonly readoutStatus?: ReactNode;
+  readonly showAmmoBar?: boolean;
+  readonly showActions?: boolean;
+  readonly accent?: string;
 }) => (
   <Box className="WeaponPanelDisplay">
     <Box className="WeaponPanelReadout">

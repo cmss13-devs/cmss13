@@ -6438,8 +6438,8 @@
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/lv1021/outdoors/jungle/jungleW_north)
 "pB" = (
-/obj/effect/sentry_landmark/lz_1/bottom_right,
-/turf/open/auto_turf/lv_sand,
+/obj/effect/sentry_landmark/lz_1/bottom_left,
+/turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/lv624/tent_camp/lv1021)
 "pC" = (
 /obj/structure/machinery/cm_vending/clothing/tl{
@@ -7103,21 +7103,9 @@
 /turf/open/auto_turf/lv_sand,
 /area/lv1021/outdoors/jungle/jungleW_north)
 "re" = (
-/obj/structure/flora/bush/ausbushes/var3/sparsegrass{
-	pixel_x = -9;
-	pixel_y = -6
-	},
-/obj/effect/sentry_landmark/lz_1/top_left,
-/turf/open/auto_turf/tyrargo_grass/layer1,
-/area/forward_base/lv624/tent_camp/lv1021)
-"rf" = (
-/obj/effect/sentry_landmark/lz_1/bottom_left,
-/turf/open/auto_turf/tyrargo_grass/layer1,
-/area/forward_base/lv624/tent_camp/lv1021)
-"rg" = (
 /turf/open/floor/interior/wood/damage_2,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rh" = (
+"rf" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/barricade/sandbags/weak_wired{
 	dir = 8;
@@ -7129,7 +7117,7 @@
 	},
 /turf/open/floor/interior/wood,
 /area/forward_base/lv624/tent_camp/lv1021)
-"ri" = (
+"rg" = (
 /obj/structure/barricade/sandbags/weak_wired{
 	dir = 4;
 	icon_state = "sandbag_0";
@@ -7141,7 +7129,7 @@
 	},
 /turf/open/floor/interior/wood,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rj" = (
+"rh" = (
 /obj/structure/barricade/sandbags/wired{
 	icon_state = "sandbag_0";
 	pixel_y = -6
@@ -7149,25 +7137,25 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rk" = (
+"ri" = (
 /obj/structure/barricade/sandbags/wired{
 	icon_state = "sandbag_0";
 	pixel_y = -6
 	},
 /turf/open/auto_turf/lv_sand,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rl" = (
+"rj" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/machinery/defenses/sentry/premade{
 	omni_directional = 1
 	},
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rm" = (
+"rk" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/interior/wood_sat/damage_6,
 /area/forward_base/shipboard/brig/processing)
-"rn" = (
+"rl" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
 	closeOtherId = "briglobby";
 	name = "\improper Brig Lobby";
@@ -7175,13 +7163,13 @@
 	},
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"ro" = (
+"rm" = (
 /obj/effect/decal/lv_decals/red_mud_corner{
 	dir = 8
 	},
 /turf/open/floor/interior/wood/damage,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rp" = (
+"rn" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/landmark/start/police,
 /obj/effect/decal/warning_stripes{
@@ -7191,7 +7179,7 @@
 	},
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rq" = (
+"ro" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "N";
 	layer = 3.33;
@@ -7200,7 +7188,7 @@
 /obj/effect/landmark/start/police,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rr" = (
+"rp" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/warning_stripes{
 	icon_state = "N";
@@ -7210,7 +7198,7 @@
 /obj/effect/landmark/start/police,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rs" = (
+"rq" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "N";
 	layer = 3.33;
@@ -7219,7 +7207,7 @@
 /obj/effect/landmark/start/warden,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rt" = (
+"rr" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "N";
 	layer = 3.33;
@@ -7228,35 +7216,35 @@
 /obj/effect/landmark/start/warrant,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"ru" = (
+"rs" = (
 /obj/item/trash/cigbutt,
 /turf/open/floor/interior/wood,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rv" = (
+"rt" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/lv_decals/red_mud_corner{
 	dir = 1
 	},
 /turf/open/floor/interior/wood/damage_4,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rw" = (
+"ru" = (
 /obj/structure/window/framed/wood/reinforced,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rx" = (
+"rv" = (
 /obj/structure/stairs/multiz/up{
 	dir = 1
 	},
 /turf/open/floor/interior/wood/alt,
 /area/forward_base/shipboard/brig/processing)
-"ry" = (
+"rw" = (
 /obj/structure/machinery/cm_vending/clothing/senior_officer{
 	density = 0;
 	pixel_y = 10
 	},
 /turf/open/floor/interior/wood/alt,
 /area/forward_base/shipboard/brig/processing)
-"rz" = (
+"rx" = (
 /obj/structure/surface/table/woodentable/poor,
 /obj/structure/transmitter/rotary{
 	pixel_y = 3;
@@ -7273,7 +7261,7 @@
 	},
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rA" = (
+"ry" = (
 /obj/structure/barricade/sandbags/weak_wired{
 	dir = 8;
 	icon_state = "sandbag_0"
@@ -7281,12 +7269,12 @@
 /obj/effect/decal/lv_decals/red_mud_corner,
 /turf/open/floor/interior/wood,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rB" = (
+"rz" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/lv_decals/red_mud_corner,
 /turf/open/floor/interior/wood,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rC" = (
+"rA" = (
 /obj/structure/barricade/sandbags/weak_wired{
 	dir = 4;
 	icon_state = "sandbag_0";
@@ -7295,7 +7283,7 @@
 /obj/effect/decal/lv_decals/red_mud_corner,
 /turf/open/floor/interior/wood/damage_6,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rD" = (
+"rB" = (
 /obj/structure/surface/table/woodentable/poor,
 /obj/item/book/manual/marine_law{
 	pixel_x = 4;
@@ -7306,14 +7294,14 @@
 	},
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rE" = (
+"rC" = (
 /obj/structure/barricade/sandbags/weak_wired{
 	icon_state = "sandbag_0";
 	pixel_y = -6
 	},
 /turf/open/auto_turf/lv_sand,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rF" = (
+"rD" = (
 /obj/structure/barricade/sandbags/weak_wired{
 	icon_state = "sandbag_0";
 	pixel_y = -6
@@ -7325,25 +7313,29 @@
 	},
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rG" = (
+"rE" = (
 /turf/open/floor/interior/wood_sat/damage_1,
 /area/forward_base/shipboard/brig/processing)
-"rH" = (
+"rF" = (
 /obj/structure/bed/chair,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rI" = (
+"rG" = (
+/obj/effect/sentry_landmark/lz_1/bottom_right,
+/turf/open/auto_turf/lv_sand,
+/area/forward_base/lv624/tent_camp/lv1021)
+"rH" = (
 /obj/structure/barricade/plasteel/wired{
 	dir = 4
 	},
 /turf/open/auto_turf/lv_grass_weedable/layer0_mud,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rJ" = (
+"rI" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rK" = (
+"rJ" = (
 /obj/structure/barricade/sandbags/weak_wired{
 	dir = 1;
 	icon_state = "sandbag_0";
@@ -7354,7 +7346,7 @@
 	},
 /turf/open/floor/interior/wood/damage_2,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rL" = (
+"rK" = (
 /obj/effect/decal/lv_decals/red_mud_corner{
 	dir = 1
 	},
@@ -7365,7 +7357,7 @@
 	},
 /turf/open/floor/interior/wood,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rM" = (
+"rL" = (
 /obj/effect/decal/lv_decals/red_mud_corner{
 	dir = 9
 	},
@@ -7376,7 +7368,7 @@
 	},
 /turf/open/floor/interior/wood/damage_4,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rN" = (
+"rM" = (
 /obj/structure/barricade/sandbags/weak_wired{
 	dir = 1;
 	icon_state = "sandbag_0";
@@ -7384,7 +7376,7 @@
 	},
 /turf/open/auto_turf/lv_sand,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rO" = (
+"rN" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "N";
 	layer = 3.33;
@@ -7392,7 +7384,7 @@
 	},
 /turf/open/floor/interior/wood_sat/damage_5,
 /area/forward_base/shipboard/brig/processing)
-"rP" = (
+"rO" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "NW-out";
 	layer = 2.5;
@@ -7401,7 +7393,7 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rQ" = (
+"rP" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "W";
 	layer = 3.3;
@@ -7409,11 +7401,11 @@
 	},
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
-"rR" = (
+"rQ" = (
 /obj/structure/machinery/door/airlock/almayer/security,
 /turf/open/floor/hybrisa/wood/redwood,
 /area/forward_base/shipboard/brig/processing)
-"rS" = (
+"rR" = (
 /obj/effect/decal/lv_decals/red_mud_corner{
 	dir = 8
 	},
@@ -7423,7 +7415,7 @@
 	},
 /turf/open/auto_turf/lv_grass_weedable/layer0_mud,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rT" = (
+"rS" = (
 /obj/structure/barricade/sandbags/weak_wired{
 	dir = 4;
 	icon_state = "sandbag_0";
@@ -7431,7 +7423,7 @@
 	},
 /turf/open/auto_turf/lv_sand,
 /area/forward_base/lv624/tent_camp/lv1021)
-"rU" = (
+"rT" = (
 /obj/effect/decal/lv_decals/red_mud_corner{
 	dir = 9
 	},
@@ -7440,6 +7432,14 @@
 	icon_state = "sandbag_0"
 	},
 /turf/open/floor/interior/wood,
+/area/forward_base/lv624/tent_camp/lv1021)
+"rU" = (
+/obj/structure/flora/bush/ausbushes/var3/sparsegrass{
+	pixel_x = -9;
+	pixel_y = -6
+	},
+/obj/effect/sentry_landmark/lz_1/top_left,
+/turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/lv624/tent_camp/lv1021)
 "rV" = (
 /obj/structure/blocker/invisible_wall,
@@ -15902,7 +15902,7 @@ ib
 hz
 go
 ib
-rf
+pB
 fY
 fH
 eV
@@ -16059,7 +16059,7 @@ eG
 es
 ga
 fG
-rw
+ru
 Dg
 gI
 zU
@@ -16226,15 +16226,15 @@ er
 gZ
 fe
 fe
-rw
+ru
 Dh
-rO
+rN
 zU
-rG
+rE
 hc
 hc
 zU
-rl
+rj
 he
 hf
 fG
@@ -16394,10 +16394,10 @@ fc
 fc
 er
 ht
-rQ
 rP
-rJ
-rH
+rO
+rI
+rF
 CV
 hv
 zU
@@ -16557,18 +16557,18 @@ er
 eG
 hJ
 hK
-rT
+rS
 eG
 fc
 zU
 zU
 CP
 zU
-rH
-rD
-rz
+rF
+rB
+rx
 zU
-rm
+rk
 he
 hz
 fG
@@ -16728,7 +16728,7 @@ ib
 ib
 ib
 ib
-rR
+rQ
 ib
 ic
 zU
@@ -16902,7 +16902,7 @@ jO
 ib
 ib
 zU
-rn
+rl
 ib
 ib
 fY
@@ -17064,14 +17064,14 @@ iC
 iC
 iD
 ib
-rK
+rJ
 fc
 iF
-rA
-ru
-ro
-rh
-rg
+ry
+rs
+rm
+rf
+re
 fY
 eF
 eF
@@ -17231,11 +17231,11 @@ iT
 iU
 im
 ib
-rL
+rK
 iV
 iW
-rB
-rv
+rz
+rt
 fc
 iX
 jB
@@ -17398,10 +17398,10 @@ jl
 jm
 im
 ib
-rM
+rL
 eG
 iW
-rB
+rz
 zG
 jn
 iW
@@ -17565,13 +17565,13 @@ jy
 jz
 jA
 ib
-rN
+rM
 er
 iW
-rC
+rA
 zw
 zw
-ri
+rg
 zw
 fG
 fG
@@ -17732,11 +17732,11 @@ jM
 im
 jN
 ib
-rN
+rM
 fc
-rE
+rC
 ib
-rw
+ru
 jO
 ib
 ib
@@ -17901,10 +17901,10 @@ ib
 ib
 jY
 eG
-rE
+rC
 ib
-rx
-rp
+rv
+rn
 hQ
 hz
 fG
@@ -18060,19 +18060,19 @@ er
 er
 eG
 kj
-rU
+rT
 er
 fd
-rS
-rS
+rR
+rR
 ff
 fc
 er
-rE
+rC
 ib
 kk
-rq
-rj
+ro
+rh
 hz
 fG
 fU
@@ -18234,11 +18234,11 @@ er
 er
 eG
 er
-pB
-rE
+rG
+rC
 ib
 kw
-rq
+ro
 zU
 ib
 fG
@@ -18402,10 +18402,10 @@ er
 eG
 er
 la
-rE
+rC
 ib
 kw
-rr
+rp
 CP
 ib
 fG
@@ -18568,11 +18568,11 @@ lc
 la
 la
 ld
-rI
-rF
+rH
+rD
 ib
-ry
-rs
+rw
+rq
 he
 hz
 fG
@@ -18739,7 +18739,7 @@ ga
 ga
 ib
 kk
-rt
+rr
 lu
 hz
 fG
@@ -18905,7 +18905,7 @@ lH
 ga
 ga
 ib
-rw
+ru
 jO
 ib
 ib
@@ -19241,7 +19241,7 @@ fG
 mh
 mv
 mw
-rk
+ri
 gm
 fG
 fG
@@ -19408,7 +19408,7 @@ mR
 mS
 gB
 id
-rk
+ri
 gm
 fG
 fG
@@ -19575,7 +19575,7 @@ fG
 gB
 fU
 hR
-rk
+ri
 ng
 fG
 fG
@@ -20394,7 +20394,7 @@ fG
 fY
 fU
 or
-re
+rU
 ls
 ls
 oL
@@ -20410,7 +20410,7 @@ er
 oO
 eG
 oP
-rk
+ri
 oQ
 aa
 aa
@@ -56639,7 +56639,7 @@ zw
 zx
 zw
 zw
-rg
+re
 zw
 zw
 zw

@@ -107,6 +107,11 @@
 /atom/movable/screen/fullscreen/brute/nvg
 	color = COLOR_BLACK
 
+/atom/movable/screen/fullscreen/clouds
+	icon_state = "clouds"
+	layer = FULLSCREEN_CLOUDS_LAYER
+	alpha = 175
+
 /atom/movable/screen/fullscreen/oxy
 	icon_state = "oxydamageoverlay"
 	layer = FULLSCREEN_DAMAGE_LAYER
@@ -194,6 +199,11 @@
 /atom/movable/screen/fullscreen/vulture/spotter
 	icon_state = "vulture_scope_overlay_spotter"
 	should_resize = FALSE
+
+/atom/movable/screen/fullscreen/tactical_designator
+	icon_state = "rangefinder_scope_overlay"
+	layer = FULLSCREEN_VULTURE_SCOPE_LAYER
+	should_resize = TRUE
 
 //Weather overlays//
 

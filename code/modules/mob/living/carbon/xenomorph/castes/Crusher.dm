@@ -1,5 +1,16 @@
 /datum/caste_datum/crusher
 	caste_type = XENO_CASTE_CRUSHER
+	playstyle = "Charge through obstacles to break into a group. Your slashes slow the main target, hit nearby enemies and shorten the cooldowns of Charge and Defensive Shield."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab,
+		/datum/action/xeno_action/activable/pounce/crusher_charge,
+		/datum/action/xeno_action/onclick/crusher_stomp,
+		/datum/action/xeno_action/onclick/crusher_shield,
+	)
 	tier = 3
 
 	melee_damage_lower = XENO_DAMAGE_TIER_5
@@ -52,16 +63,6 @@
 	base_pixel_y = -16
 
 	rebounds = FALSE // no more fucking pinball crooshers
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/activable/pounce/crusher_charge,
-		/datum/action/xeno_action/onclick/crusher_stomp,
-		/datum/action/xeno_action/onclick/crusher_shield,
-	)
 
 	claw_type = CLAW_TYPE_VERY_SHARP
 
@@ -240,6 +241,19 @@
 	/// Utilized to update charging animation.
 	var/is_charging = FALSE
 
+	// Used by append_to_start()
+	var/front_armor = 0
+
+/datum/behavior_delegate/crusher_base/append_to_stat()
+	ats_crusher()
+	. = list()
+	. += "Front Armor: +[is_charging ? front_armor : 0]"
+	. += "Explosion Stun: [bound_xeno.small_explosives_stun ? "Yes" : "No"]"
+
+/datum/behavior_delegate/crusher_base/proc/ats_crusher()
+	var/datum/action/xeno_action/activable/pounce/crusher_charge/ability_action = get_action(bound_xeno, /datum/action/xeno_action/activable/pounce/crusher_charge)
+	front_armor = ability_action.frontal_armor
+
 /datum/behavior_delegate/crusher_base/melee_attack_additional_effects_target(mob/living/carbon/target)
 
 	if (!isxeno_human(target))
@@ -288,15 +302,6 @@
 	if (!sAction.action_cooldown_check())
 		sAction.reduce_cooldown(base_cdr_amount)
 
-/datum/behavior_delegate/crusher_base/append_to_stat()
-	. = list()
-	var/shield_total = 0
-	for (var/datum/xeno_shield/XS in bound_xeno.xeno_shields)
-		if (XS.shield_source == XENO_SHIELD_SOURCE_CRUSHER)
-			shield_total += XS.amount
-
-	. += "Shield: [shield_total]"
-
 /datum/behavior_delegate/crusher_base/on_update_icons()
 	if(HAS_TRAIT(bound_xeno, TRAIT_LAUNCHED) || is_charging) //Let it build up a bit so we're not changing icons every single turf
 		bound_xeno.icon_state = "[bound_xeno.get_strain_icon()] Crusher Charging"
@@ -327,7 +332,7 @@
 	target.apply_effect(2, WEAKEN)
 	xeno.visible_message(SPAN_XENODANGER("[xeno] overruns [target_to_check], brutally trampling them underfoot!"), SPAN_XENODANGER("We brutalize [target_to_check] as we crush them underfoot!"))
 
-	target_to_check.apply_armoured_damage(get_xeno_damage_slash(target_to_check, direct_hit_damage), ARMOR_MELEE, BRUTE)
+	target_to_check.apply_armoured_damage(get_xeno_damage_slash(target_to_check, base_damage), ARMOR_MELEE, BRUTE)
 	xeno.throw_carbon(target_to_check, xeno.dir, 3)
 
 	target_to_check.last_damage_data = create_cause_data(xeno.caste_type, xeno)
@@ -372,10 +377,10 @@
 	crusher_delegate.is_charging = FALSE
 	xeno_owner.update_icons()
 
-/datum/action/xeno_action/activable/pounce/crusher_charge/proc/check_directional_armor(mob/living/carbon/xenomorph/X, list/damagedata)
+/datum/action/xeno_action/activable/pounce/crusher_charge/proc/check_directional_armor(mob/living/carbon/xenomorph/xeno, list/damagedata)
 	SIGNAL_HANDLER
 	var/projectile_direction = damagedata["direction"]
-	if(X.dir & REVERSE_DIR(projectile_direction))
+	if(xeno.dir & REVERSE_DIR(projectile_direction))
 		// During the charge windup, crusher gets an extra 15 directional armor in the direction its charging
 		damagedata["armor"] += frontal_armor
 
@@ -409,16 +414,17 @@
 
 	playsound(xeno, 'sound/effects/bang.ogg', 25)
 	xeno.visible_message(SPAN_XENODANGER("[xeno] smashes into the ground!"), SPAN_XENODANGER("We smash into the ground!"))
-	xeno.create_stomp()
+	var/list/stomp_area = orange(distance, xeno)
+	show_radial_telegraph(get_turf(xeno), stomp_area, distance, /obj/effect/xenomorph/xeno_telegraph/attack/brown/stomp, 0.35 SECONDS, "#D79600")
+	scatter_smoke_plumes(stomp_area)
 
-
-	for (var/mob/living/carbon/targets in orange(distance, xeno))
+	for (var/mob/living/carbon/targets in stomp_area)
 
 		if (targets.stat == DEAD || xeno.can_not_harm(targets))
 			continue
 
 		if(targets in get_turf(xeno))
-			targets.apply_armoured_damage(get_xeno_damage_slash(targets, damage), ARMOR_MELEE, BRUTE)
+			targets.apply_armoured_damage(get_xeno_damage_slash(targets, base_damage), ARMOR_MELEE, BRUTE)
 
 		if(targets.mob_size < MOB_SIZE_BIG)
 			targets.apply_effect(get_xeno_stun_duration(targets, 0.2), WEAKEN)
@@ -460,7 +466,7 @@
 		if(target_to_stomp.mob_size < MOB_SIZE_BIG)
 			target_to_stomp.apply_effect(get_xeno_stun_duration(target_to_stomp, 0.2), WEAKEN)
 
-		target_to_stomp.apply_armoured_damage(get_xeno_damage_slash(target_to_stomp, damage), ARMOR_MELEE, BRUTE,"chest", 3)
+		target_to_stomp.apply_armoured_damage(get_xeno_damage_slash(target_to_stomp, base_damage), ARMOR_MELEE, BRUTE,"chest", 3)
 		target_to_stomp.apply_armoured_damage(15, BRUTE) // random
 		target_to_stomp.last_damage_data = create_cause_data(xeno.caste_type, xeno)
 		target_to_stomp.emote("pain")

@@ -1,12 +1,21 @@
 /datum/caste_datum/facehugger
 	caste_type = XENO_CASTE_FACEHUGGER
+	playstyle = "Infect hosts to grow the hive. Leap from close range to latch on, or climb onto a host who is lying down or nested. If the host bursts, you may be offered the larva if the host's player chooses not to take control of it. You lose health off weeds, so use cover and keep trips short."
+	can_tackle = FALSE
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/onclick/xenohide,
+		/datum/action/xeno_action/activable/pounce/facehugger,
+	)
 	tier = 0
 	plasma_gain = XENO_PLASMA_GAIN_TIER_1
 	plasma_max = XENO_NO_PLASMA
 	melee_damage_lower = 5
 	melee_damage_upper = 5
 	max_health = XENO_HEALTH_LARVA
-	caste_desc = "Ewwww, that's disgusting!"
+	caste_desc = "A small parasite that implants hosts with the hive's young."
 	speed = XENO_SPEED_TIER_8
 
 	available_strains = list(/datum/xeno_strain/watcher)
@@ -21,6 +30,7 @@
 	AUTOWIKI_SKIP(TRUE)
 
 	name = XENO_CASTE_FACEHUGGER
+	desc = "A small, many legged parasite that scuttles about. Disgusting!"
 	caste_type = XENO_CASTE_FACEHUGGER
 	speak_emote = list("hisses")
 	icon_state = "Facehugger"
@@ -49,16 +59,11 @@
 	refunds_larva_if_banished = FALSE
 	can_hivemind_speak = FALSE
 
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/onclick/xenohide,
-		/datum/action/xeno_action/activable/pounce/facehugger,
-	)
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
+
+	water_config = /datum/water_overlay_config/xeno/small/facehugger
 
 	icon_xeno = 'icons/mob/xenos/castes/tier_0/facehugger.dmi'
 	icon_xenonid = 'icons/mob/xenonids/castes/tier_0/xenonid_crab.dmi'
@@ -74,6 +79,14 @@
 	/// Whether a hug was performed successfully
 	var/hug_successful = FALSE
 	var/last_roar_time = 0
+
+/mob/living/carbon/xenomorph/facehugger/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber)
+	GLOB.xeno_ghost_role_mobs += src
+	return ..()
+
+/mob/living/carbon/xenomorph/facehugger/Destroy()
+	GLOB.xeno_ghost_role_mobs -= src
+	return ..()
 
 /mob/living/carbon/xenomorph/facehugger/Login()
 	var/last_ckey_inhabited = persistent_ckey
@@ -152,6 +165,9 @@
 		if(!can_hug(human, hivenumber))
 			to_chat(src, SPAN_WARNING("We can't infect \the [human]..."))
 			return
+		if(on_fire)
+			to_chat(src, SPAN_WARNING("You're on fire! Extinguish yourself before trying to infect \the [human]."))
+			return
 		var/hug_dir = get_dir(src, human)
 		for(var/atom/movable/atom in get_turf(src))
 			if(atom != src && atom.density && atom.BlockedExitDirs(src, hug_dir))
@@ -163,6 +179,8 @@
 				return
 		visible_message(SPAN_WARNING("\The [src] starts climbing onto \the [human]'s face..."), SPAN_XENONOTICE("We start climbing onto \the [human]'s face..."))
 		if(!do_after(src, FACEHUGGER_CLIMB_DURATION, INTERRUPT_ALL, BUSY_ICON_HOSTILE, human, INTERRUPT_MOVED, BUSY_ICON_HOSTILE))
+			return
+		if(QDELETED(src) || stat != CONSCIOUS || on_fire)
 			return
 		if((human.body_position != LYING_DOWN) && (!HAS_TRAIT(human, TRAIT_NESTED)))
 			to_chat(src, SPAN_WARNING("We can't reach \the [human], they need to be lying down or nested."))

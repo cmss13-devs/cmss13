@@ -81,8 +81,8 @@ These are the few directives we have for project maintainers.
   - Maintainer Managers removing a DNM label placed by a Maintainer for Balance/Design reasons
 - Do not merge PRs that lack appropriate approvals:
   - A PR that alters code needs approval from a codetainer (a maintainer authorized to approve code)
-  - A PR that alters sprites needs approval from a spritetainer (a maintainer authorized to approve sprites)
-  - A PR that alters maps needs approval from a maptainer (a maintainer authorized to approve maps)
+  - A PR that alters sprites needs approval from a spritetainer unless it has been un-reviewed by a Sprite Maintainer for 7 days, subject to the sprite PR guidelines below.
+  - A PR that alters maps needs approval from a maptainer unless it has been un-reviewed by a Map Maintainer for 7 days, subject to the map PR guidelines below.
   - A PR that alters balance needs approval from a Maintainer Manager unless it has been un-reviewed by a Maintainer Manager for 7 days.
 
 These are not steadfast rules as maintainers are expected to use their best judgement when operating.
@@ -172,13 +172,25 @@ There is no strict process when it comes to merging pull requests. Pull requests
 
 ### A note on PRs altering sprites
 
-Spriting changes requires additional approval from a spritetainer.
+Spriting changes require approval from a sprite maintainer to be merged before 7 days have passed, or if they:
+* Are purely resprites for existing objects
+(Example: respriting all lockers.)
 
-* Whenever sprites are added, please include screenshots or video(s) of them in game in the pull request description.
+* Add a significant amount of assets 
+(Example: adding a new faction.)
+
+* Meaningfully change the artistic style of a commonly viewed item. 
+(Example: adding pink stripes to the rifleman uniform.)
+
+ Whenever sprites are added, it is required to provide screenshots or video(s) of them in game in the pull request description.
 
 ### A note on PRs altering maps
 
-Mapping changes requires additional approval from a maptainer.
+Mapping changes require approval from a map maintainer to be merged before 7 days have passed, or if they:
+* Add a full combat map to the game.
+* Fully overhaul an existing combat map.
+* Are an overhaul of a primary combat arena on a combat map.
+* Edit maps which are marked in the codebase freeze repo issue.
 
 * Whenever bulk modifying a map (i.e. repathing existing objects), please include an [UpdatePaths](../tools/UpdatePaths/readme.md) script in your PR (under /tools/UpdatePaths/Scripts) for other mappers to easily apply your changes to their own mapping PRs or for downstreams.
 
@@ -189,6 +201,18 @@ Certain PRs, such as those which directly change number values (i.e. health, rec
 * If a Maintainer Manager or Head Maintainer has not reviewed a pull request that impacts balance in 7 days, maintainers may review and merge the PR themselves.
 
 * We understand that having something you have worked on for quite some time being denied can be frustrating. Therefore, it is recommended that you check with a maintainer before beginning to code your PR if you have any doubts that it will be accepted. This will save everyone's time and energy.
+
+## Good Boy Points
+
+Each GitHub account has a score known as Good Boy Points, or GBP. This is an ancillary system.
+
+The GBP gain or loss for a PR depends on the type of changes the PR makes, represented by the tags assigned to the PR by the CM-SS13 github bot or maintainers. Generally speaking, fixing bugs, updating sprites, or improving maps increases your GBP score, while adding mechanics, or rebalancing things will cost you GBP.
+
+The GBP change of a PR is the sum of greatest positive and lowest negative values it has. For example, a PR that has tags worth +10, +4, -1, -7, will net 3 GBP (10 - 7).
+
+Having a positive or negative GBP has no bearing on whether maintainers merge your PR and is purely for bragging rights. However, do not mislabel your changelogs to try to manipulate this.
+
+You can see each tag and their GBP values [Here](https://github.com/cmss13-devs/cmss13/blob/master/.github/gbp.toml).
 
 ## Porting features/sprites/sounds/tools from other codebases
 

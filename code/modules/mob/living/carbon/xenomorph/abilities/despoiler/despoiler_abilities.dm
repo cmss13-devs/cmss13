@@ -62,9 +62,10 @@ XENO_ABILITY_STATS(acid_barrage, datum/action/xeno_action/activable/acid_barrage
 	var/active_speed_buff = 0
 
 XENO_ABILITY_STATS(caustic_embrace, datum/action/xeno_action/activable/pounce/caustic_embrace)
+	var/base_range = XENO_ABILITY_VALUE(ability, distance)
+	var/max_range = base_range + XENO_ABILITY_VALUE(ability, max_charges_to_consume) * XENO_ABILITY_VALUE(ability, extra_range_per_stage)
 	return list(
-		XENO_STAT_TILES(distance, "Range"),
-		XENO_STAT_VALUE("Fully charged range", XENO_ABILITY_VALUE(ability, distance) + XENO_ABILITY_VALUE(ability, max_charges_to_consume) * XENO_ABILITY_VALUE(ability, extra_range_per_stage), null, " tiles."),
+		xeno_stat_row("Range", list(xeno_description_value(base_range), " to ", xeno_description_value(max_range), " tiles.")),
 		XENO_STAT_NUMBER(max_charges_to_consume, "Maximum Hypertension consumed"),
 		XENO_STAT_BURN(base_damage, "Maximum splash burn damage"),
 	)

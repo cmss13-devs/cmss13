@@ -111,21 +111,40 @@ GLOBAL_LIST_EMPTY(acquired_binocular_coordinates)
 	if(!aim)
 		return
 	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[target]"]
+	var/aim_x = MINIMAP_PIXEL_FROM_WORLD(aim.x) + display.x_offset
+	var/aim_y = MINIMAP_PIXEL_FROM_WORLD(aim.y) + display.y_offset
+	if(aim_x < 0 || aim_y < 0 || aim_x >= MINIMAP_PIXEL_SIZE || aim_y >= MINIMAP_PIXEL_SIZE)
+		return
+
+	var/static/icon/reticle
+	if(!reticle)
+		reticle = icon('icons/ui_icons/minimap.dmi')
+		reticle.Crop(1, 1, 5, 5)
+		reticle.DrawBox("#ffffff", 1, 3, 5, 3)
+		reticle.DrawBox("#ffffff", 3, 1, 3, 5)
 	if(!operator_aim_marker)
-		var/static/icon/reticle
-		if(!reticle)
-			reticle = icon('icons/ui_icons/minimap.dmi')
-			reticle.Crop(1, 1, 11, 11)
-			reticle.DrawBox("#ffffff", 4, 6, 8, 6)
-			reticle.DrawBox("#ffffff", 6, 4, 6, 8)
 		operator_aim_marker = image(reticle)
 		operator_aim_marker.layer = FLOAT_LAYER + 0.1
 		operator_aim_marker.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 		operator_aim_marker.maptext = MAPTEXT("<span style='color: #ffffff'>TARGET</span>")
 		operator_aim_marker.maptext_width = 80
-		operator_aim_marker.maptext_y = 13
-	operator_aim_marker.pixel_x = MINIMAP_PIXEL_FROM_WORLD(aim.x) + display.x_offset - 5
-	operator_aim_marker.pixel_y = MINIMAP_PIXEL_FROM_WORLD(aim.y) + display.y_offset - 5
+		operator_aim_marker.maptext_height = 16
+
+	var/left = aim_x - 2
+	var/bottom = aim_y - 2
+	if(left < 0 || bottom < 0 || left + 5 > MINIMAP_PIXEL_SIZE || bottom + 5 > MINIMAP_PIXEL_SIZE)
+		var/icon/clipped = icon(reticle)
+		clipped.Crop(max(1, 1 - left), max(1, 1 - bottom), min(5, MINIMAP_PIXEL_SIZE - left), min(5, MINIMAP_PIXEL_SIZE - bottom))
+		operator_aim_marker.icon = clipped
+	else
+		operator_aim_marker.icon = reticle
+	operator_aim_marker.pixel_x = max(0, left)
+	operator_aim_marker.pixel_y = max(0, bottom)
+	operator_aim_marker.maptext_x = clamp(aim_x - 5, 0, MINIMAP_PIXEL_SIZE - operator_aim_marker.maptext_width) - operator_aim_marker.pixel_x
+	var/label_y = aim_y + 8
+	if(label_y + operator_aim_marker.maptext_height > MINIMAP_PIXEL_SIZE)
+		label_y = aim_y - 3 - operator_aim_marker.maptext_height
+	operator_aim_marker.maptext_y = label_y - operator_aim_marker.pixel_y
 	overlays += operator_aim_marker
 
 /atom/movable/screen/minimap/proc/update_cas_signal_markers()

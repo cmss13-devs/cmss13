@@ -675,6 +675,8 @@
 		return
 	. = ..()
 
+#define RAMP_MOVEMENT_WARNING_DELAY (2 SECONDS)
+
 /obj/structure/machinery/door_control/shuttle_ramp
 	name = "Ramp Access"
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
@@ -755,12 +757,20 @@
 			return
 		COOLDOWN_START(src, ramp_movement, max(5 SECONDS, CEILING(rustg_sound_length('sound/machines/omaha_ramp.ogg'), 1 SECONDS)))
 	busy = TRUE
+	if(!forced)
+		warn_ramp_movement("The dropship ramp is about to retract!")
 
 	playsound(src, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
 	if(turf_below)
 		playsound(turf_below, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 
+	if(forced)
+		start_raising_ramp(forced = TRUE)
+	else
+		ramp_timers += addtimer(CALLBACK(src, PROC_REF(start_raising_ramp)), RAMP_MOVEMENT_WARNING_DELAY, TIMER_STOPPABLE)
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/start_raising_ramp(forced = FALSE)
 	linked_shadow?.set_icon_state(raise = TRUE, forced = forced)
 	for(var/obj/structure/machinery/door/poddoor/railing/railing as anything in linked_railings)
 		railing.open(forced = forced)
@@ -791,6 +801,7 @@
 			continue
 		var/turf/cabin_turf = get_turf(ramp_part)
 		var/turf/lower_turf = SSmapping.get_turf_below(cabin_turf)
+		clear_ramp_warning(ramp_part)
 		QDEL_NULL(ramp_part.linked_deployable)
 		if(ramp_part.mode == "fifth")
 			lower_turf.ScrapeAway()
@@ -814,12 +825,7 @@
 
 	COOLDOWN_START(src, ramp_movement, max(5 SECONDS, CEILING(rustg_sound_length('sound/machines/omaha_ramp.ogg'), 1 SECONDS)))
 	busy = TRUE
-	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
-		var/turf/lower_turf = SSmapping.get_turf_below(get_turf(ramp_part))
-		ramp_warnings[ramp_part] = new /obj/effect/warning/dropship_ramp(lower_turf)
-		for(var/mob/living/victim in lower_turf)
-			if(!victim.anchored && !victim.buckled)
-				to_chat(victim, SPAN_HIGHDANGER("The dropship ramp above you is about to lower! Move out of the way!"))
+	warn_ramp_movement("The dropship ramp above you is about to lower! Move out of the way!")
 
 	playsound(src, 'sound/machines/omaha_ramp.ogg', vol = 50, vary = FALSE, falloff = 8)
 	playsound(controller_lower_turf, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
@@ -827,11 +833,27 @@
 	linked_shadow?.set_icon_state(raise = FALSE)
 	for(var/obj/structure/machinery/door/poddoor/railing/railing as anything in linked_railings)
 		railing.close(forced = TRUE)
-	// Move the three cabin-side rows together to keep the temporary slope clear of the cabin stairs.
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 3), 2 SECONDS, TIMER_STOPPABLE)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 4), 3 SECONDS, TIMER_STOPPABLE)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 5), 4 SECONDS, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 3), RAMP_MOVEMENT_WARNING_DELAY, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 4), RAMP_MOVEMENT_WARNING_DELAY + 1 SECONDS, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 5), RAMP_MOVEMENT_WARNING_DELAY + 2 SECONDS, TIMER_STOPPABLE)
 	return TRUE
+
+#undef RAMP_MOVEMENT_WARNING_DELAY
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/warn_ramp_movement(warning_message)
+	warning_message = SPAN_HIGHDANGER(warning_message)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
+		var/turf/lower_turf = SSmapping.get_turf_below(get_turf(ramp_part))
+		if(!lower_turf)
+			continue
+		ramp_warnings[ramp_part] = new /obj/effect/warning/dropship_ramp(lower_turf)
+		for(var/mob/living/rider in lower_turf)
+			if(!rider.anchored && !rider.buckled)
+				to_chat(rider, warning_message)
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/clear_ramp_warning(obj/deployer/shuttle/dropship/dummy_part/ramp_part)
+	qdel(ramp_warnings[ramp_part])
+	ramp_warnings -= ramp_part
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/set_ramp_stage(lowered_row_count)
 	QDEL_LIST(transition_stairs)
@@ -906,9 +928,7 @@
 			move_ramp_riders(cabin_turf, lower_turf)
 			cabin_turf.place_on_top(/turf/open_space/dropship_ramp)
 		ramp_part.lowered = TRUE
-		var/obj/effect/warning/dropship_ramp/warning = ramp_warnings[ramp_part]
-		ramp_warnings -= ramp_part
-		qdel(warning)
+		clear_ramp_warning(ramp_part)
 
 		if(ramp_part.linked_deployable)
 			ramp_part.linked_deployable.icon = ramp_part.cached_icon

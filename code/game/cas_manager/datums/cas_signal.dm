@@ -49,14 +49,7 @@ GLOBAL_LIST_EMPTY(acquired_binocular_coordinates)
 	if(!QDELETED(coordinate_console) && coordinate_console.current_squad)
 		for(var/index in 1 to length(coordinate_console.saved_coordinates))
 			var/list/coordinate = coordinate_console.saved_coordinates[index]
-			if(coordinate["squad"] != coordinate_console.current_squad || !isnum(coordinate["x"]) || !isnum(coordinate["y"]) || !isnum(coordinate["z"]))
-				continue
-			var/world_x = deobfuscate_x(coordinate["x"])
-			var/world_y = deobfuscate_y(coordinate["y"])
-			var/world_z = deobfuscate_z(coordinate["z"])
-			if(!GLOB.acquired_binocular_coordinates["[world_x],[world_y],[world_z]"])
-				continue
-			var/turf/location = locate(world_x, world_y, world_z)
+			var/turf/location = coordinate_console.get_verified_coordinate_turf(coordinate)
 			if(location && location.z == target)
 				add_saved_coordinate_marker(location.x, location.y, "SAVED [index]", "#ffb347", display, new_cache)
 	saved_coordinate_cache = new_cache

@@ -224,6 +224,9 @@ XENO_ABILITY_STATS(activable_tail_lash, datum/action/xeno_action/activable/tail_
 	action_type = XENO_ACTION_CLICK
 	ability_primacy = XENO_TAIL_STAB
 
+	var/blunt_damage = 8 // How much damage Harpoon Tail on DISARM mode do. (pierces armor)
+	var/tail_mode = null // Harpoon Tail mode, used only to display in status.
+
 /datum/action/xeno_action/activable/prae_impale
 	ability_stats_type = /datum/xeno_ability_stats/activable_prae_impale
 	ability_description = "Stab a nearby enemy. Consume a red or golden tag to strike twice. A golden tag also resets this ability's cooldown."
@@ -261,12 +264,10 @@ XENO_ABILITY_STATS(activable_prae_impale, datum/action/xeno_action/activable/pra
 	var/afterimage_interval = 1 DECISECONDS
 	cooldown_message = "Our muscles and tendons feel limber enough tofeel fast as a speeding boom tube!"
 
-	/// How much refund we want to get back? 1.0 is 1s used to 1s cooldown, 2.0 is 1s used 2s cooldown.
-	var/refund_multiplier = 2.0
-	/// Used in calculation, finalized number will be displayed as cooldown.
-	var/recharge_time = null
-	/// Cooldown after activation to prevent accidental double click.
-	var/safe_click_cooldown = 0
+	var/dodge_start_time = -1 // Used to countdown DANCER_DODGE_TIME.
+	var/refund_multiplier = 2.0 // How much refund we want to get back? 1.0 is 1s used to 1s cooldown, 2.0 is 1s used 2s cooldown.
+	var/recharge_time = null // Used in calculation, finalized number will be displayed as cooldown.
+	var/safe_click_cooldown = 0 // Cooldown after activation to prevent accidental double click.
 
 XENO_ABILITY_STATS(onclick_prae_dodge, datum/action/xeno_action/onclick/prae_dodge)
 	return list(
@@ -310,7 +311,7 @@ XENO_ABILITY_STATS(activable_prae_tail_trip, datum/action/xeno_action/activable/
 	xeno_cooldown = 2 SECONDS
 
 XENO_ABILITY_STATS(praetorian_spit, datum/action/xeno_action/activable/xeno_spit/praetorian)
-	var/shield = /datum/behavior_delegate/praetorian_base::max_shield
+	var/shield = /datum/behavior_delegate/praetorian_base::maximum_shield
 	return list(
 		XENO_STAT_VALUE("Maximum shield", shield, "shield", "."),
 	) + projectile_stats(/datum/ammo/xeno/acid/praetorian) + praetorian_acid_stats()

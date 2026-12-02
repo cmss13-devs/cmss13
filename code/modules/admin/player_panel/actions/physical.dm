@@ -72,12 +72,13 @@
 /datum/player_action/cryo_human/act(client/user, mob/target, list/params)
 	var/datum/job/job = GET_MAPPED_ROLE(target.job)
 	if(ishuman(target))
-		var/mob/living/carbon/human/H = target
-		job.on_cryo(H)
-		if(H.assigned_squad)
-			var/datum/squad/S = H.assigned_squad
-			S.forget_marine_in_squad(H)
-		message_admins("[key_name_admin(user)] sent [key_name_admin(target)] ([H.job]) to cryogenics.")
+		var/mob/living/carbon/human/human = target
+		if(job)
+			job.on_cryo(human)
+		else
+			stack_trace("[human] as '[human.job]' has no mapped role when admin cryo'd!")
+		human.assigned_squad?.forget_marine_in_squad(human)
+		message_admins("[key_name_admin(user)] sent [key_name_admin(target)] ([human.job]) to cryogenics.")
 
 	//Cryoing someone out removes someone from the Marines, blocking further larva spawns until accounted for
 	SSticker.mode.latejoin_update(job, -1)

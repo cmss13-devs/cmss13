@@ -65,6 +65,7 @@ XENO_ABILITY_STATS(paralyzing_slash, datum/action/xeno_action/onclick/paralyzing
 	var/max_armor_buff_amount = 25
 	var/plasma_gain = 100
 	var/burn_damage_per_stack = 1
+	var/tail_buffed = FALSE
 
 XENO_ABILITY_STATS(activable_tail_stab_sentinel, datum/action/xeno_action/activable/tail_stab/sentinel)
 	return list(
@@ -90,6 +91,7 @@ XENO_ABILITY_STATS(activable_tail_stab_sentinel, datum/action/xeno_action/activa
 	target.apply_armoured_damage(stacks, ARMOR_MELEE, BURN, limb ? limb.name : "chest") //not more than basic tail stab
 	stabbing_xeno.gain_plasma(stacks/sns.max_stacks * plasma_gain)
 	sns.increment_stack_count(-stacks/2)
+	tail_buffed = TRUE
 	stabbing_xeno.speed_modifier -= speed_buff_amount
 	stabbing_xeno.armor_modifier += armor_buff_amount
 	stabbing_xeno.recalculate_speed()
@@ -102,6 +104,7 @@ XENO_ABILITY_STATS(activable_tail_stab_sentinel, datum/action/xeno_action/activa
 	if (!istype(xeno))
 		return
 
+	tail_buffed = FALSE
 	xeno.speed_modifier += speed_buff_amount
 	xeno.armor_modifier -= armor_buff_amount
 	xeno.recalculate_speed()

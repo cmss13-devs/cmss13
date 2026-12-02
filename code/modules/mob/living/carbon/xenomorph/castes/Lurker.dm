@@ -270,8 +270,8 @@
 	xeno.recalculate_speed()
 
 	var/datum/behavior_delegate/lurker_base/behavior = xeno.behavior_delegate
-	behavior.on_invisibility()
 	start_duration_display(invis_duration)
+	behavior.on_invisibility()
 
 	var/datum/action/xeno_action/activable/pounce/lurker/buffed_pounce = get_action(xeno, /datum/action/xeno_action/activable/pounce/lurker)
 	buffed_pounce.display_buffed = TRUE
@@ -319,8 +319,8 @@
 		recharge_time = behavior.invis_recharge_time - remaining * refund_multiplier * behavior.invis_recharge_time
 	apply_cooldown_override(recharge_time)
 
-	behavior.on_invisibility_off()
 	end_duration_display()
+	behavior.on_invisibility_off()
 	var/datum/action/xeno_action/activable/pounce/lurker/buffed_pounce = get_action(xeno, /datum/action/xeno_action/activable/pounce/lurker)
 	buffed_pounce.display_buffed = FALSE
 
@@ -329,7 +329,7 @@
 		to_chat(owner, SPAN_XENOHIGHDANGER("We are ready to use our invisibility again!"))
 	..()
 
-/datum/action/xeno_action/onclick/lurker_invisibility/remove_from(mob/L)
+/datum/action/xeno_action/onclick/lurker_invisibility/remove_from(mob/target_mob)
 	invisibility_off() // Full cooldown
 	. = ..()
 

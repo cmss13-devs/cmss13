@@ -19,10 +19,10 @@ const equipment_text_ys = [
   120, 60, 60, 120, 20, 20, 240, 280, 320, 320, 320, 190,
 ];
 
-const M35_NOSE_MOUNT_POINT = 21;
+const M90_NOSE_MOUNT_POINT = 21;
 
 const getEquipmentPosition = (mountPoint: number) => {
-  if (mountPoint === M35_NOSE_MOUNT_POINT) {
+  if (mountPoint === M90_NOSE_MOUNT_POINT) {
     return { x: 240, y: 40, textX: 250, textY: 6 };
   }
 

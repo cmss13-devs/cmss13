@@ -471,7 +471,7 @@
 	camera_manager_type = /datum/component/camera_manager/gunner
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
 	var/obj/structure/bed/chair/vehicle/midway_gunner/linked_chair
-	var/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun/linked_m35
+	var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/linked_m90
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/Initialize()
 	.=..()
@@ -488,17 +488,17 @@
 			to_chat(user, SPAN_WARNING("[current_user.name] is already using the [src.name]!"))
 			return
 		current_ui?.close()
-	if(linked_m35)
+	if(linked_m90)
 		return ..()
 	else
-		for(var/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun/gun in linked_dropship.equipments)
-			linked_m35 = gun
+		for(var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/gun in linked_dropship.equipments)
+			linked_m90 = gun
 			return ..()
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/ui_data()
 	var/list/data = list()
 	data["activeCamera"] = null
-	var/obj/structure/ship_ammo/ammo = linked_m35?.ammo_equipped
+	var/obj/structure/ship_ammo/ammo = linked_m90?.ammo_equipped
 	data["ammoName"] = ammo?.name
 	data["currentAmmo"] = ammo?.ammo_count
 	data["totalAmmo"] = ammo?.max_ammo_count
@@ -600,15 +600,15 @@
 		target_turf = location
 	var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
 	if(target_turf && camera_component && (target_turf in camera_component.cam_screen.vis_contents))
-		fire_m35(user, target_turf)
+		fire_m90(user, target_turf)
 	return COMSIG_MOB_CLICK_CANCELED
 
-/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/fire_m35(mob/living/carbon/human/user, turf/target_turf)
-	if(QDELETED(linked_m35) || !linked_chair || user.buckled != linked_chair)
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/fire_m90(mob/living/carbon/human/user, turf/target_turf)
+	if(QDELETED(linked_m90) || !linked_chair || user.buckled != linked_chair)
 		to_chat(user, SPAN_NOTICE("You need to be sitting in the gunnery chair to operate the [src.name]."))
 		return FALSE
 
-	if(!skillcheck(user, SKILL_PILOT, linked_m35.skill_required)) //only pilots can fire dropship weapons.
+	if(!skillcheck(user, SKILL_PILOT, linked_m90.skill_required)) //only pilots can fire dropship weapons.
 		to_chat(user, SPAN_WARNING("You don't have the training to fire this weapon!"))
 		return FALSE
 	if(!user.allow_gun_usage)
@@ -618,11 +618,11 @@
 		to_chat(user, SPAN_WARNING("You will not break the ceasefire by doing that!"))
 		return FALSE
 
-	if(linked_m35.last_fired > world.time - linked_m35.firing_delay)
-		to_chat(user, SPAN_WARNING("WARNING: [linked_m35.name] just fired, wait for it to cool down."))
+	if(linked_m90.last_fired > world.time - linked_m90.firing_delay)
+		to_chat(user, SPAN_WARNING("WARNING: [linked_m90.name] just fired, wait for it to cool down."))
 		return FALSE
-	if(!linked_m35.ammo_equipped || linked_m35.ammo_equipped.ammo_count <= 0)
-		to_chat(user, SPAN_WARNING("ERROR: The [linked_m35.name] has no ammo."))
+	if(!linked_m90.ammo_equipped || linked_m90.ammo_equipped.ammo_count <= 0)
+		to_chat(user, SPAN_WARNING("ERROR: The [linked_m90.name] has no ammo."))
 		return FALSE
 	if(linked_dropship?.mode != SHUTTLE_CALL)
 		to_chat(user, SPAN_WARNING("ERROR: Dropship can only fire while in flight."))
@@ -637,7 +637,7 @@
 					is_outside = TRUE
 				if(CEILING_GLASS)
 					is_outside = TRUE
-		if(!is_outside) //cavebreaker doesn't care |> && !linked_m35.cavebreaker
+		if(!is_outside) //cavebreaker doesn't care |> && !linked_m90.cavebreaker
 			to_chat(user, SPAN_WARNING("INVALID TARGET: target must be visible from high altitude."))
 			return FALSE
 		if(protected_by_pylon(TURF_PROTECTION_CAS, target_turf))
@@ -645,7 +645,7 @@
 			return FALSE
 
 		var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
-		linked_m35.open_fire(target_turf, user, impact_camera = camera_component)
+		linked_m90.open_fire(target_turf, user, impact_camera = camera_component)
 		SStgui.update_uis(src)
 
 

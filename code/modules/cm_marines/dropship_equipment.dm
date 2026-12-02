@@ -1169,11 +1169,11 @@
 	else
 		icon_state = "launch_bay"
 
-/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun
-	name = "\improper Twin-linked M35 rotary cannons"
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun
+	name = "\improper Twin-linked M90 rotary cannons"
 	desc = "A pair of rotary cannons built into the Midway's nose. Accepts PGU-27A1 ammo crates."
 	icon = 'icons/obj/structures/machinery/midway/misc_96x96.dmi'
-	icon_state = "m35_minigun"
+	icon_state = "m90_minigun"
 	layer = FLY_LAYER
 	alpha = 225
 	density = FALSE
@@ -1184,12 +1184,12 @@
 	firing_sound = 'sound/effects/gau_incockpit.ogg'
 	detachable = FALSE
 	firing_delay = 10
-	shorthand = "M35"
+	shorthand = "M90"
 
-/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun/update_icon()
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/update_icon()
 	icon_state = initial(icon_state)
 
-/obj/structure/dropship_equipment/weapon/heavygun/m35_minigun/attackby(obj/item/item, mob/user)
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/attackby(obj/item/item, mob/user)
 	if(!istype(item, /obj/item/m35_ammo_crate))
 		return ..()
 

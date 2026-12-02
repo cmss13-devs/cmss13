@@ -97,7 +97,7 @@ export const DropshipGunnerConsole = () => {
             >
               <Box className="NavigationMenu">
                 <WeaponPanelDisplay
-                  weaponName="M35 Twin Miniguns"
+                  weaponName="M90 Twin Miniguns"
                   ammoName={ammoName}
                   ammo={currentAmmo}
                   maxAmmo={totalAmmo}

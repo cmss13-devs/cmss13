@@ -1209,7 +1209,7 @@
 	pixel_x = -16;
 	pixel_y = -6
 	},
-/obj/deployer/shuttle/dropship/m35_minigun{
+/obj/deployer/shuttle/dropship/m90_minigun{
 	pixel_x = 16
 	},
 /obj/structure/bed/chair/vehicle/omaha_pilot{

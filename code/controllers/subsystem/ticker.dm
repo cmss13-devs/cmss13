@@ -51,7 +51,7 @@ SUBSYSTEM_DEF(ticker)
 	var/tutorial_disabled = FALSE
 
 /datum/controller/subsystem/ticker/Initialize(timeofday)
-	log_game("Saved mode is '[GLOB.master_mode]'")
+	load_mode()
 
 	var/all_music = CONFIG_GET(keyed_list/lobby_music)
 	var/key = SAFEPICK(all_music)
@@ -181,26 +181,34 @@ SUBSYSTEM_DEF(ticker)
 	CHECK_TICK
 	if(!mode.can_start(bypass_checks))
 		to_chat(world, "Requirements to start [GLOB.master_mode] not met. Reverting to pre-game lobby.")
-		// Make only one more attempt
+
+		// Proactive pop-based fallback after the first failed attempt window
 		if(world.time - 2 * wait > CONFIG_GET(number/lobby_countdown) SECONDS)
 			flash_clients()
-			delay_start = TRUE
-			var/active_admins = 0
-			for(var/client/admin_client in GLOB.admins)
-				if(!admin_client.is_afk() && check_client_rights(admin_client, R_SERVER, FALSE))
-					active_admins = TRUE
-					break
-			if(active_admins)
-				to_chat(world, SPAN_CENTERBOLD("The game start has been delayed."))
-				message_admins(SPAN_ADMINNOTICE("Alert: Insufficient players ready to start [GLOB.master_mode].\nEither change mode and map or start round and bypass checks."))
+
+			var/ready_count = 0
+			for(var/mob/new_player/player in GLOB.new_player_list)
+				if(player.ready)
+					ready_count++
+
+			// Threshold: <30 = Forward Base, >=30 = Distress Signal
+			var/fallback_mode
+			if(ready_count < 30)
+				fallback_mode = "Forward Base"          // confirm exact config_tag / name
 			else
-				var/fallback_mode = CONFIG_GET(string/gamemode_default)
+				fallback_mode = GAMEMODE_DISTRESS_SIGNAL // or "Distress Signal"
+
+			if(fallback_mode != GLOB.master_mode)
 				SSticker.save_mode(fallback_mode)
 				GLOB.master_mode = fallback_mode
-				to_chat(world, SPAN_BOLDNOTICE("Notice: The Gamemode for next round has been set to [fallback_mode]"))
-				handle_map_reboot()
+				to_chat(world, SPAN_BOLDNOTICE("Notice: [ready_count] players ready. Gamemode set to [fallback_mode] for the next attempt."))
+				message_admins(SPAN_ADMINNOTICE("Auto-switched to [fallback_mode] (ready: [ready_count])."))
+			else
+				to_chat(world, "Attempting again with current mode...")
+				message_admins(SPAN_ADMINNOTICE("Still insufficient players for [GLOB.master_mode] (ready: [ready_count])."))
 		else
 			to_chat(world, "Attempting again...")
+
 		QDEL_NULL(mode)
 		GLOB.RoleAuthority.reset_roles()
 		return FALSE
@@ -220,7 +228,6 @@ SUBSYSTEM_DEF(ticker)
 
 	if(GLOB.perf_flags & PERF_TOGGLE_LAZYSS)
 		apply_lazy_timings()
-
 
 	if(CONFIG_GET(flag/autooocmute))
 		GLOB.ooc_allowed = FALSE
@@ -251,7 +258,6 @@ SUBSYSTEM_DEF(ticker)
 
 	GLOB.data_core.manifest()
 	log_world("Game start took [(world.timeofday - init_start) / 10]s")
-	//SSdbcore.SetRoundStart()
 
 	current_state = GAME_STATE_PLAYING
 	Master.SetRunLevel(RUNLEVEL_GAME)
@@ -361,6 +367,7 @@ SUBSYSTEM_DEF(ticker)
 		GLOB.master_mode = SSmapping.configs[GROUND_MAP].force_mode ? SSmapping.configs[GROUND_MAP].force_mode : mode
 	else
 		GLOB.master_mode = GAMEMODE_EXTENDED
+	log_game("Saved mode is '[GLOB.master_mode]'")
 
 
 /datum/controller/subsystem/ticker/proc/save_mode(the_mode)

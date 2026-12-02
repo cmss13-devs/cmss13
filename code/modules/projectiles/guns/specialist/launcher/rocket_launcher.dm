@@ -444,8 +444,10 @@
 
 	current_mag = /obj/item/ammo_magazine/rocket/brute
 	skill_locked = TRUE
-	var/f_aiming_time = 4 SECONDS
+	var/f_aiming_time = 15 SECONDS
 	var/aiming = FALSE
+	var/aim_range = 5
+	var/datum/beam/laser_beam
 
 /obj/item/weapon/gun/launcher/rocket/brute/Initialize()
 	. = ..()
@@ -480,6 +482,10 @@
 	if(aiming)
 		return
 
+	if(get_dist(target, user) > aim_range)
+		to_chat(user, SPAN_WARNING("[target] is too far away!"))
+		return
+
 	if(!(istype(target, /obj/structure) || istype(target,/turf/closed/wall)) )
 		to_chat(user, SPAN_WARNING("Invalid target!"))
 		return
@@ -489,6 +495,13 @@
 		if(turf_path.opacity && turf_path != target)
 			to_chat(user, SPAN_WARNING("Target obscured!"))
 			return
+		for(var/mob/living/checked_living in turf_path)
+			if(checked_living.stat == DEAD)
+				continue
+			playsound(user, 'sound/weapons/smartgun_fail.ogg', 25)
+			to_chat(user, SPAN_WARNING("There's someone in the way! [src] needs a clear path to fire."))
+			return
+
 	aiming = TRUE
 	var/beam = "laser_beam_guided"
 	var/lockon = "sniper_lockon_guided"
@@ -498,11 +511,10 @@
 	var/image/lockon_direction_icon
 	lockon_direction_icon = image(icon = 'icons/effects/Targeted.dmi', icon_state = "[lockon]_direction", dir = get_cardinal_dir(target, user))
 	target.overlays += lockon_direction_icon
-	var/datum/beam/laser_beam
 	laser_beam = target.beam(user, beam, 'icons/effects/beam.dmi', (f_aiming_time + 1 SECONDS), beam_type = /obj/effect/ebeam/laser/intense)
 	laser_beam.visuals.alpha = 0
 	animate(laser_beam.visuals, alpha = initial(laser_beam.visuals.alpha), f_aiming_time, easing = SINE_EASING|EASE_OUT)
-
+	RegisterSignal(laser_beam, COMSIG_BEAM_LASER_CROSSED, PROC_REF(check_for_blockers))
 
 	if(do_after(user, f_aiming_time, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
 		if(!QDELETED(target))
@@ -512,6 +524,21 @@
 	target.overlays -= lockon_direction_icon
 	qdel(laser_beam)
 	aiming = FALSE
+
+/obj/item/weapon/gun/launcher/rocket/brute/proc/check_for_blockers(datum/beam/origin, atom/movable/AM)
+	SIGNAL_HANDLER
+	if(!ismob(AM))
+		return
+	var/mob/living/interloper = AM
+	if(interloper.stat == DEAD)
+		return
+
+	var/mob/living/living_guser = gun_user
+	playsound(living_guser, 'sound/weapons/smartgun_fail.ogg', 25)
+	to_chat(living_guser, SPAN_WARNING("There's someone in the way! [src] needs a clear path to fire."))
+	ADD_TRAIT(living_guser, TRAIT_INTERRUPT_DOAFTER, REF(src))
+	qdel(laser_beam)
+	return
 
 /obj/item/weapon/gun/launcher/rocket/brute/make_rocket(mob/user, drop_override = 0, empty = 1)
 	if(empty)

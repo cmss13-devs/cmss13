@@ -352,6 +352,10 @@
 // This item can't be implanted into someone, regardless of the size of the item.
 #define TRAIT_ITEM_NOT_IMPLANTABLE "t_item_not_implantable"
 
+// You may think this is GIGAJANK but it's the LEAST JANK way to interrupt a doafter externally that I can think of.
+// Removed once the doafter proc notices. Will be removed at the start of a doafter if it's somehow already there when that proc begins.
+#define TRAIT_INTERRUPT_DOAFTER "t_interrupt_doafter"
+
 //This item is being dissolved. Used by yautja_cleaner.
 #define TRAIT_ITEM_DISSOLVING "item_dissolving"
 

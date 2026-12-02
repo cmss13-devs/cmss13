@@ -130,7 +130,7 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 
 	// Banished xeno provide a burrowed larva on death to compensate
 	// Pre-drop xenos refund a larva on death.
-	if((banished && refunds_larva_if_banished) || (!SSobjectives.first_drop_complete && SSticker.mode.refund_early_xeno_death))
+	if((banished || (!SSobjectives.first_drop_complete && SSticker.mode.refund_early_xeno_death)) && refunds_larva_if_banished)
 		GLOB.hive_datum[hivenumber].stored_larva++
 		GLOB.hive_datum[hivenumber].hive_ui.update_burrowed_larva()
 

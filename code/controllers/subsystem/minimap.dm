@@ -314,8 +314,7 @@ SUBSYSTEM_DEF(minimaps)
 		if(cic_drawing)
 			var/icon/transmitted_icon = cic_drawing.icon
 			if(!cic_drawing.maptext)
-				transmitted_icon = icon(cic_drawing.icon)
-				transmitted_icon.Crop(1, 1, MINIMAP_PIXEL_SIZE, MINIMAP_PIXEL_SIZE)
+				transmitted_icon = get_drawing_snapshot(cic_drawing)
 			var/image/transmitted_copy = new(transmitted_icon, cic_drawing.icon_state, cic_drawing.layer, cic_drawing.dir)
 			transmitted_copy.pixel_x = cic_drawing.pixel_x
 			transmitted_copy.pixel_y = cic_drawing.pixel_y
@@ -781,6 +780,12 @@ SUBSYSTEM_DEF(minimaps)
 	blip.icon = icon('icons/ui_icons/minimap.dmi')
 	cic_drawings[hash] = blip
 	return blip
+
+/// Keep the drawing's lower-left origin when exporting the editable canvas to map pixels.
+/datum/controller/subsystem/minimaps/proc/get_drawing_snapshot(image/drawing)
+	var/icon/snapshot = icon(drawing.icon)
+	snapshot.Crop(1, 1, MINIMAP_PIXEL_SIZE, MINIMAP_PIXEL_SIZE)
+	return snapshot
 
 ///Default HUD screen minimap object
 /atom/movable/screen/minimap
@@ -2089,7 +2094,7 @@ SUBSYSTEM_DEF(minimaps)
 		var/atom/movable/screen/minimap/current_map = SSminimaps.fetch_minimap_object(current_z, flags, live, FALSE, drawing)
 		var/icon/flat_map = current_map?.publication_icon(user.client)
 		var/image/current_image = SSminimaps.get_drawing_image(current_z, minimap_flag)
-		var/icon/flat_drawing = current_image.icon
+		var/icon/flat_drawing = SSminimaps.get_drawing_snapshot(current_image)
 
 		if(!flat_map || !flat_drawing)
 			to_chat(user, SPAN_WARNING("A critical error has occurred!! Contact a coder."))

@@ -143,7 +143,7 @@
 
 	xeno.visible_message(SPAN_XENOWARNING("\The [xeno] starts to grow an ovipositor."),
 	SPAN_XENOWARNING("We start to grow an ovipositor...(takes 20 seconds, hold still)"))
-	if(!do_after(xeno, 20 SECONDS, INTERRUPT_NO_NEEDHAND, BUSY_ICON_FRIENDLY, numticks = 20) && xeno.check_plasma(plasma_cost))
+	if(!do_after(xeno, xeno.ovi_timer, INTERRUPT_NO_NEEDHAND, BUSY_ICON_FRIENDLY, numticks = 20) && xeno.check_plasma(plasma_cost))
 		return
 	if(!xeno.check_state())
 		return

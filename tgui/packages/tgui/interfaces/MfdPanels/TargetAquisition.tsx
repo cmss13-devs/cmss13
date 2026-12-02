@@ -128,7 +128,9 @@ const leftButtonGenerator = (
   const { firemissionSelected, setFiremissionSelected } =
     useTargetFiremissionSelect();
   const { weaponSelected, setWeaponSelected } = useWeaponSelectedState();
-  const weapons = data.equipment_data.filter((x) => x.is_weapon);
+  const weapons = data.equipment_data.filter(
+    (x) => x.is_weapon && x.is_interactable,
+  );
   const firemission_mapper = (x: number) => {
     if (x === 0) {
       return {

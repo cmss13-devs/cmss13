@@ -370,6 +370,7 @@
 		return
 
 	var/obj/item/m35_ammo_crate/crate = new(get_turf(src))
+	crate.desc = desc
 	if(!user.put_in_hands(crate, drop_on_fail = FALSE))
 		qdel(crate)
 		to_chat(user, SPAN_WARNING("You need a free hand to pick up [src]."))
@@ -378,6 +379,7 @@
 	forceMove(crate)
 	return TRUE
 
+// Hand held item version
 /obj/item/m35_ammo_crate
 	name = "\improper PGU-27A1 Multi-Purpose 35mm ammo crate"
 	desc = "A crate of 35mm ammunition for the M35 twin rotary cannons."
@@ -391,6 +393,16 @@
 	w_class = SIZE_HUGE
 	/// The original crate, with its current round count.
 	var/obj/structure/ship_ammo/heavygun/m35_minigun/stored_ammo
+
+/obj/item/m35_ammo_crate/get_examine_text(mob/user)
+	. = ..()
+	if(!stored_ammo)
+		return .
+	if(stored_ammo.equipment_type)
+		. += SPAN_NOTICE("Can be loaded into the <b>[initial(stored_ammo.equipment_type.name)]</b>.")
+	. += "It has [stored_ammo.ammo_count] round\s."
+	if(stored_ammo.has_ammo_stats)
+		. += "<a href='byond://?src=\ref[stored_ammo];list_stats=1'>\[See combat statistics]</a>"
 
 /obj/item/m35_ammo_crate/Destroy()
 	QDEL_NULL(stored_ammo)

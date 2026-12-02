@@ -1180,6 +1180,8 @@
 	point_cost = 0
 	gunnery_only = TRUE
 	transport_firemission_allowed = FALSE
+	is_interactable = FALSE
+	firing_sound = 'sound/effects/gau_incockpit.ogg'
 	detachable = FALSE
 	firing_delay = 10
 	shorthand = "M35"

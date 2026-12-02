@@ -88,6 +88,7 @@ export const DropshipGunnerConsole = () => {
                   ammoName={ammoName}
                   ammo={currentAmmo}
                   maxAmmo={totalAmmo}
+                  showAmmoBar
                   targetCount={cameras.length}
                   visibleTargetCount={visibleCameras.length}
                   latestTarget={latestCamera && getCameraCode(latestCamera)}

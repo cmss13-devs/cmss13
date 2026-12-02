@@ -12,6 +12,32 @@ const equipment_xs = [
 const equipment_ys = [
   120, 100, 100, 120, 100, 100, 260, 300, 340, 320, 320, 220,
 ];
+const equipment_text_xs = [
+  100, 120, 360, 380, 180, 320, 250, 250, 250, 100, 400, 250,
+];
+const equipment_text_ys = [
+  120, 60, 60, 120, 20, 20, 240, 280, 320, 320, 320, 190,
+];
+
+const M35_NOSE_MOUNT_POINT = 21;
+
+const getEquipmentPosition = (mountPoint: number) => {
+  if (mountPoint === M35_NOSE_MOUNT_POINT) {
+    return { x: 240, y: 40, textX: 250, textY: 6 };
+  }
+
+  const index = mountPoint - 1;
+  if (index < 0 || index >= equipment_xs.length) {
+    return;
+  }
+
+  return {
+    x: equipment_xs[index],
+    y: equipment_ys[index],
+    textX: equipment_text_xs[index],
+    textY: equipment_text_ys[index],
+  };
+};
 
 const DrawWeapon = (props: { readonly x: number; readonly y: number }) => {
   return (
@@ -38,13 +64,6 @@ const DrawEquipmentBox = (props: {
   );
 };
 
-const equipment_text_xs = [
-  100, 120, 360, 380, 180, 320, 250, 250, 250, 100, 400, 250,
-];
-const equipment_text_ys = [
-  120, 60, 60, 120, 20, 20, 240, 280, 320, 320, 320, 190,
-];
-
 const DrawWeaponText = (props: {
   readonly x: number;
   readonly y: number;
@@ -69,16 +88,17 @@ const DrawWeaponText = (props: {
 };
 
 const DrawWeaponEquipment = (props: DropshipEquipment) => {
+  const position = getEquipmentPosition(props.mount_point);
+  if (!position) {
+    return null;
+  }
+
   return (
     <>
-      <DrawWeapon
-        key={props.mount_point}
-        x={equipment_xs[props.mount_point - 1]}
-        y={equipment_ys[props.mount_point - 1]}
-      />
+      <DrawWeapon key={props.mount_point} x={position.x} y={position.y} />
       <DrawWeaponText
-        x={equipment_text_xs[props.mount_point - 1]}
-        y={equipment_text_ys[props.mount_point - 1]}
+        x={position.textX}
+        y={position.textY}
         desc={props.shorthand}
         sub_desc={`${
           props.shorthand === 'MSL'
@@ -91,16 +111,17 @@ const DrawWeaponEquipment = (props: DropshipEquipment) => {
 };
 
 const DrawMiscEquipment = (props: DropshipEquipment) => {
+  const position = getEquipmentPosition(props.mount_point);
+  if (!position) {
+    return null;
+  }
+
   return (
     <>
-      <DrawEquipmentBox
-        key={props.mount_point}
-        x={equipment_xs[props.mount_point - 1]}
-        y={equipment_ys[props.mount_point - 1]}
-      />
+      <DrawEquipmentBox key={props.mount_point} x={position.x} y={position.y} />
       <DrawWeaponText
-        x={equipment_text_xs[props.mount_point - 1]}
-        y={equipment_text_ys[props.mount_point - 1]}
+        x={position.textX}
+        y={position.textY}
         desc={props.shorthand ?? props.name}
       />
     </>

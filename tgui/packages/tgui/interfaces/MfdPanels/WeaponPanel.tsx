@@ -1,7 +1,7 @@
 import { range } from 'common/collections';
 import type { ReactNode } from 'react';
 import { useBackend } from 'tgui/backend';
-import { Box, Icon, Stack } from 'tgui/components';
+import { Box, Icon, ProgressBar, Stack } from 'tgui/components';
 
 import type { DropshipEquipment } from '../DropshipWeaponsConsole';
 import { MfdPanel, type MfdProps } from './MultifunctionDisplay';
@@ -57,6 +57,7 @@ export const WeaponPanelDisplay = ({
   visibleTargetCount,
   latestTarget,
   readoutStatus,
+  showAmmoBar = false,
   showActions = false,
   accent = '#00e94e',
   ...ammoProps
@@ -65,12 +66,25 @@ export const WeaponPanelDisplay = ({
   visibleTargetCount: number;
   latestTarget?: string;
   readoutStatus?: ReactNode;
+  showAmmoBar?: boolean;
   showActions?: boolean;
   accent?: string;
 }) => (
   <Box className="WeaponPanelDisplay">
     <Box className="WeaponPanelReadout">
       <WeaponAmmoReadout {...ammoProps} />
+      {showAmmoBar && (
+        <ProgressBar
+          value={
+            ammoProps.maxAmmo ? (ammoProps.ammo ?? 0) / ammoProps.maxAmmo : 0
+          }
+          color={accent}
+          height="0.65em"
+          title="Ammunition remaining"
+        >
+          {null}
+        </ProgressBar>
+      )}
     </Box>
     {readoutStatus && <Box className="WeaponPanelStatus">{readoutStatus}</Box>}
     <svg
@@ -209,6 +223,7 @@ export const WeaponMfdPanel = (props: MfdProps) => {
               Math.min(5, data.targets_data.length - targetOffset),
             )}
             latestTarget={getLastTargetName(data)}
+            showAmmoBar
             showActions
           />
         ) : (

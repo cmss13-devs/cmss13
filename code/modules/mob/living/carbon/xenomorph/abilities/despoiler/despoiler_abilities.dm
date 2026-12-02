@@ -25,7 +25,7 @@
 XENO_ABILITY_STATS(acid_barrage, datum/action/xeno_action/activable/acid_barrage)
 	return list(
 		XENO_STAT_NUMBER(max_volley, "Fully charged shots"),
-		XENO_STAT_VALUE("Maximum Hypertension bonus shots", XENO_ABILITY_VALUE(ability, max_charges_to_consume) * XENO_ABILITY_VALUE(ability, extra_shots_per_charge), null, "."),
+		XENO_STAT_VALUE("Maximum bonus shots", XENO_ABILITY_VALUE(ability, max_charges_to_consume) * XENO_ABILITY_VALUE(ability, extra_shots_per_charge), null, "."),
 		XENO_STAT_NUMBER(max_charges_to_consume, "Maximum Hypertension consumed"),
 	) + projectile_stats(/datum/ammo/xeno/acid/despoiler)
 

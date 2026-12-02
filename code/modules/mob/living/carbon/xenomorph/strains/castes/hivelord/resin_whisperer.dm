@@ -62,6 +62,16 @@
 	xeno_cooldown_fail = 0.5 // She specializes in this, which is why she adapts better after mistakes.
 	build_speed_mod = 1 // Updated dynamically based on the distance to the target.
 
+
+// You can still 'use' this ability even if you lack the plasma to build with it, which only allows you to manage nodes.
+/datum/action/xeno_action/activable/secrete_resin/remote/can_use_action()
+	if(!owner)
+		return FALSE
+	var/mob/living/carbon/xenomorph/xeno = owner
+	if(xeno && !xeno.is_mob_incapacitated() && !HAS_TRAIT(xeno, TRAIT_DAZED) && xeno.body_position == STANDING_UP && !xeno.buckled)
+		return TRUE
+	return FALSE
+
 /datum/action/xeno_action/activable/secrete_resin/remote/use_ability(atom/target_atom, mods)
 	var/mob/living/carbon/xenomorph/remote_xeno = owner
 	if(!remote_xeno.selected_resin)
@@ -71,7 +81,7 @@
 		to_chat(owner, SPAN_XENONOTICE("We must be standing on weeds to establish a connection to the resin."))
 		return
 
-	if(!action_cooldown_check())
+	if(!action_cooldown_check() || remote_xeno.plasma_stored < plasma_cost)
 		return remote_xeno.handle_building_node(target_atom, remote_xeno.selected_resin)
 
 	if(mods[CLICK_CATCHER])

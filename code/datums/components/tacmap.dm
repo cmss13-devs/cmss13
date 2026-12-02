@@ -175,6 +175,7 @@
 	if(map_holder?.map?.target != targetted_zlevel)
 		QDEL_NULL(map_holder)
 		map_holder = new(null, targetted_zlevel, minimap_flag, drawing=drawing, coordinate_console=get_coordinate_console())
+		map_holder.map.update_drawing_overlay(show_cic_drawings = FALSE)
 	QDEL_NULL(ceiling_layer)
 	var/matrix/transform = matrix()
 	transform.Translate(-32, 64) // Don't know why we're needing to do this

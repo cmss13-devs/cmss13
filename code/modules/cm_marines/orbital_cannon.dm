@@ -593,12 +593,16 @@ GLOBAL_LIST_EMPTY(orbital_cannon_cancellation)
 
 /obj/structure/ob_ammo/warhead/cluster/get_tacmap_radius()
 	// this factors in the outer limit of the cluster's explosion for the general overall area
+	if(explosion_power <= 0)
+		return cluster_range * sqrt(2)
 	return cluster_range * sqrt(2) + explosion_power / max(explosion_falloff, explosion_power / 100)
 
 /obj/structure/ob_ammo/warhead/cluster/get_tacmap_duration()
 	return ..() + total_amount * delay_between_clusters + 5 SECONDS
 
 /obj/structure/ob_ammo/warhead/cluster/warhead_impact(turf/target, obj/structure/ob_ammo/warhead/warhead)
+	if(!tacmap_warning)
+		start_tacmap_warning(target, 0)
 	. = ..()
 	if (!.)
 		return

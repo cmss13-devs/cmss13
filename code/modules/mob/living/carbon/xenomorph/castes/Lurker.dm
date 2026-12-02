@@ -270,8 +270,8 @@
 	xeno.recalculate_speed()
 
 	var/datum/behavior_delegate/lurker_base/behavior = xeno.behavior_delegate
-	start_duration_display(invis_duration)
 	behavior.on_invisibility()
+	start_duration_display(invis_duration)
 
 	var/datum/action/xeno_action/activable/pounce/lurker/buffed_pounce = get_action(xeno, /datum/action/xeno_action/activable/pounce/lurker)
 	buffed_pounce.display_buffed = TRUE
@@ -319,8 +319,8 @@
 		recharge_time = behavior.invis_recharge_time - remaining * refund_multiplier * behavior.invis_recharge_time
 	apply_cooldown_override(recharge_time)
 
-	end_duration_display()
 	behavior.on_invisibility_off()
+	end_duration_display()
 	var/datum/action/xeno_action/activable/pounce/lurker/buffed_pounce = get_action(xeno, /datum/action/xeno_action/activable/pounce/lurker)
 	buffed_pounce.display_buffed = FALSE
 

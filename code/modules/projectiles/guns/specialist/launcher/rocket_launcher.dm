@@ -444,10 +444,12 @@
 
 	current_mag = /obj/item/ammo_magazine/rocket/brute
 	skill_locked = TRUE
-	var/f_aiming_time = 15 SECONDS
+	var/f_aiming_time = 4 SECONDS
 	var/aiming = FALSE
 	var/aim_range = 5
 	var/datum/beam/laser_beam
+	var/image/lockon_icon
+	var/image/lockon_direction_icon
 
 /obj/item/weapon/gun/launcher/rocket/brute/Initialize()
 	. = ..()
@@ -505,10 +507,9 @@
 	aiming = TRUE
 	var/beam = "laser_beam_guided"
 	var/lockon = "sniper_lockon_guided"
-	var/image/lockon_icon = image(icon = 'icons/effects/Targeted.dmi', icon_state = lockon)
+	lockon_icon = image(icon = 'icons/effects/Targeted.dmi', icon_state = lockon)
 	target.overlays += lockon_icon
 
-	var/image/lockon_direction_icon
 	lockon_direction_icon = image(icon = 'icons/effects/Targeted.dmi', icon_state = "[lockon]_direction", dir = get_cardinal_dir(target, user))
 	target.overlays += lockon_direction_icon
 	laser_beam = target.beam(user, beam, 'icons/effects/beam.dmi', (f_aiming_time + 1 SECONDS), beam_type = /obj/effect/ebeam/laser/intense)
@@ -538,6 +539,8 @@
 	to_chat(living_guser, SPAN_WARNING("There's someone in the way! [src] needs a clear path to fire."))
 	ADD_TRAIT(living_guser, TRAIT_INTERRUPT_DOAFTER, REF(src))
 	qdel(laser_beam)
+	qdel(lockon_icon)
+	qdel(lockon_direction_icon)
 	return
 
 /obj/item/weapon/gun/launcher/rocket/brute/make_rocket(mob/user, drop_override = 0, empty = 1)

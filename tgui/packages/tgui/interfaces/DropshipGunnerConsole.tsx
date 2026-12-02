@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useBackend } from 'tgui/backend';
-import { Box } from 'tgui/components';
+import { Box, Icon } from 'tgui/components';
 import { Window } from 'tgui/layouts';
 
 import { CameraView } from './MfdPanels/CameraPanel';
@@ -70,15 +70,28 @@ export const DropshipGunnerConsole = () => {
                 borderColor: 'var(--gunner-accent)',
                 onClick: () => act('change_camera', { cameraId: camera.id }),
               }))}
-              bottomButtons={[
+              topButtons={[
+                {},
+                {},
+                {},
+                {},
                 page > 0
-                  ? { children: 'PREV', onClick: () => setCameraPage(page - 1) }
+                  ? {
+                      children: <Icon name="arrow-up" />,
+                      onClick: () => setCameraPage(page - 1),
+                    }
                   : {},
+              ]}
+              bottomButtons={[
+                {},
                 {},
                 {},
                 {},
                 page + 1 < pageCount
-                  ? { children: 'NEXT', onClick: () => setCameraPage(page + 1) }
+                  ? {
+                      children: <Icon name="arrow-down" />,
+                      onClick: () => setCameraPage(page + 1),
+                    }
                   : {},
               ]}
             >

@@ -179,11 +179,8 @@
 	. += "Walking Speed: +[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_INVIS) ? (speed_buff * 100) : 0]%"
 	if(invis_start_time != -1) // Invisible
 		. += "Invisibility Remaining: [(invis_duration - (world.time - invis_start_time)) / 10] seconds."
-	if(!bound_xeno.client?.prefs.show_cooldown_messages)
-		return
-	if(cd_timer_id == TIMER_ID_NULL) // Recharged
-		. += "Invisibility Recharge: Ready."
-	. += "Invisibility Recharge: [timeleft(cd_timer_id) / 10] seconds." // Recharging
+	if(cd_timer_id != TIMER_ID_NULL)
+		. += "Invisibility Recharge: [timeleft(cd_timer_id) / 10] seconds." // Recharging
 
 /datum/behavior_delegate/lurker_base/proc/ats_lurker()
 	var/datum/action/xeno_action/onclick/lurker_invisibility/ability_action = get_action(bound_xeno, /datum/action/xeno_action/onclick/lurker_invisibility)

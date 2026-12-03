@@ -288,28 +288,28 @@
 			status += "MISSING!"
 		else if(org.status & (LIMB_ROBOT|LIMB_SYNTHSKIN))
 			switch(brutedamage)
-				if(1 to 9)
+				if(1 to 10)
 					status += "scratched"
-				if(10 to 19)
+				if(10 to 20)
+					status += "dinged"
+				if(20 to 30)
 					status += "dented"
-				if(20 to 39)
-					status += "battered"
-				if(40 to 59)
+				if(30 to 40)
+					status += "sparking"
+				if(40 to INFINITY)
 					status += "mangled"
-				if(60 to INFINITY)
-					status += "crumbling"
 
 			switch(burndamage)
-				if(1 to 9)
+				if(1 to 10)
 					status += "discolored"
-				if(10 to 19)
+				if(10 to 20)
 					status += "singed"
-				if(20 to 39)
+				if(20 to 30)
 					status += "scorched"
-				if(40 to 59)
+				if(30 to 40)
+					status += "smoking"
+				if(40 to INFINITY)
 					status += "charred"
-				if(60 to INFINITY)
-					status += "melted"
 
 		else
 			if(org.status & LIMB_MUTATED)
@@ -317,28 +317,28 @@
 			if(halloss > 0)
 				status += "tingling"
 			switch(brutedamage)
-				if(1 to 9)
+				if(1 to 10)
 					status += "tender"
-				if(10 to 19)
+				if(10 to 20)
 					status += "bruised"
-				if(20 to 39)
+				if(20 to 30)
+					status += "beaten"
+				if(30 to 40)
 					status += "battered"
-				if(40 to 59)
+				if(40 to INFINITY)
 					status += "mangled"
-				if(60 to INFINITY)
-					status += "gored to the bone"
 
 			switch(burndamage)
-				if(1 to 9)
+				if(1 to 10)
 					status += "stinging"
-				if(10 to 19)
+				if(10 to 20)
 					status += "blistered"
-				if(20 to 39)
+				if(20 to 30)
 					status += "peeling away"
-				if(40 to 59)
-					status += "crusted over"
-				if(60 to INFINITY)
-					status += "charred to the bone"
+				if(30 to 40)
+					status += "crusting over"
+				if(40 to INFINITY)
+					status += "charred"
 
 		if(org.get_incision_depth()) //Unindented because robotic and severed limbs may also have surgeries performed upon them.
 			status += "cut open"

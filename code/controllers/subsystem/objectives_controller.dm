@@ -83,6 +83,12 @@ SUBSYSTEM_DEF(objectives)
 /datum/controller/subsystem/objectives/proc/on_marine_landing()
 	SIGNAL_HANDLER
 	first_drop_complete = TRUE
+
+	for(var/hivenumber in 1 to GLOB.hive_datum.len)	//Refunds all xenos who died prior to first drop
+		GLOB.hive_datum[hivenumber].stored_larva += GLOB.hive_datum[hivenumber].stored_death
+		GLOB.hive_datum[hivenumber].stored_death = 0
+		GLOB.hive_datum[hivenumber].hive_ui.update_burrowed_larva()
+
 	UnregisterSignal(SSdcs, COMSIG_GLOB_DS_FIRST_LANDED)
 
 /datum/controller/subsystem/objectives/proc/announce_stats()

@@ -1168,11 +1168,11 @@ SUBSYSTEM_DEF(minimaps)
 		marker_flags = new_marker_flags
 
 /datum/action/minimap/Destroy()
+	. = ..() // Parent will perform remove_from
 	map = null
 	locator_override = null
 	QDEL_NULL(locator)
 	QDEL_NULL_LIST(tool_references)
-	return ..()
 
 /datum/action/minimap/action_activate()
 	. = ..()
@@ -1246,7 +1246,7 @@ SUBSYSTEM_DEF(minimaps)
 			owner.client.remove_from_screen(tool_references)
 			QDEL_NULL_LIST(tool_references)
 			UnregisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED)
-		map.stop_polling -= owner
+		map?.stop_polling -= owner
 		// Hide ceiling protection toggle action when minimap closes
 		var/datum/action/minimap_ceiling/ceiling_action = locate() in owner.actions
 		ceiling_action?.hide_from(owner)
@@ -1260,7 +1260,7 @@ SUBSYSTEM_DEF(minimaps)
 	SIGNAL_HANDLER
 
 	if(minimap_displayed)
-		map.stop_polling -= owner
+		map?.stop_polling -= owner
 		target.remove_from_screen(map)
 		map = SSminimaps.fetch_minimap_object(map.target, map.minimap_flags, map.live, FALSE, map.drawing, ceiling_setting)
 		target.add_to_screen(map)
@@ -2077,6 +2077,10 @@ SUBSYSTEM_DEF(minimaps)
 	announce(user)
 
 /atom/movable/screen/minimap_tool/update/proc/announce(mob/user)
+	var/flags = linked_map.minimap_flags
+	var/live = linked_map.live
+	var/drawing = linked_map.drawing
+
 	// Trigger a refresh of all non-live minimaps with new drawings
 	SSminimaps.refresh_static_minimaps(minimap_flag)
 
@@ -2089,13 +2093,13 @@ SUBSYSTEM_DEF(minimaps)
 		if(!client || !client.mob)
 			continue
 		var/mob/client_mob = client.mob
-		if(linked_map.minimap_flags & get_minimap_flag_for_faction(client_mob.faction))
+		if(flags & get_minimap_flag_for_faction(client_mob.faction))
 			faction_clients += client
 		else if(client_mob.faction == FACTION_NEUTRAL && isobserver(client_mob))
 			faction_clients += client
 		else if(isxeno(client_mob))
 			var/mob/living/carbon/xenomorph/xeno = client_mob
-			if(linked_map.minimap_flags & get_minimap_flag_for_faction(xeno.hivenumber))
+			if(flags & get_minimap_flag_for_faction(xeno.hivenumber))
 				faction_clients += client
 
 	// Figure out the lowest Z
@@ -2108,7 +2112,7 @@ SUBSYSTEM_DEF(minimaps)
 	var/alist/flat_maps = alist()
 	var/alist/flat_drawings = alist()
 	do
-		var/atom/movable/screen/minimap/current_map = SSminimaps.fetch_minimap_object(current_z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing)
+		var/atom/movable/screen/minimap/current_map = SSminimaps.fetch_minimap_object(current_z, flags, live, FALSE, drawing)
 		var/icon/flat_map = icon(user.client.RenderIcon(current_map))
 
 		var/image/current_image = SSminimaps.get_drawing_image(current_z, minimap_flag)
@@ -2135,7 +2139,7 @@ SUBSYSTEM_DEF(minimaps)
 		flat_drawings[current_z] = new_drawing
 	while(SSmapping.same_z_map(current_z, ++current_z))
 
-	if(linked_map.minimap_flags & MINIMAP_FLAG_ALL_XENOS)
+	if(flags & MINIMAP_FLAG_ALL_XENOS)
 		// Store the data
 		GLOB.xeno_flat_tacmap_data += list(flat_maps)
 		GLOB.xeno_drawing_tacmap_data += list(flat_drawings)
@@ -2198,6 +2202,8 @@ SUBSYSTEM_DEF(minimaps)
 	return TRUE
 
 /atom/movable/screen/minimap_tool/up/simple/clicked(mob/user, list/modifiers)
+	if(QDELETED(src))
+		return // Seemingly even if we're removed from user's screen its still possible for them to click the deleted button while its getting recreated
 	if(!SSmapping.same_z_map(linked_map.target, linked_map.target+1))
 		to_chat(user, SPAN_WARNING("This is already the highest Z-level."))
 		return
@@ -2220,6 +2226,8 @@ SUBSYSTEM_DEF(minimaps)
 	return TRUE
 
 /atom/movable/screen/minimap_tool/down/simple/clicked(mob/user, list/modifiers)
+	if(QDELETED(src))
+		return // Seemingly even if we're removed from user's screen its still possible for them to click the deleted button while its getting recreated
 	if(!SSmapping.same_z_map(linked_map.target, linked_map.target-1))
 		to_chat(user, SPAN_WARNING("This is already the lowest Z-level."))
 		return
@@ -2231,6 +2239,8 @@ SUBSYSTEM_DEF(minimaps)
 /atom/movable/screen/minimap_tool/proc/update_shown_map(mob/user, atom/movable/screen/minimap/new_linked_map)
 	if(!user.client)
 		return // Is this even possible?
+	if(!new_linked_map)
+		CRASH("update_shown_map called with a null new_linked_map!")
 
 	user.client.remove_from_screen(linked_map)
 	user.client.add_to_screen(new_linked_map)
@@ -2245,6 +2255,11 @@ SUBSYSTEM_DEF(minimaps)
 	icon_state = "update"
 
 /atom/movable/screen/minimap_tool/change_map/clicked(mob/user, list/mods)
+	if(QDELETED(src))
+		return // Seemingly even if we're removed from user's screen its still possible for them to click the deleted button while its getting recreated
+
+	var/ground_zs = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+	var/ship_zs = SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
 	var/atom/movable/screen/minimap/new_linked_map
 	if(SSmapping.level_has_any_trait(linked_map.target, list(ZTRAIT_GROUND)))
@@ -2252,19 +2267,23 @@ SUBSYSTEM_DEF(minimaps)
 			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.add_to_screen(map.locator)
-		else
-			new_linked_map = SSminimaps.fetch_minimap_object(SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)[1], linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+		else if(length(ship_zs))
+			new_linked_map = SSminimaps.fetch_minimap_object(ship_zs[1], linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.remove_from_screen(map.locator)
+		else
+			return
 	else
 		if(SSmapping.level_has_any_trait(user.z, list(ZTRAIT_GROUND)))
 			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.add_to_screen(map.locator)
-		else
-			new_linked_map = SSminimaps.fetch_minimap_object(SSmapping.levels_by_trait(ZTRAIT_GROUND)[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+		else if(length(ground_zs))
+			new_linked_map = SSminimaps.fetch_minimap_object(ground_zs[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.remove_from_screen(map.locator)
+		else
+			return
 
 	update_shown_map(user, new_linked_map)
 

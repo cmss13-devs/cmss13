@@ -9,6 +9,7 @@
 /datum/game_mode/colonialmarines/forward_base
 	name = GAMEMODE_FORWARD_BASE
 	config_tag = GAMEMODE_FORWARD_BASE
+	taskbar_icon = 'icons/taskbar/gml_forwardbase.png'
 	votable = TRUE
 	max_players = 70
 	var/hive_pylon_timer

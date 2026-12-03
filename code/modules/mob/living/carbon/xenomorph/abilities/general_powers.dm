@@ -303,7 +303,7 @@
 
 	. = list()
 	.["selected_resin"] = xeno.selected_resin
-
+	.["nodes"] = length(xeno.current_building_nodes) ? length(xeno.current_building_nodes) : 0
 
 /datum/action/xeno_action/onclick/choose_resin/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -311,9 +311,11 @@
 		ui = new(user, src, "ChooseResin", "Choose Resin")
 		ui.set_autoupdate(FALSE)
 		ui.open()
+		RegisterSignal(owner, list(COMSIG_XENO_BUILDING_NODE_CLEARED, COMSIG_XENO_BUILDING_NODE_DESTROYED, COMSIG_XENO_CREATE_BUILDING_NODE, COMSIG_XENO_FINISH_BUILDING), PROC_REF(tgui_interact), ui)
 
 /datum/action/xeno_action/onclick/choose_resin/Destroy()
 	SStgui.close_uis(src)
+	UnregisterSignal(owner, list(COMSIG_XENO_BUILDING_NODE_CLEARED, COMSIG_XENO_BUILDING_NODE_DESTROYED, COMSIG_XENO_CREATE_BUILDING_NODE, COMSIG_XENO_FINISH_BUILDING))
 	return ..()
 
 /datum/action/xeno_action/onclick/choose_resin/ui_state(mob/user)
@@ -336,6 +338,11 @@
 			//update the button's overlay with new choice
 			update_button_icon(selected_type, to_chat=TRUE)
 			xeno.selected_resin = selected_type
+			. = TRUE
+		if("clear_nodes")
+			if(length(xeno.current_building_nodes))
+				to_chat(xeno, SPAN_XENONOTICE("We clear [length(xeno.current_building_nodes)] psychic marks from our mind."))
+				QDEL_NULL_LIST(xeno.current_building_nodes)
 			. = TRUE
 		if("refresh_ui")
 			. = TRUE
@@ -1011,7 +1018,7 @@
 		qdel(structure_template)
 		return FALSE
 
-	xeno.use_plasma(400)
+	xeno.use_plasma(100)
 	xeno.place_construction(target_turf, structure_template)
 
 	return ..()

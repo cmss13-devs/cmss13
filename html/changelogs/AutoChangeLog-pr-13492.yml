@@ -1,0 +1,5 @@
+author: "Venuska1117"
+delete-after: True
+changes:
+  - bugfix: "Fixed Lurker status timer runtime."
+  - bugfix: "Fix duration timer not ending ongoing timer, causing it to end timer sooner than it should."

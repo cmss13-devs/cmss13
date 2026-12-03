@@ -354,7 +354,8 @@
 	if(isobserver(mover) || istype(mover, /obj/projectile))
 		return TRUE
 
-	var/fdir = get_dir(mover, src)
+	var/atom/movement_origin = oldloc == mover.loc ? mover : oldloc
+	var/fdir = get_dir(movement_origin, src)
 	if (!fdir)
 		return TRUE
 
@@ -381,7 +382,7 @@
 	if(!mover.move_intentionally)
 		// Check objects in adjacent turf EAST/WEST
 		if(fd1 && fd1 != fdir)
-			var/turf/T = get_step(mover, fd1)
+			var/turf/T = get_step(movement_origin, fd1)
 			if (T.BlockedExitDirs(mover, fd2) || T.BlockedPassDirs(mover, fd1))
 				blocking_dir |= fd1
 				if ((!fd1 || blocking_dir & fd1) && (!fd2 || blocking_dir & fd2))
@@ -398,7 +399,7 @@
 
 		// Check for borders in adjacent turf NORTH/SOUTH
 		if(fd2 && fd2 != fdir)
-			var/turf/T = get_step(mover, fd2)
+			var/turf/T = get_step(movement_origin, fd2)
 			if (T.BlockedExitDirs(mover, fd1) || T.BlockedPassDirs(mover, fd2))
 				blocking_dir |= fd2
 				if ((!fd1 || blocking_dir & fd1) && (!fd2 || blocking_dir & fd2))

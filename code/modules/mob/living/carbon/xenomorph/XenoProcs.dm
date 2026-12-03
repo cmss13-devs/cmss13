@@ -147,8 +147,16 @@
 
 	. += ""
 
+/mob/living/carbon/xenomorph/proc/check_ability_lockout()
+	if(hive && !COOLDOWN_FINISHED(hive, ability_lockout))
+		to_chat(src, SPAN_XENOWARNING("The psychic shock of a core going down prevents us from using our abilities for [round(COOLDOWN_SECONDSLEFT(hive, ability_lockout), 0.1)] more seconds!"))
+		return FALSE
+	return TRUE
+
 //A simple handler for checking your state. Used in pretty much all the procs.
 /mob/living/carbon/xenomorph/proc/check_state(permissive = FALSE)
+	if(!check_ability_lockout())
+		return FALSE
 	if(!permissive)
 		if(is_mob_incapacitated() || body_position == LYING_DOWN || buckled || evolving || !isturf(loc))
 			to_chat(src, SPAN_WARNING("We cannot do this in our current state."))

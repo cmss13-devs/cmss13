@@ -270,7 +270,12 @@
 	linked_hive.evolution_bonus++
 	var/datum/game_mode/bug_hunt/mode = SSticker.mode
 	mode.destroyed_hive_cores++
-	xeno_announcement("Our hive core at [get_area_name(src)] has been destroyed! Our remaining sisters will evolve faster, and our hive can support one more sister. Vengeance!", linked_hive.hivenumber, XENO_GENERAL_ANNOUNCE)
+	COOLDOWN_START(linked_hive, ability_lockout, 1.5 MINUTES)
+	for(var/mob/living/carbon/xenomorph/xeno as anything in linked_hive.totalXenos)
+		for(var/datum/action/xeno_action/active_toggle/toggle in xeno.actions)
+			if(toggle.action_active)
+				toggle.disable_toggle()
+	xeno_announcement("Our hive core at [get_area_name(src)] has been destroyed! The psychic shock prevents us from using our abilities! Vengeance!", linked_hive.hivenumber, XENO_GENERAL_ANNOUNCE)
 
 /obj/effect/alien/resin/special/pylon/core/Initialize(mapload, datum/hive_status/hive_ref)
 	. = ..()

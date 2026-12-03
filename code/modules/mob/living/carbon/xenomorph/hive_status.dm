@@ -62,6 +62,7 @@
 	var/evolution_rate = 3 // Only has use if dynamic_evolution is false
 	var/evolution_bonus = 0
 	var/evolution_locked = FALSE
+	COOLDOWN_DECLARE(ability_lockout)
 
 	var/allow_no_queen_actions = FALSE
 	var/allow_no_queen_evo = FALSE

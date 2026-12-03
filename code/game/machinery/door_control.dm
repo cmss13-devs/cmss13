@@ -333,6 +333,7 @@
 // Hybrisa lockdown announcements
 
 /obj/structure/machinery/door_control/colony_lockdown
+	tacmap_icon = "button"
 	var/used = FALSE
 	var/colony_lockdown_time = 25 MINUTES
 
@@ -350,6 +351,7 @@
 // Research
 
 /obj/structure/machinery/door_control/research_lockdown
+	tacmap_icon = "button"
 	var/used = FALSE
 	var/colony_lockdown_time = 10 MINUTES
 
@@ -948,3 +950,20 @@
 
 /obj/structure/machinery/door_control/dropship_ramp_dummy/attack_alien(mob/living/carbon/xenomorph/xeno)
 	return linked_ramp_control.attack_alien(xeno)
+
+/obj/structure/machinery/door_control/abyssal_lockdown
+	var/used = FALSE
+	var/colony_lockdown_time = 5 MINUTES
+
+/obj/structure/machinery/door_control/abyssal_lockdown/use_button(mob/living/user,force)
+	if(world.time < SSticker.mode.round_time_lobby + colony_lockdown_time)
+		to_chat(user, SPAN_WARNING("The station-wide emergency lockdown cannot be lifted yet. Please wait another [floor((SSticker.mode.round_time_lobby + colony_lockdown_time-world.time)/600)] minutes before trying again."))
+		return
+	if(used)
+		to_chat(user, SPAN_WARNING("The station-wide emergency lockdown has already been lifted."))
+		return
+	. = ..()
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_ABYSSAL_LOCKDOWN)
+	marine_announcement("The station-wide emergency lockdown has been lifted.")
+	xeno_announcement("We sense the encroachment of new hosts upon our metal hive.")
+	used = TRUE

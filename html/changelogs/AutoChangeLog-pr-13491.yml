@@ -1,0 +1,5 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - qol: "Added hypertension resource cost to strain information panel for caustic_embrace and acid_barrage"
+  - qol: "caustic_embrace range information is now on one line"

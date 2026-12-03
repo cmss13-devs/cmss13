@@ -46,6 +46,7 @@
 #define MAP_CAPE_RIVER "Cape River Mining Colony"
 #define MAP_LV1021_FALCONS_FURY "LV-1021: Operation Falcon's Fury"
 #define MAP_FIRE_COLONY "LV-376 Charon's Crucible"//heavily modified ice colony V2 - low-medium pop
+#define MAP_CONAM_81_ABYSSAL "Abyssal Station 81"
 #define MAP_CHINOOK "Chinook 91 GSO" //admin level
 #define MAP_ROSTOCK "SSV Rostock" //UPP Warship
 #define MAP_HUNTERSHIP "Hunter Ship"

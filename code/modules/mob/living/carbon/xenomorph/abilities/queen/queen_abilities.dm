@@ -44,8 +44,8 @@
 XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	var/close_range = /datum/caste_datum/queen::screech_close_range
 	var/far_range = /datum/caste_datum/queen::screech_range - 1
-	var/close_stun = /datum/caste_datum/queen::screech_close_stun * GLOBAL_STATUS_MULTIPLIER * 0.1
-	var/far_stun = /datum/caste_datum/queen::screech_far_stun * GLOBAL_STATUS_MULTIPLIER * 0.1
+	var/close_stun = /datum/caste_datum/queen::screech_close_cc * GLOBAL_STATUS_MULTIPLIER * 0.1
+	var/far_stun = /datum/caste_datum/queen::screech_far_cc * GLOBAL_STATUS_MULTIPLIER * 0.1
 	return list(
 		xeno_stat_row("Close stun and knockdown", list(xeno_description_value(close_stun, "crowd_control"), "s within ", xeno_description_value(close_range), " tiles.")),
 		xeno_stat_row("Distant stun", list(xeno_description_value(far_stun, "crowd_control"), "s, up to ", xeno_description_value(far_range), " tiles.")),

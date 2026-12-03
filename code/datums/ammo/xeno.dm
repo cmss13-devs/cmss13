@@ -40,8 +40,8 @@
 
 	neuro_callback = CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(apply_neuro))
 
-/proc/apply_neuro(mob/living/target_mob, power, drain, insta_neuro = FALSE, drain_stims = FALSE, drain_medchems = FALSE, apply_effect = TRUE)
-	if(skillcheck(target_mob, SKILL_ENDURANCE, SKILL_ENDURANCE_MAX) && !insta_neuro)
+/proc/apply_neuro(mob/living/target_mob, power, drain, queen_neuro = FALSE, drain_stims = FALSE, drain_medchems = FALSE, mob/spitter)
+	if(skillcheck(target_mob, SKILL_ENDURANCE, SKILL_ENDURANCE_MAX) && !queen_neuro)
 		target_mob.visible_message(SPAN_DANGER("[target_mob] withstands the neurotoxin!"))
 		return //endurance 5 makes you immune to weak neurotoxin
 	if(ishuman(target_mob))
@@ -55,18 +55,14 @@
 		if(drain_medchems)
 			for(var/datum/reagent/medical/med in human.reagents.reagent_list)
 				human.reagents.remove_reagent(med.id, drain, TRUE)
-	if(!apply_effect)
-		return
-
-	if(!apply_effect)
-		return
 
 	if(!isxeno(target_mob))
-		if(insta_neuro)
-			if(target_mob.GetKnockDownDuration() < 3) // Why are you not using KnockDown(3) ? Do you even know 3 is SIX seconds ? So many questions left unanswered.
-				target_mob.KnockDown(power)
-				target_mob.Stun(power)
-				return
+		if(queen_neuro)
+			var/mob/living/carbon/xenomorph/queen/queen_spitter = spitter
+			var/datum/caste_datum/queen/queen_caste = queen_spitter.caste
+			new /datum/effects/xeno_slow(target_mob, spitter, ttl = queen_caste.screech_close_cc SECONDS)
+			target_mob.apply_effect(power, DAZE)
+			return
 
 		if(ishuman(target_mob))
 			target_mob.apply_effect(4, SUPERSLOW)
@@ -127,14 +123,14 @@
 	name = "neurotoxic spit"
 	icon_state = "neurotoxin"
 	spit_cost = 50
-	effect_power = 2
+	effect_power = 3
 	drain_power = 4
 
 	accuracy = HIT_ACCURACY_TIER_5*2
 	max_range = 6 - 1
 
-/datum/ammo/xeno/toxin/queen/on_hit_mob(mob/target_mob,obj/projectile/projectile)
-	neuro_callback.Invoke(target_mob, effect_power, drain_power, TRUE, TRUE, FALSE)
+/datum/ammo/xeno/toxin/queen/on_hit_mob(mob/target_mob,obj/projectile/projectile, mob/user)
+	neuro_callback.Invoke(target_mob, effect_power, drain_power, TRUE, TRUE, FALSE, user)
 
 /datum/ammo/xeno/toxin/shotgun
 	name = "neurotoxic droplet"

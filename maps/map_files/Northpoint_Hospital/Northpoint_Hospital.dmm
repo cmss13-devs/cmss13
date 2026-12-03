@@ -266,7 +266,7 @@
 /area/northpoint/outdoors/urban_cave/lz2_west)
 "aaJ" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/tool/warning_cone{
 	pixel_y = 12;
 	pixel_x = -2
@@ -428,8 +428,8 @@
 /turf/open/floor/plating/platingdmg2,
 /area/northpoint/outdoors/urban_cave/south_east)
 "abg" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/east,
 /area/northpoint/outdoors/urban_cave/south_east)
 "abh" = (
@@ -892,7 +892,7 @@
 /obj/effect/decal/hybrisa/doubleroad/lines1{
 	pixel_x = -4
 	},
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/item/tool/warning_cone{
 	pixel_y = 14;
 	pixel_x = -1
@@ -3795,7 +3795,7 @@
 /obj/effect/decal/hybrisa/colorable_line/line3{
 	color = "#6c3b3b"
 	},
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/hybrisa/street/sidewalkfull,
 /area/northpoint/outdoors/hospital_exterior/east)
 "akq" = (
@@ -8791,7 +8791,7 @@
 /obj/effect/decal/hybrisa/road/lines4,
 /obj/effect/decal/hybrisa/road/lines2,
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/structure/tent/med,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/road/lz1)
@@ -16095,8 +16095,8 @@
 /area/northpoint/outdoors/hospital_exterior/east)
 "aTT" = (
 /obj/effect/decal/hybrisa/road/lines2,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/effect/decal/hybrisa/dirt,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/road/lz1)
@@ -17041,8 +17041,8 @@
 /area/northpoint/indoors/emer_dep)
 "aXG" = (
 /obj/structure/flora/wood/stick4,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/prop/tyrargo/boards/boards_1{
 	dir = 4;
 	pixel_x = -4;
@@ -17590,7 +17590,7 @@
 /obj/effect/decal/hybrisa/road/lines2,
 /obj/item/shard,
 /obj/item/stack/rods,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/asphalt/brown,
 /area/northpoint/outdoors/road/lz2_south/weedkiller)
 "aZO" = (
@@ -24959,7 +24959,7 @@
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lzstreets)
 "bwi" = (
@@ -27818,8 +27818,8 @@
 /area/northpoint/indoors/emer_dep)
 "bDA" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/bright_clean2/southwest,
 /area/northpoint/indoors/emer_dep)
 "bDB" = (
@@ -27839,7 +27839,7 @@
 /turf/open/floor/prison/bright_clean2/southwest,
 /area/northpoint/indoors/emer_dep)
 "bDE" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/kutjevo/tan/grey_inner_edge,
 /area/northpoint/indoors/emer_dep)
 "bDF" = (
@@ -27932,7 +27932,7 @@
 /area/northpoint/indoors/emer_dep)
 "bDR" = (
 /obj/effect/decal/hybrisa/bloodtrail,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/whitegreen,
 /area/northpoint/indoors/emer_dep)
 "bDS" = (
@@ -32972,8 +32972,8 @@
 /area/northpoint/indoors/main)
 "bQY" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/green,
 /area/northpoint/indoors/main)
 "bQZ" = (
@@ -33057,7 +33057,7 @@
 /turf/open/floor/hybrisa/carpet/carpetblackdeco,
 /area/northpoint/indoors/main)
 "bRn" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/hybrisa/trash{
 	icon_state = "trash_6"
 	},
@@ -33091,7 +33091,7 @@
 /turf/open/floor/prison,
 /area/northpoint/indoors/main)
 "bRs" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/trash/cigbutt,
 /turf/open/floor/prison/greencorner/north,
 /area/northpoint/indoors/main)
@@ -33285,11 +33285,11 @@
 /area/northpoint/indoors/main)
 "bRV" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison,
 /area/northpoint/indoors/main)
 "bRW" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison,
 /area/northpoint/indoors/main)
 "bRX" = (
@@ -33388,8 +33388,8 @@
 /turf/open/floor/prison/greencorner,
 /area/northpoint/indoors/main)
 "bSn" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/green/southeast,
 /area/northpoint/indoors/main)
 "bSo" = (
@@ -33515,7 +33515,7 @@
 /area/northpoint/indoors/main)
 "bSD" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/greencorner/north,
 /area/northpoint/indoors/main)
 "bSE" = (
@@ -33619,8 +33619,8 @@
 /turf/open/floor/prison/green/east,
 /area/northpoint/indoors/main)
 "bSU" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/hybrisa/carpet/carpetblackdeco,
 /area/northpoint/indoors/main)
 "bSV" = (
@@ -36200,21 +36200,21 @@
 /turf/open/hybrisa/street/sidewalk/southwest,
 /area/northpoint/outdoors/streets/north_carpark)
 "bYV" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalkcorner/west,
 /area/northpoint/outdoors/streets/north_carpark)
 "bYW" = (
 /obj/structure/machinery/m56d_hmg,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/east,
 /area/northpoint/outdoors/streets/north_carpark)
 "bYX" = (
@@ -36285,10 +36285,10 @@
 /turf/open/hybrisa/street/sidewalkfull,
 /area/northpoint/outdoors/streets/north_carpark)
 "bZg" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/east,
 /area/northpoint/outdoors/streets/north_carpark)
 "bZh" = (
@@ -36917,8 +36917,8 @@
 "caN" = (
 /obj/effect/decal/hybrisa/road/lines3,
 /obj/effect/decal/hybrisa/road/lines4,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/asphalt/brown,
 /area/northpoint/outdoors/road/lz1)
 "caO" = (
@@ -36926,16 +36926,16 @@
 /obj/effect/decal/hybrisa/doubleroad/lines1{
 	pixel_x = -4
 	},
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/road/lz1)
 "caP" = (
 /obj/effect/decal/hybrisa/doubleroad/lines2{
 	pixel_y = 1
 	},
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/effect/decal/hybrisa/trash{
 	icon_state = "trash_2"
 	},
@@ -36947,8 +36947,8 @@
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lz1)
 "caR" = (
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/effect/decal/hybrisa/tiretrack,
 /obj/effect/decal/hybrisa/tiretrack,
 /turf/open/hybrisa/street/sidewalkcenter/west,
@@ -36963,8 +36963,8 @@
 /turf/open/hybrisa/street/sidewalk/west,
 /area/northpoint/outdoors/streets/lz1)
 "caT" = (
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/road/lz1)
 "caU" = (
@@ -39612,9 +39612,9 @@
 /turf/open/hybrisa/street/cement2,
 /area/northpoint/outdoors/hospital_exterior/west)
 "chP" = (
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/effect/decal/hybrisa/dirt,
 /turf/open/hybrisa/street/sidewalk/west,
 /area/northpoint/outdoors/streets/lz1)
@@ -39669,10 +39669,10 @@
 	icon_state = "stop_decal5"
 	},
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lzstreets)
 "chW" = (
@@ -40018,12 +40018,12 @@
 /obj/structure/barricade/deployable{
 	dir = 4
 	},
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lzstreets)
 "ciJ" = (
@@ -40111,7 +40111,7 @@
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lzstreets)
 "ciR" = (
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/cement2,
 /area/northpoint/outdoors/hospital_exterior/west)
 "ciS" = (
@@ -40407,8 +40407,8 @@
 /turf/open/hybrisa/street/sidewalk/south,
 /area/northpoint/outdoors/streets/north_carpark)
 "cjx" = (
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/cement2,
 /area/northpoint/outdoors/streets/lzstreets)
 "cjy" = (
@@ -41221,7 +41221,7 @@
 /area/northpoint/outdoors/streets/lz1)
 "clq" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/item/shard,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lz1)
@@ -41296,8 +41296,8 @@
 "clz" = (
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lz1)
 "clA" = (
@@ -42168,10 +42168,10 @@
 /obj/effect/decal/hybrisa/road/lines3,
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lzstreets)
 "cnK" = (
@@ -42270,9 +42270,9 @@
 	dir = 4;
 	icon_state = "stop_decal5"
 	},
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lzstreets)
 "cnZ" = (
@@ -42387,9 +42387,9 @@
 /obj/effect/decal/cleanable/dirt/alt_dirt{
 	color = "#140400"
 	},
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lzstreets)
 "cop" = (
@@ -42415,7 +42415,7 @@
 /area/northpoint/outdoors/streets/lzstreets)
 "cos" = (
 /obj/effect/decal/hybrisa/road/lines2,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lzstreets)
 "cot" = (
@@ -42451,7 +42451,7 @@
 /turf/open/hybrisa/street/sidewalk,
 /area/northpoint/outdoors/hospital_exterior/west)
 "cox" = (
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/sidewalk,
 /area/northpoint/outdoors/hospital_exterior/west)
 "coy" = (
@@ -43949,7 +43949,7 @@
 /turf/open/floor/strata/red3/east,
 /area/northpoint/indoors/sec_prep)
 "csA" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/strata/red3/east,
 /area/northpoint/indoors/sec_prep)
 "csB" = (
@@ -47881,7 +47881,7 @@
 /turf/open/hybrisa/street/sidewalk/southeast,
 /area/northpoint/oob)
 "cCb" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/closet/crate/ammo{
 	name = "soft-point munitions crate";
 	desc = "Crate filled with soft-point ammo. Typically used when fighting onboard space stations, or when there's nothing better to use.";
@@ -49926,8 +49926,8 @@
 /obj/item/shard/shrapnel,
 /obj/effect/spawner/gibspawner/human,
 /obj/item/shard/shrapnel,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/prop/hybrisa/misc/blood/blood1{
 	layer = 3.1;
 	pixel_y = -5;
@@ -51299,7 +51299,7 @@
 /area/northpoint/indoors/res)
 "cLk" = (
 /obj/effect/decal/hybrisa/road/lines2,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/asphalt/brown,
 /area/northpoint/outdoors/road/lz2_south/weedkiller)
 "cLl" = (
@@ -51326,8 +51326,8 @@
 /turf/open/hybrisa/street/sidewalk,
 /area/northpoint/outdoors/urban_cave/lz2_south/weedkiller)
 "cLo" = (
-/obj/item/ammo_casing/shell,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/hybrisa/street/sidewalk,
 /area/northpoint/outdoors/urban_cave/lz2_south/weedkiller)
 "cLp" = (
@@ -51660,8 +51660,8 @@
 /area/northpoint/indoors/main)
 "cMB" = (
 /obj/effect/decal/cleanable/blood/drip,
-/obj/item/ammo_casing/shell,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/prison/darkredfull2,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cMC" = (
@@ -51695,7 +51695,7 @@
 /area/northpoint/outdoors/hospital_exterior/east)
 "cME" = (
 /obj/effect/decal/cleanable/blood/drip,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/prison/darkredfull2,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cMF" = (
@@ -53926,10 +53926,10 @@
 /turf/open/hybrisa/street/sidewalk/southeast,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cSw" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/drip,
 /obj/effect/decal/cleanable/blood{
 	pixel_x = 5
@@ -54021,7 +54021,7 @@
 /turf/open/hybrisa/street/sidewalk/west,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cSK" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/drip{
 	pixel_x = 10;
 	pixel_y = 21
@@ -54036,7 +54036,7 @@
 	dir = 1
 	},
 /obj/effect/decal/hybrisa/bloodtrail,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/prop/hybrisa/misc/blood/blood1{
 	layer = 3.1;
 	pixel_y = 68
@@ -54044,8 +54044,8 @@
 /turf/open/hybrisa/street/sidewalk,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cSM" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cSN" = (
@@ -54161,9 +54161,9 @@
 	pixel_x = 4;
 	pixel_y = -1
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/drip{
 	pixel_x = 10;
 	pixel_y = 25
@@ -54172,7 +54172,7 @@
 /turf/open/hybrisa/street/sidewalkcorner,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cSZ" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/weapon/gun/rifle/l42a,
 /turf/open/hybrisa/street/sidewalk/north,
 /area/northpoint/outdoors/hospital_exterior/east)
@@ -54577,7 +54577,7 @@
 /turf/open/hybrisa/street/sidewalkcorner/west,
 /area/northpoint/outdoors/hospital_exterior/central)
 "cTW" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/west,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cTX" = (
@@ -54656,13 +54656,13 @@
 /turf/open/hybrisa/street/cement3,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cUi" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cUj" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/east,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cUk" = (
@@ -54996,12 +54996,12 @@
 /obj/effect/decal/grass_overlay/grass1/dark{
 	dir = 4
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/west,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cVa" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/east,
 /area/northpoint/outdoors/hospital_exterior/east)
 "cVb" = (
@@ -61017,7 +61017,7 @@
 "fIJ" = (
 /obj/effect/decal/hybrisa/road/road_stop,
 /obj/structure/prop/hybrisa/vehicles/Meridian/Cop,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lz1)
 "fIR" = (
@@ -61309,8 +61309,8 @@
 /area/northpoint/indoors/main)
 "gcI" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/north,
 /area/northpoint/outdoors/urban_cave/lz2_south)
 "gdf" = (
@@ -61917,9 +61917,9 @@
 /obj/item/trash/cigbutt,
 /obj/item/trash/cigbutt,
 /obj/item/trash/cigbutt,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/road/lz1)
 "gTQ" = (
@@ -65056,9 +65056,9 @@
 /turf/open/auto_turf/tyrargo_grass/layer0_mud_alt,
 /area/northpoint/landing_zone_2)
 "kKh" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/stool{
 	pixel_x = -1;
 	pixel_y = 0
@@ -66059,7 +66059,7 @@
 "lPN" = (
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/hybrisa/dirt_2,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/cement3,
 /area/northpoint/outdoors/urban_cave/lz2_south)
 "lRf" = (
@@ -66888,8 +66888,8 @@
 /turf/open/asphalt/brown,
 /area/northpoint/oob)
 "mRU" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk,
 /area/northpoint/outdoors/urban_cave/lz2_south/weedkiller)
 "mSp" = (
@@ -67230,9 +67230,9 @@
 /obj/effect/decal/hybrisa/doubleroad/lines2{
 	pixel_y = 1
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalkcenter/north,
 /area/northpoint/outdoors/road/lz2_south)
 "nkU" = (
@@ -67633,10 +67633,10 @@
 /turf/open/floor/prison/sterile_white,
 /area/northpoint/indoors/emer_dep)
 "nKf" = (
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/hybrisa/dirt,
 /turf/open/hybrisa/street/asphalt,
@@ -68055,8 +68055,8 @@
 /area/northpoint/outdoors/road/lz2_west)
 "ooh" = (
 /obj/item/trash/cigbutt,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/road/lz1)
 "ooi" = (
@@ -69110,7 +69110,7 @@
 "pIp" = (
 /obj/effect/decal/hybrisa/road/lines4,
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/road/lz1)
 "pIN" = (
@@ -69602,7 +69602,7 @@
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/streets/lz1)
 "qoV" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/hybrisa/dirt,
 /turf/open/hybrisa/street/cement1,
 /area/northpoint/outdoors/streets/south_carpark)
@@ -70400,8 +70400,8 @@
 /turf/open/asphalt/brown,
 /area/northpoint/outdoors/road/lz1_south_west)
 "rqZ" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/cement2,
 /area/northpoint/outdoors/urban_cave/lz2_south/weedkiller)
 "rrk" = (
@@ -73119,15 +73119,15 @@
 /turf/open/floor/plating,
 /area/northpoint/outdoors/urban_cave/south_east)
 "uNp" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/east,
 /area/northpoint/outdoors/streets/south_carpark)
 "uNw" = (
@@ -73699,8 +73699,8 @@
 /area/northpoint/landing_zone_1)
 "vzo" = (
 /obj/effect/decal/hybrisa/road/lines2,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/road/south_east)
 "vzV" = (
@@ -74785,9 +74785,9 @@
 /area/northpoint/outdoors/urban_cave/east)
 "xbF" = (
 /obj/effect/decal/hybrisa/road/lines4,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/item/tool/surgery/circular_saw,
 /obj/effect/decal/cleanable/blood,
 /turf/open/hybrisa/street/asphalt,
@@ -74836,8 +74836,8 @@
 /obj/structure/barricade/handrail/hybrisa/road/plastic/blue{
 	dir = 4
 	},
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/corsat/marked,
 /area/northpoint/outdoors/streets/lz1)
 "xiH" = (
@@ -74848,7 +74848,7 @@
 /area/northpoint/outdoors/hospital_exterior/east)
 "xkA" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk,
 /area/northpoint/outdoors/urban_cave/south_east)
 "xkF" = (
@@ -74955,8 +74955,8 @@
 /obj/structure/barricade/concrete{
 	dir = 8
 	},
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/hybrisa/street/asphalt,
 /area/northpoint/outdoors/road/lz1)
 "xpN" = (

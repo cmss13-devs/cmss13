@@ -90,9 +90,6 @@ endmap
 map lv1021_falcons_fury
 endmap
 
-map northpoint_hospital
-endmap
-
 map conam_81_abyssal
 	maxplayers 85
 endmap

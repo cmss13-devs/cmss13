@@ -265,9 +265,11 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 
 	if(ispath(xeno.selected_design, /obj/effect/alien/resin/design/upgrade))
 		if(istype(target_weeds, /obj/effect/alien/weeds/node))
-			if(istype(target_weeds, /obj/effect/alien/weeds/node/hardened))
-				to_chat(xeno, SPAN_XENONOTICE("We cannot harden this node further."))
+			var/obj/effect/alien/weeds/node/target_node = target_weeds
+			if(!istype(target_node, /obj/effect/alien/weeds/node/hardened) && target_node.weed_strength >= WEED_LEVEL_HIVE)
+				to_chat(xeno, SPAN_XENONOTICE("This node is strong enough."))
 				return
+
 			if(!check_plasma_owner(plasma_cost))
 				return
 
@@ -280,6 +282,19 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 			var/turf/node_turf = old_node.loc
 
 			if(!check_and_use_plasma_owner(plasma_cost))
+				return
+
+			if(istype(old_node, /obj/effect/alien/weeds/node/hardened))
+				to_chat(xeno, SPAN_NOTICE("We rejuvenate the hardy weed node."))
+				playsound(xeno.loc, "alien_resin_break", 25)
+				for(var/obj/effect/alien/weeds/child_weed as anything in old_node.children)
+					if(QDELETED(child_weed))
+						continue
+					if(get_dist(old_node, child_weed) >= old_node.node_range)
+						continue
+					if(istype(child_weed, /obj/effect/alien/weeds/weedwall))
+						continue
+					addtimer(CALLBACK(child_weed, TYPE_PROC_REF(/obj/effect/alien/weeds, weed_expand), old_node), 2 SECONDS, TIMER_UNIQUE)
 				return
 
 			new /obj/effect/alien/weeds/node/hardened(node_turf, xeno.hivenumber)
@@ -482,7 +497,7 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 	var/static/list/options = list(
 		"Optimized Node (50)" = icon(/datum/action/xeno_action::icon_file, "static_speednode"),
 		"Construct Node (50)" = icon(/datum/action/xeno_action::icon_file, "static_constructnode"),
-		"Upgrade Node (300)" = icon(/datum/action/xeno_action::icon_file, "upgrade_resin"),
+		"Strengthen Node (300)" = icon(/datum/action/xeno_action::icon_file, "upgrade_resin"),
 		"Open Old UI" = icon(/datum/action/xeno_action::icon_file, "open_ui"),
 		"Remove Node" = icon(/datum/action/xeno_action::icon_file, "remove_node"),
 		"Flexible Node (50)" = icon(/datum/action/xeno_action::icon_file, "static_costnode")
@@ -507,7 +522,7 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 		if("Construct Node (50)")
 			xeno.selected_design = /obj/effect/alien/resin/design/construct_node
 			des = TRUE
-		if("Upgrade Node (300)")
+		if("Strengthen Node (300)")
 			xeno.selected_design = /obj/effect/alien/resin/design/upgrade
 			rem = TRUE
 		if("Remove Node")

@@ -33,16 +33,9 @@
 
 	var/turf/current_turf = get_turf(target)
 
-	if(action_busy && !can_stack_builds)
-		return SECRETE_RESIN_FAIL
-	if(!check_state())
-		return SECRETE_RESIN_FAIL
 	for(var/obj/effect/alien/resin/design/cost_node/cn in current_turf.contents)
 		total_resin_cost -= (total_resin_cost / 2)
-	if(use_plasma && !check_plasma(total_resin_cost))
-		return SECRETE_RESIN_FAIL
-	if(SSinterior.in_interior(src))
-		to_chat(src, SPAN_XENOWARNING("It's too tight in here to build."))
+	if(!check_state())
 		return SECRETE_RESIN_FAIL
 
 	if(resin_construct.max_per_xeno != RESIN_CONSTRUCTION_NO_MAX)
@@ -153,10 +146,6 @@
 
 	for(var/obj/effect/alien/resin/design/speed_node/sn in current_turf.contents)
 		wait_time -= ((resin_construct.build_time * caste.build_time_mult) / 2)
-
-	for(var/obj/effect/alien/resin/design/cost_node/cn in current_turf.contents)
-		total_resin_cost -= (total_resin_cost / 2)
-
 
 	var/obj/warning
 	var/succeeded = TRUE

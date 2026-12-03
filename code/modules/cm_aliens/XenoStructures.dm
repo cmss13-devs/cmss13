@@ -2227,7 +2227,7 @@
 //-----// Abilities Buttons (Do not Spawn in Game) //-----//
 
 /obj/effect/alien/resin/design/upgrade
-	name = "Upgrade Resin Node"
+	name = "Strengthen Resin Node"
 	desc = "Channel our plasma and nutrients to strenghten weeds node."
 	icon = 'icons/mob/hud/actions_xeno.dmi'
 	icon_state = "upgrade_resin"

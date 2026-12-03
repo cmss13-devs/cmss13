@@ -365,10 +365,10 @@
 	var/icon_dir = -15
 	if(my_dir == 15) //weeds in all four directions
 		icon_dir = rand(0,15)
-		if(weed_strength >= WEED_LEVEL_HIVE)
-			icon_state = "hive_[icon_state]"
 		if(!on_hardly_weedable)
 			icon_state = "weed[icon_dir]"
+			if(weed_strength >= WEED_LEVEL_HIVE)
+				icon_state = "hive_[icon_state]"
 		else
 			icon_dir = rand(0, 3)
 			icon_state = "webbing_omni[icon_dir]"

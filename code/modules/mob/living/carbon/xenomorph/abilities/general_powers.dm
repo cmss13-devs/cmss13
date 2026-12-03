@@ -82,9 +82,9 @@
 	if(to_convert)
 		for(var/cur_weed in to_convert)
 			var/turf/target_turf = get_turf(cur_weed)
+			qdel(cur_weed)
 			if(target_turf && !target_turf.density)
 				new /obj/effect/alien/weeds(target_turf, new_node)
-			qdel(cur_weed)
 
 	playsound(xeno.loc, "alien_resin_build", 25)
 	if(autoplanted)

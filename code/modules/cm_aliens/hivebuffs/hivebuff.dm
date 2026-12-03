@@ -281,7 +281,7 @@
 /datum/hivebuff/proc/_check_danger()
 	return get_groundside_marine_weight_ratio() >= XENO_BOON_REQUIRED_DANGER
 
-/// Gets the ratio of role weight of marines groundside / total
+/// Gets the ratio of role weight of marines groundside / total (0 if none at all)
 /proc/get_groundside_marine_weight_ratio()
 	var/groundside_weight = 0
 	var/total_marine_weight = 0
@@ -300,6 +300,9 @@
 		if(is_ground_level(turf?.z))
 			groundside_weight += job.role_weight
 		total_marine_weight += job.role_weight
+
+	if(total_marine_weight <= 0)
+		return 0 // No marines at all - what a sad day
 
 	return groundside_weight / total_marine_weight
 

@@ -1,0 +1,4 @@
+author: "carlarcCM"
+delete-after: True
+changes:
+  - bugfix: "Nodes being removed updates them on the build UI"

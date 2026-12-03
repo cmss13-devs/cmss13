@@ -8,7 +8,9 @@
 	. = ..()
 	// COMSIG_MOVABLE_TURF_ENTERED to handle ChangeTurf
 	RegisterSignal(src, COMSIG_MOVABLE_TURF_ENTERED, PROC_REF(register_with_turf))
-	if(!mapload)
+	var/turf/stair_turf = get_turf(src)
+	// Fixes NM insert stairs as they may be loaded after their turf has initialized
+	if(!mapload || (stair_turf?.flags_atom & INITIALIZED))
 		register_with_turf()
 	if(not_ramp)
 		for(var/turf/blocked_turf in range(1, src))
@@ -77,12 +79,7 @@
 	var/datum/staircase/staircase
 
 /obj/structure/stairs/multiz/up/Destroy()
-	if(staircase)
-		for(var/mob/mobius in staircase.in_range_mob)
-			for(var/index, image in staircase.from_turf_to_images) // thank you harry
-				mobius.client?.images -= image
-
-		QDEL_NULL(staircase)
+	QDEL_NULL(staircase)
 	return ..()
 
 /obj/structure/stairs/multiz/up/LateInitialize()
@@ -106,6 +103,9 @@
 
 /datum/staircase
 
+	/// Stairs that share this view.
+	var/list/connected_stairs
+
 	/// The direction that this staircase is going in
 	var/dir
 
@@ -116,6 +116,7 @@
 	var/in_range_mob = list()
 
 /datum/staircase/New(list/obj/structure/stairs/multiz/up/stairs, dir)
+	connected_stairs = stairs
 	src.dir = dir
 
 	var/alist/destination_turf_images = alist()
@@ -166,6 +167,18 @@
 		if(length(from_turf_to_images[from_turf]))
 			RegisterSignal(from_turf, COMSIG_TURF_ENTERED, PROC_REF(handle_entered), override=TRUE)
 			RegisterSignal(from_turf, COMSIG_PRE_TURF_CHANGE, PROC_REF(handle_pre_turf_change), override=TRUE)
+
+/datum/staircase/Destroy()
+	for(var/obj/structure/stairs/multiz/up/stair as anything in connected_stairs)
+		if(stair.staircase == src)
+			stair.staircase = null
+	connected_stairs = null
+	for(var/mob/mobius in in_range_mob)
+		for(var/index, image in from_turf_to_images)
+			mobius.client?.images -= image
+	in_range_mob = null
+	from_turf_to_images = null
+	return ..()
 
 /// Handler for COMSIG_PRE_TURF_CHANGE to set post_change_callbacks
 /datum/staircase/proc/handle_pre_turf_change(turf/source, path, list/new_baseturfs, flags, list/post_change_callbacks)

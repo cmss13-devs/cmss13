@@ -148,6 +148,23 @@
 	var/obj/docking_port/stationary/docked_at = get_docked()
 	SSshuttle.moveShuttle(src.id, docked_at.id, TRUE)
 
+/// Installed transport firemission capability.
+/obj/docking_port/mobile/marine_dropship/proc/has_transport_firemission_computer()
+	var/obj/structure/dropship_equipment/adv_comp/avionic/computer = locate() in equipments
+	return !!computer?.ship_base
+
+/// Warning messages when a firemission can't be done
+/obj/docking_port/mobile/marine_dropship/proc/get_transport_firemission_error(datum/cas_fire_mission/mission, required_time)
+	if(mode != SHUTTLE_CALL)
+		return "Transport firemissions require the dropship to be in flight."
+	if(!has_transport_firemission_computer())
+		return "An Avionics computer must be installed."
+	if(!timer || timeLeft(1) <= required_time)
+		return "Not enough transport flight time remains to complete the Fire Mission."
+	if(!mission?.can_fire_during_transport())
+		return "Transport firemissions may only fire the GAU and Laser Cannon. Disable all other weapon shots."
+	return null
+
 /obj/docking_port/mobile/marine_dropship/proc/add_equipment(obj/docking_port/mobile/marine_dropship/dropship, obj/structure/dropship_equipment/equipment)
 	SIGNAL_HANDLER
 	equipments += equipment
@@ -171,6 +188,10 @@
 /obj/docking_port/mobile/marine_dropship/canMove()
 	if(SShijack.withdrawal_end_time && is_mainship_level(z) && !withdrawal_launch_override)
 		return FALSE
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && is_ground_level(z))
+		var/datum/hive_status/main_hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
+		if(main_hive.see_humans_on_tacmap)
+			return FALSE
 	return ..()
 
 /obj/docking_port/mobile/marine_dropship/enterTransit()
@@ -391,7 +412,7 @@
 
 /obj/docking_port/mobile/marine_dropship/proc/automated_check()
 	var/obj/structure/machinery/computer/shuttle/dropship/flight/root_console = getControlConsole()
-	if(!root_console || root_console.dropship_control_lost || SShijack.in_ftl || SShijack.hijack_status >= HIJACK_OBJECTIVES_GROUND_CRASH)
+	if(!root_console || root_console.dropship_control_lost || !canMove() || SShijack.in_ftl || SShijack.hijack_status >= HIJACK_OBJECTIVES_GROUND_CRASH)
 		automated_hangar_id = null
 		automated_lz_id = null
 		automated_delay = null
@@ -409,7 +430,7 @@
 	if(!automated_hangar_id || !automated_lz_id || !automated_delay)
 		return
 	var/obj/structure/machinery/computer/shuttle/dropship/flight/root_console = getControlConsole()
-	if(root_console.dropship_control_lost)
+	if(root_console.dropship_control_lost || !canMove())
 		return
 	if(mode != SHUTTLE_IDLE)
 		return

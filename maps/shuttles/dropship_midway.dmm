@@ -169,7 +169,8 @@
 /turf/closed/shuttle/dropship_midway/wall_mid_11,
 /area/shuttle/multiz/drop_midway/midway)
 "hH" = (
-/turf/closed/shuttle/dropship_midway/wall_mid_12,
+/obj/effect/attach_point/computer/dropship_midway,
+/turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
 "hK" = (
 /obj/structure/shuttle/part/dropship_midway/transparent/nose/left_14,
@@ -733,7 +734,7 @@
 /turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
 "Dw" = (
-/obj/effect/attach_point/crew_weapon/dropship1{
+/obj/effect/attach_point/crew_weapon/dropship_midway{
 	pixel_y = 16
 	},
 /obj/structure/pipes/vents/dropship/panel_half{

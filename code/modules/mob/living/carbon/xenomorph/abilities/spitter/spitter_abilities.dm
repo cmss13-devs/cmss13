@@ -5,6 +5,7 @@
 	ability_stats_type = /datum/xeno_ability_stats/spitter_spit
 	ability_description = "Fire a glob of acid at a distant enemy."
 	name = "Spit Acid"
+	var/better_spit = FALSE
 
 XENO_ABILITY_STATS(spitter_spit, datum/action/xeno_action/activable/xeno_spit/spitter)
 	return list(

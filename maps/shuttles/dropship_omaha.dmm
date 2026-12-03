@@ -123,7 +123,8 @@
 /turf/template_noop,
 /area/shuttle/multiz/drop_omaha/omaha)
 "en" = (
-/turf/closed/shuttle/dropship_omaha/wall_mid_12,
+/obj/effect/attach_point/computer/dropship_omaha,
+/turf/open/shuttle/dropship/omaha/basic,
 /area/shuttle/multiz/drop_omaha/omaha)
 "er" = (
 /obj/item/device/radio/intercom/omaha{
@@ -526,7 +527,7 @@
 /area/shuttle/multiz/drop_omaha/omaha)
 "tF" = (
 /obj/structure/machinery/door/airlock/hatch/side_hatch/omaha{
-	id = "port_door";
+	id = "starboard_door";
 	name = "omaha starboard access"
 	},
 /turf/open/shuttle/dropship/omaha/grated,

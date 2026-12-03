@@ -2643,6 +2643,10 @@
 /obj/structure/sign/safety/medical,
 /turf/closed/wall/wood/teal,
 /area/forward_base/medical/lower_medical_lobby)
+"fT" = (
+/obj/structure/reagent_dispensers/peppertank,
+/turf/closed/wall/wood,
+/area/forward_base/shipboard/brig/processing)
 "fU" = (
 /turf/open/auto_turf/tyrargo_grass/layer0,
 /area/forward_base/lv624/tent_camp/lv1021)
@@ -2679,10 +2683,8 @@
 	dir = 8
 	},
 /obj/item/ammo_magazine/m56d,
-/obj/item/ammo_magazine/m56d,
 /obj/structure/surface/rack,
 /obj/item/tool/wrench,
-/obj/item/storage/toolbox/mechanical,
 /turf/open/floor/interior/wood_sat/damage_4,
 /area/forward_base/shipboard/brig/processing)
 "fY" = (
@@ -2789,6 +2791,21 @@
 	},
 /turf/open/floor/interior/wood,
 /area/forward_base/lv624/tent_camp/lv1021)
+"gi" = (
+/obj/item/ammo_box/magazine/m56d,
+/obj/structure/surface/table/woodentable/poor,
+/turf/open/floor/interior/wood_sat,
+/area/forward_base/shipboard/brig/processing)
+"gj" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/item/storage/box/guncase/m56d,
+/obj/item/storage/box/guncase/m56d,
+/obj/structure/surface/table/woodentable/poor,
+/obj/item/storage/toolbox/mechanical{
+	pixel_y = 9
+	},
+/turf/open/floor/interior/wood_sat,
+/area/forward_base/shipboard/brig/processing)
 "gk" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "N";
@@ -2798,8 +2815,14 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
+"gl" = (
+/turf/open/floor/interior/wood_sat/alt,
+/area/forward_base/shipboard/brig/processing)
 "gm" = (
 /turf/closed/wall/wood/plain,
+/area/forward_base/lv624/tent_camp/lv1021)
+"gn" = (
+/turf/open/floor/kutjevo/fake_wood,
 /area/forward_base/lv624/tent_camp/lv1021)
 "go" = (
 /obj/structure/window_frame/wood/reinforced,
@@ -3204,9 +3227,8 @@
 /area/forward_base/lv624/tent_camp/lv1021)
 "ht" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
-	closeOtherId = "briglobby";
 	dir = 4;
-	name = "\improper Brig Lobby"
+	name = "\improper Base Security"
 	},
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
@@ -3548,7 +3570,7 @@
 /obj/structure/sign/prop3{
 	pixel_y = 28
 	},
-/turf/open/floor/interior/wood_sat,
+/turf/open/floor/interior/wood_sat/damage_2,
 /area/forward_base/shipboard/brig/processing)
 "id" = (
 /obj/effect/decal/lv_decals/red_mud_corner{
@@ -3859,7 +3881,7 @@
 "iS" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
 	closeOtherId = "briglobby";
-	name = "\improper Brig Lobby";
+	name = "\improper Base Brig Lobby";
 	dir = 2
 	},
 /turf/open/floor/interior/wood,
@@ -3973,7 +3995,7 @@
 /obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
 	closeOtherId = "briglobby";
 	dir = 4;
-	name = "\improper Brig Lobby"
+	name = "\improper Base Brig Lobby"
 	},
 /turf/open/floor/interior/wood,
 /area/forward_base/shipboard/brig/processing)
@@ -4220,7 +4242,9 @@
 /turf/open/floor/hybrisa/wood/redwood,
 /area/forward_base/shipboard/brig/processing)
 "jO" = (
-/obj/structure/machinery/door/airlock/almayer/security,
+/obj/structure/machinery/door/airlock/almayer/security{
+	name = "\improper Base Security"
+	},
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
 "jQ" = (
@@ -7157,9 +7181,8 @@
 /area/forward_base/shipboard/brig/processing)
 "rl" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
-	closeOtherId = "briglobby";
-	name = "\improper Brig Lobby";
-	dir = 2
+	dir = 2;
+	name = "\improper Base Security"
 	},
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
@@ -7235,6 +7258,7 @@
 /obj/structure/stairs/multiz/up{
 	dir = 1
 	},
+/obj/effect/stairs/up,
 /turf/open/floor/interior/wood/alt,
 /area/forward_base/shipboard/brig/processing)
 "rw" = (
@@ -7402,7 +7426,9 @@
 /turf/open/floor/interior/wood_sat,
 /area/forward_base/shipboard/brig/processing)
 "rQ" = (
-/obj/structure/machinery/door/airlock/almayer/security,
+/obj/structure/machinery/door/airlock/almayer/security{
+	name = "\improper Base Security"
+	},
 /turf/open/floor/hybrisa/wood/redwood,
 /area/forward_base/shipboard/brig/processing)
 "rR" = (
@@ -7452,7 +7478,8 @@
 /obj/structure/stairs/multiz/down{
 	dir = 1
 	},
-/turf/open/space/basic,
+/obj/effect/stairs/down,
+/turf/open/floor/interior/wood,
 /area/forward_base/shipboard/brig/processing)
 "rY" = (
 /obj/structure/blocker/invisible_wall,
@@ -10195,18 +10222,6 @@
 	},
 /turf/open/floor/interior/wood/damage_1,
 /area/forward_base/lv624/tent_camp/lv1021)
-"zq" = (
-/obj/structure/barricade/handrail/kutjevo{
-	dir = 8
-	},
-/turf/open/floor/interior/wood/damage_2,
-/area/forward_base/lv624/tent_camp/lv1021)
-"zr" = (
-/obj/structure/barricade/handrail/kutjevo{
-	dir = 8
-	},
-/turf/open/floor/interior/wood/damage,
-/area/forward_base/lv624/tent_camp/lv1021)
 "zs" = (
 /obj/structure/platform/wood/north,
 /turf/open_space,
@@ -10462,7 +10477,7 @@
 "Ac" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
 	dir = 4;
-	name = "\improper Brig Balcony"
+	name = "\improper Base Security Balcony"
 	},
 /turf/open/floor/hybrisa/wood/darkerwood,
 /area/forward_base/shipboard/brig/processing)
@@ -16561,7 +16576,7 @@ rS
 eG
 fc
 zU
-zU
+gl
 CP
 zU
 rF
@@ -16736,7 +16751,7 @@ ib
 ib
 zU
 zU
-ib
+fT
 ib
 fY
 eV
@@ -16897,7 +16912,7 @@ il
 in
 im
 ib
-ib
+ru
 jO
 ib
 ib
@@ -18239,7 +18254,7 @@ rC
 ib
 kw
 ro
-zU
+gi
 ib
 fG
 ky
@@ -18406,7 +18421,7 @@ rC
 ib
 kw
 rp
-CP
+gj
 ib
 fG
 fG
@@ -56474,11 +56489,11 @@ zo
 zp
 zo
 zo
-zo
-zq
-zo
-zr
-zo
+zw
+re
+zw
+ji
+zw
 rV
 rV
 rV
@@ -56646,7 +56661,7 @@ zw
 zx
 zy
 zw
-zz
+zw
 rV
 rV
 rV
@@ -56813,7 +56828,7 @@ zF
 ib
 zy
 zG
-zz
+zw
 rV
 rV
 rV
@@ -56980,7 +56995,7 @@ zO
 ib
 ib
 zG
-zz
+zw
 rV
 rV
 rV
@@ -57618,10 +57633,10 @@ aa
 aa
 cc
 cc
-yi
-yi
-yi
-yi
+zn
+gn
+gn
+zs
 yi
 yi
 yi

@@ -473,3 +473,30 @@ SUBSYSTEM_DEF(mapping)
 	if(!target)
 		CRASH("Attempted to lazy load a template key that does not exist: '[template_to_load]'")
 	return target.lazy_load()
+
+/datum/controller/subsystem/mapping/proc/unload_ship_map()
+	var/list/ship_zs = levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
+	if(!length(ship_zs))
+		return
+
+	for(var/ship_z in ship_zs)
+		for(var/atom/movable/AM in Z_TURFS(ship_z))  // Qdel everything movable on the z
+			if(AM && !QDELETED(AM))
+				qdel(AM)
+
+		for(var/turf/T in block(locate(1, 1, ship_z), locate(world.maxx, world.maxy, z)))	// Turn all turfs into space
+			T.ChangeTurf(/turf/open/space, list(), null)
+
+		for(var/trait in z_trait_levels)	// Clean trait tracking so is_mainship_level / levels_by_trait stop seeing it
+			z_trait_levels[trait] -= ship_z
+
+		var/datum/space_level/SL = get_level(ship_z)	// Mark the space_level
+		if(SL)
+			SL.name = "[SL.name] (unloaded)"
+			SL.traits = list()	// Clear traits list
+
+	for(var/obj/docking_port/stationary/marine_dropship/D in world)	// Explicitly kill any remaining ship docking ports (for safety)
+		if(D.z in ship_zs)
+			qdel(D)
+
+	log_game("Ship map unloaded.")

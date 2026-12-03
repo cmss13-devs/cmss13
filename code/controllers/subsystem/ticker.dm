@@ -191,16 +191,19 @@ SUBSYSTEM_DEF(ticker)
 				if(player.ready)
 					ready_count++
 
-			// Threshold: <30 = Forward Base, >=30 = Distress Signal
 			var/fallback_mode
-			if(ready_count < 30)
-				fallback_mode = "Forward Base"          // confirm exact config_tag / name
+			//if ready_count <10
+			//	fallback_mode = GAMEMODE_SURVIVE
+			if(ready_count < 30)	//maybe we should make gamemode traits
+				fallback_mode = GAMEMODE_FORWARD_BASE
 			else
-				fallback_mode = GAMEMODE_DISTRESS_SIGNAL // or "Distress Signal"
+				fallback_mode = GAMEMODE_DISTRESS_SIGNAL
 
 			if(fallback_mode != GLOB.master_mode)
 				SSticker.save_mode(fallback_mode)
 				GLOB.master_mode = fallback_mode
+				if(fallback_mode != GAMEMODE_DISTRESS_SIGNAL)	//maybe we should make whether a gamemode requires a shipmap or not a gamemode trait too
+					SSmapping.unload_ship_map()
 				to_chat(world, SPAN_BOLDNOTICE("Notice: [ready_count] players ready. Gamemode set to [fallback_mode] for the next attempt."))
 				message_admins(SPAN_ADMINNOTICE("Auto-switched to [fallback_mode] (ready: [ready_count])."))
 			else

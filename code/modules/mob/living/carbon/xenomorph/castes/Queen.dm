@@ -7,13 +7,12 @@
 /datum/caste_datum/queen
 	var/screech_close_range = 4
 	var/screech_range = 7
-	var/screech_close_stun = 4
-	var/screech_far_stun = 3
+	var/screech_close_cc = 4
+	var/screech_far_cc = 3
 	/// Abilities gained after maturing
 	var/list/mature_actions = list(
 		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
 		/datum/action/xeno_action/activable/xeno_spit/queen_macro, //third macro
-		/datum/action/xeno_action/onclick/shift_spits, //second macro
 	)
 	caste_type = XENO_CASTE_QUEEN
 	playstyle = "Direct the hive with orders and pheromones. Grow an ovipositor to lay eggs and use overwatch to heal sisters and build resin around them. Weak while immature, gain more health and unlock the powerful Screech and Spit abilities once mature."
@@ -55,7 +54,7 @@
 	is_intelligent = 1
 	evolution_allowed = FALSE
 	caste_desc = "The Queen, in all her glory."
-	spit_types = list(/datum/ammo/xeno/toxin/queen, /datum/ammo/xeno/acid/spatter)
+	spit_types = list(/datum/ammo/xeno/acid/spatter)
 	can_hold_facehuggers = 0
 	can_hold_eggs = CAN_HOLD_ONE_HAND
 	acid_level = 2
@@ -370,7 +369,6 @@
 		/datum/action/xeno_action/activable/info_marker/queen,
 		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
 		/datum/action/xeno_action/activable/xeno_spit/queen_macro, //third macro
-		/datum/action/xeno_action/onclick/shift_spits, //second macro
 		/datum/action/xeno_action/onclick/autoweeding_toggle,
 	)
 
@@ -980,6 +978,11 @@
 
 	// Switch icon back and then let normal icon behavior happen
 	Queen.icon = Queen.queen_standing_icon
+
+/datum/behavior_delegate/queen/melee_attack_additional_effects_target(mob/living/carbon/carbon)
+
+	if(ishuman(carbon))
+		carbon.AddComponent(/datum/component/queen_delimb, bound_xeno)
 
 /mob/living/carbon/xenomorph/queen/alter_ghost(mob/dead/observer/ghost)
 	ghost.icon = queen_standing_icon

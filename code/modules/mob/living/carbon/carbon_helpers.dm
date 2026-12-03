@@ -32,12 +32,13 @@
 
 	if(dist <= queen_caste.screech_close_range)
 		to_chat(src, SPAN_DANGER("An ear-splitting guttural roar shakes the ground beneath your feet!"))
-		adjust_effect(queen_caste.screech_close_stun, STUN)
-		apply_effect(queen_caste.screech_close_stun, WEAKEN)
+		apply_effect(queen_caste.screech_close_cc, DAZE)
+		new /datum/effects/xeno_slow(src, queen, ttl = queen_caste.screech_close_cc SECONDS)
 		if(!ear_deaf || !HAS_TRAIT(src, TRAIT_EAR_PROTECTION))
 			AdjustEarDeafness(5) //Deafens them temporarily
 	else if(dist > queen_caste.screech_close_range && dist < queen_caste.screech_range)
-		adjust_effect(queen_caste.screech_far_stun, STUN)
+		apply_effect(queen_caste.screech_far_cc, DAZE)
+		new /datum/effects/xeno_slow(src, queen, ttl = queen_caste.screech_far_cc)
 		if(!ear_deaf || !HAS_TRAIT(src, TRAIT_EAR_PROTECTION))
 			AdjustEarDeafness(2)
 		to_chat(src, SPAN_DANGER("The roar shakes your body to the core, freezing you in place!"))

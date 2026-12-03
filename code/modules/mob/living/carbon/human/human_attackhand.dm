@@ -291,13 +291,17 @@
 				if(1 to 10)
 					status += "scratched"
 				if(10 to 20)
-					status += "dinged"
+					status += "chipped"
 				if(20 to 30)
 					status += "dented"
 				if(30 to 40)
 					status += "sparking"
-				if(40 to INFINITY)
+				if(40 to 50)
 					status += "mangled"
+				if(50 to 60)
+					status += "corroded"
+				if(60 to INFINITY)
+					status += "disintegrating"
 
 			switch(burndamage)
 				if(1 to 10)
@@ -308,9 +312,12 @@
 					status += "scorched"
 				if(30 to 40)
 					status += "smoking"
-				if(40 to INFINITY)
+				if(40 to 50)
 					status += "charred"
-
+				if(50 to 60)
+					status += "melted"
+				if(60 to INFINITY)
+					status += "carbonized"
 		else
 			if(org.status & LIMB_MUTATED)
 				status += "weirdly shaped"
@@ -322,23 +329,31 @@
 				if(10 to 20)
 					status += "bruised"
 				if(20 to 30)
-					status += "beaten"
+					status += "wounded"
 				if(30 to 40)
 					status += "battered"
-				if(40 to INFINITY)
+				if(40 to 50)
 					status += "mangled"
+				if(50 to 60)
+					status += "mutilated"
+				if(60 to INFINITY)
+					status += "gored to the bones"
 
 			switch(burndamage)
 				if(1 to 10)
-					status += "stinging"
+					status += "inflamed"
 				if(10 to 20)
-					status += "blistered"
+					status += "blistered"  //second degree burns here
 				if(20 to 30)
 					status += "peeling away"
 				if(30 to 40)
-					status += "crusting over"
-				if(40 to INFINITY)
-					status += "charred"
+					status += "crusted over" //Third degree burn
+				if(40 to 50)
+					status += "burnt past fatty tissue"
+				if(50 to 60)
+					status += "burnt past muscle tissue"
+				if(60 to INFINITY)
+					status += "charred flesh and bones" //fourth degree fuck
 
 		if(org.get_incision_depth()) //Unindented because robotic and severed limbs may also have surgeries performed upon them.
 			status += "cut open"

@@ -26,6 +26,11 @@
 /datum/game_mode/bug_hunt/get_roles_list()
 	return GLOB.ROLES_BUG_HUNT
 
+/datum/game_mode/bug_hunt/proc/can_use_dropship(mob/user)
+	if(SSobjectives.first_drop_complete)
+		return TRUE
+	return user == acting_commander || (user.job in list(JOB_CO, JOB_XO, JOB_SYNTH, JOB_TANK_CREW, JOB_SQUAD_LEADER))
+
 /datum/game_mode/bug_hunt/pre_setup()
 	for(var/datum/squad/marine/squad in GLOB.RoleAuthority.squads)
 		squad.lock_squad(TRUE)

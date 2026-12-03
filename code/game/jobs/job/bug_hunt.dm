@@ -73,6 +73,8 @@
 /datum/job/command/tank_crew/bug_hunt
 	title = JOB_RECON_CREWMAN
 	role_ban_alternative = JOB_TANK_CREW
+	total_positions = 1
+	spawn_positions = 1
 	scaled = FALSE
 	flags_startup_parameters = ROLE_ADD_TO_DEFAULT|ROLE_ADD_TO_SQUAD
 	gear_preset = /datum/equipment_preset/uscm/tank/bug_hunt

@@ -63,6 +63,12 @@
 	. = ..()
 	compatible_landing_zones = null
 
+/obj/structure/machinery/computer/shuttle/dropship/flight/allowed(mob/user)
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		var/datum/game_mode/bug_hunt/mode = SSticker.mode
+		return mode.can_use_dropship(user)
+	return ..()
+
 /obj/structure/machinery/computer/shuttle/dropship/flight/proc/get_landing_zones()
 	. = list()
 	for(var/obj/docking_port/stationary/marine_dropship/dock in SSshuttle.stationary)
@@ -128,6 +134,8 @@
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/ui_status(mob/user, datum/ui_state/state)
 	. = ..()
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) && !allowed(user))
+		return UI_CLOSE
 	if(inoperable())
 		return UI_CLOSE
 	if(disabled)

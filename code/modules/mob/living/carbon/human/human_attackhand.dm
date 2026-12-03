@@ -232,7 +232,7 @@
 			else
 				set_resting(FALSE)
 		shaken_friend = TRUE
-		mob.visible_message(SPAN_NOTICE("[mob] shakes [src] trying to wake [t_him] up!"),
+		mob.visible_message(SPAN_NOTICE("[mob] shakes [src], trying to wake [t_him] up!"),
 			SPAN_NOTICE("You shake [src], trying to wake [t_him] up!"), null, 4)
 	else if(HAS_TRAIT(src, TRAIT_INCAPACITATED))
 		mob.visible_message(SPAN_NOTICE("[mob] shakes [src], trying to shake [t_him] out of his stupor!"),
@@ -288,20 +288,28 @@
 			status += "MISSING!"
 		else if(org.status & (LIMB_ROBOT|LIMB_SYNTHSKIN))
 			switch(brutedamage)
-				if(1 to 20)
+				if(1 to 9)
+					status += "scratched"
+				if(10 to 19)
 					status += "dented"
-				if(20 to 40)
+				if(20 to 39)
 					status += "battered"
-				if(40 to INFINITY)
+				if(40 to 59)
 					status += "mangled"
+				if(60 to INFINITY)
+					status += "crumbling"
 
 			switch(burndamage)
-				if(1 to 10)
+				if(1 to 9)
+					status += "discolored"
+				if(10 to 19)
 					status += "singed"
-				if(10 to 40)
+				if(20 to 39)
 					status += "scorched"
-				if(40 to INFINITY)
+				if(40 to 59)
 					status += "charred"
+				if(60 to INFINITY)
+					status += "melted"
 
 		else
 			if(org.status & LIMB_MUTATED)
@@ -309,20 +317,28 @@
 			if(halloss > 0)
 				status += "tingling"
 			switch(brutedamage)
-				if(1 to 20)
+				if(1 to 9)
+					status += "tender"
+				if(10 to 19)
 					status += "bruised"
-				if(20 to 40)
+				if(20 to 39)
 					status += "battered"
-				if(40 to INFINITY)
+				if(40 to 59)
 					status += "mangled"
+				if(60 to INFINITY)
+					status += "gored to the bone"
 
 			switch(burndamage)
-				if(1 to 10)
-					status += "numb"
-				if(10 to 40)
+				if(1 to 9)
+					status += "stinging"
+				if(10 to 19)
 					status += "blistered"
-				if(40 to INFINITY)
+				if(20 to 39)
 					status += "peeling away"
+				if(40 to 59)
+					status += "crusted over"
+				if(60 to INFINITY)
+					status += "charred to the bone"
 
 		if(org.get_incision_depth()) //Unindented because robotic and severed limbs may also have surgeries performed upon them.
 			status += "cut open"
@@ -351,9 +367,9 @@
 			postscript += " [SPAN_BOLD("(<a href='byond://?src=\ref[src];remove_splint=[org.name]'><span class='corp_label_red'>SPLINTED</a>)")]"
 
 		if(org.status & LIMB_THIRD_DEGREE_BURNS)
-			postscript += SPAN_BOLD("(SEVERE BURN)")
+			postscript += " [SPAN_BOLD("(SEVERELY BURNED)")]"
 		if(org.status & LIMB_ESCHAR)
-			postscript += " [SPAN_BOLD("(ESCHAR)")]"
+			postscript += " [SPAN_BOLD("(ESCHARS PRESENT)")]"
 
 
 		if(postscript)

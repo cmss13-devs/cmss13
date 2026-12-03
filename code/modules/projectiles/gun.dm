@@ -2128,6 +2128,9 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 			var/focus_mult = focused_human.marksman_aura * 1.5 //Flat decrease of 3 % scatter per aura level
 			gun_scatter -= focus_mult
 
+	if(HAS_TRAIT(user, TRAIT_DAZED))
+		gun_accuracy_mult *= 0.5
+
 	projectile_to_fire.accuracy = floor(projectile_to_fire.accuracy * gun_accuracy_mult) // Apply gun accuracy multiplier to projectile accuracy
 	projectile_to_fire.scatter += gun_scatter
 

@@ -7,8 +7,8 @@
 /datum/caste_datum/queen
 	var/screech_close_range = 4
 	var/screech_range = 7
-	var/screech_close_cc = 4
-	var/screech_far_cc = 3
+	var/screech_close_cc = 6
+	var/screech_far_cc = 4
 	/// Abilities gained after maturing
 	var/list/mature_actions = list(
 		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
@@ -41,13 +41,13 @@
 	melee_damage_lower = XENO_DAMAGE_TIER_4
 	melee_damage_upper = XENO_DAMAGE_TIER_6
 	melee_vehicle_damage = XENO_DAMAGE_TIER_9 //Queen and Ravs have extra multiplier when dealing damage in multitile_interaction.dm
-	max_health = XENO_HEALTH_QUEEN
+	max_health = XENO_HEALTH_KING
 	plasma_gain = XENO_PLASMA_GAIN_TIER_7
 	plasma_max = XENO_PLASMA_TIER_10
 	xeno_explosion_resistance = XENO_EXPLOSIVE_ARMOR_TIER_10
-	armor_deflection = XENO_ARMOR_TIER_2
+	armor_deflection = XENO_ARMOR_TIER_4
 	evasion = XENO_EVASION_NONE
-	speed = XENO_SPEED_QUEEN
+	speed = XENO_SPEED_TIER_1
 
 	build_time_mult = BUILD_TIME_MULT_BUILDER
 
@@ -317,7 +317,7 @@
 	tier = 0 //Queen doesn't count towards population limit.
 	hive_pos = XENO_QUEEN
 	small_explosives_stun = FALSE
-	pull_speed = 3 //screech/neurodragging is cancer, at the very absolute least get some runner to do it for teamwork
+	pull_speed = 0 //screech/neurodragging is cancer, at the very absolute least get some runner to do it for teamwork
 	claw_type = CLAW_TYPE_VERY_SHARP
 	fire_immunity = FIRE_IMMUNITY_NO_DAMAGE|FIRE_IMMUNITY_NO_IGNITE
 	water_config = /datum/water_overlay_config/xeno/large

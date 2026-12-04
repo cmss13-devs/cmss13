@@ -15,7 +15,7 @@ export interface MfdProps {
   readonly bottomButtons?: Array<ButtonProps>;
   readonly children?: ReactNode;
   readonly otherPanelStateId?: string; // eslint-disable-line
-  readonly color?: 'green' | 'yellow';
+  readonly color?: 'green' | 'yellow' | 'blue';
 }
 
 export const MfdButton = (props: ButtonProps) => {

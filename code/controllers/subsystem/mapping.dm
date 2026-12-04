@@ -484,7 +484,7 @@ SUBSYSTEM_DEF(mapping)
 			if(AM && !QDELETED(AM))
 				qdel(AM)
 
-		for(var/turf/T in block(locate(1, 1, ship_z), locate(world.maxx, world.maxy, z)))	// Turn all turfs into space
+		for(var/turf/T in block(locate(1, 1, ship_z), locate(world.maxx, world.maxy, ship_z)))	// Turn all turfs into space
 			T.ChangeTurf(/turf/open/space, list(), null)
 
 		for(var/trait in z_trait_levels)	// Clean trait tracking so is_mainship_level / levels_by_trait stop seeing it

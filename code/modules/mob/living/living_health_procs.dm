@@ -611,9 +611,6 @@
 	active_surgeries = DEFENSE_ZONES_LIVING
 	initialize_incision_depths()
 	remove_all_limb_surgery_flags()
-	if(ishuman(src))
-		var/mob/living/carbon/human/person = src
-		person.remove_overlay(SURGERY_LAYER)
 
 	// remove the character from the list of the dead
 	if(stat == DEAD)
@@ -672,6 +669,11 @@
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
 		H.update_body()
+
+/mob/living/proc/remove_surgery_overlays() // Mainly for ahealing
+	if(ishuman(src))
+		var/mob/living/carbon/human/person = src
+		person.remove_overlay(SURGERY_LAYER)
 
 /mob/living/keybind_face_direction(direction)
 	if(!canface())

@@ -92,11 +92,15 @@
 	set waitfor = 0
 	var/length = length(values)
 	var/startid = internal_request_insert_allocation(table_name, length)
-	var/list/qpars = list()
-	var/query_inserttable = getquery_insert_table(table_name, values, startid, qpars)
 	if(!CB.arguments)
 		CB.arguments = list()
 	CB.arguments.Add(startid)
+	if(startid == -1)
+		CB.Invoke()
+		return // Failure!
+	var/list/qpars = list()
+	var/query_inserttable = getquery_insert_table(table_name, values, startid, qpars)
+
 	if(sync)
 		SSdatabase.create_parametric_query_sync(query_inserttable, qpars, CB)
 	else

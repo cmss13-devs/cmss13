@@ -128,6 +128,10 @@ GLOBAL_REAL(SSentity_manager, /datum/controller/subsystem/entity_manager)
 
 /datum/controller/subsystem/entity_manager/proc/after_insert(datum/entity_meta/meta, list/datum/entity/inserted_entities, first_id)
 	var/currid = text2num("[first_id]")
+	if(currid == -1)
+		for(var/datum/entity/IE in inserted_entities)
+			IE.status = DB_ENTITY_STATE_BROKEN
+		CRASH("insert failed for table [meta?.table_name]!")
 	meta.inserting = list()
 	// order between those two has to be same
 	for(var/datum/entity/IE in inserted_entities)

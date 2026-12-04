@@ -1,0 +1,4 @@
+author: "Venuska1117"
+delete-after: True
+changes:
+  - balance: "Split one big shrapnel code loop to smaller code loops, decreasing processing time for shrapnel, increases speed of HE OB dissipation and shrapnel traveling."

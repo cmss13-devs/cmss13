@@ -1227,6 +1227,9 @@ Additional game mode variables.
 		if(human.faction == FACTION_MARINE)
 			uscm_personnel_count++
 			var/datum/job/job = GET_MAPPED_ROLE(human.job)
+			if(!job)
+				stack_trace("[human] as '[human.job]' has no mapped role for init_gear_scale!")
+				continue
 			marine_pop_size += job.role_weight
 
 	//This gives a decimal value representing a scaling multiplier. Cannot go below 1

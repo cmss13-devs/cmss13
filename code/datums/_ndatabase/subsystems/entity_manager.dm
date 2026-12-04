@@ -220,6 +220,8 @@ GLOBAL_REAL(SSentity_manager, /datum/controller/subsystem/entity_manager)
 	var/list/datum/entity/resultset
 
 	if(!islist(results))
+		for(var/datum/entity/managed as anything in meta?.managed)
+			managed.status = DB_ENTITY_STATE_BROKEN
 		CRASH("filter_then failed for table [meta?.table_name]!")
 
 	if(meta.hints & DB_TABLEHINT_LOCAL)
@@ -271,6 +273,8 @@ GLOBAL_REAL(SSentity_manager, /datum/controller/subsystem/entity_manager)
 /datum/controller/subsystem/entity_manager/proc/after_select_by_key(datum/entity/ET, datum/entity_meta/meta, quid, list/results)
 	if(!islist(results))
 		ET.status = DB_ENTITY_STATE_BROKEN
+		for(var/datum/entity/managed as anything in meta?.managed)
+			managed.status = DB_ENTITY_STATE_BROKEN
 		CRASH("select_by_key failed for table [meta?.table_name]!")
 
 	var/r_len = length(results)

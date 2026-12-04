@@ -97,6 +97,19 @@ GLOBAL_REAL(SSentity_manager, /datum/controller/subsystem/entity_manager)
 			adapter.sync_index("keyfield_index_[EM.key_field]", EM.table_name, list(EM.key_field), TRUE, TRUE)
 
 
+/datum/controller/subsystem/entity_manager/stat_entry(msg)
+	var/to_select = 0
+	var/to_insert = 0
+	var/to_update = 0
+	var/to_delete = 0
+	for(var/datum/entity_meta/current as anything in currentrun)
+		to_select += length(current.to_read)
+		to_insert += length(current.to_insert)
+		to_update += length(current.to_update)
+		to_delete += length(current.to_delete)
+	msg = "CR:[length(currentrun)]/[length(tables_unsorted)]; S:[to_select]; I:[to_insert]; U:[to_update]; D:[to_delete]"
+	return ..()
+
 /datum/controller/subsystem/entity_manager/fire(resumed = FALSE)
 	if (!resumed)
 		currentrun = tables_unsorted.Copy()

@@ -211,14 +211,6 @@
 	},
 /turf/open/floor/almayer/black,
 /area/golden_arrow)
-"au" = (
-/obj/structure/ship_ammo/minirocket,
-/obj/structure/ship_ammo/minirocket{
-	pixel_y = 9;
-	layer = 3.1
-	},
-/turf/open/floor/almayer/cargo/southwest,
-/area/golden_arrow)
 "av" = (
 /obj/effect/landmark/late_join,
 /obj/structure/prop/invuln/overhead_pipe{
@@ -567,17 +559,6 @@
 	},
 /obj/structure/closet/secure_closet/forecon_uniform,
 /turf/open/floor/almayer/flooredge/north,
-/area/golden_arrow)
-"aW" = (
-/obj/structure/ship_ammo/minirocket,
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/obj/structure/ship_ammo/minirocket{
-	pixel_y = 9;
-	layer = 3.1
-	},
-/turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "aX" = (
 /obj/docking_port/stationary/marine_dropship/almayer_hangar_omaha{
@@ -1014,17 +995,6 @@
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow)
-"bQ" = (
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 8
-	},
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Storage Bay Four Blast Door";
-	id = "cargobay4"
-	},
-/turf/open/floor/almayer/test_floor4,
-/area/golden_arrow)
 "bR" = (
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
@@ -1262,19 +1232,6 @@
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/almayer/flooredge/north,
 /area/golden_arrow)
-"co" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "N";
-	pixel_y = 1
-	},
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 8
-	},
-/turf/open/floor/almayer,
-/area/golden_arrow)
 "cp" = (
 /obj/structure/machinery/cm_vending/clothing/engi/bug_hunt,
 /turf/open/floor/almayer/test_floor4,
@@ -1488,6 +1445,17 @@
 /obj/structure/surface/table/reinforced/almayer_B,
 /turf/open/floor/almayer,
 /area/golden_arrow)
+"cJ" = (
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/droppod/container/personnel,
+/turf/open/floor/almayer/cargo,
+/area/golden_arrow)
+"cK" = (
+/obj/structure/droppod/container/personnel,
+/turf/open/floor/almayer/cargo,
+/area/golden_arrow)
 "cL" = (
 /obj/structure/machinery/door/poddoor/railing{
 	id = "garrow_vehicle_elevator_two";
@@ -1509,6 +1477,21 @@
 	layer = 3.1
 	},
 /turf/open/floor/almayer/flooredgesmooth/corner/east,
+/area/golden_arrow)
+"cN" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "E";
+	pixel_x = 1
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "W"
+	},
+/obj/structure/largecrate/supply/medicine/medkits{
+	pixel_y = 24;
+	pixel_x = 8;
+	layer = 3.1
+	},
+/turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "cO" = (
 /turf/open/floor/almayer/test_floor4,
@@ -1752,6 +1735,12 @@
 	},
 /turf/open/floor/almayer/flooredgesmooth,
 /area/golden_arrow)
+"dj" = (
+/obj/vehicle/powerloader{
+	dir = 1
+	},
+/turf/open/floor/almayer/cargo_arrow/east,
+/area/golden_arrow)
 "dk" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 9
@@ -1760,6 +1749,53 @@
 	icon_state = "1-2"
 	},
 /turf/open/floor/plating/plating_catwalk,
+/area/golden_arrow)
+"dl" = (
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Storage Bay Two Blast Door";
+	id = "cargobay2"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
+"dm" = (
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Storage Bay Four Blast Door";
+	id = "cargobay4"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
+"dn" = (
+/obj/structure/largecrate/random/case/double,
+/turf/open/floor/almayer/cargo_arrow/west,
+/area/golden_arrow)
+"do" = (
+/obj/structure/largecrate/supply/medicine/medkits{
+	pixel_y = 9;
+	pixel_x = -4
+	},
+/obj/structure/largecrate/supply/medicine/medkits{
+	pixel_y = 24;
+	pixel_x = 15;
+	layer = 3.1
+	},
+/obj/structure/largecrate/random/mini/med{
+	pixel_y = 21;
+	pixel_x = -6
+	},
+/turf/open/floor/almayer/cargo_arrow/east,
+/area/golden_arrow)
+"dp" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 8
+	},
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Storage Bay Two Blast Door";
+	id = "cargobay2"
+	},
+/turf/open/floor/almayer/test_floor4,
 /area/golden_arrow)
 "dq" = (
 /obj/structure/filingcabinet/chestdrawer{
@@ -1776,6 +1812,36 @@
 	icon_state = "2-4"
 	},
 /turf/open/floor/almayer,
+/area/golden_arrow)
+"dr" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 8
+	},
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Storage Bay Four Blast Door";
+	id = "cargobay4"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
+"ds" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "E";
+	pixel_x = 1
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "NW-out";
+	pixel_y = 1
+	},
+/obj/structure/largecrate/supply/weapons/m56d{
+	pixel_x = 9;
+	pixel_y = 10
+	},
+/obj/structure/largecrate/supply/weapons/m56d{
+	pixel_x = 9;
+	pixel_y = 25
+	},
+/turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "dt" = (
 /obj/effect/decal/warning_stripes{
@@ -1806,12 +1872,119 @@
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow)
+"dx" = (
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/largecrate/supply/medicine/medkits{
+	pixel_y = 9;
+	pixel_x = -11
+	},
+/obj/structure/largecrate/supply/medicine/medkits{
+	pixel_y = 9;
+	pixel_x = 14
+	},
+/obj/structure/largecrate/supply/medicine/medkits{
+	pixel_y = 24;
+	pixel_x = 8;
+	layer = 3.1
+	},
+/turf/open/floor/almayer/cargo_arrow/east,
+/area/golden_arrow)
 "dy" = (
 /obj/structure/largecrate/random/secure,
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
 /turf/open/floor/almayer/flooredge/southwest,
+/area/golden_arrow)
+"dz" = (
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/largecrate/random/case/double{
+	pixel_y = 5;
+	pixel_x = 4
+	},
+/obj/structure/largecrate/random/case/double{
+	pixel_y = -7;
+	pixel_x = 6;
+	layer = 3.1
+	},
+/obj/structure/largecrate/random/mini/small_case{
+	pixel_x = 14;
+	layer = 3.1;
+	pixel_y = 24
+	},
+/obj/structure/largecrate/random/case{
+	pixel_y = 5
+	},
+/obj/structure/largecrate/random/case/double{
+	pixel_y = 15
+	},
+/obj/structure/largecrate/random/case{
+	pixel_y = -5
+	},
+/obj/structure/largecrate/random/mini/small_case{
+	pixel_x = 8;
+	layer = 3.1;
+	pixel_y = 14
+	},
+/turf/open/floor/almayer/cargo_arrow/east,
+/area/golden_arrow)
+"dA" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "N";
+	pixel_y = 1
+	},
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 8
+	},
+/obj/structure/ship_ammo/minirocket,
+/obj/structure/ship_ammo/minirocket{
+	pixel_y = 9;
+	layer = 3.1
+	},
+/obj/structure/ship_ammo/minirocket,
+/obj/structure/ship_ammo/minirocket{
+	pixel_y = 9;
+	layer = 3.1
+	},
+/obj/structure/ship_ammo/minirocket,
+/obj/structure/ship_ammo/minirocket{
+	pixel_y = 9;
+	layer = 3.1
+	},
+/obj/structure/ship_ammo/minirocket,
+/obj/structure/ship_ammo/minirocket{
+	pixel_y = 9;
+	layer = 3.1
+	},
+/obj/structure/ship_ammo/minirocket,
+/obj/structure/ship_ammo/minirocket{
+	pixel_y = 9;
+	layer = 3.1
+	},
+/obj/structure/ship_ammo/minirocket,
+/obj/structure/ship_ammo/minirocket{
+	pixel_y = 9;
+	layer = 3.1
+	},
+/turf/open/floor/almayer,
+/area/golden_arrow)
+"dB" = (
+/obj/structure/droppod/container/personnel,
+/turf/open/floor/almayer/cargo/southwest,
+/area/golden_arrow)
+"dC" = (
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/droppod/container/personnel,
+/turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dD" = (
 /obj/structure/machinery/floodlight/landing/floor{
@@ -1820,12 +1993,29 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
+"dE" = (
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Weapons Bay Two Blast Door";
+	id = "weaponsbay2"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
 "dF" = (
 /obj/structure/pipes/standard/manifold/hidden/supply,
 /obj/structure/cable{
 	icon_state = "1-8"
 	},
 /turf/open/floor/almayer/dark_sterile,
+/area/golden_arrow)
+"dG" = (
+/obj/structure/machinery/light/double/blue{
+	dir = 8;
+	light_color = "#dae2ff";
+	light_power = 0.7
+	},
+/obj/structure/droppod/container/personnel,
+/turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dH" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
@@ -1835,6 +2025,37 @@
 	icon_state = "1-4"
 	},
 /turf/open/floor/almayer,
+/area/golden_arrow)
+"dI" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 8
+	},
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Weapons Bay Two Blast Door";
+	id = "weaponsbay2"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
+"dJ" = (
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Weapons Bay One Blast Door";
+	id = "weaponsbay1"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
+"dK" = (
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/machinery/light/double/blue{
+	dir = 8;
+	light_color = "#dae2ff";
+	light_power = 0.7
+	},
+/obj/structure/droppod/container/personnel,
+/turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dL" = (
 /obj/effect/decal/warning_stripes{
@@ -1902,6 +2123,35 @@
 	},
 /turf/open/floor/plating/plating_catwalk,
 /area/golden_arrow)
+"dP" = (
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/droppod/container/personnel,
+/turf/open/floor/almayer/cargo/southwest,
+/area/golden_arrow)
+"dQ" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 8
+	},
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Weapons Bay One Blast Door";
+	id = "weaponsbay1"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
+"dR" = (
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Storage Bay One Blast Door";
+	id = "cargobay1"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
 "dS" = (
 /obj/structure/barricade/handrail,
 /obj/effect/decal/warning_stripes{
@@ -1910,15 +2160,51 @@
 /obj/structure/reagent_dispensers/tank/fuel,
 /turf/open/floor/almayer,
 /area/golden_arrow)
+"dT" = (
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Storage Bay Three Blast Door";
+	id = "cargobay3"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
 "dU" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "SE-out"
 	},
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
+"dV" = (
+/obj/vehicle/powerloader{
+	dir = 1
+	},
+/turf/open/floor/almayer/cargo_arrow/west,
+/area/golden_arrow)
+"dW" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 8
+	},
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Storage Bay One Blast Door";
+	id = "cargobay1"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
 "dX" = (
 /obj/structure/machinery/door/poddoor/almayer/open{
 	name = "\improper Storage Bay Blast Door"
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/golden_arrow)
+"dY" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 8
+	},
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 4;
+	name = "\improper Storage Bay Three Blast Door";
+	id = "cargobay3"
 	},
 /turf/open/floor/almayer/test_floor4,
 /area/golden_arrow)
@@ -1939,6 +2225,13 @@
 	pixel_y = 1
 	},
 /turf/open/floor/almayer/flooredgesmooth/west,
+/area/golden_arrow)
+"ea" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 8
+	},
+/obj/structure/largecrate/random/case/double,
+/turf/open/floor/almayer/cargo_arrow/west,
 /area/golden_arrow)
 "eb" = (
 /obj/effect/decal/cleanable/dirt{
@@ -1981,6 +2274,10 @@
 	},
 /obj/structure/pipes/vents/pump,
 /turf/open/floor/almayer/plate,
+/area/golden_arrow)
+"ee" = (
+/obj/vehicle/powerloader,
+/turf/open/floor/almayer/cargo_arrow/west,
 /area/golden_arrow)
 "eg" = (
 /obj/structure/cable/heavyduty{
@@ -2430,23 +2727,6 @@
 	icon_state = "S"
 	},
 /turf/open/floor/almayer/flooredgesmooth/corner/west,
-/area/golden_arrow)
-"fW" = (
-/obj/structure/largecrate/random/case/double{
-	pixel_y = 5;
-	pixel_x = 4
-	},
-/obj/structure/largecrate/random/case/double{
-	pixel_y = -7;
-	pixel_x = 6;
-	layer = 3.1
-	},
-/obj/structure/largecrate/random/mini/small_case{
-	pixel_x = 14;
-	layer = 3.1;
-	pixel_y = 24
-	},
-/turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "fX" = (
 /obj/effect/decal/cleanable/blood/oil,
@@ -3463,17 +3743,6 @@
 	},
 /turf/open/floor/almayer/test_floor4,
 /area/golden_arrow)
-"kl" = (
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 8
-	},
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Storage Bay One Blast Door";
-	id = "cargobay1"
-	},
-/turf/open/floor/almayer/test_floor4,
-/area/golden_arrow)
 "km" = (
 /obj/structure/surface/table/reinforced/almayer_B,
 /obj/effect/decal/cleanable/dirt{
@@ -4228,14 +4497,6 @@
 /obj/structure/prop/almayer/ai_wallmonitor/west,
 /turf/open/floor/almayer/aicore/glowing,
 /area/golden_arrow)
-"nq" = (
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Storage Bay Two Blast Door";
-	id = "cargobay2"
-	},
-/turf/open/floor/almayer/test_floor4,
-/area/golden_arrow)
 "ns" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "W"
@@ -4578,15 +4839,6 @@
 	layer = 2.52
 	},
 /turf/open/floor/almayer/plate,
-/area/golden_arrow)
-"ot" = (
-/obj/vehicle/powerloader{
-	dir = 1
-	},
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "ov" = (
 /obj/effect/decal/warning_stripes{
@@ -5059,25 +5311,6 @@
 	icon_state = "door_warning"
 	},
 /turf/open/floor/almayer/plate,
-/area/golden_arrow)
-"pL" = (
-/obj/structure/largecrate/supply/medicine/medkits{
-	pixel_y = 9;
-	pixel_x = -11
-	},
-/obj/structure/largecrate/supply/medicine/medkits{
-	pixel_y = 9;
-	pixel_x = 14
-	},
-/obj/structure/largecrate/supply/medicine/medkits{
-	pixel_y = 24;
-	pixel_x = 8;
-	layer = 3.1
-	},
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "pM" = (
 /obj/effect/decal/cleanable/dirt{
@@ -6290,17 +6523,6 @@
 	},
 /turf/open/floor/almayer/flooredgesmooth/corner,
 /area/golden_arrow)
-"tu" = (
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/obj/structure/machinery/light/double/blue{
-	dir = 8;
-	light_color = "#dae2ff";
-	light_power = 0.7
-	},
-/turf/open/floor/almayer/cargo/southwest,
-/area/golden_arrow)
 "tx" = (
 /obj/structure/bed/chair{
 	dir = 8;
@@ -6555,9 +6777,6 @@
 	},
 /turf/open/floor/plating/plating_catwalk,
 /area/golden_arrow)
-"um" = (
-/turf/open/floor/almayer/cargo/southwest,
-/area/golden_arrow)
 "up" = (
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
@@ -6723,10 +6942,6 @@
 	pixel_y = 1
 	},
 /turf/open/floor/almayer/flooredgesmooth,
-/area/golden_arrow)
-"uP" = (
-/obj/vehicle/powerloader,
-/turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "uQ" = (
 /obj/effect/decal/cleanable/dirt{
@@ -8445,14 +8660,6 @@
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow)
-"AV" = (
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Storage Bay Three Blast Door";
-	id = "cargobay3"
-	},
-/turf/open/floor/almayer/test_floor4,
-/area/golden_arrow)
 "AW" = (
 /obj/structure/largecrate/random/case/small{
 	pixel_y = 14;
@@ -8512,15 +8719,6 @@
 	icon_state = "1-2"
 	},
 /turf/open/floor/almayer/flooredgesmooth/north,
-/area/golden_arrow)
-"Bk" = (
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "Bl" = (
 /obj/effect/decal/cleanable/dirt{
@@ -8923,32 +9121,6 @@
 	id = "garrow_vehicle_elevator_two"
 	},
 /turf/open/floor/almayer/black/east,
-/area/golden_arrow)
-"Cx" = (
-/obj/structure/largecrate/supply/weapons/m56d{
-	pixel_x = 9;
-	pixel_y = 10
-	},
-/obj/structure/largecrate/supply/weapons/m56d{
-	pixel_x = 9;
-	pixel_y = 25
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "E";
-	pixel_x = 1
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "W"
-	},
-/turf/open/floor/almayer/plate,
-/area/golden_arrow)
-"Cy" = (
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Weapons Bay One Blast Door";
-	id = "weaponsbay1"
-	},
-/turf/open/floor/almayer/test_floor4,
 /area/golden_arrow)
 "Cz" = (
 /obj/structure/disposalpipe/segment{
@@ -9774,19 +9946,6 @@
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow)
-"Fu" = (
-/obj/structure/ship_ammo/minirocket,
-/obj/structure/ship_ammo/minirocket{
-	pixel_y = 9;
-	layer = 3.1
-	},
-/obj/structure/machinery/light/double/blue{
-	dir = 8;
-	light_color = "#dae2ff";
-	light_power = 0.7
-	},
-/turf/open/floor/almayer/cargo/southwest,
-/area/golden_arrow)
 "Fv" = (
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
@@ -9867,21 +10026,6 @@
 	dir = 1
 	},
 /turf/open/floor/almayer,
-/area/golden_arrow)
-"FM" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "NE-out";
-	pixel_x = 1;
-	pixel_y = 1
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "W"
-	},
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/obj/structure/largecrate/random/case/double,
-/turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "FO" = (
 /obj/structure/surface/table/almayer,
@@ -10094,17 +10238,6 @@
 /obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
-"GB" = (
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 8
-	},
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Storage Bay Three Blast Door";
-	id = "cargobay3"
-	},
-/turf/open/floor/almayer/test_floor4,
-/area/golden_arrow)
 "GE" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "SW-out"
@@ -10151,17 +10284,6 @@
 	dir = 1
 	},
 /turf/open/floor/almayer/flooredge/north,
-/area/golden_arrow)
-"GL" = (
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 8
-	},
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Weapons Bay Two Blast Door";
-	id = "weaponsbay2"
-	},
-/turf/open/floor/almayer/test_floor4,
 /area/golden_arrow)
 "GN" = (
 /obj/effect/decal/warning_stripes{
@@ -10473,14 +10595,6 @@
 	layer = 2.36
 	},
 /turf/open/floor/almayer/flooredge/north,
-/area/golden_arrow)
-"HE" = (
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Storage Bay One Blast Door";
-	id = "cargobay1"
-	},
-/turf/open/floor/almayer/test_floor4,
 /area/golden_arrow)
 "HF" = (
 /obj/effect/decal/cleanable/dirt{
@@ -11982,26 +12096,6 @@
 	},
 /turf/open/floor/almayer/flooredge/southeast,
 /area/golden_arrow)
-"Nc" = (
-/obj/structure/largecrate/supply/medicine/medkits{
-	pixel_y = 9;
-	pixel_x = -4
-	},
-/obj/structure/largecrate/supply/medicine/medkits{
-	pixel_y = 24;
-	pixel_x = 15;
-	layer = 3.1
-	},
-/obj/structure/largecrate/random/mini/med{
-	pixel_y = 21;
-	pixel_x = -6
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "E";
-	pixel_x = 1
-	},
-/turf/open/floor/almayer/plate,
-/area/golden_arrow)
 "Nd" = (
 /turf/open/floor/almayer/cargo_arrow/east,
 /area/golden_arrow)
@@ -12371,14 +12465,6 @@
 	},
 /turf/open/floor/almayer/blackcorner/west,
 /area/golden_arrow)
-"Oh" = (
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Weapons Bay Two Blast Door";
-	id = "weaponsbay2"
-	},
-/turf/open/floor/almayer/test_floor4,
-/area/golden_arrow)
 "Oj" = (
 /obj/structure/sink{
 	pixel_y = 24;
@@ -12389,17 +12475,6 @@
 	pixel_x = -1
 	},
 /turf/open/floor/almayer/flooredgesmooth/northwest,
-/area/golden_arrow)
-"Ok" = (
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 8
-	},
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Storage Bay Two Blast Door";
-	id = "cargobay2"
-	},
-/turf/open/floor/almayer/test_floor4,
 /area/golden_arrow)
 "Ol" = (
 /obj/structure/supply_drop{
@@ -12463,17 +12538,6 @@
 	dir = 4
 	},
 /turf/open/floor/almayer,
-/area/golden_arrow)
-"Ox" = (
-/obj/structure/largecrate/supply/medicine/medkits{
-	pixel_y = 24;
-	pixel_x = 8;
-	layer = 3.1
-	},
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/turf/open/floor/almayer/cargo_arrow/north,
 /area/golden_arrow)
 "Oz" = (
 /obj/structure/machinery/landinglight/delayone{
@@ -13350,17 +13414,6 @@
 	},
 /turf/open/floor/almayer/flooredgesmooth/north,
 /area/golden_arrow)
-"Rm" = (
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 8
-	},
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Weapons Bay One Blast Door";
-	id = "weaponsbay1"
-	},
-/turf/open/floor/almayer/test_floor4,
-/area/golden_arrow)
 "Rn" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "SE-out";
@@ -13408,14 +13461,6 @@
 	pixel_y = 4
 	},
 /turf/open/floor/almayer,
-/area/golden_arrow)
-"Rt" = (
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 4;
-	name = "\improper Storage Bay Four Blast Door";
-	id = "cargobay4"
-	},
-/turf/open/floor/almayer/test_floor4,
 /area/golden_arrow)
 "Ru" = (
 /obj/effect/decal/warning_stripes{
@@ -14176,17 +14221,6 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
-"TF" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "E";
-	pixel_x = 1
-	},
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/obj/structure/largecrate/random/case/double,
-/turf/open/floor/almayer/plate,
-/area/golden_arrow)
 "TG" = (
 /obj/structure/machinery/door/poddoor/shutters/almayer{
 	dir = 4;
@@ -14566,30 +14600,6 @@
 /obj/structure/pipes/standard/simple/hidden/supply,
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/almayer,
-/area/golden_arrow)
-"UZ" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "SE-out";
-	pixel_x = 1
-	},
-/obj/structure/largecrate/random/case{
-	pixel_y = 5
-	},
-/obj/structure/largecrate/random/case/double{
-	pixel_y = 15
-	},
-/obj/structure/largecrate/random/case{
-	pixel_y = -5
-	},
-/obj/structure/largecrate/random/mini/small_case{
-	pixel_x = 8;
-	layer = 3.1;
-	pixel_y = 14
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "W"
-	},
-/turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "Va" = (
 /obj/structure/surface/table/almayer,
@@ -20502,7 +20512,7 @@ uF
 ZR
 WN
 ZR
-Nc
+kZ
 kZ
 ks
 cr
@@ -20574,13 +20584,13 @@ Kv
 RK
 ZR
 ZR
-xV
+cK
 hK
 EQ
 AQ
 gT
 VG
-ro
+cJ
 ZR
 WN
 ZR
@@ -20604,13 +20614,13 @@ ZR
 ZR
 WN
 ZR
-pL
-Ox
+cJ
+pI
 Xy
 pV
 gT
 VG
-ot
+cJ
 ZR
 uF
 uF
@@ -20687,26 +20697,26 @@ ZR
 WN
 ZR
 Pu
-um
+dB
 pV
-tu
+dK
 pV
-um
+dB
 xM
 ZR
 WN
 ZR
 AT
-au
+dB
 AQ
-Fu
+dG
 pV
-au
+dB
 Dx
 ZR
 WN
 ZR
-Cx
+ac
 Ze
 UC
 iA
@@ -20778,43 +20788,43 @@ ZR
 ZR
 ZR
 ZR
-xV
+cK
 hK
 kt
 lp
 Db
 UE
-ot
+cJ
 ZR
 WN
 ZR
 bx
-um
+dB
 pV
-Bk
+dP
 AQ
-um
+dB
 Rg
 ZR
 WN
 ZR
 bx
-au
+dB
 AQ
-aW
+dC
 nQ
-aW
-co
+dC
+dA
 ZR
 WN
 ZR
-fW
+cK
 hK
 XS
 CS
 Db
 VG
-xV
+cK
 ZR
 uF
 uF
@@ -20910,12 +20920,12 @@ AU
 ZR
 WN
 ZR
-UZ
+qJ
 xy
-Ro
+ds
 vE
 or
-ac
+cN
 nD
 ZR
 uF
@@ -20987,7 +20997,7 @@ Az
 Nd
 ih
 Nd
-Nd
+dj
 ZR
 ZR
 WN
@@ -21013,11 +21023,11 @@ ZR
 WN
 ZR
 ZR
-WU
-WU
+dz
+dx
 ih
-Nd
-Nd
+do
+dj
 ZR
 ZR
 uF
@@ -21085,41 +21095,41 @@ rF
 zj
 zx
 ZR
-HE
-HE
-kl
-HE
-HE
+dR
+dR
+dW
+dR
+dR
 ZR
 RH
 WN
 Sn
 ZR
-Cy
-Cy
-Rm
-Cy
-Cy
+dJ
+dJ
+dQ
+dJ
+dJ
 ZR
 KZ
 Yg
 oq
 ZR
-Oh
-Oh
-GL
-Oh
-Oh
+dE
+dE
+dI
+dE
+dE
 ZR
 Mg
 WN
 uK
 ZR
-nq
-nq
-Ok
-nq
-nq
+dl
+dl
+dp
+dl
+dl
 ZR
 uF
 uF
@@ -23737,11 +23747,11 @@ uF
 uF
 uF
 ZR
-AV
-AV
-GB
-AV
-AV
+dT
+dT
+dY
+dT
+dT
 ZR
 Cd
 WN
@@ -23767,11 +23777,11 @@ WN
 WN
 mp
 ZR
-Rt
-Rt
-bQ
-Rt
-Rt
+dm
+dm
+dr
+dm
+dm
 ZR
 uF
 uF
@@ -23840,10 +23850,10 @@ uF
 ZR
 ZR
 pz
+ee
+ea
 pz
-zK
-pz
-pz
+dV
 ZR
 ZR
 ZR
@@ -23869,11 +23879,11 @@ ZR
 ZR
 ZR
 ZR
-pz
-pz
+dn
+dn
 zK
-pz
-pz
+dn
+dn
 ZR
 ZR
 uF
@@ -23940,7 +23950,7 @@ ZR
 uF
 uF
 ZR
-TF
+Cf
 kZ
 ks
 IS
@@ -24042,13 +24052,13 @@ ZR
 uF
 uF
 ZR
-xV
+cK
 hK
 Xy
 CS
 gT
 VG
-ot
+cJ
 ZR
 ZR
 tT
@@ -24072,13 +24082,13 @@ gK
 aJ
 ZR
 ZR
-ro
+cJ
 hK
 Xy
 CS
 gT
 VG
-tg
+cJ
 ZR
 uF
 uF
@@ -24246,13 +24256,13 @@ uF
 uF
 uF
 ZR
-uP
+cK
 hK
 XS
 pV
 Db
 uC
-xV
+cK
 ZR
 ZR
 pT
@@ -24276,13 +24286,13 @@ Qp
 Do
 ZR
 ZR
-Jb
+cK
 hK
 Xy
 pV
 Db
 uC
-Jb
+cK
 ZR
 uF
 uF
@@ -24384,7 +24394,7 @@ Ro
 na
 Gz
 ac
-FM
+nD
 ZR
 uF
 uF

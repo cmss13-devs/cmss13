@@ -1,0 +1,8 @@
+author: "TrollerNoob"
+delete-after: True
+changes:
+  - rscadd: "Dropship Camera Consoles across the USCM's aerofleet has received an extensive software upgrade!"
+  - rscadd: "Updated the Dropship's Camera Console into the Auxiliary Support Console, giving it much of the same functionality as the Weapon Console without the ability to access weapons, direct fire or fire missions, operatable by DCCs."
+  - qol: "Flight and refuel timers are now directly viewable in the Weapon Console and Auxiliary Support Console's interface."
+  - ui: "Added a variant of the Weapon Console's interface for the Auxiliary Support Console."
+  - imageadd: "Fixed Mohawk/Midway's firemission shadow sprite's opacity and name scheme."

@@ -119,3 +119,16 @@
   - imageadd: Added new "yellow" sprites for ability buttons.
   - rscdel: Removes a lot of old, duplicated or working code that got replaced recently
       with better one, such as ability cooldown display in status.
+2026-12-04:
+  Drathek:
+  - qol: Added hypertension resource cost to strain information panel for caustic_embrace
+      and acid_barrage
+  - qol: caustic_embrace range information is now on one line
+  Mary-Marilyn:
+  - imageadd: added a gamemode icon for forward base
+  Venuska1117:
+  - bugfix: Fixed Lurker status timer runtime.
+  - bugfix: Fix duration timer not ending ongoing timer, causing it to end timer sooner
+      than it should.
+  carlarcCM:
+  - bugfix: Nodes being removed updates them on the build UI

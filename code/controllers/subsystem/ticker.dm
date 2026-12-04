@@ -203,6 +203,7 @@ SUBSYSTEM_DEF(ticker)
 				SSticker.save_mode(fallback_mode)
 				GLOB.master_mode = fallback_mode
 				if(fallback_mode != GAMEMODE_DISTRESS_SIGNAL)	//maybe we should make whether a gamemode requires a shipmap or not a gamemode trait too
+					SShijack.disallow_dropship_pad_landing()
 					SSmapping.unload_ship_map()
 				to_chat(world, SPAN_BOLDNOTICE("Notice: [ready_count] players ready. Gamemode set to [fallback_mode] for the next attempt."))
 				message_admins(SPAN_ADMINNOTICE("Auto-switched to [fallback_mode] (ready: [ready_count])."))

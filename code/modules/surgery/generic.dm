@@ -730,7 +730,7 @@
 			SPAN_NOTICE("You gently move [target]'s bone flap back into place on \his [surgery.affected_limb.encased] with [tool]."),
 			SPAN_NOTICE("[user] gently moves your bone flap back into place on your [surgery.affected_limb.encased] with [tool]."),
 			SPAN_NOTICE("[user] gently moves [target]'s bone flap back into place on \his [surgery.affected_limb.encased] with [tool]."))
-		target.custom_pain("This... Actually does not hurt. It feels funny, though, like your skull is a living puzzle being pieced together.", 1)
+		target.custom_pain("This... Actually does not hurt. Instead, it feels like your skull is a living puzzle being pieced together.", 1)
 
 	else
 		user.affected_message(target,

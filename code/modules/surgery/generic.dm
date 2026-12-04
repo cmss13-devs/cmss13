@@ -445,6 +445,8 @@
 	required_surgery_skill = SKILL_SURGERY_ASSISTANT
 	steps = list(
 		/datum/surgery_step/saw_encased,
+		/datum/surgery_step/cauterize/abort, //fuck, forgot I don't have enough bone gel/rods
+		/datum/surgery_step/suture_incision/abort, //ditto
 		/datum/surgery_step/open_encased_step,
 		/datum/surgery_step/mend_encased,
 	)

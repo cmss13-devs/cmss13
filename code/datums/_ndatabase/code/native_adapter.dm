@@ -117,9 +117,9 @@
 	var/list/qpars = list()
 	var/query_gettable = getquery_filter_table(table_name, filter, qpars)
 	if(sync)
-		SSdatabase.create_parametric_query_sync(query_gettable, qpars, CB)
+		SSdatabase.create_parametric_query_sync(query_gettable, qpars, CB, CB)
 	else
-		SSdatabase.create_parametric_query(query_gettable, qpars, CB)
+		SSdatabase.create_parametric_query(query_gettable, qpars, CB, CB)
 
 /datum/db/adapter/native_adapter/read_view(datum/entity_view_meta/view, datum/db/filter/filter, datum/callback/CB, sync=FALSE)
 	var/v_key = "v_[view.type]"

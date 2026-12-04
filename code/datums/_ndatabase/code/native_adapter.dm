@@ -26,12 +26,10 @@
 #define NATIVE_ROOT_ALIAS "T_root"
 
 /datum/db/adapter/native_adapter
-	var/list/issue_log
 	var/datum/db/connection/native/connection
 	var/list/datum/db/native_cached_query/cached_queries
 
 /datum/db/adapter/native_adapter/New()
-	issue_log = list()
 	cached_queries = list()
 
 // this implementation is pretty janky, our goal here to create query we can work with, not cover every possible case.
@@ -70,7 +68,7 @@
 	var/query = getquery_systable_check()
 	var/datum/db/query_response/sys_table = SSdatabase.create_query_sync(query)
 	if(sys_table.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to create or access system table, error: '[sys_table.error]'"
+		stack_trace("Unable to create or access system table, error: '[sys_table.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -136,7 +134,7 @@
 	var/query_gettable = getquery_systable_gettable(table_name, qpars)
 	var/datum/db/query_response/table_meta = SSdatabase.create_parametric_query_sync(query_gettable, qpars)
 	if(table_meta.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to access system table, error: '[table_meta.error]'"
+		stack_trace("Unable to access system table, error: '[table_meta.error]'")
 		return FALSE // OH SHIT OH FUCK
 	if(!length(table_meta.results)) // Table doesn't exist
 		return internal_create_table(table_name, field_types) && internal_record_table_in_sys(type_name, table_name, field_types)
@@ -165,7 +163,7 @@
 	var/query = getquery_systable_maketable(table_name, field_types)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to create new table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to create new table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -174,7 +172,7 @@
 	var/query = getquery_systable_recordtable(type_name, table_name, field_types, qpars, id)
 	var/datum/db/query_response/sit_check = SSdatabase.create_parametric_query_sync(query, qpars)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to record meta for table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to record meta for table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -182,7 +180,7 @@
 	var/query = getcommand_droptable(table_name)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to drop table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to drop table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -190,7 +188,7 @@
 	var/query = getcommand_droptable("[NATIVE_BACKUP_PREFIX][table_name]")
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to drop table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to drop table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -199,7 +197,7 @@
 	var/query = getquery_get_rowcount(table_name)
 	var/datum/db/query_response/rowcount = SSdatabase.create_query_sync(query)
 	if(rowcount.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to get row count from table [table_name], error: '[rowcount.error]'"
+		stack_trace("Unable to get row count from table [table_name], error: '[rowcount.error]'")
 		return -1 // OH SHIT OH FUCK
 	return rowcount.results[1][NATIVE_COUNT_COLUMN_NAME]
 
@@ -207,7 +205,7 @@
 	var/query = getquery_allocate_insert(table_name, size)
 	var/datum/db/query_response/first_id = SSdatabase.create_query_sync(query)
 	if(first_id.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to allocate insert for [table_name], error: '[first_id.error]'"
+		stack_trace("Unable to allocate insert for [table_name], error: '[first_id.error]'")
 		return -1 // OH SHIT OH FUCK
 	var/value = first_id.results[1][NATIVE_COUNT_COLUMN_NAME]
 	if(!value)
@@ -218,7 +216,7 @@
 	var/query = getquery_systable_maketable("[NATIVE_BACKUP_PREFIX][table_name]", field_types)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to create backup for table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to create backup for table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -230,7 +228,7 @@
 	var/query = getquery_insert_from_backup(table_name, fields)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to migrate table [table_name] to backup, error: '[sit_check.error]'"
+		stack_trace("Unable to migrate table [table_name] to backup, error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -242,7 +240,7 @@
 	var/query = getquery_insert_into_backup(table_name, fields)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to migrate table [table_name] to backup, error: '[sit_check.error]'"
+		stack_trace("Unable to migrate table [table_name] to backup, error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -375,7 +373,7 @@
 			calltext+="[esfield]=NULL"
 		first = FALSE
 	if(!id)
-		issue_log += "No ID passed to update query."
+		stack_trace("No ID passed to update query.")
 		return "" // AAAAAAAAAAAAAH FUCK DON'T JUST KILL THE ENTIRE FUCKING TABLE BRUH
 	return {"
 		UPDATE [table_name] SET [calltext] WHERE id = [id];

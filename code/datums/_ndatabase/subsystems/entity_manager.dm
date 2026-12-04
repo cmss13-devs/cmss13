@@ -102,7 +102,7 @@ GLOBAL_REAL(SSentity_manager, /datum/controller/subsystem/entity_manager)
 	var/to_insert = 0
 	var/to_update = 0
 	var/to_delete = 0
-	for(var/datum/entity_meta/current as anything in currentrun)
+	for(var/datum/entity_meta/current as anything in tables_unsorted)
 		to_select += length(current.to_read)
 		to_insert += length(current.to_insert)
 		to_update += length(current.to_update)

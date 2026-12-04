@@ -1466,12 +1466,14 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 ////////////////////
 
 //SET UP BONES
-		if(name == "head")
-			surgery_bone_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER +2) // incision, then organs, then bones
-		if(name == "chest")
-			surgery_bone_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER +3) //+3 because lungs will be overlayed first, then heart, then bones)
-		else
-			surgery_bone_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER +1) //incision, then bones on top for groin
+		if(name == "head" || name == "chest" || name == "groin")
+			surgery_bone_overlay = image('icons/mob/humans/dam_human.dmi')
+			if(name == "head"
+				surgery_bone_overlay.layer = SURGERY_LAYER +2) // incision, then organs, then bones
+			if(name == "chest")
+				surgery_bone_overlay.layer = SURGERY_LAYER +3) //+3 because lungs will be overlayed first, then heart, then bones)
+			else
+				surgery_bone_overlay.layer = SURGERY_LAYER +1) //incision, then bones on top for groin
 
 		surgery_bone_overlay.icon_state = "bone_[icon_name]"
 

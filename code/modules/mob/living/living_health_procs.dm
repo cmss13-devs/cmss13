@@ -611,6 +611,7 @@
 	active_surgeries = DEFENSE_ZONES_LIVING
 	initialize_incision_depths()
 	remove_all_limb_surgery_flags()
+	remove_surgery_overlays()
 
 	// remove the character from the list of the dead
 	if(stat == DEAD)

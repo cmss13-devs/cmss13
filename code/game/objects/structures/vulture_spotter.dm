@@ -3,7 +3,7 @@
 	desc = "A tripod for an M707 anti-materiel rifle's spotting scope."
 	icon_state = "vulture_tripod_deployed"
 	icon = 'icons/obj/items/binoculars.dmi'
-	density = TRUE
+	density = FALSE
 	anchored = TRUE
 	unacidable = TRUE
 	/// Weakref to the associated rifle
@@ -51,7 +51,7 @@
 		. += SPAN_NOTICE("You can remove the scope from [src] with a <b>screwdriver</b>.")
 	else
 		. += SPAN_NOTICE("You can pick up [src] by <b>dragging it to your sprite</b>.")
-	. += SPAN_NOTICE("You can rotate [src] with <b>Alt-click</b>.")
+	. += SPAN_NOTICE("<b>Alt-click</b> to rotate [src].")
 
 /obj/structure/vulture_spotter_tripod/attackby(obj/item/thing, mob/user)
 	if(istype(thing, /obj/item/device/vulture_spotter_scope))

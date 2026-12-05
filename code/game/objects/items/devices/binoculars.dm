@@ -243,7 +243,7 @@
 //LASER DESIGNATOR with ability to acquire coordinates and CAS lasing support
 /obj/item/device/binoculars/range/designator
 	name = "laser designator"
-	desc = "A laser designator with two modes: target marking for CAS with IR laser and rangefinding. Ctrl + Click turf to target something. Ctrl + Click designator to stop lasing. Alt + Click designator to switch modes."
+	desc = "A laser designator for rangefinding and marking targets for close air support."
 	var/obj/effect/overlay/temp/laser_target/laser
 	var/range_mode = 0 //Able to be switched between modes, 0 for cas laser, 1 for finding coordinates.
 	var/tracking_id //a set tracking id used for CAS
@@ -270,8 +270,11 @@
 
 /obj/item/device/binoculars/range/designator/get_examine_text(mob/user)
 	. = ..()
-	. += SPAN_NOTICE("Tracking ID for CAS: [tracking_id].")
-	. += SPAN_NOTICE("[src] is currently set to [range_mode ? "range finder" : "CAS marking"] mode.")
+	. += SPAN_NOTICE("<b>Tracking ID</b> for CAS: <b>[tracking_id]</b>.")
+	var/mode_label = range_mode ? SPAN_GREEN("range finder") : SPAN_RED("CAS marking")
+	. += SPAN_NOTICE("[src] is currently set to <b>[mode_label]</b> mode.")
+	. += SPAN_NOTICE("<b>Alt-click</b> the designator to switch between [SPAN_GREEN("rangefinding")] and [SPAN_RED("CAS marking")].")
+	. += SPAN_NOTICE("<b>Ctrl-click</b> a <b>tile</b> to lase it. <b>Ctrl-click</b> again to stop lasing.")
 
 /obj/item/device/binoculars/range/designator/clicked(mob/user, list/mods)
 	if(mods[ALT_CLICK])
@@ -404,7 +407,7 @@
 //IMPROVED LASER DESIGNATER, faster cooldown, faster target acquisition, can be found only in scout spec kit
 /obj/item/device/binoculars/range/designator/scout
 	name = "scout laser designator"
-	desc = "An improved laser designator, issued to USCM scouts, with two modes: target marking for CAS with IR laser and rangefinding. Ctrl + Click turf to target something. Ctrl + Click designator to stop lasing. Alt + Click designator to switch modes."
+	desc = "An improved laser designator, issued to USCM scouts for rangefinding and marking targets for close air support."
 	unacidable = TRUE
 	explo_proof = TRUE
 	cooldown_duration = 80
@@ -420,7 +423,7 @@
 
 /obj/item/device/binoculars/range/designator/scout/get_examine_text(mob/user)
 	. = ..()
-	. += SPAN_NOTICE("In CAS mode, Ctrl + Click a living target to acquire a lock for laser guided munitions. Keep still and maintain sight of the target. Ctrl + Click again to stop tracking.")
+	. += SPAN_NOTICE("<b>Ctrl-click</b> a <b>living target</b> in [SPAN_RED("CAS marking")] mode to track it as it moves. <b>IR laser guided</b> munitions home in on the tracked target.")
 
 /obj/item/device/binoculars/range/designator/scout/stop_targeting(mob/living/carbon/human/user)
 	mark_acquisition_serial++
@@ -492,7 +495,7 @@
 
 /obj/item/device/binoculars/range/designator/spotter
 	name = "spotter's laser designator"
-	desc = "A specially-designed laser designator, issued to USCM spotters, with two modes: target marking for CAS with IR laser and rangefinding. Ctrl + Click turf to target something. Ctrl + Click designator to stop lasing. Alt + Click designator to switch modes. Additionally, a trained spotter can laze targets for a USCM marksman, increasing the speed of target acquisition. A targeting beam will connect the binoculars to the target, but it may inherit the user's cloak, if possible."
+	desc = "A specially-designed laser designator, issued to USCM spotters, for rangefinding and marking targets for close air support. A trained spotter can also mark targets for a USCM marksman, speeding up target acquisition. The targeting beam can inherit the user's cloak."
 	unacidable = TRUE
 	explo_proof = TRUE
 	var/is_spotting = FALSE
@@ -509,6 +512,10 @@
 /obj/item/device/binoculars/range/designator/spotter/Initialize()
 	LAZYADD(actions_types, /datum/action/item_action/specialist/spotter_target)
 	return ..()
+
+/obj/item/device/binoculars/range/designator/spotter/get_examine_text(mob/user)
+	. = ..()
+	. += SPAN_NOTICE("With <b>Spot Target</b> selected, <b>Ctrl-click</b> a <b>living target</b> to spot it for a sniper, speeding up <b>Aimed Shot</b>.")
 
 /obj/item/device/binoculars/range/designator/spotter/update_icon()
 	overlays.Cut()

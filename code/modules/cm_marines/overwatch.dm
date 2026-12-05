@@ -88,7 +88,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 		current_orbital_cannon = GLOB.almayer_orbital_cannon
 		ob_cannon_safety = GLOB.ob_cannon_safety
 
-	tacmap = AddComponent(/datum/component/tacmap, has_drawing_tools=TRUE, minimap_flag=minimap_flag, has_update=TRUE, drawing=TRUE)
+	tacmap = AddComponent(/datum/component/tacmap/overwatch, has_drawing_tools=TRUE, minimap_flag=minimap_flag, has_update=TRUE, drawing=TRUE)
 
 /obj/structure/machinery/computer/overwatch/Destroy()
 	GLOB.active_overwatch_consoles -= src
@@ -514,6 +514,15 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 	return data
 
+/obj/structure/machinery/computer/overwatch/proc/get_verified_coordinate_turf(list/coordinate)
+	if(!current_squad || coordinate["squad"] != current_squad || !isnum(coordinate["x"]) || !isnum(coordinate["y"]) || !isnum(coordinate["z"]))
+		return
+	var/world_x = deobfuscate_x(coordinate["x"])
+	var/world_y = deobfuscate_y(coordinate["y"])
+	var/world_z = deobfuscate_z(coordinate["z"])
+	if(GLOB.acquired_binocular_coordinates["[world_x],[world_y],[world_z]"])
+		return locate(world_x, world_y, world_z)
+
 /obj/structure/machinery/computer/overwatch/ui_data(mob/user)
 	var/list/data = list()
 
@@ -540,7 +549,15 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 	data["saved_coordinates"] = list()
 	for(var/i in 1 to length(saved_coordinates))
-		data["saved_coordinates"] += list(list("x" = saved_coordinates[i]["x"], "y" = saved_coordinates[i]["y"], "z" = saved_coordinates[i]["z"], "comment" = saved_coordinates[i]["comment"], "index" = i))
+		var/list/coordinate = saved_coordinates[i]
+		data["saved_coordinates"] += list(list(
+			"x" = coordinate["x"],
+			"y" = coordinate["y"],
+			"z" = coordinate["z"],
+			"comment" = coordinate["comment"],
+			"index" = i,
+			"minimap_eligible" = !!get_verified_coordinate_turf(coordinate),
+		))
 
 	var/has_supply_pad = FALSE
 	var/obj/structure/closet/crate/supply_crate
@@ -814,7 +831,8 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 				return
 			if(length(saved_coordinates) >= MAX_SAVED_COORDINATES)
 				popleft(saved_coordinates)
-			saved_coordinates += list(list("x" = text2num(params["x"]), "y" = text2num(params["y"]), "z" = text2num(params["z"])))
+			saved_coordinates += list(list("x" = text2num(params["x"]), "y" = text2num(params["y"]), "z" = text2num(params["z"]), "squad" = current_squad))
+			SSminimaps.refresh_fire_support_warnings()
 			return TRUE
 
 		if("change_coordinate_comment")

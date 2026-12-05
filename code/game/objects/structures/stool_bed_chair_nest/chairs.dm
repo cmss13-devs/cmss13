@@ -653,7 +653,7 @@
 	if(!istype(weapon_console))
 		return
 
-	if(!weapon_console.offset_firemission_camera(direction))
+	if(!weapon_console.offset_firemission_camera(direction, user))
 		return
 	next_camera_offset_time = world.time + 0.1 SECONDS
 	return TRUE

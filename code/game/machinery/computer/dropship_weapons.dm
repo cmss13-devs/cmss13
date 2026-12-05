@@ -25,6 +25,7 @@
 
 	// Cameras
 	var/camera_target_id
+	var/list/operator_map_aims = list()
 	/// shared between camera/firemission targeting
 	var/datum/weakref/acknowledged_target_ref
 	/// current target
@@ -38,8 +39,10 @@
 	var/registered = FALSE
 
 	var/minimap_flag = MINIMAP_FLAG_USCM
-	/// tacmap embedded in the console's ui
-	var/datum/tacmap_holder/tacmap_holder
+	/// Shared map variant currently displayed to each operator.
+	var/list/operator_maps = list()
+	/// Aim layers registered only in the operator's console window.
+	var/list/reticle_layers = list()
 	/// client ceiling layers used by the user viewing this console.
 	var/list/atom/movable/screen/minimap_ceiling_layer/ceiling_layers = list()
 
@@ -68,8 +71,9 @@
 	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR)
 
 /obj/structure/machinery/computer/dropship_weapons/Destroy()
-	QDEL_LIST_ASSOC_VAL(ceiling_layers)
-	QDEL_NULL(tacmap_holder)
+	for(var/mob/operator as anything in operator_maps.Copy())
+		unregister_tacmap(operator)
+	operator_map_aims.Cut()
 	if(selected_cas_signal)
 		UnregisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING)
 		selected_cas_signal = null
@@ -90,10 +94,19 @@
 	camera_map_name = value
 
 /obj/structure/machinery/computer/dropship_weapons/proc/unregister_tacmap(mob/user)
+	var/atom/movable/screen/minimap/map = operator_maps[user]
+	if(!map)
+		return
+
+	map.popout_viewers -= user.client
+	map.release_personal_markers(user.client)
 	user.client?.using_popout_tacmap = FALSE
+	user.client?.clear_map(map.assigned_map)
 	qdel(ceiling_layers[user])
-	user.client?.clear_map(tacmap_holder?.map_ref)
+	qdel(reticle_layers[user])
 	ceiling_layers -= user
+	reticle_layers -= user
+	operator_maps -= user
 
 /obj/structure/machinery/computer/dropship_weapons/attack_hand(mob/user)
 	if(..())
@@ -191,30 +204,54 @@
 	if(!zlevel)
 		return
 
-	user.client.using_popout_tacmap = TRUE
-
-	var/was_ceiling_on = FALSE
 	var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = ceiling_layers[user]
-	if(ceiling_layer)
-		was_ceiling_on = ceiling_layer.enabled
-		qdel(ceiling_layer)
+	var/was_ceiling_on = ceiling_layer?.enabled
+	unregister_tacmap(user)
+	var/atom/movable/screen/minimap/map = get_dropship_map(zlevel, drawing)
+	if(!map)
+		return
 
-	user.client.clear_map(tacmap_holder?.map?.assigned_map)
-	tacmap_holder = new(null, zlevel, minimap_flag, drawing=drawing)
-	if(tacmap_holder.map)
-		var/matrix/transform = matrix()
-		transform.Translate(-16, 14)
-		tacmap_holder.map.transform = transform
-		tacmap_holder.map.del_on_map_removal = FALSE
-		user.client.register_map_obj(tacmap_holder.map)
+	operator_maps[user] = map
+	user.client.using_popout_tacmap = TRUE
+	user.client.register_map_obj(map)
+	map.popout_viewers |= user.client
+	map.track_personal_markers(user.client)
+	map.update_fire_support_warnings()
 
-		ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
-		ceiling_layer.set_enabled(was_ceiling_on)
-		ceiling_layers[user] = ceiling_layer
-		user.client.register_map_obj(ceiling_layer)
+	ceiling_layer = new(null, map.assigned_map, map.target, map.transform)
+	ceiling_layer.set_enabled(was_ceiling_on)
+	ceiling_layers[user] = ceiling_layer
+	user.client.register_map_obj(ceiling_layer)
+
+	var/atom/movable/screen/personal_tacmap_markers/dropship_reticle/reticle = new
+	reticle.screen_loc = map.screen_loc
+	reticle.assigned_map = map.assigned_map
+	reticle.transform = map.transform
+	reticle_layers[user] = reticle
+	user.client.register_map_obj(reticle)
+	update_operator_reticle(user)
+
+/// All operators viewing the same faction, floor and drawing mode use the same map window ID.
+/obj/structure/machinery/computer/dropship_weapons/proc/get_dropship_map(zlevel, drawing)
+	var/atom/movable/screen/minimap/map = SSminimaps.fetch_minimap_object(zlevel, minimap_flag | MINIMAP_FLAG_DROPSHIP, live=TRUE, drawing=drawing)
+	if(!map)
+		return
+
+	if(!map.assigned_map)
+		map.assigned_map = "dropship_[REF(map)]_map"
+		map.screen_loc = "[map.assigned_map]:1,1"
+		map.appearance_flags = NONE
+		var/matrix/map_transform = matrix()
+		map_transform.Translate(-16, 14)
+		map.transform = map_transform
+		map.del_on_map_removal = FALSE
+		map.track_popout_viewers = TRUE
+		map.update_drawing_overlay(show_cic_drawings = FALSE)
+	return map
 
 /obj/structure/machinery/computer/dropship_weapons/ui_close(mob/user)
 	. = ..()
+	operator_map_aims -= user
 
 	unregister_tacmap(user)
 	SEND_SIGNAL(src, COMSIG_CAMERA_UNREGISTER_UI, user)
@@ -245,9 +282,11 @@
 		set_camera_target(null)
 
 	.["screen_mode"] = get_screen_mode()
+	var/atom/movable/screen/minimap/map = operator_maps[user]
 	.["camera_map_ref"] = camera_map_name
-	if(tacmap_holder)
-		.["tactical_map_ref"] = tacmap_holder.map_ref
+	if(map)
+		update_operator_reticle(user)
+		.["tactical_map_ref"] = map.assigned_map
 
 	// dropship info
 	.["shuttle_state"] = dropship.mode
@@ -344,6 +383,7 @@
 		return
 
 	var/mob/user = ui.user
+	var/atom/movable/screen/minimap/tacmap_holder = operator_maps[user]
 	switch(action)
 		if("button_push")
 			playsound(src, get_sfx("terminal_button"), 25, FALSE)
@@ -387,6 +427,7 @@
 		if("set-camera")
 			var/target_camera = params["equipment_id"]
 			set_camera_target(target_camera)
+			set_operator_map_aim(user, selected_cas_signal, get_turf(selected_cas_signal?.linked_cam))
 			return TRUE
 
 		if("set-camera-sentry")
@@ -423,6 +464,7 @@
 
 		if("clear-camera")
 			set_camera_target(null)
+			set_operator_map_aim(user, null, null)
 			return TRUE
 
 		if("medevac-target")
@@ -510,6 +552,7 @@
 				horizontal_offset = text2num(params["x_offset_value"]),
 				vertical_offset = text2num(params["y_offset_value"]),
 				refresh_equipment = TRUE,
+				operator = user,
 			)
 
 			return TRUE
@@ -603,25 +646,25 @@
 		if("tacmap-drawing-toggle")
 			if(!tacmap_holder)
 				return FALSE
-			setup_tacmap(user, tacmap_holder.map.target, !tacmap_holder.map.drawing)
+			setup_tacmap(user, tacmap_holder.target, !tacmap_holder.drawing)
 			return TRUE
 
 		if("tacmap-up")
 			if(!tacmap_holder)
 				return FALSE
-			if(!SSmapping.same_z_map(tacmap_holder.map.target, tacmap_holder.map.target+1))
+			if(!SSmapping.same_z_map(tacmap_holder.target, tacmap_holder.target+1))
 				to_chat(user, SPAN_WARNING("This is already the highest Z-level."))
 				return FALSE
-			setup_tacmap(user, tacmap_holder.map.target+1, tacmap_holder.map.drawing)
+			setup_tacmap(user, tacmap_holder.target+1, tacmap_holder.drawing)
 			return TRUE
 
 		if("tacmap-down")
 			if(!tacmap_holder)
 				return FALSE
-			if(!SSmapping.same_z_map(tacmap_holder.map.target, tacmap_holder.map.target-1))
+			if(!SSmapping.same_z_map(tacmap_holder.target, tacmap_holder.target-1))
 				to_chat(user, SPAN_WARNING("This is already the lowest Z-level."))
 				return FALSE
-			setup_tacmap(user, tacmap_holder.map.target-1, tacmap_holder.map.drawing)
+			setup_tacmap(user, tacmap_holder.target-1, tacmap_holder.drawing)
 			return TRUE
 
 /obj/structure/machinery/computer/dropship_weapons/proc/open_aft_for_paradrop()
@@ -661,6 +704,34 @@
 			if(valid_only && !sig.valid_signal())
 				continue
 			return sig
+
+/obj/structure/machinery/computer/dropship_weapons/proc/set_operator_map_aim(mob/user, datum/cas_signal/signal, turf/camera_turf)
+	if(!user)
+		return
+	if(!signal || !camera_turf)
+		operator_map_aims -= user
+	else
+		operator_map_aims[user] = list("signal" = signal, "turf" = camera_turf)
+	update_operator_reticle(user)
+
+/obj/structure/machinery/computer/dropship_weapons/proc/update_operator_reticle(mob/user)
+	var/atom/movable/screen/personal_tacmap_markers/dropship_reticle/reticle = reticle_layers[user]
+	var/atom/movable/screen/minimap/map = operator_maps[user]
+	if(reticle && map)
+		reticle.set_aim(get_operator_map_aim(user), map.target)
+
+/obj/structure/machinery/computer/dropship_weapons/proc/get_operator_map_aim(mob/user)
+	var/list/aim = operator_map_aims[user]
+	if(!aim)
+		return
+	var/datum/cas_signal/signal = aim["signal"]
+	var/datum/cas_iff_group/group = GLOB.cas_groups[faction]
+	if(QDELETED(signal) || !(signal in group?.cas_signals))
+		return
+	var/obj/source = signal.signal_loc
+	if(QDELETED(source) || !isturf(source.loc) || source.z != signal.z_initial)
+		return
+	return aim["turf"]
 
 /obj/structure/machinery/computer/dropship_weapons/proc/set_camera_target(target_ref)
 	camera_area_equipment = null
@@ -1035,7 +1106,7 @@
 	return TRUE
 
 /// Moves the active CAS fire mission camera one tile in the given direction.
-/obj/structure/machinery/computer/dropship_weapons/proc/offset_firemission_camera(direction)
+/obj/structure/machinery/computer/dropship_weapons/proc/offset_firemission_camera(direction, mob/operator)
 	if(!camera_target_id || !firemission_envelope)
 		return FALSE
 
@@ -1061,10 +1132,11 @@
 		target_id = camera_target_id,
 		horizontal_offset = new_horizontal_offset,
 		vertical_offset = new_vertical_offset,
+		operator = operator,
 	)
 
 /// Sets the CAS fire mission camera offset after validating its target and range.
-/obj/structure/machinery/computer/dropship_weapons/proc/set_firemission_camera_offset(target_id, horizontal_offset, vertical_offset, refresh_equipment = FALSE)
+/obj/structure/machinery/computer/dropship_weapons/proc/set_firemission_camera_offset(target_id, horizontal_offset, vertical_offset, refresh_equipment = FALSE, mob/operator)
 	if(!target_id || !firemission_envelope)
 		return FALSE
 
@@ -1088,6 +1160,7 @@
 	camera_target_id = target_id
 	camera_area_equipment = null
 	firemission_envelope.change_current_loc(location = new_target, object = cas_signal)
+	set_operator_map_aim(operator, cas_signal, new_target)
 
 	if(refresh_equipment)
 		var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)

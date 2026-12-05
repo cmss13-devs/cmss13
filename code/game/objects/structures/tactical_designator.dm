@@ -1,6 +1,6 @@
 /obj/structure/vulture_spotter_tripod/tactical
 	name = "tactical laser designator"
-	desc = "A stabilized laser designator. Capable of lasing into dense or obstructed roofed areas. Drag it onto yourself to look ahead. Ctrl + Click a living target to track it for laser guided munitions, or a turf to lase normally. Ctrl + Click anywhere again to stop lasing."
+	desc = "A stabilized laser designator. Capable of lasing into dense or obstructed roofed areas."
 	icon_state = "rangefinder_scope_deployed"
 	skillless = TRUE
 	scope_attached = TRUE
@@ -61,7 +61,10 @@
 
 /obj/structure/vulture_spotter_tripod/tactical/get_examine_text(mob/user)
 	. = ..()
-	. += SPAN_NOTICE("CAS tracking ID: [tracking_id].")
+	. += SPAN_NOTICE("<b>Drag it onto yourself</b> to look through the designator.")
+	. += SPAN_NOTICE("<b>Ctrl-click</b> a living target to track it as it moves. <b>IR laser guided</b> munitions home in on the tracked target.")
+	. += SPAN_NOTICE("<b>Ctrl-click</b> a turf to lase it normally. <b>Ctrl-click</b> again to stop lasing or cancel acquisition.")
+	. += SPAN_NOTICE("CAS <b>Tracking ID</b>: <b>[tracking_id]</b>.")
 
 /obj/structure/vulture_spotter_tripod/tactical/on_screwdriver(mob/user)
 	playsound(src, 'sound/items/Screwdriver.ogg', 25, TRUE)

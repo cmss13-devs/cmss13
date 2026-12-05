@@ -649,8 +649,20 @@
 	if(world.time < next_camera_offset_time)
 		return
 
-	var/obj/structure/machinery/computer/dropship_weapons/weapon_console = user.interactee
-	if(!istype(weapon_console))
+	var/obj/structure/machinery/computer/dropship_weapons/weapon_console
+	for(var/datum/tgui/ui as anything in user.tgui_open_uis)
+		var/obj/structure/machinery/computer/dropship_weapons/open_console = ui.src_object
+		if(ui.closing || !istype(open_console) || QDELETED(open_console))
+			continue
+		if(open_console.ui_status(user, ui.state) != UI_INTERACTIVE)
+			continue
+		if(open_console == user.interactee)
+			weapon_console = open_console
+			break
+		if(!weapon_console)
+			weapon_console = open_console
+
+	if(!weapon_console)
 		return
 
 	if(!weapon_console.offset_firemission_camera(direction))

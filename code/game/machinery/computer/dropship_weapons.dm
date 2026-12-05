@@ -514,6 +514,11 @@
 
 			return TRUE
 
+		if("set-firemission-camera-direction")
+			var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
+			camera_component?.set_firemission_direction(user, text2num(params["direction"]))
+			return FALSE
+
 		if("nvg-enable")
 			if(upgraded != MATRIX_NVG)
 				to_chat(user, SPAN_WARNING("The matrix is not upgraded with night vision."))
@@ -662,22 +667,17 @@
 				continue
 			return sig
 
-/obj/structure/machinery/computer/dropship_weapons/proc/set_camera_target(target_ref)
+/obj/structure/machinery/computer/dropship_weapons/proc/set_camera_target(target_ref, offset_x = 0, offset_y = 0)
 	camera_area_equipment = null
 	if(firemission_envelope)
 		firemission_envelope.untrack_object()
-	if(selected_cas_signal)
-		UnregisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING)
-		selected_cas_signal = null
-
 	var/datum/cas_signal/target = get_cas_signal(target_ref)
+	track_cas_camera_signal(target?.signal_loc ? target : null)
 	camera_target_id = target_ref
 	acknowledge_laser_target(target)
 	clear_direct_fire_reticle()
 
 	if(target && target.signal_loc)
-		selected_cas_signal = target
-		RegisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING, PROC_REF(on_cas_signal_deleted))
 		var/turf/target_turf = get_turf(target.signal_loc)
 		if(target_turf)
 			direct_fire_reticle = new /obj/effect/overlay/temp/dropship_reticle(target_turf)
@@ -692,7 +692,16 @@
 		cam_width = cam_width * 1.5
 		cam_height = cam_height * 1.5
 
-	SEND_SIGNAL(src, COMSIG_CAMERA_SET_TARGET, target.linked_cam, cam_width, cam_height)
+	SEND_SIGNAL(src, COMSIG_CAMERA_SET_TARGET, target.linked_cam, cam_width, cam_height, target.direct_fire_only, offset_x, offset_y)
+
+/obj/structure/machinery/computer/dropship_weapons/proc/track_cas_camera_signal(datum/cas_signal/target)
+	if(selected_cas_signal == target)
+		return
+	if(selected_cas_signal)
+		UnregisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING)
+	selected_cas_signal = target
+	if(selected_cas_signal)
+		RegisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING, PROC_REF(on_cas_signal_deleted))
 
 /obj/structure/machinery/computer/dropship_weapons/proc/on_cas_signal_deleted(datum/cas_signal/source)
 	SIGNAL_HANDLER
@@ -1071,8 +1080,6 @@
 	var/datum/cas_signal/cas_signal = get_cas_signal(target_id, valid_only = TRUE)
 	if(!cas_signal)
 		return FALSE
-	acknowledge_laser_target(cas_signal)
-
 	horizontal_offset = clamp(horizontal_offset, -firemission_envelope.max_offset, firemission_envelope.max_offset)
 	vertical_offset = clamp(vertical_offset, -firemission_envelope.max_offset, firemission_envelope.max_offset)
 	var/turf/signal_turf = get_turf(cas_signal.signal_loc)
@@ -1085,9 +1092,14 @@
 
 	last_ui_offset_x = horizontal_offset
 	last_ui_offset_y = vertical_offset
-	camera_target_id = target_id
-	camera_area_equipment = null
-	firemission_envelope.change_current_loc(location = new_target, object = cas_signal)
+	if(cas_signal.direct_fire_only)
+		set_camera_target(target_id, horizontal_offset, vertical_offset)
+	else
+		track_cas_camera_signal(null)
+		acknowledge_laser_target(cas_signal)
+		camera_target_id = target_id
+		camera_area_equipment = null
+		firemission_envelope.change_current_loc(location = new_target, object = cas_signal)
 
 	if(refresh_equipment)
 		var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)

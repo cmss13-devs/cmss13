@@ -257,3 +257,27 @@
 /atom/movable/screen/fullscreen/pilot_camera/
 	icon_state = "CAS_Camera"
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	screen_loc = null
+	pixel_x = -224
+	pixel_y = -224
+
+/atom/movable/screen/fullscreen/pilot_camera/direction
+	icon_state = "CAS_Camera_direction"
+	layer = FULLSCREEN_LAYER + 1
+
+/atom/movable/screen/firemission_direction_anchor
+	icon = null
+	plane = FULLSCREEN_PLANE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	del_on_map_removal = TRUE
+	appearance_flags = TILE_BOUND
+	var/atom/movable/screen/fullscreen/pilot_camera/direction/direction_overlay
+
+/atom/movable/screen/firemission_direction_anchor/Initialize(mapload)
+	. = ..()
+	direction_overlay = new()
+	vis_contents += direction_overlay
+
+/atom/movable/screen/firemission_direction_anchor/Destroy()
+	QDEL_NULL(direction_overlay)
+	return ..()

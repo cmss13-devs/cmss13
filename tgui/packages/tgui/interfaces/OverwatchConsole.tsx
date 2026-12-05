@@ -5,6 +5,7 @@ import {
   Button,
   Collapsible,
   Divider,
+  Icon,
   Input,
   LabeledControls,
   NumberInput,
@@ -13,6 +14,7 @@ import {
   Stack,
   Table,
   Tabs,
+  Tooltip,
 } from 'tgui/components';
 import { Window } from 'tgui/layouts';
 
@@ -61,6 +63,7 @@ type Data = {
     z: number;
     comment: string;
     index: number;
+    minimap_eligible: BooleanLike;
   }[];
   can_launch_crates: BooleanLike;
   has_crate_loaded: BooleanLike;
@@ -952,7 +955,14 @@ const SavedCoordinates = (props) => {
           <Table.Row key={index}>
             <Table.Cell p="6px">{coords.x}</Table.Cell>
             <Table.Cell p="5px">{coords.y}</Table.Cell>
-            <Table.Cell p="4px">{coords.z}</Table.Cell>
+            <Table.Cell p="4px" nowrap>
+              {coords.z}
+              {!!coords.minimap_eligible && (
+                <Tooltip content="Verified for this squad’s minimap on this floor">
+                  <Icon name="check" color="good" ml={0.5} />
+                </Tooltip>
+              )}
+            </Table.Cell>
             <Table.Cell p="5px">
               <Input
                 width="100%"

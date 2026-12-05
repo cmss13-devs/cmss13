@@ -145,9 +145,17 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 			if((GLOB.last_ares_callout + 2 MINUTES) > world.time)
 				return
 			if(hive.hivenumber == XENO_HIVE_NORMAL)
-				var/num_xenos = LAZYLEN(hive.totalXenos)
+				var/num_xenos = 0
+				var/mob/living/carbon/xenomorph/last_xeno
+				for(var/mob/living/carbon/xenomorph/remaining_xeno as anything in hive.totalXenos)
+					if(!remaining_xeno.counts_for_roundend)
+						continue
+					last_xeno = remaining_xeno
+					num_xenos++
+					if(num_xenos > 1)
+						break
 				if(num_xenos == 1)
-					var/mob/living/carbon/xenomorph/xeno = LAZYACCESS(hive.totalXenos, 1)
+					var/mob/living/carbon/xenomorph/xeno = last_xeno
 					GLOB.last_ares_callout = world.time
 					// Tell the marines where the last one is.
 					var/name = "[MAIN_AI_SYSTEM] Bioscan Status"
@@ -166,9 +174,6 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 					if(istype(SSticker.mode, /datum/game_mode/survive))
 						var/datum/game_mode/survive/game_mode = SSticker.mode
 						game_mode.release_the_queen()
-				else if(num_xenos <= 4 && istype(SSticker.mode, /datum/game_mode/survive))
-					var/datum/game_mode/survive/game_mode = SSticker.mode
-					game_mode.release_the_queen()
 
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_XENO_DEATH, src, gibbed)
 	give_action(src, /datum/action/ghost/xeno)

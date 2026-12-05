@@ -62,6 +62,7 @@
 	var/evolution_rate = 3 // Only has use if dynamic_evolution is false
 	var/evolution_bonus = 0
 	var/evolution_locked = FALSE
+	COOLDOWN_DECLARE(ability_lockout)
 
 	var/allow_no_queen_actions = FALSE
 	var/allow_no_queen_evo = FALSE
@@ -70,6 +71,7 @@
 	var/allow_queen_evolve = TRUE
 	/// Set to true if you want to prevent bursts and spawns of new xenos. Will also prevent healing if the queen no longer exists
 	var/hardcore = FALSE
+	var/allow_core_larva_spawning = TRUE //blocked on bug hunt
 	/// Set to false if you want to prevent getting burrowed larva from latejoin marines
 	var/latejoin_burrowed = TRUE
 
@@ -766,13 +768,13 @@
 			if(3)
 				slots[TIER_3][GUARANTEED_SLOTS][initial(current_caste.caste_type)] = slots_free - slots_used
 
-	var/burrowed_factor = min(stored_larva, sqrt(4*stored_larva))
+	var/burrowed_factor = allow_core_larva_spawning ? min(stored_larva, sqrt(4*stored_larva)) : 0
 	var/effective_total = floor(burrowed_factor)
 	for(var/mob/living/carbon/xenomorph/xeno as anything in totalXenos)
 		if(xeno.counts_for_slots)
 			effective_total++
 
-	// Tier 3 slots are always 20% of the total xenos in the hive
+	// Tier 3 slots scale with 20% of the hive
 	slots[TIER_3][OPEN_SLOTS] = max(0, ceil(0.20*effective_total/tier_slot_divisor) - used_tier_3_slots)
 	// Tier 2 slots are between 30% and 50% of the hive, depending
 	// on how many T3s there are.
@@ -888,8 +890,8 @@
 			continue
 		if(should_block_game_interaction(current_human))
 			continue
-		var/datum/job/job = GLOB.RoleAuthority.roles_for_mode[current_human.job]
-		if(!job)
+		var/datum/job/job = GET_MAPPED_ROLE(current_human.job)
+		if(!(job?.title in GLOB.RoleAuthority.roles_for_mode))
 			continue
 		var/turf/turf = get_turf(current_human)
 		if(is_mainship_level(turf?.z))
@@ -1055,14 +1057,16 @@
 			to_chat(user, SPAN_WARNING("You cannot become a facehugger until you are no longer alive in a nest."))
 			return FALSE
 
-		if(world.time - user.client?.player_details.larva_pool_time < XENO_JOIN_DEAD_TIME)
-			var/time_left = floor((user.client.player_details.larva_pool_time + XENO_JOIN_DEAD_TIME - world.time) / 10)
-			to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a facehugger until [XENO_JOIN_DEAD_TIME / 600] minutes have passed ([time_left] seconds remaining)."))
+		var/pool_delay = istype(SSticker.mode, /datum/game_mode/bug_hunt) ? 30 SECONDS : XENO_JOIN_DEAD_TIME
+		if(world.time - user.client?.player_details.larva_pool_time < pool_delay)
+			var/time_left = floor((user.client.player_details.larva_pool_time + pool_delay - world.time) / 10)
+			to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a facehugger until [DisplayTimeText(pool_delay)] have passed ([time_left] seconds remaining)."))
 			return FALSE
 
-		if(world.time - user.timeofdeath < JOIN_AS_FACEHUGGER_DELAY)
-			var/time_left = floor((user.timeofdeath + JOIN_AS_FACEHUGGER_DELAY - world.time) / 10)
-			to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a facehugger until [JOIN_AS_FACEHUGGER_DELAY / 600] minutes have passed ([time_left] seconds remaining)."))
+		var/join_delay = istype(SSticker.mode, /datum/game_mode/bug_hunt) ? 30 SECONDS : JOIN_AS_FACEHUGGER_DELAY
+		if(world.time - user.timeofdeath < join_delay)
+			var/time_left = floor((user.timeofdeath + join_delay - world.time) / 10)
+			to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a facehugger until [DisplayTimeText(join_delay)] have passed ([time_left] seconds remaining)."))
 			return FALSE
 
 	if(length(totalXenos) <= 0)
@@ -1135,14 +1139,16 @@
 		to_chat(user, SPAN_WARNING("You cannot become a lesser drone until you are no longer alive in a nest."))
 		return FALSE
 
-	if(world.time - user.client?.player_details.larva_pool_time < XENO_JOIN_DEAD_TIME)
-		var/time_left = floor((user.client.player_details.larva_pool_time + XENO_JOIN_DEAD_TIME - world.time) / 10)
-		to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a lesser drone until [XENO_JOIN_DEAD_TIME / 600] minutes have passed ([time_left] seconds remaining)."))
+	var/pool_delay = istype(SSticker.mode, /datum/game_mode/bug_hunt) ? 30 SECONDS : XENO_JOIN_DEAD_TIME
+	if(world.time - user.client?.player_details.larva_pool_time < pool_delay)
+		var/time_left = floor((user.client.player_details.larva_pool_time + pool_delay - world.time) / 10)
+		to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a lesser drone until [DisplayTimeText(pool_delay)] have passed ([time_left] seconds remaining)."))
 		return FALSE
 
-	if(world.time - user.timeofdeath < JOIN_AS_LESSER_DRONE_DELAY)
-		var/time_left = floor((user.timeofdeath + JOIN_AS_LESSER_DRONE_DELAY - world.time) / 10)
-		to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a lesser drone until [JOIN_AS_LESSER_DRONE_DELAY / 10] seconds have passed ([time_left] seconds remaining)."))
+	var/join_delay = istype(SSticker.mode, /datum/game_mode/bug_hunt) ? 30 SECONDS : JOIN_AS_LESSER_DRONE_DELAY
+	if(world.time - user.timeofdeath < join_delay)
+		var/time_left = floor((user.timeofdeath + join_delay - world.time) / 10)
+		to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a lesser drone until [join_delay / 10] seconds have passed ([time_left] seconds remaining)."))
 		return FALSE
 
 	if(length(totalXenos) <= 0)
@@ -1823,9 +1829,11 @@
 		return FALSE
 	return TRUE
 
-/// Call this to perform antidelay checks for this hive when a person dies or is nested (force to ignore checking person)
 /datum/hive_status/proc/check_antidelay(mob/living/carbon/human/person, force)
 	var/is_forward_base = istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base)
+	var/is_bug_hunt = istype(SSticker.mode, /datum/game_mode/bug_hunt)
+	if(is_bug_hunt && (!SSobjectives.first_drop_complete || SSticker.mode.round_finished))
+		return
 	if(!force && !is_forward_base && !ishuman_strict(person))
 		return
 
@@ -1837,15 +1845,20 @@
 
 	var/survive_mode = MODE_HAS_FLAG(MODE_SURVIVE)
 	var/relevant_z = force || is_mainship_level(person_loc.z) || (survive_mode && is_ground_level(person_loc.z))
-	if(is_forward_base)
+	if(is_forward_base || is_bug_hunt)
 		relevant_z = force || is_ground_level(person_loc.z) || is_reserved_level(person_loc.z)
-	if((SSticker.mode?.is_in_endgame || survive_mode || is_forward_base) && SSticker.current_state != GAME_STATE_FINISHED && relevant_z)
+	if((SSticker.mode?.is_in_endgame || survive_mode || is_forward_base || is_bug_hunt) && SSticker.current_state != GAME_STATE_FINISHED && relevant_z)
 		var/mob/last_living_human
 		var/human_count = 0
 
 		for(var/mob/living/carbon/human/cur_human as anything in GLOB.alive_human_list)
-			if(is_forward_base)
+			if(!is_forward_base && (HAS_TRAIT(cur_human, TRAIT_NESTED) || !ishuman_strict(cur_human)))
+				continue
+			if(is_forward_base || is_bug_hunt)
 				var/turf/human_turf = get_turf(cur_human)
+				if(is_bug_hunt && SSinterior.in_interior(human_turf))
+					var/datum/interior/interior = SSinterior.get_interior_by_coords(human_turf.x, human_turf.y, human_turf.z)
+					human_turf = get_turf(interior?.exterior)
 				if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
 					continue
 			else if(!survive_mode)
@@ -1854,10 +1867,6 @@
 			else
 				if(!is_ground_level(cur_human.z)) // This doesn't detect lockers or vans
 					continue
-			if(!is_forward_base && HAS_TRAIT(cur_human, TRAIT_NESTED))
-				continue
-			if(!is_forward_base && !ishuman_strict(cur_human))
-				continue
 			human_count++
 			if(last_living_human && see_humans_on_tacmap)
 				last_living_human = null

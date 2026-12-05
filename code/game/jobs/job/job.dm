@@ -1,10 +1,10 @@
 /datum/job
-	//The name of the job
-
 	///The internal title for the job, used for the job ban system and so forth. Don't change these, change the disp_title instead.
 	var/title = null
 	///Determined on new(). Usually the same as the title, but doesn't have to be. Set this to override what the player sees in the game as their title.
 	var/disp_title
+	/// Optional display title
+	var/list/gamemode_display_titles
 	///If the roleban title needs to be an extra check, like Xenomorphs = Alien.
 	var/role_ban_alternative
 
@@ -366,7 +366,7 @@
 	if(!new_human.client || !new_human.client.prefs)
 		return
 
-	var/equipment_slot = new_human.client.prefs.get_active_loadout(title)
+	var/equipment_slot = new_human.client.prefs.get_active_loadout(GET_DEFAULT_ROLE(title))
 	if(!length(equipment_slot))
 		return
 

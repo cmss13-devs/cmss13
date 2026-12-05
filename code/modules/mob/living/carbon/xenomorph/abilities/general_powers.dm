@@ -82,9 +82,9 @@
 	if(to_convert)
 		for(var/cur_weed in to_convert)
 			var/turf/target_turf = get_turf(cur_weed)
+			qdel(cur_weed)
 			if(target_turf && !target_turf.density)
 				new /obj/effect/alien/weeds(target_turf, new_node)
-			qdel(cur_weed)
 
 	playsound(xeno.loc, "alien_resin_build", 25)
 	if(autoplanted)
@@ -371,6 +371,12 @@
 	if(!SSmapping.same_z_map(target_atom.z, xeno_owner.z))
 		to_chat(owner, SPAN_XENOWARNING("This area is too far away to affect!"))
 		return
+
+	var/build_on_design = FALSE
+	var/turf/target_turf = get_turf(target)
+	if(target_turf)
+		for(var/obj/effect/alien/resin/design/target_design in target_turf)
+			build_on_design = TRUE
 	apply_cooldown()
 	switch(xeno_owner.build_resin(target_atom, null, thick, make_message, plasma_cost != 0, build_speed_mod))
 		if(SECRETE_RESIN_INTERRUPT)
@@ -385,6 +391,8 @@
 			var/obj/effect/fill_spot/spot_nearby = locate() in get_turf(owner)
 			if(spot_nearby)
 				spot_nearby.try_fill_node(xeno_owner)
+			if(build_on_design)
+				apply_cooldown_override()
 	return TRUE
 
 /datum/action/xeno_action/activable/secrete_resin/life_tick()

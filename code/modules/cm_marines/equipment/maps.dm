@@ -278,6 +278,11 @@ GLOBAL_LIST_INIT(mapless_maps, list(MAP_RUNTIME, MAP_CHINOOK, MAIN_SHIP_DEFAULT_
 	html_link = "images/7/71/Abbysal_station.png"
 	color = "cyan"
 
+/obj/item/map/northpoint_hospital_map
+	name = "\improper Northpoint Hospital  map"
+	desc = "An overview of the Northpoint Hospital schematics."
+	html_link = "images/e/e1/Northpoint_complete.png"
+
 /obj/item/map/galaxy
 	name = "\improper Galaxy map"
 	desc = "A diagrammatic map of the milky way, laid out by sector."
@@ -309,6 +314,7 @@ GLOBAL_LIST_INIT_TYPED(map_type_list, /obj/item/map, setup_all_maps())
 		MAP_TYRARGO_RIFT = new /obj/item/map/tyrargo_rift(),
 		MAP_WHITE_ANTRE_RESEARCH_FACILITY = new /obj/item/map/white_antre_map(),
 		MAP_CONAM_81_ABYSSAL = new /obj/item/map/abyssal_station_map(),
+		MAP_NORTHPOINT_HOSPITAL = new /obj/item/map/northpoint_hospital_map(),
 		MAP_CAPE_RIVER = new /obj/item/map/cape_river(),
 		MAP_LV1021_FALCONS_FURY = new /obj/item/map/lv1021_map(),
 		MAP_LV1021_FALCONS_FURY_FORWARD_BASE = new /obj/item/map/lv1021_map(),

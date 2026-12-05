@@ -51,6 +51,7 @@
 #define MAP_LV1021_FALCONS_FURY "LV-1021: Operation Falcon's Fury"
 #define MAP_LV1021_FALCONS_FURY_FORWARD_BASE "LV-1021: Operation Falcon's Fury - Forward Base"
 #define MAP_CONAM_81_ABYSSAL "Abyssal Station 81"
+#define MAP_NORTHPOINT_HOSPITAL "Northpoint Hospital"
 #define MAP_CHINOOK "Chinook 91 GSO" //admin level
 #define MAP_ROSTOCK "SSV Rostock" //UPP Warship
 #define MAP_HUNTERSHIP "Hunter Ship"
@@ -433,6 +434,7 @@
 #define WALL_FOREST_ROCK_DIRTY "rock_forest_dirty"
 #define WALL_STRATA_OUTPOST_RIBBED "strata_ribbed_outpost_"
 #define WALL_STRATA_OUTPOST_BARE "strata_bare_outpost_"
+#define WALL_NORTHPOINT "Inflatable_interior"
 #define WALL_SHIVA_ICE "shiva_ice"
 #define WALL_SHIVA_FAB "shiva_fab"
 #define WALL_SHIVA_FAB_R "shiva_fab_r"
@@ -459,6 +461,7 @@
 #define WALL_UPP_BASE "uppwall"
 #define WALL_ANCIENT_BASE "ancient_stone"
 #define WALL_RUNEDSTONE "runedstone"
+#define WALL_CONCRETE "concrete"
 
 //Defines for dropship weapon gimbals
 #define GIMBAL_LEFT -1

@@ -307,7 +307,8 @@ GLOBAL_LIST_INIT(limb_types_by_name, list(
 	if(!M?.client || (M.shakecamera > world.time))
 		return
 
-	if(SEND_SIGNAL(M, COMSIG_MOB_SCREEN_SHAKE, steps, strength, time_per_step) & COMPONENT_CANCEL_SCREENSHAKE)
+	if(M.client?.prefs?.toggle_prefs & COMSIG_MOB_SCREEN_SHAKE)
+		alt_shake_camera(M, steps, strength, time_per_step)
 		return
 
 	M.shakecamera = world.time + steps * time_per_step
@@ -323,6 +324,8 @@ GLOBAL_LIST_INIT(limb_types_by_name, list(
 	animate(pixel_x = old_X, pixel_y = old_y,time = clamp(floor(strength/PIXELS_PER_STRENGTH_VAL),2,4))//ease it back
 
 #undef PIXELS_PER_STRENGTH_VAL
+
+/proc/alt_shake_camera(mob/M, steps = 1, strength = 1, time_per_step = 1)
 
 /proc/findname(msg)
 	for(var/mob/M in GLOB.mob_list)

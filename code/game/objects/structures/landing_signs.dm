@@ -119,12 +119,78 @@
 	desc = "A small sign denoting this as the colony of Fort McNeil. The sign proclaims a population of 536, but a more recent lather of red paint has partially removed the 5."
 	icon_state = "antre_sign_2"
 
-// Forward Base Signs
+/obj/structure/lz_sign/charon_sign
+	name = "Charon's Crucible Sign"
+	desc = "A large sign reading 'Charon's Crucible'. It's heavily damaged and covered in ash. It has the Seegson logo."
+	icon_state = "charon_sign"
 
-/obj/structure/lz_sign/forward_base
+/obj/structure/lz_sign/charon_sign/alt
+	name = "Charon's Crucible Sign"
+	desc = "A large sign reading 'Charon's Crucible'. It's heavily damaged and covered in ash. It has the Seegson logo."
+	icon_state = "charon_sign_alt"
 
-/obj/structure/lz_sign/forward_base/solaris_base_sign
-	name = "Falcons Nest sign"
-	desc = "A large sign that reads 'Falcons Nest'. The symbol of the USCMC can be seen alongside a soaring Eagle, the symbol of the Falling Falcons battalion."
-	icon = 'icons/obj/structures/props/landing_signs.dmi'
-	icon_state = "solaris_base"
+/obj/structure/lz_sign/charon_sign/lasalle_bionational
+	name = "Charon's Crucible Sign"
+	desc = "A large sign reading 'Charon's Crucible'. It has the Lasalle Bionational corporation logo."
+	icon_state = "charon_sign_lasalle"
+
+/obj/structure/lz_sign/lasalle_bionational_sign
+	name = "Lasalle Bionational Sign"
+	desc = "A large sign with the Lasalle Bionational Corporation name and logo."
+	icon_state = "lasalle_bio_sign"
+
+/obj/structure/lz_sign/seegson_sign
+	name = "Seegson Sign"
+	desc = "A large sign reading 'Seegson'."
+	icon_state = "seegson"
+	bound_width = 64
+	bound_height = 32
+	projectile_coverage = PROJECTILE_COVERAGE_MINIMAL
+
+/obj/structure/lz_sign/seegson_sign/damaged
+	name = "Seegson Sign"
+	desc = "A large sign reading 'Seegson'."
+	icon_state = "seegson_d"
+
+/obj/structure/lz_sign/seegson_sign/damaged_ash
+	name = "Seegson Sign"
+	desc = "A large sign reading 'Seegson'."
+	icon_state = "seegson_a"
+
+/obj/structure/lz_sign/charon_sign
+	name = "Charon's Crucible Sign"
+	desc = "A large sign reading 'Charon's Crucible'. It's heavily damaged and covered in ash. It has the Seegson logo."
+	icon_state = "charon_sign"
+
+/obj/structure/lz_sign/charon_sign/alt
+	name = "Charon's Crucible Sign"
+	desc = "A large sign reading 'Charon's Crucible'. It's heavily damaged and covered in ash. It has the Seegson logo."
+	icon_state = "charon_sign_alt"
+
+/obj/structure/lz_sign/charon_sign/lasalle_bionational
+	name = "Charon's Crucible Sign"
+	desc = "A large sign reading 'Charon's Crucible'. It has the Lasalle Bionational corporation logo."
+	icon_state = "charon_sign_lasalle"
+
+/obj/structure/lz_sign/lasalle_bionational_sign
+	name = "Lasalle Bionational Sign"
+	desc = "A large sign with the Lasalle Bionational Corporation name and logo."
+	icon_state = "lasalle_bio_sign"
+
+/obj/structure/lz_sign/seegson_sign
+	name = "Seegson Sign"
+	desc = "A large sign reading 'Seegson'."
+	icon_state = "seegson"
+	bound_width = 64
+	bound_height = 32
+	projectile_coverage = PROJECTILE_COVERAGE_MINIMAL
+
+/obj/structure/lz_sign/seegson_sign/damaged
+	name = "Seegson Sign"
+	desc = "A large sign reading 'Seegson'."
+	icon_state = "seegson_d"
+
+/obj/structure/lz_sign/seegson_sign/damaged_ash
+	name = "Seegson Sign"
+	desc = "A large sign reading 'Seegson'."
+	icon_state = "seegson_a"

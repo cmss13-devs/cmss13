@@ -1,5 +1,6 @@
 import { range } from 'common/collections';
 import { useBackend } from 'tgui/backend';
+import { useSharedState } from 'tgui/backend';
 import { Box, Icon, Stack } from 'tgui/components';
 
 import type { DropshipEquipment } from '../DropshipWeaponsConsole';
@@ -11,51 +12,114 @@ import {
   TargetLines,
   useTargetOffset,
 } from './TargetAquisition';
-import type { LazeTarget } from './types';
+import type { ButtonProps, FiremissionContext, TargetContext } from './types';
+import {
+  FiremissionState,
+  getMountPointLabel,
+  getRoofProtection,
+  getWeaponCooldownSeconds,
+} from './weaponConsoleData';
 
-const EmptyWeaponPanel = (props) => {
+const useQuickMode = (panelId: string) => {
+  const [data, set] = useSharedState<boolean>(
+    `${panelId}_weapon_quick_mode`,
+    false,
+  );
+  return {
+    quickMode: data,
+    setQuickMode: set,
+  };
+};
+
+const EmptyWeaponPanel = () => {
   return <div>Nothing Listed</div>;
 };
-interface EquipmentContext {
+interface WeaponPanelContext extends TargetContext, FiremissionContext {
   equipment_data: Array<DropshipEquipment>;
-  targets_data: Array<LazeTarget>;
+  worldtime: number;
 }
 
 const WeaponPanel = (props: {
   readonly panelId: string;
   readonly equipment: DropshipEquipment;
+  readonly color?: string;
+  readonly quickMode?: boolean;
+  readonly weaponSlots?: (DropshipEquipment | undefined)[];
 }) => {
-  const { data } = useBackend<EquipmentContext>();
-  const ammoReadout =
-    props.equipment.ammo === null || props.equipment.ammo === undefined
-      ? 'DEPLETED'
-      : props.equipment.ammo + ' / ' + props.equipment.max_ammo;
+  const { data } = useBackend<WeaponPanelContext>();
+  const remainingTime = getWeaponCooldownSeconds(
+    props.equipment,
+    data.worldtime,
+  );
+  const isOnCooldown = remainingTime > 0;
+  const selectedTargetData = data.targets_data?.find(
+    (target) => target.target_tag === data.camera_target,
+  );
+  const roof = getRoofProtection(selectedTargetData?.ceiling_protection_tier);
+
+  // Helper function to get ammo color based on percentage
+  const getAmmoColor = (currentAmmo: number, maxAmmo: number) => {
+    const percentage = (currentAmmo / maxAmmo) * 100;
+    if (percentage <= 25) return '#FF0000'; // Red
+    if (percentage <= 50) return '#FFFF00'; // Yellow
+    return '#00e94e'; // Green
+  };
+
+  // Helper function to render colored ammo text
+  const renderAmmoText = (weapon: DropshipEquipment) => {
+    const ammo = weapon.ammo ?? 0;
+    if (ammo <= 0) {
+      return (
+        <span style={{ color: '#FF0000', fontSize: '1.1em' }}>DEPLETED</span>
+      );
+    }
+    const ammoColor = getAmmoColor(ammo, weapon.max_ammo || ammo);
+    return (
+      <span style={{ color: ammoColor, fontSize: '1.1em' }}>
+        {weapon.max_ammo ? `${ammo}/${weapon.max_ammo}` : ammo}
+      </span>
+    );
+  };
+
+  const renderWeaponReadout = (weapon?: DropshipEquipment) =>
+    weapon && (
+      <Stack.Item key={weapon.mount_point}>
+        <h3>
+          {getMountPointLabel(weapon)} {weapon.name}: {renderAmmoText(weapon)}
+        </h3>
+      </Stack.Item>
+    );
 
   return (
     <Stack>
       <Stack.Item>
         <svg height="501" width="100" overflow="visible">
-          <text stroke="#00e94e" x={60} y={230} textAnchor="start">
-            ACTIONS
+          <text
+            stroke={props.color || '#00e94e'}
+            x={60}
+            y={230}
+            textAnchor="start"
+          >
+            {props.quickMode ? 'FIRE' : 'ACTIONS'}
           </text>
-          {true && (
+          {(props.quickMode ? props.weaponSlots?.[0] : true) && (
             <path
               fillOpacity="0"
-              stroke="#00e94e"
+              stroke={props.color || '#00e94e'}
               d="M 50 210 l -20 0 l -20 -180 l -40 0"
             />
           )}
-          {false && (
+          {props.quickMode && props.weaponSlots?.[1] && (
             <path
               fillOpacity="0"
-              stroke="#00e94e"
+              stroke={props.color || '#00e94e'}
               d="M 50 220 l -25 0 l -15 -90 l -40 0"
             />
           )}
           {false && (
             <path
               fillOpacity="0"
-              stroke="#00e94e"
+              stroke={props.color || '#00e94e'}
               d="M 50 230 l -20 0 l -20 0 l -40 0"
             />
           )}
@@ -63,14 +127,14 @@ const WeaponPanel = (props: {
           {false && (
             <path
               fillOpacity="0"
-              stroke="#00e94e"
+              stroke={props.color || '#00e94e'}
               d="M 50 240 l -25 0 l -15 90 l -40 0"
             />
           )}
           {false && (
             <path
               fillOpacity="0"
-              stroke="#00e94e"
+              stroke={props.color || '#00e94e'}
               d="M 50 250 l -20 0 l -20 180 l -40 0"
             />
           )}
@@ -78,25 +142,69 @@ const WeaponPanel = (props: {
       </Stack.Item>
       <Stack.Item>
         <Box width="300px">
-          <Stack vertical className="WeaponsDesc">
-            <Stack.Item>
-              <h3>{props.equipment.name}</h3>
-            </Stack.Item>
-            <Stack.Item>
-              <h3>{props.equipment.ammo_name}</h3>
-            </Stack.Item>
-            <Stack.Item>
-              <h3>Ammo {ammoReadout}</h3>
-            </Stack.Item>
-          </Stack>
+          {props.quickMode ? (
+            <Stack vertical className="WeaponsDesc">
+              <Stack.Item>
+                <h2 style={{ color: '#00e94e', textAlign: 'center' }}>
+                  WEAPONS FREE
+                </h2>
+              </Stack.Item>
+              <Stack.Item>
+                <h3 style={{ textAlign: 'center', color: '#ffcc00' }}>
+                  LEFT WEAPONS
+                </h3>
+              </Stack.Item>
+              {props.weaponSlots?.slice(0, 2).map(renderWeaponReadout)}
+              <Stack.Item>
+                <h3 style={{ textAlign: 'center', color: '#ffcc00' }}>
+                  RIGHT WEAPONS
+                </h3>
+              </Stack.Item>
+              {props.weaponSlots?.slice(2).map(renderWeaponReadout)}
+            </Stack>
+          ) : (
+            <Stack vertical className="WeaponsDesc">
+              <Stack.Item>
+                <h3>{props.equipment.name}</h3>
+              </Stack.Item>
+              <Stack.Item>
+                <h3>{props.equipment.ammo_name}</h3>
+              </Stack.Item>
+              <Stack.Item>
+                <h3>Ammo {renderAmmoText(props.equipment)}</h3>
+              </Stack.Item>
+              {isOnCooldown && (
+                <Stack.Item>
+                  <h3 style={{ color: '#ff8c00' }}>
+                    <Icon name="clock" /> Cooldown: {remainingTime}s
+                  </h3>
+                </Stack.Item>
+              )}
+              {!isOnCooldown && props.equipment.is_weapon === 1 && (
+                <Stack.Item>
+                  <h3 style={{ color: '#00e94e' }}>
+                    <Icon name="crosshairs" /> Ready to Fire
+                  </h3>
+                </Stack.Item>
+              )}
+              {selectedTargetData && (
+                <Stack.Item>
+                  <h3>
+                    Roof Protection:{' '}
+                    <strong style={{ color: roof.color }}>{roof.label}</strong>
+                  </h3>
+                </Stack.Item>
+              )}
+            </Stack>
+          )}
         </Box>
       </Stack.Item>
       <Stack.Item>
         <svg width="50px" height="500px" overflow="visible">
           <g transform="translate(-10)">
-            {data.targets_data.length === 0 && (
+            {!props.quickMode && data.targets_data.length === 0 && (
               <text
-                stroke="#00e94e"
+                stroke={props.color || '#00e94e'}
                 x={-20}
                 y={210}
                 textAnchor="end"
@@ -108,8 +216,13 @@ const WeaponPanel = (props: {
                 </tspan>
               </text>
             )}
-            {data.targets_data.length > 0 && (
-              <text stroke="#00e94e" x={20} y={190} textAnchor="end">
+            {!props.quickMode && data.targets_data.length > 0 && (
+              <text
+                stroke={props.color || '#00e94e'}
+                x={20}
+                y={190}
+                textAnchor="end"
+              >
                 <tspan x={40} dy="1.2em">
                   SELECT
                 </tspan>
@@ -132,7 +245,36 @@ const WeaponPanel = (props: {
                 )}
               </text>
             )}
-            <TargetLines panelId={props.panelId} />
+            {props.quickMode && (
+              <text
+                stroke={props.color || '#00e94e'}
+                x={40}
+                y={230}
+                textAnchor="middle"
+              >
+                FIRE
+              </text>
+            )}
+            {props.quickMode ? (
+              <>
+                {props.weaponSlots?.[2] && (
+                  <path
+                    fillOpacity="0"
+                    stroke={props.color || '#00e94e'}
+                    d="M 50 210 l 20 0 l 20 -180 l 40 0"
+                  />
+                )}
+                {props.weaponSlots?.[3] && (
+                  <path
+                    fillOpacity="0"
+                    stroke={props.color || '#00e94e'}
+                    d="M 50 220 l 25 0 l 15 -90 l 40 0"
+                  />
+                )}
+              </>
+            ) : (
+              <TargetLines panelId={props.panelId} color={props.color} />
+            )}
           </g>
         </svg>
       </Stack.Item>
@@ -143,25 +285,89 @@ const WeaponPanel = (props: {
 export const WeaponMfdPanel = (props: MfdProps) => {
   const { setPanelState } = mfdState(props.panelStateId);
   const { weaponState } = useWeaponState(props.panelStateId);
-  const { data, act } = useBackend<EquipmentContext>();
+  const { data, act } = useBackend<WeaponPanelContext>();
   const { targetOffset, setTargetOffset } = useTargetOffset(props.panelStateId);
+  const { quickMode, setQuickMode } = useQuickMode(props.panelStateId);
+  const hasTarget =
+    data.targets_data?.some(
+      (target) => target.target_tag === data.camera_target,
+    ) ?? false;
+  const missionState = data.firemission_state ?? FiremissionState.Idle;
+  const directFireBlocked =
+    missionState !== FiremissionState.Idle &&
+    missionState !== FiremissionState.Cooldown;
+
   const weap = data.equipment_data.find((x) => x.mount_point === weaponState);
-  const targetingSystem = data.equipment_data.find(
-    (equipment) => equipment.shorthand === 'Targeting',
-  );
+  const isOnCooldown = getWeaponCooldownSeconds(weap, data.worldtime) > 0;
   const targets = range(targetOffset, targetOffset + 5).map((x) =>
     lazeMapper(x),
   );
 
+  // Find equipment by mount points
+  const weap1 = data.equipment_data.find((x) => x.mount_point === 1);
+  const weap2 = data.equipment_data.find((x) => x.mount_point === 2);
+  const weap3 = data.equipment_data.find((x) => x.mount_point === 3);
+  const weap4 = data.equipment_data.find((x) => x.mount_point === 4);
+
+  // Find targeting system equipment
+  const targetingSystem = data.equipment_data.find(
+    (x) => x.shorthand === 'Targeting',
+  );
+
+  const weaponSlots = [weap2, weap1, weap3, weap4].map((equipment) =>
+    equipment?.is_weapon ? equipment : undefined,
+  );
+  const displayedWeapon = quickMode
+    ? (weap ?? weaponSlots.find(Boolean))
+    : weap;
+
+  const generateWeaponButton = (weapon?: DropshipEquipment): ButtonProps => {
+    if (!weapon || !weapon.is_weapon) return {};
+
+    const hasAmmo = (weapon.ammo ?? 0) > 0;
+    const cooling = getWeaponCooldownSeconds(weapon, data.worldtime) > 0;
+
+    return {
+      children: (
+        <span
+          style={{
+            display: 'inline-block',
+            lineHeight: 1.2,
+            verticalAlign: 'middle',
+          }}
+        >
+          {getMountPointLabel(weapon)}
+          <br />
+          {cooling ? 'COOL' : hasAmmo ? weapon.shorthand : 'EMPTY'}
+        </span>
+      ),
+      borderColor: hasAmmo ? undefined : '#ff0000',
+      disabled: cooling || directFireBlocked || !hasTarget || !hasAmmo,
+      onClick: () => act('fire-weapon', { eqp_tag: weapon.eqp_tag }),
+    };
+  };
+
+  const hasAmmo = (weap?.ammo ?? 0) > 0;
+
+  const leftButtons = quickMode
+    ? [...weaponSlots.slice(0, 2).map(generateWeaponButton), {}, {}, {}]
+    : [
+        {
+          children: isOnCooldown ? 'COOLING' : !hasAmmo ? 'EMPTY' : 'FIRE',
+          disabled: isOnCooldown || directFireBlocked || !hasTarget || !hasAmmo,
+          onClick: () => act('fire-weapon', { eqp_tag: weap?.eqp_tag }),
+        },
+      ];
+
+  const rightButtons = quickMode
+    ? [...weaponSlots.slice(2).map(generateWeaponButton), {}, {}, {}]
+    : targets;
+
   return (
     <MfdPanel
       panelStateId={props.panelStateId}
-      leftButtons={[
-        {
-          children: 'FIRE',
-          onClick: () => act('fire-weapon', { eqp_tag: weap?.eqp_tag }),
-        },
-      ]}
+      color={props.color}
+      leftButtons={leftButtons}
       bottomButtons={[
         {
           children: 'EXIT',
@@ -183,20 +389,31 @@ export const WeaponMfdPanel = (props: MfdProps) => {
         },
       ]}
       topButtons={[
-        { children: 'EQUIP', onClick: () => setPanelState('equipment') },
+        {
+          children: 'EQUIP',
+          onClick: () => setPanelState('equipment'),
+        },
         targetingSystem
           ? {
               children: 'WTS',
-              borderColor: targetingSystem.data?.enabled
+              borderColor: targetingSystem?.data?.enabled
                 ? '#ff0000'
                 : undefined,
-              onClick: () =>
-                act('deploy-equipment', {
-                  equipment_id: targetingSystem.mount_point,
-                }),
+              disabled: !targetingSystem,
+              onClick: () => {
+                if (targetingSystem) {
+                  act('deploy-equipment', {
+                    equipment_id: targetingSystem.mount_point,
+                  });
+                }
+              },
             }
           : {},
-        {},
+        {
+          children: 'QUICK',
+          borderColor: quickMode ? '#ff0000' : undefined,
+          onClick: () => setQuickMode(!quickMode),
+        },
         {},
         {
           children: targetOffset > 0 ? <Icon name="arrow-up" /> : undefined,
@@ -207,11 +424,17 @@ export const WeaponMfdPanel = (props: MfdProps) => {
           },
         },
       ]}
-      rightButtons={targets}
+      rightButtons={rightButtons}
     >
       <Box className="NavigationMenu">
-        {weap ? (
-          <WeaponPanel equipment={weap} panelId={props.panelStateId} />
+        {displayedWeapon ? (
+          <WeaponPanel
+            equipment={displayedWeapon}
+            panelId={props.panelStateId}
+            color={props.color}
+            quickMode={quickMode}
+            weaponSlots={weaponSlots}
+          />
         ) : (
           <EmptyWeaponPanel />
         )}

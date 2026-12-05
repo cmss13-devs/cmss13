@@ -324,8 +324,6 @@
 			if(shootloc && !CEILING_IS_PROTECTED(area?.ceiling, CEILING_PROTECTION_TIER_3) && !protected_by_pylon(TURF_PROTECTION_CAS, shootloc))
 				item.weapon.open_fire_firemission(shootloc, user)
 		sleep(step_delay)
-	if(envelope)
-		envelope.change_current_loc(null)
 	clear_firemission_reticles(all_firemission_reticles)
 
 	return FIRE_MISSION_ALL_GOOD

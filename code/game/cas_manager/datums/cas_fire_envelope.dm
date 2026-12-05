@@ -36,9 +36,9 @@
 	missions = list()
 
 /datum/cas_fire_envelope/Destroy(force, ...)
+	change_current_loc()
 	linked_console = null
 	saved_equipment_configs = null
-	untrack_object()
 	return ..()
 
 /datum/cas_fire_envelope/ui_data(mob/user)
@@ -220,13 +220,16 @@
 	return TRUE
 
 /datum/cas_fire_envelope/proc/change_current_loc(location, atom/object)
-	if(object)
+	if(object || !location)
 		untrack_object()
-	if(!location && guidance)
+	if(!location)
+		if(!guidance)
+			return
 		for(var/mob/M in guidance.users)
 			if(istype(M) && M.client)
 				M.reset_view()
-		qdel(guidance)
+			UnregisterSignal(M, COMSIG_MOB_RESISTED)
+		QDEL_NULL(guidance)
 		return
 	if(!guidance)
 		guidance = new /obj/effect/firemission_guidance()

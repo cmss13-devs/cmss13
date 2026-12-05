@@ -241,7 +241,7 @@
 			else
 				channels += ch_name
 				channels[ch_name] = key.channels[ch_name]
-				
+
 		for(var/tracking_option in key.tracking_options)
 			tracking_options[tracking_option] = key.tracking_options[tracking_option]
 		if(key.translate_apollo)
@@ -295,6 +295,10 @@
 				user.show_hud_tracker()
 			if(misc_tracking)
 				SStracking.start_misc_tracking(user)
+			INVOKE_NEXT_TICK(src, PROC_REF(update_minimap_icon), wearer)
+			if(minimap_type)
+				add_minimap(user)
+		else if(FACTION_SURVIVOR in user.faction_group)
 			INVOKE_NEXT_TICK(src, PROC_REF(update_minimap_icon), wearer)
 			if(minimap_type)
 				add_minimap(user)
@@ -1069,10 +1073,14 @@
 //*************************************
 //-----SELF SETTING MARINE HEADSET-----
 //*************************************/
-//For events. Currently used for WO only. After equipping it, self_set() will adapt headset to marine.
+// self_set() adapts the headset to the marines squad and role.
 
-/obj/item/device/radio/headset/almayer/marine/self_setting/proc/self_set()
-	var/mob/living/carbon/human/H = loc
+/obj/item/device/radio/headset/almayer/marine/self_setting/post_vendor_spawn_hook(mob/living/carbon/human/user)
+	..()
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base))
+		self_set(user)
+
+/obj/item/device/radio/headset/almayer/marine/self_setting/proc/self_set(mob/living/carbon/human/H = loc)
 	if(istype(H, /mob/living/carbon/human))
 		if(H.assigned_squad)
 			switch(H.assigned_squad.name)
@@ -1110,6 +1118,20 @@
 					name = "marine leader " + name
 					keys += new /obj/item/device/encryptionkey/squadlead(src)
 					volume = RADIO_VOLUME_CRITICAL
+					inbuilt_tracking_options = list(
+						"Squad Leader" = TRACKER_SL,
+						"Fireteam Leader" = TRACKER_FTL,
+						"Landing Zone" = TRACKER_LZ,
+						"Commanding Officer" = TRACKER_CO,
+						"Executive Officer" = TRACKER_XO,
+						"Alpha SL" = TRACKER_ASL,
+						"Bravo SL" = TRACKER_BSL,
+						"Charlie SL" = TRACKER_CSL,
+						"Delta SL" = TRACKER_DSL,
+						"Echo SL" = TRACKER_ESL,
+						"Foxtrot SL" = TRACKER_FSL,
+						"Intel SL" = TRACKER_ISL
+					)
 				if(JOB_SQUAD_MEDIC)
 					name = "marine hospital corpsman " + name
 					keys += new /obj/item/device/encryptionkey/med(src)
@@ -1473,6 +1495,13 @@
 	frequency = SOF_FREQ
 	initial_keys = list(/obj/item/device/encryptionkey/soc/forecon)
 	volume = RADIO_VOLUME_QUIET
+	has_hud = TRUE
+	hud_type = MOB_HUD_FACTION_MARINE
+
+/obj/item/device/radio/headset/distress/uscm
+	name = "USCM colony headset"
+	desc = "A standard headset used by the USCM. This one seems badly beat up, whatever extra frequencies it once had have been lost."
+	frequency = COLONY_FREQ
 	has_hud = TRUE
 	hud_type = MOB_HUD_FACTION_MARINE
 

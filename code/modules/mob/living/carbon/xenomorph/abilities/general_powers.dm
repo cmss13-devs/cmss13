@@ -311,7 +311,17 @@
 		ui = new(user, src, "ChooseResin", "Choose Resin")
 		ui.set_autoupdate(FALSE)
 		ui.open()
-		RegisterSignal(owner, list(COMSIG_XENO_BUILDING_NODE_CLEARED, COMSIG_XENO_BUILDING_NODE_DESTROYED, COMSIG_XENO_CREATE_BUILDING_NODE, COMSIG_XENO_FINISH_BUILDING), PROC_REF(tgui_interact), ui)
+		RegisterSignal(owner, list(COMSIG_XENO_BUILDING_NODE_CLEARED, COMSIG_XENO_BUILDING_NODE_DESTROYED, COMSIG_XENO_CREATE_BUILDING_NODE, COMSIG_XENO_FINISH_BUILDING), PROC_REF(refresh_ui_if_open), ui)
+
+/datum/action/xeno_action/onclick/choose_resin/proc/refresh_ui_if_open(mob/user)
+	SIGNAL_HANDLER
+
+	var/datum/tgui/ui = SStgui.get_open_ui(user, src, "ChooseResin")
+
+	if(!ui)
+		return
+
+	ui = SStgui.try_update_ui(user, src, ui)
 
 /datum/action/xeno_action/onclick/choose_resin/Destroy()
 	SStgui.close_uis(src)

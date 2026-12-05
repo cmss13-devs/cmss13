@@ -1,5 +1,0 @@
-author: "Venuska1117"
-delete-after: True
-changes:
-  - balance: "Vanguard Passive Shield no longer regenerates when UNCONSCIOUS or INCAPACITATED, FLOORED."
-  - code_imp: "Updated Vanguard strain description to tell truth of how passive shield actually works."

@@ -330,7 +330,8 @@
 	..()
 
 /datum/action/xeno_action/onclick/lurker_invisibility/remove_from(mob/target_mob)
-	invisibility_off() // Full cooldown
+	if(!QDELETED(target_mob))
+		invisibility_off() // Full cooldown
 	. = ..()
 
 /datum/action/xeno_action/onclick/lurker_assassinate/use_ability(atom/targeted_atom)

@@ -7105,12 +7105,6 @@
 	},
 /turf/open/auto_turf/tyrargo_grass/layer0,
 /area/lv1021/outdoors/jungle/jungleC_clf_n)
-"arX" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: South Landing Zone"
-	},
-/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
-/area/lv1021/landing_zone_2)
 "arY" = (
 /obj/structure/flora/jungle/plantbot1,
 /turf/open/auto_turf/tyrargo_grass/layer0,
@@ -28485,6 +28479,18 @@
 	},
 /turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
+"bsQ" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: South Landing Zone"
+	},
+/turf/open_space,
+/area/lv1021/oob)
+"bsR" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: North-West Landing Zone"
+	},
+/turf/open_space,
+/area/lv1021/oob)
 "btS" = (
 /obj/structure/machinery/power/apc/power/north,
 /obj/structure/closet{
@@ -34904,12 +34910,6 @@
 	},
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/lv1021/outdoors/jungle/jungleC_mid)
-"kMg" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: North-West Landing Zone"
-	},
-/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
-/area/lv1021/landing_zone_1)
 "kNH" = (
 /obj/structure/flora/jungle/alienplant1,
 /turf/open/auto_turf/tyrargo_grass/layer0,
@@ -50474,7 +50474,7 @@ hci
 hci
 hci
 hci
-kMg
+hci
 hci
 hci
 hci
@@ -62944,7 +62944,7 @@ tCf
 tCf
 tCf
 tCf
-arX
+tCf
 tCf
 tCf
 tCf
@@ -90555,7 +90555,7 @@ hiw
 hiw
 hiw
 hiw
-hiw
+bsR
 hiw
 hiw
 hiw
@@ -103025,7 +103025,7 @@ hiw
 hiw
 hiw
 hiw
-hiw
+bsQ
 hiw
 hiw
 hiw

@@ -1,4 +1,12 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/structure/shuttle/part/decal/dropship_omaha/stairs_decal_bot,
+/obj/structure/pipes/standard/manifold/hidden/supply{
+	dir = 1
+	},
+/obj/structure/blocker/forcefield/multitile_vehicles,
+/turf/open/shuttle/dropship/omaha/basic,
+/area/shuttle/multiz/drop_omaha/omaha)
 "ap" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/body/body_51,
 /turf/template_noop,
@@ -100,7 +108,15 @@
 /area/shuttle/multiz/drop_omaha/omaha)
 "cW" = (
 /obj/structure/machinery/light/dropship/double,
-/obj/effect/attach_point/crew_weapon/dropship_omaha/floor,
+/obj/effect/attach_point/crew_weapon/dropship_omaha/floor{
+	attach_id = 8;
+	dir = 4
+	},
+/obj/deployer/shuttle/dropship/hardpoints/omaha{
+	map_offset_x = 0;
+	map_offset_y = 2;
+	offset_y = -15
+	},
 /turf/open/shuttle/dropship/omaha/marked,
 /area/shuttle/multiz/drop_omaha/omaha)
 "dK" = (
@@ -784,7 +800,10 @@
 	pixel_y = 32
 	},
 /obj/deployer/shuttle/dropship/roof_loader/omaha,
-/obj/effect/attach_point/crew_weapon/dropship_omaha/floor,
+/obj/effect/attach_point/crew_weapon/dropship_omaha/floor{
+	attach_id = 7;
+	dir = 4
+	},
 /turf/open/shuttle/dropship/omaha/marked,
 /area/shuttle/multiz/drop_omaha/omaha)
 "Dy" = (
@@ -1026,7 +1045,9 @@
 "Nf" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/nose/right_11,
 /obj/structure/shuttle/part/dropship_omaha/transparent/weapon_hardpoint_right,
-/obj/effect/attach_point/electronics/dropship_omaha,
+/obj/effect/attach_point/electronics/dropship_omaha{
+	attach_id = 6
+	},
 /obj/deployer/shuttle/dropship/hardpoints/omaha{
 	map_offset_y = -1;
 	map_offset_x = -1;
@@ -1097,13 +1118,6 @@
 /obj/deployer/shuttle/dropship/gibber,
 /turf/open/shuttle/dropship/omaha/basic,
 /area/shuttle/multiz/drop_omaha/omaha)
-"Pi" = (
-/obj/structure/shuttle/part/decal/dropship_omaha/stairs_decal_bot,
-/obj/structure/pipes/standard/manifold/hidden/supply{
-	dir = 1
-	},
-/turf/open/shuttle/dropship/omaha/basic,
-/area/shuttle/multiz/drop_omaha/omaha)
 "PQ" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/body/body_20{
 	pixel_x = -32
@@ -1116,7 +1130,9 @@
 /area/shuttle/multiz/drop_omaha/omaha)
 "Qc" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/nose/left_14,
-/obj/effect/attach_point/electronics/dropship_omaha,
+/obj/effect/attach_point/electronics/dropship_omaha{
+	attach_id = 5
+	},
 /obj/structure/shuttle/part/dropship_omaha/transparent/weapon_hardpoint_left,
 /obj/deployer/shuttle/dropship/hardpoints/omaha{
 	map_offset_y = -1;
@@ -1192,6 +1208,14 @@
 /obj/structure/machinery/computer/dropship_weapons/dropship_omaha{
 	pixel_x = -17;
 	pixel_y = -8
+	},
+/obj/structure/transmitter/rotary{
+	name = "Omaha Telephone";
+	layer = 3.03;
+	pixel_x = 11;
+	pixel_y = 16;
+	phone_category = "Dropship";
+	phone_id = "Omaha"
 	},
 /obj/structure/shuttle/part/dropship_omaha/transparent/cockpit/nose_02,
 /obj/structure/pipes/vents/dropship/panel_full,
@@ -1673,7 +1697,7 @@ sM
 en
 kk
 Dw
-Pi
+aa
 gZ
 KK
 Zh

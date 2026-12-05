@@ -1848,6 +1848,8 @@
 				var/turf/human_turf = get_turf(cur_human)
 				if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
 					continue
+				if(SSticker.mode.is_holding(cur_human))
+					continue
 			else if(!survive_mode)
 				if(!is_mainship_level(cur_human.z)) // This doesn't detect lockers or vans
 					continue

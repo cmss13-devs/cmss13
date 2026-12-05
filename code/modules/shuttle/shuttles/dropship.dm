@@ -43,6 +43,8 @@
 	var/automated_delay
 	var/automated_timer
 	var/datum/cas_signal/paradrop_signal
+	var/forward_base_lz
+	var/obj/structure/machinery/computer/shuttle/dropship/flight/forward_base_console
 	var/faction = FACTION_MARINE
 	var/list/obj_shuttle_contents = list()
 
@@ -188,11 +190,43 @@
 /obj/docking_port/mobile/marine_dropship/canMove()
 	if(SShijack.withdrawal_end_time && is_mainship_level(z) && !withdrawal_launch_override)
 		return FALSE
-	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && is_ground_level(z))
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && is_ground_level(z) && !forward_base_lz)
 		var/datum/hive_status/main_hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 		if(main_hive.see_humans_on_tacmap)
 			return FALSE
 	return ..()
+
+/obj/docking_port/mobile/marine_dropship/proc/start_forward_base_holding(obj/structure/machinery/computer/shuttle/dropship/flight/primary)
+	var/obj/docking_port/stationary/launch_dock = get_docked()
+	if(!launch_dock || !is_ground_level(z) || is_hijacked || forward_base_lz || !(mode in list(SHUTTLE_IDLE, SHUTTLE_RECHARGING)) || SSshuttle.lockdown)
+		return FALSE
+	forward_base_lz = launch_dock.id
+	forward_base_console = primary
+	automated_hangar_id = null
+	automated_lz_id = null
+	automated_delay = null
+	destination = null
+	set_mode(SHUTTLE_IGNITING)
+	on_ignition()
+	setTimer(ignitionTime)
+	return TRUE
+
+/obj/docking_port/mobile/marine_dropship/proc/return_from_forward_base_holding()
+	if(!forward_base_lz)
+		return FALSE
+	var/obj/docking_port/stationary/return_dock = SSshuttle.getDock(forward_base_lz)
+	if(!return_dock)
+		return FALSE
+	if(!is_reserved_level(z))
+		forward_base_lz = null
+		forward_base_console = null
+		set_idle()
+		return TRUE
+	if(!check_dock(return_dock, TRUE) || SSshuttle.moveShuttle(id, forward_base_lz, TRUE) != DOCKING_SUCCESS)
+		return FALSE
+	forward_base_lz = null
+	forward_base_console = null
+	return TRUE
 
 /obj/docking_port/mobile/marine_dropship/enterTransit()
 	. = ..()
@@ -523,6 +557,22 @@
 	name = "LZ2 Landing Zone"
 	id = DROPSHIP_LZ2
 	auto_open = TRUE
+
+/obj/docking_port/stationary/marine_dropship/multiz
+	width = 17
+	height = 24
+	dwidth = 8
+	dheight = 12
+	multiz_ship = TRUE
+	auto_open = TRUE
+
+/obj/docking_port/stationary/marine_dropship/multiz/lz1
+	name = "LZ1 Landing Zone"
+	id = DROPSHIP_LZ1
+
+/obj/docking_port/stationary/marine_dropship/multiz/lz2
+	name = "LZ2 Landing Zone"
+	id = DROPSHIP_LZ2
 
 /obj/docking_port/stationary/marine_dropship/almayer_hangar_1
 	name = "Almayer Hangar bay 1"

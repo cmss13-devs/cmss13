@@ -6237,17 +6237,6 @@
 /obj/structure/flora/jungle/vines/light_1,
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/lv624/tent_camp/lv1021)
-"oA" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	id = "falcons-fury-fb-hangar";
-	name = "LZ1: Forward Base Landing Zone";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
-	},
-/turf/open/gm/dirt/dark_brown,
-/area/forward_base/underdeck/hangar/lv1021)
 "oB" = (
 /obj/item/prop/magazine/boots/n131{
 	pixel_x = -1;
@@ -6616,6 +6605,13 @@
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/lv1021/outdoors/jungle/jungleW_north)
+"pB" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	id = "falcons-fury-fb-hangar";
+	name = "LZ1: Forward Base Landing Zone"
+	},
+/turf/open_space,
+/area/template_noop)
 "pC" = (
 /obj/structure/machinery/cm_vending/clothing/tl{
 	density = 0;
@@ -53454,7 +53450,7 @@ uC
 uC
 uC
 uC
-oA
+uC
 uC
 uC
 uC
@@ -93535,7 +93531,7 @@ aa
 aa
 aa
 aa
-aa
+pB
 aa
 aa
 aa

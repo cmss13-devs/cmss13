@@ -962,7 +962,7 @@
 	storage_flags = STORAGE_FLAGS_POUCH
 	icon_state = "construction"
 	desc = "It's specifically made to hold engineering items. Requires engineering skills to use effectively."
-	storage_slots = 6
+	storage_slots = 8
 	can_hold_skill = list(
 		/obj/item/circuitboard = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 		/obj/item/device/flashlight = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
@@ -977,6 +977,10 @@
 		/obj/item/stock_parts = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 		/obj/item/explosive/plastic = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 		/obj/item/device/defibrillator/synthetic = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
+		/obj/item/stack/sandbags_empty = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
+		/obj/item/tool/shovel/etool/folded = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
+		/obj/item/device/sentry_computer = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
+		/obj/item/device/lightreplacer = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 	)
 	can_hold_skill_only = TRUE
 

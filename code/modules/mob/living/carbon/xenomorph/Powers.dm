@@ -31,6 +31,10 @@
 				if(total_resin_cost > plasma_max && (XENO_RESIN_BASE_COST + resin_construct.cost) < plasma_max)
 					total_resin_cost = plasma_max
 
+	var/turf/current_turf = get_turf(target)
+
+	for(var/obj/effect/alien/resin/design/cost_node/cn in current_turf.contents)
+		total_resin_cost -= (total_resin_cost / 2)
 	if(!check_state())
 		return SECRETE_RESIN_FAIL
 
@@ -110,8 +114,6 @@
 			return TRUE
 
 	// Weed check after thickening check for thickening walls and doors without weeds underneath.
-
-	var/turf/current_turf = get_turf(target)
 	if(!current_turf)
 		return
 	var/obj/effect/alien/weeds/alien_weeds = current_turf.weeds
@@ -144,10 +146,6 @@
 
 	for(var/obj/effect/alien/resin/design/speed_node/sn in current_turf.contents)
 		wait_time -= ((resin_construct.build_time * caste.build_time_mult) / 2)
-
-	for(var/obj/effect/alien/resin/design/cost_node/cn in current_turf.contents)
-		total_resin_cost -= (total_resin_cost / 2)
-
 
 	var/obj/warning
 	var/succeeded = TRUE

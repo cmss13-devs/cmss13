@@ -352,6 +352,7 @@
 #define XENO_SPEED_TIER_2 0.2
 #define XENO_SPEED_TIER_3 0
 #define XENO_SPEED_TIER_4 -0.2
+#define XENO_SPEED_DESIGNER -0.35
 #define XENO_SPEED_TIER_5 -0.4
 #define XENO_SPEED_TIER_6 -0.6
 #define XENO_SPEED_TIER_7 -0.8
@@ -414,7 +415,7 @@
 
 // Hivelord strain flags
 #define HIVELORD_RESIN_WHISPERER "Resin Whisperer"
-#define HIVELORD_DESIGNER "Designer"
+#define HIVELORD_ARCHITECT "Architect"
 
 // Spitter strain flags
 #define SPITTER_DISSOLVER "Dissolver"
@@ -803,8 +804,9 @@
 
 // turf weedable states
 #define NOT_WEEDABLE 0
-#define SEMI_WEEDABLE 1
-#define FULLY_WEEDABLE 2
+#define HARDLY_WEEDABLE 1
+#define SEMI_WEEDABLE 2
+#define FULLY_WEEDABLE 3
 
 #define TAILSTAB_COOLDOWN_NONE 0
 #define TAILSTAB_COOLDOWN_VERY_LOW 0.1

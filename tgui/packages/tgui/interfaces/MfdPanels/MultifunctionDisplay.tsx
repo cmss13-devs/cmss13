@@ -14,7 +14,7 @@ export interface MfdProps {
   readonly rightButtons?: Array<ButtonProps>;
   readonly bottomButtons?: Array<ButtonProps>;
   readonly children?: ReactNode;
-  readonly otherPanelStateId?: string; // eslint-disable-line react/no-unused-prop-types
+  readonly otherPanelStateId?: string; // eslint-disable-line
   readonly color?: 'green' | 'yellow' | 'blue';
 }
 
@@ -134,7 +134,7 @@ export const MfdPanel = (props: MfdProps) => {
           <VerticalPanel buttons={leftButtons} />
         </TableCell>
         <TableCell>
-          <CrtPanel color={props.color || 'green'} className="displaypanel">
+          <CrtPanel color={props.color ?? 'green'} className="displaypanel">
             {props.children}
           </CrtPanel>
         </TableCell>

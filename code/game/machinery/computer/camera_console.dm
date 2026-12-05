@@ -21,6 +21,7 @@
 	/// TGUI interface opened by this console.
 	var/ui_template_name = "CameraConsole"
 	var/datum/weakref/user_weakref
+	var/camera_manager_type = /datum/component/camera_manager
 
 /obj/structure/machinery/computer/cameras/Initialize(mapload)
 	. = ..()
@@ -28,8 +29,7 @@
 	RegisterSignal(src, COMSIG_CAMERA_MAPNAME_ASSIGNED, PROC_REF(camera_mapname_update))
 
 	// camera setup
-	AddComponent(/datum/component/camera_manager)
-
+	AddComponent(camera_manager_type)
 	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR)
 
 	if(colony_camera_mapload && mapload && is_ground_level(z))
@@ -797,11 +797,11 @@
 	density = TRUE
 	layer = OBJ_LAYER - 0.01
 	network = list(CAMERA_NET_LASER_TARGETS)
-	ui_template_name = "DropshipGunneryConsole"
-	var/focused = FALSE
+	ui_template_name = "DropshipGunnerConsole"
+	camera_manager_type = /datum/component/camera_manager/gunner
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
 	var/obj/structure/bed/chair/vehicle/midway_gunner/linked_chair
-	var/obj/structure/dropship_equipment/weapon/m90_minigun/linked_m90
+	var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/linked_m90
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/Initialize()
 	.=..()
@@ -811,40 +811,48 @@
 	return
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/attack_hand(mob/user)
-	if(user_weakref)
-		var/mob/living/carbon/human/current_user = user_weakref.resolve()
-		if(current_user)
+	var/mob/current_user = user_weakref?.resolve()
+	if(current_user && current_user != user)
+		var/datum/tgui/current_ui = SStgui.get_open_ui(current_user, src)
+		if(current_ui && current_user.client && ui_status(current_user, current_ui.state) > UI_CLOSE)
 			to_chat(user, SPAN_WARNING("[current_user.name] is already using the [src.name]!"))
 			return
+		current_ui?.close()
 	if(linked_m90)
 		return ..()
 	else
-		for(var/obj/structure/dropship_equipment/weapon/m90_minigun/gun in linked_dropship.equipments)
+		for(var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/gun in linked_dropship.equipments)
 			linked_m90 = gun
 			return ..()
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/ui_data()
 	var/list/data = list()
 	data["activeCamera"] = null
-	if(linked_m90)
-		if(linked_m90.ammo_equipped)
-			data["currentAmmo"] = linked_m90.ammo_equipped.ammo_count
-			data["totalAmmo"] = linked_m90.ammo_equipped.max_ammo_count
-		else
-			data["currentAmmo"] = 0
-			data["totalAmmo"] = 0
+	var/obj/structure/ship_ammo/ammo = linked_m90?.ammo_equipped
+	data["ammoName"] = ammo?.name
+	data["currentAmmo"] = ammo?.ammo_count
+	data["totalAmmo"] = ammo?.max_ammo_count
 	if(current)
 		data["activeCamera"] = list(
+			id = REF(current),
 			name = current.c_tag,
 			status = current.status,
 		)
 	data["mapRef"] = camera_map_name
 	var/list/cameras = get_available_cameras()
+	var/list/signal_names = list()
+	for(var/faction_id in GLOB.cas_groups)
+		var/datum/cas_iff_group/cas_group = GLOB.cas_groups[faction_id]
+		for(var/datum/cas_signal/signal as anything in cas_group.cas_signals)
+			if(signal.linked_cam)
+				signal_names[signal.linked_cam] = signal.name
 	data["cameras"] = list()
 	for(var/i in cameras)
 		var/obj/structure/machinery/camera/C = cameras[i]
 		data["cameras"] += list(list(
+			id = i,
 			name = C.c_tag,
+			signalName = signal_names[C],
 		))
 	return data
 
@@ -862,95 +870,73 @@
 			continue
 		var/list/tempnetwork = camerino.network & network
 		if(length(tempnetwork))
-			cam_list["[camerino.c_tag]"] = camerino
+			cam_list[REF(camerino)] = camerino
 	return cam_list
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/ui_close(mob/user)
-	if(focused)
-		if(user_weakref)
-			var/client/clientino = user.client
-			if(clientino)
-				focus_mob()
-				if(!user.client?.prefs.custom_cursors)
-					current = null
-					user_weakref = null
-					return ..()
-				user.client.mouse_pointer_icon = initial(user.client.mouse_pointer_icon)
-
-	current = null
-	user_weakref = null
+	if(user_weakref?.resolve() == user)
+		clear_gunnery_target(user)
+		user_weakref = null
 	return ..()
 
 
-/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/ui_act(action, params)
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/ui_act(action, params, datum/tgui/ui)
 	. = ..()
 	if(.)
 		return
-	playsound(src, get_sfx("terminal_button"), 30, FALSE)
-	if(action == "change_camera") // rename action
-		var/c_tag = params["name"]
+	if(action == "change_camera")
 		var/list/cameras = get_available_cameras()
-		var/obj/structure/machinery/camera/selected_camera
-
-		selected_camera = cameras[c_tag]
-		// Unicode breaks c_tags
-		// Currently the only issues with character names comes from the improper or proper tags and so we strip and recheck if not found.
-		if(!selected_camera)
-			for(var/I in cameras)
-				if(strip_improper(I) == c_tag)
-					selected_camera = cameras[I]
-					break
-
-		if(selected_camera)
-			if(selected_camera == current)
-				focus_mob()
-				selected_camera = null
-				current = null
-				ui_data()
-				return
-
-		current = selected_camera
-		playsound(src, get_sfx("terminal_button"), 25, FALSE)
+		var/obj/structure/machinery/camera/selected_camera = cameras["[params["cameraId"]]"]
 
 		if(!selected_camera)
 			return TRUE
-		SEND_SIGNAL(src, COMSIG_CAMERA_SET_TARGET, selected_camera, selected_camera.view_range, selected_camera.view_range)
-		if(user_weakref)
-			focus_camera(selected_camera)
-			prepare()
+		var/mob/user = ui.user
+		if(!user?.client || user_weakref?.resolve() != user)
+			return TRUE
+		playsound(src, get_sfx("terminal_button"), 25, FALSE)
+		if(selected_camera == current)
+			clear_gunnery_target(user)
+			return TRUE
+
+		current = selected_camera
+		var/night_vision_color = NV_COLOR_GREEN
+		if(user.client.prefs?.night_vision_preference)
+			night_vision_color = user.client.prefs.nv_color_list[user.client.prefs.night_vision_preference]
+		SEND_SIGNAL(src, COMSIG_CAMERA_SET_NVG, 5, night_vision_color)
+		SEND_SIGNAL(src, COMSIG_CAMERA_SET_TARGET, current, current.view_range, current.view_range)
+		RegisterSignal(user, COMSIG_MOB_MOUSEDOWN, PROC_REF(on_camera_mousedown), override = TRUE)
 		return TRUE
 
-/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/focus_mob()
-	var/mob/living/carbon/human/user = user_weakref.resolve()
-	if(user)
-		user.remove_client_color_matrix("gunnery_visor", 0.75 SECONDS)
-		user.clear_fullscreen("gunnery_visor", 0.4 SECONDS)
-		user.clear_fullscreen("gunnery_visor_blur", 0.4 SECONDS)
-		user.clear_fullscreen("gunnery_clouds", 0.1 SECONDS)
-		playsound(user, 'sound/handling/toggle_nv2.ogg', 25)
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/clear_gunnery_target(mob/user)
+	UnregisterSignal(user, COMSIG_MOB_MOUSEDOWN)
+	current = null
+	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR_NVG)
+	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR)
 
-		UnregisterSignal(user, COMSIG_MOB_POST_CLICK)
+/// Handle clicks only in this console's embedded BYOND map.
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/on_camera_mousedown(mob/user, atom/target, location, control, params)
+	SIGNAL_HANDLER
 
-		user.reset_view(user)
-		user.update_sight()
-		focused = FALSE
+	if(!control || copytext(control, findlasttext(control, ".") + 1) != camera_map_name)
+		return NONE
+	var/list/modifiers = params2list(params)
+	if(modifiers[BUTTON] != LEFT_CLICK || QDELETED(current) || !current.can_use())
+		return COMSIG_MOB_CLICK_CANCELED
+	if(!ishuman(user) || ui_status(user, ui_state(user)) != UI_INTERACTIVE)
+		return COMSIG_MOB_CLICK_CANCELED
 
-/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/focus_camera(selected_camera)
-	var/mob/living/carbon/human/user = user_weakref.resolve()
-	if(user.client?.prefs?.night_vision_preference)
-		matrix_color = user.client.prefs.nv_color_list[user.client.prefs.night_vision_preference]
-	user.add_client_color_matrix("gunnery_visor", 99, color_matrix_multiply(color_matrix_saturation(0), color_matrix_from_string(matrix_color)), 0.75 SECONDS)
-	user.overlay_fullscreen("gunnery_visor", /atom/movable/screen/fullscreen/flash/noise/nvg)
-	user.overlay_fullscreen("gunnery_visor_blur", /atom/movable/screen/fullscreen/brute/nvg, 3)
-	user.overlay_fullscreen("gunnery_clouds", /atom/movable/screen/fullscreen/clouds)
-	playsound(user, 'sound/handling/toggle_nv1.ogg', 25)
+	var/turf/target_turf = get_turf(target)
+	if(!target_turf && isturf(location))
+		target_turf = location
+	var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
+	if(target_turf && camera_component && (target_turf in camera_component.cam_screen.vis_contents))
+		fire_m90(user, target_turf)
+	return COMSIG_MOB_CLICK_CANCELED
 
-	user.reset_view(selected_camera)
-	user.update_sight()
-	focused = TRUE
-
-/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/prepare()
-	var/mob/living/carbon/human/user = user_weakref.resolve()
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/fire_m90(mob/living/carbon/human/user, turf/target_turf)
+	if(QDELETED(linked_m90) || !linked_chair || user.buckled != linked_chair)
+		to_chat(user, SPAN_NOTICE("You need to be sitting in the gunnery chair to operate the [src.name]."))
+		return FALSE
 
 	if(!skillcheck(user, SKILL_PILOT, linked_m90.skill_required)) //only pilots can fire dropship weapons.
 		to_chat(user, SPAN_WARNING("You don't have the training to fire this weapon!"))
@@ -962,27 +948,17 @@
 		to_chat(user, SPAN_WARNING("You will not break the ceasefire by doing that!"))
 		return FALSE
 
-	if(user.buckled == linked_chair)
-		if(user.client?.prefs?.custom_cursors)
-			user.client.mouse_pointer_icon = 'icons/effects/mouse_pointer/supplypod_target.dmi'
-		RegisterSignal(user, COMSIG_MOB_POST_CLICK, PROC_REF(fire_m90))
-	else
-		to_chat(user, SPAN_NOTICE("I need to be sitting in the gunnery chair in order to use the [src.name] properly."))
-
-/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/proc/fire_m90(mob/living/carbon/human/user, atom/target, mods)
-	SIGNAL_HANDLER
 	if(linked_m90.last_fired > world.time - linked_m90.firing_delay)
 		to_chat(user, SPAN_WARNING("WARNING: [linked_m90.name] just fired, wait for it to cool down."))
 		return FALSE
 	if(!linked_m90.ammo_equipped || linked_m90.ammo_equipped.ammo_count <= 0)
 		to_chat(user, SPAN_WARNING("ERROR: The [linked_m90.name] has no ammo."))
 		return FALSE
-	if(linked_dropship.mode != SHUTTLE_CALL)
+	if(linked_dropship?.mode != SHUTTLE_CALL)
 		to_chat(user, SPAN_WARNING("ERROR: Dropship can only fire while in flight."))
 		return FALSE
 
-	var/turf/target_turf = get_turf(target)
-	var/area/targ_area = get_area(target)
+	var/area/targ_area = get_area(target_turf)
 	var/is_outside = FALSE
 	if(target_turf)
 		if(is_ground_level(target_turf.z))
@@ -998,8 +974,9 @@
 			to_chat(user, SPAN_WARNING("INVALID TARGET: biological-pattern interference with signal."))
 			return FALSE
 
-		linked_m90.open_fire(target_turf, user)
-		ui_data()
+		var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
+		linked_m90.open_fire(target_turf, user, impact_camera = camera_component)
+		SStgui.update_uis(src)
 
 
 /obj/structure/machinery/computer/cameras/dropship/three

@@ -547,6 +547,9 @@
 	name = "pilot's chair"
 	desc = "A specially designed chair for pilots to sit in."
 
+/obj/structure/bed/chair/vehicle/omaha_pilot/relaymove(mob/user, direction)
+	return relay_dropship_camera_movement(user, direction)
+
 /obj/structure/bed/chair/vehicle/omaha_commander
 	icon = 'icons/obj/structures/machinery/omaha/seats.dmi'
 	icon_state = "command_chair"
@@ -571,8 +574,9 @@
 //	M.reset_view(linked_dropship)
 
 /obj/structure/bed/chair/vehicle/midway_gunner/unbuckle(mob/user)
-	.=..()
-	linked_gunnery_console.ui_close(user)
+	. = ..()
+	if(linked_gunnery_console)
+		SStgui.close_user_uis(user, linked_gunnery_console)
 
 /obj/structure/bed/chair/vehicle/omaha_passenger/adjustable_layer
 	icon = 'icons/obj/structures/machinery/omaha/seats.dmi'

@@ -307,8 +307,8 @@ GLOBAL_LIST_INIT(limb_types_by_name, list(
 	if(!M?.client || (M.shakecamera > world.time))
 		return
 
-	if(M.client?.prefs?.toggle_prefs & COMSIG_MOB_SCREEN_SHAKE)
-		alt_shake_camera(M, steps, strength, time_per_step)
+	if(M.client?.prefs?.toggle_prefs & TOGGLE_ALT_SCREENSHAKE)
+		M.alt_shake_camera(steps, strength, time_per_step)
 		return
 
 	M.shakecamera = world.time + steps * time_per_step
@@ -325,7 +325,26 @@ GLOBAL_LIST_INIT(limb_types_by_name, list(
 
 #undef PIXELS_PER_STRENGTH_VAL
 
-/proc/alt_shake_camera(mob/M, steps = 1, strength = 1, time_per_step = 1)
+/mob/proc/alt_shake_camera(steps = 1, strength = 1, time_per_step = 1)
+	var/daze_time = (steps * time_per_step) * 0.25
+	// Simulate disorientation
+	apply_effect(min(3, strength), SUPERSLOW, max(3, strength))
+	// Simulate failing to secure targets
+	apply_effect(min(4, daze_time), DAZE)
+
+/mob/living/carbon/xenomorph/alt_shake_camera(steps = 1, strength = 1, time_per_step = 1)
+	..()
+	var/daze_time = (steps * time_per_step) * 0.25
+	ADD_TRAIT(src, TRAIT_XENO_CANNOT_SLASH, TRAIT_SOURCE_CAMERASHAKE)
+	// Daze prevents ability use, so no need to do anything there
+	addtimer(TRAIT_CALLBACK_REMOVE(src, TRAIT_XENO_CANNOT_SLASH, TRAIT_SOURCE_CAMERASHAKE), min(2, daze_time) SECONDS)
+
+/mob/living/carbon/human/alt_shake_camera(steps = 1, strength = 1, time_per_step = 1)
+	..()
+	var/daze_time = (steps * time_per_step) * 0.25
+	// Prevent sliming up close with a total inability to use guns
+	ADD_TRAIT(src, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_CAMERASHAKE)
+	addtimer(TRAIT_CALLBACK_REMOVE(src, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_CAMERASHAKE), min(2, daze_time) SECONDS)
 
 /proc/findname(msg)
 	for(var/mob/M in GLOB.mob_list)

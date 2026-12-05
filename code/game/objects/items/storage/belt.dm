@@ -98,12 +98,14 @@
 		/obj/item/explosive/plastic,
 		/obj/item/device/lightreplacer,
 		/obj/item/device/defibrillator/synthetic,
+		/obj/item/stack/sandbags_empty,
+		/obj/item/device/sentry_computer,
 	)
 	bypass_w_limit = list(
 		/obj/item/tool/shovel/etool,
 		/obj/item/device/lightreplacer,
 	)
-	storage_slots = 10
+	storage_slots = 12
 
 /obj/item/storage/belt/utility/full/fill_preset_inventory()
 	new /obj/item/tool/screwdriver(src)

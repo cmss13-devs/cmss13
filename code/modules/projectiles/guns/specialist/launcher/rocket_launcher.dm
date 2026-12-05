@@ -528,7 +528,7 @@
 
 /obj/item/weapon/gun/launcher/rocket/brute/proc/check_for_blockers(datum/beam/origin, atom/movable/AM)
 	SIGNAL_HANDLER
-	if(!ismob(AM))
+	if(!isliving(AM))
 		return
 	var/mob/living/interloper = AM
 	if(interloper.stat == DEAD)

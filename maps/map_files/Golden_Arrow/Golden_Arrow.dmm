@@ -1343,7 +1343,6 @@
 /obj/structure/pipes/vents/scrubber{
 	dir = 8
 	},
-/obj/structure/machinery/door/poddoor/railing,
 /turf/open/floor/almayer/flooredgesmooth/north,
 /area/golden_arrow)
 "cB" = (
@@ -4852,7 +4851,6 @@
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "ox" = (
-/obj/structure/machinery/door/poddoor/railing,
 /obj/item/tool/warning_cone,
 /turf/open/floor/almayer/flooredgesmooth/north,
 /area/golden_arrow)
@@ -9144,14 +9142,6 @@
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "CB" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "E";
-	pixel_x = 1
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "NW-out";
-	pixel_y = 1
-	},
 /obj/structure/machinery/gear{
 	id = "supply_elevator_gear"
 	},
@@ -10807,11 +10797,6 @@
 /turf/open/floor/almayer/flooredge/east,
 /area/golden_arrow)
 "Ip" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "NE-out";
-	pixel_y = 1;
-	pixel_x = 1
-	},
 /obj/structure/machinery/gear{
 	id = "supply_elevator_gear"
 	},
@@ -12185,9 +12170,6 @@
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
-/obj/structure/machinery/door/poddoor/railing{
-	dir = 2
-	},
 /obj/item/tool/warning_cone{
 	pixel_y = 16;
 	pixel_x = -15
@@ -12355,9 +12337,6 @@
 /area/golden_arrow)
 "NR" = (
 /obj/structure/pipes/standard/simple/hidden/supply,
-/obj/structure/machinery/door/poddoor/railing{
-	dir = 4
-	},
 /turf/open/floor/almayer/flooredgesmooth/east,
 /area/golden_arrow)
 "NS" = (
@@ -12970,9 +12949,6 @@
 /obj/effect/decal/warning_stripes{
 	icon_state = "E";
 	pixel_x = 1
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "SW-out"
 	},
 /obj/structure/machinery/gear{
 	id = "supply_elevator_gear"
@@ -14059,9 +14035,6 @@
 /obj/structure/pipes/standard/manifold/hidden/supply{
 	dir = 4
 	},
-/obj/structure/machinery/door/poddoor/railing{
-	dir = 4
-	},
 /turf/open/floor/almayer/flooredgesmooth/east,
 /area/golden_arrow)
 "Tb" = (
@@ -14205,15 +14178,6 @@
 	pixel_y = 15
 	},
 /turf/open/floor/almayer/flooredge/northeast,
-/area/golden_arrow)
-"TC" = (
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/obj/structure/machinery/door/poddoor/railing{
-	dir = 2
-	},
-/turf/open/floor/almayer/flooredgesmooth,
 /area/golden_arrow)
 "TD" = (
 /obj/structure/machinery/landinglight{
@@ -15099,9 +15063,6 @@
 /obj/structure/cable/heavyduty{
 	icon_state = "1-2"
 	},
-/obj/structure/machinery/door/poddoor/railing{
-	dir = 8
-	},
 /turf/open/floor/almayer/flooredgesmooth/west,
 /area/golden_arrow)
 "Xf" = (
@@ -15438,10 +15399,6 @@
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "YK" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "SE-out";
-	pixel_x = 1
-	},
 /obj/structure/machinery/gear{
 	id = "supply_elevator_gear"
 	},
@@ -21600,7 +21557,7 @@ DI
 uO
 pQ
 GX
-TC
+OY
 hp
 nQ
 pV

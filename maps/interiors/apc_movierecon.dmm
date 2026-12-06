@@ -134,6 +134,10 @@
 /obj/structure/machinery/computer/overwatch/groundside_operations/apc{
 	pixel_y = 12
 	},
+/obj/structure/machinery/recharger{
+	pixel_y = -10;
+	pixel_x = -6
+	},
 /turf/open/shuttle/vehicle/floor_1_3,
 /area/interior/vehicle/apc)
 "p" = (
@@ -370,6 +374,7 @@
 	icon_state = "corner_inverse_R";
 	opacity = 0
 	},
+/obj/structure/machinery/recharger,
 /turf/open/space/basic,
 /area/interior/vehicle/apc)
 "R" = (
@@ -379,6 +384,7 @@
 /obj/structure/machinery/optable{
 	pixel_y = -4
 	},
+/obj/item/storage/surgical_tray,
 /turf/open/shuttle/vehicle/dark_sterile_green_11,
 /area/interior/vehicle/apc)
 "T" = (

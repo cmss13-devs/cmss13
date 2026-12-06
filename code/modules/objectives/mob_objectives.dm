@@ -143,8 +143,9 @@
 		var/corpse_val = score_corpse(target)
 
 		// Add points depending on who controls it
-		var/area/target_area = get_area(target)
-		if(istype(target_area, /area/almayer/medical/morgue) || istype(target_area, /area/almayer/medical/containment/cell) || istype(target_area, /area/forward_base/medical/morgue) || istype(target_area, /area/forward_base/chances/medical/morgue_storage) || istype(target_area, /area/forward_base/lv624/research/containment))
+		var/turf/target_turf = get_turf(target)
+		var/area/target_area = get_area(target_turf)
+		if(target_area.flags_area & AREA_BODY_RECOVERY)
 			SSobjectives.statistics["corpses_recovered"]++
 			SSobjectives.statistics["corpses_total_points_earned"] += corpse_val
 			award_points(corpse_val)
@@ -167,7 +168,6 @@
 #define MOB_FAILS_ON_DEATH 2
 
 /datum/cm_objective/move_mob
-	var/area/destination
 	var/mob/living/target
 	var/mob_can_die = MOB_CAN_COMPLETE_AFTER_DEATH
 	objective_flags = OBJECTIVE_DO_NOT_TREE
@@ -192,7 +192,6 @@
 		UnregisterSignal(target, COMSIG_XENO_REVIVED)
 	else
 		UnregisterSignal(target, COMSIG_HUMAN_REVIVED)
-	destination = null
 	target = null
 	return ..()
 
@@ -225,7 +224,8 @@
 
 /datum/cm_objective/move_mob/check_completion()
 	. = ..()
-	if(istype(get_area(target),destination))
+	var/area/target_area = get_area(target)
+	if(target_area.flags_area & AREA_SURVIVOR_RECOVERY)
 		if(target.stat != DEAD || mob_can_die & MOB_CAN_COMPLETE_AFTER_DEATH)
 			complete()
 			return TRUE
@@ -237,7 +237,6 @@
 	deactivate()
 
 /datum/cm_objective/move_mob/almayer
-	destination = /area/almayer
 
 /datum/cm_objective/move_mob/almayer/survivor
 	name = "Rescue the Survivor"

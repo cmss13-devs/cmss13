@@ -175,7 +175,8 @@
 /// A wrapper for use_ability that sends a signal
 /datum/action/xeno_action/proc/use_ability_wrapper(...)
 	// TODO: make hidden a part of can_use_action
-	if(!can_use_action())
+	var/mob/living/carbon/xenomorph/xeno = owner
+	if(!xeno || !can_use_action() || (!istype(src, /datum/action/xeno_action/onclick/xeno_resting) && !xeno.check_ability_lockout()))
 		SEND_SIGNAL(src, COMSIG_XENO_FAILED_ACTION_USED, owner)
 		return FALSE
 
@@ -493,6 +494,9 @@
 	if(action_active)
 		disable_toggle()
 	else
+		var/mob/living/carbon/xenomorph/xeno = owner
+		if(!xeno.check_ability_lockout())
+			return
 		enable_toggle()
 
 /datum/action/xeno_action/active_toggle/proc/disable_toggle()

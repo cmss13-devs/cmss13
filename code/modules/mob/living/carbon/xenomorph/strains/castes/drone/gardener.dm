@@ -49,7 +49,7 @@
 /datum/action/xeno_action/onclick/plant_resin_fruit
 	ability_stats_type = /datum/xeno_ability_stats/onclick_plant_resin_fruit
 	ability_description = "Spend health and plasma to grow a lesser resin fruit for the hive."
-	name = "Plant Resin Fruit (50)"
+	name = "Plant Resin Fruit"
 	action_icon_state = "gardener_plant"
 	plasma_cost = 50
 	macro_path = /datum/action/xeno_action/verb/plant_resin_fruit
@@ -65,7 +65,7 @@ XENO_ABILITY_STATS(onclick_plant_resin_fruit, datum/action/xeno_action/onclick/p
 
 /datum/action/xeno_action/onclick/plant_resin_fruit/greater
 	ability_description = "Spend health and plasma to grow your selected variety of potent resin fruit."
-	name = "Plant Resin Fruit (100)"
+	name = "Plant Resin Fruit"
 	plasma_cost = 100
 	ability_primacy = XENO_PRIMARY_ACTION_4
 
@@ -238,7 +238,7 @@ XENO_ABILITY_STATS(onclick_plant_resin_fruit, datum/action/xeno_action/onclick/p
 /datum/action/xeno_action/activable/resin_surge
 	ability_stats_type = /datum/xeno_ability_stats/activable_resin_surge
 	ability_description = "Reinforce resin structures or rapidly ripen a resin fruit."
-	name = "Resin Surge (75)"
+	name = "Resin Surge"
 	action_icon_state = "gardener_resin_surge"
 	plasma_cost = 75
 	xeno_cooldown = 10 SECONDS
@@ -369,7 +369,7 @@ XENO_ABILITY_STATS(activable_resin_surge, datum/action/xeno_action/activable/res
 
 /datum/action/xeno_action/onclick/plant_weeds/gardener
 	ability_description = "Plant a hardy node that spreads tougher weeds over more kinds of surfaces."
-	name = "Plant Hardy Weeds (125)"
+	name = "Plant Hardy Weeds"
 	action_icon_state = "plant_gardener_weeds"
 	plasma_cost = 125
 	macro_path = /datum/action/xeno_action/verb/verb_plant_gardening_weeds
@@ -392,7 +392,7 @@ XENO_ABILITY_STATS(activable_resin_surge, datum/action/xeno_action/activable/res
 	set category = "Alien"
 	set name = "Plant Hardy Weeds"
 	set hidden = TRUE
-	var/action_name = "Plant Hardy Weeds (125)"
+	var/action_name = "Plant Hardy Weeds"
 	handle_xeno_macro(src, action_name)
 
 /datum/behavior_delegate/drone_gardener

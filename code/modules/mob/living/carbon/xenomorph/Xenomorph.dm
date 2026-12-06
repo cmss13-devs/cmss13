@@ -756,6 +756,8 @@
 		. += "It seems to have its carapace cut open."
 
 /mob/living/carbon/xenomorph/Destroy()
+	if(observed_brood_aegis)
+		overwatch(null, TRUE)
 	GLOB.living_xeno_list -= src
 	GLOB.xeno_mob_list -= src
 	var/mob/living/carbon/human/user = hauled_mob?.resolve()
@@ -964,7 +966,9 @@
 	return EYE_PROTECTION_WELDING
 
 /mob/living/carbon/xenomorph/get_pull_multiplier()
-	return pull_multiplier
+	var/list/movedata = list("multiplier" = pull_multiplier)
+	SEND_SIGNAL(src, COMSIG_XENO_PULL_MULTIPLIER, movedata)
+	return movedata["multiplier"]
 
 /mob/living/carbon/xenomorph/proc/set_faction(new_faction = FACTION_XENOMORPH)
 	faction = new_faction

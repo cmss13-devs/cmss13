@@ -22,7 +22,7 @@
 
 /datum/action/xeno_action/onclick/plant_weeds
 	ability_description = "Plant a node that spreads weeds across nearby ground."
-	name = "Plant Weeds (75)"
+	name = "Plant Weeds"
 	action_icon_state = "plant_weeds"
 	plasma_cost = 75
 	macro_path = /datum/action/xeno_action/verb/verb_plant_weeds
@@ -171,7 +171,7 @@
 /datum/action/xeno_action/activable/corrosive_acid
 	ability_stats_type = /datum/xeno_ability_stats/activable_corrosive_acid
 	ability_description = "Coat an object or wall in acid to dissolve it over time."
-	name = "Corrosive Acid (100)"
+	name = "Corrosive Acid"
 	action_icon_state = "corrosive_acid"
 	var/acid_plasma_cost = 100
 	var/level = 2 //level of the acid strength
@@ -193,33 +193,33 @@ XENO_ABILITY_STATS(activable_corrosive_acid, datum/action/xeno_action/activable/
 /datum/action/xeno_action/activable/corrosive_acid/proc/update_level()
 	switch(level)
 		if(1)
-			name = "Corrosive Acid (75)"
+			name = "Corrosive Acid"
 			acid_plasma_cost = 75
 			acid_type = /obj/effect/xenomorph/acid/weak
 		if(2)
-			name = "Corrosive Acid (100)"
+			name = "Corrosive Acid"
 			acid_plasma_cost = 100
 			acid_type = /obj/effect/xenomorph/acid
 		if(3)
-			name = "Corrosive Acid (125)"
+			name = "Corrosive Acid"
 			acid_plasma_cost = 125
 			acid_type = /obj/effect/xenomorph/acid/strong
 
 /datum/action/xeno_action/activable/corrosive_acid/weak
-	name = "Corrosive Acid (75)"
+	name = "Corrosive Acid"
 	acid_plasma_cost = 75
 	level = 1
 	acid_type = /obj/effect/xenomorph/acid/weak
 
 /datum/action/xeno_action/activable/corrosive_acid/strong
-	name = "Corrosive Acid (125)"
+	name = "Corrosive Acid"
 	acid_plasma_cost = 125
 	level = 3
 	acid_type = /obj/effect/xenomorph/acid/strong
 
 /datum/action/xeno_action/onclick/emit_pheromones
 	ability_description = "Choose a pheromone aura to support nearby sisters."
-	name = "Emit Pheromones (30)"
+	name = "Emit Pheromones"
 	action_icon_state = "emit_pheromones"
 	plasma_cost = 30
 	macro_path = /datum/action/xeno_action/verb/verb_pheremones
@@ -492,7 +492,7 @@ XENO_ABILITY_STATS(activable_transfer_plasma, datum/action/xeno_action/activable
 
 /datum/action/xeno_action/onclick/place_trap
 	ability_description = "Shape a resin hole that can conceal a facehugger or store acid."
-	name = "Place resin hole (200)"
+	name = "Place resin hole"
 	action_icon_state = "place_trap"
 	plasma_cost = 200
 	macro_path = /datum/action/xeno_action/verb/verb_resin_hole
@@ -501,7 +501,7 @@ XENO_ABILITY_STATS(activable_transfer_plasma, datum/action/xeno_action/activable
 
 /datum/action/xeno_action/activable/place_construction
 	ability_description = "Mark a site for a hive structure that sisters can build by donating plasma."
-	name = "Order Construction (400)"
+	name = "Order Construction"
 	action_icon_state = "morph_resin"
 	macro_path = /datum/action/xeno_action/verb/place_construction
 	action_type = XENO_ACTION_CLICK
@@ -648,7 +648,7 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 
 /mob/living/carbon/xenomorph/proc/set_orders()
 	set category = "Alien.Hivemind-Control"
-	set name = "Set Hive Orders (50)"
+	set name = "Set Hive Orders"
 	set desc = "Give some specific orders to the hive. They can see this on the status pane."
 
 	if(!check_state())
@@ -673,7 +673,7 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 
 /mob/living/carbon/xenomorph/proc/hive_message()
 	set category = "Alien.Hivemind"
-	set name = "Word of the Queen (50)"
+	set name = "Word of the Queen"
 	set desc = "Send a message to all aliens in the hive that is big and visible."
 	if(client.prefs.muted & MUTE_IC)
 		to_chat(src, SPAN_DANGER("You cannot send Announcements (muted)."))

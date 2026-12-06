@@ -13,7 +13,7 @@
 	set category = "Alien"
 	set name = "Plant Weeds"
 	set hidden = TRUE
-	var/action_name = "Plant Weeds (75)"
+	var/action_name = "Plant Weeds"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_toggle_autoweed()
@@ -55,9 +55,7 @@
 	set category = "Alien"
 	set name = "Secrete Resin"
 	set hidden = TRUE
-	var/action_name = "Secrete Resin (150)"
-	if(ishivelord(src)) // >:( special snowflake caste
-		action_name = "Secrete Resin (200)"
+	var/action_name = "Secrete Resin"
 	handle_xeno_macro(src, action_name)
 
 /* Resolve this line once structures are resolved.
@@ -73,16 +71,7 @@
 	set category = "Alien"
 	set name = "Corrosive Acid"
 	set hidden = TRUE
-	var/action_name = "Corrosive Acid (100)"
-
-	var/mob/living/carbon/xenomorph/X = src // different levels of have different names
-	switch(X.acid_level)
-		if(1)
-			action_name = "Corrosive Acid (75)"
-		if(2)
-			action_name = "Corrosive Acid (100)"
-		if(3)
-			action_name = "Corrosive Acid (125)"
+	var/action_name = "Corrosive Acid"
 
 	handle_xeno_macro(src, action_name)
 
@@ -118,7 +107,7 @@
 	set category = "Alien"
 	set name = "Emit Pheromones"
 	set hidden = TRUE
-	var/action_name = "Emit Pheromones (30)"
+	var/action_name = "Emit Pheromones"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_transfer_plasma()
@@ -133,22 +122,20 @@
 	set name = "Toggle Long-Range Sight"
 	set hidden = TRUE
 	var/action_name = "Toggle Long-Range Sight"
-	if(isrunner(src))
-		action_name = "Toggle Long-Range Sight (10)"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_resin_hole()
 	set category = "Alien"
 	set name = "Place resin hole"
 	set hidden = TRUE
-	var/action_name = "Place resin hole (200)"
+	var/action_name = "Place resin hole"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_stomp()
 	set category = "Alien"
 	set name = "Stomp"
 	set hidden = TRUE
-	var/action_name = "Stomp (50)"
+	var/action_name = "Stomp"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_toggle_charge()
@@ -162,21 +149,21 @@
 	set category = "Alien"
 	set name = "Resin Walker"
 	set hidden = TRUE
-	var/action_name = "Resin Walker (50)"
+	var/action_name = "Resin Walker"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_dig_tunnel()
 	set category = "Alien"
 	set name = "Dig Tunnel"
 	set hidden = TRUE
-	var/action_name = "Dig Tunnel (200)"
+	var/action_name = "Dig Tunnel"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_screech()
 	set category = "Alien"
 	set name = "Screech"
 	set hidden = TRUE
-	var/action_name = "Screech (250)"
+	var/action_name = "Screech"
 	handle_xeno_macro(src, action_name)
 
 
@@ -191,14 +178,14 @@
 	set category = "Alien"
 	set name = "Heal Xenomorph"
 	set hidden = TRUE
-	var/action_name = "Heal Xenomorph (600)"
+	var/action_name = "Heal Xenomorph"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_plasma_xeno()
 	set category = "Alien"
 	set name = "Give Plasma"
 	set hidden = TRUE
-	var/action_name = "Give Plasma (600)"
+	var/action_name = "Give Plasma"
 	handle_xeno_macro(src, action_name)
 
 // night vision is special
@@ -214,5 +201,5 @@
 	set category = "Alien"
 	set name = "Order Construction"
 	set hidden = TRUE
-	var/action_name = "Order Construction (400)"
+	var/action_name = "Order Construction"
 	handle_xeno_macro(src, action_name)

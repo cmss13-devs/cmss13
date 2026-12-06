@@ -231,7 +231,7 @@
 	return
 
 /obj/effect/alien/resin/design/speed_node
-	name = "Design Optimized Node (50)"
+	name = "Design Optimized Node"
 	icon_state = "static_speednode"
 	plasma_cost = 50
 
@@ -257,7 +257,7 @@
 		. += SPAN_NOTICE("We sense that building on top of this node will speed up our construction speed by [SPAN_BOLDNOTICE("50%")].")
 
 /obj/effect/alien/resin/design/cost_node
-	name = "Design Flexible Node (60)"
+	name = "Design Flexible Node"
 	icon_state = "static_costnode"
 	plasma_cost = 60
 
@@ -283,7 +283,7 @@
 		. += SPAN_NOTICE("We sense that building on top of this node will decrease plasma cost of basic resin structures by [SPAN_BOLDNOTICE("50%")].")
 
 /obj/effect/alien/resin/design/construct_node
-	name = "Design Construct Node (70)"
+	name = "Design Construct Node"
 	icon_state = "static_constructnode"
 	plasma_cost = 70
 	var/plasma_donation = 70
@@ -665,14 +665,14 @@
 		. += SPAN_NOTICE("We stare at thick nutriplasm, the remains from weedbound resin. It sound delicious, but remember, its just a different flavor of sticky resin.")
 
 /obj/effect/alien/resin/design/upgrade
-	name = "Thicken Resin (60)"
+	name = "Thicken Resin"
 	desc = "Channel our plasma and nutrients to thicken structures."
 	icon = 'icons/mob/hud/actions_xeno.dmi'
 	icon_state = "upgrade_resin"
 	plasma_cost = 60
 
 /obj/effect/alien/resin/design/remove
-	name = "Remove Design Node (25)"
+	name = "Remove Design Node"
 	desc = "Channel our plasma to revert design nodes back to weeds."
 	icon = 'icons/mob/hud/actions_xeno.dmi'
 	icon_state = "remove_node"
@@ -691,7 +691,7 @@
 
 /datum/action/xeno_action/activable/greater_resin_surge
 	ability_description = "Temporarily turn your design nodes into reflective resin walls."
-	name = "Greater Resin Surge (250)"
+	name = "Greater Resin Surge"
 	action_icon_state = "greater_resin_surge"
 	plasma_cost = 250
 	xeno_cooldown = 30 SECONDS
@@ -1144,12 +1144,12 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 		return
 
 	var/static/list/options = list(
-		"Optimized Node (50)" = icon(/datum/action/xeno_action::icon_file, "static_speednode"),
-		"Construct Node (70)" = icon(/datum/action/xeno_action::icon_file, "static_constructnode"),
-		"Thicken Resin (60)" = icon(/datum/action/xeno_action::icon_file, "upgrade_resin"),
+		"Optimized Node" = icon(/datum/action/xeno_action::icon_file, "static_speednode"),
+		"Construct Node" = icon(/datum/action/xeno_action::icon_file, "static_constructnode"),
+		"Thicken Resin" = icon(/datum/action/xeno_action::icon_file, "upgrade_resin"),
 		"Open Old UI" = icon(/datum/action/xeno_action::icon_file, "open_ui"),
-		"Remove Node (25)" = icon(/datum/action/xeno_action::icon_file, "remove_node"),
-		"Flexible Node (60)" = icon(/datum/action/xeno_action::icon_file, "static_costnode")
+		"Remove Node" = icon(/datum/action/xeno_action::icon_file, "remove_node"),
+		"Flexible Node" = icon(/datum/action/xeno_action::icon_file, "static_costnode")
 	)
 
 	var/choice
@@ -1162,19 +1162,19 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 	var/rem = FALSE
 	plasma_cost = 0
 	switch(choice)
-		if("Optimized Node (50)")
+		if("Optimized Node")
 			xeno.selected_design = /obj/effect/alien/resin/design/speed_node
 			des = TRUE
-		if("Flexible Node (60)")
+		if("Flexible Node")
 			xeno.selected_design = /obj/effect/alien/resin/design/cost_node
 			des = TRUE
-		if("Construct Node (70)")
+		if("Construct Node")
 			xeno.selected_design = /obj/effect/alien/resin/design/construct_node
 			des = TRUE
-		if("Thicken Resin (60)")
+		if("Thicken Resin")
 			xeno.selected_design = /obj/effect/alien/resin/design/upgrade
 			rem = TRUE
-		if("Remove Node (25)")
+		if("Remove Node")
 			xeno.selected_design = /obj/effect/alien/resin/design/remove
 			rem = TRUE
 		if("Open Old UI")

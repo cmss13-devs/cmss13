@@ -45,19 +45,19 @@
 	set category = "Alien"
 	set name = "Spike Shield"
 	set hidden = TRUE
-	var/action_name = "Spike Shield (200 shards)"
+	var/action_name = "Spike Shield"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_fire_spikes()
 	set category = "Alien"
 	set name = "Fire Spikes"
 	set hidden = TRUE
-	var/action_name = "Fire Spikes (75 shards)"
+	var/action_name = "Fire Spikes"
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/verb/verb_shed_spikes()
 	set category = "Alien"
 	set name = "Shed Spikes"
 	set hidden = TRUE
-	var/action_name = "Spike Shed (50 shards)"
+	var/action_name = "Spike Shed"
 	handle_xeno_macro(src, action_name)

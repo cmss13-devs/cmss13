@@ -615,6 +615,27 @@
 	qdel(src)
 
 /obj/effect/xenomorph/xeno_telegraph
+	var/image/private_visual
+	var/list/viewing_clients
+
+/obj/effect/xenomorph/xeno_telegraph/proc/show_only_to_xenos()
+	private_visual = image(loc = loc)
+	private_visual.appearance = appearance
+	viewing_clients = list()
+	for(var/mob/living/carbon/xenomorph/viewer as anything in GLOB.living_xeno_list)
+		if(viewer.client)
+			viewer.client.images += private_visual
+			viewing_clients |= viewer.client
+	invisibility = INVISIBILITY_MAXIMUM
+
+/obj/effect/xenomorph/xeno_telegraph/Destroy()
+	for(var/client/viewer as anything in viewing_clients)
+		viewer.images -= private_visual
+	viewing_clients = null
+	QDEL_NULL(private_visual)
+	return ..()
+
+/obj/effect/xenomorph/xeno_telegraph
 	name = "???"
 	desc = ""
 	icon_state = "xeno_telegraph_base"
@@ -648,14 +669,16 @@
 
 /// AoE telegraph for moves bigger than 3x3
 /proc/show_radial_telegraph(turf/center, list/affected_tiles, radius, telegraph_type, duration, outline_color)
+	var/list/telegraphs = list()
 	if(!center)
-		return
+		return telegraphs
 	if(radius <= 1)
 		for(var/turf/tile in affected_tiles)
-			new telegraph_type(tile, duration)
-		return
+			telegraphs += new telegraph_type(tile, duration)
+		return telegraphs
 
 	var/obj/effect/xenomorph/xeno_telegraph/attack/emblem = new telegraph_type(center, duration)
+	telegraphs += emblem
 	emblem.underlays.Cut()
 	emblem.transform = matrix().Scale(2)
 	emblem.appearance_flags |= PIXEL_SCALE
@@ -671,6 +694,8 @@
 		if(exposed_edges)
 			var/obj/effect/xenomorph/xeno_telegraph/perimeter/edge = new(tile, duration, outline_color)
 			edge.icon_state = "[exposed_edges]"
+			telegraphs += edge
+	return telegraphs
 
 /obj/effect/xenomorph/xeno_telegraph/attack/Initialize()
 	. = ..()
@@ -723,6 +748,26 @@
 
 /obj/effect/xenomorph/xeno_telegraph/attack/empower
 	icon_state = "xeno_telegraph_empower_anim"
+
+/// Queen support warnings
+/obj/effect/xenomorph/xeno_telegraph/attack/queen
+	icon_state = ""
+
+/obj/effect/xenomorph/xeno_telegraph/attack/queen/Initialize()
+	. = ..()
+	icon = null
+
+/obj/effect/xenomorph/xeno_telegraph/attack/queen/get_border()
+	var/static/mutable_appearance/purple_border
+	if(isnull(purple_border))
+		purple_border = create_border(list("#373737" = "#4C266D", "#434343" = "#623585", "#565656" = "#8651AC", "#7E7E7E" = "#B176FF"))
+	return purple_border
+
+/obj/effect/xenomorph/xeno_telegraph/attack/queen/reclamation/get_border()
+	var/static/mutable_appearance/green_border
+	if(isnull(green_border))
+		green_border = create_border(list("#373737" = "#266D26", "#434343" = "#358535", "#565656" = "#51AC51", "#7E7E7E" = "#76FF76"))
+	return green_border
 
 /obj/effect/xenomorph/xeno_telegraph/attack/eviscerate
 	icon_state = "xeno_telegraph_eviscerate_anim"

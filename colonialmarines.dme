@@ -2296,6 +2296,7 @@
 #include "code\modules\mob\living\carbon\xenomorph\abilities\queen\queen_abilities.dm"
 #include "code\modules\mob\living\carbon\xenomorph\abilities\queen\queen_macros.dm"
 #include "code\modules\mob\living\carbon\xenomorph\abilities\queen\queen_powers.dm"
+#include "code\modules\mob\living\carbon\xenomorph\abilities\queen\queen_weeds.dm"
 #include "code\modules\mob\living\carbon\xenomorph\abilities\ravager\ravager_abilities.dm"
 #include "code\modules\mob\living\carbon\xenomorph\abilities\ravager\ravager_macros.dm"
 #include "code\modules\mob\living\carbon\xenomorph\abilities\runner\runner_abilities.dm"

@@ -576,7 +576,7 @@
 	icon_state = "clf_heavy"
 	storage_slots = 2
 	slowdown = SLOWDOWN_ARMOR_MEDIUM
-	flags_inventory = BLOCKSHARPOBJ|BLOCK_KNOCKDOWN
+	flags_inventory = BLOCKSHARPOBJ
 	armor_melee = CLOTHING_ARMOR_MEDIUMHIGH
 	armor_bullet = CLOTHING_ARMOR_HIGHPLUS
 	armor_laser = CLOTHING_ARMOR_MEDIUMLOW

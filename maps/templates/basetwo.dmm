@@ -900,7 +900,7 @@
 /turf/open/floor/almayer/blue/northeast,
 /area/adminlevel/bunker01/hydroponics)
 "dg" = (
-/obj/effect/alien/weeds/node/pylon/core{
+/obj/effect/alien/weeds/node/hive/pylon/core{
 	hivenumber = "xeno_hive_alpha"
 	},
 /turf/open/mars_cave,

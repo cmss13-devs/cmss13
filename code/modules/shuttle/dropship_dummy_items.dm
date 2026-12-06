@@ -313,11 +313,11 @@
 /obj/deployer/shuttle/dropship/m90_minigun
 	icon = 'icons/obj/structures/machinery/midway/misc_96x96.dmi'
 	icon_state = "m90_minigun_deployer"
-	deployable = /obj/structure/dropship_equipment/weapon/m90_minigun
+	deployable = /obj/structure/dropship_equipment/weapon/heavygun/m90_minigun
 	var/deployable2 = /obj/effect/attach_point/weapon/dropship_midway/nose
 	invisibility = 0
 	layer = UNDER_TURF_LAYER
-	var/obj/structure/dropship_equipment/weapon/m90_minigun/linked_m90
+	var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/linked_m90
 	var/obj/effect/attach_point/weapon/dropship_midway/nose/linked_nose
 
 /obj/deployer/shuttle/dropship/m90_minigun/lateShuttleMove(turf/oldT, list/movement_force, move_dir)

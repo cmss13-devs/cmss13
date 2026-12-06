@@ -1944,7 +1944,7 @@
 		ScrapeAway()
 		return
 
-	check_weed_replacement()
+	addtimer(CALLBACK(src, PROC_REF(check_weed_replacement)), 1 DECISECONDS)
 
 /turf/closed/wall/resin/weedbound/proc/check_weed_replacement()
 	var/turf/target_turf = get_turf(src)

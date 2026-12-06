@@ -470,7 +470,7 @@ CLIENT_VERB(toggle_prefs) // Toggle whether anything will happen when you click 
 		to_chat(src, SPAN_BOLDNOTICE("Vendors will no longer vend into your hands."))
 	prefs.save_preferences()
 
-/client/proc/toggle_alt_screenshake() //Toggle whether vendors automatically vend to your hands
+/client/proc/toggle_alt_screenshake()
 	prefs.toggle_prefs ^= TOGGLE_ALT_SCREENSHAKE
 	if(prefs.toggle_prefs & TOGGLE_ALT_SCREENSHAKE)
 		to_chat(src, SPAN_BOLDNOTICE("Screenshake is now replaced with a temporary daze and inability to shoot, slash, or use abilities."))

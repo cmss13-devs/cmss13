@@ -370,14 +370,14 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 
 /// Locates a nearby cluster from GLOB.all_xeno_pylon_cluster_nodes otherwise null
 /obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/find_nearby_cluster()
-	for(var/obj/effect/alien/weeds/node/pylon/cluster/cluster as anything in GLOB.all_xeno_pylon_cluster_nodes)
+	for(var/obj/effect/alien/weeds/node/hive/pylon/cluster/cluster as anything in GLOB.all_xeno_pylon_cluster_nodes)
 		if(cluster.is_in_range(src))
 			return cluster
 	return null
 
 /// Handles xenos corrupting the tower when weeds touch the turf it is located on
 /// caller argument just used to simplify the need for calling find_nearby_cluster if needed
-/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/handle_xeno_acquisition(obj/effect/alien/weeds/signal_source, obj/effect/alien/weeds/node/pylon/invoking_pylon)
+/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/handle_xeno_acquisition(obj/effect/alien/weeds/signal_source, obj/effect/alien/weeds/node/hive/pylon/invoking_pylon)
 	SIGNAL_HANDLER
 
 	if(corrupted)
@@ -401,9 +401,9 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 		return
 
 	// This might not actually be a cluster node but we'll assert that in a moment
-	var/obj/effect/alien/weeds/node/pylon/cluster/effective_parent = weeded_turf.weeds.parent
-	if(!istype(effective_parent, /obj/effect/alien/weeds/node/pylon/cluster))
-		if(!istype(effective_parent, /obj/effect/alien/weeds/node/pylon/core))
+	var/obj/effect/alien/weeds/node/hive/pylon/cluster/effective_parent = weeded_turf.weeds.parent
+	if(!istype(effective_parent, /obj/effect/alien/weeds/node/hive/pylon/cluster))
+		if(!istype(effective_parent, /obj/effect/alien/weeds/node/hive/pylon/core))
 			return
 		// Core weeds can override cluster weeds so manually look for a cluster if not already passed in args
 		effective_parent = invoking_pylon || find_nearby_cluster()

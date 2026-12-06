@@ -1944,7 +1944,7 @@
 		ScrapeAway()
 		return
 
-	addtimer(CALLBACK(src, PROC_REF(check_weed_replacement)), 1 DECISECONDS)
+	check_weed_replacement()
 
 /turf/closed/wall/resin/weedbound/proc/check_weed_replacement()
 	var/turf/target_turf = get_turf(src)
@@ -2227,11 +2227,11 @@
 //-----// Abilities Buttons (Do not Spawn in Game) //-----//
 
 /obj/effect/alien/resin/design/upgrade
-	name = "Strengthen Resin Node"
-	desc = "Channel our plasma and nutrients to strenghten weeds node."
+	name = "Thicken Resin"
+	desc = "Channel our plasma and nutrients to thicken structures."
 	icon = 'icons/mob/hud/actions_xeno.dmi'
 	icon_state = "upgrade_resin"
-	plasma_cost = 300
+	plasma_cost = 60
 
 /obj/effect/alien/resin/design/remove
 	name = "Remove Design Node"

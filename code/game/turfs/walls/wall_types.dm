@@ -996,7 +996,7 @@
 
 	if(!destroy_override)
 		for(var/obj/effect/alien/weeds/node/weed_node in contents)
-			weed_node.destroy_node = TRUE
+			qdel(weed_node)
 
 	set_hive_data(src, hivenumber)
 

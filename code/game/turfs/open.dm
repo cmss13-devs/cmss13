@@ -223,7 +223,7 @@
 	name = "sloped roof"
 	icon = 'icons/turf/floors/floors.dmi'
 	icon_state = "grass1"
-	is_weedable = NOT_WEEDABLE
+	is_weedable = HARDLY_WEEDABLE
 
 /turf/open/slippery/Enter(atom/movable/mover, atom/old_loc)
 	. = ..()

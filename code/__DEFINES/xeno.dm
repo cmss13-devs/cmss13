@@ -173,8 +173,9 @@
 #define WEED_LEVEL_HARDY 1.6
 #define WEED_LEVEL_HIVE   4
 
-#define WEED_RANGE_STANDARD  3
-#define WEED_RANGE_PYLON  5
+#define WEED_RANGE_STANDARD  4
+#define WEED_RANGE_HARDY  4
+#define WEED_RANGE_PYLON  7
 #define WEED_RANGE_CORE   7
 
 /// Multiplicative. The amount of damage xenos do to weeds.

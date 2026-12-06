@@ -12,6 +12,13 @@
 	var/action_name = "Place Design"
 	handle_xeno_macro(src, action_name)
 
+/datum/action/xeno_action/verb/upgrade_node()
+	set category = "Alien"
+	set name = "Upgrade Node"
+	set hidden = TRUE
+	var/action_name = "Upgrade Node"
+	handle_xeno_macro(src, action_name)
+
 /datum/action/xeno_action/verb/verb_toggle_design_icons()
 	set category = "Alien"
 	set name = "Change Design Mark"

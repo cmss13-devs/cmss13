@@ -41,16 +41,11 @@
 		if(use_node_strength)
 			weed_strength = node.weed_strength
 		node_range = node.node_range
-		if(weed_strength >= WEED_LEVEL_HIVE)
-			name = "hive [name]"
-			health = WEED_HEALTH_HIVE
+		alpha = node.alpha
 		node.add_child(src)
 		hivenumber = linked_hive.hivenumber
 		spread_on_semiweedable = node.spread_on_semiweedable
 		spread_on_hardweedable = node.spread_on_hardweedable
-		if(weed_strength == WEED_LEVEL_HARDY && spread_on_semiweedable)
-			name = "hardy [name]"
-			health = WEED_HEALTH_HARDY
 		block_structures = node.block_structures
 		fruit_growth_multiplier = node.fruit_growth_multiplier
 	else
@@ -123,34 +118,13 @@
 
 /obj/effect/alien/weeds/weak
 	name = "weak weeds"
-	alpha = 127
-
-/obj/effect/alien/weeds/weak/Initialize(mapload, obj/effect/alien/weeds/node/node)
-	. = ..()
-	name = initial(name)
-	weed_strength = WEED_LEVEL_WEAK
-
-	update_icon()
 
 /obj/effect/alien/weeds/node/weak
 	name = "weak weed node"
 	health = WEED_HEALTH_STANDARD
-	alpha = 127
-
-/obj/effect/alien/weeds/node/weak/Initialize(mapload, obj/effect/alien/weeds/node/node, mob/living/carbon/xenomorph/X, datum/hive_status/hive)
-	. = ..()
-	name = initial(name)
 	weed_strength = WEED_LEVEL_WEAK
-
-	update_icon()
-
-/obj/effect/alien/weeds/node/weak/on_weed_expand(obj/effect/alien/weeds/spread_from, list/new_weeds)
-	..()
-	var/atom/to_copy = /obj/effect/alien/weeds/weak
-	for(var/i in new_weeds)
-		var/obj/effect/alien/weeds/W = i
-		W.name = initial(to_copy.name)
-		W.alpha = initial(to_copy.alpha)
+	alpha = 127
+	weeds_path = /obj/effect/alien/weeds/weak
 
 /obj/effect/alien/weeds/kseries
 	hivenumber = XENO_HIVE_K_SERIES
@@ -160,9 +134,9 @@
 	for(var/atom/thingy in get_turf(src))
 		SEND_SIGNAL(thingy, COMSIG_TURF_WEED_DESTROYED)
 	if(parent)
-		if(istype(parent, /obj/effect/alien/weeds/node/pylon))
-			var/obj/effect/alien/weeds/node/pylon/P = parent
-			P.set_parent_damaged()
+		if(istype(parent, /obj/effect/alien/weeds/node/hive/pylon))
+			var/obj/effect/alien/weeds/node/hive/pylon/target_pylon = parent
+			target_pylon.set_parent_damaged()
 		parent.remove_child(src)
 
 	var/oldloc = loc
@@ -213,7 +187,7 @@
 /obj/effect/alien/weeds/proc/avoid_orphanage()
 	var/parent_type = /obj/effect/alien/weeds/node
 	if(weed_strength >= WEED_LEVEL_HIVE)
-		parent_type = /obj/effect/alien/weeds/node/pylon
+		parent_type = /obj/effect/alien/weeds/node/hive/pylon
 
 	var/obj/effect/alien/weeds/node/found = locate(parent_type) in orange(node_range, get_turf(src))
 	if(found)
@@ -228,58 +202,58 @@
 		return
 
 	var/obj/effect/alien/weeds/node/node = parent
-	var/turf/U = get_turf(src)
+	var/turf/source_turf = get_turf(src)
 
-	if(!istype(U))
+	if(!istype(source_turf))
 		return
 
 	var/list/weeds = list()
 	for(var/dirn in GLOB.cardinals)
-		var/turf/T = get_step(src, dirn)
-		if(!istype(T))
+		var/turf/target_turf = get_step(src, dirn)
+		if(!istype(target_turf))
 			continue
-		if(!T.is_weedable)
+		if(!target_turf.is_weedable)
 			continue
-		if((!spread_on_hardweedable || !spread_on_semiweedable) && T.is_weedable < FULLY_WEEDABLE)
+		if((!spread_on_hardweedable || !spread_on_semiweedable) && target_turf.is_weedable < FULLY_WEEDABLE)
 			continue
-		if(!weed_expand_objects(T, dirn))
+		if(!weed_expand_objects(target_turf, dirn))
 			continue
 
-		T.clean_cleanables()
+		target_turf.clean_cleanables()
 
 		var/obj/effect/alien/resin/fruit/old_fruit
 		var/obj/effect/alien/resin/design/old_design
 
-		var/obj/effect/alien/weeds/W = locate() in T
-		if(W)
-			if(W.explo_proof)
+		var/obj/effect/alien/weeds/target_weeds = locate() in target_turf
+		if(target_weeds)
+			if(target_weeds.explo_proof)
 				continue
-			else if(W.weed_strength >= WEED_LEVEL_HIVE)
+			else if(target_weeds.weed_strength >= WEED_LEVEL_HIVE)
 				continue
-			else if (W.linked_hive == node.linked_hive && W.weed_strength >= node.weed_strength)
+			else if(target_weeds.linked_hive == node.linked_hive && target_weeds.weed_strength >= node.weed_strength)
 				continue
 
-			old_fruit = locate() in T
+			old_fruit = locate() in target_turf
 
 			if(old_fruit)
 				old_fruit.unregister_weed_expiration_signal()
 
-			old_design = locate() in T
+			old_design = locate() in target_turf
 
 			if(old_design)
 				old_design.unregister_weed_expiration_signal_design()
 
-			qdel(W)
+			qdel(target_weeds)
 
-		if(!istype(T, /turf/closed/wall/resin) && T.density)
-			if(istype(T, /turf/closed/wall))
-				weeds.Add(new /obj/effect/alien/weeds/weedwall(T, node))
+		if(!istype(target_turf, /turf/closed/wall/resin) && target_turf.density)
+			if(istype(target_turf, /turf/closed/wall))
+				weeds.Add(new /obj/effect/alien/weeds/weedwall(target_turf, node))
 				continue
-			else if( istype(T, /turf/closed))
-				weeds.Add(new /obj/effect/alien/weeds(T, node, TRUE, FALSE))
+			else if(istype(target_turf, /turf/closed))
+				weeds.Add(new /obj/effect/alien/weeds(target_turf, node, TRUE, FALSE))
 				continue
 
-		var/obj/effect/alien/weeds/new_weed = new(T, node)
+		var/obj/effect/alien/weeds/new_weed = new node.weeds_path(target_turf, node)
 		weeds += new_weed
 
 		if(old_fruit)
@@ -530,7 +504,7 @@
 	plane = FLOOR_PLANE
 	var/image/node_image
 	var/overlay_node = TRUE
-	var/destroy_node = FALSE
+	var/weeds_path = /obj/effect/alien/weeds
 
 	// Which weeds are being kept alive by this node?
 	var/list/obj/effect/alien/weeds/children = list()
@@ -564,8 +538,6 @@
 	overlays += node_image
 
 /obj/effect/alien/weeds/node/Initialize(mapload, obj/effect/alien/weeds/node/node, mob/living/carbon/xenomorph/xeno, datum/hive_status/hive)
-	if(destroy_node)
-		return INITIALIZE_HINT_QDEL
 	if (istype(hive))
 		linked_hive = hive
 	else if (istype(xeno) && xeno.hive)
@@ -601,7 +573,7 @@
 		if (weed_strength < WEED_LEVEL_STANDARD)
 			weed_strength = WEED_LEVEL_STANDARD
 
-		node_range = node_range + weed_strength - 1//stronger weeds expand further!
+		//node_range = node_range + weed_strength - 1//stronger weeds expand further! (temporary disabled)
 		if(weed_strength >= WEED_LEVEL_HIVE)
 			name = "hive node sac"
 
@@ -642,17 +614,41 @@
 	var/y_diff = abs(thing.y - y)
 	return (x_diff <= node_range && y_diff < node_range) || (x_diff < node_range && y_diff <= node_range)
 
+/obj/effect/alien/weeds/hardened
+	name = "hardy weeds"
+
+/obj/effect/alien/weeds/hardened/get_examine_text(mob/user)
+	. = ..()
+	if(isxeno(user) || isobserver(user))
+		. += SPAN_NOTICE("We sense that this weeds will benefit our resin fruits, increasing growth speed by [SPAN_BOLDNOTICE("20%")].")
+
 /obj/effect/alien/weeds/node/hardened
+	name = "hardy weed node"
+	health = WEED_HEALTH_HARDY
+	node_range = WEED_RANGE_HARDY
+	weed_strength = WEED_LEVEL_HARDY
 	icon_state = "hardened_weednode"
 	spread_on_semiweedable = TRUE
 	spread_on_hardweedable = TRUE
 	fruit_growth_multiplier = 0.8
-	weed_strength = WEED_LEVEL_HARDY
+	weeds_path = /obj/effect/alien/weeds/hardened
 
 /obj/effect/alien/weeds/node/hardened/get_examine_text(mob/user)
 	. = ..()
 	if(isxeno(user) || isobserver(user))
 		. += SPAN_NOTICE("We sense that this weeds will benefit our resin fruits, increasing growth speed by [SPAN_BOLDNOTICE("20%")].")
+
+/obj/effect/alien/weeds/hive
+	name = "hive weeds"
+
+/obj/effect/alien/weeds/node/hive
+	name = "hive weed node"
+	health = WEED_HEALTH_HIVE
+	node_range = WEED_RANGE_PYLON
+	weed_strength = WEED_LEVEL_HIVE
+	spread_on_semiweedable = TRUE
+	spread_on_hardweedable = TRUE
+	weeds_path = /obj/effect/alien/weeds/hive
 
 /obj/effect/alien/weeds/node/alpha
 	hivenumber = XENO_HIVE_ALPHA
@@ -669,60 +665,53 @@
 /obj/effect/alien/weeds/node/hunted
 	hivenumber = XENO_HIVE_HUNTED
 
-/obj/effect/alien/weeds/node/pylon
-	health = WEED_HEALTH_HIVE
-	weed_strength = WEED_LEVEL_HIVE
-	node_range = WEED_RANGE_PYLON
+/obj/effect/alien/weeds/node/hive/pylon
 	overlay_node = FALSE
-	spread_on_semiweedable = TRUE
 	var/obj/effect/alien/resin/special/resin_parent
 
-/obj/effect/alien/weeds/node/pylon/Destroy()
+/obj/effect/alien/weeds/node/hive/pylon/Destroy()
 	resin_parent = null
 	return ..()
 
-/obj/effect/alien/weeds/node/pylon/ex_act(severity)
+/obj/effect/alien/weeds/node/hive/pylon/ex_act(severity)
 	return
 
-/obj/effect/alien/weeds/node/pylon/attackby(obj/item/W, mob/living/user)
+/obj/effect/alien/weeds/node/hive/pylon/attackby(obj/item/W, mob/living/user)
 	return
 
-/obj/effect/alien/weeds/node/pylon/attack_alien(mob/living/carbon/xenomorph/X)
+/obj/effect/alien/weeds/node/hive/pylon/attack_alien(mob/living/carbon/xenomorph/X)
 	return
 
-/obj/effect/alien/weeds/node/pylon/flamer_fire_act(dam)
+/obj/effect/alien/weeds/node/hive/pylon/flamer_fire_act(dam)
 	return
 
-/obj/effect/alien/weeds/node/pylon/acid_spray_act()
+/obj/effect/alien/weeds/node/hive/pylon/acid_spray_act()
 	return
 
-/obj/effect/alien/weeds/node/pylon/proc/set_parent_damaged()
+/obj/effect/alien/weeds/node/hive/pylon/proc/set_parent_damaged()
 	if(!resin_parent)
 		return
 
 	var/obj/effect/alien/resin/special/pylon/parent_pylon = resin_parent
 	parent_pylon.damaged = TRUE
 
-/obj/effect/alien/weeds/node/pylon/core
+/obj/effect/alien/weeds/node/hive/pylon/core
 	node_range = WEED_RANGE_CORE
 
-/obj/effect/alien/weeds/node/pylon/hunted
+/obj/effect/alien/weeds/node/hive/pylon/hunted
 	hivenumber = XENO_HIVE_HUNTED
 
 GLOBAL_LIST_EMPTY(all_xeno_pylon_cluster_nodes)
 
-/obj/effect/alien/weeds/node/pylon/cluster
-	spread_on_semiweedable = TRUE
-
-/obj/effect/alien/weeds/node/pylon/cluster/Initialize(mapload, obj/effect/alien/weeds/node/node, mob/living/carbon/xenomorph/xeno, datum/hive_status/hive)
+/obj/effect/alien/weeds/node/hive/pylon/cluster/Initialize(mapload, obj/effect/alien/weeds/node/node, mob/living/carbon/xenomorph/xeno, datum/hive_status/hive)
 	GLOB.all_xeno_pylon_cluster_nodes += src
 	return ..()
 
-/obj/effect/alien/weeds/node/pylon/cluster/Destroy()
+/obj/effect/alien/weeds/node/hive/pylon/cluster/Destroy()
 	GLOB.all_xeno_pylon_cluster_nodes -= src
 	return ..()
 
-/obj/effect/alien/weeds/node/pylon/cluster/complete_growth()
+/obj/effect/alien/weeds/node/hive/pylon/cluster/complete_growth()
 	. = ..()
 
 	if(length(children) != 1)
@@ -731,7 +720,7 @@ GLOBAL_LIST_EMPTY(all_xeno_pylon_cluster_nodes)
 		if(is_in_range(tower))
 			tower.handle_xeno_acquisition(invoking_pylon=src)
 
-/obj/effect/alien/weeds/node/pylon/cluster/set_parent_damaged()
+/obj/effect/alien/weeds/node/hive/pylon/cluster/set_parent_damaged()
 	if(!resin_parent)
 		return
 
@@ -747,6 +736,7 @@ GLOBAL_LIST_EMPTY(all_xeno_pylon_cluster_nodes)
 
 /obj/effect/resin_construct/thickdoor
 	icon_state = "ThickDoorConstruct"
+	layer = FIREDOOR_CLOSED_LAYER
 
 /obj/effect/resin_construct/thick
 	icon_state = "ThickConstruct"

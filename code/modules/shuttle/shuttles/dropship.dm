@@ -148,6 +148,23 @@
 	var/obj/docking_port/stationary/docked_at = get_docked()
 	SSshuttle.moveShuttle(src.id, docked_at.id, TRUE)
 
+/// Installed transport firemission capability.
+/obj/docking_port/mobile/marine_dropship/proc/has_transport_firemission_computer()
+	var/obj/structure/dropship_equipment/adv_comp/avionic/computer = locate() in equipments
+	return !!computer?.ship_base
+
+/// Warning messages when a firemission can't be done
+/obj/docking_port/mobile/marine_dropship/proc/get_transport_firemission_error(datum/cas_fire_mission/mission, required_time)
+	if(mode != SHUTTLE_CALL)
+		return "Transport firemissions require the dropship to be in flight."
+	if(!has_transport_firemission_computer())
+		return "An Avionics computer must be installed."
+	if(!timer || timeLeft(1) <= required_time)
+		return "Not enough transport flight time remains to complete the Fire Mission."
+	if(!mission?.can_fire_during_transport())
+		return "Transport firemissions may only fire the GAU and Laser Cannon. Disable all other weapon shots."
+	return null
+
 /obj/docking_port/mobile/marine_dropship/proc/add_equipment(obj/docking_port/mobile/marine_dropship/dropship, obj/structure/dropship_equipment/equipment)
 	SIGNAL_HANDLER
 	equipments += equipment
@@ -221,7 +238,7 @@
 	dheight = 12
 	zdepth = 1
 	shuttle_shadow = /obj/effect/abstract/ripple/shadow/dropship_shadow/omaha
-	cas_shadow_icon_state = "shadow_mohawk"
+	cas_shadow_icon_state = "mohawk_shadow"
 
 /obj/docking_port/mobile/marine_dropship/multiz/omaha/get_transit_path_type()
 	return /turf/open/space/transit/dropship/omaha
@@ -245,7 +262,7 @@
 	dheight = 12
 	zdepth = 1
 	shuttle_shadow = /obj/effect/abstract/ripple/shadow/dropship_shadow/midway
-	cas_shadow_icon_state = "shadow_mohawk"
+	cas_shadow_icon_state = "mohawk_shadow"
 
 /obj/docking_port/mobile/marine_dropship/multiz/midway/get_transit_path_type()
 	return /turf/open/space/transit/dropship/midway

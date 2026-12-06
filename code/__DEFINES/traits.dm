@@ -284,10 +284,19 @@
 
 
 // -- specific ability traits --
-/// Used by dancer dodge ability.
+/// Used by defender to engage crest stance.
+#define TRAIT_ABILITY_CREST "t_ability_crest"
+/// Used by defender and steel crest to engage fortify stance.
+#define TRAIT_ABILITY_FORTIFY "t_ability_fortify"
 #define TRAIT_ABILITY_ASSASSINATE "t_ability_assassinate"
 #define TRAIT_ABILITY_INVIS "t_ability_invis"
+#define TRAIT_ABILITY_CLEAVE_FLING "t_ability_cleave_fling"
+#define TRAIT_ABILITY_CLEAVE_BUFFED "t_ability_cleave_buffed"
+#define TRAIT_ABILITY_PRE_DASH "t_ability_pre_dash"
+/// Used by dancer dodge ability.
 #define TRAIT_ABILITY_DODGE "t_ability_dodge"
+/// Used by xenos with spit_windup: TRUE, currently used only by boiler.
+#define TRAIT_ABILITY_BOMBARD "t_ability_bombard"
 /// Used by ravager pounce to charge at enemies.
 #define TRAIT_ABILITY_POUNCE_CHARGE "t_ability_pounce_charge"
 /// Used for empower windup before ravager get empowered.

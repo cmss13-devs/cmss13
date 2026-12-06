@@ -343,6 +343,11 @@
 	init_pixel_y = pixel_y
 	init_pixel_x = pixel_x
 
+
+#define INDEX_APPROACH_DIRS 5
+#define INDEX_INTERNAL_DIRS 6
+
+
 /obj/structure/bed/chair/vehicle/update_shimmy_data(obj/structure/bed/chair/neighbor = null, force_update = FALSE)
 	.=..()
 
@@ -353,6 +358,9 @@
 		internalness &= ~turn(dir, 180)	//cant walk into filled seats
 		approachness &= ~turn(dir, 180)
 
+	shimmy_data[INDEX_INTERNAL_DIRS] = internalness
+	shimmy_data[INDEX_APPROACH_DIRS] = approachness
+
 	if(force_update && buckled_mob)
 		buckled_mob.density = FALSE
 		density = TRUE
@@ -360,6 +368,11 @@
 			approach_dirs = approachness, \
 			internal_dirs = internalness \
 		)
+
+
+#undef INDEX_APPROACH_DIRS
+#undef INDEX_INTERNAL_DIRS
+
 
 /obj/structure/bed/chair/vehicle/proc/setup_buckle_offsets()
 	if(pixel_x != 0)
@@ -377,7 +390,10 @@
 			layer = BELOW_MOB_LAYER
 	if(buckled_mob)
 		buckled_mob.setDir(dir)
-	update_shimmy_data()
+		update_shimmy_data(null, TRUE)
+	else
+		update_shimmy_data()
+
 
 //------BUCKLING AND UNBUCKLING
 //trying to buckle a mob

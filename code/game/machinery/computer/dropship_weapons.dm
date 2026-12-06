@@ -64,7 +64,7 @@
 	RegisterSignal(src, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(on_feedback_shuttle_move))
 
 	// camera setup
-	AddComponent(/datum/component/camera_manager)
+	AddComponent(/datum/component/camera_manager/dropship)
 	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR)
 
 /obj/structure/machinery/computer/dropship_weapons/Destroy()
@@ -76,8 +76,7 @@
 	selected_equipment = null
 	clear_direct_fire_reticle()
 	QDEL_NULL(firemission_envelope)
-	UnregisterSignal(src, COMSIG_CAMERA_MAPNAME_ASSIGNED)
-	UnregisterSignal(src, COMSIG_ATOM_AFTER_SHUTTLE_MOVE)
+	UnregisterSignal(src, list(COMSIG_CAMERA_MAPNAME_ASSIGNED, COMSIG_ATOM_AFTER_SHUTTLE_MOVE))
 	. = ..()
 
 /obj/structure/machinery/computer/dropship_weapons/proc/clear_direct_fire_reticle(atom/movable/screen/plane_master/above_lighting = null)
@@ -95,7 +94,6 @@
 	qdel(ceiling_layers[user])
 	user.client?.clear_map(tacmap_holder?.map_ref)
 	ceiling_layers -= user
-	QDEL_NULL(tacmap_holder)
 
 /obj/structure/machinery/computer/dropship_weapons/attack_hand(mob/user)
 	if(..())
@@ -174,17 +172,15 @@
 /obj/structure/machinery/computer/dropship_weapons/tgui_interact(mob/user, datum/tgui/ui)
 	if(!registered)
 		var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
-		RegisterSignal(dropship, COMSIG_DROPSHIP_ADD_EQUIPMENT, PROC_REF(equipment_update))
-		RegisterSignal(dropship, COMSIG_DROPSHIP_REMOVE_EQUIPMENT, PROC_REF(equipment_update))
+		RegisterSignal(dropship, list(COMSIG_DROPSHIP_ADD_EQUIPMENT, COMSIG_DROPSHIP_REMOVE_EQUIPMENT), PROC_REF(equipment_update))
 		registered = TRUE
 
-	ui = SStgui.try_update_ui(user, src, ui)
+	ui = SStgui.try_update_ui(user, src, ui) // This may result in ui_close and thus unregister_tacmap
 	if(!ui)
-		if(!tacmap_holder)
-			setup_tacmap(user)
-		SEND_SIGNAL(src, COMSIG_CAMERA_REGISTER_UI, user)
 		ui = new(user, src, "DropshipWeaponsConsole", "Weapons Console")
-		ui.open()
+		if(ui.open()) // Only if we made a UI and opened it now do we want to set up stuff
+			setup_tacmap(user)
+			SEND_SIGNAL(src, COMSIG_CAMERA_REGISTER_UI, user)
 
 /obj/structure/machinery/computer/dropship_weapons/proc/setup_tacmap(mob/user, zlevel, drawing=TRUE)
 	if(!user.client)
@@ -205,16 +201,17 @@
 
 	user.client.clear_map(tacmap_holder?.map?.assigned_map)
 	tacmap_holder = new(null, zlevel, minimap_flag, drawing=drawing)
-	var/matrix/transform = matrix()
-	transform.Translate(-16, 14)
-	tacmap_holder.map.transform = transform
-	tacmap_holder.map.del_on_map_removal = FALSE
-	user.client.register_map_obj(tacmap_holder.map)
+	if(tacmap_holder.map)
+		var/matrix/transform = matrix()
+		transform.Translate(-16, 14)
+		tacmap_holder.map.transform = transform
+		tacmap_holder.map.del_on_map_removal = FALSE
+		user.client.register_map_obj(tacmap_holder.map)
 
-	ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
-	ceiling_layer.set_enabled(was_ceiling_on)
-	ceiling_layers[user] = ceiling_layer
-	user.client.register_map_obj(ceiling_layer)
+		ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
+		ceiling_layer.set_enabled(was_ceiling_on)
+		ceiling_layers[user] = ceiling_layer
+		user.client.register_map_obj(ceiling_layer)
 
 /obj/structure/machinery/computer/dropship_weapons/ui_close(mob/user)
 	. = ..()
@@ -254,7 +251,7 @@
 
 	// dropship info
 	.["shuttle_state"] = dropship.mode
-	.["fire_mission_enabled"] = dropship.in_flyby
+	.["fire_mission_enabled"] = dropship.in_flyby || dropship.has_transport_firemission_computer()
 	.["flight_time"] = dropship.timeLeft(10)
 	.["max_flight_duration"] = dropship.callTime * 0.1
 	.["max_refuel_duration"] = dropship.rechargeTime * 0.1
@@ -753,54 +750,7 @@
 /obj/structure/machinery/computer/dropship_weapons/proc/get_sanitised_equipment(mob/user, obj/docking_port/mobile/marine_dropship/dropship)
 	. = list()
 	for(var/obj/structure/dropship_equipment/equipment as anything in dropship.equipments)
-		var/list/data = list(
-			"name" = equipment.name,
-			"shorthand" = equipment.shorthand,
-			"eqp_tag" = ref(equipment),
-			"is_weapon" = equipment.is_weapon,
-			"is_interactable" = equipment.is_interactable,
-			"mount_point" = equipment.ship_base.attach_id,
-			"is_missile" = equipment.is_missile,
-			"ammo_name" = equipment.ammo_equipped?.name,
-			"ammo" = equipment.ammo_equipped?.ammo_count,
-			"max_ammo" = equipment.ammo_equipped?.max_ammo_count,
-			"firemission_delay" = equipment.ammo_equipped?.fire_mission_delay,
-			"burst" = equipment.ammo_equipped?.ammo_used_per_firing,
-			"icon_state" = equipment.icon_state,
-			"data" = equipment.ui_data(user)
-		)
-
-		if(istype(equipment, /obj/structure/dropship_equipment/weapon))
-			var/obj/structure/dropship_equipment/weapon/weapon = equipment
-			data["last_fired"] = weapon.last_fired
-			data["firing_delay"] = weapon.firing_delay
-
-		if(istype(equipment, /obj/structure/dropship_equipment/medevac_system))
-			var/obj/structure/dropship_equipment/medevac_system/medevac = equipment
-			data["medevac_cooldown"] = medevac.medevac_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/paradrop_system))
-			var/obj/structure/dropship_equipment/paradrop_system/paradrop = equipment
-			data["system_cooldown"] = paradrop.system_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/sentry_holder))
-			var/obj/structure/dropship_equipment/sentry_holder/sentry = equipment
-			data["deployment_cooldown"] = sentry.deployment_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/mg_holder))
-			var/obj/structure/dropship_equipment/mg_holder/mg = equipment
-			data["deployment_cooldown"] = mg.deployment_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/electronics/spotlights))
-			var/obj/structure/dropship_equipment/electronics/spotlights/spotlight = equipment
-			data["spotlights_cooldown"] = spotlight.spotlights_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/fulton_system))
-			var/obj/structure/dropship_equipment/fulton_system/fulton = equipment
-			data["fulton_cooldown"] = fulton.fulton_cooldown
-
-		. += list(data)
-
+		. += list(equipment.get_console_data(user))
 		equipment.linked_console = src
 
 
@@ -851,7 +801,7 @@
 		return FALSE//no faction, no weapons
 	if(dropship.door_override)
 		return FALSE
-	if(!dropship.in_flyby && DEW.fire_mission_only)
+	if(!dropship.in_flyby && !DEW.can_fire_during_transport())
 		to_chat(weapon_operator, SPAN_WARNING("[DEW] requires a Fire Mission flight type to be fired."))
 		return FALSE
 
@@ -1022,8 +972,11 @@
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
 	if (!istype(dropship))
 		return FALSE
-	if (!dropship.in_flyby || dropship.mode != SHUTTLE_CALL)
-		to_chat(user, SPAN_WARNING("Has to be in Fly By mode."))
+	if(dropship.mode != SHUTTLE_CALL)
+		to_chat(user, SPAN_WARNING("Dropship must be in flight."))
+		return FALSE
+	if(!dropship.in_flyby && !dropship.has_transport_firemission_computer())
+		to_chat(user, SPAN_WARNING("Has to be in Fly By mode or have an installed avionics computer."))
 		return FALSE
 	if (dropship.timer && dropship.timeLeft(1) < firemission_envelope.flyoff_period)
 		to_chat(user, SPAN_WARNING("Not enough time to complete the Fire Mission."))

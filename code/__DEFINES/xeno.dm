@@ -355,6 +355,7 @@
 #define XENO_SPEED_TIER_5 -0.4
 #define XENO_SPEED_TIER_6 -0.6
 #define XENO_SPEED_TIER_7 -0.8
+#define XENO_SPEED_DESPOILER -0.85
 #define XENO_SPEED_HELLHOUND -1
 #define XENO_SPEED_TIER_8 -1.4
 #define XENO_SPEED_TIER_9 -1.6
@@ -651,7 +652,7 @@
 #define XENO_HIVE_STATMOD_MULT_NEGATIVE_EXTREMEHIGH 0.55
 #define XENO_HIVE_STATMOD_MULT_NEGATIVE_MEGAHIGH 0.5
 
-#define XENO_STRUCTURE_BUILD_TIME    20
+#define XENO_STRUCTURE_BUILD_TIME 1 SECONDS
 
 #define XENO_STRUCTURE_CORE  "hive core"
 #define XENO_STRUCTURE_CLUSTER   "hive cluster"
@@ -871,6 +872,11 @@
 
 /// Determines how fast xeno botany chems produce.
 #define XENO_BOTANY_RATE 10 SECONDS
+
+// defines below should only be used in ability actions.
+#define XENO_ACTION_CHECK(X) if(!X.check_state() || !action_cooldown_check() || !check_plasma_owner(src.plasma_cost)) return
+#define XENO_ACTION_CHECK_TRUE(X) if(!X.check_state(TRUE) || !action_cooldown_check() || !check_plasma_owner(src.plasma_cost)) return
+#define XENO_ACTION_CHECK_USE_PLASMA(X) if(!X.check_state() || !action_cooldown_check() || !check_and_use_plasma_owner(src.plasma_cost)) return
 
 // Ability information helpers
 // FIELD is an unquoted action variable (base_damage)

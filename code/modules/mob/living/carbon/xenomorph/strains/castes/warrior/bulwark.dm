@@ -51,18 +51,23 @@
 	var/frontal_armor = BULWARK_FRONTDIR_ARMOR
 	var/sided_armor = BULWARK_SIDEDIR_ARMOR
 
+	// Used by append_to_start()
+	var/reflective_timer = -1
+
 /datum/behavior_delegate/warrior_bulwark/append_to_stat()
+	ats_bulwark()
 	. = list()
 	. += "Front Armor: +[frontal_armor]"
 	. += "Side Armor: +[sided_armor]"
 	if(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_ENCLOSED_PLATES))
 		. += "Encased Plates: -[XENO_DAMAGE_MOD_BULWARK] Claws Damage."
-	var/datum/action/xeno_action/onclick/reflective_shield/ability_used = get_action(bound_xeno, /datum/action/xeno_action/onclick/reflective_shield)
-	if(ability_used.reflective_start_time != -1)
-		var/time_left = null
-		time_left = (BULWARK_REFLECTIVE_TIME - (world.time - ability_used.reflective_start_time)) / 10
-		. += "Reflective Plates Remaining Time: [time_left] second\s."
+	if(reflective_timer != -1)
+		. += "Reflective Plates Duration: [(BULWARK_REFLECTIVE_TIME - (world.time - reflective_timer)) / 10] seconds."
 		return
+
+/datum/behavior_delegate/warrior_bulwark/proc/ats_bulwark()
+	var/datum/action/xeno_action/onclick/reflective_shield/ability_used = get_action(bound_xeno, /datum/action/xeno_action/onclick/reflective_shield)
+	reflective_timer = ability_used.reflective_start_time
 
 /datum/behavior_delegate/warrior_bulwark/add_to_xeno()
 	RegisterSignal(bound_xeno, COMSIG_XENO_PRE_CALCULATE_ARMOURED_DAMAGE_PROJECTILE, PROC_REF(apply_directional_armor))
@@ -82,14 +87,18 @@
 	if(bound_xeno.stat == DEAD)
 		return
 
-	if(!HAS_TRAIT(bound_xeno, TRAIT_ABILITY_REFLECTIVE_PLATES))
+	if(!HAS_TRAIT(bound_xeno, TRAIT_INCAPACITATED) && !HAS_TRAIT(bound_xeno, TRAIT_FLOORED))
+		if(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_REFLECTIVE_PLATES) && bound_xeno.health > 0)
+			bound_xeno.icon_state = "[bound_xeno.get_strain_icon()] Warrior Shield Reflective"
+			return TRUE
+
 		if(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_ENCLOSED_PLATES) && bound_xeno.health > 0)
 			bound_xeno.icon_state = "[bound_xeno.get_strain_icon()] Warrior Shield"
 			return TRUE
 
-	if(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_REFLECTIVE_PLATES) && bound_xeno.health > 0)
-		bound_xeno.icon_state = "[bound_xeno.get_strain_icon()] Warrior Shield Reflective"
-		return TRUE
+	else
+		bound_xeno.icon_state = "[bound_xeno.get_strain_icon()] Warrior Shield Knocked Down"
+
 
 /datum/behavior_delegate/warrior_bulwark/melee_attack_additional_effects_target(mob/living/carbon/carbon_target)
 	if(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_ENCLOSED_PLATES))
@@ -127,6 +136,9 @@
 	if(!istype(behavior))
 		return
 
+	RegisterSignal(xeno_player, COMSIG_XENO_ENTER_CRIT, PROC_REF(unconscious_check))
+	RegisterSignal(xeno_player, COMSIG_MOB_DEATH, PROC_REF(unconscious_check))
+
 	ADD_TRAIT(xeno_player, TRAIT_ABILITY_ENCLOSED_PLATES, TRAIT_SOURCE_ABILITY("enclosed_plates"))
 	to_chat(xeno_player, SPAN_XENOWARNING("We raise our plates and form a shield!"))
 	xeno_player.ability_speed_modifier += speed_debuff
@@ -149,6 +161,9 @@
 	var/datum/behavior_delegate/warrior_bulwark/behavior = xeno_player.behavior_delegate
 	if(!istype(behavior))
 		return
+
+	UnregisterSignal(xeno_player, COMSIG_XENO_ENTER_CRIT)
+	UnregisterSignal(xeno_player, COMSIG_MOB_DEATH)
 
 	REMOVE_TRAIT(xeno_player, TRAIT_ABILITY_ENCLOSED_PLATES, TRAIT_SOURCE_ABILITY("enclosed_plates"))
 	to_chat(xeno_player, SPAN_XENOWARNING("We lower our plates."))
@@ -355,18 +370,14 @@
 		deltimer(ability_used.reflective_shield_timer_id)
 		ability_used.reflective_shield_timer_id = TIMER_ID_NULL
 
-	if(ability_used.reflective_start_time > 0)
-		var/used_ratio = round((world.time - ability_used.reflective_start_time) / ability_used.duration, 0.1)
+	if(reflective_start_time > 0)
+		var/used_ratio = round((world.time - reflective_start_time) / ability_used.duration, 0.1)
 		ability_used.reflective_recharge_time = (BULWARK_REFLECTIVE_TIME * used_ratio * ability_used.reflective_refund_multiplier) + 6 SECONDS
 
-	ability_used.reflective_start_time = -1
+	reflective_start_time = -1
 	apply_cooldown_override(ability_used.reflective_recharge_time)
 
 /mob/living/carbon/xenomorph/warrior/get_reflection_chance(obj/projectile/bullet)
-	var/datum/behavior_delegate/warrior_bulwark/behavior = src.behavior_delegate
-	if(!istype(behavior))
-		return
-
 	if(!HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
 		return
 
@@ -399,3 +410,11 @@
 /datum/action/xeno_action/proc/apply_custom_cooldown()
 	apply_cooldown()
 	xeno_cooldown = initial(xeno_cooldown) //We revert cooldown back to original value (after it got applied)
+
+/datum/action/xeno_action/onclick/toggle_plates/proc/unconscious_check()
+	SIGNAL_HANDLER
+
+	if(QDELETED(owner))
+		return
+
+	disengage_plates()

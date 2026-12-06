@@ -14,6 +14,8 @@
 	var/can_rotate = TRUE
 	var/stacked_size = 0
 	var/list/shimmy_data = list()
+	/// Earliest time another movement input from a pilot seat may offset the CAS camera.
+	var/next_camera_offset_time = 0
 
 /obj/structure/bed/chair/Initialize()
 	. = ..()
@@ -635,8 +637,6 @@
 	anchored = TRUE
 	name = "pilot's chair"
 	desc = "A specially designed chair for pilots to sit in."
-	/// Earliest time another movement input may offset the CAS camera.
-	var/next_camera_offset_time = 0
 
 /obj/structure/bed/chair/dropship/pilot/unbuckle()
 	if(buckled_mob && buckled_mob.buckled == src)
@@ -644,6 +644,10 @@
 	return ..()
 
 /obj/structure/bed/chair/dropship/pilot/relaymove(mob/user, direction)
+	return relay_dropship_camera_movement(user, direction)
+
+/// Moves the active Weapon Console camera for the pilot buckled into this seat.
+/obj/structure/bed/chair/proc/relay_dropship_camera_movement(mob/user, direction)
 	if(user != buckled_mob)
 		return
 	if(world.time < next_camera_offset_time)

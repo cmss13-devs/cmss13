@@ -606,6 +606,11 @@
 				linked_pipe = pipoid
 				linked_pipe.linked_gear = src
 
+/obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/get_examine_text(mob/user)
+	. = ..()
+	if(isxeno(user))
+		. += SPAN_XENONOTICE("There appears to be a maintenance access here. We could crawl inside if we are small enough.")
+
 /obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/attack_alien(mob/living/carbon/xenomorph/xeno)
 	if(xeno.caste_type in allowed_castes)
 		xeno.handle_ventcrawl(linked_pipe, FALSE)

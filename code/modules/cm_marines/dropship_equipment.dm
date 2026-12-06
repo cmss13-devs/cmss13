@@ -684,14 +684,14 @@
 /obj/structure/dropship_equipment/fuel/fuel_enhancer
 	name = "\improper fuel enhancer"
 	fabricator_summary = "Shortens dropship travel time and increases flyby time. Does not stack with itself."
-	desc = "A fuel enhancement system for dropships. It improves the thrust produced by the fuel combustion for faster travels. Fits inside the engine attach points. You need a powerloader to lift it."
+	desc = "A fuel enhancement system for dropships. It improves the thrust produced by the fuel combustion for faster travels. Fits inside the engine attach points. Does not stack with itself. You need a powerloader to lift it."
 	icon_state = "fuel_enhancer"
 	point_cost = 800
 
 /obj/structure/dropship_equipment/fuel/cooling_system
 	name = "\improper cooling system"
 	fabricator_summary = "Shortens the wait between dropship launches. Does not stack with itself."
-	desc = "A cooling system for dropships. It produces additional cooling reducing delays between launch. Fits inside the engine attach points. You need a powerloader to lift it."
+	desc = "A cooling system for dropships. It produces additional cooling reducing delays between launch. Fits inside the engine attach points. Does not stack with itself. You need a powerloader to lift it."
 	icon_state = "cooling_system"
 	point_cost = 800
 

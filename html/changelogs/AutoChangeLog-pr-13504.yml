@@ -1,0 +1,4 @@
+author: "Sulaboy"
+delete-after: True
+changes:
+  - balance: "Combat Technicians and UPP Sapper now have power loader training."

@@ -132,3 +132,31 @@
       than it should.
   carlarcCM:
   - bugfix: Nodes being removed updates them on the build UI
+2026-12-05:
+  TrollerNoob:
+  - rscadd: Dropship Camera Consoles across the USCM's aerofleet has received an extensive
+      software upgrade!
+  - rscadd: Updated the Dropship's Camera Console into the Auxiliary Support Console,
+      giving it much of the same functionality as the Weapon Console without the ability
+      to access weapons, direct fire or fire missions, operatable by DCCs.
+  - qol: Flight and refuel timers are now directly viewable in the Weapon Console
+      and Auxiliary Support Console's interface.
+  - ui: Added a variant of the Weapon Console's interface for the Auxiliary Support
+      Console.
+  - imageadd: Fixed Mohawk/Midway's firemission shadow sprite's opacity and name scheme.
+  Venuska1117:
+  - balance: Vanguard Passive Shield no longer regenerates when UNCONSCIOUS or INCAPACITATED,
+      FLOORED.
+  - code_imp: Updated Vanguard strain description to tell truth of how passive shield
+      actually works.
+  - balance: Split one big shrapnel code loop to smaller code loops, decreasing processing
+      time for shrapnel, increases speed of HE OB dissipation and shrapnel traveling.
+2026-12-06:
+  Drathek:
+  - bugfix: Fix unnecessary invis ending handling when an invisible lurker is gibbed
+2026-12-07:
+  TrollerNoob:
+  - bugfix: Fixed Lurker's Crippling Strike not clearing properly on the next slash.
+  - bugfix: Fixed Lurker's Crippling Strike not showing its VFX.
+  crowford:
+  - imageadd: added new minigun sprites

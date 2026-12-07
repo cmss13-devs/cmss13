@@ -891,6 +891,7 @@
 #include "code\game\area\Prison_Station_FOP.dm"
 #include "code\game\area\prison_v3_fiorina.dm"
 #include "code\game\area\rostock.dm"
+#include "code\game\area\serica_forward_base.dm"
 #include "code\game\area\shiva.dm"
 #include "code\game\area\shuttles.dm"
 #include "code\game\area\space_station_13_areas.dm"
@@ -2774,4 +2775,5 @@
 #include "interface\interface.dm"
 #include "interface\skin.dmf"
 #include "maps\_basemap.dm"
+#include "maps\map_files\cape_river\standalone\CapeRiver_USS_Serica_Forward_Base.dmm"
 // END_INCLUDE

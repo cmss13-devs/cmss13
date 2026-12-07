@@ -4,6 +4,7 @@ import { useBackend } from 'tgui/backend';
 import {
   Box,
   Button,
+  Flex,
   Dropdown,
   Input,
   Section,
@@ -646,20 +647,20 @@ const TransformActions = (props) => {
     <>
       {Object.keys(glob_pp_transformables).map((element, i) => (
         <Section title={element} key={i}>
-          <Stack align="right" fill>
+          <Flex wrap="wrap" align="center">
             {glob_pp_transformables[element].map((option, optionIndex) => (
-              <Button.Confirm
-                key={optionIndex}
-                width="100%"
-                icon={option.icon}
-                color={option.color}
-                disabled={!hasPermission(data, 'mob_transform')}
-                onClick={() => act('mob_transform', { key: option.key })}
-              >
-                {option.name}
-              </Button.Confirm>
+              <Flex.Item key={optionIndex}>
+                <Button.Confirm
+                  icon={option.icon}
+                  color={option.color}
+                  disabled={!hasPermission(data, 'mob_transform')}
+                  onClick={() => act('mob_transform', { key: option.key })}
+                >
+                  {option.name}
+                </Button.Confirm>
+              </Flex.Item>
             ))}
-          </Stack>
+          </Flex>
         </Section>
       ))}
     </>

@@ -257,10 +257,10 @@
 	var/time_charged = min(world.time - start_time, max_charge_time)
 	var/modifier = 0
 	if(delegate.hypertension_stacks)
-		modifier = round(min(delegate.hypertension_stacks, 3 * (time_charged / max_charge_time))) //how many stacks did we consume
+		modifier = round(min(delegate.hypertension_stacks, max_charges_to_consume * (time_charged / max_charge_time))) //how many stacks did we consume
 		delegate.hypertension_stacks -= modifier
 		xeno.update_hypertension()
-		modifier *= 4 //4 more spits per consumed stack
+		modifier *= extra_shots_per_charge //this many more spits per consumed stack
 
 	var/barrage_size = max(round((time_charged / max_charge_time) * max_volley), min_volley) + modifier
 	playsound(xeno, "alien_roarhiss", 30, 0, status = 0)
@@ -334,7 +334,7 @@
 		timer = addtimer(CALLBACK(src, PROC_REF(update_charge)), (max_charge_time / 2), TIMER_STOPPABLE)
 		return
 	stage = min(stage, delegate.hypertension_stacks)
-	distance = initial(distance) + stage * 2
+	distance = initial(distance) + stage * extra_range_per_stage
 	windup = !!stage
 
 	. = ..()
@@ -366,17 +366,17 @@
 	INVOKE_ASYNC(src, PROC_REF(use_ability), target, null, TRUE)
 
 /datum/action/xeno_action/activable/pounce/caustic_embrace/proc/update_charge()
-	if(!action_cooldown_check())//we have released the ability
+	if(!action_cooldown_check()) //we have released the ability
 		return
-	stage ++
 
+	stage++
 	update_charge_overlay()
-	if(stage == 2)
+	if(stage == max_charges_to_consume)
 		return
-	else
-		var/mob/living/carbon/xenomorph/despoiler/xeno = owner
-		var/datum/behavior_delegate/despoiler_base/delegate = xeno.behavior_delegate
-		delegate.add_overlay()
+
+	var/mob/living/carbon/xenomorph/despoiler/xeno = owner
+	var/datum/behavior_delegate/despoiler_base/delegate = xeno.behavior_delegate
+	delegate.add_overlay()
 	timer = addtimer(CALLBACK(src, PROC_REF(update_charge)), (max_charge_time / 2), TIMER_STOPPABLE)
 
 /datum/action/xeno_action/activable/pounce/caustic_embrace/proc/update_charge_overlay()
@@ -387,7 +387,6 @@
 	charge_overlay.layer = FLY_LAYER
 	charge_overlay.plane = ABOVE_GAME_PLANE
 	owner.overlays |= charge_overlay
-
 
 /datum/action/xeno_action/activable/pounce/caustic_embrace/pre_windup_effects()
 	var/mob/living/carbon/xenomorph/despoiler/xeno = owner

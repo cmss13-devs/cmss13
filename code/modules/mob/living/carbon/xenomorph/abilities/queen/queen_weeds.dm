@@ -549,7 +549,8 @@
 	return ..()
 
 /obj/effect/queen_weed_field/reclamation/Initialize(mapload, mob/living/carbon/xenomorph/queen/caster, turf/origin, direction)
-	hive_cloud = origin.weeds?.hivenumber == caster.hivenumber && origin.weeds?.weed_strength >= WEED_LEVEL_HIVE
+	if(origin && caster)
+		hive_cloud = origin.weeds?.hivenumber == caster.hivenumber && origin.weeds?.weed_strength >= WEED_LEVEL_HIVE
 	return ..()
 
 /obj/effect/queen_weed_field/reclamation/is_hive()

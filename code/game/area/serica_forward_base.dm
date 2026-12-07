@@ -16,7 +16,7 @@
 	icon_state = "corporatespace"
 
 /area/forward_base/serica/command/securestorage
-	name = "\improper USS Serica - Auxiliary Offices"
+	name = "\improper USS Serica - Intel Offices"
 	icon_state = "corporatespace"
 
 /area/forward_base/serica/engineering
@@ -37,9 +37,13 @@
 
 /area/forward_base/serica/hallways/deck2
 	name = "\improper USS Serica - Deck Two"
+	icon_state = "port"
+
 
 /area/forward_base/serica/hallways/deck3
 	name = "\improper USS Serica - Deck Three"
+	icon_state = "port"
+
 
 /area/forward_base/serica/hallways/north_entrance
 	name = "\improper USS Serica - North Exterior Ramp"
@@ -57,12 +61,12 @@
 	name = "\improper USS Serica - Briefing Hall"
 	icon_state = "briefing"
 
-/area/forward_base/serica/living/mess_hall
-	name = "\improper USS Serica - Mess Hall"
-	icon_state = "gruntrnr"
-
 /area/forward_base/serica/living/kitchen
 	name = "\improper USS Serica - Kitchen"
+	icon_state = "gruntrnr"
+
+/area/forward_base/serica/living/dorms
+	name = "\improper USS Serica - Dormitory"
 	icon_state = "gruntrnr"
 
 /area/forward_base/serica/medical

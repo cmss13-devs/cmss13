@@ -154,3 +154,9 @@
 2026-12-06:
   Drathek:
   - bugfix: Fix unnecessary invis ending handling when an invisible lurker is gibbed
+2026-12-07:
+  TrollerNoob:
+  - bugfix: Fixed Lurker's Crippling Strike not clearing properly on the next slash.
+  - bugfix: Fixed Lurker's Crippling Strike not showing its VFX.
+  crowford:
+  - imageadd: added new minigun sprites

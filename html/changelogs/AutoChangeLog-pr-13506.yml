@@ -1,5 +1,0 @@
-author: "TrollerNoob"
-delete-after: True
-changes:
-  - bugfix: "Fixed Lurker's Crippling Strike not clearing properly on the next slash."
-  - bugfix: "Fixed Lurker's Crippling Strike not showing its VFX."

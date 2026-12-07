@@ -1,0 +1,162 @@
+2026-12-01:
+  Kugamo:
+  - maptweak: Added missing ColMarTech MarineMed vendors to LV624 Forward Base.
+  - maptweak: Made all the rocks in water on Falcon's Fury have shallow water under
+      them, preventing mobs clipping under them while standing in water.
+  Steelpoint, dimdimich1996, Zenith:
+  - mapadd: The Con-Am 81 'Abyssal' space station has been added to the game. Set
+      onboard a decrypt deep space transit station, this is a lowpop map that will
+      not be voteable if the server population is greater than 85 players. It is a
+      single-z map.
+  - mapadd: Nightmare inserts for Abyssal has been created that simulates a rebuilt
+      command/science deck. For greenshift events.
+  - imageadd: New floor tile sprites with a space ship/station theme has been added
+      to the game. (Thanks to dimdimich1996 and Zenith)
+  - imageadd: Additional directional floor sprites have been added; some of these
+      were always present but were never accessible. This includes dark blue and dark
+      green-white sprites.
+  - imageadd: A new set of Con-Am themed props have been added, including floor sprites
+      and faction flags.
+  TrollerNoob:
+  - rscadd: The USCM's Aerospace fleet has been outfitted with the cutting edge advanced
+      computer subsystems, allowing even further performance in their flights!
+  - rscadd: Adds a new Dropship Equipment type, the Advanced Computer.
+  - rscadd: Adds the APQ-117 Radar, capable of periodically detecting motion pulses
+      beneath obstructed ceilings using the Weapon Camera.
+  - rscadd: Adds the EDS-1361 Radar, capable of visualizing the terrain beneath obstructed
+      ceilings using the Weapon Camera.
+  - rscadd: Adds the AN/ALQ-2005O Offensive System, allowing the use of heavier weaponry
+      during transport suborbital strikes. Currently only lets the Minirocket be direct
+      fired during a transport flight.
+  - rscadd: Adds the AN/ALQ-1630 Avionics System, allowing the use of firemissions
+      during transport runs. Transport weapon restrictions still apply, currently
+      limiting the arsenal to the GAU and Laser Cannon.
+  - imageadd: Added icon states for the APQ-117 Radar, EDS-1361 Radar and AN/ALQ-2005O
+      Offensive System.
+  - mapadd: Adds a mount point for the Advanced Computer to the Alamo and Normandy,
+      located by the central intercom system.
+  Venuska1117:
+  - refactor: Updates Hedge Ravager code to use new define and removed spaces in code.
+  - refactor: Updates General Ability and Hellhound code for cleaner look and making
+      it easier to follow.
+  - refactor: Updates Boiler code for cleaner look and making it easier to follow.
+  - qol: 'Xeno abilities with active duration, such as: Steelcrest "Soak", Lurker
+      "Invisibility", Spitter "Charge Spit", Hedge "Spike Shed", Acider "For The Hive",
+      Oppressor "Abduct" and Dancer "Dodge" , now they have their time displayed on
+      action button similar how cooldown is displayed.'
+  - balance: If Defender or Steelcrest is stunned, they lose their Fortify Stance.
+  - balance: If Defender or Steelcrest is dead, they lose their Crest and Fortify
+      Stance.
+  - balance: If Bulwark is stunned, they lose their Reflective Stance.
+  - balance: If Bulwark is dead, they lose their Encased Plates and Reflective Stance.
+  - bugfix: Defender and Steelcrest now display "knockdown" sprite when stunned during
+      lowered crest or fortify.
+  - bugfix: Bulwark now display "knockdown" sprite when stunned during encased plates
+      or reflective shield.
+  carlarcCM:
+  - bugfix: Fixes queen building WAY too fast.
+  - qol: Added a building node counter and clearing button to the resin UI
+  - rscadd: Designating a cluster/plasma/recov node takes 1 second instead of two
+      and costs 100 plasma instead of 200.
+  - rscadd: Filling up a construction resin node takes 1 second per 100 plasma, capped
+      to a maximum of 5 (up from 4, originally)
+  - qol: You can clear used eggs at range. They get eaten by weeds
+  - bugfix: Vampires can no longer become permanently invisible
+2026-12-02:
+  Drathek:
+  - bugfix: Fixed a scenario where a human somehow having an invalid job could prevent
+      gear scale or admin cryoing from working at all
+  - bugfix: Fix some runtimes with component_parts namely one that seemed to prevent
+      a seedmachine from properly dismantling
+  - bugfix: 'Fixed some runtimes with tacmaps: Walking away from a weapon console,
+      closing drawing UI mid announcement, and swapping to ship Z on a gamemode without
+      ship Zs'
+  Kugamo:
+  - bugfix: Fixed dropship chairs blocking movement/shimmy when they ought to have
+      not.
+  Mary-Marilyn:
+  - balance: Limits Acid Barrage to 160 direct damage against each barricade per volley.
+      Acid coating and damage over time still deal additional damage.
+  - balance: Reduces the normal full barrage from eight shots to six. A full charge
+      spends three Hypertension stacks to fire eighteen shots, and releasing it early
+      gives fewer shots.
+  - balance: Lets Acid Barrage hit at close range. Each marine can take two direct
+      hits per volley, or one if already coated in acid. The first hit applies T1
+      acid.
+  - balance: Removes Catalyze. Charged Acid Barrage and Caustic Embrace automatically
+      spend Hypertension stacks.
+  - balance: Makes Caustic Embrace charge for one or two seconds and spend one or
+      two stacks to reach three or five tiles.
+  - balance: Adds a half-second warning to charged Caustic Embrace.
+  - balance: Makes charged Caustic Embrace deal one normal slash.
+  - balance: Changes normal movement to Dancer Praetorian speed. Caustic Embrace buffs
+      it to previous Despoiler speed for two seconds.
+  - balance: Removes empowered Oozing Wounds and its knockdown and acid upgrade.
+  - balance: "Increases Oozing Wounds\u2019 range and makes it more likely to leave\
+      \ puddles."
+  - balance: Stops lingering acid puddles from stacking on one tile and lets marines
+      clear them with extinguishers.
+  - balance: Makes resisting or extinguishing T3 acid downgrade it to T2.
+  - balance: "Lets slashes apply stronger acid at higher Hypertension stacks. Landing\
+      \ melee hits also shortens Caustic Embrace\u2019s cooldown."
+  - balance: Oozing Wounds is blocked by walls and barricades. It also only partially
+      extinguishes burning allies.
+  - balance: Reduces tailstab windup from two seconds to one.
+  Venuska1117:
+  - rscadd: Added Examine text to cluster that informs players how many marines need
+      to be nested and if CAS protection is active.
+  - rscadd: Added new Ability Button var called "display_buffed" when set to TRUE
+      it will change button outline to yellow, visually indicating that ability is
+      "buffed", making it more readable.
+  - rscadd: 'Added a lot of Missing Xenos "Status Tab" information that could not
+      be visually indicated by using new "display_buffed" var, added extra status
+      information to the following: Defender, Steelcrest, Sentinel, Spitter, Lurker,
+      Crusher, Charger, Praetorian, Dancer, Ravager, Berserker, Hedgehog, Predalien.'
+  - code_imp: Changed and added vars to some abilities, time vars now use SECONDS
+      define instead of deciseconds value.
+  - qol: 'Used new var "display_buffed" to display buffed abilities for the following
+      xenos: Defender, Lurker, Spitter, Despoiler, Ravager  and Predalien.'
+  - imageadd: Added new "yellow" sprites for ability buttons.
+  - rscdel: Removes a lot of old, duplicated or working code that got replaced recently
+      with better one, such as ability cooldown display in status.
+2026-12-04:
+  Drathek:
+  - qol: Added hypertension resource cost to strain information panel for caustic_embrace
+      and acid_barrage
+  - qol: caustic_embrace range information is now on one line
+  Mary-Marilyn:
+  - imageadd: added a gamemode icon for forward base
+  Venuska1117:
+  - bugfix: Fixed Lurker status timer runtime.
+  - bugfix: Fix duration timer not ending ongoing timer, causing it to end timer sooner
+      than it should.
+  carlarcCM:
+  - bugfix: Nodes being removed updates them on the build UI
+2026-12-05:
+  TrollerNoob:
+  - rscadd: Dropship Camera Consoles across the USCM's aerofleet has received an extensive
+      software upgrade!
+  - rscadd: Updated the Dropship's Camera Console into the Auxiliary Support Console,
+      giving it much of the same functionality as the Weapon Console without the ability
+      to access weapons, direct fire or fire missions, operatable by DCCs.
+  - qol: Flight and refuel timers are now directly viewable in the Weapon Console
+      and Auxiliary Support Console's interface.
+  - ui: Added a variant of the Weapon Console's interface for the Auxiliary Support
+      Console.
+  - imageadd: Fixed Mohawk/Midway's firemission shadow sprite's opacity and name scheme.
+  Venuska1117:
+  - balance: Vanguard Passive Shield no longer regenerates when UNCONSCIOUS or INCAPACITATED,
+      FLOORED.
+  - code_imp: Updated Vanguard strain description to tell truth of how passive shield
+      actually works.
+  - balance: Split one big shrapnel code loop to smaller code loops, decreasing processing
+      time for shrapnel, increases speed of HE OB dissipation and shrapnel traveling.
+2026-12-06:
+  Drathek:
+  - bugfix: Fix unnecessary invis ending handling when an invisible lurker is gibbed
+2026-12-07:
+  TrollerNoob:
+  - bugfix: Fixed Lurker's Crippling Strike not clearing properly on the next slash.
+  - bugfix: Fixed Lurker's Crippling Strike not showing its VFX.
+  crowford:
+  - imageadd: added new minigun sprites

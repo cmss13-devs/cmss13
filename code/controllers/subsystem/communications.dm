@@ -149,6 +149,8 @@ Radiochat range: 1441 to 1489 (most devices refuse to be tune to other frequency
 #define DS1_FREQ 1488
 #define DS2_FREQ 1489
 #define DS3_FREQ 1490
+#define DS4_FREQ 1497
+#define DS5_FREQ 1498
 
 //Marine Squad channels
 #define ALPHA_FREQ 1491
@@ -204,6 +206,8 @@ GLOBAL_LIST_INIT(radiochannels, list(
 	RADIO_CHANNEL_ALAMO = DS1_FREQ,
 	RADIO_CHANNEL_NORMANDY = DS2_FREQ,
 	RADIO_CHANNEL_SAIPAN = DS3_FREQ,
+	RADIO_CHANNEL_OMAHA = DS4_FREQ,
+	RADIO_CHANNEL_MIDWAY = DS5_FREQ,
 
 	RADIO_CHANNEL_COLONY = COLONY_FREQ,
 
@@ -301,6 +305,8 @@ SUBSYSTEM_DEF(radio)
 	//Keeping a list of tcomm machines to see which Z level has comms
 	var/list/tcomm_machines_ground = list()
 	var/list/tcomm_machines_almayer = list()
+	/// Whether groundside communications include reserved Zs in get_available_tcomm_zs.
+	var/include_reserved_in_available = FALSE
 
 	/// The last cached result for get_available_tcomm_zs(COMM_FREQ)
 	var/list/last_command_zs = list()
@@ -426,6 +432,8 @@ SUBSYSTEM_DEF(radio)
 	for(var/obj/structure/machinery/telecomms/T as anything in tcomm_machines_ground)
 		if((UNIVERSAL_FREQ in T.freq_listening) || (frequency in T.freq_listening))
 			target_zs += SSmapping.levels_by_trait(ZTRAIT_GROUND)
+			if(include_reserved_in_available)
+				target_zs += SSmapping.levels_by_trait(ZTRAIT_RESERVED)
 			break
 	for(var/obj/structure/machinery/telecomms/T as anything in tcomm_machines_almayer)
 		if((UNIVERSAL_FREQ in T.freq_listening) || (frequency in T.freq_listening))

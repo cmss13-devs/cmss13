@@ -438,7 +438,7 @@
 	..()
 	var/channel = get_free_channel()
 	for(var/client/player as anything in GLOB.clients)
-		playsound_client(player, 'sound/voice/predalien_roar.ogg', vol = 75, channel = channel)
+		playsound_client(player, 'sound/voice/xenos_roaring.ogg', vol = 80, channel = channel)
 	marine_announcement("Mar-- KRRSH --this is Cam-- ... What the fuck am I picking up on my signals console? Massive spike from your pos-- KZZZT --all frequencies at once! Base, do you co-- ... What the fuck is down th--", "BRIGADIER GENERAL CAMERON - CHINOOK 91 GSO STATION", 'sound/AI/commandreport.ogg')
 
 /datum/hivebuff/extra_larva

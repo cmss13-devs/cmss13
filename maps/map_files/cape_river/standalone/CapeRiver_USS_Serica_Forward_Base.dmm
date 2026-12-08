@@ -8164,16 +8164,23 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/item/tool/warning_cone{
 	layer = 2;
-	pixel_x = 12;
-	pixel_y = 22
+	pixel_x = 14;
+	pixel_y = 28
 	},
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
 "tA" = (
-/obj/item/tool/warning_cone{
-	layer = 2;
-	pixel_x = -4;
-	pixel_y = 8
+/obj/structure/prop/vehicles/tank/longstreet/primary/ltb/destroyed{
+	pixel_y = -55;
+	dir = 4;
+	pixel_x = -47;
+	name = "destroyed LTB cannon"
+	},
+/obj/structure/largecrate/random/barrel/red{
+	layer = 2.99;
+	pixel_y = -3;
+	pixel_x = -1
 	},
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
@@ -8183,6 +8190,10 @@
 	layer = 2;
 	pixel_x = 6;
 	pixel_y = 22
+	},
+/obj/effect/decal/cleanable/generic{
+	color = "#5d524b";
+	alpha = 155
 	},
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
@@ -8564,6 +8575,8 @@
 	dir = 1;
 	layer = 3.1
 	},
+/obj/item/trash/cigbutt,
+/obj/item/trash/cigbutt,
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
 "ux" = (
@@ -8738,7 +8751,12 @@
 /turf/open/floor/darkish,
 /area/template_noop)
 "uS" = (
-/obj/vehicle/multitile/van,
+/obj/structure/prop/vehicles/tank/miltruck/wheeled{
+	dir = 2;
+	pixel_y = -3;
+	pixel_x = -28
+	},
+/obj/structure/blocker/invisible_wall,
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
 "uT" = (
@@ -10665,6 +10683,10 @@
 /area/forward_base/serica/living/dorms)
 "zr" = (
 /obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/generic{
+	color = "#5d524b";
+	alpha = 155
+	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/hallways/deck1)
 "zs" = (
@@ -10969,6 +10991,7 @@
 	pixel_x = -7;
 	pixel_y = 6
 	},
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
 "Aa" = (
@@ -12668,6 +12691,7 @@
 	pixel_x = -10;
 	pixel_y = 13
 	},
+/obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
 "Ed" = (
@@ -13095,6 +13119,28 @@
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/shipboard/security)
+"Fn" = (
+/obj/effect/decal/cleanable/generic{
+	color = "#5d524b";
+	alpha = 155
+	},
+/turf/open/floor/almayer/orange/north,
+/area/forward_base/serica/hallways/deck1)
+"Fo" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/generic{
+	color = "#5d524b";
+	alpha = 155
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/hallways/deck1)
+"Fp" = (
+/obj/effect/decal/cleanable/generic{
+	color = "#5d524b";
+	alpha = 155
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/hallways/deck1)
 "Fq" = (
 /obj/effect/landmark/start/marine/delta,
 /obj/effect/landmark/late_join/delta,
@@ -13112,6 +13158,14 @@
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/hallways/deck2)
+"Ft" = (
+/obj/item/tool/warning_cone{
+	layer = 2;
+	pixel_x = -9;
+	pixel_y = 7
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/hallways/deck1)
 "Fu" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "W"
@@ -13130,6 +13184,20 @@
 	},
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/squads/lower)
+"Fx" = (
+/obj/structure/largecrate/random/barrel/yellow{
+	pixel_x = -12;
+	pixel_y = 0;
+	layer = 2.99
+	},
+/obj/item/tool/warning_cone{
+	layer = 2;
+	pixel_x = 5;
+	pixel_y = 6
+	},
+/obj/item/trash/cigbutt,
+/turf/open/floor/plating,
+/area/forward_base/serica/hallways/deck1)
 "Fy" = (
 /obj/structure/barricade/handrail{
 	dir = 4
@@ -13160,10 +13228,30 @@
 	},
 /turf/open/floor/almayer/plating/northeast,
 /area/forward_base/serica/hallways/deck1)
+"FA" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "E"
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/generic{
+	color = "#5d524b";
+	alpha = 155
+	},
+/turf/open/floor/almayer/orange/west,
+/area/forward_base/serica/hallways/deck1)
+"FB" = (
+/obj/structure/blocker/invisible_wall,
+/turf/open/floor/plating,
+/area/forward_base/serica/hallways/deck1)
 "FC" = (
 /obj/effect/landmark/start/marine/engineer/alpha,
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/upper)
+"FD" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/blood/oil,
+/turf/open/floor/plating,
+/area/forward_base/serica/hallways/deck1)
 "FE" = (
 /obj/structure/machinery/cm_vending/sorted/cargo_guns/squad_prep,
 /obj/structure/machinery/cm_vending/clothing/marine{
@@ -13194,6 +13282,15 @@
 	},
 /turf/open/floor/almayer/cargo_arrow/north,
 /area/forward_base/serica/hallways/deck2)
+"FH" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/generic{
+	color = "#5d524b";
+	alpha = 155
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/hallways/deck1)
 "FI" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "E"
@@ -13226,6 +13323,25 @@
 	},
 /turf/closed/wall/almayer,
 /area/forward_base/serica/hallways/deck3)
+"FL" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "NW-out";
+	pixel_y = 1
+	},
+/obj/effect/decal/cleanable/generic{
+	color = "#5d524b";
+	alpha = 155
+	},
+/turf/open/floor/almayer/orange/east,
+/area/forward_base/serica/hallways/deck1)
+"FM" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/generic{
+	color = "#5d524b";
+	alpha = 155
+	},
+/turf/open/floor/almayer/cargo,
+/area/forward_base/serica/hallways/deck1)
 "FN" = (
 /turf/open/floor/almayer/silvercorner/west,
 /area/forward_base/serica/hallways/deck3)
@@ -15592,11 +15708,6 @@
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/command/cic)
 "Nx" = (
-/obj/structure/machinery/cm_vending/clothing/smartgun{
-	density = 0;
-	headset_type = /obj/item/device/radio/headset/almayer/marine/echo;
-	pixel_x = 32
-	},
 /obj/structure/machinery/cm_vending/clothing/smartgun{
 	density = 0;
 	headset_type = /obj/item/device/radio/headset/almayer/marine/echo;
@@ -18033,7 +18144,9 @@
 /obj/structure/prop/vehicles/tank/longstreet/destroyed{
 	dir = 8
 	},
-/obj/structure/prop/vehicles/tank/longstreet/turret/destroyed,
+/obj/structure/prop/vehicles/tank/longstreet/turret/destroyed{
+	name = "destroyed turret"
+	},
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
 "Wk" = (
@@ -38371,7 +38484,7 @@ yA
 iL
 gD
 gD
-Lw
+FL
 KW
 hU
 fG
@@ -39191,8 +39304,8 @@ rJ
 ai
 bU
 pE
-bU
-bU
+FB
+FB
 uS
 UM
 bU
@@ -39603,10 +39716,10 @@ sp
 gr
 gr
 gr
-mQ
+Fo
 mQ
 gr
-mQ
+Fo
 mQ
 GX
 oI
@@ -39815,7 +39928,7 @@ mQ
 gx
 ni
 sn
-ZI
+Fn
 ni
 uO
 yX
@@ -40006,7 +40119,7 @@ SQ
 yg
 Mj
 sp
-gr
+FH
 sp
 gr
 mQ
@@ -40215,10 +40328,10 @@ mQ
 mQ
 bU
 XP
-bU
-bU
+sZ
+Ft
 mQ
-bU
+Fp
 Wj
 sn
 db
@@ -40416,7 +40529,7 @@ ND
 mQ
 YA
 mQ
-mQ
+FD
 bU
 gr
 uw
@@ -40828,7 +40941,7 @@ mQ
 bU
 mQ
 zZ
-bU
+Fx
 mQ
 bU
 mQ
@@ -41644,7 +41757,7 @@ RE
 RE
 ZX
 aN
-aN
+FA
 RE
 HB
 RE
@@ -41830,7 +41943,7 @@ MS
 Fc
 wI
 QO
-tM
+FM
 tM
 wp
 EC

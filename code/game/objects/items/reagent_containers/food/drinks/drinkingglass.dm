@@ -738,7 +738,11 @@
 	reagents.add_reagent("cola", 50)
 	on_reagent_change()
 
-/obj/item/reagent_container/food/drinks/drinkingglass/milkshake/Initialize()
+/// Use this if you want to map in a specific drink
+/obj/item/reagent_container/food/drinks/drinkingglass/mapping
+	var/reagent_to_initialize = "milkshake"
+
+/obj/item/reagent_container/food/drinks/drinkingglass/mapping/Initialize()
 	. = ..()
-	reagents.add_reagent("milkshake", 50)
+	reagents.add_reagent(reagent_to_initialize, 50)
 	on_reagent_change()

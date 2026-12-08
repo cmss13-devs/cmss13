@@ -2074,17 +2074,6 @@
 	},
 /turf/open/floor/almayer/orange/west,
 /area/forward_base/serica/hallways/deck1)
-"fe" = (
-/obj/structure/machinery/door/poddoor/almayer{
-	id = "s_umbilical";
-	name = "\improper Umbillical Airlock";
-	unacidable = 1;
-	explo_proof = 1;
-	emp_proof = 1;
-	dir = 4
-	},
-/turf/open/floor/hybrisa/metal/yellow_warning_floor,
-/area/template_noop)
 "ff" = (
 /obj/structure/barricade/handrail/no_vault{
 	dir = 8
@@ -9533,13 +9522,6 @@
 	},
 /turf/closed/wall/almayer/outer,
 /area/caperiver/oob)
-"wU" = (
-/obj/structure/machinery/door/poddoor/almayer{
-	dir = 2;
-	unacidable = 1
-	},
-/turf/closed/wall/almayer/outer,
-/area/template_noop)
 "wV" = (
 /obj/structure/pipes/vents/pump,
 /obj/structure/mirror{
@@ -10463,7 +10445,7 @@
 /area/forward_base/serica/living/dorms)
 "yT" = (
 /turf/closed/wall/almayer/reinforced,
-/area/caperiver/oob)
+/area/forward_base/serica/squads/req)
 "yU" = (
 /turf/open/floor/almayer/flooredge/west,
 /area/forward_base/serica/hallways/deck2)
@@ -16534,9 +16516,6 @@
 	},
 /turf/open/shuttle/escapepod,
 /area/forward_base/serica/hallways/deck1)
-"Qh" = (
-/turf/closed/wall/almayer/outer,
-/area/template_noop)
 "Qi" = (
 /obj/structure/machinery/cm_vending/clothing/engi{
 	pixel_y = -30;
@@ -79892,7 +79871,7 @@ yT
 yT
 yT
 yT
-yT
+aH
 aH
 fn
 pI
@@ -165596,15 +165575,15 @@ QR
 QR
 Yv
 Ta
-Qh
-Qh
-Qh
-fe
-fe
-fe
-Qh
-Qh
-Qh
+aH
+aH
+aH
+Vs
+Vs
+Vs
+aH
+aH
+aH
 ED
 fD
 EA
@@ -165799,8 +165778,8 @@ QR
 QR
 QR
 oJ
-Qh
-Qh
+aH
+aH
 vd
 vd
 ap
@@ -165808,8 +165787,8 @@ ap
 ap
 vd
 vd
-Qh
-Qh
+aH
+aH
 fK
 fS
 ns
@@ -166003,7 +165982,7 @@ ns
 ns
 Yv
 Ta
-Qh
+aH
 UQ
 UQ
 UQ
@@ -166013,7 +165992,7 @@ UQ
 UQ
 UQ
 UQ
-Qh
+aH
 AP
 Lf
 QR
@@ -166206,8 +166185,8 @@ QR
 QR
 QR
 oJ
-Qh
-Qh
+aH
+aH
 ap
 ap
 ap
@@ -166217,8 +166196,8 @@ ap
 rp
 vh
 ap
-Qh
-Qh
+aH
+aH
 Ij
 QR
 QR
@@ -166410,7 +166389,7 @@ QR
 QR
 QR
 oJ
-wU
+wT
 wY
 wY
 nj
@@ -166422,7 +166401,7 @@ ap
 vj
 wY
 dM
-wU
+wT
 Ij
 QR
 QR
@@ -166614,7 +166593,7 @@ QR
 QR
 QR
 oJ
-wU
+wT
 na
 na
 vS
@@ -166626,7 +166605,7 @@ ap
 vj
 na
 kn
-wU
+wT
 Ij
 QR
 QR
@@ -166818,7 +166797,7 @@ QR
 QR
 QR
 oJ
-wU
+wT
 Qx
 Qx
 vS
@@ -166830,7 +166809,7 @@ ap
 vo
 Qx
 Lb
-wU
+wT
 Ij
 QR
 QR
@@ -167022,8 +167001,8 @@ QR
 QR
 QR
 oJ
-Qh
-Qh
+aH
+aH
 ap
 vT
 vJ
@@ -167033,8 +167012,8 @@ ap
 ap
 UQ
 UQ
-Qh
-Qh
+aH
+aH
 Ij
 QR
 QR
@@ -167227,7 +167206,7 @@ us
 QR
 qO
 us
-Qh
+aH
 UQ
 UQ
 UQ
@@ -167237,7 +167216,7 @@ UQ
 UQ
 UQ
 UQ
-Qh
+aH
 Mm
 jl
 QR
@@ -167431,8 +167410,8 @@ oJ
 QR
 QR
 oJ
-Qh
-Qh
+aH
+aH
 vU
 vO
 vw
@@ -167440,8 +167419,8 @@ ap
 vw
 Rh
 tJ
-Qh
-Qh
+aH
+aH
 Ij
 QR
 QR
@@ -167636,15 +167615,15 @@ QR
 QR
 qO
 us
-Qh
-Qh
-Qh
+aH
+aH
+aH
 qX
 qX
 qX
-Qh
-Qh
-Qh
+aH
+aH
+aH
 Mm
 jl
 QR
@@ -167842,11 +167821,11 @@ QR
 qO
 ns
 us
-Qh
-Qh
-Qh
-Qh
-Qh
+aH
+aH
+aH
+aH
+aH
 Mm
 ns
 jl

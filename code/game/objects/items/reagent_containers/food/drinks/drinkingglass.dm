@@ -740,6 +740,7 @@
 
 /// Use this if you want to map in a specific drink
 /obj/item/reagent_container/food/drinks/drinkingglass/mapping
+	/// Var-edit this variable to spawn it in
 	var/reagent_to_initialize = "milkshake"
 
 /obj/item/reagent_container/food/drinks/drinkingglass/mapping/Initialize()

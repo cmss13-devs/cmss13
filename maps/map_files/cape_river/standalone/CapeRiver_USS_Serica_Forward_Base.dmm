@@ -17,6 +17,13 @@
 /obj/structure/blocker/invisible_wall,
 /turf/open/floor/almayer_hull/outerhull_dir_alt/east,
 /area/caperiver/oob)
+"ad" = (
+/obj/structure/extinguisher_cabinet{
+	pixel_y = 0;
+	pixel_x = -28
+	},
+/turf/open/floor/almayer/green/west,
+/area/forward_base/serica/hallways/deck2)
 "ae" = (
 /obj/structure/shuttle/engine/router,
 /obj/structure/blocker/invisible_wall,
@@ -284,6 +291,15 @@
 "aH" = (
 /turf/closed/wall/almayer/outer,
 /area/caperiver/oob)
+"aI" = (
+/obj/structure/barricade/handrail/no_vault{
+	dir = 4
+	},
+/obj/structure/machinery/alarm/almayer{
+	dir = 1
+	},
+/turf/open/shuttle/escapepod,
+/area/forward_base/serica/underdeck/hangar)
 "aJ" = (
 /obj/structure/machinery/cryopod,
 /obj/structure/machinery/light/blue{
@@ -365,6 +381,15 @@
 	},
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/shipboard/security)
+"aU" = (
+/obj/structure/barricade/handrail/no_vault{
+	dir = 8
+	},
+/obj/structure/machinery/alarm/almayer{
+	dir = 1
+	},
+/turf/open/shuttle/escapepod/north,
+/area/forward_base/serica/underdeck/hangar)
 "aV" = (
 /obj/structure/blocker/invisible_wall,
 /obj/structure/prop/colorable_rock/colorable{
@@ -550,6 +575,28 @@
 	},
 /turf/open/floor/almayer/cargo,
 /area/forward_base/serica/engineering/storage)
+"bq" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "SW-out";
+	layer = 2.5
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/sign/safety/outpatient{
+	pixel_x = 32;
+	pixel_y = 7
+	},
+/turf/open/floor/almayer/green/east,
+/area/forward_base/serica/hallways/deck2)
+"br" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "W"
+	},
+/obj/structure/sign/safety/medical{
+	pixel_x = 32;
+	pixel_y = -7
+	},
+/turf/open/floor/almayer/green/east,
+/area/forward_base/serica/hallways/deck2)
 "bs" = (
 /obj/structure/barricade/handrail/no_vault{
 	dir = 8
@@ -1375,6 +1422,12 @@
 /obj/structure/machinery/brig_cell/cell_3,
 /turf/closed/wall/almayer/reinforced,
 /area/forward_base/serica/shipboard/security)
+"dq" = (
+/obj/structure/extinguisher_cabinet{
+	pixel_y = 26
+	},
+/turf/open/floor/almayer/plate,
+/area/forward_base/serica/underdeck/hangar)
 "dr" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "door_warning3_red";
@@ -1850,6 +1903,24 @@
 /obj/item/storage/donut_box,
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/living/kitchen)
+"eK" = (
+/obj/structure/barricade/handrail/no_vault{
+	dir = 8
+	},
+/obj/structure/extinguisher_cabinet{
+	pixel_y = 26
+	},
+/turf/open/shuttle/escapepod,
+/area/forward_base/serica/hallways/deck2)
+"eL" = (
+/obj/structure/barricade/handrail/no_vault{
+	dir = 4
+	},
+/obj/structure/largecrate/random/barrel/blue{
+	layer = 2.97
+	},
+/turf/open/floor/plating/plating_catwalk,
+/area/forward_base/serica/hallways/deck3)
 "eM" = (
 /obj/structure/stairs{
 	dir = 1
@@ -2300,6 +2371,15 @@
 /obj/structure/blocker/invisible_wall,
 /turf/open/floor/almayer_hull/outerhull_dir/west,
 /area/template_noop)
+"fO" = (
+/obj/structure/barricade/handrail/no_vault{
+	dir = 4
+	},
+/obj/structure/largecrate/random/case/double{
+	layer = 2.97
+	},
+/turf/open/floor/plating/plating_catwalk,
+/area/forward_base/serica/hallways/deck3)
 "fP" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "N";
@@ -2688,11 +2768,6 @@
 /obj/item/reagent_container/glass/rag{
 	pixel_x = -5;
 	pixel_y = 13
-	},
-/obj/structure/machinery/microwave{
-	density = 0;
-	pixel_y = 7;
-	pixel_x = -2
 	},
 /turf/open/floor/prison/kitchen,
 /area/forward_base/serica/living/kitchen)
@@ -3183,6 +3258,15 @@
 	},
 /turf/open/desert/rock,
 /area/template_noop)
+"ic" = (
+/obj/structure/barricade/handrail/no_vault{
+	dir = 8
+	},
+/obj/structure/bed/chair/stack/five{
+	dir = 4
+	},
+/turf/open/floor/plating/plating_catwalk,
+/area/forward_base/serica/hallways/deck3)
 "id" = (
 /obj/structure/closet/secure_closet/brig,
 /turf/open/floor/almayer/red/north,
@@ -4206,6 +4290,10 @@
 	},
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/command/corporateliaison)
+"kP" = (
+/obj/structure/largecrate/random/case/double,
+/turf/open/floor/almayer/silver/south,
+/area/forward_base/serica/hallways/deck3)
 "kQ" = (
 /obj/structure/flora/grass/desert/lightgrass_12,
 /obj/structure/prop/colorable_rock/boulder/small/boulder1{
@@ -4525,6 +4613,10 @@
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/desert/rock,
 /area/template_noop)
+"lA" = (
+/obj/structure/largecrate/supply/floodlights,
+/turf/open/floor/almayer,
+/area/forward_base/serica/hallways/deck3)
 "lB" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/device/flashlight/lamp/tripod,
@@ -5645,12 +5737,6 @@
 	pixel_y = -18
 	},
 /obj/structure/surface/table/reinforced/prison,
-/obj/item/reagent_container/spray/cleaner{
-	desc = "Someone has crossed out the Space from Space Cleaner and written in Surgery. 'Do not remove under punishment of death!!!' is scrawled on the back.";
-	name = "Surgery Cleaner";
-	pixel_x = -9;
-	pixel_y = 3
-	},
 /obj/item/book/manual/surgery{
 	pixel_x = 5;
 	pixel_y = 3
@@ -6058,10 +6144,6 @@
 /turf/open/floor/almayer/redcorner/west,
 /area/forward_base/serica/shipboard/security)
 "oU" = (
-/obj/structure/machinery/iv_drip,
-/obj/structure/machinery/iv_drip,
-/obj/structure/machinery/iv_drip,
-/obj/structure/machinery/iv_drip,
 /obj/structure/machinery/chem_dispenser/corpsman{
 	pixel_y = -1;
 	pixel_x = 19;
@@ -6071,6 +6153,7 @@
 	pixel_y = 19;
 	pixel_x = 19
 	},
+/obj/structure/machinery/iv_drip,
 /turf/open/floor/almayer/dark_sterile,
 /area/forward_base/serica/medical/medical_lobby)
 "oV" = (
@@ -6141,6 +6224,16 @@
 	},
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/command/cic_equipment)
+"pg" = (
+/obj/structure/sign/safety/restrictedarea{
+	pixel_x = 15;
+	pixel_y = -30
+	},
+/obj/structure/sign/safety/hazard{
+	pixel_y = -30
+	},
+/turf/open/floor/almayer,
+/area/forward_base/serica/hallways/deck3)
 "ph" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "S"
@@ -6810,17 +6903,12 @@
 	pixel_x = 5;
 	pixel_y = 8
 	},
-/obj/item/reagent_container/spray/cleaner{
-	desc = "Someone has crossed out the Space from Space Cleaner and written in Surgery. 'Do not remove under punishment of death!!!' is scrawled on the back.";
-	name = "Surgery Cleaner";
-	pixel_x = -9;
-	pixel_y = 8
-	},
 /obj/structure/transmitter/rotary{
 	name = "Operation Theatre 2 Telephone";
 	phone_category = "Medical & Research Dept.";
 	phone_id = "Operation Theatre 2";
-	pixel_y = -2
+	pixel_y = -2;
+	pixel_x = -9
 	},
 /turf/open/floor/almayer/sterile_green_side/north,
 /area/forward_base/serica/medical/operating_theatres)
@@ -6900,6 +6988,16 @@
 /obj/structure/prop/almayer/minigun_crate,
 /turf/open/floor/corsat/cargo,
 /area/caperiver/oob)
+"qY" = (
+/obj/structure/sign/safety/restrictedarea{
+	pixel_y = -30
+	},
+/obj/structure/sign/safety/hazard{
+	pixel_y = -30;
+	pixel_x = 15
+	},
+/turf/open/floor/almayer,
+/area/forward_base/serica/hallways/deck3)
 "qZ" = (
 /obj/structure/machinery/landinglight/delaythree{
 	dir = 4
@@ -6921,15 +7019,21 @@
 	pixel_x = -9;
 	pixel_y = 3
 	},
-/obj/item/book/manual/surgery{
-	pixel_x = 5;
-	pixel_y = 3
-	},
 /turf/open/floor/almayer/sterile_green_side/north,
 /area/forward_base/serica/medical/operating_theatres)
 "rc" = (
 /turf/open/floor/almayer/silver/northeast,
 /area/forward_base/serica/command/securestorage)
+"rd" = (
+/obj/structure/sign/safety/bridge{
+	pixel_y = 25
+	},
+/obj/structure/sign/safety/reception{
+	pixel_x = 15;
+	pixel_y = 25
+	},
+/turf/open/floor/almayer/blue/north,
+/area/forward_base/serica/hallways/deck3)
 "re" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "E"
@@ -7141,6 +7245,14 @@
 /area/forward_base/serica/squads/lower)
 "rx" = (
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/sign/safety/medical{
+	pixel_x = 32;
+	pixel_y = -7
+	},
+/obj/structure/sign/safety/outpatient{
+	pixel_x = 32;
+	pixel_y = 7
+	},
 /turf/open/floor/almayer/green/east,
 /area/forward_base/serica/hallways/deck2)
 "ry" = (
@@ -7522,6 +7634,16 @@
 	},
 /turf/open/floor/almayer/sterile_green,
 /area/forward_base/serica/medical/medical_lobby)
+"sw" = (
+/obj/structure/sign/safety/bridge{
+	pixel_y = 25;
+	pixel_x = 15
+	},
+/obj/structure/sign/safety/reception{
+	pixel_y = 25
+	},
+/turf/open/floor/almayer/blue/north,
+/area/forward_base/serica/hallways/deck3)
 "sx" = (
 /obj/effect/decal/cleanable/blood/oil/streak,
 /turf/open/floor/plating,
@@ -10950,7 +11072,6 @@
 /turf/open/floor/almayer/orange/northeast,
 /area/forward_base/serica/engineering)
 "Ao" = (
-/obj/structure/machinery/optable,
 /obj/structure/pipes/standard/manifold/hidden/supply{
 	dir = 1
 	},
@@ -11925,6 +12046,9 @@
 /obj/effect/decal/warning_stripes{
 	icon_state = "NW-out";
 	pixel_y = 1
+	},
+/obj/structure/sign/nosmoking_2{
+	pixel_x = 28
 	},
 /turf/open/floor/almayer/green/east,
 /area/forward_base/serica/hallways/deck2)
@@ -13441,7 +13565,6 @@
 /turf/open/floor/almayer/green/southwest,
 /area/forward_base/serica/squads/req)
 "Hj" = (
-/obj/structure/machinery/optable,
 /obj/structure/pipes/standard/manifold/hidden/supply,
 /turf/open/floor/almayer/dark_sterile,
 /area/forward_base/serica/medical/operating_theatres)
@@ -14342,10 +14465,6 @@
 	pixel_x = -9;
 	pixel_y = 3
 	},
-/obj/item/book/manual/surgery{
-	pixel_x = 5;
-	pixel_y = 3
-	},
 /obj/structure/transmitter/rotary{
 	name = "Operation Theatre 3 Telephone";
 	phone_category = "Medical & Research Dept.";
@@ -14874,7 +14993,6 @@
 /turf/open/floor/almayer/plating_stripedcorner/east,
 /area/forward_base/serica/hallways/east_entrance)
 "Ma" = (
-/obj/structure/machinery/power/power_generator/port_gen/pacman,
 /obj/structure/machinery/power/power_generator/port_gen/pacman,
 /turf/open/floor/almayer/cargo,
 /area/forward_base/serica/engineering/storage)
@@ -16755,6 +16873,10 @@
 /area/forward_base/serica/squads/lower)
 "SH" = (
 /obj/structure/bed/chair/office/dark,
+/obj/structure/sign/safety/bridge{
+	pixel_y = 25;
+	pixel_x = 7
+	},
 /turf/open/floor/almayer/red/north,
 /area/forward_base/serica/command/cic)
 "SK" = (
@@ -17998,17 +18120,7 @@
 /turf/open/floor/almayer/flooredge/southeast,
 /area/forward_base/serica/squads/lower)
 "Xg" = (
-/obj/structure/surface/table/reinforced/prison,
-/obj/item/reagent_container/spray/cleaner{
-	desc = "Someone has crossed out the Space from Space Cleaner and written in Surgery. 'Do not remove under punishment of death!!!' is scrawled on the back.";
-	name = "Surgery Cleaner";
-	pixel_x = -9;
-	pixel_y = 3
-	},
-/obj/item/book/manual/surgery{
-	pixel_x = 5;
-	pixel_y = 3
-	},
+/obj/structure/machinery/iv_drip,
 /turf/open/floor/almayer/sterile_green_side/west,
 /area/forward_base/serica/medical/operating_theatres)
 "Xj" = (
@@ -18303,20 +18415,10 @@
 /turf/open/floor/almayer/plating_striped/west,
 /area/forward_base/serica/hallways/north_entrance)
 "XW" = (
-/obj/structure/surface/table/reinforced/prison,
-/obj/item/reagent_container/spray/cleaner{
-	desc = "Someone has crossed out the Space from Space Cleaner and written in Surgery. 'Do not remove under punishment of death!!!' is scrawled on the back.";
-	name = "Surgery Cleaner";
-	pixel_x = -9;
-	pixel_y = 3
-	},
-/obj/item/book/manual/surgery{
-	pixel_x = 5;
-	pixel_y = 3
-	},
 /obj/structure/machinery/light/blue{
 	dir = 4
 	},
+/obj/structure/machinery/iv_drip,
 /turf/open/floor/almayer/sterile_green_side/east,
 /area/forward_base/serica/medical/operating_theatres)
 "XX" = (
@@ -78897,7 +78999,7 @@ jB
 FI
 sX
 rj
-Ek
+ad
 PC
 nd
 Gk
@@ -79486,21 +79588,21 @@ tY
 LQ
 NI
 dS
-NI
+aI
 NI
 KL
 NI
 hF
 NI
 dS
-up
+dq
 up
 dS
 NI
 hF
 NI
 dS
-NI
+aI
 hF
 NI
 dS
@@ -82342,21 +82444,21 @@ AD
 Ov
 bs
 dS
-CN
+aU
 CN
 pA
 CN
 iK
 CN
 dS
-up
+dq
 up
 dS
 CN
 iK
 CN
 dS
-CN
+aU
 iK
 CN
 dS
@@ -82964,10 +83066,10 @@ CH
 pz
 pz
 eA
-lY
+br
 xx
 UC
-sd
+bq
 rR
 lY
 lY
@@ -83150,7 +83252,7 @@ az
 aH
 aH
 Wt
-ff
+eK
 tF
 ff
 fn
@@ -120494,8 +120596,8 @@ jv
 Pl
 Pl
 jv
-Pl
-Pl
+fO
+eL
 Pl
 ze
 pb
@@ -121301,8 +121403,8 @@ sY
 Ee
 AH
 ll
-ll
-Yr
+lA
+kP
 ou
 FU
 go
@@ -121502,8 +121604,8 @@ MI
 yj
 hW
 sY
-OL
-ll
+rd
+pg
 dS
 SB
 SB
@@ -122726,8 +122828,8 @@ MI
 nG
 fs
 sY
-OL
-ll
+sw
+qY
 dS
 SB
 SB
@@ -123755,7 +123857,7 @@ ze
 wt
 wt
 FK
-wt
+ic
 wt
 FK
 wt

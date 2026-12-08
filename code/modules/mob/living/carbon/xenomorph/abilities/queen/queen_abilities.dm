@@ -329,7 +329,10 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	var/turf/eye = get_turf(queen.client ? queen.client.get_eye() : queen)
 	if(!eye || target.z != eye.z || !SSmapping.same_z_map(queen.z, target.z))
 		return FALSE
-	return target in view(queen.client ? queen.client.view : world.view, eye)
+	var/list/view_dimensions = getviewsize(queen.client ? queen.client.view : world.view)
+	var/center_x = eye.x + (queen.client ? queen.client.get_pixel_x() / world.icon_size : 0)
+	var/center_y = eye.y + (queen.client ? queen.client.get_pixel_y() / world.icon_size : 0)
+	return abs(target.x - center_x) <= (view_dimensions[1] - 1) * 0.5 && abs(target.y - center_y) <= (view_dimensions[2] - 1) * 0.5
 
 /datum/action/xeno_action/activable/queen_weed_ability/proc/valid_origin(turf/target)
 	return valid_target(target)

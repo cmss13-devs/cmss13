@@ -26,10 +26,10 @@
 		/datum/action/xeno_action/activable/queen_heal, //first macro
 		/datum/action/xeno_action/activable/queen_give_plasma, //second macro
 		/datum/action/xeno_action/activable/expand_weeds, //third macro
-		/datum/action/xeno_action/activable/queen_weeds/weed_ripple,
-		/datum/action/xeno_action/activable/queen_weeds/closing_bloom,
-		/datum/action/xeno_action/activable/queen_weeds/brood_aegis,
-		/datum/action/xeno_action/activable/queen_weeds/reclamation_pulse,
+		/datum/action/xeno_action/activable/queen_weed_ability/weed_ripple,
+		/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom,
+		/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis,
+		/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse,
 		/datum/action/xeno_action/activable/secrete_resin/remote/queen, //fifth macro
 		/datum/action/xeno_action/onclick/eye,
 	)
@@ -877,7 +877,7 @@
 
 	// Reserve the first four primary slots for ovipositor support abilities.
 	for(var/datum/action/xeno_action/action in actions)
-		if(istype(action, /datum/action/xeno_action/activable/queen_weeds))
+		if(istype(action, /datum/action/xeno_action/activable/queen_weed_ability))
 			continue
 		if(action.ability_primacy >= XENO_PRIMARY_ACTION_1 && action.ability_primacy <= XENO_PRIMARY_ACTION_4)
 			action.ability_primacy = XENO_NOT_PRIMARY_ACTION

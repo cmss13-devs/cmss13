@@ -746,7 +746,7 @@
 			continue
 		var/turf/leader_turf = get_turf(leader)
 		var/hive_burst = leader_turf.weeds?.hivenumber == queen.hivenumber && leader_turf.weeds?.weed_strength >= WEED_LEVEL_HIVE
-		var/radius = hive_burst ? /datum/action/xeno_action/activable/queen_weeds/reclamation_pulse::hive_patch_radius : /datum/action/xeno_action/activable/queen_weeds/reclamation_pulse::patch_radius
+		var/radius = hive_burst ? /datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse::hive_patch_radius : /datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse::patch_radius
 		new /obj/effect/xenomorph/xeno_telegraph/reclamation_outline(leader, 1 SECONDS)
 		leader.xeno_jitter(1 SECONDS)
 		for(var/mob/living/carbon/xenomorph/sister in view(radius, leader_turf))

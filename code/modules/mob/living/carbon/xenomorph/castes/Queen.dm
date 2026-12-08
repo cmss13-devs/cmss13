@@ -26,10 +26,10 @@
 		/datum/action/xeno_action/activable/queen_heal, //first macro
 		/datum/action/xeno_action/activable/queen_give_plasma, //second macro
 		/datum/action/xeno_action/activable/expand_weeds, //third macro
-		/datum/action/xeno_action/activable/queen_weeds/ripple,
-		/datum/action/xeno_action/activable/queen_weeds/bloom,
-		/datum/action/xeno_action/activable/queen_weeds/aegis,
-		/datum/action/xeno_action/activable/queen_weeds/reclamation,
+		/datum/action/xeno_action/activable/queen_weeds/weed_ripple,
+		/datum/action/xeno_action/activable/queen_weeds/closing_bloom,
+		/datum/action/xeno_action/activable/queen_weeds/brood_aegis,
+		/datum/action/xeno_action/activable/queen_weeds/reclamation_pulse,
 		/datum/action/xeno_action/activable/secrete_resin/remote/queen, //fifth macro
 		/datum/action/xeno_action/onclick/eye,
 	)

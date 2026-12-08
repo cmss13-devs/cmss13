@@ -41,7 +41,7 @@
 	if(istype(weeds, /obj/effect/alien/weeds/weedwall/window) && (locate(/obj/structure/window/framed) in src))
 		return weeds
 	for(var/obj/effect/alien/resin/structure in src)
-		if(!istype(structure, /obj/effect/alien/resin/queen_bloom))
+		if(!istype(structure, /obj/effect/alien/resin/closing_bloom))
 			return structure
 	return null
 
@@ -69,7 +69,7 @@
 		for(var/frame in 1 to 8)
 			construction_frames += icon(initial(icon), "brood_aegis_construct", SOUTH, frame)
 	if(isnull(build_duration))
-		build_duration = /obj/effect/queen_weed_field/aegis::telegraph
+		build_duration = /obj/effect/queen_weed_field/brood_aegis::telegraph
 	var/frame_duration = build_duration / length(construction_frames)
 	icon_state = ""
 	icon = construction_frames[1]
@@ -182,7 +182,7 @@
 /obj/effect/queen_weed_field/proc/hostile_human(mob/living/occupant)
 	return ishuman(occupant) && occupant.stat != DEAD && !queen.can_not_harm(occupant)
 
-/obj/effect/queen_weed_field/ripple
+/obj/effect/queen_weed_field/weed_ripple
 	name = "rippling weeds"
 	lifetime = 0.2 SECONDS
 	hive_lifetime = 0.2 SECONDS
@@ -194,25 +194,25 @@
 	var/hive_slow_duration = 4 SECONDS
 	var/shift_timer
 
-/obj/effect/queen_weed_field/ripple/Initialize(mapload, mob/living/carbon/xenomorph/queen/caster, turf/origin, direction)
+/obj/effect/queen_weed_field/weed_ripple/Initialize(mapload, mob/living/carbon/xenomorph/queen/caster, turf/origin, direction)
 	. = ..()
 	if(. == INITIALIZE_HINT_QDEL)
 		return
 	shift_weeds()
 
-/obj/effect/queen_weed_field/ripple/Destroy()
+/obj/effect/queen_weed_field/weed_ripple/Destroy()
 	if(shift_timer)
 		deltimer(shift_timer)
 	return ..()
 
-/obj/effect/queen_weed_field/ripple/proc/shift_weeds()
+/obj/effect/queen_weed_field/weed_ripple/proc/shift_weeds()
 	shift_timer = null
 	if(active || !is_valid())
 		return
 	bound_weeds.update_icon()
 	shift_timer = addtimer(CALLBACK(src, PROC_REF(shift_weeds)), 0.2 SECONDS, TIMER_STOPPABLE)
 
-/obj/effect/queen_weed_field/ripple/activate()
+/obj/effect/queen_weed_field/weed_ripple/activate()
 	if(shift_timer)
 		deltimer(shift_timer)
 		shift_timer = null
@@ -224,7 +224,7 @@
 		playsound(center, 'sound/effects/alien_weed_ripple.ogg', 60)
 		new /obj/effect/shockwave(center, (is_hive() ? 7 : 5) / 1.5, 3, QUAD_EASING | EASE_OUT)
 
-/obj/effect/queen_weed_field/ripple/affect(mob/living/occupant)
+/obj/effect/queen_weed_field/weed_ripple/affect(mob/living/occupant)
 	if(!hostile_human(occupant) || occupant.has_status_effect(/datum/status_effect/queen_ripple_immunity))
 		return
 	occupant.apply_status_effect(/datum/status_effect/queen_ripple_immunity)
@@ -238,7 +238,7 @@
 	if(!occupant.anchored && !occupant.buckled)
 		step(occupant, direction)
 
-/obj/effect/queen_weed_field/bloom
+/obj/effect/queen_weed_field/closing_bloom
 	name = "budding resin lattice"
 	lifetime = 10 SECONDS
 	hive_lifetime = 15 SECONDS
@@ -247,16 +247,16 @@
 	var/growth_interval = 0.1 SECONDS
 	var/lattice_health = 400
 	var/hive_lattice_health = 700
-	var/obj/effect/alien/resin/queen_bloom/lattice
+	var/obj/effect/alien/resin/closing_bloom/lattice
 
-/obj/effect/queen_weed_field/bloom/Initialize(mapload, mob/living/carbon/xenomorph/queen/caster, turf/origin, direction)
+/obj/effect/queen_weed_field/closing_bloom/Initialize(mapload, mob/living/carbon/xenomorph/queen/caster, turf/origin, direction)
 	telegraph += max(0, get_dist(origin, loc) - 1) * growth_interval
 	return ..()
 
-/obj/effect/queen_weed_field/bloom/is_hive()
+/obj/effect/queen_weed_field/closing_bloom/is_hive()
 	return center?.weeds?.hivenumber == queen.hivenumber && center.weeds?.weed_strength >= WEED_LEVEL_HIVE
 
-/obj/effect/queen_weed_field/bloom/activate()
+/obj/effect/queen_weed_field/closing_bloom/activate()
 	var/turf/field_turf = get_turf(src)
 	if(!field_turf?.can_grow_closing_bloom() || !is_valid() || !center?.closing_bloom_anchor(queen.hivenumber))
 		qdel(src)
@@ -268,23 +268,23 @@
 	RegisterSignal(lattice, COMSIG_PARENT_QDELETING, PROC_REF(on_lattice_destroyed))
 	alpha = 0
 
-/obj/effect/queen_weed_field/bloom/proc/on_lattice_destroyed()
+/obj/effect/queen_weed_field/closing_bloom/proc/on_lattice_destroyed()
 	SIGNAL_HANDLER
 	UnregisterSignal(lattice, COMSIG_PARENT_QDELETING)
 	lattice = null
 	qdel(src)
 
-/obj/effect/queen_weed_field/bloom/affect(mob/living/occupant)
+/obj/effect/queen_weed_field/closing_bloom/affect(mob/living/occupant)
 	return
 
-/obj/effect/queen_weed_field/bloom/Destroy()
+/obj/effect/queen_weed_field/closing_bloom/Destroy()
 	if(lattice)
 		UnregisterSignal(lattice, COMSIG_PARENT_QDELETING)
 		QDEL_NULL(lattice)
 	return ..()
 
 /// Resin lattice that can be shot through but stops movement, xenos can freely walk through, along with prone mobs
-/obj/effect/alien/resin/queen_bloom
+/obj/effect/alien/resin/closing_bloom
 	name = "resin lattice"
 	desc = "A fragile lattice of living resin. It seems to reflexively impede the movement of living things, though it looks like it can be crawled under or shot through."
 	icon = 'icons/mob/xenos/effects.dmi'
@@ -296,39 +296,39 @@
 	layer = RESIN_STRUCTURE_LAYER
 	should_track_build = TRUE
 
-/obj/effect/alien/resin/queen_bloom/get_examine_text(mob/user)
+/obj/effect/alien/resin/closing_bloom/get_examine_text(mob/user)
 	. = ..()
 	if(isxeno(user))
 		. += SPAN_NOTICE("\nWe sense that we can freely move through.")
 
-/obj/effect/alien/resin/queen_bloom/get_projectile_hit_boolean(obj/projectile/projectile)
+/obj/effect/alien/resin/closing_bloom/get_projectile_hit_boolean(obj/projectile/projectile)
 	return FALSE
 
-/obj/effect/alien/resin/queen_bloom/initialize_pass_flags(datum/pass_flags_container/pass_flags)
+/obj/effect/alien/resin/closing_bloom/initialize_pass_flags(datum/pass_flags_container/pass_flags)
 	..()
 	if(pass_flags)
 		pass_flags.flags_can_pass_all |= PASS_MOB_IS_XENO
 
-/obj/effect/alien/resin/queen_bloom/BlockedPassDirs(atom/movable/mover, target_dir)
+/obj/effect/alien/resin/closing_bloom/BlockedPassDirs(atom/movable/mover, target_dir)
 	if(isliving(mover))
 		var/mob/living/occupant = mover
 		if(occupant.body_position == LYING_DOWN)
 			return NO_BLOCKED_MOVEMENT
 	return ..()
 
-/obj/effect/queen_weed_field/aegis
+/obj/effect/queen_weed_field/brood_aegis
 	name = "budding aegis node"
 	telegraph = 6 SECONDS
 	var/list/support_tiles
 	var/datum/hive_status/reserved_hive
 
-/obj/effect/queen_weed_field/aegis/activate()
+/obj/effect/queen_weed_field/brood_aegis/activate()
 	var/turf/node_turf = get_turf(src)
 	if(is_valid() && node_turf.can_grow_closing_bloom() && !(locate(/obj/effect/alien/resin/brood_aegis) in node_turf) && length(reserved_hive?.brood_aegis_nodes) < /obj/effect/alien/resin/brood_aegis::max_nodes)
 		new /obj/effect/alien/resin/brood_aegis(loc, queen)
 	qdel(src)
 
-/obj/effect/queen_weed_field/aegis/Destroy()
+/obj/effect/queen_weed_field/brood_aegis/Destroy()
 	reserved_hive?.brood_aegis_pending.Remove(src)
 	reserved_hive = null
 	support_tiles = null
@@ -352,6 +352,8 @@
 	/// Seconds accumulated toward the next nearby weed restoration pulse.
 	var/weed_regrowth_elapsed = 0
 	var/beacon_number
+	/// Distinguishes the Queen deliberately dissolving a node from destruction by damage.
+	var/dissolved_by_queen = FALSE
 	var/max_nodes = 3
 	var/warding_cap = 0.3
 	var/hive_warding_cap = 0.4
@@ -384,7 +386,7 @@
 	name = "brood aegis"
 	aegis_hive.brood_aegis_nodes += src
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(aegis_hive.hivenumber), image('icons/ui_icons/map_blips.dmi', null, "brood_aegis"))
-	xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has grown at [sanitize_area(get_area_name(src))]!", 3, aegis_hive.hivenumber)
+	xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has grown at [sanitize_area(get_area_name(src))]! (<a href='byond://?src=\ref[src];aegis_action=watch'>Watch</a>) (<a href='byond://?src=\ref[src];aegis_action=track'>Track</a>)", 3, aegis_hive.hivenumber)
 	update_icon()
 	set_light(light_range, light_power, light_color)
 	START_PROCESSING(SSfastobj, src)
@@ -392,10 +394,38 @@
 /obj/effect/alien/resin/brood_aegis/Destroy()
 	STOP_PROCESSING(SSfastobj, src)
 	if(aegis_hive && (src in aegis_hive.brood_aegis_nodes))
-		xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has been destroyed at [sanitize_area(get_area_name(src))]!", 3, aegis_hive.hivenumber)
+		if(dissolved_by_queen)
+			xeno_message("Hive: The Queen has dissolved <b>Brood Aegis [beacon_number]</b> at [sanitize_area(get_area_name(src))].", 3, aegis_hive.hivenumber)
+		else
+			xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has been destroyed at [sanitize_area(get_area_name(src))]!", 3, aegis_hive.hivenumber)
 	aegis_hive?.brood_aegis_nodes.Remove(src)
 	aegis_hive = null
 	return ..()
+
+/obj/effect/alien/resin/brood_aegis/proc/dissolve_by_queen()
+	dissolved_by_queen = TRUE
+	deconstruct(FALSE)
+
+/obj/effect/alien/resin/brood_aegis/proc/can_use_beacon(mob/living/carbon/xenomorph/viewer)
+	return !QDELETED(src) && istype(viewer) && viewer.hive && viewer.hive == aegis_hive && (src in aegis_hive.brood_aegis_nodes) && !viewer.banished && viewer.check_state(TRUE) && !viewer.buckled && !HAS_TRAIT(viewer, TRAIT_ABILITY_BURROWED) && !HAS_TRAIT(viewer, TRAIT_HIVEMIND_INTERFERENCE)
+
+/obj/effect/alien/resin/brood_aegis/Topic(href, list/href_list)
+	if(!href_list["aegis_action"])
+		return ..()
+	var/mob/living/carbon/xenomorph/viewer = usr
+	if(!can_use_beacon(viewer))
+		return
+	switch(href_list["aegis_action"])
+		if("watch")
+			viewer.overwatch_brood_aegis(src)
+		if("track")
+			var/atom/movable/screen/queen_locator/locator = viewer.hud_used?.locate_leader
+			if(!locator)
+				return
+			locator.tracking_ref = WEAKREF(src)
+			locator.tracker_type = TRACKER_BROOD_AEGIS
+			viewer.queen_locator()
+			to_chat(viewer, SPAN_XENONOTICE("We are now tracking Brood Aegis [beacon_number]."))
 
 /obj/effect/alien/resin/brood_aegis/update_icon()
 	icon_state = pheromone() ? "brood_aegis_idle" : "brood_aegis"
@@ -521,10 +551,10 @@
 	if(!node)
 		qdel(src)
 
-/obj/effect/queen_weed_field/reclamation
+/obj/effect/queen_weed_field/reclamation_pulse
 	keep_telegraph = TRUE
 	name = "weed pheromones"
-	desc = "A violet cloud of pheromones that linger in the air."
+	desc = "A violet cloud of motes that linger in the air."
 	icon = null
 	plane = GAME_PLANE
 	layer = ABOVE_MOB_LAYER
@@ -544,19 +574,19 @@
 	anchored = TRUE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
-/obj/effect/queen_weed_field/reclamation/Destroy()
+/obj/effect/queen_weed_field/reclamation_pulse/Destroy()
 	QDEL_NULL(cloud)
 	return ..()
 
-/obj/effect/queen_weed_field/reclamation/Initialize(mapload, mob/living/carbon/xenomorph/queen/caster, turf/origin, direction)
+/obj/effect/queen_weed_field/reclamation_pulse/Initialize(mapload, mob/living/carbon/xenomorph/queen/caster, turf/origin, direction)
 	if(origin && caster)
 		hive_cloud = origin.weeds?.hivenumber == caster.hivenumber && origin.weeds?.weed_strength >= WEED_LEVEL_HIVE
 	return ..()
 
-/obj/effect/queen_weed_field/reclamation/is_hive()
+/obj/effect/queen_weed_field/reclamation_pulse/is_hive()
 	return hive_cloud
 
-/obj/effect/queen_weed_field/reclamation/affect(mob/living/occupant)
+/obj/effect/queen_weed_field/reclamation_pulse/affect(mob/living/occupant)
 	if(!isxeno(occupant))
 		return
 	var/mob/living/carbon/xenomorph/sister = occupant
@@ -580,7 +610,7 @@
 /mob/living/carbon/xenomorph/proc/notify_reclamation_pulse_wearoff()
 	to_chat(src, SPAN_XENONOTICE("The Queen's Reclamation Pulse fades. Dragging hosts and sisters takes more effort as the pheromones no longer empower us."))
 
-/obj/effect/queen_weed_field/reclamation/activate()
+/obj/effect/queen_weed_field/reclamation_pulse/activate()
 	..()
 	if(QDELETED(src) || !active)
 		return
@@ -588,13 +618,13 @@
 	if(loc == center)
 		release_leader_bursts()
 
-/obj/effect/queen_weed_field/reclamation/proc/release_leader_bursts()
+/obj/effect/queen_weed_field/reclamation_pulse/proc/release_leader_bursts()
 	for(var/mob/living/carbon/xenomorph/leader in queen.hive.xeno_leader_list)
 		if(leader.stat == DEAD || leader.banished || !SSmapping.same_z_map(leader.z, queen.z))
 			continue
 		var/turf/leader_turf = get_turf(leader)
 		var/hive_burst = leader_turf.weeds?.hivenumber == queen.hivenumber && leader_turf.weeds?.weed_strength >= WEED_LEVEL_HIVE
-		var/radius = hive_burst ? /datum/action/xeno_action/activable/queen_weeds/reclamation::hive_patch_radius : /datum/action/xeno_action/activable/queen_weeds/reclamation::patch_radius
+		var/radius = hive_burst ? /datum/action/xeno_action/activable/queen_weeds/reclamation_pulse::hive_patch_radius : /datum/action/xeno_action/activable/queen_weeds/reclamation_pulse::patch_radius
 		new /obj/effect/xenomorph/xeno_telegraph/reclamation_outline(leader, 1 SECONDS)
 		leader.xeno_jitter(1 SECONDS)
 		for(var/mob/living/carbon/xenomorph/sister in view(radius, leader_turf))
@@ -604,33 +634,6 @@
 			var/datum/status_effect/queen_reclamation_burst/bonus = sister.has_status_effect(/datum/status_effect/queen_reclamation_burst)
 			bonus.drag_multiplier = min(bonus.drag_multiplier, hive_burst ? hive_drag_multiplier : drag_multiplier)
 			sister.recalculate_move_delay = TRUE
-
-/obj/effect/xenomorph/xeno_telegraph/reclamation_outline
-	icon = null
-	appearance_flags = RESET_COLOR | RESET_TRANSFORM | KEEP_APART
-	var/mob/living/carbon/xenomorph/outlined_xeno
-	var/assigned_render_target
-
-/obj/effect/xenomorph/xeno_telegraph/reclamation_outline/Initialize(mapload)
-	. = ..()
-	if(!isxeno(loc))
-		return INITIALIZE_HINT_QDEL
-	outlined_xeno = loc
-	if(!outlined_xeno.render_target)
-		assigned_render_target = "reclamation_outline_\ref[src]"
-		outlined_xeno.render_target = assigned_render_target
-	render_source = outlined_xeno.render_target
-	plane = outlined_xeno.plane
-	layer = outlined_xeno.layer
-	filters += filter(type = "outline", size = 1, color = "#76FF76")
-	show_only_to_xenos()
-	animate(private_visual, alpha = 0, time = 1 SECONDS)
-
-/obj/effect/xenomorph/xeno_telegraph/reclamation_outline/Destroy()
-	if(assigned_render_target && outlined_xeno?.render_target == assigned_render_target)
-		outlined_xeno.render_target = null
-	outlined_xeno = null
-	return ..()
 
 /datum/status_effect/queen_reclamation_burst
 	id = "queen_reclamation_burst"
@@ -660,14 +663,15 @@
 
 /datum/component/queen_weed_movement
 	dupe_mode = COMPONENT_DUPE_UNIQUE
-	var/reclamation_pulse_active = FALSE
+	/// Previous buff state, used to send the wear off message only on the active to inactive transition
+	var/was_reclamation_active = FALSE
 
 /datum/component/queen_weed_movement/Initialize()
 	if(!isliving(parent))
 		return COMPONENT_INCOMPATIBLE
 
 /datum/component/queen_weed_movement/proc/start_reclamation_pulse()
-	reclamation_pulse_active = TRUE
+	was_reclamation_active = TRUE
 
 /datum/component/queen_weed_movement/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_CLIENT_MOB_MOVE, PROC_REF(on_move_input))
@@ -690,19 +694,17 @@
 
 /datum/component/queen_weed_movement/proc/check_fields()
 	var/mob/living/affected = parent
-	var/reclamation_active = affected.has_status_effect(/datum/status_effect/queen_reclamation_burst)
-	if(!reclamation_active)
-		for(var/obj/effect/queen_weed_field/reclamation/field in affected.loc)
+	var/has_reclamation_source = !!affected.has_status_effect(/datum/status_effect/queen_reclamation_burst)
+	if(!has_reclamation_source)
+		for(var/obj/effect/queen_weed_field/reclamation_pulse/field in affected.loc)
 			if(!QDELETED(field) && field.active && field.is_valid() && field.queen.hivenumber == affected.hivenumber)
-				reclamation_active = TRUE
+				has_reclamation_source = TRUE
 				break
-	if(reclamation_active)
-		reclamation_pulse_active = TRUE
-	else if(reclamation_pulse_active)
-		reclamation_pulse_active = FALSE
+	if(was_reclamation_active && !has_reclamation_source)
 		if(istype(affected, /mob/living/carbon/xenomorph))
 			var/mob/living/carbon/xenomorph/sister = affected
 			sister.notify_reclamation_pulse_wearoff()
+	was_reclamation_active = has_reclamation_source
 	if(affected.has_status_effect(/datum/status_effect/queen_reclamation_burst))
 		return
 	for(var/obj/effect/queen_weed_field/field in affected.loc)
@@ -718,7 +720,7 @@
 	var/datum/status_effect/queen_reclamation_burst/bonus = source.has_status_effect(/datum/status_effect/queen_reclamation_burst)
 	if(bonus && bonus.hivenumber == source.hivenumber)
 		multiplier = bonus.drag_multiplier
-	for(var/obj/effect/queen_weed_field/reclamation/field in source.loc)
+	for(var/obj/effect/queen_weed_field/reclamation_pulse/field in source.loc)
 		if(field.active && field.is_valid() && field.queen.hivenumber == source.hivenumber)
 			multiplier = min(multiplier, field.is_hive() ? field.hive_drag_multiplier : field.drag_multiplier)
 	movedata["multiplier"] *= multiplier

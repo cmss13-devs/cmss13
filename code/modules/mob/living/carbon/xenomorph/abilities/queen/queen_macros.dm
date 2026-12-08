@@ -9,25 +9,25 @@
 	set category = "Alien"
 	set name = "Weed Ripple"
 	set hidden = TRUE
-	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weeds/ripple::name)
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weeds/weed_ripple::name)
 
 /datum/action/xeno_action/verb/verb_closing_bloom()
 	set category = "Alien"
 	set name = "Closing Bloom"
 	set hidden = TRUE
-	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weeds/bloom::name)
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weeds/closing_bloom::name)
 
 /datum/action/xeno_action/verb/verb_brood_aegis()
 	set category = "Alien"
 	set name = "Brood Aegis"
 	set hidden = TRUE
-	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weeds/aegis::name)
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weeds/brood_aegis::name)
 
 /datum/action/xeno_action/verb/verb_reclamation_pulse()
 	set category = "Alien"
 	set name = "Reclamation Pulse"
 	set hidden = TRUE
-	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weeds/reclamation::name)
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weeds/reclamation_pulse::name)
 
 /datum/action/xeno_action/verb/verb_projected_resin()
 	set category = "Alien"

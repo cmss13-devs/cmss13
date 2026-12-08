@@ -615,6 +615,10 @@
 	qdel(src)
 
 /obj/effect/xenomorph/xeno_telegraph
+	name = "???"
+	desc = ""
+	icon_state = "xeno_telegraph_base"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/image/private_visual
 	var/list/viewing_clients
 
@@ -634,12 +638,6 @@
 	viewing_clients = null
 	QDEL_NULL(private_visual)
 	return ..()
-
-/obj/effect/xenomorph/xeno_telegraph
-	name = "???"
-	desc = ""
-	icon_state = "xeno_telegraph_base"
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
 /// Icon is by default a white sprite, provide an rgb hex code #RRGGBB argument to change.
 /obj/effect/xenomorph/xeno_telegraph/New(loc, ttl = 10, color = null)
@@ -768,6 +766,33 @@
 	if(isnull(green_border))
 		green_border = create_border(list("#373737" = "#266D26", "#434343" = "#358535", "#565656" = "#51AC51", "#7E7E7E" = "#76FF76"))
 	return green_border
+
+/obj/effect/xenomorph/xeno_telegraph/reclamation_outline
+	icon = null
+	appearance_flags = RESET_COLOR | RESET_TRANSFORM | KEEP_APART
+	var/mob/living/carbon/xenomorph/outlined_xeno
+	var/assigned_render_target
+
+/obj/effect/xenomorph/xeno_telegraph/reclamation_outline/Initialize(mapload)
+	. = ..()
+	if(!isxeno(loc))
+		return INITIALIZE_HINT_QDEL
+	outlined_xeno = loc
+	if(!outlined_xeno.render_target)
+		assigned_render_target = "reclamation_outline_\ref[src]"
+		outlined_xeno.render_target = assigned_render_target
+	render_source = outlined_xeno.render_target
+	plane = outlined_xeno.plane
+	layer = outlined_xeno.layer
+	filters += filter(type = "outline", size = 1, color = "#76FF76")
+	show_only_to_xenos()
+	animate(private_visual, alpha = 0, time = 1 SECONDS)
+
+/obj/effect/xenomorph/xeno_telegraph/reclamation_outline/Destroy()
+	if(assigned_render_target && outlined_xeno?.render_target == assigned_render_target)
+		outlined_xeno.render_target = null
+	outlined_xeno = null
+	return ..()
 
 /obj/effect/xenomorph/xeno_telegraph/attack/eviscerate
 	icon_state = "xeno_telegraph_eviscerate_anim"

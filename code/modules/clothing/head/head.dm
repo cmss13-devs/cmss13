@@ -427,6 +427,12 @@
 	var/storage_max_w_class = SIZE_TINY
 	var/storage_max_storage_space = 4
 
+/obj/item/clothing/head/headset/unique_action(mob/user)
+	to_chat(user, SPAN_NOTICE("You adjust [src] to fit on your ear."))
+	playsound(user, 'sound/machines/click.ogg', 25, 1)
+	user.put_in_hands(new /obj/item/clothing/ears/headset(user))
+	qdel(src)
+
 /obj/item/clothing/head/headset/Initialize(mapload, ...)
 	. = ..()
 
@@ -535,11 +541,6 @@ GLOBAL_LIST_INIT(allowed_hat_items, list(
 	/obj/item/prop/helmetgarb/helmet_gasmask = PREFIX_HAT_GARB_OVERRIDE,
 	/obj/item/attachable/flashlight = PREFIX_HAT_GARB_OVERRIDE,
 ))
-/obj/item/clothing/head/headset/unique_action(mob/user)
-	to_chat(user, SPAN_NOTICE("You adjust [src] to fit on your ear."))
-	playsound(user, 'sound/machines/click.ogg', 25, 1)
-	user.put_in_hands(new /obj/item/clothing/ears/headset(user))
-	qdel(src)
 
 /obj/item/clothing/ears/headset
 	name = "\improper USCM headset"

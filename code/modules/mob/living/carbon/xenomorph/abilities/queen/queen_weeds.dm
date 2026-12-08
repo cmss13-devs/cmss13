@@ -295,6 +295,128 @@
 	health = 400
 	layer = RESIN_STRUCTURE_LAYER
 	should_track_build = TRUE
+	var/list/proximity_turfs
+	var/list/xeno_view_overlays
+
+// lattices are extremely weak to explosions, but do block thrown nades
+/obj/effect/alien/resin/closing_bloom/ex_act(severity)
+	..(severity * EXPLOSION_DAMAGE_MULTIPLIER_WALL)
+
+/obj/effect/alien/resin/closing_bloom/Initialize(mapload, mob/builder)
+	. = ..()
+	proximity_turfs = list()
+	if(. == INITIALIZE_HINT_QDEL)
+		return
+	for(var/turf/proximity_turf in range(1, src))
+		register_proximity_turf(proximity_turf)
+	for(var/mob/living/carbon/xenomorph/xeno in range(1, src))
+		add_xeno_view_overlay(xeno)
+
+/obj/effect/alien/resin/closing_bloom/Destroy()
+	for(var/turf/proximity_turf as anything in proximity_turfs)
+		UnregisterSignal(proximity_turf, list(COMSIG_TURF_ENTERED, COMSIG_PRE_TURF_CHANGE))
+	proximity_turfs = null
+	if(xeno_view_overlays)
+		for(var/obj/effect/client_image_holder/closing_bloom/overlay as anything in xeno_view_overlays.Copy())
+			if(overlay.viewer)
+				remove_xeno_view_overlay(overlay.viewer)
+			else
+				qdel(overlay)
+	xeno_view_overlays = null
+	return ..()
+
+/obj/effect/alien/resin/closing_bloom/proc/register_proximity_turf(turf/proximity_turf)
+	if(QDELETED(src) || !proximity_turf || (proximity_turf in proximity_turfs))
+		return
+	proximity_turfs += proximity_turf
+	RegisterSignal(proximity_turf, COMSIG_TURF_ENTERED, PROC_REF(on_proximity_turf_entered))
+	RegisterSignal(proximity_turf, COMSIG_PRE_TURF_CHANGE, PROC_REF(on_proximity_turf_change))
+
+/obj/effect/alien/resin/closing_bloom/proc/on_proximity_turf_entered(turf/source, atom/movable/entering)
+	SIGNAL_HANDLER
+	if(!istype(entering, /mob/living/carbon/xenomorph))
+		return
+	var/mob/living/carbon/xenomorph/xeno = entering
+	if(!xeno.stat && get_dist(src, xeno) <= 1)
+		add_xeno_view_overlay(xeno)
+
+/obj/effect/alien/resin/closing_bloom/proc/on_proximity_turf_change(turf/source, path, list/new_baseturfs, flags, list/post_change_callbacks)
+	SIGNAL_HANDLER
+	proximity_turfs -= source
+	post_change_callbacks += CALLBACK(src, PROC_REF(register_proximity_turf))
+
+/obj/effect/alien/resin/closing_bloom/proc/add_xeno_view_overlay(mob/living/carbon/xenomorph/xeno)
+	if(xeno.stat)
+		return
+	if(xeno_view_overlays)
+		for(var/obj/effect/client_image_holder/closing_bloom/overlay as anything in xeno_view_overlays)
+			if(overlay.viewer == xeno)
+				return
+	var/obj/effect/client_image_holder/closing_bloom/overlay = new(get_turf(src), list(xeno), src)
+	if(QDELETED(overlay))
+		return
+	LAZYADD(xeno_view_overlays, overlay)
+	RegisterSignal(xeno, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_DEATH, COMSIG_PARENT_QDELETING), PROC_REF(on_xeno_moved))
+
+/obj/effect/alien/resin/closing_bloom/proc/on_xeno_moved(mob/living/carbon/xenomorph/xeno)
+	SIGNAL_HANDLER
+	if(!QDELING(xeno) && !xeno.stat && get_dist(src, xeno) <= 1)
+		return
+	remove_xeno_view_overlay(xeno)
+
+/obj/effect/alien/resin/closing_bloom/proc/remove_xeno_view_overlay(mob/living/carbon/xenomorph/xeno)
+	if(!xeno || !xeno_view_overlays)
+		return
+	UnregisterSignal(xeno, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_DEATH, COMSIG_PARENT_QDELETING))
+	for(var/obj/effect/client_image_holder/closing_bloom/overlay as anything in xeno_view_overlays)
+		if(overlay.viewer != xeno)
+			continue
+		xeno_view_overlays -= overlay
+		qdel(overlay)
+		return
+
+/obj/effect/client_image_holder/closing_bloom
+	invisibility = INVISIBILITY_OBSERVER
+	var/obj/effect/alien/resin/closing_bloom/lattice
+	var/mob/living/carbon/xenomorph/viewer
+
+/obj/effect/client_image_holder/closing_bloom/Initialize(mapload, list/mobs_which_see_us, obj/effect/alien/resin/closing_bloom/lattice)
+	src.lattice = lattice
+	viewer = mobs_which_see_us[1]
+	. = ..()
+	if(. == INITIALIZE_HINT_QDEL)
+		return
+	RegisterSignal(viewer, list(COMSIG_MOB_LOGIN), PROC_REF(on_viewer_login))
+	RegisterSignal(viewer, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_GHOSTIZE), PROC_REF(on_viewer_logout))
+
+/obj/effect/client_image_holder/closing_bloom/Destroy(force)
+	UnregisterSignal(viewer, list(COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT, COMSIG_MOB_GHOSTIZE))
+	lattice = null
+	viewer = null
+	return ..()
+
+/obj/effect/client_image_holder/closing_bloom/generate_image()
+	var/image/created = image(loc = lattice)
+	created.appearance = lattice.appearance
+	created.alpha = 127
+	created.override = TRUE
+	return created
+
+/obj/effect/client_image_holder/closing_bloom/proc/on_viewer_login(mob/source)
+	SIGNAL_HANDLER
+	addtimer(CALLBACK(src, PROC_REF(show_to_viewer)), 1)
+
+/obj/effect/client_image_holder/closing_bloom/proc/on_viewer_logout(mob/source)
+	SIGNAL_HANDLER
+	hide_image_from(source)
+
+/obj/effect/client_image_holder/closing_bloom/proc/show_to_viewer()
+	if(QDELETED(lattice) || !viewer)
+		return
+	if(viewer.client && !viewer.stat && get_dist(lattice, viewer) <= 1)
+		show_image_to(viewer)
+	else
+		hide_image_from(viewer)
 
 /obj/effect/alien/resin/closing_bloom/get_examine_text(mob/user)
 	. = ..()

@@ -306,11 +306,12 @@
 	. = ..()
 	proximity_turfs = list()
 	if(. == INITIALIZE_HINT_QDEL)
-		return
+		return .
 	for(var/turf/proximity_turf in range(1, src))
 		register_proximity_turf(proximity_turf)
 	for(var/mob/living/carbon/xenomorph/xeno in range(1, src))
 		add_xeno_view_overlay(xeno)
+	return .
 
 /obj/effect/alien/resin/closing_bloom/Destroy()
 	for(var/turf/proximity_turf as anything in proximity_turfs)
@@ -382,15 +383,17 @@
 
 /obj/effect/client_image_holder/closing_bloom/Initialize(mapload, list/mobs_which_see_us, obj/effect/alien/resin/closing_bloom/lattice)
 	src.lattice = lattice
-	viewer = mobs_which_see_us[1]
 	. = ..()
 	if(. == INITIALIZE_HINT_QDEL)
-		return
+		return .
+	viewer = mobs_which_see_us[1]
 	RegisterSignal(viewer, list(COMSIG_MOB_LOGIN), PROC_REF(on_viewer_login))
 	RegisterSignal(viewer, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_GHOSTIZE), PROC_REF(on_viewer_logout))
+	return .
 
 /obj/effect/client_image_holder/closing_bloom/Destroy(force)
-	UnregisterSignal(viewer, list(COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT, COMSIG_MOB_GHOSTIZE))
+	if(viewer)
+		UnregisterSignal(viewer, list(COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT, COMSIG_MOB_GHOSTIZE))
 	lattice = null
 	viewer = null
 	return ..()

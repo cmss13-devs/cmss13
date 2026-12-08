@@ -5111,6 +5111,9 @@
 	dir = 9
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/machinery/vending/cola{
+	pixel_x = -1
+	},
 /turf/open/auto_turf/lv_sand,
 /area/forward_base/lv624/tent_camp/lv1021)
 "lH" = (
@@ -5237,12 +5240,6 @@
 	dir = 1
 	},
 /turf/open/auto_turf/lv_sand,
-/area/forward_base/lv624/tent_camp/lv1021)
-"ma" = (
-/obj/structure/machinery/vending/cola{
-	pixel_x = -1
-	},
-/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
 /area/forward_base/lv624/tent_camp/lv1021)
 "mb" = (
 /obj/structure/surface/table/woodentable/poor,
@@ -6616,6 +6613,10 @@
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/lv1021/outdoors/jungle/jungleW_north)
+"pB" = (
+/obj/structure/machinery/vending/gum,
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/forward_base/lv624/tent_camp/lv1021)
 "pC" = (
 /obj/structure/machinery/cm_vending/clothing/tl{
 	density = 0;
@@ -7277,6 +7278,17 @@
 /obj/structure/tunnel,
 /turf/open/auto_turf/lv_sand,
 /area/lv1021/outdoors/jungle/jungleW_north)
+"re" = (
+/obj/structure/prop/tyrargo/illuminator{
+	icon_state = "floodlight-on";
+	light_on = 1;
+	light_range = 8;
+	light_power = 2;
+	light_color = "#FFEFD2";
+	layer = 3
+	},
+/turf/open/auto_turf/tyrargo_grass/layer1,
+/area/forward_base/lv624/tent_camp/lv1021)
 "ta" = (
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/underdeck/hangar/lv1021)
@@ -19055,7 +19067,7 @@ eG
 eG
 fc
 lZ
-ma
+mo
 lH
 mb
 mc
@@ -19222,7 +19234,7 @@ mn
 la
 er
 lZ
-mo
+pB
 lH
 mp
 mq
@@ -20217,7 +20229,7 @@ jF
 jF
 jD
 aa
-op
+re
 fG
 fG
 fG

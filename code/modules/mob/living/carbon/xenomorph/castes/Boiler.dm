@@ -108,6 +108,11 @@
 /datum/behavior_delegate/boiler_base
 	name = "Base Boiler Behavior Delegate"
 
+	var/neuro_tail = FALSE
+
+/datum/behavior_delegate/boiler_base/append_to_stat()
+	. = list()
+	. += "Tail Type: [neuro_tail ? "Neurotoxin" : "Acidic"]"
 
 /datum/action/xeno_action/activable/xeno_spit/bombard/use_ability(atom/affected_atom)
 	. = ..()
@@ -115,9 +120,9 @@
 		return FALSE
 	var/mob/living/carbon/xenomorph/xeno = owner
 	if(!action_cooldown_check()) // activate c/d only if we already spit
-		for (var/action_type in action_types_to_cd)
+		for(var/action_type in action_types_to_cd)
 			var/datum/action/xeno_action/xeno_action = get_action(xeno, action_type)
-			if (!istype(xeno_action))
+			if(!istype(xeno_action))
 				continue
 
 			xeno_action.apply_cooldown_override(cooldown_duration)
@@ -126,21 +131,17 @@
 /datum/action/xeno_action/onclick/acid_shroud/use_ability(atom/affected_atom)
 	var/datum/effect_system/smoke_spread/xeno_acid/spicy_gas
 	var/mob/living/carbon/xenomorph/xeno = owner
-	if (!isxeno(owner))
+	if(!isxeno(owner))
 		return
 
-	if (!action_cooldown_check())
-		return
-
-	if (!xeno.check_state())
-		return
+	XENO_ACTION_CHECK(xeno)
 
 	if(sound_play)
 		playsound(xeno,"acid_strike", 35, 1)
 		sound_play = FALSE
 		addtimer(VARSET_CALLBACK(src, sound_play, TRUE), 2 SECONDS)
 
-	if (!do_after(xeno, xeno.ammo.spit_windup/6.5, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_HOSTILE, numticks = 2)) /// 0.7 seconds
+	if(!do_after(xeno, xeno.ammo.spit_windup / 6.5, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_HOSTILE, numticks = 2)) /// 0.7 seconds
 		to_chat(xeno, SPAN_XENODANGER("We decide to cancel our gas shroud."))
 		return
 
@@ -157,9 +158,9 @@
 	spicy_gas.start()
 	to_chat(xeno, SPAN_XENOHIGHDANGER("We dump our acid through our pores, creating a shroud of gas!"))
 
-	for (var/action_type in action_types_to_cd)
+	for(var/action_type in action_types_to_cd)
 		var/datum/action/xeno_action/xeno_action = get_action(xeno, action_type)
-		if (!istype(xeno_action))
+		if(!xeno_action)
 			continue
 
 		xeno_action.apply_cooldown_override(cooldown_duration)
@@ -169,6 +170,14 @@
 
 /datum/action/xeno_action/onclick/shift_spits/boiler/use_ability(atom/affected_atom)
 	. = ..()
+	var/mob/living/carbon/xenomorph/xeno = owner
+	var/datum/behavior_delegate/boiler_base/behavior = xeno.behavior_delegate
+	if(!behavior)
+		return
+	if(xeno.ammo == GLOB.ammo_list[/datum/ammo/xeno/boiler_gas/acid])
+		behavior.neuro_tail = FALSE
+	else if(xeno.ammo == GLOB.ammo_list[/datum/ammo/xeno/boiler_gas])
+		behavior.neuro_tail = TRUE
 	apply_cooldown()
 
 /datum/action/xeno_action/activable/tail_stab/boiler/use_ability(atom/affected_atom)

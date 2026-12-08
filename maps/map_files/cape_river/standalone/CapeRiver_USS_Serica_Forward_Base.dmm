@@ -316,6 +316,14 @@
 /turf/open/floor/almayer/cargo,
 /area/forward_base/serica/hallways/deck2)
 "aL" = (
+/obj/structure/machinery/door_control{
+	dir = 1;
+	id = "ext7";
+	name = "Door Release";
+	normaldoorcontrol = 1;
+	pixel_y = 23;
+	pixel_x = 23
+	},
 /turf/open/floor/almayer/orange/north,
 /area/forward_base/serica/engineering)
 "aM" = (
@@ -5413,29 +5421,15 @@
 "mX" = (
 /obj/structure/surface/table/reinforced/almayer_B,
 /obj/structure/machinery/door_control{
-	id = "CIC Lockdown";
+	id = "CIC Exterior Lockdown";
 	name = "Exterior CIC Lockdown";
-	pixel_x = -4;
-	pixel_y = 8;
+	pixel_y = -3;
 	req_access_txt = "1"
 	},
 /obj/structure/machinery/door_control{
-	id = "Hangar Lockdown";
-	name = "Hangar Lockdown";
-	pixel_x = 6;
-	req_access_txt = "1"
-	},
-/obj/structure/machinery/door_control{
-	id = "bot_armory";
-	name = "Armory Lockdown";
-	pixel_x = -4;
-	req_one_access_txt = "1;4"
-	},
-/obj/structure/machinery/door_control{
-	id = "Internal CIC Lockdown";
-	name = "Internal CIC Lockdown";
-	pixel_x = 6;
-	pixel_y = 8;
+	id = "CIC Interior Lockdown";
+	name = "Interior CIC Lockdown";
+	pixel_y = 6;
 	req_access_txt = "1"
 	},
 /turf/open/floor/almayer/plate,
@@ -8493,6 +8487,14 @@
 	dir = 8
 	},
 /obj/structure/machinery/vending/ingredients,
+/obj/structure/machinery/door_control{
+	dir = 1;
+	id = "ext6";
+	name = "Door Release";
+	normaldoorcontrol = 1;
+	pixel_y = 0;
+	pixel_x = -23
+	},
 /turf/open/floor/prison/kitchen,
 /area/forward_base/serica/living/kitchen)
 "tO" = (
@@ -8520,6 +8522,14 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/serica/medical/morgue_storage)
+"tS" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 4;
+	id = "ext4"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
 "tT" = (
 /obj/structure/surface/table/reinforced/almayer_B,
 /obj/item/trash/ceramic_plate{
@@ -8540,9 +8550,6 @@
 /obj/item/trash/ceramic_plate{
 	pixel_y = 10;
 	pixel_x = -3
-	},
-/obj/item/reagent_container/food/drinks/drinkingglass{
-	reagents = ("milkshake", 50)
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/living/kitchen)
@@ -8681,9 +8688,6 @@
 /obj/item/reagent_container/food/drinks/coffeecup{
 	pixel_x = -1;
 	pixel_y = 17
-	},
-/obj/item/reagent_container/food/drinks/drinkingglass{
-	reagents = ("milkshake", 50)
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/living/kitchen)
@@ -10134,6 +10138,14 @@
 /obj/structure/machinery/light/blue{
 	dir = 4
 	},
+/obj/structure/machinery/door_control{
+	dir = 1;
+	id = "ext5";
+	name = "Door Release";
+	normaldoorcontrol = 1;
+	pixel_y = 23;
+	pixel_x = 23
+	},
 /turf/open/floor/almayer/silvercorner/west,
 /area/forward_base/serica/command/cic)
 "xE" = (
@@ -10314,6 +10326,11 @@
 /area/forward_base/serica/command/corporateliaison)
 "xX" = (
 /obj/structure/window/framed/almayer/hull/hijack_bustable,
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 2;
+	id = "CIC Lockdown";
+	name = "\improper Internal Combat Information Center Blast Door"
+	},
 /turf/open/floor/plating,
 /area/forward_base/serica/command/cic)
 "xY" = (
@@ -11959,6 +11976,14 @@
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/floor/almayer/plating_striped/south,
 /area/forward_base/serica/hallways/east_entrance)
+"Bu" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 4;
+	id = "ext9"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
 "Bv" = (
 /obj/structure/blocker/invisible_wall,
 /turf/open/floor/almayer_hull/outerhull_dir/southwest,
@@ -13118,10 +13143,6 @@
 /obj/effect/landmark/late_join,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/serica/squads/upper)
-"Er" = (
-/obj/structure/prop/misc/lit_cable,
-/turf/open/floor/almayer/plate,
-/area/forward_base/serica/command/cic)
 "Es" = (
 /obj/structure/largecrate/supply/supplies/mre,
 /turf/open/floor/almayer/cargo,
@@ -13139,7 +13160,7 @@
 	explo_proof = 1;
 	emp_proof = 1
 	},
-/turf/open/floor/almayer_hull,
+/turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck3)
 "Ev" = (
 /obj/structure/machinery/power/apc/almayer/east,
@@ -13174,6 +13195,14 @@
 /obj/structure/platform_decoration/metal/almayer/southwest,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/serica/living/briefing)
+"EA" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 2;
+	id = "ext7"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
 "EB" = (
 /obj/structure/blocker/invisible_wall,
 /turf/open/floor/almayer_hull/outerhull_dir_alt/northwest,
@@ -16927,6 +16956,14 @@
 	},
 /turf/closed/wall/almayer,
 /area/forward_base/serica/living/kitchen)
+"MY" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 4;
+	id = "ext6"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
 "MZ" = (
 /obj/structure/reagent_dispensers/tank/fuel,
 /obj/item/tool/extinguisher,
@@ -16937,6 +16974,36 @@
 	},
 /turf/open/floor/almayer/cargo,
 /area/forward_base/serica/squads/req)
+"Na" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 2;
+	id = "ext6"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
+"Nb" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 4;
+	id = "ext8"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
+"Nc" = (
+/obj/structure/machinery/door/airlock/almayer/command/reinforced{
+	closeOtherId = "ciclobby_n";
+	name = "\improper Combat Information Center";
+	dir = 2
+	},
+/obj/structure/pipes/standard/simple/hidden/supply,
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 2;
+	id = "CIC Interior Lockdown";
+	name = "\improper Internal Combat Information Center Blast Door"
+	},
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
+/area/forward_base/serica/command/cic)
 "Nd" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/pipes/standard/simple/hidden/supply{
@@ -16944,6 +17011,15 @@
 	},
 /turf/open/floor/almayer/flooredge/south,
 /area/forward_base/serica/squads/lower)
+"Ne" = (
+/obj/structure/window/framed/almayer/hull/hijack_bustable,
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 2;
+	id = "CIC Interior Lockdown";
+	name = "\improper Internal Combat Information Center Blast Door"
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/command/cic)
 "Nf" = (
 /turf/open/floor/almayer_hull/outerhull_dir_alt/east,
 /area/forward_base/serica/underdeck/hangar)
@@ -16984,10 +17060,26 @@
 	},
 /turf/open/floor/darkish,
 /area/caperiver/oob)
+"Nj" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 2;
+	id = "ext8"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
 "Nk" = (
 /obj/structure/machinery/portable_atmospherics/hydroponics,
 /turf/open/floor/almayer/test_floor5,
 /area/forward_base/serica/medical/medical_science)
+"Nl" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 4;
+	id = "ext5"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
 "Nm" = (
 /obj/structure/prop/invuln/lifeboat_hatch_placeholder/terminal{
 	layer = 2
@@ -17038,6 +17130,14 @@
 	},
 /turf/open/floor/almayer/silver/north,
 /area/forward_base/serica/hallways/deck3)
+"Np" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 2;
+	id = "ext5"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
 "Nr" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/warning_stripes{
@@ -17557,6 +17657,14 @@
 /obj/structure/bed/roller/hospital_empty/bigrollerempty3,
 /obj/structure/bed/roller/hospital_empty/bigrollerempty3,
 /obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/machinery/door_control{
+	dir = 1;
+	id = "ext4";
+	name = "Door Release";
+	normaldoorcontrol = 1;
+	pixel_y = 23;
+	pixel_x = 23
+	},
 /turf/open/floor/almayer/sterile_green_corner,
 /area/forward_base/serica/medical/medical_lobby)
 "Pc" = (
@@ -17840,6 +17948,14 @@
 "PT" = (
 /obj/structure/bed/chair/comfy/blue,
 /obj/effect/landmark/start/bridge,
+/obj/structure/machinery/door_control{
+	dir = 1;
+	id = "ext8";
+	name = "Door Release";
+	normaldoorcontrol = 1;
+	pixel_y = 23;
+	pixel_x = 23
+	},
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/command/cic)
 "PU" = (
@@ -20630,6 +20746,14 @@
 /area/forward_base/serica/underdeck/hangar)
 "Zy" = (
 /obj/structure/machinery/photocopier,
+/obj/structure/machinery/door_control{
+	dir = 1;
+	id = "ext9";
+	name = "Door Release";
+	normaldoorcontrol = 1;
+	pixel_y = 23;
+	pixel_x = 23
+	},
 /turf/open/floor/almayer/green/northeast,
 /area/forward_base/serica/squads/req)
 "Zz" = (
@@ -20655,6 +20779,11 @@
 	dir = 2
 	},
 /obj/structure/pipes/standard/simple/hidden/supply,
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 2;
+	id = "CIC Lockdown";
+	name = "\improper Internal Combat Information Center Blast Door"
+	},
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/command/cic)
 "ZE" = (
@@ -84138,12 +84267,12 @@ aH
 aH
 aH
 aH
-TQ
-TQ
+FP
+FP
 aH
 aH
-TQ
-TQ
+FP
+FP
 aH
 aH
 fn
@@ -86633,7 +86762,7 @@ aH
 aH
 TQ
 aH
-FP
+tS
 aH
 aH
 aH
@@ -87230,8 +87359,8 @@ aH
 aH
 aH
 aH
-TQ
-TQ
+Bu
+tS
 aH
 aH
 aH
@@ -120269,7 +120398,7 @@ Bs
 Bs
 Bs
 Bs
-TQ
+EA
 aL
 Ga
 Bg
@@ -120664,9 +120793,9 @@ Bi
 Bi
 Bi
 aH
-TQ
+MY
 aH
-TQ
+MY
 aH
 aH
 aH
@@ -121071,7 +121200,7 @@ Bi
 Bi
 Bi
 Bi
-QW
+Na
 ol
 dT
 TM
@@ -122889,9 +123018,9 @@ Qs
 az
 aH
 aH
-TQ
+Nl
 aH
-TQ
+Nl
 aH
 aH
 aH
@@ -123498,7 +123627,7 @@ Qs
 Qs
 Qs
 az
-TQ
+Np
 El
 Oz
 Oz
@@ -123702,7 +123831,7 @@ Qs
 Qs
 Qs
 az
-TQ
+Np
 oW
 mX
 tV
@@ -123711,7 +123840,7 @@ Mo
 MM
 MM
 Mq
-ZC
+Nc
 Hu
 aX
 Ic
@@ -123906,7 +124035,7 @@ Qs
 Qs
 Qs
 az
-TQ
+Np
 oW
 Ug
 fo
@@ -123915,7 +124044,7 @@ Ki
 fj
 yP
 Se
-xX
+Ne
 oS
 cB
 xv
@@ -123924,7 +124053,7 @@ oS
 sY
 SH
 GK
-Er
+oS
 rm
 sY
 OL
@@ -124110,7 +124239,7 @@ Qs
 Qs
 Qs
 az
-TQ
+Np
 oW
 lQ
 Wk
@@ -124119,7 +124248,7 @@ Mv
 MM
 MM
 Mp
-ZC
+Nc
 Hu
 Ai
 ub
@@ -124314,7 +124443,7 @@ Qs
 Qs
 Qs
 az
-TQ
+Np
 xD
 aE
 aE
@@ -124929,9 +125058,9 @@ Qs
 az
 aH
 aH
-TQ
+Nl
 aH
-TQ
+Nl
 aH
 aH
 aH
@@ -125547,7 +125676,7 @@ Qs
 az
 Bi
 Bi
-TQ
+Nj
 if
 PL
 Cm
@@ -125751,7 +125880,7 @@ Qs
 az
 Bi
 Bi
-TQ
+Nj
 Cm
 DM
 MN
@@ -125955,7 +126084,7 @@ Qs
 az
 Bi
 Bi
-TQ
+Nj
 PT
 Pq
 gP
@@ -126160,11 +126289,11 @@ az
 Bi
 Bi
 aH
-TQ
-TQ
+Nb
+Nb
 aH
-TQ
-TQ
+Nb
+Nb
 aH
 TQ
 aH

@@ -241,7 +241,9 @@
 	icon_state = "triagedecalleft";
 	pixel_x = 20
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_13,
+/turf/open/shuttle/vehicle/dark_sterile_green_13{
+	supports_surgery = 1
+	},
 /area/interior/vehicle/apc)
 "z" = (
 /obj/structure/interior_wall/apc{
@@ -385,7 +387,9 @@
 	pixel_y = -4
 	},
 /obj/item/storage/surgical_tray,
-/turf/open/shuttle/vehicle/dark_sterile_green_11,
+/turf/open/shuttle/vehicle/dark_sterile_green_11{
+	supports_surgery = 1
+	},
 /area/interior/vehicle/apc)
 "T" = (
 /obj/structure/interior_wall/apc{

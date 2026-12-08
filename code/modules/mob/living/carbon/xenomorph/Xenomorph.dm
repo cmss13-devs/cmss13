@@ -129,6 +129,7 @@
 	var/armor_deflection = 10 // Most important: "max armor"
 	var/armor_deflection_buff = 0 // temp buffs to armor
 	var/armor_deflection_debuff = 0 //temp debuffs to armor
+	var/brood_aegis_armor_bonus = 0
 	var/armor_explosive_buff = 0  // temp buffs to explosive armor
 	var/armor_integrity = 100  // Current health % of our armor
 	var/armor_integrity_max = 100
@@ -1099,6 +1100,12 @@
 		armor_explosive_buff += hive.hive_stat_modifier_flat["explosivearmor"]
 		armor_explosive_buff *= hive.hive_stat_modifier_multiplier["explosivearmor"]
 
+/mob/living/carbon/xenomorph/proc/set_brood_aegis_armor_bonus(armor_bonus)
+	if(brood_aegis_armor_bonus == armor_bonus)
+		return
+	armor_deflection_buff += armor_bonus - brood_aegis_armor_bonus
+	brood_aegis_armor_bonus = armor_bonus
+
 /mob/living/carbon/xenomorph/proc/recalculate_damage()
 	melee_damage_lower = damage_modifier
 	melee_damage_upper = damage_modifier
@@ -1194,7 +1201,11 @@
 		create_xeno_organ()
 
 /mob/living/carbon/xenomorph/resist_fire()
-	adjust_fire_stacks(XENO_FIRE_RESIST_AMOUNT, min_stacks = 0)
+	var/fire_resist_amount = XENO_FIRE_RESIST_AMOUNT
+	var/obj/effect/alien/resin/brood_aegis/node = get_brood_aegis()
+	if(is_receiving_brood_aegis_warding(node))
+		fire_resist_amount *= 2
+	adjust_fire_stacks(fire_resist_amount, min_stacks = 0)
 	apply_effect(4, WEAKEN)
 	visible_message(SPAN_DANGER("[src] rolls on the floor, trying to put themselves out!"),
 		SPAN_NOTICE("You stop, drop, and roll!"), null, 5)

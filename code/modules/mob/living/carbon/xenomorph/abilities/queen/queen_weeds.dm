@@ -477,11 +477,8 @@
 	/// Distinguishes the Queen deliberately dissolving a node from destruction by damage.
 	var/dissolved_by_queen = FALSE
 	var/max_nodes = 3
-	var/warding_cap = 0.3
-	var/hive_warding_cap = 0.4
-	var/neutral_cap = 0.1
-	var/shield_regen = 0.01
-	var/hive_shield_regen = 0.02
+	var/armor_bonus = 10
+	var/hive_armor_bonus = 15
 	var/plasma_regen = 0.02
 	var/hive_plasma_regen = 0.03
 	var/neutral_plasma_multiplier = 0.5
@@ -521,6 +518,10 @@
 		else
 			xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has been destroyed at [sanitize_area(get_area_name(src))]!", 3, aegis_hive.hivenumber)
 	aegis_hive?.brood_aegis_nodes.Remove(src)
+	for(var/mob/living/carbon/xenomorph/xeno as anything in GLOB.living_xeno_list)
+		var/obj/effect/alien/resin/brood_aegis/node = xeno.get_brood_aegis()
+		var/armor_bonus = xeno.is_receiving_brood_aegis_warding(node) ? node.get_armor_bonus() : 0
+		xeno.set_brood_aegis_armor_bonus(armor_bonus)
 	aegis_hive = null
 	return ..()
 
@@ -586,11 +587,10 @@
 /obj/effect/alien/resin/brood_aegis/proc/pheromone_strength()
 	return on_hive_weeds() ? hive_pheromone_strength : regular_pheromone_strength
 
-/obj/effect/alien/resin/brood_aegis/proc/shield_limit()
-	var/mode = pheromone()
-	if(mode == XENO_PHERO_WARDING)
-		return on_hive_weeds() ? hive_warding_cap : warding_cap
-	return mode ? 0 : neutral_cap
+/obj/effect/alien/resin/brood_aegis/proc/get_armor_bonus()
+	if(pheromone() != XENO_PHERO_WARDING)
+		return 0
+	return on_hive_weeds() ? hive_armor_bonus : armor_bonus
 
 /// Restart surviving friendly weed networks, including the nodes belonging to pylons.
 /obj/effect/alien/resin/brood_aegis/proc/restore_nearby_weeds()
@@ -613,6 +613,9 @@
 				strongest_node = node
 	return strongest_node
 
+/mob/living/carbon/xenomorph/proc/is_receiving_brood_aegis_warding(obj/effect/alien/resin/brood_aegis/node)
+	return node && node.pheromone() == XENO_PHERO_WARDING && warding_aura && !ignores_pheromones && !LAZYISIN(ignore_aura, XENO_PHERO_WARDING)
+
 /mob/living/carbon/xenomorph/proc/brood_aegis_frenzy()
 	var/obj/effect/alien/resin/brood_aegis/node = get_brood_aegis()
 	if(node && node.pheromone() == XENO_PHERO_FRENZY)
@@ -626,21 +629,17 @@
 		restore_nearby_weeds()
 	var/mode = pheromone()
 	update_icon()
-	var/hive_weeds = on_hive_weeds()
 	for(var/mob/living/carbon/xenomorph/sister as anything in GLOB.living_xeno_list)
-		if(sister.get_brood_aegis() != src)
+		var/obj/effect/alien/resin/brood_aegis/node = sister.get_brood_aegis()
+		var/armor_bonus = sister.is_receiving_brood_aegis_warding(node) ? node.get_armor_bonus() : 0
+		sister.set_brood_aegis_armor_bonus(armor_bonus)
+		if(node != src)
 			continue
 		if(mode && !sister.ignores_pheromones && !LAZYISIN(sister.ignore_aura, mode))
 			sister.affected_by_pheromones(mode, pheromone_strength())
-		var/shield_cap = shield_limit()
-		var/datum/xeno_shield/brood_aegis/shield = locate() in sister.xeno_shields
-		if(shield_cap)
-			var/shield_rate = mode == XENO_PHERO_WARDING && hive_weeds ? hive_shield_regen : shield_regen
-			var/retained_cap = max(shield ? shield.amount : 0, sister.maxHealth * shield_cap)
-			sister.add_xeno_shield(min(sister.maxHealth * shield_rate * delta_time, sister.maxHealth * shield_cap), XENO_SHIELD_SOURCE_BROOD_AEGIS, /datum/xeno_shield/brood_aegis, add_shield_on = TRUE, max_shield = retained_cap)
-			sister.overlay_shields()
 		if(mode && mode != XENO_PHERO_RECOVERY)
 			continue
+		var/hive_weeds = on_hive_weeds()
 		var/plasma_rate = hive_weeds ? hive_plasma_regen : plasma_regen
 		if(!mode)
 			plasma_rate *= neutral_plasma_multiplier
@@ -657,21 +656,6 @@
 		sister.heal_wounds(healing * sister.regeneration_multiplier * healing_multiplier * delta_time / 2, mode ? sister.recovery_aura : 0)
 		sister.updatehealth()
 
-/datum/xeno_shield/brood_aegis
-	duration = -1
-
-/datum/xeno_shield/brood_aegis/New()
-	. = ..()
-	START_PROCESSING(SSfastobj, src)
-
-/datum/xeno_shield/brood_aegis/Destroy()
-	STOP_PROCESSING(SSfastobj, src)
-	return ..()
-
-/datum/xeno_shield/brood_aegis/process(delta_time)
-	var/obj/effect/alien/resin/brood_aegis/node = linked_xeno?.get_brood_aegis()
-	if(!node)
-		qdel(src)
 
 /obj/effect/queen_weed_field/reclamation_pulse
 	keep_telegraph = TRUE

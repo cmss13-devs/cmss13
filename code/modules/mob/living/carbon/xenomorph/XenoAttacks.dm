@@ -3,6 +3,13 @@
 /mob/living/carbon/xenomorph/attack_ui(slot_id)
 	return
 
+/mob/living/carbon/xenomorph/extinguish_mob(mob/living/carbon/C)
+	var/obj/effect/alien/resin/brood_aegis/node = get_brood_aegis()
+	var/fire_stack_reduction = 5
+	if(is_receiving_brood_aegis_warding(node))
+		fire_stack_reduction = node.on_hive_weeds() ? 10 : 7
+	return ..(C, fire_stack_reduction)
+
 /mob/living/carbon/xenomorph/attack_animal(mob/living/M as mob)
 
 	if(isanimal(M))

@@ -67,6 +67,10 @@
 	if(!charges)
 		remove_from(owner)
 
+/datum/action/xeno_action/proc/apply_custom_cooldown()
+	apply_cooldown()
+	xeno_cooldown = initial(xeno_cooldown) //We revert cooldown back to original value (after it got applied)
+
 // Actually applies the effects of the action.
 // Circa 1/2020, effects for even non-activable abilities are moved
 // under this proc.

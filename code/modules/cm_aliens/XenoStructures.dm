@@ -1540,7 +1540,7 @@
 	/// Image for the design mark.
 	var/image/chosenMark
 
-/obj/effect/alien/resin/design/Initialize(mapload, obj/effect/alien/weeds/weeds, mob/living/carbon/xenomorph/xeno)
+/obj/effect/alien/resin/design/Initialize(mapload, obj/effect/alien/weeds/weeds, mob/living/carbon/xenomorph/xeno, selected_design_mark)
 	if(!istype(xeno))
 		return INITIALIZE_HINT_QDEL
 
@@ -1557,8 +1557,8 @@
 	if(bound_weed.hivenumber != bound_xeno.hivenumber)
 		return INITIALIZE_HINT_QDEL
 
-	if(xeno.selected_design_mark)
-		mark_meaning = new xeno.selected_design_mark
+	if(selected_design_mark)
+		mark_meaning = new selected_design_mark
 
 	var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
 	if(hive)
@@ -1632,62 +1632,33 @@
 /obj/effect/alien/resin/design/proc/hud_set_queen_overwatch()
 	return
 
-//-----// Design Speed Node //-----//
+//-----// Design Builder Node //-----//
 
-/obj/effect/alien/resin/design/speed_node
-	name = "Optimized Design Node"
-	icon_state = "static_speednode"
+/obj/effect/alien/resin/design/builder_node
+	name = "Builder Design Node"
+	icon_state = "static_buildernode"
 	plasma_cost = 50
 
-/obj/effect/alien/resin/design/speed_node/refresh_marker()
+/obj/effect/alien/resin/design/builder_node/refresh_marker()
 	if(!chosenMark || !mark_meaning)
 		return
 
 	if(bound_xeno.selected_design_mark == /datum/design_mark/resin_wall || bound_xeno.selected_design_mark == /datum/design_mark/resin_door)
-		chosenMark.icon_state = mark_meaning.icon_state + "_speed"
+		chosenMark.icon_state = mark_meaning.icon_state + "_builder"
 	else
 		..()
 
-/obj/effect/alien/resin/design/speed_node/get_marker_icon_state()
+/obj/effect/alien/resin/design/builder_node/get_marker_icon_state()
 	if(!mark_meaning)
 		return null
-	return mark_meaning.icon_state + "_speed"
+	return mark_meaning.icon_state + "_builder"
 
-/obj/effect/alien/resin/design/speed_node/get_examine_text(mob/user)
+/obj/effect/alien/resin/design/builder_node/get_examine_text(mob/user)
 	. = ..()
 	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this node looks like it has a big green oozing bulb at its center, making the weeds under it twitch...")
+		. += SPAN_NOTICE("On closer examination, this node looks like it has a big yellow oozing bulb at its center connected to smaller bulbs nearby, making the weeds under it twitch...")
 	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We sense that building on top of this node will speed up our construction speed by [SPAN_BOLDNOTICE("50%")].")
-		. += SPAN_HELPFUL("Hologram visible on node will NOT override builder selected structure.")
-
-//-----// Design Cost Node //-----//
-
-/obj/effect/alien/resin/design/cost_node
-	name = "Flexible Design Node"
-	icon_state = "static_costnode"
-	plasma_cost = 50
-
-/obj/effect/alien/resin/design/cost_node/refresh_marker()
-	if(!chosenMark || !mark_meaning)
-		return
-
-	if(bound_xeno.selected_design_mark == /datum/design_mark/resin_wall || bound_xeno.selected_design_mark == /datum/design_mark/resin_door)
-		chosenMark.icon_state = mark_meaning.icon_state + "_cost"
-	else
-		..()
-
-/obj/effect/alien/resin/design/cost_node/get_marker_icon_state()
-	if(!mark_meaning)
-		return null
-	return mark_meaning.icon_state + "_cost"
-
-/obj/effect/alien/resin/design/cost_node/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this node looks like its made of smaller blue bulbs grown together, making the weeds under them look soft and squishy.")
-	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We sense that building on top of this node will decrease plasma cost of basic resin structures by [SPAN_BOLDNOTICE("50%")].")
+		. += SPAN_NOTICE("We sense that building on top of this node will speed up our construction speed by [SPAN_BOLDNOTICE("33%")] and decrease plasma cost of basic resin structures by [SPAN_BOLDNOTICE("33%")].")
 		. += SPAN_HELPFUL("Hologram visible on node will NOT override builder selected structure.")
 
 //-----// Design Construct Node //-----//
@@ -1722,9 +1693,24 @@
 
 	building = FALSE
 
+	var/is_boosted_caste = (xeno.caste_type in XENO_CONSTRUCT_NODE_BOOST) && !istype(xeno.strain, /datum/xeno_strain/architect)
+
+	if(target_turf.is_weedable == SEMI_WEEDABLE)
+		if(bound_weed.weed_strength >= WEED_LEVEL_HIVE || is_boosted_caste)
+			thick_build = TRUE
+
+	if(bound_weed.weed_strength >= WEED_LEVEL_HARDY && target_turf.is_weedable != SEMI_WEEDABLE)
+		thick_build = TRUE
+
+	if(istype(xeno.strain, /datum/xeno_strain/gardener))
+		thick_build = TRUE
+
+	if(is_boosted_caste)
+		thick_build = TRUE
+
 	var/obj/effect/alien/weeds/node/node_weed = locate(/obj/effect/alien/weeds/node) in target_turf
 
-	if(node_weed)
+	if(node_weed && istype(design_mark, /datum/design_mark/resin_wall))
 		if(istype(target_turf, /turf/closed/wall))
 			to_chat(xeno, SPAN_WARNING("A wall already exists here."))
 			return
@@ -1874,15 +1860,6 @@
 		overlay = new /obj/effect/resin_construct/construct_doorslow(target_turf)
 
 	build_overlay = overlay
-
-	if(bound_weed.weed_strength >= WEED_LEVEL_HARDY)
-		thick_build = TRUE
-
-	if(istype(xeno.strain, /datum/xeno_strain/gardener))
-		thick_build = TRUE
-
-	if((xeno.caste_type in XENO_CONSTRUCT_NODE_BOOST) && !istype(xeno.strain, /datum/xeno_strain/architect))
-		thick_build = TRUE
 
 	addtimer(CALLBACK(src, PROC_REF(complete_construction), target_turf, mark_meaning, xeno), 4 SECONDS)
 
@@ -2096,6 +2073,9 @@
 		return
 	old_hivenumber = bound_weed.hivenumber
 	RegisterSignal(bound_weed, COMSIG_PARENT_QDELETING, PROC_REF(on_weed_expire))
+
+/obj/structure/mineral_door/resin/weedbound/Dismantle()
+	return
 
 /obj/structure/mineral_door/resin/weedbound/Destroy()
 	if(bound_weed)

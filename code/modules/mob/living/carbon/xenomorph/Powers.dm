@@ -33,8 +33,8 @@
 
 	var/turf/current_turf = get_turf(target)
 
-	for(var/obj/effect/alien/resin/design/cost_node/cn in current_turf.contents)
-		total_resin_cost -= (total_resin_cost / 2)
+	for(var/obj/effect/alien/resin/design/builder_node in current_turf.contents)
+		total_resin_cost -= (total_resin_cost / 3)
 	if(!check_state())
 		return SECRETE_RESIN_FAIL
 
@@ -144,8 +144,8 @@
 
 	var/wait_time = resin_construct.build_time * caste.build_time_mult * add_build_mod
 
-	for(var/obj/effect/alien/resin/design/speed_node/sn in current_turf.contents)
-		wait_time -= ((resin_construct.build_time * caste.build_time_mult) / 2)
+	for(var/obj/effect/alien/resin/design/builder_node in current_turf.contents)
+		wait_time -= ((resin_construct.build_time * caste.build_time_mult) / 3)
 
 	var/obj/warning
 	var/succeeded = TRUE

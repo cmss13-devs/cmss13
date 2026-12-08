@@ -759,6 +759,9 @@ GLOBAL_LIST_EMPTY(all_xeno_pylon_cluster_nodes)
 /obj/effect/resin_construct/cost_node
 	icon_state = "costnode"
 
+/obj/effect/resin_construct/builder_node
+	icon_state = "buildernode"
+
 /obj/effect/resin_construct/construct_node
 	icon_state = "constructnode"
 

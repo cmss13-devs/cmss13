@@ -765,6 +765,9 @@
 		amber_border = create_border(list("#373737" = "#D79600", "#434343" = "#E4A615", "#565656" = "#F5BA31", "#7E7E7E" = "#F7CF5F"))
 	return amber_border
 
+/obj/effect/xenomorph/xeno_telegraph/attack/resin_surge
+	icon_state = "xeno_telegraph_resin_surge"
+
 /obj/effect/xenomorph/acid_damage_delay
 	name = "???"
 	desc = ""

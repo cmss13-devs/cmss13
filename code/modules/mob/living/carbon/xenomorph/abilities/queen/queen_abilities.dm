@@ -285,7 +285,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	var/telegraph_type = /obj/effect/xenomorph/xeno_telegraph/attack/queen
 	var/telegraph_color = "#B176FF"
 	var/xeno_only_telegraph = FALSE
-	var/target_warning = "We must select visible weeds or a structure belonging to our hive."
+	var/target_warning = "select a weeded tile"
 	var/line_prompt = "Select another weed tile to choose the lane's direction. Select the origin again to cancel."
 	var/patch_radius = 1
 	var/hive_patch_radius = 2
@@ -314,6 +314,20 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 /datum/action/xeno_action/activable/queen_weed_ability/proc/has_selection_plasma()
 	var/mob/living/carbon/xenomorph/queen/queen = owner
 	return queen.plasma_stored >= plasma_cost
+
+/datum/action/xeno_action/activable/queen_weed_ability/use_ability_wrapper(...)
+	var/turf/previous_line_origin = line_origin
+	. = ..()
+	if(. || (line_targeting && !previous_line_origin && line_origin))
+		return .
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	if(istype(queen))
+		var/atom/balloon_source = queen
+		var/mob/hologram/queen/queen_eye = queen.client?.get_eye()
+		if(queen_eye)
+			balloon_source = queen_eye
+		balloon_source.balloon_alert(queen, target_warning)
+	return .
 
 /// Check the actual viewed turf, not thermal vision of a mob behind a wall.
 /datum/action/xeno_action/activable/queen_weed_ability/proc/valid_target(turf/target)
@@ -449,7 +463,7 @@ XENO_ABILITY_STATS(queen_weeds/weed_ripple, datum/action/xeno_action/activable/q
 	action_icon_state = "closing_bloom"
 	ability_description = "Grow a temporary barrier from a resin structure or a weeded wall toward a selected tile. Xenos, prone mobs, and projectiles can pass through. Has more range and health on Hive weeds."
 	field_type = /obj/effect/queen_weed_field/closing_bloom
-	target_warning = "Select a visible resin structure or resin covered wall."
+	target_warning = "select a weed wall or resin structure"
 	line_prompt = "Select an aligned tile to grow the resin lattice chain. Select the first anchor again to cancel."
 	line_targeting = TRUE
 	line_length = 5
@@ -612,7 +626,6 @@ XENO_ABILITY_STATS(queen_weeds/brood_aegis, datum/action/xeno_action/activable/q
 	field_type = /obj/effect/queen_weed_field/reclamation_pulse
 	patch_radius = 3
 	hive_patch_radius = 4
-	target_warning = "Select visible friendly weeds or a tile within screen range of a living hive leader or friendly Brood Aegis node."
 
 XENO_ABILITY_STATS(queen_weeds/reclamation_pulse, datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse)
 	return list(

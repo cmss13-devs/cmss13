@@ -801,7 +801,7 @@
 	pixel_y = 0
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "bT" = (
 /obj/structure/surface/rack,
 /obj/structure/machinery/light/blue{
@@ -5380,7 +5380,7 @@
 	pixel_y = 0
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "nk" = (
 /obj/structure/machinery/door/firedoor/border_only/almayer{
 	dir = 2
@@ -8739,29 +8739,12 @@
 "uO" = (
 /turf/open/floor/almayer/orange/south,
 /area/forward_base/serica/hallways/deck1)
-"uP" = (
-/obj/structure/prop/almayer/missile_tube{
-	icon_state = "missiletubesouth"
-	},
-/turf/open/floor/darkish,
-/area/template_noop)
 "uQ" = (
 /obj/structure/stairs/multiz/down{
 	dir = 8
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/hallways/deck3)
-"uR" = (
-/obj/structure/prop/almayer/missile_tube{
-	icon_state = "missiletubesouth"
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "E";
-	layer = 3.33;
-	pixel_x = 1
-	},
-/turf/open/floor/darkish,
-/area/template_noop)
 "uS" = (
 /obj/structure/prop/vehicles/tank/miltruck/wheeled{
 	dir = 2;
@@ -8771,18 +8754,6 @@
 /obj/structure/blocker/invisible_wall,
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
-"uT" = (
-/turf/open/floor/corsat/squares,
-/area/template_noop)
-"uU" = (
-/turf/open/floor/corsat/plate,
-/area/template_noop)
-"uV" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "W"
-	},
-/turf/open/floor/darkish,
-/area/template_noop)
 "uW" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/marine{
 	req_one_access = list(14);
@@ -8793,9 +8764,6 @@
 "uX" = (
 /turf/open/floor/almayer/orangecornersmooth/north,
 /area/forward_base/serica/hallways/deck1)
-"uY" = (
-/turf/open/floor/darkish,
-/area/template_noop)
 "uZ" = (
 /turf/open/floor/almayer/orangecornersmooth/east,
 /area/forward_base/serica/hallways/deck1)
@@ -8839,14 +8807,6 @@
 	},
 /turf/open/floor/almayer/sterile_green_corner/north,
 /area/forward_base/serica/medical/morgue_storage)
-"vb" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "E";
-	layer = 3.33;
-	pixel_x = 1
-	},
-/turf/open/floor/darkish,
-/area/template_noop)
 "vc" = (
 /obj/structure/machinery/door_control/brbutton{
 	name = "Armory Lockdown";
@@ -8859,7 +8819,7 @@
 "vd" = (
 /obj/structure/machinery/suit_storage_unit/compression_suit/uscm,
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "ve" = (
 /obj/structure/machinery/cm_vending/clothing/senior_officer{
 	density = 0
@@ -8909,7 +8869,7 @@
 	pixel_y = 0
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "vi" = (
 /obj/structure/bed/chair/comfy/beige{
 	dir = 4
@@ -8922,7 +8882,7 @@
 	pixel_y = 1
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "vk" = (
 /turf/open/floor/almayer/blue/east,
 /area/forward_base/serica/hallways/deck3)
@@ -8965,7 +8925,7 @@
 	pixel_x = 1
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "vp" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "S";
@@ -8976,12 +8936,6 @@
 "vq" = (
 /turf/closed/wall/almayer,
 /area/forward_base/serica/squads/upper)
-"vr" = (
-/turf/open/floor/elevatorshaft,
-/area/template_noop)
-"vs" = (
-/turf/open/floor/corsat/omega,
-/area/template_noop)
 "vt" = (
 /obj/structure/machinery/power/apc/upgraded/power/west,
 /obj/structure/closet/secure_closet/fridge/groceries/stock{
@@ -8990,10 +8944,6 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/living/kitchen)
-"vu" = (
-/obj/structure/prop/almayer/cannon_cable_connector,
-/turf/open/floor/elevatorshaft,
-/area/template_noop)
 "vv" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "E";
@@ -9006,14 +8956,10 @@
 	pixel_y = 0
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "vw" = (
 /turf/open/floor/corsat/arrow_west,
-/area/template_noop)
-"vx" = (
-/obj/structure/prop/almayer/minigun_crate,
-/turf/open/floor/corsat/cargo,
-/area/template_noop)
+/area/caperiver/oob)
 "vy" = (
 /obj/structure/barricade/handrail{
 	dir = 8
@@ -9030,12 +8976,6 @@
 	},
 /turf/open/shuttle/escapepod,
 /area/forward_base/serica/hallways/deck1)
-"vz" = (
-/obj/structure/prop/invuln/lifeboat_hatch_placeholder{
-	layer = 2
-	},
-/turf/open/floor/darkish,
-/area/template_noop)
 "vA" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "NE-out";
@@ -9080,7 +9020,7 @@
 	pixel_x = 1
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "vF" = (
 /turf/open/floor/almayer/silver/east,
 /area/forward_base/serica/command/securestorage)
@@ -9096,7 +9036,7 @@
 	icon_state = "W"
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "vH" = (
 /obj/structure/prop/invuln/lifeboat_hatch_placeholder/terminal{
 	layer = 2
@@ -9106,13 +9046,13 @@
 	pixel_y = 1
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "vI" = (
 /turf/open/floor/almayer,
 /area/forward_base/serica/squads/lower)
 "vJ" = (
 /turf/open/floor/corsat/theta,
-/area/template_noop)
+/area/caperiver/oob)
 "vK" = (
 /obj/structure/closet/secure_closet/engineering_personal,
 /obj/item/clothing/suit/storage/hazardvest/yellow,
@@ -9140,7 +9080,7 @@
 "vO" = (
 /obj/structure/prop/static_tank/water,
 /turf/open/floor/elevatorshaft,
-/area/template_noop)
+/area/caperiver/oob)
 "vP" = (
 /obj/structure/machinery/door/firedoor/border_only/almayer{
 	dir = 4
@@ -9173,7 +9113,7 @@
 	pixel_y = 0
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "vT" = (
 /obj/structure/bed/chair/ob_chair,
 /obj/effect/decal/warning_stripes{
@@ -9191,11 +9131,11 @@
 	pixel_y = 0
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "vU" = (
 /obj/structure/prop/static_tank/fuel,
 /turf/open/floor/elevatorshaft,
-/area/template_noop)
+/area/caperiver/oob)
 "vV" = (
 /obj/structure/machinery/landinglight{
 	dir = 4
@@ -12408,7 +12348,6 @@
 /obj/structure/machinery/landinglight/delaytwo{
 	dir = 8
 	},
-/obj/structure/machinery/power/apc/almayer/east,
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/hallways/deck3)
 "Du" = (
@@ -12805,7 +12744,7 @@
 	emp_proof = 1
 	},
 /turf/open/floor/almayer_hull,
-/area/caperiver/oob)
+/area/forward_base/serica/hallways/deck3)
 "Ev" = (
 /obj/structure/machinery/power/apc/almayer/east,
 /turf/open/floor/almayer/silver/west,
@@ -13690,7 +13629,7 @@
 	pixel_y = 0
 	},
 /turf/open/floor/darkish,
-/area/template_noop)
+/area/caperiver/oob)
 "GJ" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/warning_stripes{
@@ -19384,15 +19323,6 @@
 "ZO" = (
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/command/securestorage)
-"ZU" = (
-/obj/structure/prop/almayer/missile_tube{
-	icon_state = "missiletubesouth"
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "W"
-	},
-/turf/open/floor/darkish,
-/area/template_noop)
 "ZX" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "NE-out";
@@ -161568,10 +161498,10 @@ QR
 QR
 QR
 QR
-QR
-QR
-QR
-QR
+Yv
+QX
+QX
+Lf
 Yv
 QX
 QX
@@ -161772,10 +161702,10 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
-QR
-QR
+Ij
 oJ
 QR
 QR
@@ -161976,10 +161906,10 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
-QR
-QR
+Ij
 oJ
 QR
 QR
@@ -162180,10 +162110,10 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
-QR
-QR
+Ij
 qO
 ns
 ns
@@ -162384,10 +162314,10 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
-QR
-QR
+Ij
 fT
 fN
 fN
@@ -162586,12 +162516,12 @@ QR
 QR
 QR
 QR
+Yv
+QX
+Ta
 QR
 QR
-QR
-QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -162790,12 +162720,12 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -162989,17 +162919,17 @@ QR
 QR
 QR
 Ij
+QX
+QX
+QX
+QX
+QX
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
-QR
-QR
-QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -163198,12 +163128,12 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -163402,12 +163332,12 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -163606,12 +163536,12 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -163810,12 +163740,12 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -164014,12 +163944,12 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -164218,12 +164148,12 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -164422,12 +164352,12 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -164626,12 +164556,12 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -164825,17 +164755,17 @@ QR
 QR
 QR
 Ij
+ns
+ns
+ns
+ns
+ns
+oJ
 QR
 QR
 QR
 QR
-QR
-QR
-QR
-QR
-QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -165034,12 +164964,12 @@ QR
 QR
 QR
 QR
+qO
+ns
+us
 QR
 QR
-QR
-QR
-QR
-QR
+Ij
 fY
 Qs
 Qs
@@ -165240,10 +165170,10 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
-QR
-QR
+Ij
 fZ
 fS
 fS
@@ -165444,10 +165374,10 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
-QR
-QR
+Ij
 Yv
 QX
 QX
@@ -165648,10 +165578,10 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
-QR
-QR
+Ij
 oJ
 QR
 QR
@@ -165852,10 +165782,10 @@ QR
 QR
 QR
 QR
+oJ
 QR
 QR
-QR
-QR
+Ij
 oJ
 QR
 QR
@@ -165873,9 +165803,9 @@ Qh
 Qh
 vd
 vd
-uU
-uU
-uU
+ap
+ap
+ap
 vd
 vd
 Qh
@@ -166056,10 +165986,10 @@ QR
 QR
 QR
 QR
-QR
-QR
-QR
-QR
+qO
+ns
+ns
+jl
 qO
 ns
 ns
@@ -166074,15 +166004,15 @@ ns
 Yv
 Ta
 Qh
-uT
-uT
-uT
-uT
-uT
-uT
-uT
-uT
-uT
+UQ
+UQ
+UQ
+UQ
+UQ
+UQ
+UQ
+UQ
+UQ
 Qh
 AP
 Lf
@@ -166278,15 +166208,15 @@ QR
 oJ
 Qh
 Qh
-uU
-uU
-uU
-uU
-uU
-uU
-vs
+ap
+ap
+ap
+ap
+ap
+ap
+rp
 vh
-uU
+ap
 Qh
 Qh
 Ij
@@ -166481,17 +166411,17 @@ QR
 QR
 oJ
 wU
-uV
-uV
+wY
+wY
 nj
-uU
+ap
 vG
-uV
+wY
 bS
-uU
+ap
 vj
-uV
-ZU
+wY
+dM
 wU
 Ij
 QR
@@ -166685,17 +166615,17 @@ QR
 QR
 oJ
 wU
-uY
-uY
+na
+na
 vS
-uU
+ap
 vH
-vz
+hv
 GI
-uU
+ap
 vj
-uY
-uP
+na
+kn
 wU
 Ij
 QR
@@ -166889,17 +166819,17 @@ QR
 QR
 oJ
 wU
-vb
-vb
+Qx
+Qx
 vS
-uU
+ap
 vo
 vE
 vv
-uU
+ap
 vo
-vb
-uR
+Qx
+Lb
 wU
 Ij
 QR
@@ -167094,15 +167024,15 @@ QR
 oJ
 Qh
 Qh
-uU
+ap
 vT
 vJ
-uU
-uU
-uU
-uU
-uT
-uT
+ap
+ap
+ap
+ap
+UQ
+UQ
 Qh
 Qh
 Ij
@@ -167298,15 +167228,15 @@ QR
 qO
 us
 Qh
-uT
-uT
-uT
-uT
-uT
-uT
-uT
-uT
-uT
+UQ
+UQ
+UQ
+UQ
+UQ
+UQ
+UQ
+UQ
+UQ
 Qh
 Mm
 jl
@@ -167506,10 +167436,10 @@ Qh
 vU
 vO
 vw
-uU
+ap
 vw
-vu
-vr
+Rh
+tJ
 Qh
 Qh
 Ij
@@ -167709,9 +167639,9 @@ us
 Qh
 Qh
 Qh
-vx
-vx
-vx
+qX
+qX
+qX
 Qh
 Qh
 Qh

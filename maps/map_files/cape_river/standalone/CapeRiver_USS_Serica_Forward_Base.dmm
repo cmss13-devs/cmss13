@@ -1071,16 +1071,6 @@
 "cw" = (
 /turf/closed/wall/almayer,
 /area/forward_base/serica/squads/req)
-"cx" = (
-/obj/structure/stairs/multiz/up{
-	dir = 4;
-	layer = 1.5
-	},
-/obj/structure/stairs{
-	dir = 4
-	},
-/turf/open/floor/almayer,
-/area/forward_base/serica/hallways/deck3)
 "cy" = (
 /obj/structure/machinery/light{
 	dir = 4
@@ -1334,15 +1324,6 @@
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/squads/lower)
-"dd" = (
-/obj/structure/machinery/door_control{
-	id = "Check3";
-	name = "\improper Bunker checkpoint Lockdown";
-	pixel_y = 32;
-	pixel_x = 23
-	},
-/turf/open/floor/almayer/plating_striped/west,
-/area/forward_base/serica/hallways/deck1)
 "de" = (
 /obj/structure/surface/table/almayer,
 /obj/item/storage/fancy/cigarettes/kpack{
@@ -1902,6 +1883,14 @@
 "eJ" = (
 /obj/structure/surface/table/reinforced/almayer_B,
 /obj/item/storage/donut_box,
+/obj/structure/machinery/door_control{
+	dir = 1;
+	id = "ext2";
+	name = "Door Release";
+	normaldoorcontrol = 1;
+	pixel_y = -20;
+	pixel_x = -10
+	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/living/kitchen)
 "eK" = (
@@ -2774,7 +2763,7 @@
 /area/forward_base/serica/living/kitchen)
 "gT" = (
 /obj/structure/machinery/door/poddoor/shutters/almayer/containment{
-	id = "Containment Cell 1";
+	id = "W_Containment Cell 1";
 	name = "\improper Containment Cell 1";
 	dir = 4
 	},
@@ -3013,6 +3002,11 @@
 	pixel_y = -18;
 	pixel_x = -14;
 	dir = 1
+	},
+/obj/effect/decal/large_stain{
+	layer = 2.52;
+	pixel_y = -23;
+	pixel_x = -8
 	},
 /turf/open/desert/rock,
 /area/template_noop)
@@ -3257,6 +3251,11 @@
 	pixel_x = -14;
 	dir = 1
 	},
+/obj/effect/decal/large_stain{
+	layer = 2.52;
+	pixel_y = -14;
+	pixel_x = -4
+	},
 /turf/open/desert/rock,
 /area/template_noop)
 "ic" = (
@@ -3288,7 +3287,11 @@
 /obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/ammo_casing/bullet,
-/obj/effect/spawner/random/gun/clf_primary/midchance,
+/obj/effect/decal/large_stain{
+	pixel_y = -18;
+	pixel_x = -14;
+	dir = 1
+	},
 /turf/open/desert/rock,
 /area/template_noop)
 "ih" = (
@@ -4061,6 +4064,11 @@
 "ki" = (
 /obj/structure/flora/bush/canyon/tree/alt2,
 /obj/effect/landmark/lv624/fog_blocker/short,
+/obj/effect/decal/large_stain{
+	layer = 2.52;
+	pixel_y = -23;
+	pixel_x = 3
+	},
 /turf/open/desert/dirt/desert_transition_edge1/northeast,
 /area/template_noop)
 "kj" = (
@@ -4137,6 +4145,10 @@
 	},
 /obj/item/clothing/glasses/welding{
 	pixel_x = -5;
+	pixel_y = -4
+	},
+/obj/item/device/lightreplacer{
+	pixel_x = 6;
 	pixel_y = -4
 	},
 /turf/open/floor/plating,
@@ -8607,7 +8619,7 @@
 	icon_state = "serica2";
 	dir = 4;
 	pixel_y = -14;
-	name = "USS Senica";
+	name = "USS Serica";
 	pixel_x = -10
 	},
 /turf/open/floor/almayer_hull,
@@ -8649,7 +8661,7 @@
 	icon_state = "serica3";
 	dir = 4;
 	pixel_y = -14;
-	name = "USS Senica";
+	name = "USS Serica";
 	pixel_x = -10
 	},
 /turf/open/floor/almayer_hull,
@@ -8700,7 +8712,7 @@
 	icon_state = "serica4";
 	dir = 4;
 	pixel_y = -14;
-	name = "USS Senica";
+	name = "USS Serica";
 	pixel_x = -10
 	},
 /turf/open/floor/almayer_hull,
@@ -8713,7 +8725,7 @@
 /obj/structure/prop/almayer/name_stencil{
 	icon_state = "serica5";
 	dir = 4;
-	name = "USS Senica";
+	name = "USS Serica";
 	pixel_y = -14;
 	pixel_x = -10
 	},
@@ -9049,7 +9061,7 @@
 	icon_state = "serica1";
 	dir = 4;
 	pixel_y = -3;
-	name = "USS Senica";
+	name = "USS Serica";
 	pixel_x = -10
 	},
 /turf/open/floor/almayer_hull,
@@ -10533,7 +10545,7 @@
 	id = "Biohazard Storage";
 	locked = 1;
 	name = "\improper Biohazard Storage Chamber";
-	dir = 2
+	dir = 4
 	},
 /obj/structure/pipes/standard/simple/hidden/supply/no_boom,
 /obj/structure/machinery/door/poddoor/shutters/almayer/containment{
@@ -10735,10 +10747,6 @@
 /turf/open/floor/carpet,
 /area/forward_base/serica/living/dorms)
 "zz" = (
-/obj/structure/stairs/multiz/up{
-	dir = 4;
-	layer = 1.5
-	},
 /obj/structure/stairs{
 	dir = 4
 	},
@@ -12961,7 +12969,7 @@
 /area/forward_base/serica/squads/upper)
 "ET" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/glass{
-	name = "\improper Rest and Relaxation Area"
+	name = "\improper Intel Storage"
 	},
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/command/securestorage)
@@ -13348,10 +13356,43 @@
 "FO" = (
 /turf/open/floor/almayer/no_build/test_floor4,
 /area/forward_base/serica/living/briefing)
+"FP" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 4;
+	id = "ext1"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
+"FQ" = (
+/obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
+	name = "\improper CMP Office"
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "test_warning_red"
+	},
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
+/area/forward_base/serica/shipboard/security)
+"FR" = (
+/obj/structure/closet/l3closet/scientist,
+/obj/structure/machinery/biohazard_lockdown{
+	pixel_y = -1;
+	pixel_x = 26
+	},
+/turf/open/floor/almayer/sterile_green_side/east,
+/area/forward_base/serica/medical/medical_science)
 "FS" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/almayer/orange/east,
 /area/forward_base/serica/hallways/deck1)
+"FT" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 2;
+	id = "ext3"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
 "FU" = (
 /obj/structure/platform/metal/almayer_smooth/north,
 /turf/open_space,
@@ -13380,6 +13421,14 @@
 	},
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/command/securestorage)
+"FY" = (
+/obj/structure/window/framed/almayer/hull,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	dir = 4;
+	id = "ext2"
+	},
+/turf/open/floor/plating,
+/area/caperiver/oob)
 "FZ" = (
 /obj/structure/machinery/cm_vending/clothing/tl{
 	pixel_x = -32;
@@ -13394,6 +13443,15 @@
 "Ga" = (
 /turf/open/floor/almayer,
 /area/forward_base/serica/engineering)
+"Gb" = (
+/obj/effect/decal/heavy_cable/cable_horizontal,
+/obj/structure/machinery/door_control{
+	name = "Dock Shutters";
+	id = "ert3_umbilical";
+	pixel_y = -24
+	},
+/turf/open/floor/plating/plating_catwalk,
+/area/forward_base/serica/hallways/deck3)
 "Gc" = (
 /obj/structure/surface/table/almayer,
 /obj/structure/machinery/line_nexter_control{
@@ -13441,7 +13499,7 @@
 	id = "Biohazard Storage";
 	name = "Biohazard Storage Control";
 	pixel_y = -12;
-	layer = 3.125;
+	layer = 3.20;
 	pixel_x = -14;
 	dir = 4
 	},
@@ -13457,7 +13515,8 @@
 	name = "Cell 1 Control";
 	pixel_y = 9;
 	dir = 4;
-	pixel_x = -14
+	pixel_x = -14;
+	layer = 3.20
 	},
 /obj/structure/machinery/door_control{
 	id = "W_Containment Cell 1";
@@ -13466,12 +13525,25 @@
 	req_one_access_txt = "19;28";
 	pixel_x = -32
 	},
-/obj/structure/machinery/biohazard_lockdown{
-	pixel_y = -1;
+/obj/structure/machinery/door_control{
+	id = "W_Containment_Cell_Umbilical_1";
+	name = "Umbilical Containment Connection Port";
+	pixel_y = 0;
+	req_one_access_txt = "19;28";
+	normaldoorcontrol = 4;
 	pixel_x = -32
 	},
 /turf/open/floor/almayer/sterile_green_side/west,
 /area/forward_base/serica/medical/medical_science)
+"Gg" = (
+/obj/structure/machinery/door_control{
+	id = "bot_uniforms";
+	name = "Uniform Vendor Lockdown";
+	pixel_y = 24;
+	req_access_txt = "31"
+	},
+/turf/open/floor/almayer/silver/northwest,
+/area/forward_base/serica/hallways/deck3)
 "Gh" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "W"
@@ -14074,7 +14146,7 @@
 	icon_state = "serica0";
 	dir = 4;
 	pixel_y = -3;
-	name = "USS Senica";
+	name = "USS Serica";
 	pixel_x = -10
 	},
 /turf/open/floor/almayer_hull,
@@ -14254,6 +14326,14 @@
 /turf/open/floor/almayer/green/north,
 /area/forward_base/serica/hallways/deck2)
 "ID" = (
+/obj/structure/machinery/door_control{
+	dir = 1;
+	id = "ext1";
+	name = "Door Release";
+	normaldoorcontrol = 1;
+	pixel_y = 23;
+	pixel_x = 23
+	},
 /turf/open/floor/almayer/sterile_green_side/east,
 /area/forward_base/serica/medical/morgue_storage)
 "IE" = (
@@ -17182,7 +17262,7 @@
 /area/forward_base/serica/command/cic)
 "SK" = (
 /obj/structure/machinery/door/airlock/almayer/research/glass/reinforced{
-	dir = 1;
+	dir = 4;
 	id = "Containment Cell 1";
 	locked = 1;
 	name = "\improper Containment Cell 1"
@@ -17980,6 +18060,14 @@
 /obj/item/reagent_container/glass/watertank,
 /obj/structure/sign/poster/art2{
 	pixel_y = 36
+	},
+/obj/structure/machinery/door_control{
+	dir = 1;
+	id = "ext2";
+	name = "Door Release";
+	normaldoorcontrol = 1;
+	pixel_y = 28;
+	pixel_x = 12
 	},
 /turf/open/floor/almayer/flooredge/north,
 /area/forward_base/serica/medical/medical_science)
@@ -18963,12 +19051,6 @@
 /turf/open/floor/almayer/sterile_green_side/north,
 /area/forward_base/serica/medical/operating_theatres)
 "YS" = (
-/obj/structure/machinery/door_control{
-	id = "Check";
-	name = "\improper Bunker checkpoint Lockdown";
-	pixel_y = 4;
-	pixel_x = -25
-	},
 /turf/open/floor/almayer/plating_striped/northwest,
 /area/forward_base/serica/hallways/deck1)
 "YT" = (
@@ -38678,7 +38760,7 @@ Iv
 ro
 mf
 Wm
-dd
+eC
 eC
 eC
 hk
@@ -85225,7 +85307,7 @@ aH
 aH
 TQ
 aH
-TQ
+FP
 aH
 aH
 aH
@@ -119263,10 +119345,10 @@ aH
 aH
 aH
 aH
-TQ
-TQ
-TQ
-TQ
+FY
+FY
+FY
+FY
 Me
 Me
 Me
@@ -120474,7 +120556,7 @@ wm
 fp
 cu
 Me
-vM
+Gg
 IH
 IH
 ts
@@ -121087,7 +121169,7 @@ YX
 YX
 Me
 xp
-cx
+qa
 zz
 Me
 Me
@@ -121536,7 +121618,7 @@ BG
 ud
 LO
 oT
-Oq
+FQ
 zU
 lm
 om
@@ -124767,7 +124849,7 @@ Me
 Ed
 CR
 CR
-CR
+Gb
 ze
 wR
 wR
@@ -125176,7 +125258,7 @@ jI
 qZ
 tm
 Da
-jI
+uo
 Cv
 vV
 Jk
@@ -126410,7 +126492,7 @@ By
 aH
 aB
 ax
-TQ
+FT
 Nk
 fI
 Nk
@@ -126614,7 +126696,7 @@ BJ
 aH
 Qs
 az
-TQ
+FT
 Nk
 Wf
 fI
@@ -126818,14 +126900,14 @@ Pm
 aH
 Qs
 az
-TQ
+FT
 eI
 Nk
 Nk
 rU
 hf
-cM
 em
+FR
 cM
 tb
 zD

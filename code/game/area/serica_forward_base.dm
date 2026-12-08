@@ -1,3 +1,8 @@
+/area/forward_base/serica
+	ambience_exterior = AMBIENCE_ALMAYER
+	ceiling_muffle = FALSE
+	soundscape_interval = 30
+
 /area/forward_base/serica/command
 	minimap_color = MINIMAP_AREA_COMMAND
 
@@ -5,11 +10,15 @@
 	name = "\improper USS Serica - Combat Information Center"
 	icon_state = "cic"
 	flags_area = AREA_NOBURROW|AREA_NOTUNNEL
+	soundscape_playlist = SCAPE_PL_CIC
+	soundscape_interval = 50
 
 /area/forward_base/serica/command/cic_equipment
 	name = "\improper USS Serica - Senior Officer Equipment Rooms"
 	icon_state = "cic"
 	flags_area = AREA_NOBURROW|AREA_NOTUNNEL
+	soundscape_playlist = SCAPE_PL_CIC
+	soundscape_interval = 50
 
 /area/forward_base/serica/command/corporateliaison
 	name = "\improper USS Serica - Corporate Liaison Office"
@@ -18,10 +27,14 @@
 /area/forward_base/serica/command/securestorage
 	name = "\improper USS Serica - Intel Offices"
 	icon_state = "corporatespace"
+	soundscape_playlist = SCAPE_PL_ARES
+	soundscape_interval = 120
 
 /area/forward_base/serica/engineering
 	name = "\improper USS Serica - Engineering"
 	icon_state = "lowerengineering"
+	soundscape_playlist = SCAPE_PL_ENG
+	soundscape_interval = 15
 
 /area/forward_base/serica/engineering/synth
 	name = "\improper USS Serica - Synth Storage"
@@ -71,6 +84,8 @@
 
 /area/forward_base/serica/medical
 	minimap_color = MINIMAP_AREA_MEDBAY
+	soundscape_playlist = SCAPE_PL_ELEVATOR_MUSIC
+	soundscape_interval = 120
 
 /area/forward_base/serica/medical/chemistry
 	name = "\improper USS Serica - Chemical Laboratory"
@@ -117,3 +132,5 @@
 /area/forward_base/serica/underdeck/hangar
 	name = "\improper USS Serica - Hangar"
 	icon_state = "hangar"
+	soundscape_playlist = SCAPE_PL_HANGAR
+	soundscape_interval = 50

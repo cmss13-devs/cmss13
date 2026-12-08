@@ -10916,7 +10916,7 @@
 "zh" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/machinery/door/airlock/multi_tile/almayer/glass{
-	name = "\improperDorms"
+	name = "\improper Dorms"
 	},
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/living/dorms)

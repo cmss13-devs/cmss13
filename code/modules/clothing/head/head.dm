@@ -553,7 +553,7 @@ GLOBAL_LIST_INIT(allowed_hat_items, list(
 	flags_equip_slot = SLOT_EAR
 
 /obj/item/clothing/ears/headset/unique_action(mob/user)
-	to_chat(user, SPAN_NOTICE("You adjust [src] for to fit over your headwear."))
+	to_chat(user, SPAN_NOTICE("You adjust [src] to fit over your headwear."))
 	playsound(user, 'sound/machines/click.ogg', 25, 1)
 	user.put_in_hands(new /obj/item/clothing/head/headset(user))
 	qdel(src)

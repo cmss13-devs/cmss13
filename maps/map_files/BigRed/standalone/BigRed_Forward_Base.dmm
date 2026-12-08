@@ -2566,7 +2566,7 @@
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/living/briefing)
 "hA" = (
-/obj/structure/largecrate/random/case/small,
+/obj/structure/machinery/vending/gum,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/hallways/lower/port_midship_hallway)
 "hB" = (

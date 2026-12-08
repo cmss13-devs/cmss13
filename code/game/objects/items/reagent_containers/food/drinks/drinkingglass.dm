@@ -737,3 +737,8 @@
 	. = ..()
 	reagents.add_reagent("cola", 50)
 	on_reagent_change()
+
+/obj/item/reagent_container/food/drinks/drinkingglass/milkshake/Initialize()
+	. = ..()
+	reagents.add_reagent("milkshake", 50)
+	on_reagent_change()

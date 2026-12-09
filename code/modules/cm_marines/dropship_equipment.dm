@@ -761,7 +761,7 @@
 
 /obj/structure/dropship_equipment/electronics/targeting_system
 	name = "\improper AN/AAQ-178 Weapon Targeting System"
-	fabricator_summary = "Improves weapon accuracy and reduces direct fire travel time while enabled."
+	fabricator_summary = "Improves weapon accuracy and reduces direct fire travel time while enabled. Does not stack with itself."
 	shorthand = "Targeting"
 	icon_state = "targeting_system"
 	desc = "A targeting system for dropships. It improves firing accuracy on laser targets. Fits on electronics attach points. You need a powerloader to lift this."

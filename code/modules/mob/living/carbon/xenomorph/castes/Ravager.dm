@@ -1,5 +1,16 @@
 /datum/caste_datum/ravager
 	caste_type = XENO_CASTE_RAVAGER
+	playstyle = "Each slash cuts 3 seconds from Charge's cooldown. Use Empower in a crowd to enhance Charge and Scissor Cut."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab,
+		/datum/action/xeno_action/activable/pounce/charge,
+		/datum/action/xeno_action/onclick/empower,
+		/datum/action/xeno_action/activable/scissor_cut,
+	)
 	tier = 3
 
 	melee_damage_lower = XENO_DAMAGE_TIER_6
@@ -52,16 +63,6 @@
 	claw_type = CLAW_TYPE_VERY_SHARP
 	fire_immunity = FIRE_IMMUNITY_NO_DAMAGE|FIRE_IMMUNITY_XENO_FRENZY
 
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/activable/pounce/charge,
-		/datum/action/xeno_action/onclick/empower,
-		/datum/action/xeno_action/activable/scissor_cut,
-	)
 
 	icon_xeno = 'icons/mob/xenos/castes/tier_3/ravager.dmi'
 	icon_xenonid = 'icons/mob/xenonids/castes/tier_3/ravager.dmi'
@@ -88,6 +89,9 @@
 	if(isxeno(user) || isobserver(user))
 		. += "[SPAN_DANGER("This one's dangerous claws make it very risky to tackle hosts.")]"
 
+#define RAVAGER_SUPER_EMPOWER_DURATION 5 SECONDS
+#define RAVAGER_WEAKER_SUPER_EMPOWER_DURATION 1.5 SECONDS
+
 // Mutator delegate for base ravager
 /datum/behavior_delegate/ravager_base
 	var/shield_decay_time = 15 SECONDS // Time in deciseconds before our shield decays
@@ -97,6 +101,13 @@
 	var/empower_targets = 0
 	var/super_empower_threshold = 3
 	var/dmg_buff_per_target = 2
+	var/mid_charge = FALSE
+
+	// Used by append_to_start()
+	var/empower_check
+	var/empower_range = 0
+	var/max_empower_targets = 0
+	var/super_empower_start_time = -1
 
 /datum/behavior_delegate/ravager_base/melee_attack_modify_damage(original_damage, mob/living/carbon/carbon)
 	var/damage_plus
@@ -113,14 +124,21 @@
 		charge_used.reduce_cooldown(slash_charge_cdr)
 
 /datum/behavior_delegate/ravager_base/append_to_stat()
+	ats_ravager()
 	. = list()
-	var/shield_total = 0
-	for(var/datum/xeno_shield/xeno_shield in bound_xeno.xeno_shields)
-		if(xeno_shield.shield_source == XENO_SHIELD_SOURCE_RAVAGER)
-			shield_total += xeno_shield.amount
-
-	. += "Empower Shield: [shield_total]"
 	. += "Bonus Slash Damage: [dmg_buff_per_target * empower_targets]"
+	. += "Empower Range: [empower_range] Tiles."
+	. += "Super Empower Threshold: [empower_targets]/[super_empower_threshold]"
+	. += ""
+	if(empower_check)
+		. += "Charge CD reduction per Slash: [slash_charge_cdr/10] Seconds"
+		. += "Super Empower Duration: [((RAVAGER_SUPER_EMPOWER_DURATION + RAVAGER_WEAKER_SUPER_EMPOWER_DURATION) - (world.time - super_empower_start_time)) / 10] Seconds"
+
+/datum/behavior_delegate/ravager_base/proc/ats_ravager()
+	var/datum/action/xeno_action/onclick/empower/ability_action = get_action(bound_xeno, /datum/action/xeno_action/onclick/empower)
+	max_empower_targets = ability_action.max_targets
+	empower_check = (empower_targets >= super_empower_threshold)
+	empower_range = ability_action.empower_range
 
 /datum/behavior_delegate/ravager_base/on_life()
 	var/datum/xeno_shield/rav_shield
@@ -226,7 +244,6 @@
 	xeno.emote("tail")
 
 	var/accumulative_health = 0
-	var/list/telegraph_atom_list = list()
 
 	for(var/mob/living/mob in mobs_in_range)
 		if(behavior.empower_targets >= max_targets)
@@ -238,7 +255,8 @@
 
 		behavior.empower_targets++
 		accumulative_health += shield_per_human
-		telegraph_atom_list += new /obj/effect/xenomorph/xeno_telegraph/red(mob.loc, 1 SECONDS)
+		var/obj/effect/xenomorph/xeno_telegraph/attack/empower/mark = new(mob, 1 SECONDS)
+		mark.show_on_target(mob)
 		shake_camera(mob, 2, 1)
 
 	accumulative_health += main_empower_base_shield
@@ -246,23 +264,28 @@
 	xeno.add_xeno_shield(accumulative_health, XENO_SHIELD_SOURCE_RAVAGER)
 	xeno.overlay_shields()
 	if(behavior.empower_targets >= behavior.super_empower_threshold) //you go in deep you reap the rewards
-		super_empower(xeno, behavior.empower_targets)
+		super_empower(xeno, behavior)
 
-/datum/action/xeno_action/onclick/empower/proc/super_empower(mob/living/carbon/xenomorph/xeno)
-	var/datum/behavior_delegate/ravager_base/behavior = xeno.behavior_delegate
-	if(!behavior)
-		return
-
+/datum/action/xeno_action/onclick/empower/proc/super_empower(mob/living/carbon/xenomorph/xeno, datum/behavior_delegate/ravager_base/behavior)
 	xeno.visible_message(SPAN_DANGER("[xeno] glows an eerie red as it empowers further with the strength of [behavior.empower_targets] hostiles!"), SPAN_XENOHIGHDANGER("We begin to glow an eerie red, empowered by the [behavior.empower_targets] enemies!"))
 	xeno.emote("roar")
 
+	behavior.super_empower_start_time = world.time
+
+	var/datum/action/xeno_action/activable/pounce/charge/buffed_charge = get_action(xeno, /datum/action/xeno_action/activable/pounce/charge)
+	buffed_charge.display_buffed = TRUE
+
+	var/datum/action/xeno_action/activable/scissor_cut/buffed_scissor = get_action(xeno, /datum/action/xeno_action/activable/scissor_cut)
+	buffed_scissor.display_buffed = TRUE
+
+	update_button_icon()
 	var/color = "#FF0000"
 	var/alpha = 70
 	color += num2text(alpha, 2, 16)
 	xeno.add_filter("empower_rage", 1, list("type" = "outline", "color" = color, "size" = 3))
 	ADD_TRAIT(xeno, TRAIT_ABILITY_SUPER_EMPOWER, TRAIT_SOURCE_ABILITY("super_empower"))
 
-	addtimer(CALLBACK(src, PROC_REF(weaken_superbuff), xeno), 5 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(weaken_superbuff), xeno), RAVAGER_SUPER_EMPOWER_DURATION)
 
 /datum/action/xeno_action/onclick/empower/proc/weaken_superbuff(mob/living/carbon/xenomorph/xeno)
 
@@ -272,7 +295,7 @@
 	color += num2text(alpha, 2, 16)
 	xeno.add_filter("empower_rage", 1, list("type" = "outline", "color" = color, "size" = 3))
 
-	addtimer(CALLBACK(src, PROC_REF(remove_superbuff), xeno), 1.5 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(remove_superbuff), xeno), RAVAGER_WEAKER_SUPER_EMPOWER_DURATION)
 
 /datum/action/xeno_action/onclick/empower/proc/remove_superbuff(mob/living/carbon/xenomorph/xeno)
 	var/datum/behavior_delegate/ravager_base/behavior = xeno.behavior_delegate
@@ -280,6 +303,13 @@
 		return
 
 	behavior.empower_targets = 0
+	behavior.super_empower_start_time = -1
+
+	var/datum/action/xeno_action/activable/pounce/charge/buffed_charge = get_action(xeno, /datum/action/xeno_action/activable/pounce/charge)
+	buffed_charge.display_buffed = FALSE
+
+	var/datum/action/xeno_action/activable/scissor_cut/buffed_scissor = get_action(xeno, /datum/action/xeno_action/activable/scissor_cut)
+	buffed_scissor.display_buffed = FALSE
 
 	REMOVE_TRAIT(xeno, TRAIT_ABILITY_SUPER_EMPOWER, TRAIT_SOURCE_ABILITY("super_empower"))
 	xeno.visible_message(SPAN_DANGER("[xeno]'s glow slowly dims."), SPAN_XENOHIGHDANGER("Our glow fades away, the power leaving our form!"))
@@ -311,6 +341,19 @@
 		return FALSE
 
 // Supplemental behavior for our charge
+/datum/action/xeno_action/activable/pounce/charge/register_launch_effects(mob/living/carbon/xenomorph/xeno)
+	if(!HAS_TRAIT(xeno, TRAIT_ABILITY_SUPER_EMPOWER))
+		return ..()
+	RegisterSignal(xeno, COMSIG_MOVABLE_MOVED, PROC_REF(show_charge_trail))
+
+/datum/action/xeno_action/activable/pounce/charge/proc/show_charge_trail(mob/living/carbon/xenomorph/xeno, atom/old_loc)
+	SIGNAL_HANDLER
+	if(!isturf(old_loc) || old_loc == xeno.loc || !xeno.launch_metadata)
+		return
+	if(!xeno.launch_metadata.dist)
+		new /obj/effect/overlay/temp/xeno_dash_smoke/large(old_loc)
+	new /obj/effect/overlay/afterimage(old_loc, xeno)
+
 /datum/action/xeno_action/activable/pounce/charge/additional_effects(mob/living/living)
 	var/mob/living/carbon/human/human = living
 	var/mob/living/carbon/xenomorph/xeno = owner
@@ -325,6 +368,7 @@
 	xeno.visible_message(SPAN_XENODANGER("[xeno] uses its shield to bash [human] as it charges at them!"), SPAN_XENODANGER("We use our shield to bash [human] as we charge at them!"))
 	human.apply_effect(behavior.knockdown_amount, WEAKEN)
 	human.attack_alien(xeno, rand(xeno.melee_damage_lower, xeno.melee_damage_upper), unblockable=TRUE)
+	display_buffed = FALSE
 	REMOVE_TRAIT(xeno, TRAIT_ABILITY_POUNCE_CHARGE, TRAIT_SOURCE_ABILITY("pounce_charge"))
 
 	var/facing = get_dir(xeno, human)
@@ -342,9 +386,10 @@
 	var/facing = Get_Compass_Dir(ravager_user, target_atom)
 	var/turf/turf = ravager_user.loc
 	var/turf/temp = ravager_user.loc
-	var/list/telegraph_atom_list = list()
+	var/is_empowered = HAS_TRAIT(ravager_user, TRAIT_ABILITY_SUPER_EMPOWER)
+	var/telegraph_type = is_empowered ? /obj/effect/xenomorph/xeno_telegraph/attack/scissor_cut/empowered : /obj/effect/xenomorph/xeno_telegraph/attack/scissor_cut
 
-	for(var/step in 0 to 3)
+	for(var/step in 1 to cut_range)
 		temp = get_step(turf, facing)
 		if(facing in GLOB.diagonals) // check if it goes through corners
 			var/reverse_face = GLOB.reverse_dir[facing]
@@ -376,7 +421,7 @@
 
 		turf = temp
 		target_turfs += turf
-		telegraph_atom_list += new /obj/effect/xenomorph/xeno_telegraph/red(turf, 0.25 SECONDS)
+		new telegraph_type(turf, 0.45 SECONDS)
 
 	// Extract our 'optimal' turf, if it exists
 	if(length(target_turfs) >= 2)
@@ -399,11 +444,12 @@
 			if(ravager_user.can_not_harm(carbon_target))
 				continue
 			ravager_user.flick_attack_overlay(carbon_target, "slash")
-			carbon_target.apply_armoured_damage(damage, ARMOR_MELEE, BRUTE)
+			carbon_target.apply_armoured_damage(base_damage, ARMOR_MELEE, BRUTE)
 			playsound(get_turf(carbon_target), "alien_claw_flesh", 30, TRUE)
 
-			if(HAS_TRAIT(ravager_user, TRAIT_ABILITY_SUPER_EMPOWER))
+			if(is_empowered)
 				new /datum/effects/xeno_slow/superslow(carbon_target, ravager_user, ttl = superslow_duration)
+				display_buffed = FALSE
 
 	apply_cooldown()
 	return ..()

@@ -227,6 +227,9 @@
 /turf/proc/update_vis_contents()
 	if(!istransparentturf(src))
 		return
+	if(SSatoms.initialized == INITIALIZATION_INSSATOMS)
+		SSatoms.late_loaders |= src
+		return
 
 	vis_contents.Cut()
 	for(var/obj/vis_contents_holder/holder in src)
@@ -267,7 +270,7 @@
 	changing_turf = FALSE
 	for(var/cleanable_type in cleanables)
 		var/obj/effect/decal/cleanable/C = cleanables[cleanable_type]
-		C.cleanup_cleanable()
+		C.cleanup_cleanable(override=TRUE)
 
 	var/turf/above = SSmapping.get_turf_above(src)
 	var/turf/below = SSmapping.get_turf_below(src)
@@ -608,6 +611,10 @@
 		new_self.reconsider_lights()
 
 	new_self.levelupdate()
+	if(!istransparentturf(new_self))
+		for(var/obj/vis_contents_holder/thing in new_self.contents)
+			src.contents -= thing
+			QDEL_NULL(thing)
 	return new_self
 
 //If you modify this function, ensure it works correctly with lateloaded map templates.
@@ -615,7 +622,7 @@
 	return // Placeholder. This is mostly used by /tg/ code for atmos updates
 
 // Take off the top layer turf and replace it with the next baseturf down
-/turf/proc/ScrapeAway(amount=1, flags)
+/turf/proc/ScrapeAway(amount=1, flags) //
 	if(!amount)
 		return
 	if(length(baseturfs))
@@ -1023,4 +1030,3 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 /turf/proc/is_signal_obstructed()
 	var/area/laser_area = get_area(src)
 	return !istype(laser_area) || CEILING_IS_PROTECTED(laser_area.ceiling, CEILING_PROTECTION_TIER_2)
-

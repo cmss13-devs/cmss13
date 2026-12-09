@@ -1,5 +1,5 @@
 import { useBackend } from 'tgui/backend';
-import { Box } from 'tgui/components';
+import { Box, Icon } from 'tgui/components';
 import { ByondUi } from 'tgui/components';
 
 import { MfdPanel, type MfdProps } from './MultifunctionDisplay';
@@ -12,16 +12,34 @@ export const MapMfdPanel = (props: MfdProps) => {
   return (
     <MfdPanel
       panelStateId={props.panelStateId}
+      color={props.color}
       topButtons={[
         {
-          children: data.ceiling_overlay_enabled ? 'CEILING ON' : 'CEILING OFF',
-          onClick: () => act('toggle-ceiling-overlay'),
+          children: 'CEIL',
+          onClick: () => act('tacmap-ceiling-toggle'),
+        },
+        {
+          children: 'TACT',
+          onClick: () => act('tacmap-drawing-toggle'),
+        },
+        {},
+        {},
+        {
+          children: <Icon name="arrow-up" />,
+          onClick: () => act('tacmap-up'),
         },
       ]}
       bottomButtons={[
         {
           children: 'EXIT',
           onClick: () => setPanelState(''),
+        },
+        {},
+        {},
+        {},
+        {
+          children: <Icon name="arrow-down" />,
+          onClick: () => act('tacmap-down'),
         },
       ]}
     >
@@ -35,6 +53,7 @@ const MapPanel = () => {
   return (
     <Box className="NavigationMenu">
       <ByondUi
+        key={data.tactical_map_ref}
         winsetParams={{
           id: data.tactical_map_ref,
           type: 'map',

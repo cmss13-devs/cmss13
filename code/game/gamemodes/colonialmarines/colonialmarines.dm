@@ -19,7 +19,7 @@
 	required_players = 1 //Need at least one player, but really we need 2.
 	monkey_amount = 5
 	corpses_to_spawn = 0
-	flags_round_type = MODE_INFESTATION|MODE_FOG_ACTIVATED|MODE_NEW_SPAWN
+	flags_round_type = MODE_INFESTATION|MODE_FOG_ACTIVATED|MODE_NEW_SPAWN|MODE_SUNSET
 	static_comms_amount = 2
 	var/round_status_flags
 	var/next_stat_check = 0
@@ -30,11 +30,6 @@
 	 * How long, after first drop, should the resin protection in proximity to the selected LZ last
 	 */
 	var/near_lz_protection_delay = 8 MINUTES
-
-
-/* Pre-pre-startup */
-/datum/game_mode/colonialmarines/can_start(bypass_checks = FALSE)
-	return TRUE
 
 /datum/game_mode/colonialmarines/announce()
 	to_chat_spaced(world, type = MESSAGE_TYPE_SYSTEM, html = SPAN_ROUNDHEADER("The current map is - [SSmapping.configs[GROUND_MAP].map_name]!"))
@@ -504,7 +499,7 @@
 		new_order.approvedby = MAIN_AI_SYSTEM
 		GLOB.supply_controller.shoppinglist += new_order
 		for(var/obj/structure/machinery/medical_pod/autodoc/target in GLOB.machines)
-			if(is_mainship_level(target.z))
+			if(is_mainship_level(target.z) || istype(get_area(target), /area/forward_base))
 				target.skilllock = SKILL_SURGERY_DEFAULT // lowers skill-lock to 0
 		ai_silent_announcement("WARNING: Cryopod release cycle DELAYED for MEDICAL PERSONNEL. Releasing Emergency Override Disks for AUTODOC Systems.", ".G")
 		return log_admin("No Shipside Doctor found = Autodoc Upgrade Supplies ordered and AutoDoc skill locks released.")
@@ -710,6 +705,7 @@
 
 	if(SShijack?.sd_detonated)
 		round_finished = MODE_INFESTATION_DRAW_DEATH // Self destruction.
+		GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SELF_DESTRUCTION)
 		return
 	if(SShijack.withdrawal_end_time)
 		return
@@ -730,6 +726,7 @@
 		else
 			SSticker.roundend_check_paused = TRUE
 			round_finished = MODE_INFESTATION_M_MAJOR //Humans destroyed the xenomorphs.
+			GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNRISE) //the new sun
 			ares_conclude()
 			end_of_round_ert()
 
@@ -795,6 +792,7 @@
 	else
 		round_finished = MODE_INFESTATION_M_MINOR
 	log_game("Distress Signal Hive collapse!")
+	GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNRISE)
 
 /**
  * Checks if the round is over

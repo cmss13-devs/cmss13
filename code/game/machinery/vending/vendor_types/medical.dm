@@ -566,6 +566,8 @@
 		return
 	if(Check_WO())
 		return
+	if(istype(get_area(src), /area/forward_base))
+		return
 	var/turf/location = get_turf(src)
 	if(location && is_ground_level(location.z))
 		random_unstock()
@@ -749,7 +751,11 @@
 		list("Fire Extinguisher (portable)", 5, /obj/item/tool/extinguisher/mini, VENDOR_ITEM_REGULAR),
 		list("Ointment", floor(scale * 8), /obj/item/stack/medical/ointment, VENDOR_ITEM_REGULAR),
 		list("Roll of Gauze", floor(scale * 8), /obj/item/stack/medical/bruise_pack, VENDOR_ITEM_REGULAR),
-		list("Splints", floor(scale * 8), /obj/item/stack/medical/splint, VENDOR_ITEM_REGULAR)
+		list("Splints", floor(scale * 8), /obj/item/stack/medical/splint, VENDOR_ITEM_REGULAR),
+
+		list("MEDICHEW GUM", -1, null, null),
+		list("Caffeine Medichew", 6,/obj/item/storage/gum/medichew/caffeine, VENDOR_ITEM_REGULAR),
+		list("Nicotine Medichew", 6, /obj/item/storage/gum/medichew/nicotine, VENDOR_ITEM_REGULAR),
 	)
 
 /obj/structure/machinery/cm_vending/sorted/medical/marinemed/antag

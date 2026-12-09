@@ -17,11 +17,11 @@
 	var/datum/internal_organ/brain/patient_brain = patient.internal_organs_by_name["brain"]
 	if(!patient_brain || patient_brain.robotic == ORGAN_ROBOT)
 		return FALSE
+	if(dmg_max && patient_brain.damage > dmg_max) //need to fix the hematoma first
+		return FALSE
 	if(patient.disabilities & (NERVOUS|DISABILITY_MUTE|DISABILITY_DEAF)) //if people want to start out with disabilities and change their mind later they don't need brain damage to remove them.
 		return TRUE
-	if(patient_brain.damage <= dmg_min)
-		return FALSE
-	if(dmg_max && patient_brain.damage > dmg_max)
+	else if(patient_brain.damage <= dmg_min)
 		return FALSE
 	return TRUE
 
@@ -59,12 +59,12 @@
 			SPAN_NOTICE("You pull out some extra, tiny, loose pieces of bone that were rattling around in [target]'s skull."),
 			SPAN_NOTICE("After you insisted something was still there, [user] pulls out some extra, tiny, loose pieces of bone that were rattling around in your skull."),
 			SPAN_NOTICE("[user] pulls out some extra, tiny, loose pieces of bone that were rattling around in [target]'s skull."))
-	if(target.sdisabilities & DISABILITY_MUTE) ////My self esteem emphatically dramatically improved since I was dumb!
+	if(target.sdisabilities & DISABILITY_MUTE) //My self esteem emphatically dramatically improved since I was dumb!
 		user.affected_message(target,
 			SPAN_NOTICE("You finish extracting fragments of bone that were piercing [target]'s Broca's and Wernicke's area."),
 			SPAN_NOTICE("[user] finishes extracting fragments of bone that were piercing your Broca's and Wernicke's area and prevented you from speaking."),
 			SPAN_NOTICE("[user] finishes extracting fragments of bone that were piercing [target]'s Broca's and Wernicke's area."))
-	if(target.sdisabilities & DISABILITY_DEAF) ///Wait, I can hear, now?
+	if(target.sdisabilities & DISABILITY_DEAF) //Wait, I can hear, now?
 		user.affected_message(target,
 			SPAN_NOTICE("You finish extracting fragments of bone that were piercing [target]'s auditory cortex."),
 			SPAN_NOTICE("[user] finishes extracting fragments of bone that were piercing your auditory cortex and causing your severe tinnitus."),
@@ -89,15 +89,16 @@
 	target.sdisabilities &= ~DISABILITY_DEAF
 	target.sdisabilities &= ~DISABILITY_MUTE
 	target.jitteriness = 0
+	target.update_surgery_overlays()
 	target.pain.recalculate_pain()
 
 	log_interact(user, target, "[key_name(user)] finished taking bone chips out of [key_name(target)]'s brain with [tool], finishing [surgery].")
 
-/datum/surgery_step/remove_bone_chips/failure(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+/datum/surgery_step/remove_bone_chips/failure(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
 	user.affected_message(target,
-		SPAN_WARNING("Your hand slips, tearing a blood vessel in [target]'s [surgery.affected_limb.display_name] with [tool], causing internal bleeding! Blood gushes everywhere!"),
-		SPAN_WARNING("[user]'s hand slips, tearing a blood vessel in your [surgery.affected_limb.display_name] with [tool], causing internal bleeding! Blood gushes everywhere!"),
-		SPAN_WARNING("[user]'s hand slips, tearing a blood vessel in [target]'s [surgery.affected_limb.display_name] with [tool], causing internal bleeding! Blood gushes everywhere!"))
+		SPAN_WARNING("Your hand slips, tearing a blood vessel in [target]'s [surgery.affected_limb.display_name] with [tool], causing internal bleeding! Blood gushes all over and fills the surgical site!"),
+		SPAN_WARNING("[user]'s hand slips, tearing a blood vessel in your [surgery.affected_limb.display_name] with [tool], causing internal bleeding! Blood gushes all over and fills the surgical site!"),
+		SPAN_WARNING("[user]'s hand slips, tearing a blood vessel in [target]'s [surgery.affected_limb.display_name] with [tool], causing internal bleeding! Blood gushes all over and fills the surgical site!"))
 
 	log_interact(user, target, "[key_name(user)] failed to take the bone chips out of [key_name(target)]'s brain with [tool], possibly aborting [surgery].")
 
@@ -112,6 +113,8 @@
 	var/datum/wound/internal_bleeding/int_bleeding = new (0)
 	surgery.affected_limb.add_bleeding(int_bleeding, TRUE)
 	surgery.affected_limb.wounds += int_bleeding
+	surgery.affected_limb.incision_int_bleeding_flag_check()
+	target.update_surgery_overlays()
 	target.apply_damage(5, BRUTE, target_zone)
 	surgery.affected_limb.add_bleeding(null, FALSE, 15)
 	return FALSE
@@ -146,11 +149,14 @@
 
 	var/datum/internal_organ/brain/patient_brain = target.internal_organs_by_name["brain"]
 	if(patient_brain && patient_brain.damage >= BONECHIPS_MAX_DAMAGE) // severe brain damage won't be fixed by curing the hematoma
-		patient_brain.damage = BONECHIPS_MAX_DAMAGE
+		patient_brain.damage = BONECHIPS_MAX_DAMAGE //there's still chips in there, doc
+		if(target.stat == CONSCIOUS)
+			to_chat(target, SPAN_NOTICE("The agonizing pressure in your skull releases, but you still feel something rattling in there!"))
 
-	if(target.stat == CONSCIOUS)
+	else if(target.stat == CONSCIOUS)
 		to_chat(target, SPAN_NOTICE("The agonizing pressure in your skull releases."))
 
+	target.update_surgery_overlays()
 	target.pain.recalculate_pain()
 
 /datum/surgery_step/treat_hematoma/failure(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
@@ -161,6 +167,7 @@
 		SPAN_WARNING("[user]'s hand slips, bruising [target]'s brain with [tool]!"))
 
 	patient_brain.take_damage(10, FALSE)
+	target.update_surgery_overlays()
 	log_interact(user, target, "[key_name(user)] failed to mend the hematoma in [key_name(target)]'s brain with [tool], aborting [surgery].")
 
 	return FALSE

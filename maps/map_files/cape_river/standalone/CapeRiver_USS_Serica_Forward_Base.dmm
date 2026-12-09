@@ -12694,13 +12694,6 @@
 	phone_id = "Senior Enlisted Advisor's Office";
 	pixel_x = -7
 	},
-/obj/structure/machinery/door_control{
-	id = "SEA Office Shutters";
-	name = "SEA Office Shutters";
-	pixel_y = -1;
-	pixel_x = 6;
-	req_one_access_txt = "19;29"
-	},
 /obj/item/paper_bin/uscm{
 	pixel_y = 19;
 	pixel_x = -5
@@ -16783,7 +16776,7 @@
 "MD" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/marine{
 	name = "\improper Squad Specialist Preparations";
-	req_one_access = list(14)
+	req_one_access = list(13)
 	},
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/squads/lower)
@@ -18721,10 +18714,14 @@
 /area/forward_base/serica/command/cic)
 "SG" = (
 /obj/structure/machinery/cm_vending/sorted/attachments/squad{
-	pixel_y = -15
+	pixel_y = -15;
+	req_access = null;
+	req_one_access = null
 	},
 /obj/structure/machinery/cm_vending/sorted/attachments/squad{
-	pixel_y = 15
+	pixel_y = 15;
+	req_access = null;
+	req_one_access = null
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/lower)
@@ -19231,11 +19228,15 @@
 /area/forward_base/serica/engineering/synth)
 "UJ" = (
 /obj/structure/machinery/cm_vending/sorted/attachments/squad{
-	pixel_x = -15
+	pixel_x = -15;
+	req_access = null;
+	req_one_access = null
 	},
 /obj/structure/machinery/cm_vending/sorted/attachments/squad{
 	pixel_x = 15;
-	density = 0
+	density = 0;
+	req_access = null;
+	req_one_access = null
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/lower)

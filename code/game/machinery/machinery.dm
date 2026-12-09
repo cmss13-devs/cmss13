@@ -114,6 +114,7 @@ Class Procs:
 	var/is_on = TRUE
 	/// The last calculate_current_power_usage when update_use_power was called
 	var/last_power_usage = 0
+	var/tacmap_icon
 
 /obj/structure/machinery/vv_get_dropdown()
 	. = ..()
@@ -137,6 +138,8 @@ Class Procs:
 	var/area/A = get_area(src)
 	if(A)
 		A.add_machine(src) //takes care of adding machine's power usage
+	if(tacmap_icon)
+		SSminimaps.add_marker(src, MINIMAP_FLAG_ALL, image('icons/UI_icons/map_blips.dmi', null, tacmap_icon))
 
 /obj/structure/machinery/Destroy()
 	GLOB.machines -= src
@@ -145,6 +148,7 @@ Class Procs:
 	if(breaker_switch)
 		breaker_switch.machinery_list -= src
 		breaker_switch = null
+	QDEL_NULL_LIST(component_parts)
 	. = ..()
 
 /obj/structure/machinery/initialize_pass_flags(datum/pass_flags_container/PF)
@@ -325,6 +329,8 @@ Class Procs:
 		if(I.reliability != 100 && crit_fail)
 			I.crit_fail = 1
 		I.forceMove(loc)
+	component_parts?.Cut()
+	component_parts = null
 	qdel(src)
 	return 1
 

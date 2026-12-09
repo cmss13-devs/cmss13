@@ -3,6 +3,7 @@
 	desc = "A tree shaped node that has liquid plasma dripping around it."
 	health = 400
 	icon_state =  "recovery_plasma"
+	minimap_icon = "recovery_node"
 	var/replenish_amount = 75
 	COOLDOWN_DECLARE(last_replenish)
 
@@ -11,10 +12,6 @@
 	update_minimap_icon()
 	RegisterSignal(SSdcs, COMSIG_GLOB_BOOST_XENOMORPH_WALLS, PROC_REF(enable_boost))
 	RegisterSignal(SSdcs, COMSIG_GLOB_STOP_BOOST_XENOMORPH_WALLS, PROC_REF(disable_boost))
-
-/obj/effect/alien/resin/special/plasma_tree/proc/update_minimap_icon()
-	SSminimaps.remove_marker(src)
-	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/UI_icons/map_blips.dmi', null, "recovery_node"))
 
 /obj/effect/alien/resin/special/plasma_tree/get_examine_text(mob/user)
 	. = ..()
@@ -64,6 +61,7 @@
 	desc = "A warm, soothing light source that pulsates with a faint hum."
 	icon_state = "recovery"
 	health = 400
+	minimap_icon = "recovery_node"
 	var/heal_amount = 20
 	COOLDOWN_DECLARE(last_heal)
 
@@ -72,10 +70,6 @@
 	update_minimap_icon()
 	RegisterSignal(SSdcs, COMSIG_GLOB_BOOST_XENOMORPH_WALLS, PROC_REF(enable_boost))
 	RegisterSignal(SSdcs, COMSIG_GLOB_STOP_BOOST_XENOMORPH_WALLS, PROC_REF(disable_boost))
-
-/obj/effect/alien/resin/special/recovery/proc/update_minimap_icon()
-	SSminimaps.remove_marker(src)
-	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/UI_icons/map_blips.dmi', null, "recovery_node"))
 
 /obj/effect/alien/resin/special/recovery/Destroy()
 	. = ..()

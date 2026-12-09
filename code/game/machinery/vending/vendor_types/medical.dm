@@ -821,15 +821,17 @@
 	untippable = TRUE
 
 	listed_products = list(
-		list("SUPPLIES", -1, null, null),
+		list("AUTOINJECTORS", -1, null, null),
 		list("First-Aid Autoinjector", 2, /obj/item/reagent_container/hypospray/autoinjector/ez/one_use/tricordrazine, VENDOR_ITEM_REGULAR),
 		list("Pain-Stop Autoinjector", 2, /obj/item/reagent_container/hypospray/autoinjector/ez/one_use/tramadol, VENDOR_ITEM_REGULAR),
-		list("Roll Of Gauze", 4, /obj/item/stack/medical/bruise_pack, VENDOR_ITEM_REGULAR),
-		list("Ointment", 4, /obj/item/stack/medical/ointment, VENDOR_ITEM_REGULAR),
-		list("Medical Splints", 4, /obj/item/stack/medical/splint, VENDOR_ITEM_REGULAR),
 
-		list("UTILITY", -1, null, null),
-		list("HF2 Health Analyzer", 2, /obj/item/device/healthanalyzer, VENDOR_ITEM_REGULAR)
+		list("DEVICES", -1, null, null),
+		list("Health Analyzer", 2, /obj/item/device/healthanalyzer, VENDOR_ITEM_REGULAR),
+
+		list("FIELD SUPPLIES", -1, null, null),
+		list("Ointment", 4, /obj/item/stack/medical/ointment, VENDOR_ITEM_REGULAR),
+		list("Roll of Gauze", 4, /obj/item/stack/medical/bruise_pack, VENDOR_ITEM_REGULAR),
+		list("Splints", 4, /obj/item/stack/medical/splint, VENDOR_ITEM_REGULAR)
 	)
 
 	chem_refill_volume = 250

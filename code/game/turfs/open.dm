@@ -223,7 +223,7 @@
 	name = "sloped roof"
 	icon = 'icons/turf/floors/floors.dmi'
 	icon_state = "grass1"
-	is_weedable = NOT_WEEDABLE
+	is_weedable = HARDLY_WEEDABLE
 
 /turf/open/slippery/Enter(atom/movable/mover, atom/old_loc)
 	. = ..()
@@ -784,7 +784,7 @@
 	baseturfs = /turf/open/gm/river
 	supports_surgery = FALSE
 	minimap_color = MINIMAP_WATER
-	is_weedable = NOT_WEEDABLE
+	is_weedable = HARDLY_WEEDABLE
 	depth = WATER_DEPTH_SHALLOW //used for the offset of mobs that enter it (see water_overlay_effect.dm)
 	layer = UNDER_WATER_TURF_LAYER
 	turf_flags = TURF_WATER
@@ -869,6 +869,11 @@
 
 /turf/open/gm/river/stop_crusher_charge()
 	return !covered
+
+
+/turf/open/gm/river/poison/Initialize(mapload, ...)
+	. = ..()
+	is_weedable = NOT_WEEDABLE
 
 /turf/open/gm/river/poison/Entered(mob/living/M)
 	..()
@@ -969,7 +974,7 @@
 	icon_state = "beach"
 	baseturfs = /turf/open/gm/coast
 	supports_surgery = FALSE
-	is_weedable = NOT_WEEDABLE
+	is_weedable = HARDLY_WEEDABLE
 	depth = WATER_DEPTH_COAST_SHALLOW //used for the offset of mobs that enter it (see water_overlay_effect.dm)
 	layer = UNDER_WATER_TURF_LAYER
 	turf_flags = TURF_WATER
@@ -1037,7 +1042,9 @@
 	minimap_color = MINIMAP_WATER
 	is_groundmap_turf = FALSE // Not real ground
 	fishing_allowed = TRUE
+	is_weedable = HARDLY_WEEDABLE
 	depth = WATER_DEPTH_INTERMEDIATE //used for the offset of mobs that enter it (see water_overlay_effect.dm)
+
 
 //ELEVATOR SHAFT-----------------------------------//
 /turf/open/gm/empty
@@ -1241,7 +1248,7 @@
 	icon_state = "grass1"
 	var/icon_spawn_state = "grass1"
 	baseturfs = /turf/open/jungle
-	is_weedable = NOT_WEEDABLE
+	is_weedable = HARDLY_WEEDABLE
 
 /turf/open/jungle/Initialize(mapload, ...)
 	. = ..()

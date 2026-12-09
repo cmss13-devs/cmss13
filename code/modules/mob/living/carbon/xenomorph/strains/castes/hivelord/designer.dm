@@ -1,12 +1,12 @@
-/datum/xeno_strain/designer
-	name = HIVELORD_DESIGNER
+/datum/xeno_strain/architect
+	name = HIVELORD_ARCHITECT
 	summary = "Direct hive construction from a distance. Design nodes speed up building, reduce plasma costs or let sisters contribute to a structure."
-	description = "We give up direct resin building and lose some plasma and health to gain stronger pheromones and longer vision. We can place up to 36 design nodes: optimized nodes boost building by 50%, flexible nodes reduce plasma cost by 50%, and construct nodes allow anyone to donate plasma to build weedbound resin walls or doors, even on surfaces where we can't normally build. Some castes, like hivelord, carrier, burrower, and queen, can stimulate construct nodes to make thick weedbound variants, including plasma fruits. We can mark nodes as walls or doors and remotely thicken structures, control doors, and remove nodes. Using Greater Resin Surge turns all design nodes into weaker reflective walls for temporary hive defense. Our tackle is slightly stronger, causing longer knockdowns."
-	flavor_description = "You are the hive's designer. While you no longer build with your own claws, your influence shapes the very foundation of the swarm, allowing it to expand and adapt beyond limits."
-	icon_state_prefix = "Designer"
+	description = "We give up direct resin building and lose some plasma and health to gain stronger pheromones and longer vision. We can place up to 36 design nodes: builder nodes boost building speed by 33% and reduce plasma cost by 33%, construct nodes allow anyone to donate plasma to build weedbound resin walls or doors, even on surfaces where we can't normally build. Some castes, like hivelord, carrier, burrower, and queen, can stimulate construct nodes to make thick weedbound variants, including gardener drone. We can mark nodes as walls or doors and remotely upgrade weed nodes and resin structures such as door or wall, control doors, and remove nodes. Using Greater Resin Surge turns all design nodes into weaker reflective walls for temporary hive defense. Our tackle is slightly stronger, causing longer knockdowns."
+	flavor_description = "You are the hive's architect. While you no longer build with your own claws, your influence shapes the very foundation of the swarm, allowing it to expand and adapt beyond limits."
+	icon_state_prefix = "Architect"
 	health_mod = -XENO_HEALTH_MOD_LARGE
 	phero_mod = XENO_PHERO_MOD_LARGE
-	speed_mod = XENO_SPEED_TIER_3 //Lost 30% plasma in sac, you lost some weight
+	speed_mod = XENO_SPEED_DESIGNER //Lost 30% plasma in sac, you lost some weight
 	plasma_mod = -(/datum/caste_datum/hivelord::plasma_max * 0.3) //-30% plasma pool
 
 	actions_to_remove = list(
@@ -21,27 +21,27 @@
 		/datum/action/xeno_action/activable/place_design, //macro 3
 		/datum/action/xeno_action/onclick/toggle_design_icons, //macro 4
 		/datum/action/xeno_action/activable/greater_resin_surge, //macro 5
-		/datum/action/xeno_action/onclick/toggle_long_range/designer,
+		/datum/action/xeno_action/activable/upgrade_node,
+		/datum/action/xeno_action/onclick/toggle_long_range/architect,
 		/datum/action/xeno_action/active_toggle/toggle_meson_vision,
 	)
 
-	behavior_delegate_type = /datum/behavior_delegate/hivelord_designer
+	behavior_delegate_type = /datum/behavior_delegate/hivelord_architect
 
-/datum/xeno_strain/designer/apply_strain(mob/living/carbon/xenomorph/hivelord/hivelord)
+/datum/xeno_strain/architect/apply_strain(mob/living/carbon/xenomorph/hivelord/hivelord)
 	..() // stat modifiers
 	hivelord.available_design = list(
-		/obj/effect/alien/resin/design/speed_node,
-		/obj/effect/alien/resin/design/cost_node,
+		/obj/effect/alien/resin/design/builder_node,
 		/obj/effect/alien/resin/design/construct_node,
 		/obj/effect/alien/resin/design/upgrade,
 		/obj/effect/alien/resin/design/remove,
 	)
-	hivelord.selected_design = /obj/effect/alien/resin/design/speed_node
+	hivelord.selected_design = /obj/effect/alien/resin/design/builder_node
 	hivelord.selected_design_mark = /datum/design_mark/resin_wall
 	hivelord.max_design_nodes = 36
 	hivelord.viewsize = WHISPERER_VIEWRANGE
-	hivelord.tacklestrength_min = 5
-	hivelord.tacklestrength_max = 6
+	hivelord.tacklestrength_min_modifier += 1
+	hivelord.tacklestrength_max_modifier += 1
 
 	// Also change the primacy value for our abilities (because we want the same place but have another primacy ability)
 	for(var/datum/action/xeno_action/action in hivelord.actions)
@@ -55,44 +55,14 @@
 			action.ability_primacy = XENO_NOT_PRIMARY_ACTION
 			continue
 
-/datum/behavior_delegate/hivelord_designer
-	name = "Hivelord Designer Behavior Delegate"
+/datum/behavior_delegate/hivelord_architect
+	name = "Hivelord Architect Behavior Delegate"
 
-/datum/behavior_delegate/hivelord_designer/append_to_stat()
+/datum/behavior_delegate/hivelord_architect/append_to_stat()
 	. = list()
 	. += "Nodes sustained: [length(bound_xeno.current_design)] / [bound_xeno.max_design_nodes]"
 
-// ""animations"" (effects)
-/obj/effect/resin_construct/fastweak
-	icon_state = "WeakReflectiveFast"
-
-/obj/effect/resin_construct/speed_node
-	icon_state = "speednode"
-
-/obj/effect/resin_construct/cost_node
-	icon_state = "costnode"
-
-/obj/effect/resin_construct/construct_node
-	icon_state = "constructnode"
-
-/obj/effect/resin_construct/construct_doorslow
-	icon_state = "DoorConstrucSlow"
-
-/obj/effect/resin_construct/construct_wallslow
-	icon_state = "WeakConstructSlow"
-
-/obj/effect/resin_construct/thickfast
-	icon_state = "ThickConstructFast"
-
-/obj/effect/resin_construct/thickdoorfast
-	icon_state = "ThickDoorConstructFast"
-	layer = FIREDOOR_CLOSED_LAYER
-
-/obj/effect/resin_construct/transparent/thickfast
-	icon_state = "WeakTransparentConstructFast"
-
 //Marks
-
 /datum/design_mark
 	var/name = "xeno_declare"
 	var/icon_state = "empty"
@@ -109,592 +79,22 @@
 	icon_state = "mark_door"
 
 // Far-sight
-/datum/action/xeno_action/onclick/toggle_long_range/designer
+/datum/action/xeno_action/onclick/toggle_long_range/architect
 	handles_movement = FALSE
 	should_delay = FALSE
 	ability_primacy = XENO_NOT_PRIMARY_ACTION
 	delay = 0
 
-//////////////////////////
-/// Designer... Paths. ///
-//////////////////////////
-
-/obj/effect/alien/resin/design
-	name = "Design Node"
-	desc = "A weird node, it looks mutated."
-	icon = 'icons/mob/xenos/effects.dmi'
-	icon_state = "static_speednode"
-	density = FALSE
-	opacity = FALSE
-	layer = RESIN_UNDER_STRUCTURE_LAYER
-	plane = FLOOR_PLANE
-	health = HEALTH_RESIN_XENO_STICKY
-
-	var/datum/design_mark/mark_meaning = /datum/design_mark/resin_wall
-	var/mob/living/carbon/xenomorph/bound_xeno
-	var/obj/effect/alien/weeds/bound_weed
-	var/hivenumber = XENO_HIVE_NORMAL
-	var/plasma_cost = 0
-
-	var/image/chosenMark
-
-/obj/effect/alien/resin/design/Initialize(mapload, obj/effect/alien/weeds/weeds, mob/living/carbon/xenomorph/xeno)
-	if(!istype(xeno))
-		return INITIALIZE_HINT_QDEL
-
-	bound_xeno = xeno
-	bound_weed = weeds
-	hivenumber = xeno.hivenumber
-
-	RegisterSignal(bound_weed, COMSIG_PARENT_QDELETING, PROC_REF(on_weed_expire))
-	RegisterSignal(bound_xeno, COMSIG_PARENT_QDELETING, PROC_REF(on_xeno_expire))
-
-	set_hive_data(src, hivenumber)
-	. = ..()
-
-	if(bound_weed.hivenumber != bound_xeno.hivenumber)
-		qdel(src)
-
-	if(xeno.selected_design_mark)
-		mark_meaning = new xeno.selected_design_mark
-
-	var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
-	if(hive)
-		hive.designer_marks += src
-		if(mark_meaning)
-			var/icon_state_to_use = get_marker_icon_state()
-			if(icon_state_to_use)
-				chosenMark = image(icon, src, icon_state_to_use, ABOVE_HUD_LAYER, "pixel_y" = 5)
-				chosenMark.plane = ABOVE_HUD_PLANE
-				chosenMark.appearance_flags = RESET_COLOR
-
-				for(xeno in hive.totalXenos)
-					if(xeno.client)
-						xeno.hud_set_design_marks()
-						refresh_marker()
-
-/obj/effect/alien/resin/design/Destroy()
-	var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
-	if(hive)
-		hive.designer_marks -= src
-		for(var/mob/living/carbon/xenomorph/xeno in hive.totalXenos)
-			if(xeno.client && chosenMark)
-				xeno.client.images -= chosenMark
-				xeno.hud_set_design_marks()
-
-	if(!QDELETED(bound_xeno))
-		bound_xeno.current_design.Remove(src)
-	unregister_weed_expiration_signal_design()
-	bound_xeno = null
-	bound_weed = null
-	chosenMark = null
-	return ..()
-
-/obj/effect/alien/resin/design/proc/refresh_marker()
-	if(!chosenMark || !mark_meaning)
-		return
-
-	if(bound_xeno.selected_design_mark == /datum/design_mark/resin_wall || bound_xeno.selected_design_mark == /datum/design_mark/resin_door)
-		chosenMark.icon_state = mark_meaning.icon_state
-
-/obj/effect/alien/resin/design/proc/get_marker_icon_state()
-	if(!mark_meaning)
-		return null
-	return mark_meaning.icon_state
-
-/obj/effect/alien/resin/design/proc/on_weed_expire()
-	SIGNAL_HANDLER
-	qdel(src)
-
-/obj/effect/alien/resin/design/proc/on_xeno_expire()
-	SIGNAL_HANDLER
-	qdel(src)
-
-/obj/effect/alien/resin/design/proc/check_hivenumber_match()
-	if(!bound_weed || !bound_xeno)
-		visible_message(SPAN_XENOWARNING("The node shudders and decays back into the weeds."))
-		qdel(src)
-	else if(bound_weed.hivenumber != bound_xeno.hivenumber)
-		visible_message(SPAN_XENOWARNING("The node withers away."))
-		qdel(src)
-
-/obj/effect/alien/resin/design/proc/unregister_weed_expiration_signal_design()
-	if(bound_weed)
-		UnregisterSignal(bound_weed, COMSIG_PARENT_QDELETING)
-
-/obj/effect/alien/resin/design/proc/register_weed_expiration_signal_design(obj/effect/alien/weeds/new_weed)
-	RegisterSignal(new_weed, COMSIG_PARENT_QDELETING, PROC_REF(on_weed_expire))
-	bound_weed = new_weed
-	check_hivenumber_match()
-
-/obj/effect/alien/resin/design/proc/hud_set_queen_overwatch()
-	return
-
-/obj/effect/alien/resin/design/speed_node
-	name = "Design Optimized Node (50)"
-	icon_state = "static_speednode"
-	plasma_cost = 50
-
-/obj/effect/alien/resin/design/speed_node/refresh_marker()
-	if(!chosenMark || !mark_meaning)
-		return
-
-	if(bound_xeno.selected_design_mark == /datum/design_mark/resin_wall || bound_xeno.selected_design_mark == /datum/design_mark/resin_door)
-		chosenMark.icon_state = mark_meaning.icon_state + "_speed"
-	else
-		..()
-
-/obj/effect/alien/resin/design/speed_node/get_marker_icon_state()
-	if(!mark_meaning)
-		return null
-	return mark_meaning.icon_state + "_speed"
-
-/obj/effect/alien/resin/design/speed_node/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this node looks like it has a big green oozing bulb at its center, making the weeds under it twitch...")
-	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We sense that building on top of this node will speed up our construction speed by [SPAN_BOLDNOTICE("50%")].")
-
-/obj/effect/alien/resin/design/cost_node
-	name = "Design Flexible Node (60)"
-	icon_state = "static_costnode"
-	plasma_cost = 60
-
-/obj/effect/alien/resin/design/cost_node/refresh_marker()
-	if(!chosenMark || !mark_meaning)
-		return
-
-	if(bound_xeno.selected_design_mark == /datum/design_mark/resin_wall || bound_xeno.selected_design_mark == /datum/design_mark/resin_door)
-		chosenMark.icon_state = mark_meaning.icon_state + "_cost"
-	else
-		..()
-
-/obj/effect/alien/resin/design/cost_node/get_marker_icon_state()
-	if(!mark_meaning)
-		return null
-	return mark_meaning.icon_state + "_cost"
-
-/obj/effect/alien/resin/design/cost_node/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this node looks like its made of smaller blue bulbs grown together, making the weeds under them look soft and squishy.")
-	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We sense that building on top of this node will decrease plasma cost of basic resin structures by [SPAN_BOLDNOTICE("50%")].")
-
-/obj/effect/alien/resin/design/construct_node
-	name = "Design Construct Node (70)"
-	icon_state = "static_constructnode"
-	plasma_cost = 70
-	var/plasma_donation = 70
-	var/building = FALSE
-	var/thick_build = FALSE
-	var/obj/effect/resin_construct/build_overlay
-
-/obj/effect/alien/resin/design/construct_node/Initialize(mapload)
-	. = ..()
-	var/area/area = get_area(src)
-	if(area)
-		if(area.linked_lz)
-			AddComponent(/datum/component/resin_cleanup)
-		area.current_resin_count++
-
-/obj/effect/alien/resin/design/construct_node/proc/complete_construction(turf/Turf, design_mark, mob/living/carbon/xenomorph/xeno)
-	if(QDELETED(src) || QDELETED(Turf))
-		return
-
-	if(build_overlay && !QDELETED(build_overlay))
-		qdel(build_overlay)
-		build_overlay = null
-
-	building = FALSE
-
-	if(istype(design_mark, /datum/design_mark/resin_wall))
-		if(!istype(Turf, /turf/closed/wall))
-			var/turf/placed
-			if(thick_build)
-				placed = Turf.place_on_top(/turf/closed/wall/resin/weedbound/thick)
-			else
-				placed = Turf.place_on_top(/turf/closed/wall/resin/weedbound/normal)
-
-			var/turf/closed/wall/resin/Res = get_turf(Turf)
-			if(istype(Res))
-				Res.hivenumber = src.hivenumber
-				set_hive_data(Res, Res.hivenumber)
-
-			to_chat(xeno, SPAN_NOTICE("We create a weedbound wall."))
-			playsound(placed, "alien_resin_build", 25)
-		else
-			to_chat(xeno, SPAN_WARNING("A wall already exists here."))
-
-	else if(istype(design_mark, /datum/design_mark/resin_door))
-		if(!istype(Turf, /obj/structure/mineral_door))
-			var/obj/new_structure
-			if(thick_build)
-				new_structure = new /obj/structure/mineral_door/resin/weedbound/thick(Turf)
-			else
-				new_structure = new /obj/structure/mineral_door/resin/weedbound/normal(Turf)
-
-			var/obj/structure/mineral_door/resin/Res = locate(/obj/structure/mineral_door/resin) in get_turf(Turf)
-			if(istype(Res))
-				Res.hivenumber = src.hivenumber
-				set_hive_data(Res, Res.hivenumber)
-
-			to_chat(xeno, SPAN_NOTICE("We create a weedbound door."))
-			playsound(new_structure, "alien_resin_build", 25)
-		else
-			to_chat(xeno, SPAN_WARNING("A door already exists here."))
-
-	qdel(src)
-
-/obj/effect/alien/resin/design/construct_node/Destroy()
-	if(build_overlay && !QDELETED(build_overlay))
-		qdel(build_overlay)
-	if(bound_weed)
-		unregister_weed_expiration_signal_design()
-	var/area/area = get_area(src)
-	area?.current_resin_count--
-	return ..()
-
-/obj/effect/alien/resin/design/construct_node/attack_hand(mob/user)
-	if(!isxeno(user))
-		to_chat(user, SPAN_WARNING("You don't understand how to interact with this strange node."))
-		return
-
-	var/mob/living/carbon/xenomorph/xeno = user
-
-	if(!can_begin_construction(xeno))
-		return
-
-	var/total_plasma_cost = get_total_plasma_cost(xeno)
-	if(xeno.plasma_stored < total_plasma_cost)
-		to_chat(xeno, SPAN_WARNING("We need [total_plasma_cost - xeno.plasma_stored] more plasma to feed this node."))
-		return
-
-	xeno.plasma_stored -= total_plasma_cost
-	to_chat(xeno, SPAN_NOTICE("We activate the node, it latches onto us and it forcefully consumes [total_plasma_cost] of our plasma."))
-
-	begin_construction(xeno)
-
-/obj/effect/alien/resin/design/construct_node/attackby(obj/item/item, mob/user)
-	if(isxeno(user) && user.a_intent != INTENT_HARM)
-		if(istype(item, /obj/item/reagent_container/food/snacks/resin_fruit/plasma))
-			to_chat(user, SPAN_NOTICE("We squeeze plasma fruit juices on node, activating its growth."))
-			qdel(item)
-			thick_build = TRUE
-
-			var/mob/living/carbon/xenomorph/xeno = user
-			begin_construction(xeno)
-			return
-
-		//Do NOT call attack_hand here — that bypasses destruction
-		to_chat(user, SPAN_NOTICE("We examine the node curiously, but nothing happens."))
-		return
-
-	. = ..()
-
-/obj/effect/alien/resin/design/construct_node/attack_alien(mob/living/carbon/xenomorph/xeno)
-	if(xeno.a_intent != INTENT_HARM)
-		return attack_hand(xeno)
-	else
-		return ..()
-
-/obj/effect/alien/resin/design/construct_node/proc/get_total_plasma_cost(mob/living/carbon/xenomorph/xeno)
-	var/area/target_area = get_area(get_turf(src))
-	var/total_plasma_cost = plasma_donation
-
-	if(target_area && target_area.openable_turf_count)
-		var/density_ratio = target_area.current_resin_count / target_area.openable_turf_count
-		if(density_ratio > 0.4)
-			total_plasma_cost = ceil(total_plasma_cost * (density_ratio + 0.35) * 2)
-			if(total_plasma_cost > xeno.plasma_max && (XENO_RESIN_BASE_COST + plasma_donation) < xeno.plasma_max)
-				total_plasma_cost = xeno.plasma_max
-
-	return total_plasma_cost
-
-/obj/effect/alien/resin/design/construct_node/proc/can_begin_construction(mob/living/carbon/xenomorph/xeno)
-	if(building)
-		to_chat(xeno, SPAN_WARNING("This node is already being infused with plasma."))
-		return FALSE
-
-	if(xeno.hivenumber != src.hivenumber)
-		to_chat(xeno, SPAN_WARNING("This construct node does not belong to our hive."))
-		return FALSE
-
-	if(!mark_meaning)
-		to_chat(xeno, SPAN_WARNING("This node has no valid design selected."))
-		return FALSE
-
-	var/turf/Turf = get_turf(src)
-	if(!istype(Turf))
-		to_chat(xeno, SPAN_WARNING("This is not a valid location."))
-		return FALSE
-
-	return TRUE
-
-/obj/effect/alien/resin/design/construct_node/proc/begin_construction(mob/living/carbon/xenomorph/xeno)
-	if(!can_begin_construction(xeno))
-		return
-
-	var/turf/Turf = get_turf(src)
-	building = TRUE
-
-	var/obj/effect/resin_construct/overlay
-
-	if(istype(mark_meaning, /datum/design_mark/resin_wall))
-		overlay = new /obj/effect/resin_construct/construct_wallslow(Turf)
-	else if(istype(mark_meaning, /datum/design_mark/resin_door))
-		overlay = new /obj/effect/resin_construct/construct_doorslow(Turf)
-
-	build_overlay = overlay
-
-	if(bound_weed.weed_strength >= WEED_LEVEL_HIVE)
-		thick_build = TRUE
-
-	if((xeno.caste_type in XENO_CONSTRUCT_NODE_BOOST) && !istype(xeno.strain, /datum/xeno_strain/designer))
-		thick_build = TRUE
-
-	addtimer(CALLBACK(src, PROC_REF(complete_construction), Turf, mark_meaning, xeno), 4 SECONDS)
-
-/obj/effect/alien/resin/design/construct_node/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this node looks like big blub composed of smaller purple glowing cups, pumping some strange liquid trough weeds.")
-	if(isxeno(user) || isobserver(user))
-		var/mob/living/carbon/xenomorph/xeno = user
-		var/total_plasma_cost = get_total_plasma_cost(xeno)
-		. += SPAN_NOTICE("We sense that feeding [SPAN_BOLDNOTICE("[total_plasma_cost]")] plasma with our hand to this node will secrete a [SPAN_BOLDNOTICE("[mark_meaning]")]. We also heard that using plasma fruit works too.")
-
-//Should not be upgradable because it's not "stable" but special actions should create thick variant
-/turf/closed/wall/resin/weedbound //NEVER use this variant, use subtypes
-	name = "weedbound resin wall"
-	desc = "An oddly solidified resin wall with a layered pattern that reminds you of flower buds."
-	icon_state = "weedboundresin"
-	walltype = WALL_WEEDBOUND_RESIN
-
-	var/obj/effect/alien/weeds/bound_weed
-	var/old_hivenumber
-
-/turf/closed/wall/resin/weedbound/Initialize()
-	. = ..()
-	bound_weed = locate(/obj/effect/alien/weeds) in get_turf(src)
-	if(!bound_weed)
-		addtimer(CALLBACK(src, PROC_REF(check_weed_replacement)), 3 SECONDS)
-		return
-	if(bound_weed)
-		old_hivenumber = bound_weed.hivenumber
-		RegisterSignal(bound_weed, COMSIG_PARENT_QDELETING, PROC_REF(on_weed_expire))
-
-/turf/closed/wall/resin/weedbound/Destroy()
-	if(bound_weed)
-		UnregisterSignal(bound_weed, COMSIG_PARENT_QDELETING)
-		bound_weed = null
-
-	var/turf/Turf = get_turf(src)
-	if(Turf)
-		visible_message(SPAN_ALERT("The weedbound wall collapses into a puddle of sticky slime."))
-		spawn_nutriplasm(Turf)
-
-	return ..()
-
-/turf/closed/wall/resin/weedbound/proc/spawn_nutriplasm(turf/Turf)
-	return
-
-/turf/closed/wall/resin/weedbound/proc/on_weed_expire()
-	SIGNAL_HANDLER
-
-	if(!old_hivenumber)
-		ScrapeAway()
-		return
-
-	addtimer(CALLBACK(src, PROC_REF(check_weed_replacement)), 1 DECISECONDS)
-
-/turf/closed/wall/resin/weedbound/proc/check_weed_replacement()
-	var/turf/Turf = get_turf(src)
-	if(!Turf)
-		ScrapeAway()
-		return
-
-	var/obj/effect/alien/weeds/new_weed = locate(/obj/effect/alien/weeds) in Turf
-
-	if(new_weed && new_weed.hivenumber == old_hivenumber)
-		bound_weed = new_weed
-		RegisterSignal(bound_weed, COMSIG_PARENT_QDELETING, PROC_REF(on_weed_expire))
-	else
-		playsound(src, "alien_resin_break", 25)
-		ScrapeAway()
-
-/turf/closed/wall/resin/weedbound/normal/spawn_nutriplasm(turf/Turf)
-	new /obj/effect/alien/resin/sticky/weak_nutriplasm(Turf)
-
-/turf/closed/wall/resin/weedbound/normal/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this strange wall appears to have merged with the resin below to hold itself together.")
-	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We sense that this resin wall will collapse if the weeds it is merged with disappear.")
-
-/turf/closed/wall/resin/weedbound/thick
-	name = "thick weedbound resin wall"
-	desc = "An oddly solidified thick resin wall with a layered pattern that reminds you of flower buds."
-	icon_state = "thickweedboundresin"
-	damage_cap = HEALTH_WALL_XENO_THICK
-	walltype = WALL_THICK_WEEDBOUND_RESIN
-
-/turf/closed/wall/resin/weedbound/thick/spawn_nutriplasm(turf/Turf)
-	new /obj/effect/alien/resin/sticky/strong_nutriplasm(Turf)
-
-/turf/closed/wall/resin/weedbound/thick/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this strange darker wall appears to have merged with the resin below to hold itself together.")
-	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We sense that this thick resin wall will collapse if the weeds it is merged with disappear.")
-
-/obj/structure/mineral_door/resin/weedbound //NEVER use this variant, use subtypes
-	name = "weedbound resin door"
-	desc = "A weird resin door that solidified strangely, forming a petal-like pattern."
-	icon_state = "weedbound resin"
-	mineralType = "weedbound resin"
-	hardness = 1.4
-
-	var/obj/effect/alien/weeds/bound_weed
-	var/old_hivenumber
-
-/obj/structure/mineral_door/resin/weedbound/Initialize()
-	. = ..()
-	bound_weed = locate(/obj/effect/alien/weeds) in get_turf(src)
-	if(!bound_weed)
-		addtimer(CALLBACK(src, PROC_REF(check_weed_replacement)), 3 SECONDS)
-		return
-	if(bound_weed)
-		old_hivenumber = bound_weed.hivenumber
-		RegisterSignal(bound_weed, COMSIG_PARENT_QDELETING, PROC_REF(on_weed_expire))
-
-/obj/structure/mineral_door/resin/weedbound/Destroy()
-	if(bound_weed)
-		UnregisterSignal(bound_weed, COMSIG_PARENT_QDELETING)
-		bound_weed = null
-
-	var/turf/Turf = get_turf(src)
-	if(Turf)
-		visible_message(SPAN_ALERT("The weedbound wall collapses into a puddle of sticky slime."))
-		spawn_nutriplasm(Turf)
-
-	return ..()
-
-/obj/structure/mineral_door/resin/weedbound/proc/spawn_nutriplasm(turf/Turf)
-	return
-
-/obj/structure/mineral_door/resin/weedbound/proc/on_weed_expire()
-	SIGNAL_HANDLER
-
-	if(!old_hivenumber)
-		Dismantle()
-		return
-
-	addtimer(CALLBACK(src, PROC_REF(check_weed_replacement)), 1 DECISECONDS)
-
-/obj/structure/mineral_door/resin/weedbound/proc/check_weed_replacement()
-	var/turf/Turf = get_turf(src)
-	if(!Turf)
-		Dismantle()
-		return
-
-	var/obj/effect/alien/weeds/new_weed = locate(/obj/effect/alien/weeds) in Turf
-
-	if(new_weed && new_weed.hivenumber == old_hivenumber)
-		bound_weed = new_weed
-		RegisterSignal(bound_weed, COMSIG_PARENT_QDELETING, PROC_REF(on_weed_expire))
-	else
-		playsound(src, "alien_resin_break", 25)
-		Dismantle()
-
-/obj/structure/mineral_door/resin/weedbound/normal/spawn_nutriplasm(turf/Turf)
-	new /obj/effect/alien/resin/sticky/weak_nutriplasm(Turf)
-
-/obj/structure/mineral_door/resin/weedbound/normal/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this strange door appears to have merged with the resin below to hold itself together.")
-	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We sense that this resin door will collapse if the weeds it is merged with disappear.")
-
-/obj/structure/mineral_door/resin/weedbound/thick
-	name = "thick weedbound resin door"
-	desc = "A weird thick resin door that solidified strangely, forming a petal-like pattern."
-	icon_state = "thick weedbound resin"
-	mineralType = "thick weedbound resin"
-	health = HEALTH_DOOR_XENO_THICK
-	hardness = 1.9
-
-/obj/structure/mineral_door/resin/weedbound/thick/spawn_nutriplasm(turf/Turf)
-	new /obj/effect/alien/resin/sticky/strong_nutriplasm(Turf)
-
-/obj/structure/mineral_door/resin/weedbound/thick/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this strange darker door appears to have merged with the resin below to hold itself together.")
-	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We sense that this thick resin door will collapse if the weeds it is merged with disappear.")
-
-/obj/effect/alien/resin/sticky/weak_nutriplasm
-	name = "thin sticky nutriplasm"
-	desc = "A thin layer of disgusting sticky slime."
-	icon_state = "weak_nutriplasm"
-	slow_amt = 5
-
-/obj/effect/alien/resin/sticky/weak_nutriplasm/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this thin, sticky substance reminds you of sticky resin.")
-	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We stare at the remains of weedbound walls - nutriplasm. As edible as it sounds, it's just another kind of sticky resin.")
-
-/obj/effect/alien/resin/sticky/strong_nutriplasm
-	name = "sticky nutriplasm"
-	desc = "A thick layer of disgusting sticky slime."
-	icon_state = "strong_nutriplasm"
-	slow_amt = 10
-
-/obj/effect/alien/resin/sticky/strong_nutriplasm/get_examine_text(mob/user)
-	. = ..()
-	if(ishuman(user))
-		. += SPAN_NOTICE("On closer examination, this thick, sticky substance reminds you of sticky resin.")
-	if(isxeno(user) || isobserver(user))
-		. += SPAN_NOTICE("We stare at thick nutriplasm, the remains from weedbound resin. It sound delicious, but remember, its just a different flavor of sticky resin.")
-
-/obj/effect/alien/resin/design/upgrade
-	name = "Thicken Resin (60)"
-	desc = "Channel our plasma and nutrients to thicken structures."
-	icon = 'icons/mob/hud/actions_xeno.dmi'
-	icon_state = "upgrade_resin"
-	plasma_cost = 60
-
-/obj/effect/alien/resin/design/remove
-	name = "Remove Design Node (25)"
-	desc = "Channel our plasma to revert design nodes back to weeds."
-	icon = 'icons/mob/hud/actions_xeno.dmi'
-	icon_state = "remove_node"
-	plasma_cost = 25
-
-//////////////////////////
-// Greater Resin Surge. //
-//////////////////////////
-
-/datum/action/xeno_action/verb/verb_greater_surge()
-	set category = "Alien"
-	set name = "Greater Resin Surge"
-	set hidden = TRUE
-	var/action_name = "Greater Resin Surge"
-	handle_xeno_macro(src, action_name)
+//------------------------------------------//
+//-------// Greater Resin Surge. //---------//
+//------------------------------------------//
 
 /datum/action/xeno_action/activable/greater_resin_surge
 	ability_description = "Temporarily turn your design nodes into reflective resin walls."
-	name = "Greater Resin Surge (250)"
+	name = "Greater Resin Surge (100)"
 	action_icon_state = "greater_resin_surge"
-	plasma_cost = 250
-	xeno_cooldown = 30 SECONDS
+	plasma_cost = 100
+	xeno_cooldown = 33 SECONDS // 13 seconds for walls + 20 seconds cooldown.
 	macro_path = /datum/action/xeno_action/verb/verb_greater_surge
 	action_type = XENO_ACTION_CLICK
 	ability_primacy = XENO_PRIMARY_ACTION_5
@@ -704,29 +104,29 @@
 	if(!action_cooldown_check())
 		return
 
-	if(!xeno.check_state())
-		return
-
-	if(!check_and_use_plasma_owner())
-		return
+	XENO_ACTION_CHECK_USE_PLASMA(xeno)
 
 	for(var/obj/effect/alien/resin/design/node in xeno.current_design)
-		if(get_dist(xeno, node) > 7)
+		if(get_dist(xeno, node) > 10)
 			continue
 
 		var/turf/node_loc = get_turf(node.loc)
 		if(node_loc)
-			create_animation_overlay(node_loc, /obj/effect/resin_construct/fastweak)
+			new /obj/effect/xenomorph/xeno_telegraph/attack/resin_surge(node_loc, 1 SECONDS)
+			addtimer(CALLBACK(src, PROC_REF(do_second_animation), node_loc), 1 SECONDS)
 
-	addtimer(CALLBACK(src, PROC_REF(replace_nodes)), 1 SECONDS)
-	apply_cooldown()
-	xeno_cooldown = initial(xeno_cooldown)
+	addtimer(CALLBACK(src, PROC_REF(replace_nodes)), 2 SECONDS)
+	apply_custom_cooldown()
 	return ..()
+
+
+/datum/action/xeno_action/activable/greater_resin_surge/proc/do_second_animation(node_position)
+	create_animation_overlay(node_position, /obj/effect/resin_construct/fastweak)
 
 /datum/action/xeno_action/activable/greater_resin_surge/proc/replace_nodes()
 	var/mob/living/carbon/xenomorph/xeno = owner
 	for(var/obj/effect/alien/resin/design/node in xeno.current_design.Copy())
-		if(get_dist(xeno, node) > 7)
+		if(get_dist(xeno, node) > 10)
 			continue
 
 		var/turf/node_loc = get_turf(node.loc)
@@ -762,9 +162,9 @@
 	if(!QDELETED(src))
 		qdel(src)
 
-/////////////////////////////
-///     Place Design      ///
-/////////////////////////////
+//------------------------------------------//
+//-----------// Place Design //-------------//
+//------------------------------------------//
 
 /datum/action/xeno_action/activable/place_design
 	ability_stats_type = /datum/xeno_ability_stats/activable_place_design
@@ -776,7 +176,9 @@
 	action_type = XENO_ACTION_CLICK
 	ability_primacy = XENO_PRIMARY_ACTION_3
 	xeno_cooldown = 0
+	/// How far we can reach with remote design placement.
 	var/max_reach = 10
+	/// Toggle state for design icon.
 	var/design_toggle = TRUE
 
 XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/place_design)
@@ -784,24 +186,20 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 		XENO_STAT_TILES(max_reach, "Range"),
 	)
 
-/datum/action/xeno_action/verb/place_design()
-	set category = "Alien"
-	set name = "Place Design"
-	set hidden = TRUE
-	var/action_name = "Place Design"
-	handle_xeno_macro(src, action_name)
-
-/datum/action/xeno_action/activable/place_design/use_ability(atom/target_atom, mods, use_plasma = TRUE, message = TRUE)
+/datum/action/xeno_action/activable/place_design/use_ability(atom/target_atom, mods)
 	var/mob/living/carbon/xenomorph/xeno = owner
-	if(!can_remote_build())
-		to_chat(owner, SPAN_XENONOTICE("We must be standing on weeds to channel our nutrients and influence."))
+
+	var/obj/effect/alien/weeds/current_weeds = locate(/obj/effect/alien/weeds) in get_turf(xeno)
+
+	if(!current_weeds)
+		to_chat(xeno, SPAN_XENONOTICE("We must be standing on weeds to channel our nutrients and influence."))
 		return
 
-	if(!action_cooldown_check())
+	if(current_weeds.hivenumber != xeno.hivenumber)
+		to_chat(xeno, SPAN_XENOWARNING("These weeds we stand on do not belong to our hive."))
 		return
 
-	if(!xeno.check_state())
-		return
+	XENO_ACTION_CHECK(xeno)
 
 	if(mods["click_catcher"])
 		return
@@ -818,15 +216,6 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 	var/turf/target_turf = get_turf(target_atom)
 	if(!istype(target_turf))
 		to_chat(xeno, SPAN_WARNING("We cannot design without weeds."))
-		return
-
-	var/obj/effect/alien/weeds/target_weeds = locate(/obj/effect/alien/weeds) in target_turf
-	if(!target_weeds)
-		to_chat(xeno, SPAN_WARNING("There are no weeds to create a connection!"))
-		return
-
-	if(target_weeds.hivenumber != xeno.hivenumber)
-		to_chat(xeno, SPAN_WARNING("These weeds do not belong to our hive; they reject our influence."))
 		return
 
 	var/plasma_cost
@@ -852,8 +241,8 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 			wall.upgrading_now = TRUE
 
 			if(wall.type == /turf/closed/wall/resin)
-				var/obj/thick_wall = new /obj/effect/resin_construct/thickfast(target_turf, src, xeno)
-				if(!do_after(xeno, 1 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD))
+				var/obj/thick_wall = new /obj/effect/resin_construct/thick(target_turf, src, xeno)
+				if(!do_after(xeno, 3 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD))
 					qdel(thick_wall)
 					wall.upgrading_now = FALSE
 					return
@@ -861,8 +250,8 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 				wall.ChangeTurf(/turf/closed/wall/resin/thick)
 
 			else if(wall.type == /turf/closed/wall/resin/membrane)
-				var/obj/thick_membrane = new /obj/effect/resin_construct/transparent/thickfast(target_turf, src, xeno)
-				if(!do_after(xeno, 1 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD))
+				var/obj/thick_membrane = new /obj/effect/resin_construct/transparent/thick(target_turf, src, xeno)
+				if(!do_after(xeno, 3 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD))
 					qdel(thick_membrane)
 					wall.upgrading_now = FALSE
 					return
@@ -887,8 +276,8 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 
 			if(door.hardness == 1.5)
 				door.upgrading_now = TRUE
-				var/obj/thick_door = new /obj/effect/resin_construct/thickdoorfast(target_turf, src, xeno)
-				if(!do_after(xeno, 1 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD))
+				var/obj/thick_door = new /obj/effect/resin_construct/thickdoor(target_turf, src, xeno)
+				if(!do_after(xeno, 3 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD))
 					qdel(thick_door)
 					door.upgrading_now = FALSE
 					return
@@ -922,6 +311,19 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 			return TRUE
 		return
 
+	var/obj/effect/alien/weeds/target_weeds = locate(/obj/effect/alien/weeds) in target_turf
+	if(!target_weeds)
+		to_chat(xeno, SPAN_WARNING("There are no weeds to create a connection!"))
+		return
+
+	if(target_turf.is_weedable < SEMI_WEEDABLE)
+		to_chat(xeno, SPAN_XENOWARNING("This ground is too unstable to support our design."))
+		return
+
+	if(target_weeds.hivenumber != xeno.hivenumber)
+		to_chat(xeno, SPAN_WARNING("These weeds do not belong to our hive; they reject our influence."))
+		return
+
 	if(ispath(xeno.selected_design, /obj/effect/alien/resin/design/remove))
 		var/obj/effect/alien/resin/design/target_node = locate(/obj/effect/alien/resin/design) in target_turf
 		if(!target_node)
@@ -948,50 +350,39 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 		qdel(old_design) //Delete node.
 
 	var/selected_design = xeno.selected_design
+	var/selected_design_mark = xeno.selected_design_mark
 
-	if(ispath(xeno.selected_design, /obj/effect/alien/resin/design/speed_node)) //Check path you selected from list
+	var/obj/effect/alien/resin/design/existing_node = locate(/obj/effect/alien/resin/design) in target_turf
+	if(existing_node && selected_design_mark)
+		if(!istype(existing_node.mark_meaning, selected_design_mark))
+			existing_node.mark_meaning = new selected_design_mark
+			existing_node.refresh_marker()
+			to_chat(xeno, SPAN_XENONOTICE("We reshape the meaning of our node."))
+		return
+
+	if(ispath(xeno.selected_design, /obj/effect/alien/resin/design/builder_node)) //Check path you selected from list
 		if(!is_turf_clean(target_turf, check_resin_doors = TRUE))
 			to_chat(src, SPAN_WARNING("There's something built here already."))
 			return
-		var/obj/speed_warn = new /obj/effect/resin_construct/speed_node(target_turf, src, xeno) //Create "Animation" overlay
-		if(!do_after(xeno, 0.5 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD) || selected_design != xeno.selected_design)
-			qdel(speed_warn) //Delete "Animation" overlay after defined time
+		if(!check_plasma_owner(plasma_cost))
 			return
-		qdel(speed_warn) //Delete again just in case overlay don't get deleted
+		var/obj/builder_warn = new /obj/effect/resin_construct/builder_node(target_turf, src, xeno) //Create "Animation" overlay
+		if(!do_after(xeno, 0.5 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD) || selected_design != xeno.selected_design)
+			qdel(builder_warn) //Delete "Animation" overlay after defined time
+			return
+		qdel(builder_warn) //Delete again just in case overlay don't get deleted
 		if(!is_turf_clean(target_turf)) //Recheck the turf again just in case
 			to_chat(xeno, SPAN_XENOWARNING("Something else has taken root here before us."))
 			return
 		if(!check_and_use_plasma_owner(plasma_cost))
 			return
 		xeno.visible_message(SPAN_XENONOTICE("[xeno] channels nutrients and shapes it into a node!"))
-		var/obj/effect/alien/resin/design/design = new xeno.selected_design(target_weeds.loc, target_weeds, xeno) //Create node you selected from list
+		var/obj/effect/alien/resin/design/design = new xeno.selected_design(target_weeds.loc, target_weeds, xeno, selected_design_mark) //Create node you selected from list
 		if(!design)
 			to_chat(xeno, SPAN_XENOHIGHDANGER("Couldn't find node to place! Contact a coder!"))
 			return
 		playsound(xeno.loc, "alien_resin_build", 25)
 		xeno.current_design.Add(design) //Add Node to list.
-
-	if(ispath(xeno.selected_design, /obj/effect/alien/resin/design/cost_node))
-		if(!is_turf_clean(target_turf, check_resin_doors = TRUE))
-			to_chat(src, SPAN_WARNING("There's something built here already."))
-			return
-		var/obj/cost_warn = new /obj/effect/resin_construct/cost_node(target_turf, src, xeno)
-		if(!do_after(xeno, 0.5 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD) || selected_design != xeno.selected_design)
-			qdel(cost_warn)
-			return
-		qdel(cost_warn)
-		if(!is_turf_clean(target_turf))
-			to_chat(xeno, SPAN_XENOWARNING("Something else has taken root here before us."))
-			return
-		if(!check_and_use_plasma_owner(plasma_cost))
-			return
-		xeno.visible_message(SPAN_XENONOTICE("[xeno] channels nutrients and shapes it into a node!"))
-		var/obj/effect/alien/resin/design/design = new xeno.selected_design(target_weeds.loc, target_weeds, xeno)
-		if(!design)
-			to_chat(xeno, SPAN_XENOHIGHDANGER("Couldn't find node to place! Contact a coder!"))
-			return
-		playsound(xeno.loc, "alien_resin_build", 25)
-		xeno.current_design.Add(design)
 
 	if(ispath(xeno.selected_design, /obj/effect/alien/resin/design/construct_node))
 		if(!is_turf_clean(target_turf, check_resin_doors = TRUE))
@@ -999,6 +390,8 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 			return
 		if(!xeno.check_alien_construction(target_turf, check_doors = FALSE))
 			return FALSE
+		if(!check_plasma_owner(plasma_cost))
+			return
 		var/obj/const_warn = new /obj/effect/resin_construct/construct_node(target_turf, src, xeno)
 		if(!do_after(xeno, 0.5 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD) || selected_design != xeno.selected_design)
 			qdel(const_warn)
@@ -1010,19 +403,14 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 		if(!check_and_use_plasma_owner(plasma_cost))
 			return
 		xeno.visible_message(SPAN_XENONOTICE("[xeno] channels nutrients and shapes it into a node!"))
-		var/obj/effect/alien/resin/design/design = new xeno.selected_design(target_weeds.loc, target_weeds, xeno)
+		var/obj/effect/alien/resin/design/design = new xeno.selected_design(target_weeds.loc, target_weeds, xeno, selected_design_mark)
 		if(!design)
-			to_chat(xeno, SPAN_XENOHIGHDANGER("Couldn't find node to place! Contact a coder!"))
+			to_chat(xeno, SPAN_XENOHIGHDANGER("Couldn't find placeholder to place! Contact a coder!"))
 			return
 		playsound(xeno.loc, "alien_resin_build", 25)
 		xeno.current_design.Add(design)
 	apply_cooldown()
 	return ..()
-
-/datum/action/xeno_action/activable/place_design/proc/can_remote_build()
-	if(!locate(/obj/effect/alien/weeds) in get_turf(owner))
-		return FALSE
-	return TRUE
 
 /mob/living/carbon/xenomorph/proc/try_toggle_resin_door(atom/target_atom)
 	if(!istype(target_atom, /obj/structure/mineral_door/resin))
@@ -1062,16 +450,113 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 		return FALSE
 	return TRUE
 
-///////////////////////////////
-///   Change Node Marker    ///
-///////////////////////////////
+//------------------------------------------//
+//------------// Upgrade Node //------------//
+//------------------------------------------//
 
-/datum/action/xeno_action/verb/verb_toggle_design_icons()
-	set category = "Alien"
-	set name = "Change Design Mark"
-	set hidden = TRUE
-	var/action_name = "Change Design Mark"
-	handle_xeno_macro(src, action_name)
+/datum/action/xeno_action/activable/upgrade_node
+	ability_stats_type = /datum/xeno_ability_stats/activable_upgrade_node
+	ability_description = "Apply the selected ability to a weed node from a distance to strenghten it."
+	name = "Strenghten Weed Node (175)"
+	action_icon_state = "upgrade_node"
+	plasma_cost = 175
+	macro_path = /datum/action/xeno_action/verb/upgrade_node
+	action_type = XENO_ACTION_CLICK
+	ability_primacy = XENO_NOT_PRIMARY_ACTION
+	xeno_cooldown = 50 SECONDS
+	/// How far we can reach with remote node placement.
+	var/max_reach = 10
+
+XENO_ABILITY_STATS(activable_upgrade_node, datum/action/xeno_action/activable/upgrade_node)
+	return list(
+		XENO_STAT_TILES(max_reach, "Range"),
+	)
+
+
+/datum/action/xeno_action/activable/upgrade_node/use_ability(atom/target_atom, mods)
+	var/mob/living/carbon/xenomorph/xeno = owner
+	if(!istype(xeno))
+		return
+
+	var/obj/effect/alien/weeds/current_weeds = locate(/obj/effect/alien/weeds) in get_turf(xeno)
+	if(!current_weeds)
+		to_chat(xeno, SPAN_XENONOTICE("We must be standing on weeds to channel our nutrients and strengthen the network."))
+		return
+	if(current_weeds.hivenumber != xeno.hivenumber)
+		to_chat(xeno, SPAN_XENOWARNING("We must be standing on our weeds to channel nutrients."))
+		return
+
+	if(mods["click_catcher"])
+		return
+
+	if(!can_see(xeno, target_atom, max_reach))
+		to_chat(xeno, SPAN_XENODANGER("We cannot see that location!"))
+		return
+
+	var/turf/target_turf = get_turf(target_atom)
+	if(!istype(target_turf))
+		to_chat(xeno, SPAN_WARNING("We cannot strengthen a node without weeds."))
+		return
+
+	var/obj/effect/alien/weeds/node/target_node = locate(/obj/effect/alien/weeds/node) in target_turf
+	if(!target_node)
+		to_chat(xeno, SPAN_XENOWARNING("There is no weed node here to strengthen!"))
+		return
+	if(target_node.hivenumber != xeno.hivenumber)
+		to_chat(xeno, SPAN_XENOWARNING("This node does not belong to our hive!"))
+		return
+	if(!istype(target_node, /obj/effect/alien/weeds/node/hardened) && target_node.weed_strength >= WEED_LEVEL_HIVE)
+		to_chat(xeno, SPAN_XENONOTICE("This node is already strong enough."))
+		return
+
+	XENO_ACTION_CHECK(xeno)
+
+	var/obj/upgrade_warn = new /obj/effect/resin_construct/upgrade_node(target_turf, src, xeno)
+	if(!do_after(xeno, 0.5 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD))
+		qdel(upgrade_warn)
+		return
+
+	qdel(upgrade_warn)
+
+	if(QDELETED(target_node) || get_turf(target_node) != target_turf)
+		to_chat(xeno, SPAN_XENOWARNING("The node has been disturbed before we could strengthen it."))
+		return
+	if(target_node.hivenumber != xeno.hivenumber)
+		to_chat(xeno, SPAN_XENOWARNING("This node no longer belongs to our hive."))
+		return
+
+	XENO_ACTION_CHECK_USE_PLASMA(xeno)
+
+	if(istype(target_node, /obj/effect/alien/weeds/node/hardened))
+		to_chat(xeno, SPAN_NOTICE("We rejuvenate the hardy weed node."))
+		playsound(xeno.loc, "alien_resin_break", 25)
+
+		for(var/obj/effect/alien/weeds/child_weed as anything in target_node.children)
+			if(QDELETED(child_weed))
+				continue
+			if(get_dist(target_node, child_weed) >= target_node.node_range)
+				continue
+			if(istype(child_weed, /obj/effect/alien/weeds/weedwall))
+				continue
+			addtimer(CALLBACK(child_weed, TYPE_PROC_REF(/obj/effect/alien/weeds, weed_expand), target_node), 2 SECONDS, TIMER_UNIQUE)
+		xeno_cooldown *= 0.6
+		apply_custom_cooldown()
+		return ..()
+
+	var/turf/node_turf = target_node.loc
+
+	qdel(target_node)
+	new /obj/effect/alien/weeds/node/hardened(node_turf, xeno.hivenumber)
+
+	to_chat(xeno, SPAN_XENONOTICE("We channel nutrients towards the node, morphing it in the process."))
+	playsound(xeno.loc, "alien_resin_build", 25)
+
+	apply_cooldown()
+	return ..()
+
+//------------------------------------------//
+//---------// Change Node Marker //---------//
+//------------------------------------------//
 
 /datum/action/xeno_action/onclick/toggle_design_icons
 	ability_description = "Switch the design mark between a resin wall and a door."
@@ -1090,7 +575,7 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 /datum/action/xeno_action/onclick/toggle_design_icons/use_ability()
 	var/mob/living/carbon/xenomorph/xeno = owner
 
-	if (!istype(xeno))
+	if(!istype(xeno))
 		return
 
 	if(!xeno.check_state(TRUE))
@@ -1117,21 +602,14 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 	button.overlays += image('icons/mob/hud/actions_xeno.dmi', button, action_icon_result)
 	return ..()
 
-//////////////////////////
-///   Change Design    ///
-//////////////////////////
-
-/datum/action/xeno_action/verb/verb_change_design()
-	set category = "Alien"
-	set name = "Change Design Mark"
-	set hidden = TRUE
-	var/action_name = "Change Design Mark"
-	handle_xeno_macro(src, action_name)
+//------------------------------------------//
+//-----------// Change Design //------------//
+//------------------------------------------//
 
 /datum/action/xeno_action/onclick/change_design
 	ability_description = "Choose which node or resin operation Influence will apply."
 	name = "Choose Action"
-	action_icon_state = "static_speednode"
+	action_icon_state = "static_buildernode"
 	plasma_cost = 0
 	xeno_cooldown = 0
 	macro_path = /datum/action/xeno_action/verb/verb_change_design
@@ -1144,17 +622,16 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 		return
 
 	var/static/list/options = list(
-		"Optimized Node (50)" = icon(/datum/action/xeno_action::icon_file, "static_speednode"),
-		"Construct Node (70)" = icon(/datum/action/xeno_action::icon_file, "static_constructnode"),
-		"Thicken Resin (60)" = icon(/datum/action/xeno_action::icon_file, "upgrade_resin"),
+		"Builder Node (50)" = icon(/datum/action/xeno_action::icon_file, "static_buildernode"),
+		"Construct Node (50)" = icon(/datum/action/xeno_action::icon_file, "static_constructnode"),
 		"Open Old UI" = icon(/datum/action/xeno_action::icon_file, "open_ui"),
-		"Remove Node (25)" = icon(/datum/action/xeno_action::icon_file, "remove_node"),
-		"Flexible Node (60)" = icon(/datum/action/xeno_action::icon_file, "static_costnode")
+		"Remove Node" = icon(/datum/action/xeno_action::icon_file, "remove_node"),
+		"Thicken Resin (60)" = icon(/datum/action/xeno_action::icon_file, "upgrade_resin")
 	)
 
 	var/choice
 	if(owner.client.prefs.no_radials_preference)
-		choice = tgui_input_list(owner, "Choose Design Option", "Pick", options, theme="hive_status")
+		tgui_interact(xeno)
 	else
 		choice = show_radial_menu(owner, owner?.client.get_eye(), options, radius = 50)
 
@@ -1162,19 +639,16 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 	var/rem = FALSE
 	plasma_cost = 0
 	switch(choice)
-		if("Optimized Node (50)")
-			xeno.selected_design = /obj/effect/alien/resin/design/speed_node
+		if("Builder Node (50)")
+			xeno.selected_design = /obj/effect/alien/resin/design/builder_node
 			des = TRUE
-		if("Flexible Node (60)")
-			xeno.selected_design = /obj/effect/alien/resin/design/cost_node
-			des = TRUE
-		if("Construct Node (70)")
+		if("Construct Node (50)")
 			xeno.selected_design = /obj/effect/alien/resin/design/construct_node
 			des = TRUE
 		if("Thicken Resin (60)")
 			xeno.selected_design = /obj/effect/alien/resin/design/upgrade
 			rem = TRUE
-		if("Remove Node (25)")
+		if("Remove Node")
 			xeno.selected_design = /obj/effect/alien/resin/design/remove
 			rem = TRUE
 		if("Open Old UI")

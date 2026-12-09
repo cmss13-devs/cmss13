@@ -15,7 +15,7 @@
 	health = 1200
 	block_range = 0
 
-	var/node_type = /obj/effect/alien/weeds/node/pylon/cluster
+	var/node_type = /obj/effect/alien/weeds/node/hive/pylon/cluster
 	var/obj/effect/alien/weeds/node/node
 
 	var/damaged = FALSE
@@ -177,7 +177,7 @@
 	playsound(loc, "alien_resin_build", 25)
 
 /obj/effect/alien/resin/special/cluster/proc/place_node()
-	var/obj/effect/alien/weeds/node/pylon/cluster/W = new node_type(loc, null, null, linked_hive)
+	var/obj/effect/alien/weeds/node/hive/pylon/cluster/W = new node_type(loc, null, null, linked_hive)
 	W.resin_parent = src
 	return W
 

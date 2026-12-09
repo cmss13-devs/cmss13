@@ -63,6 +63,8 @@
 	var/datum/effects/tethering/active_tether
 	var/datum/action/item_action/break_tether/unsling_item
 	var/datum/action/item_action/break_tether/unsling_storage
+	var/atom/tracked_target
+	var/atom/tracked_anchor
 
 /datum/element/drop_retrieval/storage/Attach(datum/target, obj/item/storage/new_container)
 	. = ..()
@@ -90,6 +92,12 @@
 	UnregisterSignal(source, list(COMSIG_MOVABLE_MOVED, COMSIG_ITEM_EQUIPPED, COMSIG_ITEM_PICKUP))
 	if(container)
 		UnregisterSignal(container, COMSIG_MOVABLE_MOVED)
+	if(tracked_target && tracked_target != source)
+		UnregisterSignal(tracked_target, COMSIG_MOVABLE_MOVED)
+	tracked_target = null
+	if(tracked_anchor && tracked_anchor != container)
+		UnregisterSignal(tracked_anchor, COMSIG_MOVABLE_MOVED)
+	tracked_anchor = null
 	return ..()
 
 /datum/element/drop_retrieval/storage/dropped(obj/item/object, mob/user)
@@ -110,8 +118,10 @@
 		if(source.loc == container)
 			QDEL_NULL(active_tether)
 			return
+
+		update_tracked_target()
 		var/atom/current_target = active_tether.tethered?.affected_atom
-		var/atom/desired_target = get_tether_target()
+		var/atom/desired_target = tracked_target
 		if(current_target != desired_target)
 			qdel(active_tether)
 
@@ -121,8 +131,10 @@
 	SIGNAL_HANDLER
 
 	if(active_tether)
+
+		update_tracked_anchor()
 		var/atom/current_anchor = active_tether.affected_atom
-		var/atom/desired_anchor = get_anchor()
+		var/atom/desired_anchor = tracked_anchor
 		if(current_anchor != desired_anchor)
 			qdel(active_tether)
 
@@ -144,19 +156,56 @@
 	if(!object || object.loc == container)
 		return
 
-	var/atom/anchor = get_anchor()
-	var/atom/target = get_tether_target()
+	var/atom/anchor = update_tracked_anchor()
+	var/atom/target = update_tracked_target()
 
 	if(anchor == target) // lets not tether to self
 		return
 
 	if(get_dist(anchor, target) > container.sling_range) // really annoying edgecase code i needed to do here if the storage item is picked up farther than the sling_range yet phone.dm has this handled safely somehow, probably some element limitation or something w/e - nihi
+		if(istype(target, /obj/structure/closet))
+			container.unsling(forced = TRUE) // unsling as at this point as theyre deliberately trying something
+			return
+
 		step_towards(target, anchor) // although i could check if the anchor is a mob, im more or less mimicking the interaction phone.dm has
+		if(iscarbon(anchor))
+			var/mob/living/carbon/tetherer = anchor
+			tetherer.Slow(1)
+
 		return
 
 	var/list/tether_data = apply_tether(anchor, target, range = container.sling_range, icon = container.tether_icon)
 	active_tether = tether_data["tetherer_tether"]
 	RegisterSignal(active_tether, COMSIG_PARENT_QDELETING, PROC_REF(tether_deleted))
+
+/datum/element/drop_retrieval/storage/proc/update_tracked_anchor()
+	var/atom/new_anchor = get_anchor()
+	if(new_anchor == tracked_anchor)
+		return tracked_anchor
+
+	if(tracked_anchor && tracked_anchor != container)
+		UnregisterSignal(tracked_anchor, COMSIG_MOVABLE_MOVED)
+
+	tracked_anchor = new_anchor
+	if(tracked_anchor && tracked_anchor != container)
+		RegisterSignal(tracked_anchor, COMSIG_MOVABLE_MOVED, PROC_REF(container_moved))
+
+	return tracked_anchor
+
+/datum/element/drop_retrieval/storage/proc/update_tracked_target()
+	var/obj/item/slung = container.slung_item
+	var/atom/new_target = get_tether_target()
+	if(new_target == tracked_target)
+		return tracked_target
+
+	if(tracked_target && tracked_target != slung)
+		UnregisterSignal(tracked_target, COMSIG_MOVABLE_MOVED)
+
+	tracked_target = new_target
+	if(tracked_target && tracked_target != slung)
+		RegisterSignal(tracked_target, COMSIG_MOVABLE_MOVED, PROC_REF(check_tether))
+
+	return tracked_target
 
 /datum/element/drop_retrieval/storage/proc/get_anchor()
 	var/atom/object = container

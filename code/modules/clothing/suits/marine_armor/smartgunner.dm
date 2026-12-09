@@ -178,7 +178,15 @@
 		return
 
 	if(get_dist(anchor, target) > armature_range)
+		if(istype(target, /obj/structure/closet))
+			//harness.unsling(forced = TRUE)
+			return
+
 		step_towards(target, anchor)
+		if(iscarbon(anchor))
+			var/mob/living/carbon/tetherer = anchor
+			tetherer.Slow(1)
+
 		return
 
 	var/list/tether_data = apply_tether(anchor, target, range = armature_range, icon = armature_icon)

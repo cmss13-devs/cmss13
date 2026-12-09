@@ -751,7 +751,7 @@ const PredModal = (props: {
                     onClick={() => act('mandible_ll')}
                     color={!data.mandible_ll ? 'black' : undefined}
                   >
-                    Lower Right
+                    Lower Left
                   </Button>
                 </Stack.Item>
               </Stack>

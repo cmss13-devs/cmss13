@@ -444,7 +444,10 @@
 	pockets.max_w_class = storage_max_w_class
 	pockets.bypass_w_limit = GLOB.allowed_headset_items
 	pockets.max_storage_space = storage_max_storage_space
-
+/obj/item/clothing/head/headset/get_pockets()
+	if(pockets)
+		return pockets
+	return ..()
 /obj/item/clothing/head/headset/Destroy()
 	QDEL_NULL(pockets)
 	return ..()

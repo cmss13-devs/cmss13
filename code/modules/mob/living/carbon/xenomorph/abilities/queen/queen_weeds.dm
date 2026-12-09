@@ -479,6 +479,8 @@
 	var/beacon_number
 	/// Distinguishes the Queen deliberately dissolving a node from destruction by damage.
 	var/dissolved_by_queen = FALSE
+	/// Whether the node is being destroyed by an allied xenomorph.
+	var/deconstructed_by_ally = FALSE
 	var/max_nodes = 3
 	var/armor_bonus = 10
 	var/hive_armor_bonus = 15
@@ -518,6 +520,8 @@
 	if(aegis_hive && (src in aegis_hive.brood_aegis_nodes))
 		if(dissolved_by_queen)
 			xeno_message("Hive: The Queen has dissolved <b>Brood Aegis [beacon_number]</b> at [sanitize_area(get_area_name(src))].", 3, aegis_hive.hivenumber)
+		else if(deconstructed_by_ally)
+			xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has been deconstructed by the Hive at [sanitize_area(get_area_name(src))].", 3, aegis_hive.hivenumber)
 		else
 			xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has been destroyed at [sanitize_area(get_area_name(src))]!", 3, aegis_hive.hivenumber)
 	aegis_hive?.brood_aegis_nodes.Remove(src)
@@ -567,8 +571,13 @@
 			. += SPAN_NOTICE("\nIt is <b>not emitting any pheromones</b>.")
 
 /obj/effect/alien/resin/brood_aegis/attack_alien(mob/living/carbon/xenomorph/attacker)
-	if(attacker.can_destroy_special() || attacker.hivenumber != aegis_hive?.hivenumber)
-		return ..()
+	if(!attacker.can_destroy_special() && attacker.hivenumber == aegis_hive?.hivenumber)
+		return
+	deconstructed_by_ally = attacker.hivenumber == aegis_hive?.hivenumber
+	. = ..()
+	if(!QDELETED(src))
+		deconstructed_by_ally = FALSE
+	return .
 
 /obj/effect/alien/resin/brood_aegis/get_projectile_hit_boolean(obj/projectile/projectile)
 	return projectile.original == src || projectile.original == get_turf(src)

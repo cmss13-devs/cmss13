@@ -419,6 +419,7 @@
 		WEAR_AS_GARB = 'icons/mob/humans/onmob/clothing/helmet_garb/misc.dmi',
 	)
 	flags_obj = OBJ_IS_HELMET_GARB
+	flags_equip_slot = SLOT_EAR|SLOT_HEAD
 
 	var/flags_marine_headset = HAT_GARB_OVERLAY
 	var/obj/item/storage/internal/headgear/pockets
@@ -426,12 +427,6 @@
 	var/storage_slots_reserved_for_garb = 2
 	var/storage_max_w_class = SIZE_TINY
 	var/storage_max_storage_space = 4
-
-/obj/item/clothing/head/headset/unique_action(mob/user)
-	to_chat(user, SPAN_NOTICE("You adjust [src] to fit on your ear."))
-	playsound(user, 'sound/machines/click.ogg', 25, 1)
-	user.put_in_hands(new /obj/item/clothing/ears/headset(user))
-	qdel(src)
 
 /obj/item/clothing/head/headset/Initialize(mapload, ...)
 	. = ..()
@@ -546,23 +541,6 @@ GLOBAL_LIST_INIT(allowed_hat_items, list(
 	/obj/item/prop/helmetgarb/helmet_gasmask = PREFIX_HAT_GARB_OVERRIDE,
 	/obj/item/attachable/flashlight = PREFIX_HAT_GARB_OVERRIDE,
 ))
-
-/obj/item/clothing/ears/headset
-	name = "\improper USCM headset"
-	icon_state = "headset"
-	desc = "A headset typically found in use by radio-operators and officers. This one appears to be malfunctioning."
-	icon = 'icons/obj/items/clothing/hats/hats_by_faction/UA.dmi'
-	item_icons = list(
-		WEAR_L_EAR = 'icons/mob/humans/onmob/clothing/head/hats_by_faction/UA.dmi',
-		WEAR_R_EAR = 'icons/mob/humans/onmob/clothing/head/hats_by_faction/UA.dmi',
-	)
-	flags_equip_slot = SLOT_EAR
-
-/obj/item/clothing/ears/headset/unique_action(mob/user)
-	to_chat(user, SPAN_NOTICE("You adjust [src] to fit over your headwear."))
-	playsound(user, 'sound/machines/click.ogg', 25, 1)
-	user.put_in_hands(new /obj/item/clothing/head/headset(user))
-	qdel(src)
 
 /obj/item/clothing/head/cmcap
 	name = "patrol cap"

@@ -31,16 +31,17 @@
 		if(mouth_limb)
 			// Only populate mandibles when the mouth is shown
 			if(new_human.m_style != "none")
-				mouth_limb.mandibles[MANDIBLE_UPPER_RIGHT] = mob_client.prefs.predator_mandible_ur ? TRUE : null
-				mouth_limb.mandibles[MANDIBLE_UPPER_LEFT]  = mob_client.prefs.predator_mandible_ul ? TRUE : null
-				mouth_limb.mandibles[MANDIBLE_LOWER_RIGHT] = mob_client.prefs.predator_mandible_lr ? TRUE : null
-				mouth_limb.mandibles[MANDIBLE_LOWER_LEFT]  = mob_client.prefs.predator_mandible_ll ? TRUE : null
+				mouth_limb.mandibles[MANDIBLE_UPPER_RIGHT] = mob_client.prefs.predator_mandible_ur ? TRUE : FALSE
+				mouth_limb.mandibles[MANDIBLE_UPPER_LEFT]  = mob_client.prefs.predator_mandible_ul ? TRUE : FALSE
+				mouth_limb.mandibles[MANDIBLE_LOWER_RIGHT] = mob_client.prefs.predator_mandible_lr ? TRUE : FALSE
+				mouth_limb.mandibles[MANDIBLE_LOWER_LEFT]  = mob_client.prefs.predator_mandible_ll ? TRUE : FALSE
 			else
 				// Mouth disabled → clear all four
-				mouth_limb.mandibles[MANDIBLE_UPPER_RIGHT] = null
-				mouth_limb.mandibles[MANDIBLE_UPPER_LEFT]  = null
-				mouth_limb.mandibles[MANDIBLE_LOWER_RIGHT] = null
-				mouth_limb.mandibles[MANDIBLE_LOWER_LEFT]  = null
+				mouth_limb.mandibles[MANDIBLE_UPPER_RIGHT] = FALSE
+				mouth_limb.mandibles[MANDIBLE_UPPER_LEFT]  = FALSE
+				mouth_limb.mandibles[MANDIBLE_LOWER_RIGHT] = FALSE
+				mouth_limb.mandibles[MANDIBLE_LOWER_LEFT]  = FALSE
+				mouth_limb.icon_state = "none"
 
 /datum/equipment_preset/yautja/load_id(mob/living/carbon/human/new_human)
 	new_human.job = job_title

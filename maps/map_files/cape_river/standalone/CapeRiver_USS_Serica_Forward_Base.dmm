@@ -9398,7 +9398,7 @@
 	req_access = list(200);
 	id = "cl_quarter_door"
 	},
-/obj/structure/machinery/door/poddoor/shutters/almayer/cl/office/lobby_window{
+/obj/structure/machinery/door/poddoor/shutters/almayer/cl/office/lobby_door{
 	dir = 4
 	},
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
@@ -9538,7 +9538,7 @@
 /area/forward_base/serica/medical/medical_lobby)
 "we" = (
 /turf/open/floor/almayer/empty/requisitions,
-/area/forward_base/serica/squads/req)
+/area/supply/station/uscm)
 "wf" = (
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/req)
@@ -11786,10 +11786,10 @@
 /area/forward_base/serica/living/dorms)
 "AT" = (
 /obj/structure/window/framed/almayer,
-/obj/structure/machinery/door/poddoor/shutters/almayer/cl/office/lobby_window{
+/obj/structure/machinery/door/firedoor/border_only/almayer,
+/obj/structure/machinery/door/poddoor/shutters/almayer/cl/office/lobby_door{
 	dir = 4
 	},
-/obj/structure/machinery/door/firedoor/border_only/almayer,
 /turf/open/floor/plating,
 /area/forward_base/serica/command/corporateliaison)
 "AU" = (
@@ -17950,7 +17950,7 @@
 "PP" = (
 /obj/effect/landmark/supply_elevator,
 /turf/open/floor/almayer/empty/requisitions,
-/area/forward_base/serica/squads/req)
+/area/supply/station/uscm)
 "PQ" = (
 /obj/structure/sign/safety/two{
 	pixel_y = -30

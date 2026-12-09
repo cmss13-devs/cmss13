@@ -1,6 +1,0 @@
-author: "carlarcCM"
-delete-after: True
-changes:
-  - rscadd: "Crabs move faster when moving orthogonally to the direction they're dirlocked to, and slower otherwise."
-  - imageadd: "Rotated Crab's sprite in four directions so that this actually makes sense."
-  - admin: "Added tons of simple animals to transform people into in the Player Panel."

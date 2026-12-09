@@ -1,4 +1,0 @@
-author: "carlarcCM"
-delete-after: True
-changes:
-  - qol: "Choose Resin UI won't be refreshed if the UI isn't open"

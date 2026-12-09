@@ -1,7 +1,0 @@
-author: "cuberound, Nihisohel, Nivrak, Grrkitten"
-delete-after: True
-changes:
-  - rscadd: "At the start of a round, the colony will be illuminated by sunlight, or artificial lighting if set within a space station or other urban environment.  This lighting illuminates your screen when outside of caves (CAS proof areas) and fades in and out when crossing to caves."
-  - rscadd: "Over the course of five minutes, the sun will slowly descend, slowly reducing the available light until the colony is submerged in darkness."
-  - rscadd: "Once the Marines have achieved victory on the planet, the sun will slowly ascend, this will slowly illuminate the map."
-  - rscadd: "If the USS Almayer self-destructs, the planet will be briefly illuminated during the detonation."

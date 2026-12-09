@@ -204,3 +204,55 @@
   - spellcheck: Fixes a typo on the "You are a doctor" paragraph.
   Sulaboy:
   - balance: Combat Technicians and UPP Sapper now have power loader training.
+2026-12-09:
+  Kugamo:
+  - rscadd: Adds gum to the game! You can add gum to your loadout for 1 point. Chew
+      gum by adding it to your mask/face slot, and expand the wad of gum by clicking
+      on it with more sticks of gum (which blends the flavors and colors). Chewed
+      gum can be stuck on turfs/structures preventing it from being removed due to
+      its stickiness. If you walk over chewed gum it makes a sticky mess, tracking
+      footprints past it according to how large the wad of gum was. You can wrap up
+      chewed gum with gum wrapper/paper preventing sticky messes and removing it from
+      being stuck on things. You can also clean gum, but only with space cleaner/soap;
+      water alone wont cut it.
+  - rscadd: '3 new emotes added for gum functionality: *blowbubble *blowbubbles and
+      *stopblowing Which makes your character (while chewing gum) blow a single bubble,
+      or start/stop continuously blow bubbles. The larger your wad of gum, the larger
+      the bubbles are! If your wad of gum is too big (over 8 pieces) theres a chance
+      the bubble bursts over your face, womp womp.'
+  - code_imp: Refactored a bit of how tasting reagents works, now a probability based
+      chance of tasting a reagent amongst the pool ingested, according to their amounts.
+      Also added flavor var to reagents to support tasting them with more illustrative
+      text.
+  - rscadd: Saccharin, a new chemical has been added (artificial sweetener). Made
+      with sulfuric acid + amnonia + chlorine + oxygen.
+  - imageadd: Added sprites for gum sticks, gum packs, gum vendor, and onmob sprites
+      for blowing bubbles/burst bubbles, as well as for gum wrappers inhand/onhead/in-helmet.
+  - maptweak: 'Added a couple gum vendors to the Almayer: one west of briefing, and
+      another west of Fore-Port Fuel pump.'
+  - soundadd: Adds blown bubbles popping sounds, and gum wrapper pickup/drop sounds.
+  carlarcCM:
+  - qol: Choose Resin UI won't be refreshed if the UI isn't open
+  - balance: Reduced MAR-40's fire delay to bring it on par with other rifles.
+  - balance: Increased MAR-50's fire delay by 1 (shots per second?).
+  - balance: Removed MAR-50's ability to fit a magnetic harness.
+  - balance: Replaced the SVD, sorry I mean the type 88, sorry I mean the FPA-299
+      designated marksman rifle in Falcon's Fury with an L42A next to an AP mag, a
+      rubber mag, and a holotargeting mag (and the default mag).
+  - rscdel: Removed antipounce from the Falcon's Fury heavy armor.
+  - rscadd: Crabs move faster when moving orthogonally to the direction they're dirlocked
+      to, and slower otherwise.
+  - imageadd: Rotated Crab's sprite in four directions so that this actually makes
+      sense.
+  - admin: Added tons of simple animals to transform people into in the Player Panel.
+  cuberound, Nihisohel, Nivrak, Grrkitten:
+  - rscadd: At the start of a round, the colony will be illuminated by sunlight, or
+      artificial lighting if set within a space station or other urban environment.  This
+      lighting illuminates your screen when outside of caves (CAS proof areas) and
+      fades in and out when crossing to caves.
+  - rscadd: Over the course of five minutes, the sun will slowly descend, slowly reducing
+      the available light until the colony is submerged in darkness.
+  - rscadd: Once the Marines have achieved victory on the planet, the sun will slowly
+      ascend, this will slowly illuminate the map.
+  - rscadd: If the USS Almayer self-destructs, the planet will be briefly illuminated
+      during the detonation.

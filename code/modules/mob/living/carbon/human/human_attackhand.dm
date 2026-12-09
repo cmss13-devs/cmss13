@@ -261,8 +261,8 @@
 	if(!checker)
 		return
 
-	if((checker != src && (checker.sdisabilities & DISABILITY_BLIND || checker.blinded)) || checker.stat != CONSCIOUS)
-		to_chat(checker, boxed_message(SPAN_NOTICE("You can't exactly tell what the problem is currently.")))
+	if(checker != src || checker.stat != CONSCIOUS)
+		to_chat(checker, boxed_message(SPAN_NOTICE("You can't see anything right now.")))
 		return
 
 	if(checker == src) // this probably would be better off in a separate, universal proc so itll be easier for everyone involved i think
@@ -274,10 +274,23 @@
 				pronoun = "herself"
 			if(PLURAL)
 				pronoun = "themself"
-		visible_message(SPAN_NOTICE("[src] examines [pronoun] for injuries."),
-			SPAN_NOTICE("You check yourself for injuries."), null, 3)
+		if(checker.sdisabilities & DISABILITY_BLIND || checker.blinded)
+			balloon_alert(checker, "checking for injuries...")
+			if(do_after(checker, 5 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+				visible_message(SPAN_NOTICE("[src] takes some time to carefully pat down [pronoun] to feel for injuries."),
+					SPAN_NOTICE("You carefully pat yourself down to check for injuries."), null, 3)
+		else
+			visible_message(SPAN_NOTICE("[src] examines [pronoun] for injuries."),
+				SPAN_NOTICE("You check yourself for injuries."), null, 3)
 	else
-		checker.visible_message(SPAN_NOTICE("[checker] examines [src]."), SPAN_NOTICE("You check [src] for injuries."), null, 3)
+		if(checker.sdisabilities & DISABILITY_BLIND || checker.blinded)
+			balloon_alert(checker, "checking injuries...")
+			if(do_after(checker, 5 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+				visible_message(SPAN_NOTICE("[checker] takes some time to carefully pat down [src] to feel for injuries."),
+					SPAN_NOTICE("You carefully pat [src] down to check for injuries."), null, 3)
+		else
+			visible_message(SPAN_NOTICE("[checker] examines [src] for injuries."),
+				SPAN_NOTICE("You check [src] for injuries."), null, 3)
 
 	var/list/limb_message = list()
 	for(var/obj/limb/org as anything in limbs)

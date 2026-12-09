@@ -416,6 +416,7 @@
 	icon = 'icons/obj/items/clothing/hats/hats_by_faction/UA.dmi'
 	item_icons = list(
 		WEAR_HEAD = 'icons/mob/humans/onmob/clothing/head/hats_by_faction/UA.dmi',
+		WEAR_EAR = 'icons/mob/humans/onmob/clothing/head/hats_by_faction/UA.dmi',
 		WEAR_AS_GARB = 'icons/mob/humans/onmob/clothing/helmet_garb/misc.dmi',
 	)
 	flags_obj = OBJ_IS_HELMET_GARB

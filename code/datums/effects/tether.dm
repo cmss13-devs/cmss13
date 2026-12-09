@@ -90,7 +90,7 @@
 	if(isnull(tethered))
 		return
 
-	if(isitem(source) && source.throwing && get_dist(target, tethered.affected_atom) > range)
+	if(isitem(source) && HAS_TRAIT(source, TRAIT_LAUNCHED) && get_dist(target, tethered.affected_atom) > range)
 		return COMPONENT_CANCEL_MOVE
 
 	if((ishuman(source) || isStructure(source)) && (ishuman(tethered.affected_atom) || isStructure(tethered.affected_atom)))
@@ -123,7 +123,7 @@
 
 /datum/effects/tethered/on_apply_effect()
 	RegisterSignal(affected_atom, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(check_move))
-	RegisterSignal(affected_atom, COMSIG_ITEM_PICKUP, PROC_REF(check_pickup))
+	RegisterSignal(affected_atom, COMSIG_MOVABLE_PRE_PICKUP, PROC_REF(check_pickup))
 	if(resistible)
 		RegisterSignal(affected_atom, COMSIG_MOB_RESISTED, PROC_REF(resist_callback))
 	if(ishuman(affected_atom))
@@ -156,7 +156,7 @@
 		qdel(tether)
 		tether = null
 	if(affected_atom)
-		UnregisterSignal(affected_atom, list(COMSIG_MOVABLE_PRE_MOVE, COMSIG_ITEM_PICKUP))
+		UnregisterSignal(affected_atom, list(COMSIG_MOVABLE_PRE_MOVE, COMSIG_MOVABLE_PRE_PICKUP))
 		if(resistible)
 			UnregisterSignal(affected_atom, COMSIG_MOB_RESISTED)
 	. = ..()
@@ -177,7 +177,7 @@
 
 	if(get_dist(user, tether.affected_atom) > tether.range)
 		to_chat(user, SPAN_WARNING("[source] is tethered too far away to pick up!"))
-		return COMSIG_ITEM_PICKUP_CANCELLED
+		return COMPONENT_PICKUP_CANCELED_TETHER
 
 /datum/action/human_action/tether_pull
 	name = "Pull Tether"

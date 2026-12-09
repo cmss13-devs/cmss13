@@ -40,7 +40,7 @@
 
 /obj/item/clothing/suit/storage/marine/smartgunner/attackby(obj/item/attacking_object, mob/user)
 	if(HAS_TRAIT(attacking_object, TRAIT_TOOL_MULTITOOL) && connected_gun)
-		connected_gun.detach_harness(user, src)
+		connected_gun.attempt_disconnect_harness(user, src)
 		return TRUE
 
 	return ..()

@@ -149,6 +149,8 @@ Radiochat range: 1441 to 1489 (most devices refuse to be tune to other frequency
 #define DS1_FREQ 1488
 #define DS2_FREQ 1489
 #define DS3_FREQ 1490
+#define DS4_FREQ 1497
+#define DS5_FREQ 1498
 
 //Marine Squad channels
 #define ALPHA_FREQ 1491
@@ -204,6 +206,8 @@ GLOBAL_LIST_INIT(radiochannels, list(
 	RADIO_CHANNEL_ALAMO = DS1_FREQ,
 	RADIO_CHANNEL_NORMANDY = DS2_FREQ,
 	RADIO_CHANNEL_SAIPAN = DS3_FREQ,
+	RADIO_CHANNEL_OMAHA = DS4_FREQ,
+	RADIO_CHANNEL_MIDWAY = DS5_FREQ,
 
 	RADIO_CHANNEL_COLONY = COLONY_FREQ,
 
@@ -294,13 +298,15 @@ GLOBAL_LIST_INIT(radiochannels, list(
 SUBSYSTEM_DEF(radio)
 	name = "radio"
 	wait = 30 SECONDS
-	flags = SS_KEEP_TIMING|SS_NO_INIT
+	flags = SS_KEEP_TIMING
 	init_order = SS_INIT_RADIO
 	var/list/datum/radio_frequency/frequencies = list()
 
 	//Keeping a list of tcomm machines to see which Z level has comms
 	var/list/tcomm_machines_ground = list()
 	var/list/tcomm_machines_almayer = list()
+	/// Whether groundside communications include reserved Zs in get_available_tcomm_zs.
+	var/include_reserved_in_available = FALSE
 
 	/// The last cached result for get_available_tcomm_zs(COMM_FREQ)
 	var/list/last_command_zs = list()
@@ -358,6 +364,14 @@ SUBSYSTEM_DEF(radio)
 		"[HDC_FREQ]" = "hdcradio",
 	)
 
+/datum/controller/subsystem/radio/Initialize()
+	var/default_value = CONFIG_GET(number/announcement_max_clarity)
+	for(var/faction in faction_coms_clarity)
+		faction_coms_clarity[faction] = default_value
+
+	initialized = TRUE
+	return SS_INIT_SUCCESS
+
 /datum/controller/subsystem/radio/fire(resumed)
 	var/decay_rate = CONFIG_GET(number/announcement_clarity_decay)
 	var/clarity_min = CONFIG_GET(number/announcement_min_clarity)
@@ -372,9 +386,6 @@ SUBSYSTEM_DEF(radio)
 			if(current.time >= oldest_time)
 				break
 		codes.Cut(1, index)
-
-		// Decay current clarity
-		faction_coms_clarity[faction] = max(faction_coms_clarity[faction] - decay_rate, clarity_min)
 
 /datum/controller/subsystem/radio/proc/add_object(obj/device as obj, new_frequency as num, filter = null as text|null)
 	var/f_text = num2text(new_frequency)
@@ -421,6 +432,8 @@ SUBSYSTEM_DEF(radio)
 	for(var/obj/structure/machinery/telecomms/T as anything in tcomm_machines_ground)
 		if((UNIVERSAL_FREQ in T.freq_listening) || (frequency in T.freq_listening))
 			target_zs += SSmapping.levels_by_trait(ZTRAIT_GROUND)
+			if(include_reserved_in_available)
+				target_zs += SSmapping.levels_by_trait(ZTRAIT_RESERVED)
 			break
 	for(var/obj/structure/machinery/telecomms/T as anything in tcomm_machines_almayer)
 		if((UNIVERSAL_FREQ in T.freq_listening) || (frequency in T.freq_listening))

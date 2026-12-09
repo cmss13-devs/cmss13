@@ -107,6 +107,9 @@
 
 #define XENO_STARTING_CRYSTAL 100 //How much building resource the queen gets to start with
 
+/// Whether the xeno in question is capable of prying open dropships, starting hijack (queen) and disabling ERT shuttles
+#define IS_XENO_DROPSHIP_CAPABLE(X) (X.hive_pos == XENO_QUEEN || X.caste_type == XENO_CASTE_PREDALIEN || X.caste_type == XENO_CASTE_KING)
+
 // Queen permission toggles
 #define COOLDOWN_TOGGLE_SLASH "cooldown_toggle_slash"
 #define COOLDOWN_TOGGLE_CONSTRUCTION "cooldown_toggle_construction"
@@ -213,6 +216,9 @@
 
 /// For how long the buff lasts
 #define XENO_HIJACK_EVILUTION_TIME (3 MINUTES)
+
+/// For /datum/hivebuff requirement of weighted marines groundside using /proc/get_groundside_marine_weight_ratio()
+#define XENO_BOON_REQUIRED_DANGER 0.25
 
 /// If this is marine to xeno ratio during hijack, xenos see marines on tacmap
 #define HIJACK_RATIO_FOR_TACMAP 0.8
@@ -349,6 +355,7 @@
 #define XENO_SPEED_TIER_5 -0.4
 #define XENO_SPEED_TIER_6 -0.6
 #define XENO_SPEED_TIER_7 -0.8
+#define XENO_SPEED_DESPOILER -0.85
 #define XENO_SPEED_HELLHOUND -1
 #define XENO_SPEED_TIER_8 -1.4
 #define XENO_SPEED_TIER_9 -1.6
@@ -409,17 +416,20 @@
 #define HIVELORD_RESIN_WHISPERER "Resin Whisperer"
 #define HIVELORD_DESIGNER "Designer"
 
+// Spitter strain flags
+#define SPITTER_DISSOLVER "Dissolver"
+
 // Carrier strain flags
 #define CARRIER_EGGSAC "Eggsac"
-
-// Boiler strain flags
-#define BOILER_TRAPPER "Trapper"
 
 // Runner strain flags
 #define RUNNER_ACIDER "Acider"
 
 // Lurker strain flags
 #define LURKER_VAMPIRE "Vampire"
+
+// Warrior strain flags
+#define WARRIOR_BULWARK "Bulwark"
 
 // Ravager strain flags
 #define RAVAGER_HEDGEHOG "Hedgehog"
@@ -449,6 +459,7 @@
 
 // Damage - this is applied as a flat nerf/buff to the xeno's average damage
 #define XENO_DAMAGE_MOD_VERY_SMALL  5
+#define XENO_DAMAGE_MOD_BULWARK  8
 #define XENO_DAMAGE_MOD_SMALL   10
 #define XENO_DAMAGE_MOD_MED 15
 #define XENO_DAMAGE_MOD_LARGE   20
@@ -457,6 +468,7 @@
 // Overall health pool
 #define XENO_HEALTH_MOD_VERY_SMALL  20
 #define XENO_HEALTH_MOD_SMALL   40
+#define XENO_HEALTH_MOD_SMALL_MED 50
 #define XENO_HEALTH_MOD_MED 60
 #define XENO_HEALTH_MOD_LARGE   80
 #define XENO_HEALTH_MOD_VERY_LARGE  100
@@ -521,6 +533,22 @@
 #define XENO_NEURO_TIER_3   1.5 // Threshold for sleep and daze
 #define XENO_NEURO_TIER_4   1.75
 #define XENO_NEURO_TIER_5   2
+
+// Pheromone strength
+#define XENO_PHERO_STRENGTH_NONE 0
+#define XENO_PHERO_STRENGTH_VERY_WEAK 0.5
+#define XENO_PHERO_STRENGTH_WEAK 1
+#define XENO_PHERO_STRENGTH_NORMAL 2
+#define XENO_PHERO_STRENGTH_HIVELORD 2.5 // Apparently hivelords have slightly better pheromones, even though they're marked as "normal"
+#define XENO_PHERO_STRENGTH_STRONG 3
+#define XENO_PHERO_STRENGTH_VERY_STRONG 4
+#define XENO_PHERO_STRENGTH_OVERWHELMING 6
+
+// Pheromone types
+#define XENO_PHERO_RECOVERY "recovery"
+#define XENO_PHERO_FRENZY "frenzy"
+#define XENO_PHERO_WARDING "warding"
+#define ALL_XENO_PHEROMONES list(XENO_PHERO_RECOVERY, XENO_PHERO_FRENZY, XENO_PHERO_WARDING)
 
 // Pheremone strength modifiers
 #define XENO_PHERO_MOD_VERY_SMALL  0.25
@@ -624,7 +652,7 @@
 #define XENO_HIVE_STATMOD_MULT_NEGATIVE_EXTREMEHIGH 0.55
 #define XENO_HIVE_STATMOD_MULT_NEGATIVE_MEGAHIGH 0.5
 
-#define XENO_STRUCTURE_BUILD_TIME    20
+#define XENO_STRUCTURE_BUILD_TIME 1 SECONDS
 
 #define XENO_STRUCTURE_CORE  "hive core"
 #define XENO_STRUCTURE_CLUSTER   "hive cluster"
@@ -632,7 +660,6 @@
 #define XENO_STRUCTURE_EGGMORPH  "egg morpher"
 #define XENO_STRUCTURE_RECOVERY  "recovery node"
 #define XENO_STRUCTURE_PLASMA_TREE "plasma tree"
-#define XENO_STRUCTURE_NEST  "thick resin nest"
 
 #define RESIN_TRAP_EMPTY 0
 #define RESIN_TRAP_HUGGER 1
@@ -662,6 +689,12 @@
 #define XENO_SHIELD_SOURCE_SHIELD_PILLAR 9
 #define XENO_SHIELD_SOURCE_CUMULATIVE_GENERIC 10
 #define XENO_SHIELD_SOURCE_KING_BULWARKSPELL 11
+
+//Xeno tier slots
+#define TIER_3 "3"
+#define TIER_2 "2"
+#define OPEN_SLOTS "open_slots"
+#define GUARANTEED_SLOTS "guaranteed_slots"
 
 //XENO CASTES
 #define XENO_CASTE_LARVA  "Larva"
@@ -729,11 +762,19 @@
 #define FIRE_MULTIPLIER_DEADLY		3
 
 #define WHISPERER_VIEWRANGE 10
-#define TRAPPER_VIEWRANGE 13
 
-#define SECRETE_RESIN_INTERRUPT -1
+#define SECRETE_RESIN_UNSUPPORTED -3
+#define SECRETE_RESIN_INTERRUPT -2
+#define SECRETE_RESIN_FAIL_NODEBREAK -1
 #define SECRETE_RESIN_FAIL 0
 #define SECRETE_RESIN_SUCCESS 1
+#define SECRETE_RESIN_NODE 2
+
+// Return values for datum/resin_construction/proc/can_build_here
+// Used to allow marking of doors on unsupported floor.
+#define UNSUPPORTED_TURF -1
+#define UNBUILDABLE_TURF 0
+#define ALLOWED_TURF 1
 
 #define XENO_CHARGE_TRY_MOVE 0
 
@@ -747,6 +788,8 @@
 // dancer defines
 #define DANCER_DODGE_TIME 7 SECONDS
 
+// bulwark defines
+#define BULWARK_REFLECTIVE_TIME 6 SECONDS
 
 // drone fruits
 
@@ -788,9 +831,85 @@
 #define MIN_IMPREGNATION_TIME 10 SECONDS //Time it takes to impregnate someone
 #define MAX_IMPREGNATION_TIME 15 SECONDS
 
-#define HUGGER_MIN_ACTIVE_TIME 3.5 SECONDS //Time between being dropped and going idle
-#define HUGGER_MAX_ACTIVE_TIME 7 SECONDS
+#define HUGGER_TIME_TO_LIVE 30 SECONDS
+#define HUGGER_ACTIVE_TIME 4 SECONDS //Time between being dropped and being able to jump
 
 #define FACEHUGGER_JUMP_RANGE 1 // dont really want them to hug you immediately as you break down a corner or a door when a carrier stacks them on a tile
 #define EGG_JUMP_RANGE 2 // This is for egg huggers, they are supposed to be scary and leap at people yes.
 #define CARRIER_HUGGER_THROW_RANGE 6
+
+// xeno organ flags
+
+// these organs are automatically assigned
+
+/// Organ is capable of generating plasma
+#define XENO_ORGAN_PLASMA (1<<0)
+/// Organ was taken from a living xenomorph
+#define XENO_ORGAN_FRESH (1<<1)
+
+// these need to be manually added
+
+/// Organ is capable of generating acid (sentinel evo tree)
+#define XENO_ORGAN_ACID (1<<2)
+/// Organ belongs to a support-type caste (drone evo tree)
+#define XENO_ORGAN_SUPPORT (1<<3)
+/// Organ belongs to a brute caste (defender evo tree)
+#define XENO_ORGAN_HARDENED (1<<4)
+/// Organ belongs to a fast caste (runner evo tree)
+#define XENO_ORGAN_TACHYCARDIA (1<<5)
+
+/// Organ belongs to a fragile caste (boiler)
+/// Obtaining it is very difficult and essentially
+/// requires a corrupted hive that evolves a boiler
+#define XENO_ORGAN_FRAGILE (1<<6)
+
+/// Organ taken from a low-tier caste
+#define XENO_ORGAN_WEAK (1<<7)
+/// Organ taken from a high-tier caste
+#define XENO_ORGAN_STRONG (1<<8)
+/// Organ taken from a royal-tier caste
+#define XENO_ORGAN_ROYAL (1<<9)
+
+/// Determines how fast xeno botany chems produce.
+#define XENO_BOTANY_RATE 10 SECONDS
+
+// defines below should only be used in ability actions.
+#define XENO_ACTION_CHECK(X) if(!X.check_state() || !action_cooldown_check() || !check_plasma_owner(src.plasma_cost)) return
+#define XENO_ACTION_CHECK_TRUE(X) if(!X.check_state(TRUE) || !action_cooldown_check() || !check_plasma_owner(src.plasma_cost)) return
+#define XENO_ACTION_CHECK_USE_PLASMA(X) if(!X.check_state() || !action_cooldown_check() || !check_and_use_plasma_owner(src.plasma_cost)) return
+
+// Ability information helpers
+// FIELD is an unquoted action variable (base_damage)
+// LABEL is player facing text ("Impact damage")
+// NAME is its subtype name, e.g. tumble.
+// TYPE is the action's full type, e.g. datum/action/xeno_action/activable/tumble.
+// VALUE is a number
+// KIND selects text color, "brute", "burn", "toxin", "oxygen", "health", "shield", "plasma", or "crowd_control"
+// ABILITY is a typed action reference or type path
+
+/// Declares a stat provider's get_stats proc
+#define XENO_ABILITY_STATS(NAME, TYPE) /datum/xeno_ability_stats/NAME/get_stats(TYPE/ability)
+/// Reads FIELD from ABILITY
+#define XENO_ABILITY_VALUE(ABILITY, FIELD) (ispath(ABILITY) ? initial(ABILITY.FIELD) : ABILITY.FIELD)
+/// Builds one row for a calculated value
+#define XENO_STAT_VALUE(LABEL, VALUE, KIND, SUFFIX) xeno_stat_row(LABEL, list(xeno_description_value(VALUE, KIND), SUFFIX))
+/// Displays FIELD as brute damage in red
+#define XENO_STAT_BRUTE(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD), "brute", ".")
+/// Displays FIELD as burn damage in yellow
+#define XENO_STAT_BURN(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD), "burn", ".")
+/// Displays FIELD as health or healing in teal
+#define XENO_STAT_HEALTH(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD), "health", ".")
+/// Displays FIELD as shield points in purple
+#define XENO_STAT_SHIELD(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD), "shield", ".")
+/// Displays FIELD as plasma cost, transfer, or gain in teal, matching health
+#define XENO_STAT_PLASMA(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD), "plasma", ".")
+/// Displays FIELD as a neutral number, such as armor points or a target count
+#define XENO_STAT_NUMBER(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD), null, ".")
+/// Displays FIELD as a neutral distance with the " tiles." suffix
+#define XENO_STAT_TILES(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD), null, " tiles.")
+/// Displays a duration FIELD assigned with SECONDS or MINUTES as seconds. For example, 2 SECONDS displays as 2s.
+#define XENO_STAT_DURATION(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD) * 0.1, null, "s.")
+/// Displays a duration FIELD assigned with SECONDS in orange for stuns, roots, slows, and other control effects.
+#define XENO_STAT_CONTROL_DURATION(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD) * 0.1, "crowd_control", "s.")
+/// Displays legacy Stun, KnockDown, or Daze units as seconds in orange. FIELD is a raw count, not a SECONDS value.
+#define XENO_STAT_CONTROL_LEGACY(FIELD, LABEL) XENO_STAT_VALUE(LABEL, XENO_ABILITY_VALUE(ability, FIELD) * GLOBAL_STATUS_MULTIPLIER * 0.1, "crowd_control", "s.")

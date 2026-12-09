@@ -197,8 +197,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	armor_bio = CLOTHING_ARMOR_HIGH
 	armor_rad = CLOTHING_ARMOR_HIGH
 	armor_internaldamage = CLOTHING_ARMOR_HIGH
-	slowdown = 0.75
-	var/speed_timer = 0
+	slowdown = 0.55
 	item_state_slots = list(WEAR_JACKET = "fullarmor")
 	allowed = list(
 		/obj/item/weapon/harpoon,
@@ -209,6 +208,197 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 		/obj/item/weapon/twohanded/yautja,
 	)
 	fire_intensity_resistance = 20
+	actions_types = list(/datum/action/item_action/sozo_inject, /datum/action/item_action/ap_ward)
+	var/sozo_charges = 2
+	var/sozo_charges_max = 2
+	var/ap_ward_on = FALSE
+	var/ap_ward_slowdown = 1
+	var/ap_ward_drain = 100
+	var/ap_ward_damage_cap = 8
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/verb/sozo_inject_verb()
+	set name = "Inject Sozo"
+	set desc = "Trigger the armor's Sozo injector system."
+	set category = "Yautja.Utility"
+	set src in usr
+	inject_sozo(usr)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/update_sozo_actions()
+	for(var/datum/action/action as anything in actions)
+		action.update_button_icon()
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/inject_sozo(mob/user)
+	if(!ishuman(user))
+		return
+
+	var/mob/living/carbon/human/wearer = user
+
+	if(wearer.is_mob_incapacitated(TRUE))
+		return
+
+	if(wearer.wear_suit != src)
+		to_chat(wearer, SPAN_WARNING("You must be wearing [src] to use its injector system!"))
+		return
+
+	if(!HAS_TRAIT(wearer, TRAIT_YAUTJA_TECH) && !wearer.hunter_data?.thralled)
+		to_chat(wearer, SPAN_WARNING("You have no idea how any of this works."))
+		return
+
+	if(sozo_charges < 1)
+		to_chat(wearer, SPAN_WARNING("[src]'s injector system denies you more Sozo so soon!"))
+		return
+
+	if(!wearer.reagents)
+		return
+
+	var/obj/item/clothing/gloves/yautja/bracers = wearer.gloves
+	if(!istype(bracers))
+		to_chat(wearer, SPAN_WARNING("You must be wearing your bracers, as they power the armor!"))
+		return
+
+	if(!bracers.drain_power(wearer, 300)) //consult Yautja Council for actual drain values
+		return
+
+	sozo_charges--
+	wearer.reagents.add_reagent("sozo", 15)
+	to_chat(wearer, SPAN_NOTICE("[src] hisses as it injects Sozo into your bloodstream!"))
+	playsound(wearer, 'sound/items/hypospray.ogg', 25, TRUE)
+	update_sozo_actions()
+	addtimer(CALLBACK(src, PROC_REF(restore_sozo_charge)), 3 MINUTES)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/restore_sozo_charge()
+	sozo_charges = min(sozo_charges + 1, sozo_charges_max)
+	update_sozo_actions()
+
+/datum/action/item_action/sozo_inject
+	name = "Inject Sozo"
+
+/datum/action/item_action/sozo_inject/New(Target, obj/item/holder)
+	.= ..()
+	name = "Inject Sozo"
+	button.name = name
+
+/datum/action/item_action/sozo_inject/action_activate()
+	. = ..()
+	var/obj/item/clothing/suit/armor/yautja/hunter/full/armor = holder_item
+	if(istype(armor))
+		armor.inject_sozo(owner)
+
+/datum/action/item_action/sozo_inject/can_use_action()
+	var/mob/living/carbon/human/human_owner = owner
+	if(!istype(human_owner) || human_owner.is_mob_incapacitated())
+		return FALSE
+	if(human_owner.wear_suit != holder_item)
+		return FALSE
+	return TRUE
+
+/datum/action/item_action/sozo_inject/update_button_icon()
+	var/obj/item/clothing/suit/armor/yautja/hunter/full/armor = holder_item
+	if(istype(armor) && armor.sozo_charges < 1)
+		button.color = rgb(120, 120, 120, 200)
+	else
+		button.color = rgb(255, 255, 255, 255)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/verb/ap_ward_verb()
+	set name = "Toggle Armor Lock"
+	set desc = "Brace the plates. Armor-piercing hits cannot exceed the ward's cap."
+	set category = "Yautja.Utility"
+	set src in usr
+	toggle_ap_ward(usr)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/toggle_ap_ward(mob/user)
+	if(!ishuman(user))
+		return
+
+	var/mob/living/carbon/human/wearer = user
+
+	if(wearer.is_mob_incapacitated(TRUE))
+		return
+
+	if(wearer.wear_suit != src)
+		to_chat(wearer, SPAN_WARNING("You must be wearing [src] to brace it."))
+		return
+
+	if(!HAS_TRAIT(wearer, TRAIT_YAUTJA_TECH) && !wearer.hunter_data?.thralled)
+		to_chat(wearer, SPAN_WARNING("You have no idea how any of this works."))
+		return
+
+	if(ap_ward_on)
+		disable_ap_ward(wearer)
+		return
+
+	var/obj/item/clothing/gloves/yautja/bracers = wearer.gloves
+	if(!istype(bracers))
+		to_chat(wearer, SPAN_WARNING("You must be wearing your bracers, as they power the armor!"))
+		return
+
+	if(!bracers.drain_power(wearer, ap_ward_drain))
+		return
+
+	ap_ward_on = TRUE
+	slowdown += ap_ward_slowdown
+	to_chat(wearer, SPAN_NOTICE("[src] braces. Armor-piercing hits can no longer fully pierce our armor!"))
+	update_ap_ward_actions()
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/disable_ap_ward(mob/user)
+	if(!ap_ward_on)
+		return
+
+	ap_ward_on = FALSE
+	slowdown -= ap_ward_slowdown
+	if(user)
+		to_chat(user, SPAN_NOTICE("[src]'s plates release!"))
+	update_ap_ward_actions()
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/dropped(mob/user)
+	if(ap_ward_on && ishuman(user))
+		disable_ap_ward(user)
+	return ..()
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/modify_bullet_damage(damage_result, obj/projectile/bullet, ammo_flags)
+	if(!ap_ward_on)
+		return damage_result
+	if(bullet.ammo.penetration < ARMOR_PENETRATION_TIER_4)
+		return damage_result
+	if(bullet.ammo.penetration >= ARMOR_PENETRATION_TIER_10)
+		return damage_result
+	if(ammo_flags & AMMO_ROCKET)
+		return damage_result
+	return clamp(damage_result, 0, ap_ward_damage_cap)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/update_ap_ward_actions()
+	for(var/datum/action/action as anything in actions)
+		action.update_button_icon()
+
+/datum/action/item_action/ap_ward
+	name = "Toggle Armor Lock"
+
+/datum/action/item_action/ap_ward/New(Target, obj/item/holder)
+	. = ..()
+	name = "Toggle Armor Lock"
+	button.name = name
+
+/datum/action/item_action/ap_ward/action_activate()
+	. = ..()
+	var/obj/item/clothing/suit/armor/yautja/hunter/full/armor = holder_item
+	if(istype(armor))
+		armor.toggle_ap_ward(owner)
+
+/datum/action/item_action/ap_ward/can_use_action()
+	var/mob/living/carbon/human/human_owner = owner
+	if(!istype(human_owner) || human_owner.is_mob_incapacitated())
+		return FALSE
+	if(human_owner.wear_suit != holder_item)
+		return FALSE
+	return TRUE
+
+/datum/action/item_action/ap_ward/update_button_icon()
+	var/obj/item/clothing/suit/armor/yautja/hunter/full/armor = holder_item
+	if(istype(armor) && armor.ap_ward_on)
+		button.color = rgb(80, 200, 180, 255)
+	else
+		button.color = rgb(255, 255, 255, 255)
+
 
 /obj/item/clothing/suit/armor/yautja/hunter/full/Initialize(mapload, armor_number, armor_material = "ebony")
 	. = ..(mapload, 0)
@@ -449,6 +639,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	siemens_coefficient = 0.9
 	min_cold_protection_temperature = ICE_PLANET_MIN_COLD_PROT
 	valid_accessory_slots = list(ACCESSORY_SLOT_DEFAULT, ACCESSORY_SLOT_TIE, ACCESSORY_SLOT_PATCH, ACCESSORY_SLOT_STORAGE, ACCESSORY_SLOT_UTILITY, ACCESSORY_SLOT_ARMBAND, ACCESSORY_SLOT_RANK, ACCESSORY_SLOT_DECOR, ACCESSORY_SLOT_MEDAL, ACCESSORY_SLOT_ARMOR_C, ACCESSORY_SLOT_WRIST_L, ACCESSORY_SLOT_WRIST_R, ACCESSORY_SLOT_MASK, ACCESSORY_SLOT_TROPHY)
+	is_seethrough = TRUE
 
 	armor_melee = CLOTHING_ARMOR_LOW
 	armor_bullet = CLOTHING_ARMOR_MEDIUMLOW
@@ -1180,6 +1371,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	return COMPONENT_CANCEL_XENO_HEAL
 
 /obj/item/hunting_trap/Crossed(atom/movable/AM)
+	..()
 	if(armed && ismob(AM))
 		var/mob/trap_mob = AM
 		if(!trap_mob.buckled)
@@ -1200,7 +1392,6 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 				armed = FALSE
 				var/mob/living/simple_animal/simple_mob = trap_mob
 				simple_mob.health -= 20
-	..()
 
 /obj/item/hunting_trap/proc/cleanup_tether()
 	if (tether_effect)
@@ -1391,7 +1582,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 		to_chat(user, SPAN_WARNING("\The [target] cannot be moved by any means, why dissolve it?"))
 		return FALSE
 	if(isliving(target.loc))
-		to_chat(user, SPAN_WARNING("You cannot dissolve the [target] while it is being held."))
+		to_chat(user, SPAN_WARNING("You cannot dissolve [target] while it is being held."))
 		return
 	if(istype(target, /obj/item/tool/yautja_cleaner))
 		to_chat(user, SPAN_WARNING("You cannot dissolve more dissolving fluid."))
@@ -1598,6 +1789,11 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	icon = 'icons/obj/items/hunter/prey_items.dmi'
 	unacidable = TRUE
 
+/obj/item/skull/Initialize(mapload, ...)
+	. = ..()
+	if(!icon_state)
+		return INITIALIZE_HINT_QDEL
+
 /obj/item/skull/queen
 	name = "Queen skull"
 	desc = "Skull of a prime hive ruler, mother to many."
@@ -1699,12 +1895,27 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	desc = "Skull of a highly acidic xenomorph, a venomous ranged attacker."
 	icon_state = "spitter_skull"
 
+/obj/item/skull/abomination
+	name = "Abomination skull"
+	desc = "Skull of a mysterious hybrid xenomorph, a horror on the field."
+	icon_state = "predalien_skull"
+
+/obj/item/skull/abomination/get_examine_text(mob/user)
+	. = ..()
+	if(isyautja(user))
+		. += SPAN_RED("Not even this relic can be tolerated. Destroy it.")
+
 // PELTS
 
 /obj/item/pelt
 	name = "pelt"
 	icon = 'icons/obj/items/hunter/prey_items.dmi'
 	unacidable = TRUE
+
+/obj/item/pelt/Initialize(mapload, ...)
+	. = ..()
+	if(!icon_state)
+		return INITIALIZE_HINT_QDEL
 
 /obj/item/pelt/queen
 	name = "Queen pelt"
@@ -1810,6 +2021,16 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	name = "Larva pelt"
 	desc = "The hide of a juvenile Xenomorph, a grim trophy from a fledgling that never reached its full potential."
 	icon_state = "larva_pelt"
+
+/obj/item/pelt/abomination
+	name = "Abomination pelt"
+	desc = "The pelt of a mysterious hybrid xenomorph, a horror on the field."
+	icon_state = "predalien_pelt"
+
+/obj/item/pelt/abomination/get_examine_text(mob/user)
+	. = ..()
+	if(isyautja(user))
+		. += SPAN_RED("Not even this relic can be tolerated. Destroy it.")
 
 /// TOOLS
 

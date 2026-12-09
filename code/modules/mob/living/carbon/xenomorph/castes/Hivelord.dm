@@ -1,5 +1,23 @@
 /datum/caste_datum/hivelord
 	caste_type = XENO_CASTE_HIVELORD
+	playstyle = "Build thick resin and reinforce existing defenses. Use Resin Walker to move quickly on weeds and transfer plasma to sisters building or fighting nearby."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab,
+		/datum/action/xeno_action/activable/corrosive_acid,
+		/datum/action/xeno_action/onclick/emit_pheromones,
+		/datum/action/xeno_action/activable/place_construction,
+		/datum/action/xeno_action/onclick/plant_weeds, //first macro
+		/datum/action/xeno_action/onclick/choose_resin, //second macro
+		/datum/action/xeno_action/activable/secrete_resin/hivelord, //third macro
+		/datum/action/xeno_action/activable/transfer_plasma/hivelord, // to be consistent with drone placement
+		/datum/action/xeno_action/active_toggle/toggle_speed, //fourth macro
+		/datum/action/xeno_action/active_toggle/toggle_meson_vision,
+		/datum/action/xeno_action/onclick/autoweeding_toggle,
+		)
 	tier = 2
 
 	melee_damage_lower = XENO_DAMAGE_TIER_1
@@ -27,7 +45,6 @@
 	weed_level = WEED_LEVEL_STANDARD
 	build_time_mult = BUILD_TIME_MULT_HIVELORD
 	behavior_delegate_type = /datum/behavior_delegate/hivelord_base
-	max_build_dist = 1
 
 	tackle_min = 2
 	tackle_max = 4
@@ -35,11 +52,12 @@
 	tacklestrength_min = 4
 	tacklestrength_max = 5
 
-	aura_strength = 2.5
+	aura_strength = XENO_PHERO_STRENGTH_HIVELORD
 
 	minimum_evolve_time = 4 MINUTES
 
 	minimap_icon = "hivelord"
+	organ_type = /obj/item/organ/xeno/hivelord
 
 /datum/caste_datum/hivelord/New()
 	. = ..()
@@ -51,32 +69,15 @@
 	name = XENO_CASTE_HIVELORD
 	desc = "A builder of really big hives."
 	icon = 'icons/mob/xenos/castes/tier_2/hivelord.dmi'
+	plasma_types = list(PLASMA_PHEROMONE)
 	icon_size = 64
 	icon_state = "Hivelord Walking"
-	plasma_types = list(PLASMA_PURPLE,PLASMA_PHEROMONE)
 	pixel_x = -16
 	old_x = -16
 	mob_size = MOB_SIZE_BIG
 	drag_delay = 6 //pulling a big dead xeno is hard
 	tier = 2
-	organ_value = 1500
 
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/activable/corrosive_acid,
-		/datum/action/xeno_action/onclick/emit_pheromones,
-		/datum/action/xeno_action/activable/place_construction,
-		/datum/action/xeno_action/onclick/plant_weeds, //first macro
-		/datum/action/xeno_action/onclick/choose_resin, //second macro
-		/datum/action/xeno_action/activable/secrete_resin/hivelord, //third macro
-		/datum/action/xeno_action/activable/transfer_plasma/hivelord, // to be consistent with drone placement
-		/datum/action/xeno_action/active_toggle/toggle_speed, //fourth macro
-		/datum/action/xeno_action/active_toggle/toggle_meson_vision,
-		)
 
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/rename_tunnel,
@@ -92,6 +93,14 @@
 
 	skull = /obj/item/skull/hivelord
 	pelt = /obj/item/pelt/hivelord
+
+/obj/item/organ/xeno/hivelord
+	name = "hivelord heart"
+	icon_state = "heart_t2"
+	item_state = "heart_t2"
+	research_value = 1500
+
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_SUPPORT
 
 /datum/behavior_delegate/hivelord_base
 	name = "Base Hivelord Behavior Delegate"

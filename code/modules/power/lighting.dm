@@ -139,6 +139,7 @@
 	desc = "A lighting fixture. Great for illuminating dark areas."
 	anchored = TRUE
 	layer = FLY_LAYER
+	flags_atom = FPRINT|NO_ZFALL
 	use_power = USE_POWER_IDLE
 	idle_power_usage = 2
 	active_power_usage = 20
@@ -261,6 +262,21 @@
 	base_state = "btube"
 	desc = "A lighting fixture used by aircraft vehicles. Its glass covering is a bright, fluorescent blue."
 	light_color = LIGHT_COLOR_BLUE
+
+/obj/structure/machinery/light/dropship/double
+	icon_state = "ptube1"
+	base_state = "ptube"
+	desc = "A lighting fixture that can be fitted with two bright fluorescent light tubes for that extra eye-watering goodness."
+	light_power = 0.9
+
+/obj/structure/machinery/light/dropship/double/blue
+	icon_state = "bptube1"
+	base_state = "bptube"
+	desc = "A lighting fixture that can be fitted with two bright blue fluorescent light tubes for that extra eye-watering goodness."
+	light_color = LIGHT_COLOR_XENON
+
+/obj/structure/machinery/light/dropship/double/set_pixel_location()
+	return
 
 /obj/structure/machinery/light/built/Initialize()
 	. = ..()
@@ -834,3 +850,13 @@
 	icon_on = "lz_spoke_light_on"
 	icon_off = "lz_spoke_light_off"
 	light_strength = 3
+
+/obj/structure/machinery/landinglight/yautja
+	name = "alien landing light"
+	icon_state = "yautja_landing_off"
+	icon_on = "yautja_landing_on"
+	icon_off = "yautja_landing_off"
+	light_strength = 5
+	mouse_opacity = FALSE //These are meant to appear part of the floor with no need to interact with them.
+	plane = FLOOR_PLANE
+	layer = ABOVE_TURF_LAYER

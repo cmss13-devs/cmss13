@@ -1,8 +1,17 @@
 [
+    {
+        "type": "map_insert",
+        "landmark": "forward-base",
+        "chance": 1.0,
+        "path": "standalone/LV624_Forward_Base.dmm",
+        "when": {
+            "$gamemode": "Distress Signal: Forward Base"
+        }
+    },
 	{
 		"type": "map_insert",
 		"landmark": "clfship",
-		"chance": 0.3,
+		"chance": 1.0,
 		"path": "standalone/clfship.dmm",
 		"when": { "lvevent": "fallen_ship" }
 	},

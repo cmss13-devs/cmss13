@@ -12,7 +12,8 @@
 		selected_ability.on_deselect(src)
 	if(!ability)
 		selected_ability = null
-		client?.set_right_click_menu_mode(shift_only = FALSE)
+		if(client?.prefs.toggle_right_click_menu)
+			client.set_right_click_menu_mode(shift_only = FALSE)
 		return
 	selected_ability = ability
 	selected_ability.on_select(src)
@@ -20,6 +21,7 @@
 		client?.set_right_click_menu_mode(shift_only = TRUE)
 
 /datum/action/xeno_action/onclick/plant_weeds
+	ability_description = "Plant a node that spreads weeds across nearby ground."
 	name = "Plant Weeds (75)"
 	action_icon_state = "plant_weeds"
 	plasma_cost = 75
@@ -31,8 +33,26 @@
 	var/plant_on_semiweedable = FALSE
 	var/node_type = /obj/effect/alien/weeds/node
 
+/datum/action/xeno_action/onclick/autoweeding_toggle
+	ability_description = "Toggle automatic weed planting as you move."
+	name = "Toggle Autoweeding"
+	action_icon_state = "autoweed_toggle"
+	plasma_cost = 0
+	macro_path = /datum/action/xeno_action/verb/verb_toggle_autoweed
+	action_type = XENO_ACTION_CLICK
+	xeno_cooldown = 2 SECONDS
+	ability_primacy = XENO_NOT_PRIMARY_ACTION
+
+	var/auto_weeding = FALSE
+	var/datum/action/xeno_action/onclick/plant_weeds/linked_planting
+
+	var/step_count = 0
+	var/step_delay = 0.3 SECONDS
+	var/node_search_range = 4
+
 // Resting
 /datum/action/xeno_action/onclick/xeno_resting
+	ability_description = "Lie down to rest or stand back up."
 	name = "Rest"
 	action_icon_state = "resting"
 	action_type = XENO_ACTION_CLICK
@@ -50,6 +70,7 @@
 
 // Shift Spits
 /datum/action/xeno_action/onclick/shift_spits
+	ability_description = "Switch between available spit types. Acid burns targets, while neurotoxin stuns."
 	name = "Toggle Spit Type"
 	action_icon_state = "shift_spit_neurotoxin"
 	plasma_cost = 0
@@ -64,6 +85,7 @@
 
 // release_haul
 /datum/action/xeno_action/onclick/release_haul
+	ability_description = "Release the creature you are hauling."
 	name = "Release"
 	action_icon_state = "release_haul"
 	plasma_cost = 0
@@ -72,6 +94,9 @@
 
 // Choose Resin
 /datum/action/xeno_action/onclick/choose_resin
+	preview_icon_file = 'icons/mob/hud/xeno_building.dmi'
+	preview_icon_state = /datum/resin_construction/resin_turf/wall::construction_name
+	ability_description = "Select the structure you will build when secreting resin."
 	name = "Choose Resin Structure"
 	action_icon_state = "retrieve_egg"
 	plasma_cost = 0
@@ -84,6 +109,7 @@
 
 // Secrete Resin
 /datum/action/xeno_action/activable/secrete_resin
+	ability_description = "Shape your selected resin structure on weeds."
 	name = "Secrete Resin"
 	action_icon_state = "secrete_resin"
 	var/thick = FALSE
@@ -95,7 +121,7 @@
 	/// In addition to the cooldown on building, you also get an increased cooldown after canceling that building or when interrupted.
 	var/xeno_cooldown_interrupt_penalty = 1 SECONDS
 	/// Something went wrong, for example, you can't build here
-	var/xeno_cooldown_fail = 1
+	var/xeno_cooldown_fail = 0.1 SECONDS
 	/// Placement time increase modifier
 	var/build_speed_mod = 1
 
@@ -116,6 +142,7 @@
 	ability_primacy = XENO_PRIMARY_ACTION_5
 
 /datum/action/xeno_action/activable/secrete_resin/hivelord
+	ability_description = "Build a thick resin structure or reinforce existing resin."
 	name = "Secrete Thick Resin"
 	thick = TRUE
 
@@ -137,10 +164,13 @@
 	button.overlays += image('icons/mob/hud/actions_xeno.dmi', "mark_[x.icon_state]")
 
 /datum/action/xeno_action/activable/info_marker/queen
+	ability_description = "Leave a resin marker to direct the hive to a location."
 	max_markers = 5
 
 // Corrosive Acid
 /datum/action/xeno_action/activable/corrosive_acid
+	ability_stats_type = /datum/xeno_ability_stats/activable_corrosive_acid
+	ability_description = "Coat an object or wall in acid to dissolve it over time."
 	name = "Corrosive Acid (100)"
 	action_icon_state = "corrosive_acid"
 	var/acid_plasma_cost = 100
@@ -150,6 +180,11 @@
 	ability_primacy = XENO_CORROSIVE_ACID
 	action_type = XENO_ACTION_CLICK
 	ability_uses_acid_overlay = TRUE
+
+XENO_ABILITY_STATS(activable_corrosive_acid, datum/action/xeno_action/activable/corrosive_acid)
+	return list(
+		XENO_STAT_PLASMA(acid_plasma_cost, "Base plasma cost"),
+	)
 
 /datum/action/xeno_action/activable/corrosive_acid/New()
 	update_level()
@@ -183,6 +218,7 @@
 	acid_type = /obj/effect/xenomorph/acid/strong
 
 /datum/action/xeno_action/onclick/emit_pheromones
+	ability_description = "Choose a pheromone aura to support nearby sisters."
 	name = "Emit Pheromones (30)"
 	action_icon_state = "emit_pheromones"
 	plasma_cost = 30
@@ -216,12 +252,12 @@
 	var/slash_bonus_damage = 0 // Any bonus damage to apply on the tackle slash, if applicable
 
 	var/freeze_self = TRUE // Should we freeze ourselves after the lunge?
-	var/freeze_time = 5 // 5 for runners, 15 for lurkers
+	var/freeze_time = 0.5 SECONDS // 5 for runners, 15 for lurkers
 	var/freeze_timer_id = TIMER_ID_NULL // Timer to cancel the end freeze if it can be cancelled earlier
 	var/freeze_play_sound = TRUE
 
 	var/windup = FALSE // Is there a do_after before we pounce?
-	var/windup_duration = 20 // How long to wind up, if applicable
+	var/windup_duration = 2 SECONDS // How long to wind up, if applicable
 	var/windup_interruptable = TRUE // Can the windup be interrupted?
 
 	var/can_be_shield_blocked = FALSE // Some legacy stuff, self explanatory
@@ -282,12 +318,13 @@
 	owner.flags_atom &= ~DIRLOCK
 
 /datum/action/xeno_action/onclick/toggle_long_range
+	ability_description = "Extend your vision to scout distant terrain and targets."
 	name = "Toggle Long-Range Sight"
 	action_icon_state = "toggle_long_range"
 	macro_path = /datum/action/xeno_action/verb/verb_toggle_long_range
 	action_type = XENO_ACTION_ACTIVATE
 	var/should_delay = FALSE
-	var/delay = 20
+	var/delay = 2 SECONDS
 	var/handles_movement = TRUE
 
 	/// how much you can move before zoom breaks
@@ -361,6 +398,8 @@
 // ... or mutated at runtime by another action that retrieves and edits these values
 // ... as they are all safely mutable. (Except possibly xeno_cooldown)
 /datum/action/xeno_action/activable/spray_acid
+	ability_stats_type = /datum/xeno_ability_stats/activable_spray_acid
+	ability_description = "Spray acid across the ground to burn enemies in its path."
 	name = "Spray Acid"
 	action_icon_state = "spray_acid"
 	var/action_text = "spray acid"
@@ -370,6 +409,7 @@
 
 	plasma_cost = 40
 	xeno_cooldown = 8 SECONDS
+	cooldown_message = "Our acid glands refill. We are ready to spray acid again."
 
 
 	// Configurable options
@@ -381,16 +421,30 @@
 	var/activation_delay = FALSE // Is there an activation delay?
 	var/activation_delay_length = 0 // Only used if activation_delay is TRUE.
 
+XENO_ABILITY_STATS(activable_spray_acid, datum/action/xeno_action/activable/spray_acid)
+	var/obj/effect/xenomorph/spray/spray = XENO_ABILITY_VALUE(ability, spray_effect_type)
+	return list(
+		XENO_STAT_TILES(spray_distance, "Range"),
+	) + spray_stats(spray)
 
 /datum/action/xeno_action/activable/transfer_plasma
+	ability_stats_type = /datum/xeno_ability_stats/activable_transfer_plasma
+	ability_description = "Give some of your plasma to another xenomorph."
 	name = "Transfer Plasma"
 	action_icon_state = "transfer_plasma"
 	var/plasma_transfer_amount = 50
-	var/transfer_delay = 20
+	var/transfer_delay = 2 SECONDS
 	var/max_range = 2
 	macro_path = /datum/action/xeno_action/verb/verb_transfer_plasma
 	action_type = XENO_ACTION_CLICK
 	ability_primacy = XENO_PRIMARY_ACTION_4
+
+XENO_ABILITY_STATS(activable_transfer_plasma, datum/action/xeno_action/activable/transfer_plasma)
+	return list(
+		XENO_STAT_PLASMA(plasma_transfer_amount, "Plasma transferred"),
+		XENO_STAT_TILES(max_range, "Range"),
+		XENO_STAT_DURATION(transfer_delay, "Channel time"),
+	)
 
 /datum/action/xeno_action/activable/transfer_plasma/use_ability(atom/target)
 	var/mob/living/carbon/xenomorph/xeno = owner
@@ -398,6 +452,7 @@
 	return ..()
 
 /datum/action/xeno_action/onclick/xenohide
+	ability_description = "Flatten yourself to hide beneath objects."
 	name = "Hide"
 	action_icon_state = "xenohide"
 	plasma_cost = 0
@@ -408,14 +463,20 @@
 
 /datum/action/xeno_action/onclick/xenohide/can_use_action()
 	var/mob/living/carbon/xenomorph/xeno = owner
-	if(xeno && !xeno.buckled && !xeno.is_mob_incapacitated() && !LAZYLEN(xeno.buckled_mobs))
+	if(!xeno)
+		return FALSE
+	if(xeno.on_fire)
+		return FALSE
+	if(xeno.action_busy)
+		return FALSE
+	if(!xeno.buckled && !xeno.is_mob_incapacitated() && !LAZYLEN(xeno.buckled_mobs))
 		if(!(SEND_SIGNAL(xeno, COMSIG_LIVING_SHIMMY_LAYER) & COMSIG_LIVING_SHIMMY_LAYER_CANCEL))
 			return TRUE
 
 /// remove hide and apply modified attack cooldown
 /datum/action/xeno_action/onclick/xenohide/proc/post_attack()
 	var/mob/living/carbon/xenomorph/xeno = owner
-	UnregisterSignal(xeno, COMSIG_MOB_STATCHANGE)
+	UnregisterSignal(xeno, list(COMSIG_MOB_STATCHANGE, COMSIG_LIVING_PRE_DOAFTER))
 	if(xeno.layer == XENO_HIDING_LAYER)
 		xeno.layer = initial(xeno.layer)
 		button.icon_state = "template_xeno"
@@ -430,6 +491,7 @@
 		button.icon_state = "template_active"
 
 /datum/action/xeno_action/onclick/place_trap
+	ability_description = "Shape a resin hole that can conceal a facehugger or store acid."
 	name = "Place resin hole (200)"
 	action_icon_state = "place_trap"
 	plasma_cost = 200
@@ -438,6 +500,7 @@
 	ability_primacy = XENO_PRIMARY_ACTION_2
 
 /datum/action/xeno_action/activable/place_construction
+	ability_description = "Mark a site for a hive structure that sisters can build by donating plasma."
 	name = "Order Construction (400)"
 	action_icon_state = "morph_resin"
 	macro_path = /datum/action/xeno_action/verb/place_construction
@@ -445,9 +508,11 @@
 	ability_primacy = XENO_PRIMARY_ACTION_5
 
 /datum/action/xeno_action/activable/place_construction/not_primary //so it doesn't screw other macros up
+	preview_as = /datum/action/xeno_action/activable/place_construction
 	ability_primacy = XENO_NOT_PRIMARY_ACTION
 
 /datum/action/xeno_action/activable/xeno_spit
+	ability_description = "Spit a projectile at a distant target."
 	name = "Xeno Spit"
 	action_icon_state = "xeno_spit"
 	macro_path = /datum/action/xeno_action/verb/verb_xeno_spit
@@ -457,32 +522,30 @@
 	no_cooldown_msg = TRUE // Currently [14.6.25], every xeno that uses this save Boiler has a cooldown far too fast for messages to be worth it
 	ability_uses_acid_overlay = TRUE
 
-	/// Var that keeps track of in-progress wind-up spits like Bombard to prevent spitting multiple spits at the same time
-	var/spitting = FALSE
 	var/sound_to_play = "acid_spit"
 	var/aim_turf = FALSE
+	///should we pick where the mouse is aiming when windup ends
+	var/retarget_after_windup = FALSE
+	///target obtained from click drag
+	var/new_target
 
 /datum/action/xeno_action/activable/xeno_spit/queen_macro //so it doesn't screw other macros up
+	ability_stats_type = /datum/xeno_ability_stats/queen_spit
 	ability_primacy = XENO_PRIMARY_ACTION_3
+	ability_description = "Spit a projectile at a distant target. Available once mature."
 
-/datum/action/xeno_action/activable/bombard
-	name = "Bombard"
-	action_icon_state = "bombard"
-	plasma_cost = 75
-	macro_path = /datum/action/xeno_action/verb/verb_bombard
-	action_type = XENO_ACTION_CLICK
-	ability_primacy = XENO_PRIMARY_ACTION_1
-	xeno_cooldown = 23 SECONDS
-	ability_uses_acid_overlay = TRUE
-
-	// Range and other config
-	var/effect_range = 3
-	var/effect_type = /obj/effect/xenomorph/boiler_bombard
-	var/activation_delay = 1.5 SECONDS
-	var/range = 15
-	var/interrupt_flags = INTERRUPT_ALL|BEHAVIOR_IMMOBILE
+XENO_ABILITY_STATS(queen_spit, datum/action/xeno_action/activable/xeno_spit/queen_macro)
+	var/damage = /datum/ammo/xeno/acid/spatter::damage
+	return list(
+		XENO_STAT_VALUE("Acid base burn damage", damage, "burn", "."),
+		XENO_STAT_VALUE("Neurotoxin knockdown", /datum/ammo/xeno/toxin/queen::effect_power * GLOBAL_STATUS_MULTIPLIER DECISECONDS_TO_SECONDS, "crowd_control", "s."),
+		XENO_STAT_VALUE("Neurotoxin stimulant drain", /datum/ammo/xeno/toxin/queen::drain_power, null, " units."),
+		XENO_STAT_VALUE("Neurotoxin range", /datum/ammo/xeno/toxin/queen::max_range, null, " tiles."),
+	)
 
 /datum/action/xeno_action/activable/tail_stab
+	ability_stats_type = /datum/xeno_ability_stats/activable_tail_stab
+	ability_description = "Thrust your tail at a nearby enemy for a melee strike."
 	name = "Tail Stab"
 	action_icon_state = "tail_attack"
 	action_type = XENO_ACTION_CLICK
@@ -492,6 +555,14 @@
 	var/stab_range = 2
 	/// Used for defender's tail 'stab'.
 	var/blunt_stab = FALSE
+	var/damage_multiplier = TAILSTAB_MOB_DAMAGE_MULTIPLIER
+	cooldown_message = "Our tail is no longer tired. We can stab with it again."
+
+XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_stab)
+	return list(
+		XENO_STAT_TILES(stab_range, "Range"),
+		XENO_STAT_VALUE("Melee damage multiplier", XENO_ABILITY_VALUE(ability, damage_multiplier), "brute", "x."),
+	)
 
 /datum/action/xeno_action/onclick/evolve
 	name = "Evolve"
@@ -516,11 +587,12 @@
 	name = "Transmute"
 	action_icon_state = "transmute"
 	action_type = XENO_ACTION_CLICK
+	macro_path = /mob/living/carbon/xenomorph/proc/verb_transmute
 
 /datum/action/xeno_action/onclick/transmute/action_activate()
 	. = ..()
 	var/mob/living/carbon/xenomorph/xeno = owner
-	xeno.transmute_verb()
+	xeno.verb_transmute()
 
 /datum/action/xeno_action/onclick/transmute/can_use_action()
 	if(!owner)
@@ -531,6 +603,7 @@
 		return TRUE
 
 /datum/action/xeno_action/active_toggle/toggle_meson_vision
+	ability_description = "Toggle vision that reveals terrain through obstructions."
 	name = "Toggle Meson Vision"
 	action_icon_state = "project_xeno"
 	plasma_cost = 0
@@ -539,34 +612,317 @@
 
 /datum/action/xeno_action/active_toggle/toggle_meson_vision/enable_toggle()
 	. = ..()
-	owner.hud_used.plane_masters["[BLACKNESS_PLANE]"].alpha = 0
+	owner.sight |= SEE_TURFS
 
 /datum/action/xeno_action/active_toggle/toggle_meson_vision/disable_toggle()
 	. = ..()
-	owner.hud_used.plane_masters["[BLACKNESS_PLANE]"].alpha = 255
+	owner.sight &= ~SEE_TURFS
 
 /mob/living/carbon/xenomorph/proc/add_abilities()
-	if(!base_actions)
+	if(!caste.base_actions)
 		return
-	for(var/action_path in base_actions)
+	for(var/action_path in caste.base_actions)
 		give_action(src, action_path)
 
 
 /datum/action/xeno_action/onclick/toggle_seethrough
+	ability_description = "Toggle transparency so you can see what is beneath you."
 	name = "Toggle Seethrough"
 	action_icon_state = "xenohide"
 	xeno_cooldown = 5 SECONDS
 	ability_primacy = XENO_BECOME_SEETHROUGH
 
-
 /datum/action/xeno_action/onclick/toggle_seethrough/use_ability(atom/target)
-
 	var/datum/component/seethrough_mob/seethroughComp = owner.GetComponent(/datum/component/seethrough_mob)
 	. = ..()
+
+	if(!.)
+		return
 
 	if(!action_cooldown_check())
 		return
 
-
 	seethroughComp.toggle_active()
 	apply_cooldown()
+
+
+/mob/living/carbon/xenomorph/proc/set_orders()
+	set category = "Alien.Hivemind-Control"
+	set name = "Set Hive Orders (50)"
+	set desc = "Give some specific orders to the hive. They can see this on the status pane."
+
+	if(!check_state())
+		return
+	if(last_special > world.time)
+		return
+	if(!check_plasma(50))
+		return
+	use_plasma(50)
+
+	var/txt = strip_html(input("Set the hive's orders to what? Leave blank to clear it.", "Hive Orders",""))
+	if(txt)
+		xeno_message("<B>The Queen's will overwhelms our instincts...</B>", 3, hivenumber)
+		xeno_message("<B>\""+txt+"\"</B>", 3, hivenumber)
+		xeno_maptext(txt, "Hive Orders Updated", hivenumber)
+		hive.hive_orders = txt
+		log_hiveorder("[key_name(usr)] has set the Hive Order to: [txt]")
+	else
+		hive.hive_orders = ""
+
+	last_special = world.time + 15 SECONDS
+
+/mob/living/carbon/xenomorph/proc/hive_message()
+	set category = "Alien.Hivemind"
+	set name = "Word of the Queen (50)"
+	set desc = "Send a message to all aliens in the hive that is big and visible."
+	if(client.prefs.muted & MUTE_IC)
+		to_chat(src, SPAN_DANGER("You cannot send Announcements (muted)."))
+		return
+	if(health <= 0)
+		to_chat(src, SPAN_WARNING("You can't do that while unconscious."))
+		return FALSE
+	if(!check_plasma(50))
+		return FALSE
+
+	// Get a reference to the ability to utilize cooldowns
+	var/datum/action/xeno_action/onclick/queen_word/word_ability = locate() in actions
+	if(!word_ability?.action_cooldown_check())
+		return FALSE
+	if(word_ability.hidden)
+		return FALSE
+
+	var/input = tgui_input_text(src, "This message will be broadcast throughout the hive.", "Word of the Queen", multiline=TRUE)
+	if(!input)
+		return FALSE
+
+	use_plasma(50)
+	word_ability.apply_cooldown()
+
+	xeno_announcement(input, hivenumber, "The words of the [name] reverberate in our head...")
+
+	message_admins("[key_name_admin(src)] has created a Word of the Queen report:")
+	log_admin("[key_name_admin(src)] Word of the Queen: [input]")
+	return TRUE
+
+/mob/living/carbon/xenomorph/proc/claw_toggle()
+	set name = "Permit/Disallow Harming"
+	set desc = "Allows you to permit the hive to harm/slash."
+	set category = "Alien.Hivemind-Control"
+
+	if(stat)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		return
+
+	if(!hive)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		CRASH("[src] attempted to toggle slashing without a linked hive")
+
+	if(hive.hive_flags_locked)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		return
+
+	if(TIMER_COOLDOWN_CHECK(src, COOLDOWN_TOGGLE_SLASH))
+		to_chat(src, SPAN_WARNING("You must wait a bit before you can toggle this again."))
+		return
+
+	var/current_setting = null
+	if(CHECK_MULTIPLE_BITFIELDS(hive.hive_flags, XENO_SLASH_ALLOW_ALL))
+		current_setting = "Allowed"
+	else if(!(hive.hive_flags & XENO_SLASH_INFECTED) && (hive.hive_flags & XENO_SLASH_NORMAL))
+		current_setting = "Restricted - Infected Hosts"
+	else if(!(hive.hive_flags & XENO_SLASH_ALLOW_ALL))
+		current_setting = "Forbidden"
+
+	var/choice = tgui_input_list(src, "Choose which level of harming hosts to permit to your hive.", "Harming", list("Forbidden", "Restricted - Infected Hosts", "Allowed"), theme="hive_status", default=current_setting)
+	if(!choice)
+		return
+
+	if(choice == "Allowed")
+		if(current_setting == choice)
+			to_chat(src, SPAN_XENOWARNING("We already allow harming."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We allow harming."))
+		xeno_message(SPAN_XENOANNOUNCE("The Queen has <b>permitted</b> the harming of hosts! Go hog wild!"), hivenumber=hivenumber)
+		hive.hive_flags |= XENO_SLASH_ALLOW_ALL
+	else if(choice == "Restricted - Infected Hosts")
+		if(current_setting == choice)
+			to_chat(src, SPAN_XENOWARNING("We already forbid harming of infected hosts."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We forbid harming of infected hosts."))
+		xeno_message(SPAN_XENOANNOUNCE("The Queen has <b>restricted</b> the harming of hosts. We can no longer slash infected hosts."), hivenumber=hivenumber)
+		hive.hive_flags &= ~XENO_SLASH_INFECTED
+		hive.hive_flags |= XENO_SLASH_NORMAL
+	else if(choice == "Forbidden")
+		if(current_setting == choice)
+			to_chat(src, SPAN_XENOWARNING("We already forbid harming entirely."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We forbid harming entirely."))
+		xeno_message(SPAN_XENOANNOUNCE("The Queen has <b>forbidden</b> the harming of hosts. We can no longer slash our enemies."), hivenumber=hivenumber)
+		hive.hive_flags &= ~XENO_SLASH_ALLOW_ALL
+
+	TIMER_COOLDOWN_START(src, COOLDOWN_TOGGLE_SLASH, 30 SECONDS)
+
+/mob/living/carbon/xenomorph/proc/construction_toggle()
+	set name = "Permit/Disallow Construction Placement"
+	set desc = "Allows you to permit the hive to place construction nodes freely."
+	set category = "Alien.Hivemind-Control"
+
+	if(stat)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		return
+
+	if(!hive)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		CRASH("[src] attempted to toggle construction without a linked hive")
+
+	if(hive.hive_flags_locked)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		return
+
+	if(TIMER_COOLDOWN_CHECK(src, COOLDOWN_TOGGLE_CONSTRUCTION))
+		to_chat(src, SPAN_WARNING("You must wait a bit before you can toggle this again."))
+		return
+
+	var/current_setting = null
+	if(CHECK_MULTIPLE_BITFIELDS(hive.hive_flags, XENO_CONSTRUCTION_ALLOW_ALL))
+		current_setting = "Anyone"
+	else if(!(hive.hive_flags & XENO_CONSTRUCTION_NORMAL) && CHECK_MULTIPLE_BITFIELDS(hive.hive_flags, XENO_CONSTRUCTION_QUEEN|XENO_CONSTRUCTION_LEADERS))
+		current_setting = "Leaders"
+	else if(!(hive.hive_flags & (XENO_CONSTRUCTION_LEADERS|XENO_CONSTRUCTION_NORMAL)) && (hive.hive_flags & XENO_CONSTRUCTION_QUEEN))
+		current_setting = "Queen"
+
+	var/choice = tgui_input_list(src, "Choose which level of construction placement freedom to permit to your hive.", "Construction", list("Queen", "Leaders", "Anyone"), theme="hive_status", default=current_setting)
+	if(!choice)
+		return
+
+	if(choice == "Anyone")
+		if(current_setting == choice)
+			to_chat(src, SPAN_XENOWARNING("We already allow construction placement to all builder castes."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We allow construction placement to all builder castes."))
+		xeno_message("The Queen has <b>permitted</b> the placement of construction nodes to all builder castes!", hivenumber=hivenumber)
+		hive.hive_flags |= XENO_CONSTRUCTION_ALLOW_ALL
+	else if(choice == "Leaders")
+		if(current_setting == choice)
+			to_chat(src, SPAN_XENOWARNING("We already restrict construction placement to leaders only."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We restrict construction placement to leaders only."))
+		xeno_message("The Queen has <b>restricted</b> the placement of construction nodes to leading builder castes only.", hivenumber=hivenumber)
+		hive.hive_flags &= ~XENO_CONSTRUCTION_NORMAL
+		hive.hive_flags |= XENO_CONSTRUCTION_QUEEN|XENO_CONSTRUCTION_LEADERS
+	else if(choice == "Queen")
+		if(current_setting == choice)
+			to_chat(src, SPAN_XENOWARNING("We already forbid construction placement entirely."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We forbid construction placement entirely."))
+		xeno_message("The Queen has <b>forbidden</b> the placement of construction nodes to all but herself.", hivenumber=hivenumber)
+		hive.hive_flags &= ~(XENO_CONSTRUCTION_LEADERS|XENO_CONSTRUCTION_NORMAL)
+		hive.hive_flags |= XENO_CONSTRUCTION_QUEEN
+
+	TIMER_COOLDOWN_START(src, COOLDOWN_TOGGLE_CONSTRUCTION, 30 SECONDS)
+
+/mob/living/carbon/xenomorph/proc/destruction_toggle()
+	set name = "Permit/Disallow Special Structure Destruction"
+	set desc = "Allows you to permit the hive to destroy special structures freely."
+	set category = "Alien.Hivemind-Control"
+
+	if(stat)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		return
+
+	if(!hive)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		CRASH("[src] attempted to toggle deconstruction without a linked hive")
+
+	if(hive.hive_flags_locked)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		return
+
+	if(TIMER_COOLDOWN_CHECK(src, COOLDOWN_TOGGLE_DECONSTRUCTION))
+		to_chat(src, SPAN_WARNING("You must wait a bit before you can toggle this again."))
+		return
+
+	var/current_setting = null
+	if(CHECK_MULTIPLE_BITFIELDS(hive.hive_flags, XENO_DECONSTRUCTION_ALLOW_ALL))
+		current_setting = "Anyone"
+	else if(!(hive.hive_flags & XENO_DECONSTRUCTION_NORMAL) && CHECK_MULTIPLE_BITFIELDS(hive.hive_flags, XENO_DECONSTRUCTION_QUEEN|XENO_DECONSTRUCTION_LEADERS))
+		current_setting = "Leaders"
+	else if(!(hive.hive_flags & (XENO_DECONSTRUCTION_LEADERS|XENO_DECONSTRUCTION_NORMAL)) && (hive.hive_flags & XENO_DECONSTRUCTION_QUEEN))
+		current_setting = "Queen"
+
+	var/choice = tgui_input_list(src, "Choose which level of destruction freedom to permit to your hive.", "Deconstruction", list("Queen", "Leaders", "Anyone"), theme="hive_status", default=current_setting)
+	if(!choice)
+		return
+
+	if(choice == "Anyone")
+		if(current_setting == choice)
+			to_chat(src, SPAN_XENOWARNING("We already allow special structure destruction to all builder castes and leaders."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We allow special structure destruction to all builder castes and leaders."))
+		xeno_message("The Queen has <b>permitted</b> the destruction of special structures to all builder castes and leaders!", hivenumber=hivenumber)
+		hive.hive_flags |= XENO_DECONSTRUCTION_ALLOW_ALL
+	else if(choice == "Leaders")
+		if(current_setting == choice)
+			to_chat(src, SPAN_XENOWARNING("We already restrict special structure destruction to leaders only."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We restrict special structure destruction to leaders only."))
+		xeno_message("The Queen has <b>restricted</b> the destruction of special structures to leaders only.", hivenumber=hivenumber)
+		hive.hive_flags &= ~XENO_DECONSTRUCTION_NORMAL
+		hive.hive_flags |= XENO_DECONSTRUCTION_QUEEN|XENO_DECONSTRUCTION_LEADERS
+	else if(choice == "Queen")
+		if(current_setting == choice)
+			to_chat(src, SPAN_XENOWARNING("We already forbid special structure destruction entirely."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We forbid special structure destruction entirely."))
+		xeno_message("The Queen has <b>forbidden</b> the destruction of special structures to all but herself.", hivenumber=hivenumber)
+		hive.hive_flags &= ~(XENO_DECONSTRUCTION_LEADERS|XENO_DECONSTRUCTION_NORMAL)
+		hive.hive_flags |= XENO_DECONSTRUCTION_QUEEN
+
+	TIMER_COOLDOWN_START(src, COOLDOWN_TOGGLE_DECONSTRUCTION, 30 SECONDS)
+
+/mob/living/carbon/xenomorph/proc/unnesting_toggle()
+	set name = "Permit/Disallow Unnesting"
+	set desc = "Allows you to restrict unnesting to drones."
+	set category = "Alien.Hivemind-Control"
+
+	if(stat)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+
+	if(!hive)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		CRASH("[src] attempted to toggle unnesting without a linked hive")
+
+	if(hive.hive_flags_locked)
+		to_chat(src, SPAN_WARNING("You can't do that now."))
+		return
+
+	if(TIMER_COOLDOWN_CHECK(src, COOLDOWN_TOGGLE_UNNESTING))
+		to_chat(src, SPAN_WARNING("You must wait a bit before you can toggle this again."))
+		return
+
+	var/current_setting = null
+	if(!(hive.hive_flags & XENO_UNNESTING_RESTRICTED))
+		current_setting = "Anyone"
+	else if(hive.hive_flags & XENO_UNNESTING_RESTRICTED)
+		current_setting = "Drone castes"
+
+	var/choice = tgui_input_list(src, "Choose which level of unnesting freedom to permit to your hive.", "Unnesting", list("Drone castes", "Anyone"), theme="hive_status", default=current_setting)
+	if(!choice)
+		return
+
+	if(choice == "Anyone")
+		if(!(hive.hive_flags & XENO_UNNESTING_RESTRICTED))
+			to_chat(src, SPAN_XENOWARNING("We have already allowed everyone to unnest hosts."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We have allowed everyone to unnest hosts."))
+		xeno_message("The Queen has <b>allowed</b> everyone to unnest hosts.", hivenumber=hivenumber)
+		hive.hive_flags &= ~XENO_UNNESTING_RESTRICTED
+	else
+		if(hive.hive_flags & XENO_UNNESTING_RESTRICTED)
+			to_chat(src, SPAN_XENOWARNING("We have already forbidden anyone to unnest hosts, except for the drone caste."))
+			return
+		to_chat(src, SPAN_XENONOTICE("We have forbidden anyone to unnest hosts, except for the drone caste."))
+		xeno_message("The Queen has <b>forbidden</b> anyone to unnest hosts, except for the drone caste.", hivenumber=hivenumber)
+		hive.hive_flags |= XENO_UNNESTING_RESTRICTED
+
+	TIMER_COOLDOWN_START(src, COOLDOWN_TOGGLE_UNNESTING, 30 SECONDS)

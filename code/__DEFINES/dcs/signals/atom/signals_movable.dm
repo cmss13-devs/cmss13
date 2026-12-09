@@ -1,6 +1,9 @@
 //from base of atom/movable/onTransitZ(): (old_z, new_z)
 #define COMSIG_MOVABLE_Z_CHANGED "movable_ztransit"
 
+//from base of /area/Entered(): (/atom, old_area, new_area)
+#define COMSIG_MOVABLE_ENTERED_AREA "movable_entered_area"
+
 /// From /atom/movable/proc/launch_towards
 #define COMSIG_MOVABLE_PRE_THROW "movable_pre_throw"
 	#define COMPONENT_CANCEL_THROW (1<<0)
@@ -19,6 +22,9 @@
 #define COMSIG_MOVABLE_XENO_START_PULLING "movable_xeno_start_pulling"
 	#define COMPONENT_ALLOW_PULL (1<<0)
 
+#define COMSIG_MOVABLE_PRE_PICKUP "movable_pre_pickup"
+	#define COMPONENT_PICKUP_CANCELED_ACID (1<<0)
+
 #define COMSIG_MOVABLE_PULLED "movable_pulled"
 	#define COMPONENT_IGNORE_ANCHORED (1<<0)
 
@@ -36,9 +42,6 @@
 
 #define COMSIG_MOVABLE_TURF_ENTER "movable_turf_enter"
 
-/// Called when a movable atom enters an obj's contents (obj/entered, atom/old_loc)
-#define COMSIG_MOVABLE_ENTERED_OBJ "atom_entered"
-
 #define COMSIG_MOVABLE_PREBUCKLE "prebuckle" // this is the last chance to interrupt and block a buckle before it finishes
 	#define COMPONENT_BLOCK_BUCKLE	(1<<0)
 
@@ -46,3 +49,9 @@
 	#define COMPONENT_MOVABLE_BUCKLE_STOPPED (1<<0)
 
 #define COMSIG_MOVABLE_UNBUCKLE "unbuckle"
+
+/// Fired by the [/datum/mapcoords] component when its attached movable moved on the map irrespective of its exact location
+#define COMSIG_MOVABLE_MAPCOORDS_UPDATED "movable_mapcoords_updated"
+
+///from /turf/proc/launched_landing(atom/movable/launched)
+#define COMSIG_MOVABLE_LAUNCHED_LANDED "movable_launched_landed"

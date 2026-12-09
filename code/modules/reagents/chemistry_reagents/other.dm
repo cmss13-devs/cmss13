@@ -9,7 +9,7 @@
 	description = "Blood is classified as a connective tissue and consists of two main components: Plasma, which is a clear extracellular fluid. Formed elements, which are made up of the blood cells and platelets."
 	reagent_state = LIQUID
 	color = "#A10808"
-	data_properties = new/list("blood_type"=null,"blood_color"= "#A10808","viruses"=null,"resistances"=null)
+	data_properties = list("blood_type"=null,"blood_color"= "#A10808","viruses"=null,"resistances"=null)
 	chemclass = CHEM_CLASS_RARE
 
 
@@ -72,25 +72,6 @@
 	objective_value = OBJECTIVE_HIGH_VALUE
 	properties = list(PROPERTY_CORROSIVE = 3)
 
-/datum/reagent/blood/xeno_blood/reaction_hydro_tray_reagent(obj/structure/machinery/portable_atmospherics/hydroponics/processing_tray, volume)
-	. = ..()
-	if(!processing_tray.seed)
-		return
-	processing_tray.toxins += 3*volume
-	processing_tray.plant_health += -volume
-	if(prob(10))
-		var/turf/c_turf = get_turf(processing_tray)
-		var/removed_chem = pick(processing_tray.seed.chems)
-		processing_tray.seed = processing_tray.seed.diverge()
-		if(length(processing_tray.seed.chems) > 1)
-			c_turf.visible_message(SPAN_WARNING("[capitalize_first_letters(processing_tray.seed.display_name)] sizzles and pops!"))
-			processing_tray.seed.chems.Remove(removed_chem)
-		if(length(processing_tray.seed.chems) <= 1)
-			if (!isnull(processing_tray.seed.chems["xenoblood"]))
-				return
-			processing_tray.seed.chems += list("xenoblood" = list(1,2))
-			c_turf.visible_message(SPAN_NOTICE("[capitalize_first_letters(processing_tray.seed.display_name)]'s sizzling sputters out, you smell [lowertext(name)]!"))
-
 /datum/reagent/blood/xeno_blood/royal
 	name = "Dark Acidic Blood"
 	id = "xenobloodroyal"
@@ -98,24 +79,6 @@
 	chemclass = CHEM_CLASS_SPECIAL
 	objective_value = OBJECTIVE_EXTREME_VALUE
 	properties = list(PROPERTY_CORROSIVE = 6)
-
-/datum/reagent/blood/xeno_blood/royal/reaction_hydro_tray_reagent(obj/structure/machinery/portable_atmospherics/hydroponics/processing_tray, volume)
-	if(!processing_tray.seed)
-		return
-	processing_tray.toxins += 6*volume
-	processing_tray.plant_health += -4*volume
-	processing_tray.chem_add_counter += 1*volume
-	if(processing_tray.chem_add_counter >= 5 && prob(60))
-		var/turf/c_turf = get_turf(processing_tray)
-		processing_tray.chem_add_counter += -5
-		processing_tray.seed = processing_tray.seed.diverge()
-		if(length(processing_tray.seed.chems) > 10)
-			return
-		if(!isnull(processing_tray.seed.chems["xenoblood"]))
-			var/list/new_chem = list(pick( GLOB.chemical_gen_classes_list["H1"]) = list(1,rand(2,3)))
-			var/datum/reagent/new_chem_datum = GLOB.chemical_reagents_list[new_chem[1]]
-			processing_tray.seed.chems += new_chem
-			c_turf.visible_message(SPAN_NOTICE("[capitalize_first_letters(processing_tray.seed.display_name)] flashes an erie green, you smell [new_chem_datum.name]!"))
 
 /datum/reagent/vaccine
 	//data must contain virus type
@@ -409,6 +372,18 @@
 	chemclass = CHEM_CLASS_BASIC
 	properties = list(PROPERTY_NUTRITIOUS = 1)
 	flags = REAGENT_TYPE_MEDICAL
+	flavor = "sugary sweetness"
+
+/datum/reagent/saccharin
+	name = "Saccharin"
+	id = "saccharin"
+	description = "Discovered by accident in 1879 its one of the oldest artifical sweeteners ever made. Its role as such is dampered by a rather bitter slightly chemical aftertaste, yet still beloved by health nuts everywhere."
+	reagent_state = SOLID
+	color = COLOR_WHITE
+	chemclass = CHEM_CLASS_BASIC
+	properties = list(PROPERTY_NUTRITIOUS = 0)
+	flags = REAGENT_TYPE_MEDICAL
+	flavor = "sweetness, with a noticably bad slightly bitter chemical aftertaste"
 
 /datum/reagent/glycerol
 	name = "Glycerol"
@@ -533,13 +508,13 @@
 	//------------------//
 	intensityfire = BURN_LEVEL_TIER_1
 	durationfire = BURN_TIME_TIER_1
-	burn_sprite = "red"
+	burn_sprite = "dynamic"
 	rangefire = 4
 	//------------------//
 	explosive = TRUE
 	power = 0.12
 	falloff_modifier = -0.1
-	burncolor = "#ff9900"
+	burncolor = "#660000"
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_FUELING = 5, PROPERTY_OXIDIZING = 3, PROPERTY_VISCOUS = 4, PROPERTY_TOXIC = 1)
 
@@ -556,42 +531,42 @@
 /datum/reagent/space_cleaner/reaction_obj(obj/O, volume)
 	if(istype(O, /obj/effect/decal/cleanable))
 		var/obj/effect/decal/cleanable/C = O
-		C.cleanup_cleanable()
+		C.cleanup_cleanable(id)
 	else if(O)
-		O.clean_blood()
+		O.clean_blood(cleaning_reagent = id)
 
 /datum/reagent/space_cleaner/reaction_turf(turf/T, volume)
 	if(volume >= 1 && istype(T))
 		T.clean_cleanables()
 
-/datum/reagent/space_cleaner/reaction_mob(mob/M, method=TOUCH, volume, permeable)
-	if(iscarbon(M))
-		var/mob/living/carbon/C = M
-		if(C.r_hand)
-			C.r_hand.clean_blood()
-		if(C.l_hand)
-			C.l_hand.clean_blood()
-		if(C.wear_mask)
-			if(C.wear_mask.clean_blood())
-				C.update_inv_wear_mask(0)
-		if(ishuman(M))
-			var/mob/living/carbon/human/H = C
-			if(H.head)
-				if(H.head.clean_blood())
-					H.update_inv_head(0)
-			if(H.wear_suit)
-				if(H.wear_suit.clean_blood())
-					H.update_inv_wear_suit(0)
-			else if(H.w_uniform)
-				if(H.w_uniform.clean_blood())
-					H.update_inv_w_uniform(0)
-			if(H.shoes)
-				if(H.shoes.clean_blood())
-					H.update_inv_shoes(0)
+/datum/reagent/space_cleaner/reaction_mob(mob/reacted_mob, method=TOUCH, volume, permeable)
+	if(iscarbon(reacted_mob))
+		var/mob/living/carbon/reacted_carbon = reacted_mob
+		if(reacted_carbon.r_hand)
+			reacted_carbon.r_hand.clean_blood()
+		if(reacted_carbon.l_hand)
+			reacted_carbon.l_hand.clean_blood()
+		if(reacted_carbon.wear_mask)
+			if(reacted_carbon.wear_mask.clean_blood())
+				reacted_carbon.update_inv_wear_mask(0)
+		if(ishuman(reacted_mob))
+			var/mob/living/carbon/human/reacted_human = reacted_carbon
+			if(reacted_human.head)
+				if(reacted_human.head.clean_blood())
+					reacted_human.update_inv_head(0)
+			if(reacted_human.wear_suit)
+				if(reacted_human.wear_suit.clean_blood())
+					reacted_human.update_inv_wear_suit(0)
+			else if(reacted_human.w_uniform)
+				if(reacted_human.w_uniform.clean_blood())
+					reacted_human.update_inv_w_uniform(0)
+			if(reacted_human.shoes)
+				if(reacted_human.shoes.clean_blood())
+					reacted_human.update_inv_shoes(0)
 			else
-				H.clean_blood(1)
+				reacted_human.clean_blood(1, cleaning_reagent=id)
 				return
-		M.clean_blood()
+		reacted_mob.clean_blood(cleaning_reagent = id)
 
 /datum/reagent/cryptobiolin
 	name = "Cryptobiolin"
@@ -1053,20 +1028,43 @@
 	color = "#6d7694"
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
-	chemclass = CHEM_CLASS_SPECIAL
+	chemclass = CHEM_CLASS_XENO_BASIC
 	objective_value = OBJECTIVE_EXTREME_VALUE
-	properties = list(PROPERTY_HYPERDENSIFICATING = 1)
+	properties = list(PROPERTY_HYPERDENSIFICATING = 1, PROPERTY_HEPATOTOXIC = 2)
+
+/datum/reagent/plasma/reinforced_chitin
+	name = "Reinforced Chitin Plasma"
+	id = PLASMA_REINFORCED_CHITIN
+	description = "Similar to the chitin plasma counterpart, arranged in a complex, stable and reinforced configuration."
+	color = "#4c6cd6"
+	overdose = REAGENTS_OVERDOSE
+	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
+	chemclass = CHEM_CLASS_XENO_SPECIALIZED
+	objective_value = OBJECTIVE_EXTREME_VALUE
+	properties = list(PROPERTY_HYPERDENSIFICATING = 1, PROPERTY_REPAIRING = 2, PROPERTY_HEPATOTOXIC = 2)
 
 /datum/reagent/plasma/catecholamine
 	name = "Catecholamine Plasma"
 	id = PLASMA_CATECHOLAMINE
 	description = "A reddish plasma..."
-	color = "#cf7551"
+	color = "#ad8373"
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
-	chemclass = CHEM_CLASS_SPECIAL
+	chemclass = CHEM_CLASS_XENO_BASIC
 	objective_value = OBJECTIVE_EXTREME_VALUE
-	properties = list(PROPERTY_NEUROPATHIC = 2, PROPERTY_MUSCLESTIMULATING = 6)
+	properties = list(PROPERTY_NEUROPATHIC = 2, PROPERTY_MUSCLESTIMULATING = 3, PROPERTY_OCULOTOXIC = 2)
+
+/datum/reagent/plasma/adrenal
+	name = "Adrenal Plasma"
+	id = PLASMA_ADRENALINE
+	description = "A reddish plasma..."
+	color = "#e87044"
+	overdose = REAGENTS_OVERDOSE
+	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
+	chemclass = CHEM_CLASS_XENO_SPECIALIZED
+	objective_value = OBJECTIVE_EXTREME_VALUE
+	properties = list(PROPERTY_NEUROPATHIC = 2, PROPERTY_MUSCLESTIMULATING = 6, PROPERTY_CARDIOTOXIC = 3)
+
 
 /datum/reagent/plasma/egg
 	name = "Egg Plasma"
@@ -1106,9 +1104,20 @@
 	color = "#ba8216"
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
-	chemclass = CHEM_CLASS_SPECIAL
+	chemclass = CHEM_CLASS_XENO_BASIC
 	objective_value = OBJECTIVE_EXTREME_VALUE
 	properties = list(PROPERTY_NEUROTOXIC = 4, PROPERTY_EXCRETING = 2, PROPERTY_HALLUCINOGENIC = 6)
+
+/datum/reagent/plasma/acidic
+	name = "Acidic Plasma"
+	id = PLASMA_ACIDIC
+	description = "An extremely corrosive plasma."
+	color = "#3cc328"
+	overdose = REAGENTS_OVERDOSE
+	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
+	chemclass = CHEM_CLASS_XENO_SPECIALIZED
+	objective_value = OBJECTIVE_EXTREME_VALUE
+	properties = list(PROPERTY_CORROSIVE = 6)
 
 /datum/reagent/plasma/antineurotoxin
 	name = "Anti-Neurotoxin"
@@ -1121,17 +1130,6 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	properties = list(PROPERTY_NEUROSHIELDING = 1)
 
-/datum/reagent/plasma/nutrient
-	name = "Nutrient Plasma"
-	id = PLASMA_NUTRIENT
-	description = "A turquoise plasma..."
-	color = "#2fbe88"
-	overdose = REAGENTS_OVERDOSE
-	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
-	chemclass = CHEM_CLASS_SPECIAL
-	objective_value = OBJECTIVE_EXTREME_VALUE
-	properties = list(PROPERTY_FUELING = 1, PROPERTY_VISCOUS = 3, PROPERTY_ADDICTIVE = 4, PROPERTY_NUTRITIOUS = 3)
-
 /datum/reagent/plasma/purple
 	name = "Purple Plasma"
 	id = PLASMA_PURPLE
@@ -1139,26 +1137,20 @@
 	color = "#a65d7f"
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
-	chemclass = CHEM_CLASS_SPECIAL
+	chemclass = CHEM_CLASS_XENO_BASIC
 	objective_value = OBJECTIVE_EXTREME_VALUE
 	properties = list(PROPERTY_BIOCIDIC = 2)
 
-/datum/reagent/plasma/purple/reaction_hydro_tray_reagent(obj/structure/machinery/portable_atmospherics/hydroponics/processing_tray, volume)
-	. = ..()
-	if(!processing_tray.seed)
-		return
-	processing_tray.pestlevel += 2*volume
-	processing_tray.nutrilevel += -2*volume
-	if(processing_tray.seed.production <= 1)
-		return
-	processing_tray.production_time_counter += volume
-	if (processing_tray.production_time_counter >= 30)
-		var/turf/c_turf = get_turf(processing_tray)
-		processing_tray.seed = processing_tray.seed.diverge()
-		processing_tray.seed.production += -1
-		if(prob(50))
-			c_turf.visible_message(SPAN_NOTICE("[processing_tray.seed.display_name] bristles and sways towards you!"))
-		processing_tray.production_time_counter = 0
+/datum/reagent/plasma/nutrient
+	name = "Nutrient Plasma"
+	id = PLASMA_NUTRIENT
+	description = "A turquoise plasma..."
+	color = "#2fbe88"
+	overdose = REAGENTS_OVERDOSE
+	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
+	chemclass = CHEM_CLASS_XENO_SPECIALIZED
+	objective_value = OBJECTIVE_EXTREME_VALUE
+	properties = list(PROPERTY_FUELING = 1, PROPERTY_VISCOUS = 3, PROPERTY_ADDICTIVE = 4, PROPERTY_NUTRITIOUS = 3)
 
 /datum/reagent/plasma/royal
 	name = "Royal Plasma"
@@ -1167,7 +1159,7 @@
 	color = "#ffeb9c"
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
-	chemclass = CHEM_CLASS_SPECIAL
+	chemclass = CHEM_CLASS_XENO_ROYAL
 	objective_value = OBJECTIVE_ABSOLUTE_VALUE
 	properties = list(PROPERTY_BIOCIDIC = 4, PROPERTY_ADDICTIVE = 1, PROPERTY_HALLUCINOGENIC = 4, PROPERTY_ENCRYPTED = 1)
 

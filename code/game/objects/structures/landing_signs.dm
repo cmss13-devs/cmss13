@@ -98,3 +98,33 @@
 	name = "Tyrargo Rift - city limit sign"
 	desc = "A large sign designating the city limit of Tyrargo Rift."
 	icon_state = "tyrargo_sign_4"
+
+/obj/structure/lz_sign/antre_sign
+	name = "White Antre - Supply Depot Landing Pad"
+	desc = "A medium sized sign, illuminated by red lights, designating this area as a supply depot landing zone for a nearby facility."
+	icon_state = "antre_sign_1"
+
+/obj/structure/lz_sign/antre_sign/town
+	name = "Fort McNair sign"
+	desc = "A small sized sign, indicating that this road leads to a location called 'Fort McNair'."
+	icon_state = "antre_sign_2"
+
+/obj/structure/lz_sign/antre_sign/facility
+	name = "White Antre Research Facility"
+	desc = "A medium sized sign, designating this area as the White Antre Research Facility."
+	icon_state = "antre_sign_3"
+
+/obj/structure/lz_sign/mcneil
+	name = "Fort McNeil - Colony Sign"
+	desc = "A small sign denoting this as the colony of Fort McNeil. The sign proclaims a population of 536, but a more recent lather of red paint has partially removed the 5."
+	icon_state = "antre_sign_2"
+
+// Forward Base Signs
+
+/obj/structure/lz_sign/forward_base
+
+/obj/structure/lz_sign/forward_base/solaris_base_sign
+	name = "Falcons Nest sign"
+	desc = "A large sign that reads 'Falcons Nest'. The symbol of the USCMC can be seen alongside a soaring Eagle, the symbol of the Falling Falcons battalion."
+	icon = 'icons/obj/structures/props/landing_signs.dmi'
+	icon_state = "solaris_base"

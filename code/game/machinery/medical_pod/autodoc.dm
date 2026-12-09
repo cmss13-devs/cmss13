@@ -137,8 +137,8 @@
 			occupant.apply_damage(-occupant.getOxyLoss(), OXY) // keep them breathing, pretend they get IV dexplus
 			if(filtering)
 				var/filtered = 0
-				for(var/datum/reagent/x in occupant.reagents.reagent_list)
-					occupant.reagents.remove_reagent(x.id, 3) // same as sleeper, may need reducing
+				for(var/datum/reagent/chemical in occupant.reagents.reagent_list)
+					occupant.reagents.remove_reagent(chemical.id, 3) // same as sleeper, may need reducing
 					filtered += 3
 				if(!filtered)
 					filtering = 0
@@ -169,7 +169,12 @@
 					visible_message("[icon2html(src, viewers(src))] \The <b>[src]</b> speaks: Trauma repair surgery complete.")
 			if(heal_burn)
 				if(occupant.getFireLoss() > 0)
-					occupant.heal_limb_damage(0, 3, robo_repair=TRUE)
+					for(var/obj/limb/burned_limb as anything in occupant.limbs_to_process)	// slight cheat to save cost
+						if(burned_limb.status & (LIMB_ESCHAR|LIMB_THIRD_DEGREE_BURNS))
+							burned_limb.status &= ~(LIMB_ESCHAR|LIMB_THIRD_DEGREE_BURNS)
+							burned_limb.heal_damage(0, burned_limb.burn_healing_threshold)
+							return
+					occupant.heal_limb_damage(0, 3, robo_repair=TRUE)	// only starts general repairs once priority wounds are tended
 					if(prob(10))
 						visible_message("\The [src] whirrs and clicks as it grafts synthetic skin.")
 						to_chat(occupant, SPAN_INFO("You feel your burned flesh being sliced away and replaced."))
@@ -474,6 +479,7 @@
 							surgery_todo_list -= current_surgery
 							continue
 						open_incision(patient,current_surgery.limb_ref)
+						check_groin_depth(patient,current_surgery.limb_ref)
 						sleep(BONEGEL_REPAIR_MAX_DURATION*surgery_mod+20)
 						if(current_surgery.limb_ref.brute_dam > 20)
 							sleep(((current_surgery.limb_ref.brute_dam - 20)/2)*surgery_mod)
@@ -562,16 +568,9 @@
 
 					if("open")
 						if(prob(30))
-							visible_message("[icon2html(src, viewers(src))] \The <b>[src]</b>croaks: Closing surgical incision.");
+							visible_message("[icon2html(src, viewers(src))] \The <b>[src]</b> croaks: Closing surgical incision.");
 						close_encased(patient,current_surgery.limb_ref)
 						close_incision(patient,current_surgery.limb_ref)
-						switch(current_surgery.limb_ref.name)
-							if("head")
-								patient.overlays -= image('icons/mob/humans/dam_human.dmi', "skull_surgery_closed")
-								patient.overlays -= image('icons/mob/humans/dam_human.dmi', "skull_surgery_open")
-							if("chest")
-								patient.overlays -= image('icons/mob/humans/dam_human.dmi', "chest_surgery_closed")
-								patient.overlays -= image('icons/mob/humans/dam_human.dmi', "chest_surgery_open")
 
 		if(prob(30))
 			visible_message("[icon2html(src, viewers(src))] \The <b>[src]</b> speaks: Procedure complete.");
@@ -596,18 +595,24 @@
 		sleep(INCISION_MANAGER_MAX_DURATION*surgery_mod)
 		if(!surgery)
 			return
+		limb.surgery_status |= (INCISION_MADE | INCISION_BLEEDING)
 		limb.createwound(CUT, 1)
 		target.incision_depths[limb.name] = SURGERY_DEPTH_SHALLOW //Can immediately proceed to other surgery steps
 		target.updatehealth()
+		limb.incision_int_bleeding_flag_check()
+		target.update_surgery_overlays()
 
 /obj/structure/machinery/medical_pod/autodoc/proc/close_incision(mob/living/carbon/human/target, obj/limb/limb)
 	if(target && limb && target.incision_depths[limb.name] == SURGERY_DEPTH_SHALLOW)
 		sleep(CAUTERY_MAX_DURATION*surgery_mod)
 		if(!surgery)
 			return
+		target.incision_depths[limb.name] = SURGERY_DEPTH_SURFACE
 		target.pain.recalculate_pain()
 		limb.reset_limb_surgeries()
-		limb.remove_all_bleeding(TRUE)
+		limb.remove_all_bleeding(TRUE, FALSE)
+		limb.remove_surgery_flags()
+		target.update_surgery_overlays()
 		target.updatehealth()
 
 /obj/structure/machinery/medical_pod/autodoc/proc/open_encased(mob/living/carbon/human/target, obj/limb/limb)
@@ -615,14 +620,25 @@
 		sleep((CIRCULAR_SAW_MAX_DURATION*surgery_mod) + (RETRACTOR_MAX_DURATION*surgery_mod))
 		if(!surgery)
 			return
+
+		limb.surgery_status |= (INCISION_WIDENED | INCISION_BONE_OPENED)
+		limb.surgery_status &= ~INCISION_MADE
 		target.incision_depths[limb.name] = SURGERY_DEPTH_DEEP
+		target.update_surgery_overlays()
 
 /obj/structure/machinery/medical_pod/autodoc/proc/close_encased(mob/living/carbon/human/target, obj/limb/limb)
 	if(target && limb && target.incision_depths[limb.name] == SURGERY_DEPTH_DEEP)
 		sleep((RETRACTOR_MAX_DURATION*surgery_mod) + (BONEGEL_REPAIR_MAX_DURATION*surgery_mod))
 		if(!surgery)
 			return
+		limb.surgery_status |= (INCISION_WIDENED | INCISION_BONE_CLOSED)
+		limb.surgery_status &= ~INCISION_BONE_OPENED
 		target.incision_depths[limb.name] = SURGERY_DEPTH_SHALLOW
+		target.update_surgery_overlays()
+
+/obj/structure/machinery/medical_pod/autodoc/proc/check_groin_depth(mob/living/carbon/human/target, obj/limb/limb)
+	if(target && limb && limb.name == "groin")
+		target.incision_depths[limb.name] = SURGERY_DEPTH_DEEP //an exception for broken pelvis
 
 #ifdef OBJECTS_PROXY_SPEECH
 // Transfers speech to occupant

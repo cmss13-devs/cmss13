@@ -224,6 +224,36 @@ GLOBAL_LIST_EMPTY(roles_with_gear)
 	display_name = "Sunglasses"
 	path = /obj/item/clothing/glasses/sunglasses
 
+// Hippie Shades
+
+/datum/gear/eyewear/sunglasses/hippie_shades
+	display_name = "Suntex-Sightware rounded shades, pink"
+	path = /obj/item/clothing/glasses/sunglasses/hippie
+
+/datum/gear/eyewear/sunglasses/hippie_shades/green
+	display_name = "Suntex-Sightware rounded shades, green"
+	path = /obj/item/clothing/glasses/sunglasses/hippie/green
+
+/datum/gear/eyewear/sunglasses/hippie_shades/sunrise
+	display_name = "Suntex-Sightware rounded shades, sunrise"
+	path = /obj/item/clothing/glasses/sunglasses/hippie/sunrise
+
+/datum/gear/eyewear/sunglasses/hippie_shades/sunset
+	display_name = "Suntex-Sightware rounded shades, sunset"
+	path = /obj/item/clothing/glasses/sunglasses/hippie/sunset
+
+/datum/gear/eyewear/sunglasses/hippie_shades/nightblue
+	display_name = "Suntex-Sightware rounded shades, nightblue"
+	path = /obj/item/clothing/glasses/sunglasses/hippie/nightblue
+
+/datum/gear/eyewear/sunglasses/hippie_shades/midnight
+	display_name = "Suntex-Sightware rounded shades, midnight"
+	path = /obj/item/clothing/glasses/sunglasses/hippie/midnight
+
+/datum/gear/eyewear/sunglasses/hippie_shades/bloodred
+	display_name = "Suntex-Sightware rounded shades, bloodred"
+	path = /obj/item/clothing/glasses/sunglasses/hippie/bloodred
+
 /datum/gear/mask
 	category = "Masks and scarves"
 	slot = WEAR_FACE
@@ -515,6 +545,10 @@ GLOBAL_LIST_EMPTY(roles_with_gear)
 	display_name = "Urban Helmet netting"
 	path = /obj/item/clothing/accessory/helmet/cover/netting/urban
 
+/datum/gear/helmet_garb/netting/snow
+	display_name = "Snow Helmet netting"
+	path = /obj/item/clothing/accessory/helmet/cover/netting/snow
+
 /datum/gear/helmet_garb/lucky_feather
 	display_name = "Lucky feather, red"
 	path = /obj/item/prop/helmetgarb/lucky_feather
@@ -554,6 +588,10 @@ GLOBAL_LIST_EMPTY(roles_with_gear)
 /datum/gear/helmet_garb/raincover/urban
 	display_name = "Urban Rain cover"
 	path = /obj/item/clothing/accessory/helmet/cover/raincover/urban
+
+/datum/gear/helmet_garb/raincover/snow
+	display_name = "Snow Rain cover"
+	path = /obj/item/clothing/accessory/helmet/cover/raincover/snow
 
 /datum/gear/helmet_garb/rabbits_foot
 	display_name = "Rabbit's foot"
@@ -821,28 +859,41 @@ GLOBAL_LIST_EMPTY(roles_with_gear)
 	display_name = "M8 Cartridge Bayonet"
 	path = /obj/item/storage/box/co2_knife
 
+
 /datum/gear/weapon/clfpistol
 	display_name = "D18 Holdout Pistol"
-	path = /obj/item/storage/box/clf
+	path = /obj/item/storage/box/fluff_gun/clf
+	slot = WEAR_R_HAND
 
 /datum/gear/weapon/upppistol //ww2 war trophy luger
 	display_name = "Type 73 Pistol"
-	path = /obj/item/storage/box/upp
-	slot = WEAR_IN_BACK
-	fluff_cost = 4
+	path = /obj/item/storage/box/fluff_gun/upp
+	slot = WEAR_R_HAND
+
+/datum/gear/weapon/np92_pistol
+	display_name = "NP92 Pistol"
+	path = /obj/item/storage/box/fluff_gun/np92
+	slot = WEAR_R_HAND
 
 /datum/gear/weapon/l54_pistol
 	display_name = "L54 Pistol" // TWE service pistol - same stats as the m4a3
-	path = /obj/item/weapon/gun/pistol/l54
-	allowed_origins = USCM_ORIGINS
+	path = /obj/item/storage/box/fluff_gun/l54
+	slot = WEAR_R_HAND
 
 /datum/gear/weapon/holdout
 	display_name = "W62 'Whisper'" //22LR ratkiller and/or plinker
-	path = /obj/item/storage/box/plinker
+	path = /obj/item/storage/box/fluff_gun/plinker
+	slot = WEAR_R_HAND
 
 /datum/gear/weapon/action
 	display_name = "AC71 'Action'" //380ACP holdout pistol
-	path = /obj/item/storage/box/action
+	path = /obj/item/storage/box/fluff_gun/action
+	slot = WEAR_R_HAND
+
+/datum/gear/weapon/m1911
+	display_name = "M48A4 Service pistol" //modernized m1911
+	path = /obj/item/storage/box/fluff_gun/m1911
+	slot = WEAR_R_HAND
 
 /datum/gear/weapon/m4a3_custom
 	display_name = "M4A3 Custom Pistol"
@@ -1198,34 +1249,9 @@ GLOBAL_LIST_EMPTY(roles_with_gear)
 	path = /obj/item/facepaint/sniper
 	fluff_cost = 3
 
-/datum/gear/misc/jungle_boots
-	display_name = "Jungle pattern combat boots"
-	path = /obj/item/clothing/shoes/marine/jungle
-	fluff_cost = 2
-
-/datum/gear/misc/brown_boots
-	display_name = "brown combat boots"
-	path = /obj/item/clothing/shoes/marine/brown
-	fluff_cost = 2
-
 /datum/gear/misc/brown_gloves
 	display_name = "brown combat gloves"
 	path = /obj/item/clothing/gloves/marine/brown
-	fluff_cost = 2
-
-/datum/gear/misc/fingerless_gloves
-	display_name = "fingerless combat gloves"
-	path = /obj/item/clothing/gloves/marine/fingerless
-	fluff_cost = 2
-
-/datum/gear/misc/grey_boots
-	display_name = "grey combat boots"
-	path = /obj/item/clothing/shoes/marine/grey
-	fluff_cost = 2
-
-/datum/gear/misc/urban_boots
-	display_name = "Urban pattern combat boots"
-	path = /obj/item/clothing/shoes/marine/urban
 	fluff_cost = 2
 
 /datum/gear/misc/grey_gloves
@@ -1233,10 +1259,45 @@ GLOBAL_LIST_EMPTY(roles_with_gear)
 	path = /obj/item/clothing/gloves/marine/grey
 	fluff_cost = 2
 
+/datum/gear/misc/fingerless_gloves
+	display_name = "fingerless combat gloves"
+	path = /obj/item/clothing/gloves/marine/fingerless
+	fluff_cost = 2
+
+/datum/gear/misc/brown_boots
+	display_name = "brown combat boots"
+	path = /obj/item/clothing/shoes/marine/brown
+	fluff_cost = 2
+
+/datum/gear/misc/grey_boots
+	display_name = "grey combat boots"
+	path = /obj/item/clothing/shoes/marine/grey
+	fluff_cost = 2
+
+/datum/gear/misc/jungle_boots
+	display_name = "Jungle pattern combat boots"
+	path = /obj/item/clothing/shoes/marine/jungle
+	fluff_cost = 2
+
+/datum/gear/misc/urban_boots
+	display_name = "Urban pattern combat boots"
+	path = /obj/item/clothing/shoes/marine/urban
+	fluff_cost = 2
+
+/datum/gear/misc/snow_boots
+	display_name = "Snow pattern combat boots"
+	path = /obj/item/clothing/shoes/marine/snow
+	fluff_cost = 2
+
 /datum/gear/misc/pdt_kit
 	display_name = "PDT/L kit"
 	path = /obj/item/storage/box/pdt_kit
 	fluff_cost = 3
+
+/datum/gear/misc/elastic_band
+	display_name = "Elastic Band"
+	path = /obj/item/jungle_mag_binders/elastic_band
+	fluff_cost = 4 // maybe the cost will make them curious (one can dream)
 
 /datum/gear/misc/sunscreen_stick
 	display_name = "USCM issue sunscreen"
@@ -1362,43 +1423,6 @@ GLOBAL_LIST_EMPTY(roles_with_gear)
 	display_name = "cowboy hat, light-brown"
 	path = /obj/item/clothing/head/cowboy/light
 
-// Hippie Shades
-
-/datum/gear/eyewear/sunglasses/hippie_shades/pink
-	display_name = "Suntex-Sightware rounded shades, pink"
-	path = /obj/item/clothing/glasses/sunglasses/hippie
-
-/datum/gear/eyewear/sunglasses/hippie_shades/green
-	display_name = "Suntex-Sightware rounded shades, green"
-	path = /obj/item/clothing/glasses/sunglasses/hippie/green
-
-/datum/gear/eyewear/sunglasses/hippie_shades/sunrise
-	display_name = "Suntex-Sightware rounded shades, sunrise"
-	path = /obj/item/clothing/glasses/sunglasses/hippie/sunrise
-
-/datum/gear/eyewear/sunglasses/hippie_shades/sunset
-	display_name = "Suntex-Sightware rounded shades, sunset"
-	path = /obj/item/clothing/glasses/sunglasses/hippie/sunset
-
-/datum/gear/eyewear/sunglasses/hippie_shades/nightblue
-	display_name = "Suntex-Sightware rounded shades, nightblue"
-	path = /obj/item/clothing/glasses/sunglasses/hippie/nightblue
-
-/datum/gear/eyewear/sunglasses/hippie_shades/midnight
-	display_name = "Suntex-Sightware rounded shades, midnight"
-	path = /obj/item/clothing/glasses/sunglasses/hippie/midnight
-
-/datum/gear/eyewear/sunglasses/hippie_shades/bloodred
-	display_name = "Suntex-Sightware rounded shades, bloodred"
-	path = /obj/item/clothing/glasses/sunglasses/hippie/bloodred
-
-// Headband
-
-/datum/gear/civilian/headwear/headband_rebel
-	display_name = "CLF headband"
-	path = /obj/item/clothing/head/headband/rebel
-	fluff_cost = 2
-
 // Civilian shoes
 
 /datum/gear/civilian/shoes
@@ -1491,3 +1515,103 @@ GLOBAL_LIST_EMPTY(roles_with_gear)
 /datum/gear/civilian/plush/therapy/yellow
 	display_name = "Therapy plush (Yellow)"
 	path = /obj/item/toy/plush/therapy/yellow
+
+/datum/gear/gum
+	category = "Gum"
+	fluff_cost = 1
+
+/datum/gear/gum/bigbubba_chew
+	display_name = "Big Bubba Chew"
+	path = /obj/item/storage/gum/bigbubba/chew
+
+/datum/gear/gum/bigbubba_hubba
+	display_name = "Big Bubba Hubba"
+	path = /obj/item/storage/gum/bigbubba/hubba
+
+/datum/gear/gum/wridleys/spearmint
+	display_name = "Wridley's Spearmint"
+	path = /obj/item/storage/gum/wridleys/spearmint
+
+/datum/gear/gum/wridleys/peppermint
+	display_name = "Wridley's Peppermint"
+	path = /obj/item/storage/gum/wridleys/peppermint
+
+/datum/gear/gum/wridleys/jucyfruit
+	display_name = "Wridley's Jucy Fruit"
+	path = /obj/item/storage/gum/wridleys/jucyfruit
+
+/datum/gear/gum/wridleys/bigred
+	display_name = "Wridley's Big Red"
+	path = /obj/item/storage/gum/wridleys/bigred
+
+/datum/gear/gum/wridleys/usa
+	display_name = "Wridley's USA"
+	path = /obj/item/storage/gum/wridleys/usa
+
+/datum/gear/gum/obannons/classic
+	display_name = "O'Bannon's Classic"
+	path = /obj/item/storage/gum/obannons/classic
+
+/datum/gear/gum/obannons/frost
+	display_name = "O'Bannon's Frost"
+	path = /obj/item/storage/gum/obannons/frost
+
+/datum/gear/gum/obannons/apple
+	display_name = "O'Bannon's Apple"
+	path = /obj/item/storage/gum/obannons/apple
+
+/datum/gear/gum/obannons/berry
+	display_name = "O'Bannon's Berry"
+	path = /obj/item/storage/gum/obannons/berry
+
+/datum/gear/gum/obannons/citrus
+	display_name = "O'Bannon's Citrus"
+	path = /obj/item/storage/gum/obannons/citrus
+
+/datum/gear/gum/souto/classic
+	display_name = "Souto Classic"
+	path = /obj/item/storage/gum/souto/classic
+
+/datum/gear/gum/souto/cherry
+	display_name = "Souto Cherry"
+	path = /obj/item/storage/gum/souto/cherry
+
+/datum/gear/gum/souto/lime
+	display_name = "Souto Lime"
+	path = /obj/item/storage/gum/souto/lime
+
+/datum/gear/gum/souto/grape
+	display_name = "Souto Grape"
+	path = /obj/item/storage/gum/souto/grape
+
+/datum/gear/gum/souto/blueraspberry
+	display_name = "Souto Blue Raspberry"
+	path = /obj/item/storage/gum/souto/blueraspberry
+
+/datum/gear/gum/souto/peach
+	display_name = "Souto Peach"
+	path = /obj/item/storage/gum/souto/peach
+
+/datum/gear/gum/souto/cranberry
+	display_name = "Souto Cranberry"
+	path = /obj/item/storage/gum/souto/cranberry
+
+/datum/gear/gum/souto/vanilla
+	display_name = "Souto Vanilla"
+	path = /obj/item/storage/gum/souto/vanilla
+
+/datum/gear/gum/souto/pineapple
+	display_name = "Souto Pineapple"
+	path = /obj/item/storage/gum/souto/pineapple
+
+/datum/gear/gum/souto/special
+	display_name = "Souto Special"
+	path = /obj/item/storage/gum/souto/special
+
+/datum/gear/gum/medichew/caffeine
+	display_name = "MediChew Caffeine"
+	path = /obj/item/storage/gum/medichew/caffeine
+
+/datum/gear/gum/medichew/nicotine
+	display_name = "MediChew Nicotine"
+	path = /obj/item/storage/gum/medichew/nicotine

@@ -1,6 +1,23 @@
 //burrower is COMBAT support
 /datum/caste_datum/burrower
 	caste_type = XENO_CASTE_BURROWER
+	playstyle = "Dig linked tunnel entrances for the hive and hide facehuggers in resin traps. Burrow to approach underground, then surface and use Tremor to disrupt enemies around you."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab,
+		/datum/action/xeno_action/activable/corrosive_acid,
+		/datum/action/xeno_action/activable/place_construction,
+		/datum/action/xeno_action/onclick/build_tunnel,
+		/datum/action/xeno_action/onclick/plant_weeds, //first macro
+		/datum/action/xeno_action/onclick/place_trap, //second macro
+		/datum/action/xeno_action/activable/burrow, //third macro
+		/datum/action/xeno_action/onclick/tremor, //fourth macro
+		/datum/action/xeno_action/active_toggle/toggle_meson_vision,
+		/datum/action/xeno_action/onclick/autoweeding_toggle,
+		)
 	tier = 2
 
 	melee_damage_lower = XENO_DAMAGE_TIER_2
@@ -35,6 +52,8 @@
 
 	minimap_icon = "burrower"
 
+	organ_type = /obj/item/organ/xeno/burrower
+
 /mob/living/carbon/xenomorph/burrower
 	caste_type = XENO_CASTE_BURROWER
 	name = XENO_CASTE_BURROWER
@@ -42,32 +61,16 @@
 	icon = 'icons/mob/xenos/castes/tier_2/burrower.dmi'
 	icon_size = 64
 	icon_state = "Burrower Walking"
+	plasma_types = list(PLASMA_PHEROMONE)
 	layer = MOB_LAYER
 	plasma_stored = 100
-	plasma_types = list(PLASMA_PURPLE)
 	pixel_x = -12
 	old_x = -12
 	xenonid_pixel_x = -16
 	base_pixel_x = 0
 	base_pixel_y = -20
 	tier = 2
-	organ_value = 1500
 
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/activable/corrosive_acid,
-		/datum/action/xeno_action/activable/place_construction,
-		/datum/action/xeno_action/onclick/build_tunnel,
-		/datum/action/xeno_action/onclick/plant_weeds, //first macro
-		/datum/action/xeno_action/onclick/place_trap, //second macro
-		/datum/action/xeno_action/activable/burrow, //third macro
-		/datum/action/xeno_action/onclick/tremor, //fourth macro
-		/datum/action/xeno_action/active_toggle/toggle_meson_vision,
-		)
 
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
@@ -84,6 +87,14 @@
 
 	skull = /obj/item/skull/burrower
 	pelt = /obj/item/pelt/burrower
+
+/obj/item/organ/xeno/burrower
+	name = "burrower heart"
+	icon_state = "heart_t2"
+	item_state = "heart_t2"
+	research_value = 1500
+
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_SUPPORT
 
 /mob/living/carbon/xenomorph/burrower/ex_act(severity, direction, datum/cause_data/cause_data, pierce=0, enviro=FALSE)
 	if(HAS_TRAIT(src, TRAIT_ABILITY_BURROWED))
@@ -122,7 +133,7 @@
 		return
 
 	var/area/current_area = get_area(current_turf)
-	if(current_area.flags_area & AREA_NOBURROW)
+	if(current_area.flags_area & AREA_NOBURROW || (istype(current_area, /area/forward_base) && SSmapping.level_trait(current_turf.z, ZTRAIT_DOWN)))
 		to_chat(src, SPAN_XENOWARNING("There's no way to burrow here."))
 		return
 
@@ -159,7 +170,7 @@
 	playsound(src.loc, 'sound/effects/burrowing_b.ogg', 25)
 	update_icons()
 	addtimer(CALLBACK(src, PROC_REF(do_burrow_cooldown)), (caste ? caste.burrow_cooldown : 5 SECONDS))
-	burrow_timer = world.time + 90 // How long we can be burrowed
+	burrow_timer = world.time + (caste ? caste.burrow_duration : /datum/caste_datum::burrow_duration) // How long we can be burrowed
 	process_burrow()
 
 /mob/living/carbon/xenomorph/proc/process_burrow()
@@ -175,7 +186,7 @@
 /mob/living/carbon/xenomorph/proc/burrow_off()
 	if(caste_type && GLOB.xeno_datum_list[caste_type])
 		caste = GLOB.xeno_datum_list[caste_type]
-	to_chat(src, SPAN_NOTICE("You resurface."))
+	to_chat(src, SPAN_NOTICE("We resurface."))
 	remove_traits(list(TRAIT_ABILITY_BURROWED, TRAIT_UNDENSE, TRAIT_IMMOBILIZED), TRAIT_SOURCE_ABILITY("Burrow"))
 	invisibility = FALSE
 	alpha = initial(alpha)
@@ -238,7 +249,7 @@
 		return
 
 	var/area/area_to_get = get_area(target)
-	if(area_to_get.flags_area & AREA_NOBURROW || get_dist(src, target) > 15)
+	if(area_to_get.flags_area & AREA_NOBURROW || (istype(area_to_get, /area/forward_base) && SSmapping.level_trait(target.z, ZTRAIT_DOWN)) || get_dist(src, target) > 15)
 		to_chat(src, SPAN_XENOWARNING("There's no way to tunnel over there."))
 		return
 
@@ -281,23 +292,6 @@
 		var/datum/action/act = X
 		act.update_button_icon()
 
-/mob/living/carbon/xenomorph/proc/rename_tunnel(obj/structure/tunnel/tunnel_target in oview(1))
-	set name = "Rename Tunnel"
-	set desc = "Rename the tunnel."
-	set category = null
-
-	if(!istype(tunnel_target))
-		return
-
-	var/new_name = strip_html(input("Change the description of the tunnel:", "Tunnel Description") as text|null)
-	new_name = replace_non_alphanumeric_plus(new_name)
-	if(new_name)
-		new_name = "[new_name] ([get_area_name(tunnel_target)])"
-		log_admin("[key_name(src)] has renamed the tunnel \"[tunnel_target.tunnel_desc]\" as \"[new_name]\".")
-		msg_admin_niche("[src]/([key_name(src)]) has renamed the tunnel \"[tunnel_target.tunnel_desc]\" as \"[new_name]\".")
-		tunnel_target.tunnel_desc = "[new_name]"
-	return
-
 
 /datum/action/xeno_action/onclick/tremor/use_ability(atom/target)
 	var/mob/living/carbon/xenomorph/burrower_tremor = owner
@@ -321,17 +315,18 @@
 
 	playsound(burrower_tremor, 'sound/effects/alien_footstep_charge3.ogg', 75, 0)
 	to_chat(burrower_tremor, SPAN_XENOWARNING("We dig ourselves into the ground and cause tremors."))
-	burrower_tremor.create_stomp()
-
+	var/list/impact_area = range(impact_radius, burrower_tremor)
+	show_radial_telegraph(get_turf(burrower_tremor), impact_area, impact_radius, /obj/effect/xenomorph/xeno_telegraph/attack/brown/high_gallop, 0.35 SECONDS, "#D79600")
+	scatter_smoke_plumes(impact_area)
 
 	for(var/mob/living/carbon/carbon_target in range(7, burrower_tremor))
-		to_chat(carbon_target, SPAN_WARNING("You struggle to remain on your feet as the ground shakes beneath your feet!"))
+		to_chat(carbon_target, SPAN_WARNING("You struggle to remain on your feet as the ground shakes beneath you!"))
 		shake_camera(carbon_target, 2, 3)
-		if(get_dist(burrower_tremor, carbon_target) <= 3 && !burrower_tremor.can_not_harm(carbon_target))
+		if(get_dist(burrower_tremor, carbon_target) <= impact_radius && !burrower_tremor.can_not_harm(carbon_target))
 			if(carbon_target.mob_size >= MOB_SIZE_BIG)
-				carbon_target.apply_effect(1, SLOW)
+				carbon_target.apply_effect(slow_duration, SLOW)
 			else
-				carbon_target.apply_effect(1, WEAKEN)
+				carbon_target.apply_effect(knockdown_duration, WEAKEN)
 			to_chat(carbon_target, SPAN_WARNING("The violent tremors make you lose your footing!"))
 
 	apply_cooldown()

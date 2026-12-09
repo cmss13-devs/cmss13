@@ -21,8 +21,14 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 	var/vote_cycle = null
 	var/probability = 0
 	var/list/datum/mind/modePlayer = new
+	/// The number of players required to vote to start this gamemode
 	var/required_players = 0
-	var/required_players_secret = 0 //Minimum number of players for that game mode to be chose in Secret
+	/// The number of players required to start this gamemode (uses required_players if null)
+	var/required_ready_players = null
+	/// The number of players required to start this gamemode when secret
+	var/required_players_secret = 0
+	/// The number of players before this gamemode is not available for voting
+	var/max_players = 0
 	var/ert_disabled = 0
 	var/force_end_at = 0
 	var/xeno_evo_speed = 0 // if not 0 - gives xeno an evo boost/nerf
@@ -58,6 +64,7 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 	if(bypass_checks)
 		return TRUE
 	var/players = 0
+
 	for(var/mob/new_player/player in GLOB.new_player_list)
 		if(player.client && player.ready)
 			players++
@@ -65,7 +72,8 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 		if(players >= required_players_secret)
 			return TRUE
 	else
-		if(players >= required_players)
+		var/needed_players = isnull(required_ready_players) ? required_players : required_ready_players
+		if(players >= needed_players)
 			return TRUE
 	return FALSE
 
@@ -79,9 +87,14 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 		spawn_static_comms()
 	if(corpses_to_spawn)
 		generate_corpses()
+	spawn_sensors()
 	initialize_gamemode_modifiers()
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_MODE_PRESETUP)
 	return 1
+
+/// Whether drones still have their expanded T2 evo
+/datum/game_mode/proc/allow_early_drone_evolution()
+	return !SSobjectives.first_drop_complete
 
 ///Triggered partway through the first drop, based on DROPSHIP_DROP_MSG_DELAY. Marines are underway but haven't yet landed.
 /datum/game_mode/proc/ds_first_drop(obj/docking_port/mobile/marine_dropship)
@@ -285,6 +298,34 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 		tower.spawn_tower()
 	QDEL_LIST(GLOB.comm_tower_landmarks_net_one)
 	QDEL_LIST(GLOB.comm_tower_landmarks_net_two)
+	QDEL_LIST(GLOB.comm_tower_landmarks_survivor)
+
+/datum/game_mode/proc/send_end_round_music(musical_track)
+	if(!musical_track)
+		return
+	var/sound/theme = sound(musical_track, channel = SOUND_CHANNEL_LOBBY)
+	theme.status = SOUND_STREAM
+	for(var/client/client as anything in GLOB.clients)
+		if(client.prefs?.toggles_sound & SOUND_ROUND_END)
+			sound_to(client, theme)
+
+/datum/game_mode/proc/spawn_sensors()
+	if(length(GLOB.sensor_tower_landmarks))
+		var/obj/effect/landmark/sensors/picked = pick(GLOB.sensor_tower_landmarks)
+		picked.spawn_tower()
+
+	var/count = SSmapping.configs[GROUND_MAP].short_sensor_count
+	for(var/i in 1 to count)
+		if(!GLOB.small_sensor_tower_landmarks)
+			break
+		var/obj/effect/landmark/short_range_sensors/picked = pick(GLOB.small_sensor_tower_landmarks)
+		picked.spawn_tower()
+
+	QDEL_LIST(GLOB.sensor_tower_landmarks)
+	QDEL_LIST(GLOB.small_sensor_tower_landmarks)
+
+/datum/game_mode/proc/on_queen_spawn(hivenumber)
+	return
 
 //////////////////////////
 //Reports player logouts//
@@ -320,14 +361,14 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 		for(var/mob/dead/observer/D in GLOB.observer_list)
 			if(D.mind && (D.mind.original == L || D.mind.current == L))
 				if(L.stat == DEAD)
-					msg += "<b>[L.name]</b> ([ckey(D.mind.key)]), the [L.job] (Dead)\n"
+					msg += "<b>[L.name]</b> ([D.mind.ckey]), the [L.job] (Dead)\n"
 					continue //Dead mob, ghost abandoned
 				else
 					if(D.can_reenter_corpse)
-						msg += "<b>[L.name]</b> ([ckey(D.mind.key)]), the [L.job] (<font color='red'><b>This shouldn't appear.</b></font>)\n"
+						msg += "<b>[L.name]</b> ([D.mind.ckey]), the [L.job] (<font color='red'><b>This shouldn't appear.</b></font>)\n"
 						continue //Lolwhat
 					else
-						msg += "<b>[L.name]</b> ([ckey(D.mind.key)]), the [L.job] (<font color='red'><b>Ghosted</b></font>)\n"
+						msg += "<b>[L.name]</b> ([D.mind.ckey]), the [L.job] (<font color='red'><b>Ghosted</b></font>)\n"
 						continue //Ghosted while alive
 
 	for(var/mob/M in GLOB.player_list)

@@ -19,19 +19,10 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		return
 	var/mob/living/carbon/human/user = hauled_mob?.resolve()
 	if(user)
-		to_chat(src, "Release [user] before evolving!")
+		to_chat(src, "Release what you are hauling before evolving!")
 		return
 
-	var/list/castes_available = caste.evolves_to.Copy()
-
-	// Also offer queen to any tier 1 that can evolve at all if there isn't a queen
-	if(tier == 1 && hive.allow_queen_evolve && !hive.living_xeno_queen)
-		castes_available |= XENO_CASTE_QUEEN
-
-	// Allow drones to evo into any T2 before first drop
-	if(caste_type == XENO_CASTE_DRONE && !SSobjectives.first_drop_complete)
-		castes_available = caste.early_evolves_to.Copy()
-
+	var/list/castes_available = evolution_choices()
 	castes_available -= hive.blacklisted_castes
 
 	for(var/caste in castes_available)
@@ -43,7 +34,9 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		return
 
 	var/castepick
-	if((client.prefs && client.prefs.no_radials_preference) || !hive.evolution_menu_images)
+	if(length(castes_available) == 1)
+		castepick = castes_available[1]
+	else if((client.prefs && client.prefs.no_radials_preference) || !hive.evolution_menu_images)
 		castepick = tgui_input_list(src, "You are growing into a beautiful alien! It is time to choose a caste.", "Evolve", castes_available, 1 MINUTES, theme="hive_status")
 	else
 		var/list/fancy_caste_list = list()
@@ -51,7 +44,22 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 			fancy_caste_list[caste] = hive.evolution_menu_images[caste]
 
 		castepick = show_radial_menu(src, client?.get_eye(), fancy_caste_list)
-	if(!castepick) //Changed my mind
+	if(!(castepick in castes_available))
+		return
+
+	var/datum/caste_datum/caste_datum = GLOB.xeno_datum_list[castepick]
+	var/mob/living/carbon/xenomorph/xeno_type = GLOB.RoleAuthority.get_caste_by_text(castepick)
+	if(!caste_datum || !xeno_type)
+		CRASH("[castepick] is not a valid caste!")
+	if(!caste_datum.show_preview(src, xeno_type, "Evolve"))
+		return
+	if(QDELETED(src) || !client || !hive || evolving)
+		return
+	if(hauled_mob?.resolve())
+		to_chat(src, SPAN_WARNING("Release what you are hauling before evolving!"))
+		return
+	if(!(castepick in evolution_choices()))
+		to_chat(src, SPAN_WARNING("This caste is no longer available to us."))
 		return
 
 	if(SEND_SIGNAL(src, COMSIG_XENO_TRY_EVOLVE, castepick) & COMPONENT_OVERRIDE_EVOLVE)
@@ -61,10 +69,15 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("The Hive cannot support this caste!"))
 		return
 
-	var/datum/caste_datum/caste_datum = GLOB.xeno_datum_list[castepick]
-	if(caste_datum && caste_datum.minimum_evolve_time > ROUND_TIME)
+	if(caste_datum.minimum_evolve_time > ROUND_TIME)
 		to_chat(src, SPAN_WARNING("The Hive cannot support this caste yet! ([floor((caste_datum.minimum_evolve_time - ROUND_TIME) / 10)] seconds remaining)"))
 		return
+
+	if(hive.restricted_castes && (castepick in hive.restricted_castes))
+		var/max_num = hive.restricted_castes[castepick]
+		if(hive.get_caste_count(castepick) >= max_num)
+			to_chat(src, SPAN_WARNING("The Hive has reached capacity for this caste!"))
+			return
 
 	if(!evolve_checks())
 		return
@@ -105,13 +118,6 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 			to_chat(src, SPAN_WARNING("We must wait before evolving. Currently at: [evolution_stored] / [evolution_threshold]."))
 			return
 
-	var/mob/living/carbon/xenomorph/xeno_type = null
-	xeno_type = GLOB.RoleAuthority.get_caste_by_text(castepick)
-
-	if(isnull(xeno_type))
-		to_chat(src, SPAN_WARNING("[castepick] is not a valid caste! If you're seeing this message, tell a coder!"))
-		return
-
 	// Used for restricting benos to evolve to drone/queen when they're the only potential queen
 	var/potential_queens = hive.get_potential_queen_count()
 
@@ -149,11 +155,6 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 
 	// subtract the threshold, keep the stored amount
 	evolution_stored -= evolution_threshold
-
-	// don't drop their organ
-	var/obj/item/organ/xeno/organ = locate() in src
-	if(!isnull(organ))
-		qdel(organ)
 
 	//From there, the new xeno exists, hopefully
 	var/mob/living/carbon/xenomorph/new_xeno = new xeno_type(get_turf(src), src)
@@ -210,6 +211,9 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	transfer_observers_to(new_xeno)
 	new_xeno._status_traits = _status_traits
 
+	// Transfer building nodes to new creature if possible
+	transfer_build_nodes(new_xeno)
+
 	// Freshly evolved xenos emerge standing.
 	// This resets density and resting status traits.
 	set_body_position(STANDING_UP)
@@ -236,6 +240,18 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 
 	SEND_SIGNAL(src, COMSIG_XENO_EVOLVE_TO_NEW_CASTE, new_xeno)
 
+/mob/living/carbon/xenomorph/proc/evolution_choices()
+	var/list/castes_available = caste.evolves_to.Copy()
+
+	// Also offer queen to any tier 1 that can evolve at all if there isn't a queen
+	if(tier == 1 && hive.allow_queen_evolve && !hive.living_xeno_queen)
+		castes_available |= XENO_CASTE_QUEEN
+
+	// Allow drones to evo into any T2 before first drop / fog drop on Forward Base.
+	if(caste_type == XENO_CASTE_DRONE && SSticker.mode.allow_early_drone_evolution())
+		castes_available = caste.early_evolves_to.Copy()
+	return castes_available
+
 /mob/living/carbon/xenomorph/proc/evolve_checks()
 	if(!check_state(TRUE))
 		return FALSE
@@ -256,7 +272,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("Our link to the hive is being suppressed...we should wait a bit."))
 		return FALSE
 
-	if(lock_evolve)
+	if(lock_evolve || (hive.evolution_locked && !islarva(src)))
 		if(banished)
 			to_chat(src, SPAN_WARNING("We are banished and cannot reach the hivemind."))
 		else
@@ -279,12 +295,16 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("We must be at full health to evolve."))
 		return FALSE
 
-	if(agility || fortify || crest_defense || stealth)
+	if(HAS_TRAIT(src, TRAIT_ABILITY_FORTIFY) || HAS_TRAIT(src, TRAIT_ABILITY_CREST) || HAS_TRAIT(src, TRAIT_ABILITY_INVIS) || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
 		to_chat(src, SPAN_WARNING("We cannot evolve while in this stance."))
 		return FALSE
 
 	if(ROUND_TIME < XENO_ROUNDSTART_BOOSTED_EVO_TIME)
 		if(caste_type == XENO_CASTE_LARVA || caste_type == XENO_CASTE_PREDALIEN_LARVA)
+			var/area/area = get_area(src)
+			if(area.unoviable_timer)
+				to_chat(src, SPAN_WARNING("The hive hasn't developed enough yet for you to evolve this far from safe areas!"))
+				return FALSE
 			var/turf/evoturf = get_turf(src)
 			if(!locate(/obj/effect/alien/weeds) in evoturf)
 				to_chat(src, SPAN_WARNING("The hive hasn't developed enough yet for you to evolve off weeds!"))
@@ -292,10 +312,12 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 
 	return TRUE
 
-/mob/living/carbon/xenomorph/proc/transmute_verb()
+// Intentionally a proc variant of a verb so its not just automatically given to xenos
+/mob/living/carbon/xenomorph/proc/verb_transmute()
 	set name = "Transmute"
 	set desc = "Transmute into a different caste of the same tier."
 	set category = "Alien"
+	set hidden = TRUE
 
 	if(!check_state())
 		return
@@ -314,7 +336,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	if(tier == 0 || tier == 4)
 		to_chat(src, SPAN_XENOWARNING("We can't transmute."))
 		return
-	if(agility || fortify || crest_defense || stealth)
+	if(HAS_TRAIT(src, TRAIT_ABILITY_FORTIFY) || HAS_TRAIT(src, TRAIT_ABILITY_CREST) || HAS_TRAIT(src, TRAIT_ABILITY_INVIS) || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
 		to_chat(src, SPAN_XENOWARNING("We can't transmute while in this stance."))
 		return
 	if(lock_evolve)
@@ -346,6 +368,9 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	if(!newcaste)
 		return
 
+	if(!can_transmute(newcaste))
+		return
+
 	transmute(newcaste, "We transmute into a new form.")
 
 // The queen de-evo, but on yourself.
@@ -354,24 +379,58 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	set desc = "De-evolve into a lesser form."
 	set category = "Alien.Essentials"
 
-	if(!check_state())
+	if(!can_deevolve())
 		return
+
+	var/newcaste
+	if(length(caste.deevolves_to) == 1)
+		newcaste = caste.deevolves_to[1]
+	else if(length(caste.deevolves_to) > 1)
+		newcaste = tgui_input_list(src, "Choose a caste you want to de-evolve to.", "De-evolve", caste.deevolves_to, 1 MINUTES, theme="hive_status")
+
+	if(!(newcaste in caste.deevolves_to))
+		return
+
+	var/datum/caste_datum/destination = GLOB.xeno_datum_list[newcaste]
+	var/datum/xeno_strain/current_strain = strain
+	if(!destination?.show_preview(src, GLOB.RoleAuthority.get_caste_by_text(newcaste), "De-Evolve", "After de-evolving, you must wait before returning to your current caste."))
+		return
+	if(QDELETED(src) || !client || strain != current_strain || !(newcaste in caste.deevolves_to) || !can_deevolve())
+		return
+
+	SEND_SIGNAL(src, COMSIG_XENO_DEEVOLVE)
+
+	var/old_name = key_name(src)
+	var/mob/living/carbon/xenomorph/new_xeno = transmute(newcaste)
+	if(new_xeno)
+		log_game("EVOLVE: [old_name] de-evolved into [new_xeno]. (Location: [AREACOORD(new_xeno.loc)])")
+
+	if(new_xeno?.ckey)
+		GLOB.deevolved_ckeys += new_xeno.ckey
+
+/mob/living/carbon/xenomorph/proc/can_deevolve()
+	if(!check_state())
+		return FALSE
 	if(is_ventcrawling)
 		to_chat(src, SPAN_XENOWARNING("You can't deevolve here."))
-		return
+		return FALSE
 	if(!isturf(loc))
 		to_chat(src, SPAN_XENOWARNING("You can't deevolve here."))
-		return
+		return FALSE
 	if(health < maxHealth)
 		to_chat(src, SPAN_XENOWARNING("We are too weak to deevolve, we must regain our health first."))
-		return
+		return FALSE
+	if(!organ && caste.organ_type)
+		to_chat(src, SPAN_XENOWARNING("We must wait for our organs to regenerate."))
+		return FALSE
+
 	if(HAS_TRAIT(src, TRAIT_HIVEMIND_INTERFERENCE))
 		to_chat(src, SPAN_WARNING("Our link to the hive is being suppressed...we should wait a bit."))
 		return FALSE
 	if(length(caste.deevolves_to) < 1)
 		to_chat(src, SPAN_XENOWARNING("We can't deevolve any further."))
-		return
-	if(lock_evolve)
+		return FALSE
+	if(lock_evolve || hive.evolution_locked)
 		if(banished)
 			to_chat(src, SPAN_WARNING("We are banished and cannot reach the hivemind."))
 		else
@@ -386,48 +445,9 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	if(hive.allow_queen_evolve && !hive.living_xeno_queen && alleged_queens < 2 && isdrone(src))
 		to_chat(src, SPAN_XENONOTICE("The hive currently has no sister able to become Queen! The survival of the hive requires you to be a Drone!"))
 		return FALSE
-
-	var/newcaste
-	if(length(caste.deevolves_to) == 1)
-		newcaste = caste.deevolves_to[1]
-	else if(length(caste.deevolves_to) > 1)
-		newcaste = tgui_input_list(src, "Choose a caste you want to de-evolve to.", "De-evolve", caste.deevolves_to, 1 MINUTES, theme="hive_status")
-
-	if(!newcaste)
-		return
-
-	var/confirm = tgui_alert(src, "Are you sure you want to de-evolve from [caste.caste_type] to [newcaste]? You won't be able to return to it for a time.", "Deevolution", list("Yes", "No"))
-	if(confirm != "Yes")
-		return
-
-	if(!check_state())
-		return
-	if(is_ventcrawling)
-		return
-	if(!isturf(loc))
-		return
-	if(health <= 0)
-		return
-	if(lock_evolve)
-		to_chat(src, SPAN_WARNING("You are banished and cannot reach the hivemind."))
-		return
-
-
-	SEND_SIGNAL(src, COMSIG_XENO_DEEVOLVE)
-
-	var/mob/living/carbon/xenomorph/new_xeno = transmute(newcaste)
-	if(new_xeno)
-		log_game("EVOLVE: [key_name(new_xeno)] de-evolved into [new_xeno]. (Location: [AREACOORD(new_xeno.loc)])")
-
-	if(new_xeno.ckey)
-		GLOB.deevolved_ckeys += new_xeno.ckey
+	return TRUE
 
 /mob/living/carbon/xenomorph/proc/transmute(newcaste, message="We regress into our previous form.")
-	// We have to delete the organ before creating the new xeno because all old_xeno contents are dropped to the ground on Initialize()
-	var/obj/item/organ/xeno/organ = locate() in src
-	if(!isnull(organ))
-		qdel(organ)
-
 	var/level_to_switch_to = get_vision_level()
 	var/xeno_type = GLOB.RoleAuthority.get_caste_by_text(newcaste)
 	var/mob/living/carbon/xenomorph/new_xeno = new xeno_type(get_turf(src), src)
@@ -438,17 +458,11 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("Something went terribly wrong here. Your new xeno is null! Tell a coder immediately!"))
 		if(new_xeno)
 			qdel(new_xeno)
-
-		if(organ_value != 0)
-			organ = new()
-			organ.forceMove(src)
-			organ.research_value = organ_value
-			organ.caste_origin = caste_type
-			organ.icon_state = get_organ_icon()
 		return FALSE
 
 	new_xeno.built_structures = built_structures.Copy()
 	built_structures = null
+	new_xeno.lock_evolve = lock_evolve
 
 	if(mind)
 		mind.transfer_to(new_xeno)
@@ -475,6 +489,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	new_xeno.visible_message(SPAN_XENODANGER("A [new_xeno.caste.caste_type] emerges from the husk of \the [src]."),
 	SPAN_XENODANGER(message))
 
+	transfer_build_nodes(new_xeno)
 	transfer_observers_to(new_xeno)
 	new_xeno._status_traits = src._status_traits
 
@@ -487,38 +502,53 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 
 	return new_xeno
 
+// Transfer building nodes to the new xenomorph. Used in transmute() and Evolve() (why are they different..?)
+// If the new xenomorph can't build (drone -> burrower) they're just deleted.
+/mob/living/carbon/xenomorph/proc/transfer_build_nodes(mob/living/carbon/xenomorph/new_xeno)
+	// Do we have the ability to build?
+	if(locate(/datum/action/xeno_action/activable/secrete_resin) in new_xeno.actions)
+		new_xeno.current_building_nodes = current_building_nodes
+		// Were there any nodes to begin with?
+		if(new_xeno.current_building_nodes)
+			// Transfer each node's 'planter' to the new xenomorph, and recreate the client holder image for the new mob.
+			for(var/obj/effect/alien/resin/building_node/node in new_xeno.current_building_nodes)
+				// If the new xeno can't build the old construction type or a variant thereof, delete node.
+				if(!node.check_construction_type(new_xeno))
+					qdel(node)
+					continue
+				node.planter = new_xeno
+				node.create_node_image(new_xeno)
+		// Wipe away the old list completely.
+		current_building_nodes = null
+	// We don't, delete everything in the list.
+	else
+		QDEL_LIST(current_building_nodes)
+
 /mob/living/carbon/xenomorph/proc/can_evolve(castepick, potential_queens)
-	var/selected_caste = GLOB.xeno_datum_list[castepick]?.type
-	var/free_slot = LAZYACCESS(hive.free_slots, selected_caste)
-	var/used_slot = LAZYACCESS(hive.used_slots, selected_caste)
-	if(free_slot > used_slot)
-		return TRUE
-
-	var/used_tier_2_slots = length(hive.tier_2_xenos)
-	var/used_tier_3_slots = length(hive.tier_3_xenos)
-	for(var/caste_path in hive.free_slots)
-		var/slots_free = hive.free_slots[caste_path]
-		var/slots_used = hive.used_slots[caste_path]
-		if(!slots_used)
-			continue
-		var/datum/caste_datum/current_caste = caste_path
-		switch(initial(current_caste.tier))
-			if(2)
-				used_tier_2_slots -= min(slots_used, slots_free)
-			if(3)
-				used_tier_3_slots -= min(slots_used, slots_free)
-
-	var/burrowed_factor = min(hive.stored_larva, sqrt(4*hive.stored_larva))
-	var/totalXenos = floor(burrowed_factor)
-	for(var/mob/living/carbon/xenomorph/xeno as anything in hive.totalXenos)
-		if(xeno.counts_for_slots)
-			totalXenos++
-
-	if(tier == 1 && (((used_tier_2_slots + used_tier_3_slots) / totalXenos) * hive.tier_slot_multiplier) >= 0.5 && castepick != XENO_CASTE_QUEEN)
+	var/slots = hive.get_tier_slots()
+	if(tier == 1 && !slots[TIER_2][OPEN_SLOTS] && !slots[TIER_2][GUARANTEED_SLOTS][castepick] && castepick != XENO_CASTE_QUEEN)
 		to_chat(src, SPAN_WARNING("The hive cannot support another Tier 2, wait for either more aliens to be born or someone to die."))
 		return FALSE
-	else if(tier == 2 && ((used_tier_3_slots / totalXenos) * hive.tier_slot_multiplier) >= 0.20 && castepick != XENO_CASTE_QUEEN)
+	else if(tier == 2 && !slots[TIER_3][OPEN_SLOTS] && !slots[TIER_3][GUARANTEED_SLOTS][castepick] && castepick != XENO_CASTE_QUEEN)
 		to_chat(src, SPAN_WARNING("The hive cannot support another Tier 3, wait for either more aliens to be born or someone to die."))
+		return FALSE
+
+	return TRUE
+
+//checks if transmuting T2 is guaranteed slot holder and prevents them from going over general T2 slot cap
+/mob/living/carbon/xenomorph/proc/can_transmute(caste_pick)
+	if(caste_type == caste_pick)
+		to_chat(src, SPAN_WARNING("We are already [caste_pick]!"))
+		return FALSE
+
+	var/slots = hive.get_tier_slots()
+	/*
+		Find how many player's current caste xenos there are and compare with number of guaranteed slots per that caste.
+		If current caste number is less or equal the guaranteed slots number, it means they are taking the guaranteed free slot and we need to check if there are general/guaranteed slots open for the caste player picked
+		If current caste number is more than guaranteed slots number, it means that xeno takes up a regular slot and we don't need a check. It can transform into anything.
+		if it's not in the free_slots list(null), it means it takes regular slot and can transform into anything.*/
+	if(tier == 2 && (hive.get_caste_count(caste_type) <= hive.free_slots[caste.type]) && !slots[TIER_2][OPEN_SLOTS] && !slots[TIER_2][GUARANTEED_SLOTS][caste_pick])
+		to_chat(src, SPAN_WARNING("We cannot support another Tier 2 of this caste, wait for more sisters to be born or someone to die."))
 		return FALSE
 
 	return TRUE

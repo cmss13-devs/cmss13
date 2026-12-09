@@ -1,6 +1,7 @@
 // File that holds everything related to Xeno overwatch.
 // The action for watching another Xeno (Queen still has some shitty leftovers, but it's mostly been cleaned out)
 /datum/action/xeno_action/watch_xeno
+	ability_description = "Watch a sister through the hivemind."
 	name = "Watch Xenomorph"
 	action_icon_state = "watch_xeno"
 	plasma_cost = 0
@@ -168,8 +169,12 @@
 // Sets the Xeno's view to its observed target if that target is set. Otherwise, resets the xeno's view to itself.
 // Please handle typechecking outside this proc
 /mob/living/carbon/xenomorph/reset_view(atom/A)
+	var/queued_cursor = queued_action ? client?.mouse_pointer_icon : null
+
 	. = ..(A)
 	if(.)
+		if(queued_cursor)
+			client.mouse_pointer_icon = queued_cursor
 		return
 
 	if (client)
@@ -178,6 +183,9 @@
 		if(observed_xeno && !stat)
 			client.perspective = EYE_PERSPECTIVE
 			client.set_eye(observed_xeno)
+
+	if(queued_cursor)
+		client.mouse_pointer_icon = queued_cursor
 
 // Handle HREF clicks through hive status and hivemind
 /mob/living/carbon/xenomorph/Topic(href, href_list)

@@ -486,7 +486,6 @@
 	else if(ear_deaf)
 		on_deafness_gain()
 
-
 /mob/living/proc/SetEarDeafness(amount)
 	var/prev_deaf = ear_deaf
 	ear_deaf = max(amount, 0)
@@ -508,6 +507,19 @@
 	if(!ear_deaf && (client?.soundOutput?.status_flags & EAR_DEAF_MUTE))
 		client.soundOutput.status_flags ^= EAR_DEAF_MUTE
 		client.soundOutput.apply_status()
+
+/mob/living/proc/is_admin_slept()
+	return has_status_effect(/datum/status_effect/incapacitating/unconscious/aslept)
+
+/// Sets Admin sleeping, TRUE for applying FALSE for removing, defualts to removing
+/mob/living/proc/set_admin_sleep(apply)
+	if(!apply)
+		var/datum/status_effect/incapacitating/unconscious/aslept/admin_slept = is_admin_slept()
+		if(admin_slept)
+			qdel(admin_slept)
+	else
+		apply_status_effect(/datum/status_effect/incapacitating/unconscious/aslept)
+	return
 
 /mob/living/proc/grant_spawn_protection(duration)
 	status_flags |= RECENTSPAWN|GODMODE
@@ -598,6 +610,7 @@
 	//Reset any surgeries.
 	active_surgeries = DEFENSE_ZONES_LIVING
 	initialize_incision_depths()
+	remove_all_limb_surgery_flags()
 	remove_surgery_overlays()
 
 	// remove the character from the list of the dead
@@ -607,9 +620,15 @@
 		tod = null
 		timeofdeath = 0
 
-	// restore us to consciousness
-	set_stat(CONSCIOUS)
+	// restore us to consciousness if we're not admin slept
+	if(!(HAS_TRAIT_FROM(src, TRAIT_KNOCKEDOUT, TRAIT_STATUS_EFFECT(TRAIT_SOURCE_ADMIN))))
+		set_stat(CONSCIOUS)
 	regenerate_all_icons()
+
+	// Update HUDs, notably because we were dead during health updates so it's not correct
+	med_hud_set_health()
+	med_hud_set_armor()
+	med_hud_set_status()
 
 	SEND_SIGNAL(src, COMSIG_LIVING_REJUVENATED)
 
@@ -653,12 +672,9 @@
 		H.update_body()
 
 /mob/living/proc/remove_surgery_overlays() // Mainly for ahealing
-	if(overlays)
-		overlays -= image('icons/mob/humans/dam_human.dmi', "skull_surgery_closed")
-		overlays -= image('icons/mob/humans/dam_human.dmi', "skull_surgery_open")
-		overlays -= image('icons/mob/humans/dam_human.dmi', "chest_surgery_closed")
-		overlays -= image('icons/mob/humans/dam_human.dmi', "chest_surgery_open")
-
+	if(ishuman(src))
+		var/mob/living/carbon/human/person = src
+		person.remove_overlay(SURGERY_LAYER)
 
 /mob/living/keybind_face_direction(direction)
 	if(!canface())
@@ -667,3 +683,9 @@
 		return
 	face_dir(direction)
 	return ..()
+
+/mob/living/proc/remove_all_limb_surgery_flags()
+	if(ishuman(src))
+		var/mob/living/carbon/human/person = src
+		for(var/obj/limb/part as anything in person.limbs)
+			part.surgery_status = NO_FLAGS

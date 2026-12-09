@@ -1,5 +1,16 @@
 /datum/caste_datum/warrior
 	caste_type = XENO_CASTE_WARRIOR
+	playstyle = "Lunge to grab and disarm prey, then Punch or Fling to separate it from support. Slashes heal a portion of your missing health, with stronger healing when more enemies are nearby."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab,
+		/datum/action/xeno_action/activable/warrior_punch,
+		/datum/action/xeno_action/activable/lunge,
+		/datum/action/xeno_action/activable/fling,
+	)
 	tier = 2
 
 	melee_damage_lower = XENO_DAMAGE_TIER_3
@@ -15,6 +26,8 @@
 
 	behavior_delegate_type = /datum/behavior_delegate/warrior_base
 
+	available_strains = list(/datum/xeno_strain/bulwark)
+
 	evolves_to = list(XENO_CASTE_PRAETORIAN, XENO_CASTE_CRUSHER)
 	deevolves_to = list(XENO_CASTE_DEFENDER)
 	caste_desc = "A powerful front line combatant."
@@ -29,6 +42,8 @@
 
 	minimum_evolve_time = 9 MINUTES
 
+	organ_type = /obj/item/organ/xeno/warrior
+
 	minimap_icon = "warrior"
 
 /mob/living/carbon/xenomorph/warrior
@@ -38,22 +53,10 @@
 	icon = 'icons/mob/xenos/castes/tier_2/warrior.dmi'
 	icon_size = 64
 	icon_state = "Warrior Walking"
-	plasma_types = list(PLASMA_CHITIN)
 	pixel_x = -16
 	old_x = -16
 	tier = 2
 	pull_speed = 2 // about what it was before, slightly faster
-	organ_value = 2000
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/activable/warrior_punch,
-		/datum/action/xeno_action/activable/lunge,
-		/datum/action/xeno_action/activable/fling,
-	)
 
 	claw_type = CLAW_TYPE_SHARP
 
@@ -67,23 +70,60 @@
 	skull = /obj/item/skull/warrior
 	pelt = /obj/item/pelt/warrior
 
+/obj/item/organ/xeno/warrior
+	name = "warrior heart"
+	icon_state = "heart_t2"
+	item_state = "heart_t2"
+	research_value = 2000
+
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_HARDENED
+
 /datum/behavior_delegate/warrior_base
 	name = "Base Warrior Behavior Delegate"
 
 	var/lifesteal_percent = 7
 	var/max_lifesteal = 9
 	var/lifesteal_range =  3 // Marines within 3 tiles of range will give the warrior extra health
-	var/lifesteal_lock_duration = 20 // This will remove the glow effect on warrior after 2 seconds
+	var/lifesteal_lock_duration = 2 SECONDS // This will remove the glow effect on warrior after 2 seconds
 	var/color = "#6c6f24"
 	var/emote_cooldown = 0
 	var/lunging = FALSE // whether or not the warrior is currently lunging (holding) a target
+
+/mob/living/carbon/xenomorph/warrior/handle_special_state()
+	return HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES)
+
+/mob/living/carbon/xenomorph/warrior/handle_special_wound_states(severity)
+	if(HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES))
+		return "Warrior_plates_[severity]"
+
+/mob/living/carbon/xenomorph/warrior/ex_act()
+	. = ..()
+
+	if(HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES))
+		if(HAS_TRAIT(src, TRAIT_INCAPACITATED) && HAS_TRAIT(src, TRAIT_FLOORED))
+			if(HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
+				var/datum/action/xeno_action/onclick/reflective_shield/reflect_used = get_action(src, /datum/action/xeno_action/onclick/reflective_shield)
+				reflect_used.remove_reflective_shield()
+
+
+/mob/living/carbon/xenomorph/warrior/death()
+	if(HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES))
+		var/datum/action/xeno_action/onclick/reflective_shield/reflect_used = get_action(src, /datum/action/xeno_action/onclick/reflective_shield)
+		if(HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
+			reflect_used.remove_reflective_shield()
+
+		var/datum/action/xeno_action/onclick/toggle_plates/plates_used = get_action(src, /datum/action/xeno_action/onclick/toggle_plates)
+		if(HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES))
+			plates_used.disengage_plates()
+
+	return ..()
 
 /mob/living/carbon/xenomorph/warrior/throw_item(atom/target)
 	toggle_throw_mode(THROW_MODE_OFF)
 
 /mob/living/carbon/xenomorph/warrior/stop_pulling()
 	var/datum/behavior_delegate/warrior_base/warrior_delegate = behavior_delegate
-	if(isliving(pulling) && warrior_delegate.lunging)
+	if(isliving(pulling) && istype(warrior_delegate) && warrior_delegate.lunging)
 		warrior_delegate.lunging = FALSE // To avoid extreme cases of stopping a lunge then quickly pulling and stopping to pull someone else
 		var/mob/living/lunged = pulling
 		lunged.set_effect(0, STUN)
@@ -100,7 +140,7 @@
 	var/mob/living/living_mob = movable_atom
 	var/should_neckgrab = !(src.can_not_harm(living_mob)) && lunge
 
-	if(!QDELETED(living_mob) && !QDELETED(living_mob.pulledby) && living_mob != src ) //override pull of other mobs
+	if(!QDELETED(living_mob) && !QDELETED(living_mob.pulledby) && living_mob.pulledby != src ) //override pull of other mobs
 		visible_message(SPAN_WARNING("[src] has broken [living_mob.pulledby]'s grip on [living_mob]!"), null, null, 5)
 		living_mob.pulledby.stop_pulling()
 
@@ -198,7 +238,7 @@
 		to_chat(lunge_user, SPAN_XENOWARNING("We can't lunge from here!"))
 		return
 
-	if(!lunge_user.check_state() || lunge_user.agility)
+	if(!lunge_user.check_state())
 		return
 
 	if(lunge_user.can_not_harm(affected_atom) || !ismob(affected_atom))
@@ -217,7 +257,7 @@
 
 	lunge_user.visible_message(SPAN_XENOWARNING("[lunge_user] lunges towards [carbon]!"), SPAN_XENOWARNING("We lunge at [carbon]!"))
 
-	lunge_user.throw_atom(get_step_towards(affected_atom, lunge_user), grab_range, SPEED_FAST, lunge_user, tracking=TRUE)
+	launch_with_dash_smoke(get_step_towards(affected_atom, lunge_user), grab_range, SPEED_FAST, lunge_user, tracking = TRUE)
 
 	if(lunge_user.Adjacent(carbon))
 		lunge_user.start_pulling(carbon,1)
@@ -237,7 +277,7 @@
 	if(!isxeno_human(affected_atom) || fling_user.can_not_harm(affected_atom))
 		return
 
-	if(!fling_user.check_state() || fling_user.agility)
+	if(!fling_user.check_state())
 		return
 
 	if(!fling_user.Adjacent(affected_atom))
@@ -262,13 +302,13 @@
 
 	fling_user.visible_message(SPAN_XENOWARNING("[fling_user] effortlessly flings [carbon] to the side!"), SPAN_XENOWARNING("We effortlessly fling [carbon] to the side!"))
 	playsound(carbon,'sound/weapons/alien_claw_block.ogg', 75, 1)
-	if(stun_power)
-		carbon.Stun(get_xeno_stun_duration(carbon, stun_power))
-	if(weaken_power)
-		carbon.KnockDown(get_xeno_stun_duration(carbon, weaken_power))
-	if(slowdown)
-		if(carbon.slowed < slowdown)
-			carbon.apply_effect(slowdown, SLOW)
+	if(stun_duration)
+		carbon.Stun(get_xeno_stun_duration(carbon, stun_duration))
+	if(knockdown_duration)
+		carbon.KnockDown(get_xeno_stun_duration(carbon, knockdown_duration))
+	if(slow_duration)
+		if(carbon.slowed < slow_duration)
+			carbon.apply_effect(slow_duration, SLOW)
 	carbon.last_damage_data = create_cause_data(initial(fling_user.caste_type), fling_user)
 
 	var/facing = get_dir(fling_user, carbon)
@@ -291,7 +331,7 @@
 	if(!isxeno_human(affected_atom) || punch_user.can_not_harm(affected_atom))
 		return
 
-	if(!punch_user.check_state() || punch_user.agility)
+	if(!punch_user.check_state())
 		return
 
 	var/distance = get_dist(punch_user, affected_atom)
@@ -342,9 +382,9 @@
 			carbon.apply_effect(3, SLOW)
 
 		if(isyautja(carbon))
-			damage = rand(base_punch_damage_pred, base_punch_damage_pred + damage_variance)
+			damage = rand(base_damage_pred, base_damage_pred + damage_variance)
 		else if(target_limb.status & (LIMB_ROBOT|LIMB_SYNTHSKIN))
-			damage = rand(base_punch_damage_synth, base_punch_damage_synth + damage_variance)
+			damage = rand(base_damage_synth, base_damage_synth + damage_variance)
 
 
 	carbon.apply_armoured_damage(get_xeno_damage_slash(carbon, damage), ARMOR_MELEE, BRUTE, target_limb ? target_limb.name : "chest")

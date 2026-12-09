@@ -65,6 +65,7 @@
 	var/datum/action/item_action/break_tether/unsling_storage
 	var/atom/tracked_target
 	var/atom/tracked_anchor
+	var/list/tracked_movables = list()
 
 /datum/element/drop_retrieval/storage/Attach(datum/target, obj/item/storage/new_container)
 	. = ..()
@@ -72,9 +73,9 @@
 		return
 	container = new_container
 	UnregisterSignal(target, COMSIG_MOVABLE_PRE_THROW) // necessary since we are calling parent
-	RegisterSignal(target, COMSIG_MOVABLE_MOVED, PROC_REF(check_tether))
-	RegisterSignal(container, COMSIG_MOVABLE_MOVED, PROC_REF(container_moved))
 	RegisterSignal(target, list(COMSIG_ITEM_EQUIPPED, COMSIG_ITEM_PICKUP), PROC_REF(item_equipped))
+	RegisterSignal(container, COMSIG_PARENT_QDELETING, PROC_REF(on_container_deleted))
+	update_tracking()
 
 	unsling_item = new(target)
 	unsling_item.storage_item = container
@@ -84,20 +85,21 @@
 		unsling_storage.give_to(container.loc)
 
 /datum/element/drop_retrieval/storage/Detach(datum/source, force)
-	if(active_tether)
-		UnregisterSignal(active_tether, COMSIG_PARENT_QDELETING)
-		QDEL_NULL(active_tether)
+	clear_active_tether()
 	QDEL_NULL(unsling_item)
 	QDEL_NULL(unsling_storage)
-	UnregisterSignal(source, list(COMSIG_MOVABLE_MOVED, COMSIG_ITEM_EQUIPPED, COMSIG_ITEM_PICKUP))
-	if(container)
-		UnregisterSignal(container, COMSIG_MOVABLE_MOVED)
-	if(tracked_target && tracked_target != source)
-		UnregisterSignal(tracked_target, COMSIG_MOVABLE_MOVED)
+	UnregisterSignal(source, list(COMSIG_ITEM_EQUIPPED, COMSIG_ITEM_PICKUP))
+	for(var/atom/tracked as anything in tracked_movables)
+		if(tracked)
+			UnregisterSignal(tracked, COMSIG_MOVABLE_MOVED)
+	tracked_movables.Cut()
 	tracked_target = null
-	if(tracked_anchor && tracked_anchor != container)
-		UnregisterSignal(tracked_anchor, COMSIG_MOVABLE_MOVED)
 	tracked_anchor = null
+	if(container)
+		UnregisterSignal(container, COMSIG_PARENT_QDELETING)
+		if(container.slung_item == source)
+			container.slung_item = null
+		container = null
 	return ..()
 
 /datum/element/drop_retrieval/storage/dropped(obj/item/object, mob/user)
@@ -111,32 +113,31 @@
 	if(unsling_storage && unsling_storage.owner == user)
 		unsling_storage.hide_from(user)
 
-/datum/element/drop_retrieval/storage/proc/check_tether(atom/movable/source)
+/datum/element/drop_retrieval/storage/proc/on_container_deleted(datum/source)
 	SIGNAL_HANDLER
 
-	if(active_tether)
-		if(source.loc == container)
-			QDEL_NULL(active_tether)
-			return
+	if(container && !QDELETED(container.slung_item))
+		container.unsling()
 
-		update_tracked_target()
-		var/atom/current_target = active_tether.tethered?.affected_atom
-		var/atom/desired_target = tracked_target
-		if(current_target != desired_target)
-			qdel(active_tether)
+/datum/element/drop_retrieval/storage/proc/clear_active_tether()
+	if(!active_tether)
+		return
+	UnregisterSignal(active_tether, COMSIG_PARENT_QDELETING)
+	QDEL_NULL(active_tether)
 
-	maintain_tether()
-
-/datum/element/drop_retrieval/storage/proc/container_moved(datum/source)
+/datum/element/drop_retrieval/storage/proc/on_tracked_moved(atom/movable/source)
 	SIGNAL_HANDLER
 
-	if(active_tether)
+	if(QDELETED(container) || !container.slung_item)
+		return
 
-		update_tracked_anchor()
+	update_tracking()
+
+	if(active_tether)
 		var/atom/current_anchor = active_tether.affected_atom
-		var/atom/desired_anchor = tracked_anchor
-		if(current_anchor != desired_anchor)
-			qdel(active_tether)
+		var/atom/current_target = active_tether.tethered?.affected_atom
+		if(!tracked_anchor || !tracked_target || current_anchor != tracked_anchor || current_target != tracked_target || tracked_anchor.z != tracked_target.z || get_dist(tracked_anchor, tracked_target) > container.sling_range + 1)
+			clear_active_tether()
 
 	maintain_tether()
 
@@ -149,90 +150,88 @@
 	maintain_tether()
 
 /datum/element/drop_retrieval/storage/proc/maintain_tether()
-	if(active_tether)
+	if(active_tether || QDELETED(container))
 		return
 
 	var/obj/item/object = container.slung_item
 	if(!object || object.loc == container)
 		return
 
-	var/atom/anchor = update_tracked_anchor()
-	var/atom/target = update_tracked_target()
+	update_tracking()
+	var/atom/anchor = tracked_anchor
+	var/atom/target = tracked_target
 
-	if(anchor == target) // lets not tether to self
+	if(!anchor || !target || anchor == target) // lets not tether to self
 		return
 
-	if(get_dist(anchor, target) > container.sling_range) // really annoying edgecase code i needed to do here if the storage item is picked up farther than the sling_range yet phone.dm has this handled safely somehow, probably some element limitation or something w/e - nihi
+	if(anchor.z != target.z || get_dist(anchor, target) > container.sling_range) // really annoying edgecase code i needed to do here if the storage item is picked up farther than the sling_range yet phone.dm has this handled safely somehow, probably some element limitation or something w/e - nihi
 		if(istype(target, /obj/structure/closet))
 			container.unsling(forced = TRUE) // unsling as at this point as theyre deliberately trying something
 			return
 
-		step_towards(target, anchor) // although i could check if the anchor is a mob, im more or less mimicking the interaction phone.dm has
-		if(iscarbon(anchor))
-			var/mob/living/carbon/tetherer = anchor
-			tetherer.Slow(1)
+		if(anchor.z == target.z && get_dist(anchor, target) <= container.sling_range + 1 && step_towards(target, anchor))
+			if(QDELETED(container))
+				return
+			if(!QDELETED(anchor) && iscarbon(anchor))
+				var/mob/living/carbon/tetherer = anchor
+				tetherer.Slow(1)
+			if(!QDELETED(anchor) && !QDELETED(target) && anchor.z && anchor.z == target.z && get_dist(anchor, target) <= container.sling_range)
+				return
 
+		if(!QDELETED(anchor) && iscarbon(anchor))
+			var/mob/living/carbon/tetherer = anchor
+			tetherer.Superslow(2)
+		if(!QDELETED(container))
+			container.unsling(forced = TRUE)
 		return
 
 	var/list/tether_data = apply_tether(anchor, target, range = container.sling_range, icon = container.tether_icon)
 	active_tether = tether_data["tetherer_tether"]
 	RegisterSignal(active_tether, COMSIG_PARENT_QDELETING, PROC_REF(tether_deleted))
 
-/datum/element/drop_retrieval/storage/proc/update_tracked_anchor()
-	var/atom/new_anchor = get_anchor()
-	if(new_anchor == tracked_anchor)
-		return tracked_anchor
+/datum/element/drop_retrieval/storage/proc/update_tracking()
+	var/list/desired_movables = list()
+	if(!QDELETED(container))
+		desired_movables |= container
+	var/obj/item/slung = container?.slung_item
+	if(!QDELETED(slung))
+		desired_movables |= slung
 
-	if(tracked_anchor && tracked_anchor != container)
-		UnregisterSignal(tracked_anchor, COMSIG_MOVABLE_MOVED)
+	if(!QDELETED(slung) && slung.loc != container)
+		var/list/anchor_chain = get_tether_chain(container)
+		var/list/target_chain = get_tether_chain(slung)
+		tracked_anchor = length(anchor_chain) ? anchor_chain[length(anchor_chain)] : null
+		tracked_target = length(target_chain) ? target_chain[length(target_chain)] : null
+		desired_movables |= anchor_chain
+		desired_movables |= target_chain
+	else
+		tracked_anchor = null
+		tracked_target = null
 
-	tracked_anchor = new_anchor
-	if(tracked_anchor && tracked_anchor != container)
-		RegisterSignal(tracked_anchor, COMSIG_MOVABLE_MOVED, PROC_REF(container_moved))
+	for(var/atom/tracked as anything in tracked_movables - desired_movables)
+		if(tracked)
+			UnregisterSignal(tracked, COMSIG_MOVABLE_MOVED)
+	for(var/atom/to_track as anything in desired_movables - tracked_movables)
+		RegisterSignal(to_track, COMSIG_MOVABLE_MOVED, PROC_REF(on_tracked_moved))
 
-	return tracked_anchor
+	tracked_movables = desired_movables
 
-/datum/element/drop_retrieval/storage/proc/update_tracked_target()
-	var/obj/item/slung = container.slung_item
-	var/atom/new_target = get_tether_target()
-	if(new_target == tracked_target)
-		return tracked_target
-
-	if(tracked_target && tracked_target != slung)
-		UnregisterSignal(tracked_target, COMSIG_MOVABLE_MOVED)
-
-	tracked_target = new_target
-	if(tracked_target && tracked_target != slung)
-		RegisterSignal(tracked_target, COMSIG_MOVABLE_MOVED, PROC_REF(check_tether))
-
-	return tracked_target
-
-/datum/element/drop_retrieval/storage/proc/get_anchor()
-	var/atom/object = container
+/datum/element/drop_retrieval/storage/proc/get_tether_chain(atom/start)
+	if(!start)
+		return list()
+	var/list/chain = list()
+	var/atom/current = start
 	var/i = 0
-	while(object && !ismob(object) && i < 10)
-		if(isturf(object.loc))
-			return object
-		object = object.loc
+	while(current && !ismob(current) && i < 10)
+		chain += current
+		if(isturf(current.loc))
+			return chain
+		current = current.loc
 		i++
-	if(ismob(object))
-		return object
-	return container
-
-/datum/element/drop_retrieval/storage/proc/get_tether_target() // god just drive me insane, tldr responsible for checking where the item currently is
-	var/obj/item/object = container.slung_item
-	if(!object)
-		return null
-	var/atom/item = object
-	var/i = 0
-	while(item && !ismob(item) && i < 10)
-		if(isturf(item.loc))
-			return item
-		item = item.loc
-		i++
-	if(ismob(item))
-		return item
-	return object
+	if(ismob(current))
+		chain += current
+		return chain
+	return list(start)
 
 /datum/action/item_action/break_tether
 	action_icon_state = "break_tether"

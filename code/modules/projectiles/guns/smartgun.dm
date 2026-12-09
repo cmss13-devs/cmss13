@@ -122,9 +122,6 @@
 	autoshot_image.appearance_flags = RESET_COLOR|RESET_ALPHA|RESET_TRANSFORM|KEEP_APART
 	autoshot_image.alpha = 190
 	. = ..()
-	if(has_cover)
-		desc += SPAN_INFO("\nAlt-click it to open the feed cover and allow for reloading.")
-	desc += SPAN_INFO("\nYou may toggle firing restrictions by using a special action.")
 	AddComponent(/datum/component/iff_fire_prevention)
 	update_icon()
 
@@ -166,19 +163,34 @@
 
 /obj/item/weapon/gun/smartgun/get_examine_text(mob/user)
 	. = ..()
-	var/rounds = 0
-	if(current_mag && current_mag.current_rounds)
-		rounds = current_mag.current_rounds
-	var/message = "[rounds ? "Ammo counter shows [rounds] round\s remaining." : "It's dry."]"
-	. += message
-	. += "Frontline mode is [frontline_enabled ?  "<B>on</b>" : "<B>off</b>"]."
-	. += "The restriction system is [iff_enabled ? "<B>on</b>" : "<B>off</b>"]."
-
 	if(connected_harness)
 		. += SPAN_HELPFUL("[src] is connected to the [connected_harness] via the gyroscopic armature.")
 
-	if(battery && get_dist(user, src) <= 1)
-		. += "A small gauge on [battery] reads: Power: [battery.power_cell.charge] / [battery.power_cell.maxcharge]."
+// smartguns own ammo_desc override (because adding the GUN_AMMO_COUNTER flag to all smartguns would just flood the users chat lol)
+/obj/item/weapon/gun/smartgun/ammo_desc(mob/user)
+	var/dat = ""
+	var/adjacent = user && Adjacent(user)
+
+	if(has_cover)
+		dat += SPAN_ORANGE("The [src] has a feed cover, alt-click it to open the feed cover and allow for reloading.")
+
+	if(current_mag)
+		if(adjacent)
+			dat += SPAN_NOTICE("Ammo counter shows [SPAN_BOLD(SPAN_ORANGE(current_mag.current_rounds))] round[current_mag.current_rounds == 1 ? "" : "s"] remaining with [in_chamber ? SPAN_HELPFUL("a [in_chamber.name]") : SPAN_RED("nothing")] chambered.<br>")
+		else
+			dat += SPAN_NOTICE("Ammo counter shows [SPAN_BOLD(SPAN_ORANGE(current_mag.current_rounds))] round[current_mag.current_rounds == 1 ? "" : "s"] remaining.<br>")
+
+	else
+		if(adjacent)
+			dat += SPAN_NOTICE("It's [SPAN_RED("unloaded")][in_chamber ? " but has [SPAN_ORANGE("a [in_chamber.name]")] chambered" : ""].<br>")
+		else
+			dat += SPAN_NOTICE("It's [SPAN_RED("unloaded")].<br>")
+
+	dat += SPAN_NOTICE("Frontline mode is [frontline_enabled ? SPAN_BOLD(SPAN_GREEN("on")) : SPAN_BOLD(SPAN_ORANGE("off"))].<br>")
+	dat += SPAN_NOTICE("The restriction system is [iff_enabled ? SPAN_BOLD(SPAN_HELPFUL("on")) : SPAN_BOLD(SPAN_RED("off"))].<br>")
+	if(battery && adjacent)
+		dat += SPAN_NOTICE("The [battery] reads: [SPAN_ORANGE(battery.power_cell.charge)] / [SPAN_ORANGE(battery.power_cell.maxcharge)] Power.<br>")
+	return dat
 
 /obj/item/weapon/gun/smartgun/clicked(mob/user, list/mods)
 	if(mods[ALT_CLICK])

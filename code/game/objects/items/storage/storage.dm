@@ -63,7 +63,7 @@
 /obj/item/storage/get_examine_text(mob/user)
 	. = ..()
 	if(storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE)
-		. += SPAN_ORANGE("\nCtrl + Click to swap storage drawing method.")
+		. += SPAN_ORANGE("Ctrl + Click to swap storage drawing method.")
 	if(allow_drop_retrieval)
 		if(slung_item)
 			. += SPAN_HELPFUL("[slung_item] is attached to the [retrieval_name].")

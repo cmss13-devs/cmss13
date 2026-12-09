@@ -133,6 +133,7 @@
 	ammo_secondary = null
 	QDEL_NULL(MD)
 	QDEL_NULL(battery)
+	detach_harness()
 	. = ..()
 
 /obj/item/weapon/gun/smartgun/cock(mob/user)
@@ -232,8 +233,38 @@
 			SPAN_NOTICE("You unscrew and remove the power cell from [src]."))
 		playsound(src, 'sound/items/Screwdriver.ogg', 25, TRUE)
 		return
+	if(HAS_TRAIT(attacking_object, TRAIT_TOOL_MULTITOOL))
+		if(!connected_harness)
+			balloon_alert(user, "no armature connected")
+			return
+		detach_harness(user)
+		return
 
 	return ..()
+
+/obj/item/weapon/gun/smartgun/proc/detach_harness(mob/user, atom/alert_source = src)
+	if(!connected_harness)
+		return FALSE
+
+	if(user)
+		if(user.action_busy)
+			to_chat(user, SPAN_WARNING("You are a bit preoccupied to detach the harness at the moment."))
+			return FALSE
+		if(!do_after(user, 1 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD, alert_source))
+			return FALSE
+		if(!connected_harness || QDELETED(src))
+			return FALSE
+
+	RemoveElement(/datum/element/drop_retrieval/smartgun, auto_retrieval_slot, connected_harness, connected_harness.armature_icon, connected_harness.armature_range)
+	if(user)
+		user.visible_message(SPAN_NOTICE("[user] disconnects [src] from [connected_harness]'s gyroscopic armature."),
+			SPAN_NOTICE("You disconnect [src] from [connected_harness]'s gyroscopic armature."))
+		alert_source.balloon_alert(user, "armature disconnected")
+		playsound(alert_source, 'sound/machines/click.ogg', 25, TRUE)
+
+	connected_harness.connected_gun = null
+	connected_harness = null
+	return TRUE
 
 /obj/item/weapon/gun/smartgun/replace_magazine(mob/user, obj/item/ammo_magazine/magazine)
 	if(!cover_open && has_cover)

@@ -34,6 +34,17 @@
 	if(connected_gun)
 		. += SPAN_HELPFUL("The [src] is connected to [connected_gun] via the gyroscopic armature.")
 
+/obj/item/clothing/suit/storage/marine/smartgunner/Destroy()
+	connected_gun?.detach_harness()
+	return ..()
+
+/obj/item/clothing/suit/storage/marine/smartgunner/attackby(obj/item/attacking_object, mob/user)
+	if(HAS_TRAIT(attacking_object, TRAIT_TOOL_MULTITOOL) && connected_gun)
+		connected_gun.detach_harness(user, src)
+		return TRUE
+
+	return ..()
+
 /obj/item/clothing/suit/storage/marine/smartgunner/Initialize()
 	. = ..()
 	if(SSmapping.configs[GROUND_MAP].environment_traits[MAP_COLD] && name == "M56 combat harness")
@@ -92,7 +103,7 @@
 	else
 		name = "M56 reinforced combat harness"
 
-// SMARTGUN RETRIEVAL START (or whats essentially just a copy and paste of drop_retrieval.dm)
+// SMARTGUN RETRIEVAL START (or whats essentially just a very stripped down initial version of drop_retrieval.dm)
 
 /datum/element/drop_retrieval/smartgun
 	parent_type = /datum/element/drop_retrieval/gun
@@ -174,19 +185,28 @@
 	var/atom/anchor = get_anchor()
 	var/atom/target = get_tether_target()
 
-	if(anchor == target)
+	if(!anchor || !target || anchor == target) // lets not tether to self
 		return
 
-	if(get_dist(anchor, target) > armature_range)
+	if(anchor.z != target.z || get_dist(anchor, target) > armature_range) // really annoying edgecase code i needed to do here if the storage item is picked up farther than the armature_range yet phone.dm has this handled safely somehow, probably some element limitation or something w/e - nihi
 		if(istype(target, /obj/structure/closet))
-			//harness.unsling(forced = TRUE)
+			gun?.detach_harness() // unsling as at this point as theyre deliberately trying something
 			return
 
-		step_towards(target, anchor)
-		if(iscarbon(anchor))
-			var/mob/living/carbon/tetherer = anchor
-			tetherer.Slow(1)
+		if(anchor.z == target.z && get_dist(anchor, target) <= armature_range + 1 && step_towards(target, anchor))
+			if(QDELETED(anchor))
+				return
+			if(!QDELETED(anchor) && iscarbon(anchor))
+				var/mob/living/carbon/tetherer = anchor
+				tetherer.Slow(1)
+			if(!QDELETED(anchor) && !QDELETED(target) && anchor.z && anchor.z == target.z && get_dist(anchor, target) <= armature_range)
+				return
 
+		if(!QDELETED(anchor) && iscarbon(anchor))
+			var/mob/living/carbon/tetherer = anchor
+			tetherer.Superslow(2)
+		if(!QDELETED(gun))
+			gun.detach_harness()
 		return
 
 	var/list/tether_data = apply_tether(anchor, target, range = armature_range, icon = armature_icon)

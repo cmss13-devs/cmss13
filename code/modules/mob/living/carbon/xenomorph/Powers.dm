@@ -238,6 +238,8 @@
 	for(var/obj/effect/alien/resin/building_node/found_node in get_turf(target))
 		if(found_node && found_node.planter == src)
 			to_chat(src, SPAN_WARNING("We clear the psychic mark from that location."))
+			LAZYREMOVE(src.current_building_nodes, found_node)
+			SEND_SIGNAL(src, COMSIG_XENO_BUILDING_NODE_CLEARED)
 			qdel(found_node)
 			return SECRETE_RESIN_FAIL
 

@@ -1822,20 +1822,14 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/pipes/standard/manifold/hidden/cyan{
-	dir = 1
+/obj/structure/pipes/standard/simple/hidden/cyan{
+	dir = 4
 	},
 /turf/open/antre/plating/direction_west/east_north,
 /area/forward_base/chances/hallways/lower_north)
-"eB" = (
-/obj/structure/pipes/standard/simple/hidden/cyan{
-	dir = 1
-	},
-/turf/open/antre/plating/direction_west/west_south,
-/area/forward_base/chances/hallways/lower_north)
 "eC" = (
-/obj/structure/pipes/vents/pump/on,
 /obj/structure/machinery/power/apc/almayer/south,
+/obj/structure/machinery/vending/cigarette/koorlander,
 /turf/open/floor/almayer/green/north,
 /area/forward_base/chances/hallways/lower_north)
 "eD" = (
@@ -2024,20 +2018,24 @@
 /turf/open/floor/almayer,
 /area/forward_base/chances/squads/lower)
 "fe" = (
-/obj/structure/pipes/standard/simple/hidden/cyan{
-	dir = 4
-	},
 /obj/structure/disposalpipe/segment{
 	dir = 4
+	},
+/obj/structure/pipes/standard/manifold/hidden/cyan{
+	dir = 1
 	},
 /turf/open/antre/plating/west_corner_dir/north_east,
 /area/forward_base/chances/hallways/lower_north)
 "ff" = (
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/pipes/standard/simple/hidden/cyan{
+	dir = 1
+	},
 /turf/open/antre/plating/west_corner_dir/south_east,
 /area/forward_base/chances/hallways/lower_north)
 "fg" = (
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/pipes/vents/pump/on,
 /turf/open/floor/almayer/green/northeast,
 /area/forward_base/chances/hallways/lower_north)
 "fh" = (
@@ -4976,9 +4974,7 @@
 /turf/open/floor/almayer/black/north,
 /area/forward_base/chances/hallways/lower_north)
 "lL" = (
-/obj/structure/machinery/vending/coffee{
-	pixel_x = -1
-	},
+/obj/structure/machinery/vending/coffee,
 /turf/open/floor/almayer/green/northeast,
 /area/forward_base/chances/living/mess_hall)
 "lM" = (
@@ -4994,7 +4990,7 @@
 /obj/structure/machinery/light{
 	dir = 4
 	},
-/obj/structure/machinery/vending/cigarette/koorlander,
+/obj/structure/machinery/vending/gum,
 /turf/open/floor/almayer/green/east,
 /area/forward_base/chances/living/mess_hall)
 "lO" = (
@@ -20078,7 +20074,7 @@ ez
 dP
 cn
 eA
-eB
+dR
 eC
 eD
 eE

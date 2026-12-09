@@ -62,6 +62,8 @@
 
 /obj/item/storage/get_examine_text(mob/user)
 	. = ..()
+	if(storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE)
+		. += SPAN_ORANGE("\nCtrl + Click to swap storage drawing method.")
 	if(allow_drop_retrieval)
 		if(slung_item)
 			. += SPAN_HELPFUL("[slung_item] is attached to the [retrieval_name].")
@@ -1121,8 +1123,3 @@ Returns FALSE if no top level turf (a loc was null somewhere, or a non-turf atom
 	if(src && ishuman(usr))
 		instant_pill_grab_mode = !instant_pill_grab_mode
 		to_chat(usr, SPAN_NOTICE("You will now [instant_pill_grab_mode ? "take pills directly from bottles": "no longer take pills directly from bottles"]."))
-
-/obj/item/storage/get_examine_text(mob/user)
-	. = ..()
-	if(storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE)
-		. += "\nCtrl + Click to swap storage drawing method."

@@ -181,7 +181,7 @@ do
 	override_map=$(jq -r '.override_map' $json)
 	while read map_file; do
 		filename="${json%/*}/$map_path/$map_file"
-		if [ ! -f $filename ] && [ "$override_map" = "null" ]
+		if [ ! -f "$filename" ] && [ "$override_map" = "null" ]
 		then
 			echo
 			echo -e "${RED}ERROR: found invalid file reference to $filename in $json.${NC}"

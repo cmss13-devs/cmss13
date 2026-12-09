@@ -38,8 +38,6 @@
 /datum/construction_template/proc/get_structure_image()
 	return image(build_icon, build_icon_state)
 
-
-
 /datum/construction_template/proc/add_crystal(mob/living/carbon/xenomorph/xeno)
 	if(!istype(xeno))
 		return

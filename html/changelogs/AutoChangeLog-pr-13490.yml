@@ -1,0 +1,8 @@
+author: "carlarcCM"
+delete-after: True
+changes:
+  - balance: "Reduced MAR-40's fire delay to bring it on par with other rifles."
+  - balance: "Increased MAR-50's fire delay by 1 (shots per second?)."
+  - balance: "Removed MAR-50's ability to fit a magnetic harness."
+  - balance: "Replaced the SVD, sorry I mean the type 88, sorry I mean the FPA-299 designated marksman rifle in Falcon's Fury with an L42A next to an AP mag, a rubber mag, and a holotargeting mag (and the default mag)."
+  - rscdel: "Removed antipounce from the Falcon's Fury heavy armor."

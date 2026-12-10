@@ -350,7 +350,7 @@
 				if(50 to 60)
 					status += "mutilated"
 				if(60 to INFINITY)
-					status += "gored to its bones"
+					status += "gored to the bone"
 
 			switch(burndamage)
 				if(1 to 10)

@@ -21,7 +21,7 @@
 	starting_vial = null
 	transparent = FALSE
 	skilllock = SKILL_MEDICAL_DEFAULT
-	//an identifier for where an autoinjector can be refilled. If 1, it's only refillable at Wey-Meds. If 2, it's r
+	//an identifier for where an autoinjector can be refilled. If 1, it's only refillable at Wey-Meds. If 2, it includes most wall meds. If 3, it includes all wall meds.
 	var/refill_identifier = 1
 
 	///How many uses are left in this autoinjector?

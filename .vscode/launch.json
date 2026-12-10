@@ -153,11 +153,11 @@
             "dreamDaemon": true
         },
         {
-			"type": "opendream",
-			"request": "launch",
-			"name": "Launch OpenDream",
-			"preLaunchTask": "Compile OpenDream Project",
-			"json_path": "${workspaceFolder}/colonialmarines.json"
-		}
+            "type": "opendream",
+            "request": "launch",
+            "name": "Launch OpenDream",
+            "preLaunchTask": "Compile OpenDream Project",
+            "json_path": "${workspaceFolder}/colonialmarines.json"
+        }
     ]
 }

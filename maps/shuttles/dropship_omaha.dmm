@@ -1,12 +1,4 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
-"aa" = (
-/obj/structure/shuttle/part/decal/dropship_omaha/stairs_decal_bot,
-/obj/structure/pipes/standard/manifold/hidden/supply{
-	dir = 1
-	},
-/obj/structure/blocker/forcefield/multitile_vehicles,
-/turf/open/shuttle/dropship/omaha/basic,
-/area/shuttle/multiz/drop_omaha/omaha)
 "ap" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/body/body_51,
 /turf/template_noop,
@@ -1118,6 +1110,14 @@
 /obj/deployer/shuttle/dropship/gibber,
 /turf/open/shuttle/dropship/omaha/basic,
 /area/shuttle/multiz/drop_omaha/omaha)
+"Pi" = (
+/obj/structure/shuttle/part/decal/dropship_omaha/stairs_decal_bot,
+/obj/structure/pipes/standard/manifold/hidden/supply{
+	dir = 1
+	},
+/obj/structure/blocker/forcefield/multitile_vehicles,
+/turf/open/shuttle/dropship/omaha/basic,
+/area/shuttle/multiz/drop_omaha/omaha)
 "PQ" = (
 /obj/structure/shuttle/part/dropship_omaha/transparent/body/body_20{
 	pixel_x = -32
@@ -1697,7 +1697,7 @@ sM
 en
 kk
 Dw
-aa
+Pi
 gZ
 KK
 Zh

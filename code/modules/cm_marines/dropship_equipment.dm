@@ -948,7 +948,7 @@
 	. = ..()
 	if(fire_mission_only && transport_fire_required_equipment)
 		var/obj/structure/dropship_equipment/required_equipment = transport_fire_required_equipment
-		. += SPAN_NOTICE("Can be direct fired during transport runs with an installed <b>[initial(required_equipment.name)]</b>.")
+		. += SPAN_NOTICE("Can be direct fired during <b>transport</b> runs with an installed <b>[initial(required_equipment.name)]</b>.")
 	if(ammo_equipped)
 		. += SPAN_NOTICE(ammo_equipped.show_loaded_desc())
 	else

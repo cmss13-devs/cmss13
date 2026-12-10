@@ -1351,8 +1351,8 @@
 		return
 
 	known_stretchers += stretcher_ref
-	playsound(src, 'sound/CPRbot/CPRbot_beep.ogg', 75, TRUE, 16, falloff = 16)
-	visible_message(SPAN_NOTICE("[src] beeps as it detects a new medevac stretcher beacon!"), null, 15)
+	playsound(src, 'sound/CPRbot/CPRbot_beep.ogg', 75, TRUE, 20, falloff = 20)
+	visible_message(SPAN_NOTICE("[src] beeps as it detects a new medevac stretcher beacon!"), null, 20)
 
 /obj/structure/dropship_equipment/medevac_system/proc/forget_stretcher(obj/structure/bed/medevac_stretcher/stretcher)
 	known_stretchers -= WEAKREF(stretcher)
@@ -1722,8 +1722,8 @@
 		return
 
 	known_fultons += fulton_ref
-	playsound(src, 'sound/machines/ping.ogg', 50, TRUE, 16, falloff = 16)
-	visible_message(SPAN_NOTICE("[src] pings as it detects a retrievable fulton recovery device!"), null, 15)
+	playsound(src, 'sound/machines/ping.ogg', 50, TRUE, 20, falloff = 20)
+	visible_message(SPAN_NOTICE("[src] pings as it detects a retrievable fulton recovery device!"), null, 20)
 
 /obj/structure/dropship_equipment/fulton_system/equipment_interact(mob/user)
 	if(!can_fulton(user))

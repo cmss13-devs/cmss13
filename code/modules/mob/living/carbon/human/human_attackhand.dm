@@ -358,9 +358,9 @@
 				if(10 to 20)
 					status += "blistered"  //second degree burns here
 				if(20 to 30)
-					status += "peeling away"
+					status += "oozing"
 				if(30 to 40)
-					status += "crusted over" //Third degree burn
+					status += "peeling away" //Third degree burn
 				if(40 to 50)
 					status += "burnt past fatty tissue"
 				if(50 to 60)

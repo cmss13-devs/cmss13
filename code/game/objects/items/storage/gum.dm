@@ -15,7 +15,7 @@
 		/obj/item/gum_wrapper,
 	)
 	var/list/reagents_per_stick = list(
-		"sugar" = 4
+		"sugar" = 4,
 	)
 	var/gum_type = /obj/item/reagent_container/food/gum
 	var/gum_color = "#e58a9a"

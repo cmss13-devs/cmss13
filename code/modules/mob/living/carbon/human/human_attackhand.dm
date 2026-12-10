@@ -338,7 +338,7 @@
 				status += "tingling"
 			switch(brutedamage)
 				if(1 to 10)
-					status += "tender"
+					status += "scuffed"
 				if(10 to 20)
 					status += "bruised"
 				if(20 to 30)
@@ -362,11 +362,11 @@
 				if(30 to 40)
 					status += "crusted over" //Third degree burn
 				if(40 to 50)
-					status += "burnt to its fatty tissue"
+					status += "partially charred"
 				if(50 to 60)
-					status += "burnt to its muscle tissue"
+					status += "mostly charred"
 				if(60 to INFINITY)
-					status += "charred flesh and bones" //fourth degree fuck
+					status += "charred to the bone" //fourth degree fuck
 
 		if(org.get_incision_depth()) //Unindented because robotic and severed limbs may also have surgeries performed upon them.
 			status += "cut open"

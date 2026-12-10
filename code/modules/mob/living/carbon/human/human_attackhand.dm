@@ -275,7 +275,7 @@
 			if(PLURAL)
 				pronoun = "themself"
 		if(checker.sdisabilities & DISABILITY_BLIND || checker.blinded)
-			balloon_alert(checker, "checking for injuries...")
+			balloon_alert(checker, "checking for injuries")
 			if(do_after(checker, 5 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
 				visible_message(SPAN_NOTICE("[src] takes some time to carefully pat down [pronoun] to feel for injuries."),
 					SPAN_NOTICE("You carefully pat yourself down to check for injuries."), null, 3)
@@ -284,7 +284,7 @@
 				SPAN_NOTICE("You check yourself for injuries."), null, 3)
 	else
 		if(checker.sdisabilities & DISABILITY_BLIND || checker.blinded)
-			balloon_alert(checker, "checking injuries...")
+			balloon_alert(checker, "checking injuries")
 			if(do_after(checker, 5 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
 				visible_message(SPAN_NOTICE("[checker] takes some time to carefully pat down [src] to feel for injuries."),
 					SPAN_NOTICE("You carefully pat [src] down to check for injuries."), null, 3)
@@ -395,7 +395,7 @@
 			postscript += " [SPAN_BOLD("(<a href='byond://?src=\ref[src];remove_splint=[org.name]'><span class='corp_label_red'>SPLINTED</a>)")]"
 
 		if(org.status & LIMB_THIRD_DEGREE_BURNS)
-			postscript += " [SPAN_BOLD("(SEVERE BURNS)")]"
+			postscript += " [SPAN_BOLD("(SEVERE BURN)")]"
 		if(org.status & LIMB_ESCHAR)
 			postscript += " [SPAN_BOLD("(ESCHAR)")]"
 

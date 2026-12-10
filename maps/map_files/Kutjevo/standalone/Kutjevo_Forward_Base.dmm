@@ -8477,17 +8477,13 @@
 "wW" = (
 /turf/open/floor/kutjevo/plate,
 /area/kutjevo/exterior/telecomm/lz2_north)
-"wX" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
+"wY" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	id = "kutjevo-fb-hangar";
-	name = "LZ2: Forward Base Landing Pad";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
+	name = "LZ2: Forward Base Landing Pad"
 	},
-/turf/open/floor/plating,
-/area/forward_base/underdeck/hangar)
+/turf/open_space,
+/area/template_noop)
 "zF" = (
 /turf/closed/wall/almayer/outer/internal,
 /area/sky)
@@ -58869,7 +58865,7 @@ EU
 EU
 EU
 EU
-wX
+EU
 EU
 EU
 EU
@@ -98950,7 +98946,7 @@ Pe
 Pe
 Pe
 Pe
-Pe
+wY
 Pe
 aa
 aa

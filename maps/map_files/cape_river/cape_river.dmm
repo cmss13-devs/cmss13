@@ -31013,6 +31013,18 @@
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/floor/prison/ramptop/north,
 /area/caperiver/indoors/caves/se)
+"bNd" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Unknown Encampment"
+	},
+/turf/open_space,
+/area/sky)
+"bNe" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Cargo Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
 "bNj" = (
 /obj/structure/flora/grass/desert/heavygrass_3,
 /turf/open/desert/dirt/desert_transition_edge1,
@@ -33722,12 +33734,6 @@
 	},
 /turf/open/desert/rock,
 /area/caperiver/oob)
-"dTt" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: Unknown Encampment"
-	},
-/turf/open/floor/plating,
-/area/caperiver/outdoors/landing_zone_2)
 "dUm" = (
 /obj/effect/decal/cleanable/dirt/alt_dirt{
 	color = "#140400"
@@ -51618,12 +51624,6 @@
 	},
 /turf/open/floor/hybrisa/tile/tilebeige,
 /area/caperiver/indoors/conambase/support)
-"qWb" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Cargo Landing Zone"
-	},
-/turf/open/floor/plating/kutjevo,
-/area/caperiver/outdoors/landing_zone_1)
 "qWq" = (
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/cult,
@@ -71385,7 +71385,7 @@ kGP
 kGP
 kGP
 kGP
-qWb
+kGP
 kGP
 kGP
 kGP
@@ -92813,7 +92813,7 @@ aNP
 aNP
 aNP
 aNP
-dTt
+aNP
 aNP
 aNP
 aNP
@@ -112594,7 +112594,7 @@ nIc
 nIc
 nIc
 nIc
-nIc
+bNe
 nIc
 nIc
 nIc
@@ -134022,7 +134022,7 @@ nIc
 nIc
 nIc
 nIc
-nIc
+bNd
 nIc
 nIc
 nIc

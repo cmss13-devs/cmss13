@@ -545,6 +545,7 @@
 	name = "Ramp"
 	icon = 'icons/turf/omaha/ramp.dmi'
 	icon_state = "ramp-10-low"
+	layer = LADDER_LAYER
 	opacity = FALSE
 	density = FALSE
 
@@ -576,6 +577,7 @@
 	bound_width = 64
 	bound_height = 64
 	layer = 4
+	light_range = 9
 
 	var/obj/structure/pipes/vents/dropship/entrance/linked_pipe
 	var/vent_id // based off of directions, could use strings instead for better readability tho 4 sure...
@@ -1165,6 +1167,7 @@
 	name = "Ramp"
 	icon = 'icons/turf/midway/ramp.dmi'
 	icon_state = "ramp-10-low"
+	layer = LADDER_LAYER
 	opacity = FALSE
 	density = FALSE
 

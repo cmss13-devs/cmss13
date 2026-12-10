@@ -53,6 +53,18 @@
 
 	..()
 
+	for(var/obj/docking_port/stationary/marine_dropship/multiz/landing_port in SSshuttle.stationary)
+		if(!landing_port.multiz_ship || !is_ground_level(landing_port.z))
+			continue
+		var/turf/landing_surface = SSmapping.get_turf_below(get_turf(landing_port))
+		landing_port.forceMove(landing_surface)
+		landing_port.area_type = landing_surface.loc.type
+		landing_port.width = /obj/docking_port/stationary/marine_dropship::width
+		landing_port.height = /obj/docking_port/stationary/marine_dropship::height
+		landing_port.dwidth = /obj/docking_port/stationary/marine_dropship::dwidth
+		landing_port.dheight = /obj/docking_port/stationary/marine_dropship::dheight
+		landing_port.multiz_ship = FALSE
+
 	if(!length(GLOB.observer_starts))
 		var/obj/comms_poi = locate(/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms)
 		var/turf/comms_turf = get_turf(comms_poi)

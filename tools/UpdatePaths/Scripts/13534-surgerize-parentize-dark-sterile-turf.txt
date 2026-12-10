@@ -1,0 +1,8 @@
+/turf/open/shuttle/vehicle/dark_sterile/green_5 : /turf/open/shuttle/vehicle/dark_sterile_green_5@OLD
+/turf/open/shuttle/vehicle/dark_sterile/green_6 : /turf/open/shuttle/vehicle/dark_sterile_green_6@OLD
+/turf/open/shuttle/vehicle/dark_sterile/green_7 : /turf/open/shuttle/vehicle/dark_sterile_green_7@OLD
+/turf/open/shuttle/vehicle/dark_sterile/green_8 : /turf/open/shuttle/vehicle/dark_sterile_green_8@OLD
+/turf/open/shuttle/vehicle/dark_sterile/green_11 : /turf/open/shuttle/vehicle/dark_sterile_green_11@OLD
+/turf/open/shuttle/vehicle/dark_sterile/green_12 : /turf/open/shuttle/vehicle/dark_sterile_green_12@OLD
+/turf/open/shuttle/vehicle/dark_sterile/green_13 : /turf/open/shuttle/vehicle/dark_sterile_green_13@OLD
+/turf/open/shuttle/vehicle/dark_sterile/green_14 : /turf/open/shuttle/vehicle/dark_sterile_green_14@OLD

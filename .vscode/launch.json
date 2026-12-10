@@ -158,6 +158,6 @@
 			"name": "Launch OpenDream",
 			"preLaunchTask": "Compile OpenDream Project",
 			"json_path": "${workspaceFolder}/colonialmarines.json"
-		},
+		}
     ]
 }

@@ -416,9 +416,12 @@
 	icon = 'icons/obj/items/clothing/hats/hats_by_faction/UA.dmi'
 	item_icons = list(
 		WEAR_HEAD = 'icons/mob/humans/onmob/clothing/head/hats_by_faction/UA.dmi',
+		WEAR_L_EAR = 'icons/mob/humans/onmob/clothing/head/hats_by_faction/UA.dmi',
+		WEAR_R_EAR = 'icons/mob/humans/onmob/clothing/head/hats_by_faction/UA.dmi',
 		WEAR_AS_GARB = 'icons/mob/humans/onmob/clothing/helmet_garb/misc.dmi',
 	)
 	flags_obj = OBJ_IS_HELMET_GARB
+	flags_equip_slot = SLOT_EAR|SLOT_HEAD
 
 	var/flags_marine_headset = HAT_GARB_OVERLAY
 	var/obj/item/storage/internal/headgear/pockets
@@ -438,6 +441,11 @@
 	pockets.max_w_class = storage_max_w_class
 	pockets.bypass_w_limit = GLOB.allowed_headset_items
 	pockets.max_storage_space = storage_max_storage_space
+
+/obj/item/clothing/head/headset/get_pockets()
+	if(pockets)
+		return pockets
+	return ..()
 
 /obj/item/clothing/head/headset/Destroy()
 	QDEL_NULL(pockets)
@@ -519,6 +527,7 @@ GLOBAL_LIST_INIT(allowed_hat_items, list(
 	/obj/item/prop/helmetgarb/helmet_nvg = PREFIX_HAT_GARB_OVERRIDE,
 	/obj/item/prop/helmetgarb/helmet_nvg/cosmetic = PREFIX_HAT_GARB_OVERRIDE,
 	/obj/item/prop/helmetgarb/helmet_nvg/marsoc = PREFIX_HAT_GARB_OVERRIDE,
+	/obj/item/clothing/head/headset = PREFIX_HAT_GARB_OVERRIDE,
 	/obj/item/clothing/head/headband = PREFIX_HAT_GARB_OVERRIDE, // _hat
 	/obj/item/clothing/head/headband/tan = PREFIX_HAT_GARB_OVERRIDE, // _hat
 	/obj/item/clothing/head/headband/red = PREFIX_HAT_GARB_OVERRIDE, // _hat

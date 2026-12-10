@@ -43,6 +43,8 @@
 	var/automated_delay
 	var/automated_timer
 	var/datum/cas_signal/paradrop_signal
+	var/obj/structure/machinery/computer/paradrop_console
+	var/paradrop_door_timer
 	var/forward_base_lz
 	var/obj/structure/machinery/computer/shuttle/dropship/flight/forward_base_console
 	var/faction = FACTION_MARINE
@@ -149,6 +151,41 @@
 	in_flyby = TRUE
 	var/obj/docking_port/stationary/docked_at = get_docked()
 	SSshuttle.moveShuttle(src.id, docked_at.id, TRUE)
+
+/obj/docking_port/mobile/marine_dropship/proc/lock_paradrop_target(datum/cas_signal/target_signal, obj/structure/machinery/computer/source_console, obj/structure/dropship_equipment/paradrop_system/paradrop_system)
+	paradrop_signal = target_signal
+	paradrop_console = source_console
+	paradrop_system?.on_signal_lock()
+	paradrop_door_timer = addtimer(CALLBACK(src, PROC_REF(open_paradrop_doors)), 2 SECONDS, TIMER_STOPPABLE)
+	RegisterSignal(paradrop_signal, COMSIG_PARENT_QDELETING, PROC_REF(clear_paradrop_target))
+	RegisterSignal(src, COMSIG_SHUTTLE_SETMODE, PROC_REF(clear_paradrop_target))
+
+/obj/docking_port/mobile/marine_dropship/proc/open_paradrop_doors()
+	paradrop_door_timer = null
+	if(!paradrop_signal || mode != SHUTTLE_CALL)
+		return
+	door_control.control_doors("force-unlock", "all", TRUE)
+
+/obj/docking_port/mobile/marine_dropship/proc/clear_paradrop_target()
+	SIGNAL_HANDLER
+	if(!paradrop_signal)
+		return
+	deltimer(paradrop_door_timer)
+	paradrop_door_timer = null
+	if(multiz_ship)
+		for(var/direction in door_control.door_controllers)
+			var/datum/door_controller/single/controller = door_control.door_controllers[direction]
+			controller.control_doors(controller.is_ramp ? "force-lock-launch" : "force-lock", TRUE)
+	else
+		door_control.control_doors("force-lock", "all", TRUE)
+	paradrop_console?.visible_message(SPAN_WARNING("[paradrop_console] displays an alert as it loses the paradrop target."))
+	for(var/obj/structure/dropship_equipment/paradrop_system/paradrop_system in equipments)
+		paradrop_system.visible_message(SPAN_WARNING("[paradrop_system] displays an alert as it loses the paradrop target."))
+		paradrop_system.on_signal_lost()
+	UnregisterSignal(paradrop_signal, COMSIG_PARENT_QDELETING)
+	UnregisterSignal(src, COMSIG_SHUTTLE_SETMODE)
+	paradrop_signal = null
+	paradrop_console = null
 
 /// Installed transport firemission capability.
 /obj/docking_port/mobile/marine_dropship/proc/has_transport_firemission_computer()
@@ -272,7 +309,7 @@
 	dheight = 12
 	zdepth = 1
 	shuttle_shadow = /obj/effect/abstract/ripple/shadow/dropship_shadow/omaha
-	cas_shadow_icon_state = "shadow_mohawk"
+	cas_shadow_icon_state = "mohawk_shadow"
 
 /obj/docking_port/mobile/marine_dropship/multiz/omaha/get_transit_path_type()
 	return /turf/open/space/transit/dropship/omaha
@@ -296,7 +333,7 @@
 	dheight = 12
 	zdepth = 1
 	shuttle_shadow = /obj/effect/abstract/ripple/shadow/dropship_shadow/midway
-	cas_shadow_icon_state = "shadow_mohawk"
+	cas_shadow_icon_state = "mohawk_shadow"
 
 /obj/docking_port/mobile/marine_dropship/multiz/midway/get_transit_path_type()
 	return /turf/open/space/transit/dropship/midway

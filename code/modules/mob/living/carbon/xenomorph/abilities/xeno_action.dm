@@ -514,6 +514,7 @@
 /datum/action/xeno_action/proc/start_duration_display(duration)
 	if(duration_timer_id != TIMER_ID_NULL)
 		deltimer(duration_timer_id)
+		duration_timer_id = TIMER_ID_NULL
 
 	duration_timer_id = addtimer(CALLBACK(src, PROC_REF(end_duration_display)), duration, TIMER_STOPPABLE)
 
@@ -524,7 +525,9 @@
 
 ///Use to stop display duration time of active ability.
 /datum/action/xeno_action/proc/end_duration_display()
-	duration_timer_id = TIMER_ID_NULL
+	if(duration_timer_id != TIMER_ID_NULL)
+		deltimer(duration_timer_id)
+		duration_timer_id = TIMER_ID_NULL
 	current_duration_start_time = 0
 	current_duration_duration = 0
 

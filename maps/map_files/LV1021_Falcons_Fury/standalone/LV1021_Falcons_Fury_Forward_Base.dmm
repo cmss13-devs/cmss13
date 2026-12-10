@@ -5111,6 +5111,9 @@
 	dir = 9
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/structure/machinery/vending/cola{
+	pixel_x = -1
+	},
 /turf/open/auto_turf/lv_sand,
 /area/forward_base/lv624/tent_camp/lv1021)
 "lH" = (
@@ -5239,11 +5242,12 @@
 /turf/open/auto_turf/lv_sand,
 /area/forward_base/lv624/tent_camp/lv1021)
 "ma" = (
-/obj/structure/machinery/vending/cola{
-	pixel_x = -1
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	id = "falcons-fury-fb-hangar";
+	name = "LZ1: Forward Base Landing Zone"
 	},
-/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
-/area/forward_base/lv624/tent_camp/lv1021)
+/turf/open_space,
+/area/template_noop)
 "mb" = (
 /obj/structure/surface/table/woodentable/poor,
 /obj/structure/machinery/door_control{
@@ -6606,12 +6610,9 @@
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/lv1021/outdoors/jungle/jungleW_north)
 "pB" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	id = "falcons-fury-fb-hangar";
-	name = "LZ1: Forward Base Landing Zone"
-	},
-/turf/open_space,
-/area/template_noop)
+/obj/structure/machinery/vending/gum,
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/forward_base/lv624/tent_camp/lv1021)
 "pC" = (
 /obj/structure/machinery/cm_vending/clothing/tl{
 	density = 0;
@@ -7273,6 +7274,17 @@
 /obj/structure/tunnel,
 /turf/open/auto_turf/lv_sand,
 /area/lv1021/outdoors/jungle/jungleW_north)
+"re" = (
+/obj/structure/prop/tyrargo/illuminator{
+	icon_state = "floodlight-on";
+	light_on = 1;
+	light_range = 8;
+	light_power = 2;
+	light_color = "#FFEFD2";
+	layer = 3
+	},
+/turf/open/auto_turf/tyrargo_grass/layer1,
+/area/forward_base/lv624/tent_camp/lv1021)
 "ta" = (
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/underdeck/hangar/lv1021)
@@ -19051,7 +19063,7 @@ eG
 eG
 fc
 lZ
-ma
+mo
 lH
 mb
 mc
@@ -19218,7 +19230,7 @@ mn
 la
 er
 lZ
-mo
+pB
 lH
 mp
 mq
@@ -20213,7 +20225,7 @@ jF
 jF
 jD
 aa
-op
+re
 fG
 fG
 fG
@@ -93531,7 +93543,7 @@ aa
 aa
 aa
 aa
-pB
+ma
 aa
 aa
 aa

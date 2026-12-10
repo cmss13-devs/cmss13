@@ -560,7 +560,7 @@
 			if(linked_shuttle.mode != SHUTTLE_CALL)
 				return FALSE
 			if(linked_shuttle.paradrop_signal)
-				clear_paradrop_target()
+				linked_shuttle.clear_paradrop_target()
 				return TRUE
 			var/datum/cas_signal/sig = get_cas_signal(camera_target_id)
 			if(!sig)
@@ -585,12 +585,7 @@
 					paradrop_system.system_cooldown = world.time + 5 SECONDS
 					paradrop_system.visible_message(SPAN_NOTICE("[equipment] hums as it locks to a signal."))
 					break
-			linked_shuttle.paradrop_signal = sig
-			if(paradrop_system)
-				paradrop_system.on_signal_lock()
-			addtimer(CALLBACK(src, PROC_REF(open_paradrop_doors)), 2 SECONDS)
-			RegisterSignal(linked_shuttle.paradrop_signal, COMSIG_PARENT_QDELETING, PROC_REF(clear_paradrop_target))
-			RegisterSignal(linked_shuttle, COMSIG_SHUTTLE_SETMODE, PROC_REF(clear_paradrop_target))
+			linked_shuttle.lock_paradrop_target(sig, src, paradrop_system)
 			return TRUE
 
 		if("tacmap-ceiling-toggle")
@@ -623,32 +618,6 @@
 				return FALSE
 			setup_tacmap(user, tacmap_holder.map.target-1, tacmap_holder.map.drawing)
 			return TRUE
-
-/obj/structure/machinery/computer/dropship_weapons/proc/open_paradrop_doors()
-	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
-	if(!shuttle || !shuttle.paradrop_signal || shuttle.mode != SHUTTLE_CALL)
-		return
-	shuttle.door_control.control_doors("force-unlock", "all", TRUE)
-
-/obj/structure/machinery/computer/dropship_weapons/proc/clear_paradrop_target()
-	SIGNAL_HANDLER
-	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
-	if(!shuttle)
-		return
-	var/datum/door_controller/aggregate/door_control = shuttle.door_control
-	if(shuttle.multiz_ship)
-		for(var/direction in door_control.door_controllers)
-			var/datum/door_controller/single/controller = door_control.door_controllers[direction]
-			controller.control_doors(controller.is_ramp ? "force-lock-launch" : "force-lock", TRUE)
-	else
-		door_control.control_doors("force-lock", "all", TRUE)
-	visible_message(SPAN_WARNING("[src] displays an alert as it loses the paradrop target."))
-	for(var/obj/structure/dropship_equipment/paradrop_system/parad in shuttle.equipments)
-		parad.visible_message(SPAN_WARNING("[parad] displays an alert as it loses the paradrop target."))
-		parad.on_signal_lost()
-	UnregisterSignal(shuttle.paradrop_signal, COMSIG_PARENT_QDELETING)
-	UnregisterSignal(shuttle, COMSIG_SHUTTLE_SETMODE)
-	shuttle.paradrop_signal = null
 
 /obj/structure/machinery/computer/dropship_weapons/proc/get_weapon(eqp_tag)
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
@@ -756,54 +725,7 @@
 /obj/structure/machinery/computer/dropship_weapons/proc/get_sanitised_equipment(mob/user, obj/docking_port/mobile/marine_dropship/dropship)
 	. = list()
 	for(var/obj/structure/dropship_equipment/equipment as anything in dropship.equipments)
-		var/list/data = list(
-			"name" = equipment.name,
-			"shorthand" = equipment.shorthand,
-			"eqp_tag" = ref(equipment),
-			"is_weapon" = equipment.is_weapon,
-			"is_interactable" = equipment.is_interactable,
-			"mount_point" = equipment.ship_base.attach_id,
-			"is_missile" = equipment.is_missile,
-			"ammo_name" = equipment.ammo_equipped?.name,
-			"ammo" = equipment.ammo_equipped?.ammo_count,
-			"max_ammo" = equipment.ammo_equipped?.max_ammo_count,
-			"firemission_delay" = equipment.ammo_equipped?.fire_mission_delay,
-			"burst" = equipment.ammo_equipped?.ammo_used_per_firing,
-			"icon_state" = equipment.icon_state,
-			"data" = equipment.ui_data(user)
-		)
-
-		if(istype(equipment, /obj/structure/dropship_equipment/weapon))
-			var/obj/structure/dropship_equipment/weapon/weapon = equipment
-			data["last_fired"] = weapon.last_fired
-			data["firing_delay"] = weapon.firing_delay
-
-		if(istype(equipment, /obj/structure/dropship_equipment/medevac_system))
-			var/obj/structure/dropship_equipment/medevac_system/medevac = equipment
-			data["medevac_cooldown"] = medevac.medevac_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/paradrop_system))
-			var/obj/structure/dropship_equipment/paradrop_system/paradrop = equipment
-			data["system_cooldown"] = paradrop.system_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/sentry_holder))
-			var/obj/structure/dropship_equipment/sentry_holder/sentry = equipment
-			data["deployment_cooldown"] = sentry.deployment_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/mg_holder))
-			var/obj/structure/dropship_equipment/mg_holder/mg = equipment
-			data["deployment_cooldown"] = mg.deployment_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/electronics/spotlights))
-			var/obj/structure/dropship_equipment/electronics/spotlights/spotlight = equipment
-			data["spotlights_cooldown"] = spotlight.spotlights_cooldown
-
-		if(istype(equipment, /obj/structure/dropship_equipment/fulton_system))
-			var/obj/structure/dropship_equipment/fulton_system/fulton = equipment
-			data["fulton_cooldown"] = fulton.fulton_cooldown
-
-		. += list(data)
-
+		. += list(equipment.get_console_data(user))
 		equipment.linked_console = src
 
 

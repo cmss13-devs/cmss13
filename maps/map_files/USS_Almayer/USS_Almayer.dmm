@@ -7216,9 +7216,12 @@
 /turf/open/floor/wood/ship,
 /area/almayer/living/offices/flight)
 "arP" = (
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_midway,
-/turf/solid_open_space,
-/area/almayer/middeck/hanger)
+/obj/structure/machinery/disposal,
+/obj/structure/disposalpipe/trunk{
+	dir = 8
+	},
+/turf/open/floor/almayer/bluecorner,
+/area/almayer/living/basketball)
 "arQ" = (
 /obj/structure/surface/table/gamblingtable,
 /obj/item/spacecash/c10,
@@ -7637,7 +7640,7 @@
 /turf/open/floor/almayer/plate,
 /area/almayer/living/offices/cryo)
 "asQ" = (
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_omaha,
+/obj/docking_port/stationary/marine_dropship/almayer_hangar_midway,
 /turf/solid_open_space,
 /area/almayer/middeck/hanger)
 "asR" = (
@@ -8243,6 +8246,10 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/almayer/maint/upper/u_m_p)
+"auQ" = (
+/obj/docking_port/stationary/marine_dropship/almayer_hangar_omaha,
+/turf/solid_open_space,
+/area/almayer/middeck/hanger)
 "auR" = (
 /obj/structure/largecrate/random/mini/wooden{
 	pixel_y = -5;
@@ -91108,9 +91115,7 @@
 /obj/structure/machinery/light{
 	dir = 8
 	},
-/obj/structure/bed/chair{
-	dir = 4
-	},
+/obj/structure/machinery/vending/gum,
 /turf/open/floor/almayer,
 /area/almayer/living/briefing)
 "tQi" = (
@@ -93285,9 +93290,7 @@
 /turf/open/floor/almayer/emeraldcorner/west,
 /area/almayer/living/briefing)
 "uNN" = (
-/obj/structure/disposalpipe/segment{
-	dir = 4
-	},
+/obj/structure/machinery/vending/cola,
 /turf/open/floor/almayer/blue,
 /area/almayer/living/basketball)
 "uNQ" = (
@@ -96709,10 +96712,10 @@
 /turf/open/floor/almayer/orange/north,
 /area/almayer/engineering/lower/workshop/hangar)
 "wfx" = (
-/obj/structure/machinery/vending/cola,
 /obj/structure/machinery/light{
 	dir = 8
 	},
+/obj/structure/machinery/vending/gum,
 /turf/open/floor/almayer/plate,
 /area/almayer/engineering/lower/workshop)
 "wfE" = (
@@ -100166,10 +100169,7 @@
 /turf/open/floor/plating/plating_catwalk,
 /area/almayer/maint/hull/upper/s_bow)
 "xzf" = (
-/obj/structure/machinery/disposal,
-/obj/structure/disposalpipe/trunk{
-	dir = 8
-	},
+/obj/structure/machinery/vending/snack_generic,
 /turf/open/floor/almayer/blue/southeast,
 /area/almayer/living/basketball)
 "xzh" = (
@@ -100407,7 +100407,7 @@
 /turf/open/floor/almayer/test_floor4,
 /area/almayer/squads/bravo)
 "xGF" = (
-/obj/structure/machinery/vending/snack{
+/obj/structure/machinery/vending/gum{
 	density = 0;
 	pixel_y = 18
 	},
@@ -172980,7 +172980,7 @@ bcf
 bcf
 bcf
 bcf
-arP
+asQ
 bcf
 bcf
 bcf
@@ -175246,7 +175246,7 @@ bcf
 bcf
 bcf
 bcf
-asQ
+auQ
 bcf
 bcf
 bcf
@@ -211283,7 +211283,7 @@ uaI
 xsi
 adF
 aef
-kqN
+arP
 agA
 lXl
 yiu

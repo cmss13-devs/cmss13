@@ -139,6 +139,8 @@
 /area/forward_base/lv624/hallways/west)
 "aF" = (
 /obj/structure/platform/metal/almayer_smooth,
+/obj/structure/surface/rack,
+/obj/item/prop/colony/usedbandage,
 /turf/open/floor/almayer/plate,
 /area/forward_base/lv624/hallways/west)
 "aG" = (
@@ -464,6 +466,7 @@
 /area/forward_base/lv624/hallways/west)
 "bx" = (
 /obj/structure/platform/metal/almayer_smooth,
+/obj/structure/machinery/cm_vending/sorted/medical/marinemed,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/lv624/hallways/west)
 "by" = (
@@ -1105,6 +1108,7 @@
 	name = "ship-grade camera";
 	dir = 1
 	},
+/obj/structure/surface/rack,
 /turf/open/floor/almayer/plate,
 /area/forward_base/lv624/hallways/west)
 "dA" = (
@@ -1343,6 +1347,15 @@
 "ed" = (
 /obj/structure/platform/metal/almayer_smooth,
 /obj/structure/machinery/light,
+/obj/structure/surface/rack,
+/obj/item/tool/extinguisher{
+	pixel_y = 4;
+	pixel_x = 2
+	},
+/obj/item/tool/extinguisher{
+	pixel_y = 4;
+	pixel_x = -7
+	},
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/lv624/hallways/west)
 "ee" = (
@@ -2620,11 +2633,11 @@
 /turf/open/floor/almayer/green/northwest,
 /area/forward_base/lv624/living/cafeteria)
 "hR" = (
-/obj/structure/closet/crate/foodcart,
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
 /obj/structure/disposalpipe/segment,
+/obj/structure/machinery/vending/gum,
 /turf/open/floor/almayer/green/west,
 /area/forward_base/lv624/living/cafeteria)
 "hS" = (
@@ -2824,6 +2837,12 @@
 /obj/effect/landmark/start/marine/medic/delta,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/lv624/preps/corpsman/cryo)
+"ih" = (
+/obj/structure/platform/metal/almayer_smooth,
+/obj/structure/surface/table/almayer,
+/obj/item/device/healthanalyzer,
+/turf/open/floor/almayer/plate,
+/area/forward_base/lv624/hallways/west)
 "ii" = (
 /obj/structure/flora/jungle/alienplant1,
 /obj/effect/landmark/lv624/fog_blocker/short,
@@ -3389,6 +3408,7 @@
 	pixel_x = -1;
 	pixel_y = 4
 	},
+/obj/structure/disposalpipe/segment,
 /turf/open/floor/almayer,
 /area/forward_base/lv624/living/cafeteria)
 "jN" = (
@@ -3607,14 +3627,14 @@
 /turf/open/floor/almayer,
 /area/forward_base/lv624/hallways/west)
 "kl" = (
-/obj/structure/disposalpipe/segment{
-	dir = 4;
-	icon_state = "pipe-c"
-	},
 /obj/structure/pipes/standard/simple/hidden/cyan{
 	dir = 4
 	},
-/turf/open/floor/almayer,
+/obj/structure/closet/crate/foodcart,
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/turf/open/floor/almayer/blue/south,
 /area/forward_base/lv624/hallways/west)
 "km" = (
 /obj/structure/disposalpipe/segment,
@@ -3635,7 +3655,6 @@
 	pixel_y = 9;
 	pixel_x = 5
 	},
-/obj/structure/disposalpipe/segment,
 /turf/open/floor/almayer,
 /area/forward_base/lv624/living/cafeteria)
 "kq" = (
@@ -6642,6 +6661,16 @@
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/gm/dirt,
 /area/lv624/ground/jungle/north_west_jungle)
+"sd" = (
+/obj/structure/pipes/standard/simple/hidden/cyan{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4;
+	icon_state = "pipe-c"
+	},
+/turf/open/floor/almayer,
+/area/forward_base/lv624/hallways/west)
 "se" = (
 /turf/open/floor/warning/north,
 /area/forward_base/lv624/landing_zones/lz2)
@@ -16451,7 +16480,7 @@ bt
 bu
 bv
 ci
-aF
+ih
 by
 cj
 ck
@@ -19137,8 +19166,8 @@ iZ
 iZ
 br
 hO
-iy
-iz
+jK
+jL
 ja
 jb
 jc
@@ -19361,12 +19390,12 @@ jI
 iZ
 jJ
 hO
-jK
-jL
-ja
-jb
+sd
+km
+kn
+ko
 jM
-jd
+kq
 je
 jN
 jO
@@ -19586,11 +19615,11 @@ iZ
 aE
 kk
 kl
-km
-kn
-ko
+iz
+ja
+jb
 kp
-kq
+jd
 kr
 ks
 kt

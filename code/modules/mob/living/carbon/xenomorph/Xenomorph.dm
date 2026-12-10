@@ -44,7 +44,23 @@
 	hand = 1 //Make right hand active by default. 0 is left hand, mob defines it as null normally
 	see_in_dark = 12
 	see_invisible = SEE_INVISIBLE_LIVING
-	hud_possible = list(HEALTH_HUD_XENO, PLASMA_HUD, SPECIAL_HUD, PHEROMONE_HUD, QUEEN_OVERWATCH_HUD, ARMOR_HUD_XENO, XENO_STATUS_HUD, XENO_BANISHED_HUD, XENO_HOSTILE_ACID, XENO_HOSTILE_SLOW, XENO_HOSTILE_TAG, XENO_HOSTILE_TAG_SPREAD, XENO_HOSTILE_FREEZE, HUNTER_HUD, NEW_PLAYER_HUD)
+	hud_possible = list(
+		HEALTH_HUD_XENO,
+		PLASMA_HUD,
+		SPECIAL_HUD,
+		PHEROMONE_HUD,
+		QUEEN_OVERWATCH_HUD,
+		ARMOR_HUD_XENO,
+		XENO_STATUS_HUD,
+		XENO_BANISHED_HUD,
+		XENO_HOSTILE_ACID,
+		XENO_HOSTILE_SLOW,
+		XENO_HOSTILE_TAG,
+		XENO_HOSTILE_TAG_SPREAD,
+		XENO_HOSTILE_FREEZE,
+		HUNTER_HUD,
+		NEW_PLAYER_HUD,
+		)
 	unacidable = TRUE
 	rebounds = TRUE
 	faction = FACTION_XENOMORPH
@@ -296,9 +312,6 @@
 
 	var/tunnel = FALSE
 	/// for check on lurker invisibility
-	var/stealth = FALSE
-	var/fortify = FALSE
-	var/crest_defense = FALSE
 	/// For drones/hivelords. Extends the maximum build range they have
 	var/extra_build_dist = 0
 	/// tiles from self you can plant eggs.
@@ -846,7 +859,7 @@
 			return TRUE
 		playsound(puller.loc, 'sound/weapons/pierce.ogg', 25, 1)
 		puller.visible_message(SPAN_WARNING("[puller] tried to pull [src] but instead gets a tail swipe to the head!"))
-		if(stealth)
+		if(HAS_TRAIT(src, TRAIT_ABILITY_INVIS))
 			puller.apply_effect(caste.tacklestrength_min, WEAKEN)
 			return FALSE
 		puller.apply_effect(rand(caste.tacklestrength_min,caste.tacklestrength_max), WEAKEN)

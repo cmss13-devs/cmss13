@@ -89,14 +89,15 @@
 	var/buffed_slash_damage_ratio = 1.2
 	var/slash_slow_duration = 3.5 SECONDS
 
-	// State
-	var/next_slash_buffed = FALSE
+	// Used by append_to_start()
+	var/cd_timer_id = TIMER_ID_NULL
+	var/speed_buff = 0
 
 /datum/behavior_delegate/lurker_base/get_slash_icon_state()
-	return next_slash_buffed ? "crippling_strike" : ..()
+	return HAS_TRAIT(bound_xeno, TRAIT_ABILITY_ASSASSINATE) ? "crippling_strike" : ..()
 
 /datum/behavior_delegate/lurker_base/get_tail_strike_icon_state(default_state)
-	return next_slash_buffed ? "crippling_strike_tail" : ..()
+	return HAS_TRAIT(bound_xeno, TRAIT_ABILITY_ASSASSINATE) ? "crippling_strike_tail" : ..()
 
 /datum/behavior_delegate/lurker_base/melee_attack_modify_damage(original_damage, mob/living/carbon/target_carbon)
 	if(!isxeno_human(target_carbon))
@@ -107,7 +108,7 @@
 		to_chat(target_carbon, SPAN_XENOHIGHDANGER("You feel a sharp pain as [bound_xeno] slashes you, slowing you down!"))
 		original_damage *= buffed_slash_damage_ratio
 		target_carbon.set_effect(get_xeno_stun_duration(target_carbon, 3), SUPERSLOW)
-		REMOVE_TRAIT(bound_xeno, TRAIT_ABILITY_ASSASSINATE, TRAIT_SOURCE_ABILITY("lurker_melee"))
+		REMOVE_TRAIT(bound_xeno, TRAIT_ABILITY_ASSASSINATE, TRAIT_SOURCE_ABILITY("assassinate"))
 		var/datum/action/xeno_action/onclick/lurker_assassinate/ability = get_action(bound_xeno, /datum/action/xeno_action/onclick/lurker_assassinate)
 		if(ability)
 			ability.button.icon_state = "template_xeno"
@@ -151,6 +152,7 @@
 	if(lurker_pounce_action)
 		lurker_pounce_action.knockdown = TRUE // pounce knocks down
 		lurker_pounce_action.freeze_self = TRUE
+		lurker_pounce_action.display_buffed = TRUE
 	ADD_TRAIT(bound_xeno, TRAIT_CLOAKED, TRAIT_SOURCE_ABILITY("cloak"))
 	ADD_TRAIT(bound_xeno, TRAIT_ABILITY_INVIS, TRAIT_SOURCE_ABILITY("invis"))
 	RegisterSignal(bound_xeno, COMSIG_MOB_EFFECT_CLOAK_CANCEL, PROC_REF(decloak_handler))
@@ -162,36 +164,25 @@
 	if(lurker_pounce_action)
 		lurker_pounce_action.knockdown = FALSE // pounce no longer knocks down
 		lurker_pounce_action.freeze_self = FALSE
+		lurker_pounce_action.display_buffed = FALSE
 	REMOVE_TRAIT(bound_xeno, TRAIT_CLOAKED, TRAIT_SOURCE_ABILITY("cloak"))
 	REMOVE_TRAIT(bound_xeno, TRAIT_ABILITY_INVIS, TRAIT_SOURCE_ABILITY("invis"))
 	UnregisterSignal(bound_xeno, COMSIG_MOB_EFFECT_CLOAK_CANCEL)
 	invis_start_time = -1
 
 /datum/behavior_delegate/lurker_base/append_to_stat()
+	ats_lurker()
 	. = list()
+	. += "Walking Speed: +[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_INVIS) ? (speed_buff * 100) : 0]%"
+	if(invis_start_time != -1) // Invisible
+		. += "Invisibility Remaining: [(invis_duration - (world.time - invis_start_time)) / 10] seconds."
+	if(cd_timer_id != TIMER_ID_NULL)
+		. += "Invisibility Recharge: [timeleft(cd_timer_id) / 10] seconds." // Recharging
 
-	// Invisible
-	if(invis_start_time != -1)
-		var/time_left = (invis_duration-(world.time - invis_start_time)) / 10
-		. += "Invisibility Remaining: [time_left] second\s."
-		return
-
-	var/datum/action/xeno_action/onclick/lurker_invisibility/lurker_invisibility_action = get_action(bound_xeno, /datum/action/xeno_action/onclick/lurker_invisibility)
-	if(!lurker_invisibility_action)
-		return
-
-	if(!bound_xeno.client?.prefs.show_cooldown_messages)
-		return
-
-	// Recharged
-	if(lurker_invisibility_action.cooldown_timer_id == TIMER_ID_NULL)
-		. += "Invisibility Recharge: Ready."
-		return
-
-	// Recharging
-	var/time_left = timeleft(lurker_invisibility_action.cooldown_timer_id) / 10
-	. += "Invisibility Recharge: [time_left] second\s."
-
+/datum/behavior_delegate/lurker_base/proc/ats_lurker()
+	var/datum/action/xeno_action/onclick/lurker_invisibility/ability_action = get_action(bound_xeno, /datum/action/xeno_action/onclick/lurker_invisibility)
+	cd_timer_id = ability_action.cooldown_timer_id
+	speed_buff = ability_action.speed_buff
 
 /datum/behavior_delegate/lurker_base/on_collide(atom/movable/movable_atom)
 	. = ..()
@@ -277,6 +268,10 @@
 
 	var/datum/behavior_delegate/lurker_base/behavior = xeno.behavior_delegate
 	behavior.on_invisibility()
+	start_duration_display(invis_duration)
+
+	var/datum/action/xeno_action/activable/pounce/lurker/buffed_pounce = get_action(xeno, /datum/action/xeno_action/activable/pounce/lurker)
+	buffed_pounce.display_buffed = TRUE
 
 	// if we go off early, this also works fine.
 	invis_timer_id = addtimer(CALLBACK(src, PROC_REF(invisibility_off)), invis_duration, TIMER_STOPPABLE)
@@ -322,11 +317,19 @@
 	apply_cooldown_override(recharge_time)
 
 	behavior.on_invisibility_off()
+	end_duration_display()
+	var/datum/action/xeno_action/activable/pounce/lurker/buffed_pounce = get_action(xeno, /datum/action/xeno_action/activable/pounce/lurker)
+	buffed_pounce.display_buffed = FALSE
 
 /datum/action/xeno_action/onclick/lurker_invisibility/ability_cooldown_over()
 	if(owner.client?.prefs.show_cooldown_messages)
 		to_chat(owner, SPAN_XENOHIGHDANGER("We are ready to use our invisibility again!"))
 	..()
+
+/datum/action/xeno_action/onclick/lurker_invisibility/remove_from(mob/target_mob)
+	if(!QDELETED(target_mob))
+		invisibility_off() // Full cooldown
+	. = ..()
 
 /datum/action/xeno_action/onclick/lurker_assassinate/use_ability(atom/targeted_atom)
 	var/mob/living/carbon/xenomorph/xeno = owner

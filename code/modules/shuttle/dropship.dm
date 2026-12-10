@@ -580,11 +580,12 @@
 	var/obj/structure/pipes/vents/dropship/entrance/linked_pipe
 	var/vent_id // based off of directions, could use strings instead for better readability tho 4 sure...
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
-	var/list/allowed_castes = list(XENO_CASTE_RUNNER,
-	XENO_CASTE_DRONE,
-	XENO_CASTE_SENTINEL,
-	XENO_CASTE_LURKER,
-	XENO_CASTE_BURROWER,
+	var/list/allowed_castes = list(
+		XENO_CASTE_RUNNER,
+		XENO_CASTE_DRONE,
+		XENO_CASTE_SENTINEL,
+		XENO_CASTE_LURKER,
+		XENO_CASTE_BURROWER,
 	)
 
 /obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/omaha

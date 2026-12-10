@@ -522,8 +522,6 @@ XENO_ABILITY_STATS(activable_transfer_plasma, datum/action/xeno_action/activable
 	no_cooldown_msg = TRUE // Currently [14.6.25], every xeno that uses this save Boiler has a cooldown far too fast for messages to be worth it
 	ability_uses_acid_overlay = TRUE
 
-	/// Var that keeps track of in-progress wind-up spits like Bombard to prevent spitting multiple spits at the same time
-	var/spitting = FALSE
 	var/sound_to_play = "acid_spit"
 	var/aim_turf = FALSE
 	///should we pick where the mouse is aiming when windup ends

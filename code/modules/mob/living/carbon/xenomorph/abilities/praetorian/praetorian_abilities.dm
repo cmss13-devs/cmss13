@@ -102,33 +102,28 @@ XENO_ABILITY_STATS(activable_cleave, datum/action/xeno_action/activable/cleave)
 	ability_primacy = XENO_PRIMARY_ACTION_4
 
 /datum/action/xeno_action/onclick/toggle_cleave/can_use_action()
-	var/mob/living/carbon/xenomorph/X = owner
-	if(X && !X.buckled && !X.is_mob_incapacitated())
+	var/mob/living/carbon/xenomorph/xeno = owner
+	if(xeno && !xeno.buckled && !xeno.is_mob_incapacitated())
 		return TRUE
 
-/datum/action/xeno_action/onclick/toggle_cleave/use_ability(atom/A)
-	var/mob/living/carbon/xenomorph/X = owner
+/datum/action/xeno_action/onclick/toggle_cleave/use_ability(atom/target_atom)
+	var/mob/living/carbon/xenomorph/xeno = owner
 
-	if (!istype(X))
+	if(!istype(xeno))
 		return
 
-	if(!X.check_state(1))
+	if(!xeno.check_state(TRUE))
 		return
-
-	var/datum/action/xeno_action/activable/cleave/cAction = get_action(X, /datum/action/xeno_action/activable/cleave)
-
-	if (!istype(cAction))
-		return
-
-	cAction.root_toggle = !cAction.root_toggle
 
 	var/action_icon_result
-	if (cAction.root_toggle)
-		action_icon_result = "prae_cleave_root"
-		to_chat(X, SPAN_WARNING("We will now root marines with our cleave."))
-	else
+	if(!HAS_TRAIT(xeno, TRAIT_ABILITY_CLEAVE_FLING))
+		ADD_TRAIT(xeno, TRAIT_ABILITY_CLEAVE_FLING, TRAIT_SOURCE_ABILITY("cleave_toggle"))
 		action_icon_result = "prae_cleave_fling" // TODO: update
-		to_chat(X, SPAN_WARNING("We will now throw marines with our cleave."))
+		to_chat(xeno, SPAN_WARNING("We will now throw marines with our cleave."))
+	else
+		REMOVE_TRAIT(xeno, TRAIT_ABILITY_CLEAVE_FLING, TRAIT_SOURCE_ABILITY("cleave_toggle"))
+		action_icon_result = "prae_cleave_root"
+		to_chat(xeno, SPAN_WARNING("We will now root marines with our cleave."))
 
 	button.overlays.Cut()
 	button.overlays += image('icons/mob/hud/actions_xeno.dmi', button, action_icon_result)
@@ -224,6 +219,9 @@ XENO_ABILITY_STATS(activable_tail_lash, datum/action/xeno_action/activable/tail_
 	action_type = XENO_ACTION_CLICK
 	ability_primacy = XENO_TAIL_STAB
 
+	var/blunt_damage = 8 // How much damage Harpoon Tail on DISARM mode do. (pierces armor)
+	var/tail_mode = null // Harpoon Tail mode, used only to display in status.
+
 /datum/action/xeno_action/activable/prae_impale
 	ability_stats_type = /datum/xeno_ability_stats/activable_prae_impale
 	ability_description = "Stab a nearby enemy. Consume a red or golden tag to strike twice. A golden tag also resets this ability's cooldown."
@@ -261,12 +259,10 @@ XENO_ABILITY_STATS(activable_prae_impale, datum/action/xeno_action/activable/pra
 	var/afterimage_interval = 1 DECISECONDS
 	cooldown_message = "Our muscles and tendons feel limber enough tofeel fast as a speeding boom tube!"
 
-	/// How much refund we want to get back? 1.0 is 1s used to 1s cooldown, 2.0 is 1s used 2s cooldown.
-	var/refund_multiplier = 2.0
-	/// Used in calculation, finalized number will be displayed as cooldown.
-	var/recharge_time = null
-	/// Cooldown after activation to prevent accidental double click.
-	var/safe_click_cooldown = 0
+	var/dodge_start_time = -1 // Used to countdown DANCER_DODGE_TIME.
+	var/refund_multiplier = 2.0 // How much refund we want to get back? 1.0 is 1s used to 1s cooldown, 2.0 is 1s used 2s cooldown.
+	var/recharge_time = null // Used in calculation, finalized number will be displayed as cooldown.
+	var/safe_click_cooldown = 0 // Cooldown after activation to prevent accidental double click.
 
 XENO_ABILITY_STATS(onclick_prae_dodge, datum/action/xeno_action/onclick/prae_dodge)
 	return list(
@@ -310,7 +306,7 @@ XENO_ABILITY_STATS(activable_prae_tail_trip, datum/action/xeno_action/activable/
 	xeno_cooldown = 2 SECONDS
 
 XENO_ABILITY_STATS(praetorian_spit, datum/action/xeno_action/activable/xeno_spit/praetorian)
-	var/shield = /datum/behavior_delegate/praetorian_base::max_shield
+	var/shield = /datum/behavior_delegate/praetorian_base::maximum_shield
 	return list(
 		XENO_STAT_VALUE("Maximum shield", shield, "shield", "."),
 	) + projectile_stats(/datum/ammo/xeno/acid/praetorian) + praetorian_acid_stats()

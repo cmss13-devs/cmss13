@@ -142,6 +142,10 @@
 /// Example trait
 // #define TRAIT_X "t_x"
 
+//-- atom traits --
+/// This item can be ignited by items that can ignite (have the trait TRAIT_IGNITES)
+#define TRAIT_IGNITABLE "ignitable"
+
 //-- atom/movable traits --
 /// Apply this trait when a movable atom is launched
 #define TRAIT_LAUNCHED "launched"
@@ -280,10 +284,19 @@
 
 
 // -- specific ability traits --
-/// Used by dancer dodge ability.
+/// Used by defender to engage crest stance.
+#define TRAIT_ABILITY_CREST "t_ability_crest"
+/// Used by defender and steel crest to engage fortify stance.
+#define TRAIT_ABILITY_FORTIFY "t_ability_fortify"
 #define TRAIT_ABILITY_ASSASSINATE "t_ability_assassinate"
 #define TRAIT_ABILITY_INVIS "t_ability_invis"
+#define TRAIT_ABILITY_CLEAVE_FLING "t_ability_cleave_fling"
+#define TRAIT_ABILITY_CLEAVE_BUFFED "t_ability_cleave_buffed"
+#define TRAIT_ABILITY_PRE_DASH "t_ability_pre_dash"
+/// Used by dancer dodge ability.
 #define TRAIT_ABILITY_DODGE "t_ability_dodge"
+/// Used by xenos with spit_windup: TRUE, currently used only by boiler.
+#define TRAIT_ABILITY_BOMBARD "t_ability_bombard"
 /// Used by ravager pounce to charge at enemies.
 #define TRAIT_ABILITY_POUNCE_CHARGE "t_ability_pounce_charge"
 /// Used for empower windup before ravager get empowered.
@@ -356,6 +369,9 @@
 
 //This item is being dissolved. Used by yautja_cleaner.
 #define TRAIT_ITEM_DISSOLVING "item_dissolving"
+
+/// This item can ignite other atoms
+#define TRAIT_IGNITER "t_item_igniter"
 
 //-- structure traits --
 // TABLE TRAITS
@@ -456,7 +472,7 @@ GLOBAL_LIST_INIT(traits_by_type, list(
 		"TRAIT_HEARS_FROM_CONTENTS" = TRAIT_HEARS_FROM_CONTENTS,
 	),
 	/obj/item/clothing = list(
-		"TRAIT_CLOTHING_HOOD" = TRAIT_CLOTHING_HOOD
+		"TRAIT_CLOTHING_HOOD" = TRAIT_CLOTHING_HOOD,
 	),
 	/obj/item/weapon/gun = list(
 		"TRAIT_GUN_SILENCED" = TRAIT_GUN_SILENCED,

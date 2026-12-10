@@ -494,7 +494,7 @@
 
 /obj/item/reagent_container/glass/beaker/vial/epinephrine
 	name = "epinephrine vial"
-	desc = "A vial filled label that says, 'Epinephrine, for use in hypospray.'"
+	desc = "A vial with a label on it that says, 'Epinephrine, for use in hypospray.'"
 
 /obj/item/reagent_container/glass/beaker/vial/epinephrine/Initialize()
 	. = ..()
@@ -503,7 +503,7 @@
 
 /obj/item/reagent_container/glass/beaker/vial/tricordrazine
 	name = "tricordrazine vial"
-	desc = "A vial with a label that says, 'Tricordrazine, for use in hypospray.'"
+	desc = "A vial with a label on it that says, 'Tricordrazine, for use in hypospray.'"
 
 /obj/item/reagent_container/glass/beaker/vial/tricordrazine/Initialize()
 	. = ..()
@@ -512,11 +512,11 @@
 
 /obj/item/reagent_container/glass/beaker/vial/sedative
 	name = "chloral hydrate vial"
-	desc = "A vial with a label that says, 'Chloral Hydrate, for use in hypospray.'"
+	desc = "A vial with a label on it that says, 'Chloral Hydrate, for use in hypospray.'"
 
 /obj/item/reagent_container/glass/beaker/cryoxadone
 	name = "cryoxadone beaker"
-	desc = "A beaker with a label that says, 'Cryoxadone.'"
+	desc = "A beaker with a label on it that says, 'Cryoxadone.'"
 
 /obj/item/reagent_container/glass/beaker/cryoxadone/Initialize()
 	. = ..()
@@ -525,7 +525,7 @@
 
 /obj/item/reagent_container/glass/beaker/phoron
 	name = "phoron beaker"
-	desc = "A beaker with a label that says, 'Phoron.'"
+	desc = "A beaker with a label on it that says, 'Phoron.'"
 
 /obj/item/reagent_container/glass/beaker/phoron/Initialize()
 	. = ..()
@@ -534,7 +534,7 @@
 
 /obj/item/reagent_container/glass/beaker/cryopredmix
 	name = "cryomix beaker"
-	desc = "A beaker with a label that says, 'Cryoxadone + Clonexadone.' A pre-made batch ready for the cryo tubes! Neat!"
+	desc = "A beaker with a label on it that says, 'Cryoxadone + Clonexadone mixture'"
 
 /obj/item/reagent_container/glass/beaker/cryopredmix/Initialize()
 	. = ..()
@@ -544,7 +544,7 @@
 
 /obj/item/reagent_container/glass/beaker/sulphuric
 	name = "sulphuric acid beaker"
-	desc = "A beaker with a label that says, 'Sulphuric Acid.'"
+	desc = "A beaker with a label on it that says, 'Sulphuric Acid.'"
 
 /obj/item/reagent_container/glass/beaker/sulphuric/Initialize()
 	. = ..()
@@ -553,7 +553,7 @@
 
 /obj/item/reagent_container/glass/beaker/ethanol
 	name = "ethanol beaker"
-	desc = "A beaker with a label that says, 'Ethanol. Please do not drink.'"
+	desc = "A beaker with a label on it that says, 'Ethanol. Please do not drink.'"
 
 /obj/item/reagent_container/glass/beaker/ethanol/Initialize()
 	. = ..()
@@ -562,7 +562,7 @@
 
 /obj/item/reagent_container/glass/beaker/large/phosphorus
 	name = "phosphorus beaker"
-	desc = "A beaker with a label that says, 'Phosphorus.'"
+	desc = "A beaker with a label on it that says, 'Phosphorus.'"
 
 /obj/item/reagent_container/glass/beaker/large/phosphorus/Initialize()
 	. = ..()
@@ -571,7 +571,7 @@
 
 /obj/item/reagent_container/glass/beaker/large/lithium
 	name = "lithium beaker"
-	desc = "A beaker with a label that says, 'Lithium.'"
+	desc = "A beaker with a label on it that says, 'Lithium.'"
 
 /obj/item/reagent_container/glass/beaker/large/lithium/Initialize()
 	. = ..()
@@ -580,7 +580,7 @@
 
 /obj/item/reagent_container/glass/beaker/large/sodiumchloride
 	name = "sodium chloride beaker"
-	desc = "A beaker with a label that says, 'Sodium Chloride.'"
+	desc = "A beaker with a label on it that says, 'Sodium Chloride.'"
 
 /obj/item/reagent_container/glass/beaker/large/sodiumchloride/Initialize()
 	. = ..()
@@ -589,7 +589,7 @@
 
 /obj/item/reagent_container/glass/beaker/large/potassiumchloride
 	name = "potassium chloride beaker"
-	desc = "A beaker with a label that says, 'Potassium Chloride.'"
+	desc = "A beaker with a label on it that says, 'Potassium Chloride.'"
 
 /obj/item/reagent_container/glass/beaker/large/potassiumchloride/Initialize()
 	. = ..()

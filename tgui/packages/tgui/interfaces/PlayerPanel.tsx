@@ -5,6 +5,7 @@ import {
   Box,
   Button,
   Dropdown,
+  Flex,
   Input,
   Section,
   Slider,
@@ -262,6 +263,15 @@ export const PlayerPanel = (props) => {
                       onClick={() => act('access_admin_datum')}
                     >
                       {client_rank}
+                    </Button>
+                  </Stack.Item>
+                  <Stack.Item align="right">
+                    <Button
+                      ml={1}
+                      icon="window-restore"
+                      onClick={() => act('opensearch_query')}
+                    >
+                      OpenSearch
                     </Button>
                   </Stack.Item>
                   <Stack.Item align="right">
@@ -637,20 +647,20 @@ const TransformActions = (props) => {
     <>
       {Object.keys(glob_pp_transformables).map((element, i) => (
         <Section title={element} key={i}>
-          <Stack align="right" fill>
+          <Flex wrap="wrap" align="center">
             {glob_pp_transformables[element].map((option, optionIndex) => (
-              <Button.Confirm
-                key={optionIndex}
-                width="100%"
-                icon={option.icon}
-                color={option.color}
-                disabled={!hasPermission(data, 'mob_transform')}
-                onClick={() => act('mob_transform', { key: option.key })}
-              >
-                {option.name}
-              </Button.Confirm>
+              <Flex.Item key={optionIndex}>
+                <Button.Confirm
+                  icon={option.icon}
+                  color={option.color}
+                  disabled={!hasPermission(data, 'mob_transform')}
+                  onClick={() => act('mob_transform', { key: option.key })}
+                >
+                  {option.name}
+                </Button.Confirm>
+              </Flex.Item>
             ))}
-          </Stack>
+          </Flex>
         </Section>
       ))}
     </>

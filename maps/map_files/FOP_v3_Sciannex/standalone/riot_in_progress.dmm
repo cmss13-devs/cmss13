@@ -7,6 +7,10 @@
 /obj/item/clothing/head/helmet/marine/veteran/cmb,
 /turf/open/floor/prison,
 /area/fiorina/station/security)
+"ac" = (
+/obj/effect/landmark/survivor_spawner/fiorina_armory_cmb_synth,
+/turf/open/floor/prison/redfull,
+/area/fiorina/station/security)
 "am" = (
 /obj/structure/surface/table/reinforced/prison,
 /obj/item/storage/donut_box{
@@ -402,7 +406,7 @@
 /turf/closed/wall/r_wall/prison,
 /area/fiorina/station/security)
 "pp" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison,
 /area/fiorina/station/security)
 "pE" = (
@@ -915,7 +919,7 @@
 /turf/open/floor/prison/cell_stripe/west,
 /area/fiorina/lz/near_lzII)
 "JR" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/redfull,
 /area/fiorina/station/security)
 "Kb" = (
@@ -1651,7 +1655,7 @@ YL
 DH
 AY
 DH
-xW
+ac
 xW
 FZ
 sq

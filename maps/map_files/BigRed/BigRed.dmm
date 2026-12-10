@@ -469,6 +469,7 @@
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached12,
 /area/bigredv2/outside/c)
 "abO" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/mars_cave,
 /area/bigredv2/caves_north)
 "abP" = (
@@ -1753,6 +1754,7 @@
 /area/bigredv2/outside/marshal_office)
 "agC" = (
 /obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "agD" = (
@@ -1913,6 +1915,7 @@
 /area/bigredv2/outside/general_offices)
 "ahg" = (
 /obj/effect/decal/cleanable/blood/writing,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
 /turf/open/floor/darkyellowcorners2/north,
 /area/bigredv2/outside/filtration_plant)
 "ahh" = (
@@ -1973,6 +1976,7 @@
 /area/bigredv2/outside/filtration_plant)
 "ahr" = (
 /obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "ahs" = (
@@ -2130,9 +2134,9 @@
 /turf/open/floor/plating,
 /area/bigredv2/outside/filtration_plant)
 "ahZ" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
-/turf/open/floor/freezerfloor,
-/area/bigredv2/outside/virology)
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves_research)
 "aia" = (
 /obj/structure/machinery/door_control{
 	id = "Marshal Offices";
@@ -2200,9 +2204,9 @@
 /turf/open/floor/freezerfloor,
 /area/bigredv2/caves/lambda/xenobiology)
 "aim" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
-/turf/open/floor/freezerfloor,
-/area/bigredv2/outside/virology)
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_3,
+/area/bigredv2/caves/mining)
 "ain" = (
 /obj/structure/machinery/door/airlock/almayer/maint/colony{
 	dir = 1;
@@ -2213,6 +2217,10 @@
 "aio" = (
 /turf/open/floor/darkpurplecorners2/west,
 /area/bigredv2/caves/lambda/xenobiology)
+"aip" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_3,
+/area/bigredv2/caves/mining)
 "aiq" = (
 /obj/structure/largecrate/random,
 /turf/open/floor/dark,
@@ -2222,6 +2230,10 @@
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
 /turf/open/floor/dark,
 /area/bigredv2/caves/lambda/xenobiology)
+"ais" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_16,
+/area/bigredv2/caves/mining)
 "ait" = (
 /obj/effect/decal/cleanable/blood/gibs/body,
 /turf/open/floor/white,
@@ -2244,6 +2256,15 @@
 "aiw" = (
 /turf/open/floor/asteroidwarning/west,
 /area/bigredv2/outside/nw)
+"aix" = (
+/obj/structure/machinery/light/small,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_3,
+/area/bigredv2/caves/mining)
+"aiy" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_13,
+/area/bigredv2/caves/mining)
 "aiz" = (
 /turf/open/mars/mars_dirt_13,
 /area/bigredv2/outside/nw)
@@ -2269,6 +2290,22 @@
 /obj/item/clothing/under/marine/veteran/cmb,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
+"aiF" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_16,
+/area/bigredv2/caves/mining)
+"aiG" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_17,
+/area/bigredv2/caves/mining)
+"aiH" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves/mining)
+"aiI" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves/mining)
 "aiJ" = (
 /obj/structure/machinery/light{
 	dir = 1
@@ -2280,6 +2317,19 @@
 /obj/structure/surface/table,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
+"aiL" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/caves/mining)
+"aiM" = (
+/obj/item/device/flashlight/lantern,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/caves/mining)
+"aiN" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_17,
+/area/bigredv2/caves/mining)
 "aiO" = (
 /obj/structure/bed/chair,
 /turf/open/floor,
@@ -2329,6 +2379,10 @@
 "aiX" = (
 /turf/open/floor/bcircuit,
 /area/bigredv2/outside/marshal_office)
+"aiY" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_19,
+/area/bigredv2/caves/mining)
 "aiZ" = (
 /obj/structure/machinery/computer/cameras,
 /obj/structure/surface/table,
@@ -2364,6 +2418,22 @@
 /obj/structure/pipes/vents/pump/on,
 /turf/open/floor,
 /area/bigredv2/outside/marshal_office)
+"ajf" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_11,
+/area/bigredv2/caves_research)
+"ajg" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave,
+/area/bigredv2/caves_research)
+"ajh" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_10,
+/area/bigredv2/caves_research)
+"aji" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves_research)
 "ajj" = (
 /obj/structure/machinery/light{
 	dir = 4
@@ -2387,6 +2457,14 @@
 /obj/effect/landmark/objective_landmark/medium,
 /turf/open/floor/wood,
 /area/bigredv2/caves/lambda/breakroom)
+"ajn" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_6,
+/area/bigredv2/caves_research)
+"ajo" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_5,
+/area/bigredv2/caves_research)
 "ajp" = (
 /obj/structure/pipes/vents/pump{
 	dir = 4
@@ -2450,6 +2528,10 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/asteroidwarning/north,
 /area/bigredv2/outside/nw)
+"ajA" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_7,
+/area/bigredv2/caves_research)
 "ajB" = (
 /obj/structure/machinery/camera/autoname{
 	dir = 4
@@ -2461,6 +2543,10 @@
 /obj/item/device/radio,
 /turf/open/floor/bcircuit,
 /area/bigredv2/outside/marshal_office)
+"ajD" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_23,
+/area/bigredv2/caves_research)
 "ajE" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/redcorner/west,
@@ -2475,12 +2561,27 @@
 /obj/effect/landmark/crap_item,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
+"ajH" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/darkyellow2/north,
+/area/bigredv2/outside/engineering/reactor)
+"ajI" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "W-corner"
+	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/outside/filtration_cave_cas)
 "ajJ" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
+"ajK" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/outside/filtration_cave_cas)
 "ajL" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -2491,11 +2592,19 @@
 /obj/structure/pipes/standard/manifold/hidden/green,
 /turf/open/floor,
 /area/bigredv2/outside/marshal_office)
+"ajN" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/outside/filtration_cave_cas)
 "ajO" = (
 /obj/structure/machinery/prop/almayer/computer/PC,
 /obj/structure/surface/table/woodentable/fancy,
 /turf/open/floor/carpet,
 /area/bigredv2/caves/lambda/breakroom)
+"ajP" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/darkyellow2/east,
+/area/bigredv2/outside/engineering/reactor)
 "ajQ" = (
 /obj/structure/surface/table,
 /obj/structure/machinery/recharger,
@@ -2541,23 +2650,59 @@
 	},
 /turf/open/floor/delivery,
 /area/bigredv2/caves/lambda/xenobiology)
+"ajX" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/darkyellow2/west,
+/area/bigredv2/outside/engineering/reactor)
+"ajY" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_7,
+/area/bigredv2/outside/filtration_cave_cas)
+"ajZ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_7,
+/area/bigredv2/outside/filtration_cave_cas)
 "aka" = (
 /obj/structure/machinery/faxmachine,
 /obj/structure/surface/table/woodentable/fancy,
 /turf/open/floor/wood,
 /area/bigredv2/caves/lambda/breakroom)
+"akb" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/darkyellow2/east,
+/area/bigredv2/outside/engineering/reactor)
 "akc" = (
 /obj/structure/window/framed/solaris,
 /turf/open/floor/plating,
 /area/bigredv2/outside/marshal_office)
+"akd" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/darkyellow2/west,
+/area/bigredv2/outside/engineering/reactor)
 "ake" = (
 /obj/structure/surface/table,
 /obj/item/ore/uranium,
 /turf/open/floor/bcircuit,
 /area/bigredv2/outside/marshal_office)
+"akf" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/darkyellow2/west,
+/area/bigredv2/outside/engineering)
+"akg" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/dark,
+/area/bigredv2/outside/engineering)
 "akh" = (
 /turf/open/floor/asteroidfloor/north,
 /area/bigredv2/outside/telecomm/n_cave)
+"aki" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/dark,
+/area/bigredv2/outside/engineering)
 "akj" = (
 /obj/structure/window/framed/solaris,
 /obj/structure/machinery/door/poddoor/shutters/almayer{
@@ -2567,6 +2712,13 @@
 	},
 /turf/open/floor/plating,
 /area/bigredv2/outside/marshal_office)
+"akk" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/dark,
+/area/bigredv2/outside/filtration_plant)
 "akl" = (
 /obj/structure/sign/safety/hazard,
 /turf/closed/wall/solaris/reinforced,
@@ -2629,6 +2781,10 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/asteroidwarning/east,
 /area/bigredv2/outside/n)
+"akx" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_23,
+/area/bigredv2/outside/filtration_cave_cas)
 "aky" = (
 /obj/structure/bookcase/manuals/research_and_development,
 /obj/structure/machinery/light{
@@ -2651,6 +2807,10 @@
 /obj/structure/xenoautopsy,
 /turf/open/floor/whitepurple/north,
 /area/bigredv2/caves/lambda/xenobiology)
+"akC" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves_east)
 "akD" = (
 /obj/structure/machinery/light{
 	dir = 8
@@ -2702,6 +2862,14 @@
 /obj/structure/machinery/light,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
+"akN" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_7,
+/area/bigredv2/caves_east)
+"akO" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/dark,
+/area/bigredv2/outside/engineering)
 "akP" = (
 /turf/open/floor/asteroidwarning/west,
 /area/bigredv2/outside/telecomm/n_cave)
@@ -2729,6 +2897,12 @@
 /obj/structure/window/framed/solaris/reinforced,
 /turf/open/floor/plating,
 /area/bigredv2/outside/general_offices)
+"akV" = (
+/obj/effect/decal/cleanable/liquid_fuel,
+/obj/effect/decal/cleanable/liquid_fuel,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/darkyellow2/west,
+/area/bigredv2/outside/engineering)
 "akW" = (
 /turf/open/mars/mars_dirt_13,
 /area/bigredv2/caves_north)
@@ -2786,6 +2960,13 @@
 "all" = (
 /turf/open/floor/asteroidwarning,
 /area/bigredv2/outside/telecomm)
+"alm" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/dark,
+/area/bigredv2/outside/filtration_plant)
 "aln" = (
 /turf/open/mars/mars_dirt_3,
 /area/bigredv2/outside/nw)
@@ -2800,6 +2981,10 @@
 	},
 /turf/open/floor/delivery,
 /area/bigredv2/outside/marshal_office)
+"alq" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/plating,
+/area/bigredv2/outside/filtration_plant)
 "alr" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor,
@@ -2838,6 +3023,10 @@
 	},
 /turf/open/floor,
 /area/bigredv2/outside/marshal_office)
+"aly" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves_east)
 "alz" = (
 /obj/structure/bed/chair{
 	dir = 4
@@ -2864,6 +3053,12 @@
 	},
 /turf/open/floor/plating,
 /area/bigredv2/outside/medical)
+"alE" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/dark,
+/area/bigredv2/outside/filtration_plant)
 "alF" = (
 /turf/open/floor/asteroidwarning/east,
 /area/bigredv2/outside/n)
@@ -2919,6 +3114,13 @@
 /obj/effect/decal/cleanable/vomit,
 /turf/open/floor/whitepurplefull,
 /area/bigredv2/caves/lambda/xenobiology)
+"alT" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/redcorner/east,
+/area/bigredv2/outside/office_complex)
 "alU" = (
 /turf/open/floor/darkpurple2/west,
 /area/bigredv2/caves/lambda/xenobiology)
@@ -2960,6 +3162,10 @@
 /obj/structure/window_frame/solaris,
 /turf/open/floor/plating,
 /area/bigredv2/outside/marshal_office)
+"amc" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_6,
+/area/bigredv2/caves_east)
 "amd" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -2972,6 +3178,10 @@
 	},
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
+"amf" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave,
+/area/bigredv2/caves_east)
 "amg" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -2979,6 +3189,14 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
+"amh" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_10,
+/area/bigredv2/caves_east)
+"ami" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_18,
+/area/bigredv2/caves_east)
 "amj" = (
 /obj/structure/window/framed/solaris,
 /turf/open/floor/plating,
@@ -2990,9 +3208,19 @@
 /obj/structure/window/framed/solaris,
 /turf/open/floor/plating,
 /area/bigredv2/outside/general_offices)
+"amm" = (
+/obj/structure/machinery/light,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/static_comms/net_survivor,
+/turf/open/floor/white,
+/area/bigredv2/outside/office_complex)
 "amn" = (
 /turf/closed/wall/solaris,
 /area/bigredv2/outside/dorms)
+"amo" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_5,
+/area/bigredv2/caves_lambda)
 "amp" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/pipes/standard/manifold/hidden/green{
@@ -3023,6 +3251,10 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/red/east,
 /area/bigredv2/outside/marshal_office)
+"amt" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves_lambda)
 "amu" = (
 /obj/structure/bed/chair{
 	dir = 4
@@ -3033,6 +3265,10 @@
 /obj/effect/landmark/survivor_spawner,
 /turf/open/floor,
 /area/bigredv2/outside/marshal_office)
+"amv" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves_lambda)
 "amw" = (
 /obj/structure/bed/chair{
 	dir = 4
@@ -3084,6 +3320,10 @@
 "amE" = (
 /turf/open/floor/plating,
 /area/bigredv2/caves_north)
+"amF" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_23,
+/area/bigredv2/caves_lambda)
 "amG" = (
 /turf/open/mars_cave/mars_cave_8,
 /area/bigredv2/caves_lambda)
@@ -3129,6 +3369,10 @@
 	},
 /turf/open/floor/delivery,
 /area/bigredv2/caves/lambda/xenobiology)
+"amQ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_5,
+/area/bigredv2/caves_lambda)
 "amR" = (
 /obj/structure/machinery/door/airlock/almayer/research/glass/colony{
 	name = "\improper Lambda Lab Hydroponics"
@@ -3175,6 +3419,14 @@
 	},
 /turf/open/floor/plating,
 /area/bigredv2/caves/lambda/breakroom)
+"amZ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_7,
+/area/bigredv2/caves_lambda)
+"ana" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/c)
 "anb" = (
 /obj/structure/pipes/vents/pump{
 	dir = 1
@@ -3252,6 +3504,10 @@
 /obj/effect/spawner/random/powercell,
 /turf/open/floor/plating,
 /area/bigredv2/caves/lambda/xenobiology)
+"ann" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_6,
+/area/bigredv2/caves_lambda)
 "ano" = (
 /obj/structure/machinery/door/airlock/almayer/maint/colony{
 	name = "\improper Lambda Lab Maintenance Storage"
@@ -3267,6 +3523,14 @@
 	},
 /turf/open/floor/whitepurple/west,
 /area/bigredv2/caves/lambda/xenobiology)
+"anr" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_7,
+/area/bigredv2/caves_lambda)
+"ans" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_18,
+/area/bigredv2/caves_lambda)
 "ant" = (
 /obj/structure/window/framed/solaris,
 /obj/structure/machinery/door/poddoor/shutters/almayer{
@@ -3310,6 +3574,15 @@
 	},
 /turf/open/floor/delivery,
 /area/bigredv2/outside/marshal_office)
+"anz" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/white,
+/area/bigredv2/outside/admin_building)
+"anA" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/closed/wall/solaris/reinforced,
+/area/bigredv2/caves/lambda/research)
 "anB" = (
 /obj/structure/machinery/light{
 	dir = 8
@@ -3317,6 +3590,10 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor,
 /area/bigredv2/outside/marshal_office)
+"anC" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/floor/darkpurple2/west,
+/area/bigredv2/caves/lambda/research)
 "anD" = (
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor,
@@ -3332,6 +3609,10 @@
 	},
 /turf/open/floor/cult,
 /area/bigredv2/outside/marshal_office)
+"anG" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/floor/darkpurple2/east,
+/area/bigredv2/caves/lambda/research)
 "anH" = (
 /obj/structure/bed/chair,
 /turf/open/floor/grimy,
@@ -3381,6 +3662,10 @@
 /obj/effect/landmark/monkey_spawn,
 /turf/open/floor/plating/warnplate/north,
 /area/bigredv2/caves/lambda/xenobiology)
+"anR" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/asteroidwarning,
+/area/bigredv2/outside/c)
 "anS" = (
 /obj/item/tool/warning_cone,
 /turf/open/floor/warnwhite/west,
@@ -3425,6 +3710,11 @@
 	},
 /turf/open/floor/plating,
 /area/bigredv2/outside/medical)
+"aoa" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/static_comms/net_survivor,
+/turf/open/floor/carpet13_5/west,
+/area/bigredv2/outside/bar)
 "aob" = (
 /turf/closed/wall/solaris/reinforced,
 /area/bigredv2/caves/lambda/virology)
@@ -3442,6 +3732,11 @@
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
 /turf/open/floor/whitegreenfull,
 /area/bigredv2/caves/lambda/xenobiology)
+"aoe" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/white,
+/area/bigredv2/outside/medical)
 "aof" = (
 /turf/closed/wall/solaris,
 /area/bigredv2/outside/admin_building)
@@ -3505,6 +3800,19 @@
 	},
 /turf/open/floor,
 /area/bigredv2/outside/general_offices)
+"aor" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/plating,
+/area/bigredv2/outside/nw/ceiling)
+"aos" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/plating,
+/area/bigredv2/outside/nw/ceiling)
+"aot" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/white,
+/area/bigredv2/outside/medical)
 "aou" = (
 /turf/open/floor/plating,
 /area/bigredv2/outside/general_offices)
@@ -3512,6 +3820,10 @@
 /obj/structure/machinery/suit_storage_unit/carbon_unit,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
+"aow" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/caves_lambda)
 "aox" = (
 /obj/structure/machinery/suit_storage_unit/carbon_unit,
 /obj/structure/machinery/camera/autoname,
@@ -3542,6 +3854,10 @@
 "aoB" = (
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
+"aoC" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_16,
+/area/bigredv2/caves_lambda)
 "aoD" = (
 /turf/closed/wall/solaris/reinforced,
 /area/bigredv2/outside/virology)
@@ -3586,6 +3902,10 @@
 /obj/item/tool/weedkiller,
 /turf/open/floor/whitegreenfull,
 /area/bigredv2/caves/lambda/xenobiology)
+"aoN" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/whitegreencorner,
+/area/bigredv2/outside/medical)
 "aoO" = (
 /turf/open/floor/asteroidwarning/northwest,
 /area/bigredv2/outside/nw)
@@ -3606,6 +3926,10 @@
 	},
 /turf/open/floor/asteroidwarning/north,
 /area/bigredv2/outside/nw)
+"aoS" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_dirt_6,
+/area/bigredv2/caves_lambda)
 "aoT" = (
 /obj/structure/bed,
 /turf/open/floor/dark,
@@ -3622,6 +3946,10 @@
 	},
 /turf/open/floor/redfull/northwest,
 /area/bigredv2/outside/marshal_office)
+"aoW" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/asteroidwarning/north,
+/area/bigredv2/outside/nw)
 "aoX" = (
 /obj/structure/surface/table/woodentable/fancy,
 /obj/item/device/camera,
@@ -3655,12 +3983,42 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor,
 /area/bigredv2/outside/general_offices)
+"ape" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/barricade/handrail/medical{
+	dir = 1
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/asteroidwarning/north,
+/area/bigredv2/outside/nw)
+"apf" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor,
+/area/bigredv2/outside/marshal_office)
+"apg" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor,
+/area/bigredv2/outside/marshal_office)
 "aph" = (
 /obj/structure/machinery/light{
 	dir = 8
 	},
 /turf/open/floor/plating,
 /area/bigredv2/outside/general_offices)
+"api" = (
+/obj/structure/bed/chair{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor,
+/area/bigredv2/outside/marshal_office)
+"apj" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/grimy,
+/area/bigredv2/outside/marshal_office)
 "apk" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -3673,6 +4031,11 @@
 	},
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
+"apm" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor,
+/area/bigredv2/outside/marshal_office)
 "apn" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 10
@@ -3713,6 +4076,10 @@
 /obj/structure/window_frame/solaris,
 /turf/open/floor/plating,
 /area/bigredv2/outside/general_store)
+"apv" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor,
+/area/bigredv2/outside/marshal_office)
 "apw" = (
 /turf/open/floor/whitepurplecorner/west,
 /area/bigredv2/caves/lambda/xenobiology)
@@ -3774,6 +4141,14 @@
 	},
 /turf/open/floor/delivery,
 /area/bigredv2/outside/marshal_office)
+"apI" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/redcorner/east,
+/area/bigredv2/outside/marshal_office)
 "apJ" = (
 /obj/structure/window/framed/solaris/reinforced,
 /obj/structure/machinery/door/poddoor/shutters/almayer{
@@ -3787,6 +4162,14 @@
 /obj/structure/bed/chair,
 /turf/open/floor,
 /area/bigredv2/outside/general_offices)
+"apL" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/grimy,
+/area/bigredv2/outside/marshal_office)
+"apM" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/dark,
+/area/bigredv2/outside/marshal_office)
 "apN" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -3799,10 +4182,21 @@
 	},
 /turf/open/floor/freezerfloor,
 /area/bigredv2/outside/general_offices)
+"apP" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/redcorner/west,
+/area/bigredv2/outside/marshal_office)
 "apQ" = (
 /obj/structure/window/framed/solaris,
 /turf/open/floor/plating,
 /area/bigredv2/outside/general_store)
+"apR" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/redcorner,
+/area/bigredv2/outside/marshal_office)
 "apS" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/plating,
@@ -3819,6 +4213,20 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
+"apV" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor,
+/area/bigredv2/outside/marshal_office)
+"apW" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor,
+/area/bigredv2/outside/marshal_office)
 "apX" = (
 /obj/structure/surface/rack,
 /obj/item/stack/sheet/mineral/phoron{
@@ -3826,6 +4234,10 @@
 	},
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
+"apY" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/caves_north)
 "apZ" = (
 /obj/structure/surface/rack,
 /obj/item/stack/sheet/mineral/uranium{
@@ -3948,6 +4360,11 @@
 /obj/structure/machinery/chem_dispenser,
 /turf/open/floor/whitepurplecorner/east,
 /area/bigredv2/outside/medical)
+"aqv" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor,
+/area/bigredv2/outside/marshal_office)
 "aqw" = (
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
@@ -3959,6 +4376,15 @@
 	},
 /turf/open/floor/plating,
 /area/bigredv2/outside/library)
+"aqy" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor,
+/area/bigredv2/outside/marshal_office)
 "aqz" = (
 /obj/structure/window/framed/solaris,
 /obj/structure/machinery/door/poddoor/shutters/almayer{
@@ -3967,16 +4393,44 @@
 	},
 /turf/open/floor/plating,
 /area/bigredv2/outside/bar)
+"aqA" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_15,
+/area/bigredv2/caves_north)
+"aqB" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_14,
+/area/bigredv2/caves_north)
 "aqC" = (
 /obj/structure/surface/table,
 /turf/open/floor/whitebluefull/northeast,
 /area/bigredv2/outside/medical)
+"aqD" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves_north)
+"aqE" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/wood,
+/area/bigredv2/outside/marshal_office)
+"aqF" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves_north)
+"aqG" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/wood,
+/area/bigredv2/outside/marshal_office)
 "aqH" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
 /turf/open/floor/asteroidwarning,
 /area/bigredv2/outside/n)
+"aqI" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_19,
+/area/bigredv2/caves_north)
 "aqJ" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/mars_cave/mars_dirt_4,
@@ -4028,6 +4482,14 @@
 /obj/effect/landmark/crap_item,
 /turf/open/floor/freezerfloor,
 /area/bigredv2/outside/general_offices)
+"aqS" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/caves_north)
+"aqT" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_dirt_6,
+/area/bigredv2/caves_north)
 "aqU" = (
 /obj/structure/window/framed/solaris,
 /obj/structure/machinery/door/poddoor/shutters/almayer{
@@ -4036,6 +4498,10 @@
 	},
 /turf/open/floor/plating,
 /area/bigredv2/outside/hydroponics)
+"aqV" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/mars_cave/mars_cave_14,
+/area/bigredv2/caves_north)
 "aqW" = (
 /obj/structure/dispenser/oxygen,
 /turf/open/floor/dark,
@@ -4056,6 +4522,10 @@
 	},
 /turf/open/floor/elevatorshaft/north,
 /area/bigredv2/caves/lambda/breakroom)
+"aqZ" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/white,
+/area/bigredv2/outside/marshal_office)
 "ara" = (
 /obj/structure/surface/table/woodentable/fancy,
 /obj/item/device/flashlight/lamp{
@@ -4083,6 +4553,10 @@
 /obj/effect/landmark/crap_item,
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/outside/nw)
+"are" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_7,
+/area/bigredv2/caves_north)
 "arf" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/landmark/objective_landmark/science,
@@ -4094,13 +4568,38 @@
 	},
 /turf/open/floor/whitepurplecorner/east,
 /area/bigredv2/outside/medical)
+"arh" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/mars_cave/mars_cave_18,
+/area/bigredv2/caves_north)
 "ari" = (
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
+"arj" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/white,
+/area/bigredv2/outside/marshal_office)
+"ark" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/outside/filtration_cave_cas)
 "arl" = (
 /turf/open/floor/whitegreenfull,
 /area/bigredv2/outside/medical)
+"arm" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_7,
+/area/bigredv2/outside/s)
+"arn" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/s)
+"aro" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars/mars_dirt_12,
+/area/bigredv2/outside/s)
 "arp" = (
 /turf/open/mars/mars_dirt_3,
 /area/bigredv2/outside/n)
@@ -4108,12 +4607,54 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/outside/n)
+"arr" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/west,
+/area/bigredv2/outside/s)
 "ars" = (
 /obj/structure/bed/chair{
 	dir = 1
 	},
 /turf/open/floor,
 /area/bigredv2/outside/general_offices)
+"art" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_5,
+/area/bigredv2/outside/s)
+"aru" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning,
+/area/bigredv2/outside/s)
+"arv" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/outside/filtration_plant)
+"arw" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_5,
+/area/bigredv2/outside/filtration_plant)
+"arx" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/east,
+/area/bigredv2/outside/s)
+"ary" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning,
+/area/bigredv2/outside/s)
+"arz" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning,
+/area/bigredv2/outside/filtration_plant)
+"arA" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_7,
+/area/bigredv2/outside/filtration_plant)
+"arB" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor,
+/area/bigredv2/outside/filtration_cave_cas)
 "arC" = (
 /obj/structure/machinery/light{
 	dir = 4
@@ -4148,6 +4689,10 @@
 /obj/item/bedsheet/rd,
 /turf/open/floor/elevatorshaft/north,
 /area/bigredv2/caves/lambda/breakroom)
+"arH" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/filtration_plant)
 "arI" = (
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_10"
@@ -4176,6 +4721,11 @@
 /obj/effect/spawner/random/powercell,
 /turf/open/floor/purple/west,
 /area/bigredv2/caves/lambda/research)
+"arO" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached1,
+/area/bigredv2/outside/s)
 "arP" = (
 /obj/structure/pipes/vents/pump,
 /obj/effect/decal/cleanable/dirt,
@@ -4190,6 +4740,10 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
+"arS" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached12,
+/area/bigredv2/outside/se)
 "arT" = (
 /obj/structure/window/framed/solaris,
 /turf/open/floor/plating,
@@ -4198,6 +4752,10 @@
 /obj/structure/pipes/standard/manifold/hidden/green,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
+"arV" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached,
+/area/bigredv2/outside/se)
 "arW" = (
 /obj/structure/surface/table,
 /obj/structure/machinery/light{
@@ -4214,6 +4772,10 @@
 	},
 /turf/open/floor/whitegreencorner,
 /area/bigredv2/outside/medical)
+"arY" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement,
+/area/bigredv2/outside/filtration_cave_cas)
 "arZ" = (
 /obj/effect/decal/cleanable/blood/gibs/xeno/down,
 /turf/open/mars/mars_dirt_3,
@@ -4262,6 +4824,10 @@
 	},
 /turf/open/floor/asteroidwarning/north,
 /area/bigredv2/outside/n)
+"asi" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/east,
+/area/bigredv2/outside/se)
 "asj" = (
 /obj/structure/window/framed/solaris,
 /obj/structure/machinery/door/poddoor/shutters/almayer{
@@ -4282,6 +4848,11 @@
 /obj/structure/window/framed/solaris/reinforced,
 /turf/open/floor/plating,
 /area/bigredv2/outside/virology)
+"asm" = (
+/obj/effect/decal/cleanable/generic,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached,
+/area/bigredv2/outside/se)
 "asn" = (
 /obj/structure/surface/rack,
 /obj/item/clothing/suit/armor/vest,
@@ -4348,6 +4919,11 @@
 /obj/effect/glowshroom,
 /turf/open/mars_cave,
 /area/bigredv2/caves_lambda)
+"asy" = (
+/obj/effect/decal/cleanable/generic,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/c)
 "asz" = (
 /obj/item/device/reagent_scanner,
 /turf/open/floor/whitepurplecorner/north,
@@ -4362,12 +4938,30 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/whitepurplecorner/east,
 /area/bigredv2/outside/medical)
+"asC" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/c)
+"asD" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/outside/se)
+"asE" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning,
+/area/bigredv2/outside/se)
 "asF" = (
 /obj/structure/bed/chair{
 	dir = 1
 	},
 /turf/open/floor/whitegreenfull,
 /area/bigredv2/outside/medical)
+"asG" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/c)
 "asH" = (
 /obj/structure/window/framed/solaris,
 /obj/structure/machinery/door/poddoor/shutters/almayer{
@@ -4389,6 +4983,15 @@
 "asK" = (
 /turf/closed/wall/solaris,
 /area/bigredv2/outside/cargo)
+"asL" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/west,
+/area/bigredv2/outside/c)
+"asM" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached,
+/area/bigredv2/outside/c)
 "asN" = (
 /obj/structure/machinery/cm_vending/sorted/tech/electronics_storage,
 /turf/open/floor,
@@ -4401,6 +5004,14 @@
 /obj/structure/machinery/cm_vending/sorted/tech/tool_storage,
 /turf/open/floor,
 /area/bigredv2/outside/general_offices)
+"asQ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/outside/e)
+"asR" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached3,
+/area/bigredv2/outside/c)
 "asS" = (
 /obj/structure/closet/toolcloset,
 /turf/open/floor,
@@ -4440,6 +5051,10 @@
 	},
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
+"asZ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/e)
 "ata" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/asteroidwarning/east,
@@ -4510,6 +5125,10 @@
 /obj/effect/glowshroom,
 /turf/open/mars_cave/mars_cave_5,
 /area/bigredv2/caves_lambda)
+"atl" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/north,
+/area/bigredv2/outside/e)
 "atm" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/asteroidwarning/southeast,
@@ -4524,6 +5143,15 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/whitepurplecorner/east,
 /area/bigredv2/outside/medical)
+"atp" = (
+/obj/effect/decal/cleanable/blood/drip,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor,
+/area/bigredv2/outside/lambda_cave_cas)
+"atq" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/outside/c)
 "atr" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/white,
@@ -4532,6 +5160,19 @@
 /obj/effect/acid_hole,
 /turf/closed/wall/solaris,
 /area/bigredv2/outside/general_offices)
+"att" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars/mars_dirt_3,
+/area/bigredv2/outside/c)
+"atu" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached12,
+/area/bigredv2/outside/c)
+"atv" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached,
+/area/bigredv2/outside/c)
 "atw" = (
 /obj/structure/window/framed/solaris,
 /obj/structure/machinery/door/poddoor/shutters/almayer{
@@ -4541,6 +5182,10 @@
 	},
 /turf/open/floor/plating,
 /area/bigredv2/outside/cargo)
+"atx" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached1,
+/area/bigredv2/outside/e)
 "aty" = (
 /obj/item/bedsheet/brown,
 /obj/item/bedsheet/brown{
@@ -4568,6 +5213,10 @@
 /obj/structure/closet/crate,
 /turf/open/floor/wood,
 /area/bigredv2/outside/dorms)
+"atC" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached4,
+/area/bigredv2/outside/c)
 "atD" = (
 /obj/structure/surface/rack,
 /obj/effect/spawner/random/tool,
@@ -4669,6 +5318,10 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/whitepurplecorner/east,
 /area/bigredv2/outside/medical)
+"atT" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached9,
+/area/bigredv2/outside/c)
 "atU" = (
 /obj/structure/window_frame/solaris,
 /turf/open/floor/plating,
@@ -4681,6 +5334,10 @@
 	},
 /turf/open/floor/delivery,
 /area/bigredv2/outside/medical)
+"atW" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars/mars_dirt_3,
+/area/bigredv2/outside/e)
 "atX" = (
 /obj/item/stack/sheet/metal,
 /obj/effect/decal/cleanable/blood{
@@ -4727,6 +5384,11 @@
 /obj/structure/machinery/light,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
+"auf" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached12,
+/area/bigredv2/outside/e)
 "aug" = (
 /obj/item/stack/sheet/plasteel,
 /obj/structure/machinery/camera/autoname{
@@ -4816,6 +5478,10 @@
 	},
 /turf/open/floor/darkish,
 /area/bigredv2/caves/lambda/breakroom)
+"auw" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning,
+/area/bigredv2/outside/c)
 "aux" = (
 /obj/effect/landmark/xeno_spawn,
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
@@ -4865,11 +5531,37 @@
 "auF" = (
 /turf/open/floor/asteroidwarning/northeast,
 /area/bigredv2/outside/nw)
+"auG" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached4,
+/area/bigredv2/outside/e)
 "auH" = (
 /obj/structure/bed/chair,
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/whitepurplecorner/east,
 /area/bigredv2/outside/medical)
+"auI" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached,
+/area/bigredv2/outside/e)
+"auJ" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement,
+/area/bigredv2/outside/lambda_cave_cas)
+"auK" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/asphalt/cement_sunbleached/cement_sunbleached4,
+/area/bigredv2/outside/e)
 "auL" = (
 /turf/open/floor/whitegreen/north,
 /area/bigredv2/outside/medical)
@@ -4877,6 +5569,36 @@
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/whitegreen/north,
 /area/bigredv2/outside/medical)
+"auN" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/ne)
+"auO" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/ne)
+"auP" = (
+/obj/effect/decal/cleanable/blood,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/ne)
+"auQ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/north,
+/area/bigredv2/outside/ne)
+"auR" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/northeast,
+/area/bigredv2/outside/ne)
+"auS" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/outside/ne)
+"auT" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning,
+/area/bigredv2/outside/ne)
 "auU" = (
 /obj/structure/machinery/door/airlock/almayer/generic{
 	dir = 1;
@@ -4893,6 +5615,10 @@
 "auW" = (
 /turf/closed/wall/solaris/reinforced/hull,
 /area/bigredv2/outside/c)
+"auX" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_6,
+/area/bigredv2/outside/ne)
 "auY" = (
 /turf/open/floor/carpet,
 /area/bigredv2/caves/lambda/breakroom)
@@ -5009,10 +5735,18 @@
 /obj/structure/machinery/light,
 /turf/open/floor/darkpurplecorners2/east,
 /area/bigredv2/caves/lambda/breakroom)
+"avq" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/east,
+/area/bigredv2/outside/ne)
 "avr" = (
 /obj/structure/window_frame/solaris,
 /turf/open/floor/plating,
 /area/bigredv2/outside/office_complex)
+"avs" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/n)
 "avt" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/delivery,
@@ -5039,6 +5773,15 @@
 "avy" = (
 /turf/open/floor/whitegreen/east,
 /area/bigredv2/outside/medical)
+"avz" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidfloor/north,
+/area/bigredv2/outside/n)
+"avA" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_5,
+/area/bigredv2/caves_north)
 "avB" = (
 /obj/structure/machinery/camera/autoname{
 	dir = 8
@@ -5058,12 +5801,24 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor,
 /area/bigredv2/outside/dorms)
+"avE" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/caves_north)
+"avF" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_7,
+/area/bigredv2/caves_north)
 "avG" = (
 /obj/structure/machinery/light{
 	dir = 1
 	},
 /turf/open/floor,
 /area/bigredv2/outside/dorms)
+"avH" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/west,
+/area/bigredv2/outside/n)
 "avI" = (
 /obj/structure/machinery/light{
 	dir = 1
@@ -5079,6 +5834,14 @@
 	},
 /turf/open/floor,
 /area/bigredv2/outside/general_offices)
+"avK" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/asteroidwarning/north,
+/area/bigredv2/outside/n)
+"avL" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars/mars_dirt_3,
+/area/bigredv2/outside/n)
 "avM" = (
 /obj/structure/machinery/light{
 	dir = 8
@@ -5133,12 +5896,20 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/plating,
 /area/bigredv2/outside/nw/ceiling)
+"avW" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/caves_north)
 "avX" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 6
 	},
 /turf/open/floor/whitegreen/north,
 /area/bigredv2/outside/medical)
+"avY" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_4,
+/area/bigredv2/outside/n)
 "avZ" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -5154,6 +5925,14 @@
 	},
 /turf/open/floor/whitegreen/north,
 /area/bigredv2/outside/medical)
+"awb" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_7,
+/area/bigredv2/caves_north)
+"awc" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars/mars_dirt_11,
+/area/bigredv2/outside/n)
 "awd" = (
 /turf/closed/wall/solaris/reinforced,
 /area/bigredv2/outside/se)
@@ -5162,6 +5941,26 @@
 /obj/effect/spawner/random/toolbox,
 /turf/open/floor/purple/southwest,
 /area/bigredv2/caves/lambda/research)
+"awf" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_17,
+/area/bigredv2/outside/n)
+"awg" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_15,
+/area/bigredv2/caves_north)
+"awh" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_16,
+/area/bigredv2/outside/n)
+"awi" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_13,
+/area/bigredv2/outside/n)
+"awj" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_dirt_6,
+/area/bigredv2/outside/n)
 "awk" = (
 /obj/structure/machinery/medical_pod/sleeper,
 /turf/open/floor/white,
@@ -5170,6 +5969,10 @@
 /obj/structure/machinery/sleep_console,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
+"awm" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_2,
+/area/bigredv2/outside/n)
 "awn" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/landmark/crap_item,
@@ -5185,12 +5988,20 @@
 "awq" = (
 /turf/open/floor/grimy,
 /area/bigredv2/outside/dorms)
+"awr" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_17,
+/area/bigredv2/caves_north)
 "aws" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
 /turf/open/floor,
 /area/bigredv2/outside/dorms)
+"awt" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_18,
+/area/bigredv2/outside/n)
 "awu" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -5198,10 +6009,22 @@
 /obj/effect/landmark/crap_item,
 /turf/open/floor,
 /area/bigredv2/outside/general_offices)
+"awv" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_15,
+/area/bigredv2/outside/n)
 "aww" = (
 /obj/effect/landmark/crap_item,
 /turf/open/floor,
 /area/bigredv2/outside/general_offices)
+"awx" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_14,
+/area/bigredv2/outside/n)
+"awy" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_9,
+/area/bigredv2/outside/n)
 "awz" = (
 /obj/item/ashtray/bronze{
 	pixel_x = -7
@@ -5280,6 +6103,10 @@
 	},
 /turf/open/floor/darkish,
 /area/bigredv2/caves/lambda/breakroom)
+"awL" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_7,
+/area/bigredv2/outside/n)
 "awM" = (
 /turf/closed/wall/solaris/reinforced/hull,
 /area/bigredv2/outside/filtration_plant)
@@ -5298,6 +6125,10 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
+"awR" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/mars_cave/mars_cave_19,
+/area/bigredv2/outside/n)
 "awS" = (
 /obj/structure/machinery/door_control{
 	id = "Medical";
@@ -5309,11 +6140,25 @@
 "awT" = (
 /turf/open/floor/whitegreencorner/west,
 /area/bigredv2/outside/medical)
+"awU" = (
+/obj/effect/landmark/nightmare{
+	insert_tag = "forward-base"
+	},
+/turf/closed/cordon,
+/area/space)
 "awV" = (
 /obj/effect/decal/cleanable/blood,
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
+"awW" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/floor/freezerfloor,
+/area/bigredv2/outside/virology)
+"awX" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
+/turf/open/floor/freezerfloor,
+/area/bigredv2/outside/virology)
 "awY" = (
 /obj/structure/bed/chair{
 	dir = 4
@@ -6042,6 +6887,7 @@
 /obj/structure/pipes/standard/manifold/hidden/green{
 	dir = 4
 	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/floor/asteroidfloor/north,
 /area/bigredv2/outside/ne)
 "aAM" = (
@@ -7668,8 +8514,8 @@
 /turf/open/floor/whitegreen/east,
 /area/bigredv2/caves/lambda/virology)
 "aJk" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars,
 /area/bigredv2/outside/c)
 "aJm" = (
@@ -10093,12 +10939,12 @@
 "aSR" = (
 /obj/structure/pipes/vents/pump,
 /obj/structure/surface/rack,
-/obj/item/weapon/gun/smg/mp27,
+/obj/item/weapon/gun/rifle/m20a,
 /turf/open/floor/redcorner/west,
 /area/bigredv2/outside/admin_building)
 "aSS" = (
 /obj/structure/surface/rack,
-/obj/item/weapon/gun/smg/mp27,
+/obj/item/weapon/gun/rifle/m20a,
 /turf/open/floor/redcorner/west,
 /area/bigredv2/outside/admin_building)
 "aST" = (
@@ -10471,6 +11317,8 @@
 /turf/open/floor/podhatchfloor,
 /area/bigredv2/outside/admin_building)
 "aVk" = (
+/obj/structure/surface/rack,
+/obj/item/ammo_box/magazine/m20a,
 /turf/open/floor/redcorner/west,
 /area/bigredv2/outside/admin_building)
 "aVl" = (
@@ -14792,6 +15640,7 @@
 	dir = 1
 	},
 /obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
 /turf/open/floor/dark,
 /area/bigredv2/outside/engineering)
 "bri" = (
@@ -15260,6 +16109,7 @@
 /turf/open/mars_cave/mars_dirt_6,
 /area/bigredv2/outside/s)
 "bud" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/mars_cave/mars_cave_19,
 /area/bigredv2/outside/s)
 "buj" = (
@@ -15321,7 +16171,7 @@
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/outside/lz2_south_cas)
 "buU" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/wood,
 /area/bigredv2/outside/bar)
 "buY" = (
@@ -17694,7 +18544,7 @@
 "bOR" = (
 /obj/effect/decal/cleanable/blood/gibs/xeno/body,
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/whiteblue/southeast,
 /area/bigredv2/outside/medical)
 "bPe" = (
@@ -17858,7 +18708,7 @@
 /turf/open/floor/asteroidfloor/north,
 /area/bigred/ground/garage_workshop)
 "bWw" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "bXe" = (
@@ -17909,7 +18759,7 @@
 /area/bigredv2/outside/nw/ceiling)
 "bZH" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/drip,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
@@ -18083,6 +18933,7 @@
 	pixel_y = 6;
 	pixel_x = 9
 	},
+/obj/effect/landmark/static_comms/net_survivor,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
 "ckC" = (
@@ -18412,7 +19263,7 @@
 /area/bigredv2/caves/mining)
 "cDC" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
 "cDG" = (
@@ -18478,6 +19329,7 @@
 /turf/open/floor,
 /area/bigredv2/outside/cargo)
 "cHH" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/mars/mars_dirt_11,
 /area/bigredv2/outside/ne)
 "cHI" = (
@@ -18590,7 +19442,7 @@
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "cMB" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/whitegreen,
 /area/bigredv2/outside/medical)
 "cMU" = (
@@ -19048,7 +19900,7 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "dpU" = (
@@ -19391,6 +20243,7 @@
 /obj/effect/landmark/corpsespawner/security,
 /obj/effect/decal/cleanable/blood/gibs/body,
 /obj/effect/decal/cleanable/blood,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "dGw" = (
@@ -19404,8 +20257,8 @@
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/outside/nw)
 "dHs" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "dHH" = (
@@ -19624,8 +20477,8 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "dTI" = (
@@ -19634,8 +20487,8 @@
 /area/bigredv2/outside/e)
 "dUc" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
 "dUi" = (
@@ -19831,7 +20684,7 @@
 /area/bigredv2/caves/mining)
 "ecC" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/whitegreen,
 /area/bigredv2/outside/medical)
 "ecK" = (
@@ -20622,8 +21475,8 @@
 /area/bigredv2/outside/telecomm/n_cave)
 "eTK" = (
 /obj/effect/decal/cleanable/blood/xeno,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
 "eUs" = (
@@ -20850,6 +21703,7 @@
 "fgE" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/remains/human,
+/obj/effect/landmark/static_comms/net_survivor,
 /obj/effect/landmark/static_comms/net_two{
 	broken_on_spawn = 1
 	},
@@ -20887,7 +21741,7 @@
 "fik" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /obj/effect/decal/cleanable/blood,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
 "fin" = (
@@ -20975,6 +21829,7 @@
 /turf/open/mars_cave/mars_cave_13,
 /area/bigredv2/caves/mining)
 "foB" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/mars_cave/mars_cave_22,
 /area/bigredv2/caves_east)
 "fpa" = (
@@ -21242,6 +22097,7 @@
 /area/bigredv2/outside/e)
 "fFG" = (
 /obj/structure/largecrate/random/barrel,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/mars_cave/mars_cave_13,
 /area/bigredv2/caves/mining)
 "fFO" = (
@@ -21847,6 +22703,7 @@
 	pixel_x = -1;
 	pixel_y = 17
 	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/asphalt/cement,
 /area/bigredv2/outside/filtration_cave_cas)
 "glB" = (
@@ -22246,6 +23103,7 @@
 /area/bigredv2/outside/filtration_cave_cas)
 "gHH" = (
 /obj/structure/largecrate/random/barrel/white,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
 "gHR" = (
@@ -23174,6 +24032,7 @@
 /area/bigredv2/outside/nw)
 "hIu" = (
 /obj/structure/flora/grass/desert/lightgrass_1,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached1,
 /area/bigredv2/outside/c)
 "hJk" = (
@@ -23260,12 +24119,6 @@
 /obj/effect/decal/cleanable/blood/gibs/body,
 /turf/open/asphalt/cement_sunbleached,
 /area/bigredv2/outside/virology)
-"hPS" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_wall,
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_wall,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_wall,
-/turf/open/mars_cave/mars_cave_2,
-/area/bigredv2/caves_se)
 "hQD" = (
 /obj/effect/decal/cleanable/blood/drip,
 /turf/open/floor/asteroidwarning/east,
@@ -23488,6 +24341,7 @@
 /turf/open/floor/darkyellow2/east,
 /area/bigredv2/outside/engineering)
 "idT" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/mars_cave/mars_cave_9,
 /area/bigredv2/caves_lambda)
 "iea" = (
@@ -23971,6 +24825,7 @@
 /area/bigredv2/outside/c)
 "iBF" = (
 /obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached3,
 /area/bigredv2/outside/filtration_plant)
 "iDu" = (
@@ -24051,9 +24906,7 @@
 "iFT" = (
 /obj/structure/platform_decoration/metal/almayer/west,
 /obj/structure/platform_decoration/metal/almayer,
-/obj/item/shard{
-	icon_state = "medium"
-	},
+/obj/item/shard,
 /turf/open/floor/bluegrid/bcircuitoff,
 /area/bigredv2/caves/lambda/research)
 "iGp" = (
@@ -24139,6 +24992,7 @@
 /area/bigredv2/outside/engineering/reactor)
 "iOR" = (
 /obj/effect/landmark/crap_item,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/floor/asteroidfloor/north,
 /area/bigredv2/outside/ne)
 "iPE" = (
@@ -24661,9 +25515,9 @@
 /turf/open/floor,
 /area/bigredv2/outside/office_complex)
 "jyS" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars,
 /area/bigredv2/outside/c)
 "jyZ" = (
@@ -25349,7 +26203,7 @@
 	icon_state = "triagedecalbottomleft"
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/whitegreen,
 /area/bigredv2/outside/medical)
 "keg" = (
@@ -25540,9 +26394,7 @@
 "kkJ" = (
 /obj/structure/platform_decoration/metal/almayer/north,
 /obj/structure/platform_decoration/metal/almayer/east,
-/obj/item/shard{
-	icon_state = "medium"
-	},
+/obj/item/shard,
 /obj/item/stack/cable_coil/random,
 /turf/open/floor/bluegrid/bcircuitoff,
 /area/bigredv2/caves/lambda/research)
@@ -26345,6 +27197,7 @@
 /obj/item/trash/cigbutt{
 	pixel_x = 4
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/asteroidwarning/north,
 /area/bigredv2/outside/n)
 "lhh" = (
@@ -27378,8 +28231,8 @@
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached3,
 /area/bigredv2/outside/c)
 "mnu" = (
-/obj/item/ammo_casing/shell,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/effect/decal/cleanable/blood,
 /obj/item/weapon/gun/shotgun/double/with_stock,
 /turf/open/floor/wood,
@@ -27631,7 +28484,7 @@
 /turf/open/floor/asteroidwarning,
 /area/bigredv2/outside/n)
 "mAv" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 5
 	},
@@ -27773,6 +28626,7 @@
 /turf/open/asphalt/cement/cement15,
 /area/bigredv2/outside/lambda_cave_cas)
 "mIc" = (
+/obj/effect/landmark/static_comms/net_survivor,
 /obj/effect/landmark/static_comms/net_two,
 /turf/open/floor/podhatchfloor,
 /area/bigredv2/outside/admin_building)
@@ -27998,9 +28852,7 @@
 /area/bigredv2/outside/space_port)
 "mSC" = (
 /obj/structure/platform/metal/almayer/east,
-/obj/item/shard{
-	icon_state = "medium"
-	},
+/obj/item/shard,
 /turf/open/floor/bluegrid/bcircuitoff,
 /area/bigredv2/caves/lambda/research)
 "mSS" = (
@@ -28448,6 +29300,7 @@
 /area/bigredv2/outside/medical)
 "ntc" = (
 /obj/effect/decal/strata_decals/grime/grime4,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached1,
 /area/bigredv2/outside/c)
 "ntw" = (
@@ -28702,9 +29555,9 @@
 /turf/open/floor/wood,
 /area/bigredv2/outside/library)
 "nFB" = (
-/obj/item/weapon/gun/rifle/m16,
-/obj/item/ammo_magazine/rifle/m16,
-/obj/item/ammo_magazine/rifle/m16,
+/obj/item/weapon/gun/rifle/m20a,
+/obj/item/ammo_magazine/rifle/m20a,
+/obj/item/ammo_magazine/rifle/m20a,
 /turf/open/mars_cave/mars_cave_3,
 /area/bigredv2/caves/mining)
 "nGl" = (
@@ -28983,12 +29836,6 @@
 /obj/effect/decal/remains/human,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
-"nXw" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_door,
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_door,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_door,
-/turf/open/floor/dark,
-/area/bigredv2/caves/eta/xenobiology)
 "nXC" = (
 /turf/open/mars_cave/mars_cave_15,
 /area/bigredv2/caves_research)
@@ -29089,7 +29936,7 @@
 /area/bigredv2/outside/cargo)
 "odN" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/whiteblue,
 /area/bigredv2/outside/medical)
 "oea" = (
@@ -29279,6 +30126,7 @@
 	pixel_x = -6;
 	pixel_y = -2
 	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached3,
 /area/bigredv2/outside/s)
 "onh" = (
@@ -29365,7 +30213,7 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/wood,
 /area/bigredv2/outside/bar)
 "oqr" = (
@@ -30357,7 +31205,7 @@
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/outside/nw)
 "pqj" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/drip,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
@@ -30477,11 +31325,11 @@
 	pixel_y = 8;
 	pixel_x = -18
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/landmark/corpsespawner/security/marshal,
 /obj/effect/decal/cleanable/blood,
 /obj/effect/decal/cleanable/blood/gibs/body,
@@ -30715,6 +31563,7 @@
 /area/bigredv2/outside/space_port)
 "pLj" = (
 /obj/structure/largecrate/random/barrel/red,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/mars_cave/mars_cave_19,
 /area/bigredv2/caves/mining)
 "pLH" = (
@@ -30722,7 +31571,7 @@
 /area/bigredv2/outside/ne)
 "pMc" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/redcorner,
 /area/bigredv2/outside/marshal_office)
@@ -31264,15 +32113,16 @@
 	pixel_x = -18
 	},
 /obj/effect/decal/cleanable/blood,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
 "qnr" = (
 /obj/effect/decal/strata_decals/grime/grime2{
 	dir = 8
 	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached12,
 /area/bigredv2/outside/c)
 "qnT" = (
@@ -31397,7 +32247,7 @@
 /area/bigredv2/outside/nw)
 "qtT" = (
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/effect/decal/cleanable/blood/gibs/body,
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/wood,
@@ -31682,6 +32532,7 @@
 /turf/open/floor/darkyellow2/east,
 /area/bigredv2/outside/engineering)
 "qHc" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
 /turf/open/floor/darkyellowcorners2/north,
 /area/bigredv2/outside/filtration_plant)
 "qHy" = (
@@ -31799,8 +32650,8 @@
 /area/bigredv2/landing/console2)
 "qNX" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/redcorner,
 /area/bigredv2/outside/marshal_office)
 "qOC" = (
@@ -31902,7 +32753,7 @@
 /area/bigredv2/outside/e)
 "qRI" = (
 /obj/structure/pipes/standard/simple/hidden/green,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/whitegreen,
 /area/bigredv2/outside/medical)
 "qSg" = (
@@ -32395,12 +33246,10 @@
 "rtV" = (
 /obj/effect/decal/cleanable/blood/drip,
 /obj/effect/landmark/corpsespawner/miner,
-/obj/item/weapon/gun/rifle/m16{
-	pixel_x = 10
-	},
-/obj/item/ammo_magazine/rifle/m16,
-/obj/item/ammo_magazine/rifle/m16,
 /obj/effect/decal/cleanable/blood,
+/obj/item/weapon/gun/rifle/m20a,
+/obj/item/ammo_magazine/rifle/m20a,
+/obj/item/ammo_magazine/rifle/m20a,
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/caves/mining)
 "ruo" = (
@@ -32431,7 +33280,7 @@
 	pixel_y = 8;
 	pixel_x = -18
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/landmark/corpsespawner/security,
 /obj/effect/decal/cleanable/blood,
 /obj/effect/decal/cleanable/blood/gibs/body,
@@ -32723,6 +33572,7 @@
 "rLO" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/generic,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/floor/asteroidfloor/north,
 /area/bigredv2/outside/c)
 "rLR" = (
@@ -32894,7 +33744,7 @@
 /turf/open/floor/whitegreenfull,
 /area/bigredv2/outside/medical)
 "rSM" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/asteroidwarning/west,
 /area/bigredv2/outside/c)
 "rTc" = (
@@ -33345,7 +34195,7 @@
 /turf/open/mars_cave/mars_cave_18,
 /area/bigredv2/outside/lz1_telecomm_cas)
 "sjQ" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/effect/landmark/corpsespawner/colonist,
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/wood,
@@ -33769,7 +34619,7 @@
 "sCT" = (
 /obj/effect/decal/cleanable/blood/drip,
 /obj/effect/decal/cleanable/blood/drip,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/plating,
 /area/bigredv2/outside/medical)
 "sDs" = (
@@ -34164,7 +35014,7 @@
 /area/bigredv2/outside/c)
 "tcI" = (
 /obj/structure/pipes/standard/simple/hidden/green,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
 "tcP" = (
@@ -34295,6 +35145,7 @@
 "thC" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/flora/grass/desert/lightgrass_1,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/asphalt/cement_sunbleached,
 /area/bigredv2/outside/se)
 "til" = (
@@ -34750,6 +35601,7 @@
 	pixel_x = -7;
 	pixel_y = 13
 	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/floor/asteroidfloor/north,
 /area/bigredv2/outside/ne)
 "tDE" = (
@@ -34782,7 +35634,7 @@
 "tFH" = (
 /obj/structure/bed/chair/comfy,
 /obj/effect/decal/cleanable/blood,
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_10_1"
 	},
 /turf/open/floor/wood,
@@ -35053,7 +35905,7 @@
 /area/bigredv2/caves_research)
 "tRM" = (
 /obj/structure/barricade/deployable,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars,
 /area/bigredv2/outside/c)
 "tRV" = (
@@ -36018,6 +36870,7 @@
 	pixel_x = -7;
 	pixel_y = 4
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
 /turf/open/floor,
 /area/bigredv2/outside/office_complex)
 "uXW" = (
@@ -36031,6 +36884,7 @@
 /obj/item/alien_embryo{
 	pixel_x = 4
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
 "uZy" = (
@@ -36904,7 +37758,7 @@
 /turf/open/mars/mars_dirt_8,
 /area/bigredv2/outside/s)
 "vPL" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars,
 /area/bigredv2/outside/c)
 "vPP" = (
@@ -37047,7 +37901,7 @@
 /area/bigredv2/outside/space_port)
 "vXt" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/redcorner,
 /area/bigredv2/outside/marshal_office)
 "vXF" = (
@@ -37528,7 +38382,7 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "wuP" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/asteroidwarning/east,
 /area/bigredv2/outside/c)
 "wvk" = (
@@ -37579,7 +38433,7 @@
 "wAd" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/dark,
 /area/bigredv2/outside/general_offices)
 "wBq" = (
@@ -37753,7 +38607,7 @@
 /turf/open/floor/asteroidwarning,
 /area/bigredv2/outside/eta)
 "wIR" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/whiteblue/north,
 /area/bigredv2/outside/medical)
 "wJd" = (
@@ -37817,7 +38671,7 @@
 /turf/open/floor/asteroidwarning/west,
 /area/bigredv2/outside/filtration_plant)
 "wMn" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/xtracks,
 /turf/open/floor/whitegreencorner/east,
 /area/bigredv2/outside/medical)
@@ -37911,6 +38765,7 @@
 	pixel_x = 10;
 	pixel_y = -4
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "wRD" = (
@@ -37957,6 +38812,7 @@
 /area/bigredv2/caves_se)
 "wVd" = (
 /obj/structure/largecrate/random/barrel/red,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/mars_cave/mars_cave_13,
 /area/bigredv2/caves/mining)
 "wVw" = (
@@ -38643,7 +39499,7 @@
 /turf/open/floor/whitegreen/north,
 /area/bigredv2/outside/medical)
 "xHb" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/weapon/gun/pistol/holdout{
 	pixel_x = -8;
 	pixel_y = 11
@@ -38670,6 +39526,7 @@
 /area/bigredv2/outside/virology)
 "xHX" = (
 /obj/effect/decal/cleanable/blood/gibs/limb,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached12,
 /area/bigredv2/outside/e)
 "xIo" = (
@@ -39072,7 +39929,7 @@
 /area/bigredv2/caves/mining)
 "ych" = (
 /obj/structure/pipes/standard/simple/hidden/green,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor,
 /area/bigredv2/outside/office_complex)
 "ycM" = (
@@ -39483,7 +40340,7 @@ aab
 aab
 aab
 aab
-aab
+awU
 "}
 (2,1,1) = {"
 aab
@@ -41172,7 +42029,7 @@ aao
 aao
 aao
 aao
-wCo
+aiL
 fLR
 wCo
 gyL
@@ -41385,8 +42242,8 @@ vHw
 aao
 aao
 aao
-wCo
-vmI
+aiL
+aiM
 nSP
 wCo
 wCo
@@ -41597,10 +42454,10 @@ nSP
 wVQ
 sZh
 jVN
-wCo
-tqi
-owR
-owR
+aiL
+aiY
+aiF
+aiF
 owR
 owR
 owR
@@ -41812,8 +42669,8 @@ sZh
 jVN
 wCo
 kli
-rxh
-rxh
+aiH
+aiH
 rxh
 rxh
 rsv
@@ -42025,8 +42882,8 @@ sZh
 jVN
 wCo
 wCo
-wVQ
-rxh
+aiN
+aiH
 rxh
 rxh
 rsv
@@ -42238,7 +43095,7 @@ sZh
 iLs
 wCo
 wCo
-wVQ
+aiG
 rxh
 rxh
 rxh
@@ -42451,7 +43308,7 @@ pJX
 iLs
 wCo
 wCo
-wVQ
+aiG
 rxh
 rxh
 rxh
@@ -42664,7 +43521,7 @@ mfw
 iLs
 wCo
 wCo
-wVQ
+aiG
 rxh
 rxh
 rxh
@@ -44581,8 +45438,8 @@ lSH
 yln
 uHQ
 aao
-rxh
-rxh
+aiH
+aiH
 rxh
 rxh
 rxh
@@ -44795,7 +45652,7 @@ uHQ
 uHQ
 tsc
 rxh
-rxh
+aiI
 rxh
 rxh
 rxh
@@ -45008,7 +45865,7 @@ pSa
 oKy
 wRH
 rxh
-rxh
+aiI
 rxh
 rxh
 rxh
@@ -45103,7 +45960,7 @@ aHZ
 aFv
 aFv
 aoD
-aim
+awX
 aNi
 aNi
 aNi
@@ -45221,7 +46078,7 @@ sqQ
 oKy
 uJI
 rxh
-rxh
+aiI
 jtL
 uDZ
 rxh
@@ -45320,7 +46177,7 @@ aNi
 aOt
 aNj
 aNi
-aim
+awX
 arT
 aNc
 aNc
@@ -45434,8 +46291,8 @@ pSa
 sOi
 tsc
 evX
-rxh
-rsv
+aiH
+aim
 vHw
 vHw
 vTh
@@ -45540,16 +46397,16 @@ aNc
 aNc
 asl
 aWS
-ahZ
+awW
 asl
 aYC
-ahZ
+awW
 asl
 swJ
-ahZ
+awW
 asl
 aYC
-ahZ
+awW
 aoD
 aao
 aao
@@ -45647,8 +46504,8 @@ pSa
 oKy
 tsc
 rxh
-rxh
-pMB
+aiH
+aix
 vHw
 vHw
 rxh
@@ -45744,7 +46601,7 @@ aFv
 aoD
 aNi
 aNi
-aim
+awX
 aOt
 aNj
 arT
@@ -45860,7 +46717,7 @@ lKw
 oKy
 tsc
 rxh
-rxh
+aiI
 rxh
 sZh
 rUZ
@@ -46073,7 +46930,7 @@ uHQ
 uHQ
 wfd
 uHQ
-rxh
+aiH
 rxh
 sZh
 wCo
@@ -46286,7 +47143,7 @@ dIG
 ipf
 sdP
 uHQ
-rxh
+aiH
 hEz
 hEz
 owR
@@ -46499,8 +47356,8 @@ qYY
 dKo
 pSa
 uHQ
-fnO
-fnO
+aiy
+aiy
 fnO
 fnO
 sZh
@@ -46713,7 +47570,7 @@ kCe
 xWr
 uHQ
 vHw
-owR
+aiF
 owR
 owR
 sZh
@@ -46926,7 +47783,7 @@ qkw
 uHQ
 uHQ
 uHQ
-fnO
+aiy
 fnO
 fnO
 pJX
@@ -49131,7 +49988,7 @@ hpM
 avt
 avV
 avV
-avV
+aor
 ayb
 avT
 avT
@@ -49480,14 +50337,14 @@ aao
 aao
 aao
 aao
-wCo
-wCo
-wVQ
-rsv
-owR
-owR
-rsv
-rsv
+aiL
+aiL
+aiG
+aip
+ais
+ais
+aip
+aim
 aao
 aao
 aao
@@ -49692,15 +50549,15 @@ aao
 aao
 aao
 aao
-wCo
-tqi
-owR
+aiL
+aiY
+aiF
 rsv
 rsv
 rsv
 rsv
 rsv
-rsv
+aim
 aao
 aao
 aao
@@ -49834,13 +50691,13 @@ bme
 bme
 azb
 hhK
-nVq
+akg
 nVq
 sCt
 azb
 hhK
 nVq
-nVq
+akg
 nVq
 sCt
 azb
@@ -49983,7 +50840,7 @@ ajy
 anp
 qaR
 avT
-avT
+aos
 axZ
 avT
 azo
@@ -50835,7 +51692,7 @@ xIt
 gyv
 vsz
 ngo
-aqw
+aot
 aye
 alu
 tIe
@@ -51036,7 +51893,7 @@ qEz
 aeI
 aeI
 aeI
-ajy
+aoW
 alu
 alu
 alu
@@ -51543,7 +52400,7 @@ bpf
 bpz
 lck
 bqJ
-tTI
+aki
 brJ
 niQ
 bsN
@@ -52740,7 +53597,7 @@ siK
 hEr
 jwa
 wNe
-rcR
+ape
 alD
 ayR
 vrd
@@ -52934,13 +53791,13 @@ aqL
 asc
 acp
 adk
-adk
+apm
 adk
 ael
 aeJ
 afi
 afO
-adk
+aqv
 adS
 acp
 ahR
@@ -53148,12 +54005,12 @@ asc
 acp
 aaX
 adB
-adk
+aqv
 adk
 aeJ
 adS
 aeJ
-adS
+apg
 adk
 acp
 ajx
@@ -53254,15 +54111,15 @@ nIi
 bte
 nIi
 bLE
-vYf
-vYf
-vYf
-chw
-bLE
+akb
 vYf
 vYf
 chw
 bLE
+vYf
+vYf
+chw
+ajP
 bLE
 jFG
 fUp
@@ -53381,7 +54238,7 @@ mON
 orc
 rvp
 apE
-awN
+aoN
 avy
 kWE
 fPi
@@ -53454,7 +54311,7 @@ bmn
 bmV
 bns
 hhK
-tTI
+aki
 boN
 ayr
 bpE
@@ -53831,7 +54688,7 @@ aFE
 arR
 bEa
 alu
-aHD
+anR
 aBR
 aBR
 aMc
@@ -53886,7 +54743,7 @@ ayZ
 nPz
 tTI
 tTI
-tTI
+aki
 dsm
 mSS
 mij
@@ -53998,7 +54855,7 @@ acC
 acU
 acC
 acC
-acC
+aqZ
 acD
 acD
 acr
@@ -54219,12 +55076,12 @@ acr
 acr
 acp
 agB
-adk
+apm
 aic
 acp
 aiZ
 afS
-afS
+apM
 afS
 alp
 oOL
@@ -54303,7 +55160,7 @@ bjx
 bjw
 axX
 lmi
-nVq
+akg
 tTI
 tTI
 tTI
@@ -54634,7 +55491,7 @@ asc
 acs
 tGP
 acC
-acD
+arj
 acD
 acC
 acC
@@ -55111,7 +55968,7 @@ owc
 alu
 aHF
 aHF
-aHF
+ana
 aHF
 aHF
 apC
@@ -55183,7 +56040,7 @@ frs
 ykR
 beD
 hkR
-mge
+ajH
 dyA
 uZy
 rvS
@@ -55284,7 +56141,7 @@ aeK
 afj
 acp
 agz
-ahn
+aqy
 ahj
 acp
 eFr
@@ -55292,7 +56149,7 @@ aiX
 aiX
 iis
 afS
-amg
+apI
 aRv
 aer
 afS
@@ -55794,7 +56651,7 @@ bjH
 blq
 axX
 bmu
-nVq
+akO
 bnw
 bnZ
 boq
@@ -55928,7 +56785,7 @@ nMQ
 aiC
 ajb
 ajE
-ajE
+apP
 ajE
 ajb
 ahm
@@ -55946,7 +56803,7 @@ alD
 lqd
 dDx
 arR
-aqw
+aot
 axA
 hDe
 arR
@@ -55962,7 +56819,7 @@ awV
 awQ
 atr
 pGS
-aKo
+anz
 aKo
 aSX
 aMF
@@ -56140,7 +56997,7 @@ neD
 duw
 aiD
 ajc
-aif
+apR
 aif
 aif
 alr
@@ -56232,7 +57089,7 @@ lEi
 lEi
 tTI
 nVq
-tTI
+aki
 sCt
 dhN
 frs
@@ -56811,11 +57668,11 @@ bYx
 arU
 bgJ
 rgf
-arR
+aoe
 awO
 alu
 aHF
-aHF
+ana
 aHF
 apD
 aND
@@ -56859,7 +57716,7 @@ xsH
 pak
 bsX
 bmy
-bmZ
+akV
 bmZ
 mPK
 lck
@@ -57088,7 +57945,7 @@ nIi
 gZc
 nIi
 nxG
-eyR
+akd
 eyR
 eyR
 chw
@@ -57096,7 +57953,7 @@ eyR
 eyR
 ouh
 chw
-nxG
+ajX
 nxG
 pVi
 fUp
@@ -57241,7 +58098,7 @@ alu
 alu
 alu
 aHF
-aHF
+ana
 aHF
 apC
 aOM
@@ -57725,7 +58582,7 @@ bos
 szy
 vbp
 vbp
-vbp
+akf
 vbp
 tub
 axX
@@ -57942,12 +58799,12 @@ idM
 ndw
 bor
 axX
-bjY
+aru
 bjA
 dcD
 bkC
 bjy
-btD
+arm
 azO
 ydn
 ydn
@@ -58064,7 +58921,7 @@ agz
 amp
 and
 lvu
-aoj
+apf
 aoj
 apH
 kVR
@@ -58277,7 +59134,7 @@ alv
 amq
 fSg
 aeJ
-adS
+apg
 adk
 aeJ
 aqH
@@ -58690,7 +59547,7 @@ adR
 aeq
 aeN
 aeq
-adk
+aqv
 adk
 adS
 aii
@@ -58796,7 +59653,7 @@ uBi
 bua
 buo
 buo
-buJ
+arr
 buJ
 buo
 bvz
@@ -58890,7 +59747,7 @@ aao
 aao
 dQR
 dQR
-kfx
+awv
 arp
 acP
 acP
@@ -58900,7 +59757,7 @@ acP
 asc
 acp
 adS
-adS
+apg
 adS
 adk
 adk
@@ -58995,14 +59852,14 @@ uDM
 gBv
 pND
 vKg
-vKg
+arO
 uDM
 uDM
 uDM
 vKg
 fNT
 maD
-nVq
+akg
 nVq
 iQC
 cla
@@ -59122,7 +59979,7 @@ adT
 aer
 sbc
 adS
-ajL
+apV
 akp
 acr
 alw
@@ -59315,7 +60172,7 @@ aao
 xqW
 vHU
 dQR
-hQO
+awx
 aqL
 aqL
 lUa
@@ -59530,7 +60387,7 @@ dQR
 kfx
 aqL
 aqL
-aqL
+avY
 arp
 acP
 acP
@@ -59548,12 +60405,12 @@ ahs
 adS
 ahk
 adk
-ajL
+apW
 wBP
 acr
 adS
 ajL
-adk
+apm
 anB
 alx
 alx
@@ -59646,10 +60503,10 @@ nVq
 btA
 bor
 ayr
-bjw
+arn
 bjY
 bjz
-bjz
+aro
 bjz
 bjz
 azO
@@ -59755,7 +60612,7 @@ acv
 pjD
 aeP
 afs
-adW
+aqE
 acp
 adS
 adS
@@ -59768,7 +60625,7 @@ alx
 amu
 anf
 adk
-alx
+api
 alx
 alZ
 aqH
@@ -59829,7 +60686,7 @@ aIn
 aIn
 aKt
 aMc
-aHF
+asC
 aHF
 aHF
 abz
@@ -59908,7 +60765,7 @@ bCV
 qTC
 qTC
 qTC
-nXw
+nUK
 qTC
 qTC
 qTC
@@ -59955,9 +60812,9 @@ aao
 tjX
 ciG
 vBI
+avY
 aqL
-aqL
-aqL
+avY
 lUa
 acP
 myJ
@@ -59967,7 +60824,7 @@ adG
 adW
 tFH
 akA
-adW
+aqG
 adW
 agJ
 adS
@@ -60053,7 +60910,7 @@ awp
 bkE
 bly
 bly
-bly
+alE
 wvK
 fBo
 boe
@@ -60064,7 +60921,7 @@ bpR
 bnF
 bnF
 bry
-bnF
+akk
 bof
 dvC
 eSm
@@ -60184,7 +61041,7 @@ afs
 adW
 acp
 adS
-adk
+aqv
 aiO
 bPY
 fRF
@@ -60378,7 +61235,7 @@ aao
 aao
 aao
 aao
-tjX
+awL
 tjX
 hQO
 aqL
@@ -60396,7 +61253,7 @@ adW
 adW
 adW
 aer
-adS
+apg
 adS
 aiO
 mwI
@@ -60494,7 +61351,7 @@ brW
 urn
 awp
 bjw
-bjx
+arx
 bjx
 bjx
 bjw
@@ -60594,7 +61451,7 @@ nEH
 dQR
 hQO
 aqL
-aqL
+avY
 aqL
 aao
 aao
@@ -60618,7 +61475,7 @@ akt
 acr
 adS
 ahm
-adS
+apv
 adk
 adk
 adS
@@ -60712,7 +61569,7 @@ bjA
 bjA
 caD
 bjw
-bjY
+aru
 bjA
 uVC
 bjA
@@ -60803,7 +61660,7 @@ aao
 aao
 aao
 aao
-tjX
+awL
 kfx
 aqL
 aqL
@@ -60829,7 +61686,7 @@ wnf
 ajQ
 akt
 acr
-adk
+apm
 amy
 ang
 anE
@@ -61024,7 +61881,7 @@ aqL
 aqL
 aqL
 aqL
-arp
+avL
 acP
 acP
 acP
@@ -61137,7 +61994,7 @@ bjA
 uVC
 bjA
 blq
-bjw
+arn
 bjY
 bjA
 bjA
@@ -61203,9 +62060,9 @@ aao
 aao
 aao
 aao
-jrD
-jrD
-jrD
+ahZ
+ahZ
+ahZ
 aao
 aao
 aao
@@ -61232,10 +62089,10 @@ nEH
 dQR
 dQR
 dQR
-vBI
+awy
 aqL
 gdK
-aqL
+avY
 aqL
 arp
 acP
@@ -61537,7 +62394,7 @@ aHF
 aHF
 nzx
 aHF
-aHF
+asC
 bhU
 bhU
 awp
@@ -61567,7 +62424,7 @@ bjx
 bjx
 bjx
 bjx
-bjw
+arn
 vpY
 jBq
 vpY
@@ -61677,7 +62534,7 @@ acP
 acP
 asc
 acr
-adS
+apv
 ajR
 acr
 akS
@@ -61727,7 +62584,7 @@ aBR
 aLd
 aKl
 aKl
-aIn
+atq
 aIn
 aIn
 aKl
@@ -61771,7 +62628,7 @@ fBo
 brZ
 bsF
 azG
-btn
+ary
 bjA
 bjA
 bjA
@@ -61867,13 +62724,13 @@ aao
 aao
 aao
 aao
+avY
 aqL
-aqL
-aqL
+avY
 lbh
 dQR
 dQR
-kfx
+awv
 aqL
 aqL
 arp
@@ -61897,7 +62754,7 @@ akT
 alC
 amB
 alC
-alC
+apj
 aon
 aoY
 acr
@@ -61947,15 +62804,15 @@ htb
 iea
 cIE
 htb
+asR
+htb
+eBq
 htb
 htb
 eBq
 htb
 htb
-eBq
-htb
-htb
-xsn
+asM
 bXq
 aWJ
 aMc
@@ -62089,7 +62946,7 @@ dQR
 hQO
 aqL
 aqL
-arp
+avL
 acP
 acP
 ase
@@ -62104,11 +62961,11 @@ acP
 asc
 aiQ
 adS
-adk
+apm
 acr
 adW
 alB
-alB
+apL
 alB
 alB
 alB
@@ -62204,7 +63061,7 @@ rNy
 bjA
 bjA
 bjH
-bub
+art
 bub
 buc
 buc
@@ -62298,7 +63155,7 @@ aqL
 aqL
 lbh
 dQR
-kfx
+awv
 aqL
 aqL
 aqL
@@ -62317,7 +63174,7 @@ acP
 asc
 aeJ
 adS
-adk
+apm
 akc
 akS
 agt
@@ -62508,7 +63365,7 @@ aao
 aao
 aao
 nnz
-wWE
+awR
 dQR
 dQR
 kfx
@@ -62623,7 +63480,7 @@ ayF
 ayF
 awp
 awp
-bMf
+arz
 bkr
 bkr
 bkr
@@ -62727,7 +63584,7 @@ dQR
 kfx
 fsT
 aqL
-aqL
+avY
 aqL
 lUa
 acP
@@ -62787,10 +63644,10 @@ anJ
 aoz
 anJ
 anJ
-aHD
+auw
 aBR
 bhF
-oxP
+atu
 aIn
 aWJ
 aBR
@@ -62811,13 +63668,13 @@ aBR
 aBR
 aBR
 aMc
-aHF
+asC
 uEi
 pMd
 dtC
 uEi
 baa
-reB
+asy
 awp
 bkO
 blC
@@ -62827,13 +63684,13 @@ bpo
 lYH
 awp
 bWk
+arH
 bWk
 bWk
 bWk
 bWk
 bWk
-bWk
-bWk
+arH
 bWk
 bWk
 bMf
@@ -63021,7 +63878,7 @@ aFM
 aFM
 aFM
 poG
-aCN
+asL
 aCN
 aHF
 aHF
@@ -63149,7 +64006,7 @@ aao
 aao
 aao
 qMS
-kfx
+awv
 aqL
 aqL
 aqL
@@ -63249,7 +64106,7 @@ bkE
 blC
 awp
 bmG
-bpo
+alm
 boe
 awp
 bWk
@@ -63665,7 +64522,7 @@ bgd
 aLf
 asH
 aHF
-bhU
+asG
 aHF
 asv
 bjJ
@@ -63688,13 +64545,13 @@ rDV
 bWk
 bWk
 rTN
-bMf
+arz
 eLQ
 uvZ
 nGm
 jGT
 fOx
-fOx
+ark
 jGT
 fOx
 aao
@@ -63790,11 +64647,11 @@ aao
 aao
 dQR
 vBI
+avY
 aqL
 aqL
 aqL
-aqL
-aqL
+avY
 aqL
 lUa
 acP
@@ -63842,7 +64699,7 @@ aCa
 amn
 aHH
 dME
-jPJ
+aoa
 aEO
 aLs
 lvO
@@ -63853,11 +64710,11 @@ umW
 aEO
 anJ
 aHD
-aIn
+atq
 fzt
 oxP
 aIn
-aWJ
+att
 aMc
 asH
 aYZ
@@ -64010,7 +64867,7 @@ vBI
 aqL
 aqL
 aqL
-bQh
+awc
 bQh
 lUa
 acP
@@ -64020,13 +64877,13 @@ acP
 acP
 agq
 ahe
+avH
 ahe
 ahe
 ahe
 ahe
 ahe
-ahe
-ahS
+avs
 aku
 aoo
 atE
@@ -64078,7 +64935,7 @@ aZE
 bac
 baM
 bbu
-bcf
+amm
 asv
 aJI
 bac
@@ -64105,18 +64962,18 @@ bnn
 bnL
 ayF
 bWk
-bWk
+arH
 dnV
 oTf
 mIZ
 dnV
 bWk
-bWk
+arH
 bWk
 rTN
 bMf
 uvZ
-uvZ
+arv
 nGm
 fOx
 fOx
@@ -64311,7 +65168,7 @@ bjL
 bkg
 awp
 bBg
-bly
+alE
 bma
 pPo
 pPo
@@ -64430,10 +65287,10 @@ aao
 aao
 dQR
 dQR
-qMS
+awt
 dQR
 dQR
-dXK
+awi
 elh
 elh
 vBI
@@ -64451,7 +65308,7 @@ hDK
 khK
 ahS
 ahS
-ahS
+avs
 ahS
 aku
 aop
@@ -64494,7 +65351,7 @@ cNH
 hRE
 wql
 iww
-oxP
+atu
 aIn
 aWJ
 aMc
@@ -64520,7 +65377,7 @@ avS
 asv
 asv
 asv
-bjL
+alT
 bgx
 awp
 bkS
@@ -64652,12 +65509,12 @@ dXK
 bGC
 aqL
 aqL
-aqL
+avY
 arp
 acP
 acP
 acP
-asc
+avK
 hHa
 taV
 khK
@@ -64705,7 +65562,7 @@ ydO
 aRm
 anJ
 uUU
-bhF
+atC
 xsn
 bXq
 wBw
@@ -64755,7 +65612,7 @@ hsJ
 rTN
 bMf
 uvZ
-eLQ
+arw
 nGm
 mts
 fOx
@@ -64973,7 +65830,7 @@ nGm
 fOx
 fOx
 fOx
-fOx
+ark
 fOx
 aao
 aao
@@ -65072,10 +65929,10 @@ aao
 aao
 kfx
 aqL
-gdK
+awj
 aqL
 aqL
-lbh
+awf
 dQR
 vBI
 aqL
@@ -65088,10 +65945,10 @@ hHa
 ahS
 ahS
 ahS
-khK
+avz
 ahS
 ahS
-khK
+avz
 ako
 fWb
 oHW
@@ -65179,7 +66036,7 @@ fUk
 bWk
 bWk
 rTN
-bMf
+arz
 uvZ
 uvZ
 ppp
@@ -65283,7 +66140,7 @@ aao
 aao
 aao
 aao
-dQR
+awm
 vBI
 aqL
 fsT
@@ -65293,7 +66150,7 @@ dQR
 bGC
 aqL
 aqL
-aqL
+avY
 lUa
 acP
 asc
@@ -65372,24 +66229,24 @@ bhX
 asv
 bqa
 bep
-bep
+asi
 bqa
 awp
 ahW
 ahq
 bkU
 bkU
-bkU
+alq
 bkU
 awp
 bWk
-bWk
+arH
 qpn
 pMm
 pMm
 wMg
 bWk
-bWk
+arH
 bWk
 awp
 bMf
@@ -65511,10 +66368,10 @@ arp
 acP
 asc
 ahS
-khK
+avz
 khK
 ahS
-ahS
+avs
 ahS
 khK
 ora
@@ -65712,7 +66569,7 @@ aao
 aao
 dQR
 nlB
-nlB
+awh
 dQR
 dQR
 kfx
@@ -65772,7 +66629,7 @@ aqz
 oJP
 iDC
 kRT
-kRT
+atv
 sub
 aXq
 ych
@@ -65796,7 +66653,7 @@ bgh
 bgf
 bgf
 asv
-bjb
+asE
 bes
 bes
 bpX
@@ -65934,10 +66791,10 @@ aqL
 aqL
 aao
 aqL
-arp
+avL
 asc
 hHa
-ahS
+avs
 ahS
 ahS
 dVM
@@ -65983,7 +66840,7 @@ sPv
 aRo
 anJ
 gSL
-wDQ
+atT
 iww
 xsn
 eak
@@ -66017,7 +66874,7 @@ bep
 bep
 bep
 bep
-bep
+asi
 bep
 bep
 bjc
@@ -66032,7 +66889,7 @@ mzV
 mzV
 mzV
 pcI
-uvZ
+arv
 uvZ
 kcZ
 fOx
@@ -66040,7 +66897,7 @@ fOx
 fOx
 fOx
 fOx
-fOx
+ark
 fOx
 fOx
 fOx
@@ -66136,12 +66993,12 @@ aao
 dXK
 dXK
 wbY
-dQR
+awm
 dQR
 dQR
 dQR
 kfx
-aqL
+avY
 aqL
 aqL
 aqL
@@ -66358,7 +67215,7 @@ aqL
 gdK
 aqL
 aqL
-aqL
+avY
 aqL
 aqL
 asc
@@ -66393,7 +67250,7 @@ apo
 apo
 apo
 apo
-apo
+auO
 gbA
 fxe
 ovm
@@ -66401,7 +67258,7 @@ iOR
 apo
 gbA
 gbA
-gbA
+auN
 gbA
 apo
 aOU
@@ -66703,7 +67560,7 @@ aao
 aao
 aao
 aao
-phi
+ajn
 jrD
 jrD
 jrD
@@ -66773,13 +67630,13 @@ aao
 aao
 aao
 aqL
-aqL
+avY
 aqL
 aqL
 aqL
 lbh
 aad
-alJ
+awg
 akX
 aao
 aao
@@ -66835,7 +67692,7 @@ cYI
 aRp
 anT
 aTk
-aUk
+atW
 oCK
 jjR
 aXW
@@ -66874,7 +67731,7 @@ bes
 bes
 bes
 fEb
-vIe
+arV
 tHM
 mzV
 mzV
@@ -66916,10 +67773,10 @@ jrD
 aao
 aao
 aao
-tRI
-jrD
-jrD
-sus
+ajA
+ahZ
+ahZ
+ajD
 aao
 aao
 aao
@@ -66929,7 +67786,7 @@ aao
 aao
 aao
 aao
-sqj
+ajh
 jrD
 jrD
 oxp
@@ -67096,7 +67953,7 @@ mzV
 mzV
 mzV
 pvp
-mIr
+arA
 ktN
 aao
 aao
@@ -67107,7 +67964,7 @@ kSL
 fOx
 fOx
 fOx
-fOx
+ark
 fOx
 fOx
 aao
@@ -67142,10 +67999,10 @@ aao
 aao
 aao
 aao
-tRI
-jrD
-jrD
-oxp
+ajA
+ahZ
+ahZ
+ajo
 aao
 aao
 aao
@@ -67267,7 +68124,7 @@ sWt
 aOk
 aQu
 aTr
-aTq
+asZ
 aTq
 asv
 aXr
@@ -67293,7 +68150,7 @@ vIe
 vIe
 vIe
 vIe
-xOg
+asm
 vIe
 qId
 aZP
@@ -67301,7 +68158,7 @@ xOg
 vIe
 inN
 vIe
-tHM
+arS
 bes
 mzV
 mzV
@@ -67355,7 +68212,7 @@ aao
 aao
 aao
 aao
-tRI
+ajA
 jrD
 jrD
 oxp
@@ -67415,8 +68272,8 @@ aao
 aao
 cAf
 eWE
-aad
-aad
+avE
+avE
 acb
 abM
 aao
@@ -67688,7 +68545,7 @@ aCo
 aqU
 lcb
 haV
-etw
+atx
 etw
 etw
 gcs
@@ -67843,7 +68700,7 @@ aao
 abY
 dtX
 akX
-akX
+avW
 jSe
 aao
 aao
@@ -67935,7 +68792,7 @@ pCa
 bes
 tqg
 vIe
-vIe
+arV
 tHM
 vVZ
 aao
@@ -68071,7 +68928,7 @@ aao
 aao
 aao
 akX
-alH
+avA
 pnL
 aao
 ako
@@ -68089,7 +68946,7 @@ lQW
 apc
 avJ
 aku
-aBu
+auT
 arD
 arD
 aMk
@@ -68118,7 +68975,7 @@ aVr
 aVY
 aKP
 aSh
-aTr
+atl
 aTq
 aTq
 asv
@@ -68152,7 +69009,7 @@ xXV
 aqP
 vVZ
 rjw
-fCb
+arB
 aao
 fCb
 fCb
@@ -68276,7 +69133,7 @@ aao
 aao
 wMp
 akX
-akX
+avW
 akX
 akX
 wpf
@@ -68353,7 +69210,7 @@ bhp
 aLi
 asv
 kwQ
-beq
+asD
 bjm
 bes
 bhr
@@ -68388,7 +69245,7 @@ pgu
 pgu
 pgu
 pgu
-pgu
+ajI
 pgu
 aao
 aao
@@ -68435,7 +69292,7 @@ aao
 aao
 aao
 aao
-sqj
+ajh
 phi
 jrD
 oxp
@@ -68478,11 +69335,11 @@ aao
 aao
 aao
 akX
-hKM
+awr
 aad
 wMp
 akX
-akX
+avW
 cAf
 akX
 aao
@@ -68549,7 +69406,7 @@ aTq
 aTq
 aTq
 aTq
-aTq
+asZ
 aTq
 asv
 asv
@@ -68595,13 +69452,13 @@ vVZ
 aao
 aao
 aao
+ajZ
 kSL
-kSL
 fOx
 fOx
 fOx
 fOx
-fOx
+ajK
 fOx
 aao
 aao
@@ -68647,8 +69504,8 @@ phi
 phi
 phi
 phi
-phi
-jrD
+ajn
+aji
 jrD
 jrD
 vqY
@@ -68693,14 +69550,14 @@ aao
 alH
 cJG
 aad
-alJ
+awg
 akX
 akX
 vRR
 akX
 aao
 aao
-abr
+awb
 akZ
 akZ
 fhI
@@ -68708,7 +69565,7 @@ aad
 aad
 aad
 aad
-aad
+avE
 aad
 alJ
 akY
@@ -68751,7 +69608,7 @@ aPc
 aQk
 aIE
 anT
-lcb
+auG
 uxk
 aVs
 aKP
@@ -68770,13 +69627,13 @@ aSg
 aSg
 bep
 bep
+asi
 bep
 bep
 bep
 bep
 bep
-bep
-bep
+asi
 kIW
 bjc
 bjm
@@ -68807,14 +69664,14 @@ fCb
 vVZ
 aao
 aao
-fOx
-fOx
-kSL
-fOx
-fOx
-fOx
-fOx
-fOx
+ajN
+ajN
+ajY
+ajK
+ajK
+ajN
+ajN
+ajN
 fOx
 fOx
 aao
@@ -68860,11 +69717,11 @@ jrD
 jrD
 jrD
 jcR
-jrD
-jrD
-rnc
-vqY
-jrD
+aji
+aji
+ajg
+ajf
+ahZ
 aao
 aao
 aao
@@ -68918,7 +69775,7 @@ aad
 aad
 aad
 aad
-aad
+avE
 aad
 aad
 aad
@@ -68978,7 +69835,7 @@ aVq
 aQu
 aQu
 aQu
-aQu
+asQ
 aVq
 aVq
 beq
@@ -69013,21 +69870,21 @@ vVZ
 pcF
 vVZ
 fCb
-fCb
+arB
 fCb
 fCb
 iZA
 vVZ
 aao
-fOx
-fOx
+ajN
+ajN
 fOx
 kVS
 fOx
 dov
 fOx
-fOx
-fOx
+ajN
+ajN
 fOx
 oye
 aao
@@ -69128,7 +69985,7 @@ aao
 aao
 cJG
 aad
-aad
+avE
 aad
 aad
 oRs
@@ -69157,7 +70014,7 @@ ako
 xgm
 arD
 arD
-aMk
+auQ
 anU
 aCj
 aCo
@@ -69199,7 +70056,7 @@ beq
 beq
 beq
 beq
-beq
+asD
 beq
 beq
 bhq
@@ -69219,7 +70076,7 @@ vVZ
 fCb
 fCb
 fCb
-fCb
+arB
 fCb
 fCb
 aao
@@ -69426,7 +70283,7 @@ beq
 aao
 eGR
 bUJ
-xNa
+arY
 cSP
 myY
 kTs
@@ -69548,7 +70405,7 @@ aao
 abs
 aad
 aad
-aad
+avE
 alJ
 akX
 vRR
@@ -69560,7 +70417,7 @@ akX
 akX
 akY
 akX
-vRR
+avF
 akX
 aao
 aao
@@ -69577,7 +70434,7 @@ xHb
 aug
 akL
 xgm
-aCc
+auS
 aCc
 aCc
 aCc
@@ -69759,18 +70616,18 @@ aao
 aao
 aao
 aao
-abs
+arh
 abO
-aad
-tLt
-akY
-akX
-wpf
-aad
-aad
-alJ
-akX
-akX
+aqF
+aqV
+aqT
+aqS
+aqI
+aqF
+aqD
+aqA
+apY
+apY
 akX
 akX
 aao
@@ -69973,16 +70830,16 @@ aao
 aao
 aao
 aao
-abr
+are
 alJ
 akX
 buQ
 akX
 hKM
 aad
-aad
-tLt
-akX
+aqD
+aqB
+apY
 aao
 aao
 aao
@@ -70208,7 +71065,7 @@ aao
 aao
 tAW
 aqa
-aqa
+avq
 aqa
 aqa
 ata
@@ -70216,7 +71073,7 @@ ata
 ata
 aqa
 rzR
-aCc
+auS
 aCc
 pgh
 aao
@@ -70425,7 +71282,7 @@ aao
 aCc
 oFx
 aCc
-aCc
+auS
 aCc
 pLH
 aCc
@@ -70861,7 +71718,7 @@ aCc
 aCc
 aCc
 pLH
-bMz
+auR
 apo
 anW
 qsV
@@ -71093,7 +71950,7 @@ aEi
 aEi
 aEi
 aqx
-oCK
+auK
 mNP
 yfY
 aUk
@@ -71485,8 +72342,8 @@ tQw
 tQw
 tQw
 aao
-bQG
-vXJ
+aoS
+aow
 vXJ
 vXJ
 vXJ
@@ -71496,7 +72353,7 @@ kzF
 ivW
 vkf
 aCc
-pLH
+auX
 aCc
 aCc
 aCc
@@ -71565,12 +72422,12 @@ aao
 aao
 aao
 aao
+ajN
 fOx
 fOx
 fOx
-fOx
-fOx
-fOx
+ajN
+ajN
 aao
 aao
 aao
@@ -71699,8 +72556,8 @@ ahw
 tQw
 tQw
 idT
-vXJ
-vXJ
+aow
+aow
 vXJ
 vXJ
 vXJ
@@ -71734,7 +72591,7 @@ mIs
 aRu
 xiP
 gjN
-yfY
+auf
 aQu
 aUk
 aKP
@@ -71778,11 +72635,11 @@ aao
 aao
 aao
 aao
-qoj
-fOx
-fOx
-fOx
-fOx
+akx
+ajK
+ajK
+ajK
+ajN
 aao
 aao
 aao
@@ -71912,9 +72769,9 @@ ujC
 ujC
 tQw
 ukv
-bQG
-vXJ
-vXJ
+aoS
+aow
+aow
 aao
 aao
 aao
@@ -71926,7 +72783,7 @@ pLH
 pLH
 aCc
 aCc
-aCc
+auS
 aMk
 anW
 pyq
@@ -71981,10 +72838,10 @@ aao
 aao
 aao
 aao
-fOx
+ajN
 fOx
 kSL
-fOx
+ajN
 aao
 aao
 aao
@@ -72126,7 +72983,7 @@ ujC
 tQw
 tQw
 mda
-mda
+aoC
 aao
 aao
 aao
@@ -72194,10 +73051,10 @@ aao
 aao
 aao
 aao
-gCE
-gCE
-ecK
-gCE
+akC
+aly
+akN
+akC
 aao
 aao
 aao
@@ -72781,7 +73638,7 @@ aao
 rLM
 aMk
 cPh
-pbM
+auP
 apo
 qxo
 anW
@@ -73224,7 +74081,7 @@ aKP
 mUW
 aMR
 mgz
-mNP
+auI
 yfY
 aQu
 aVr
@@ -74295,7 +75152,7 @@ dWx
 rbs
 aIe
 mqO
-ntF
+atp
 jxj
 dvz
 dTB
@@ -74707,15 +75564,15 @@ gXp
 gXp
 gXp
 gXp
-gXp
-eMX
+ann
+amF
 aao
 aao
 aao
 aao
 dTB
 noQ
-mRz
+auJ
 sML
 ieW
 xaE
@@ -74920,8 +75777,8 @@ tQw
 xFZ
 tQw
 tQw
-tQw
-eFh
+amv
+amQ
 aao
 aao
 aao
@@ -74933,7 +75790,7 @@ sML
 bKV
 dTB
 rGD
-ntF
+atp
 jSt
 jbq
 cry
@@ -75133,7 +75990,7 @@ tQw
 ahw
 wQC
 tQw
-tQw
+amt
 tQw
 eMX
 aao
@@ -75346,7 +76203,7 @@ tQw
 tQw
 tQw
 xFZ
-tQw
+amt
 tQw
 eFh
 aao
@@ -75559,7 +76416,7 @@ aao
 tQw
 tQw
 tQw
-wQC
+anr
 tQw
 tQw
 aao
@@ -75770,9 +76627,9 @@ aao
 aao
 aao
 tQw
-tQw
-tQw
-gmN
+amv
+amv
+ans
 ahw
 tQw
 tQw
@@ -75984,8 +76841,8 @@ aao
 aao
 aao
 aao
-tQw
-tQw
+amv
+amv
 tQw
 tQw
 tQw
@@ -76434,7 +77291,7 @@ gpg
 gpg
 gCE
 gCE
-rAs
+amc
 rAs
 sfI
 aao
@@ -76647,7 +77504,7 @@ gCE
 gCE
 gCE
 gpg
-gCE
+aly
 gCE
 gCE
 rAs
@@ -76836,7 +77693,7 @@ aao
 anI
 anI
 anI
-anI
+anA
 anI
 anI
 nEv
@@ -76860,7 +77717,7 @@ aao
 aao
 gCE
 gCE
-gCE
+aly
 gCE
 gCE
 gCE
@@ -77049,7 +77906,7 @@ aao
 anI
 aIJ
 uaB
-uaB
+anC
 uaB
 aMq
 bJb
@@ -77072,8 +77929,8 @@ aao
 aao
 aao
 aao
-sON
-gCE
+amh
+akC
 gCE
 gCE
 gCE
@@ -77262,7 +78119,7 @@ aao
 anI
 aIK
 aJE
-aKQ
+anG
 aKQ
 hmm
 lqC
@@ -77285,8 +78142,8 @@ aao
 aao
 aao
 foB
-gCE
-gCE
+akC
+akC
 gCE
 bet
 gCE
@@ -77475,7 +78332,7 @@ aao
 anI
 aIK
 aJF
-anI
+anA
 anI
 anI
 tMA
@@ -77498,8 +78355,8 @@ aao
 aao
 aao
 aao
-usG
-gpg
+ami
+amf
 gpg
 gpg
 gCE
@@ -77904,7 +78761,7 @@ aJG
 anI
 aao
 aao
-tQw
+amv
 tQw
 tQw
 xFZ
@@ -78116,10 +78973,10 @@ aIK
 aJG
 anI
 aao
-wQC
-tQw
-tQw
-eFh
+amZ
+amv
+amt
+amo
 aao
 aao
 aao
@@ -78329,7 +79186,7 @@ aIM
 aJH
 anI
 aao
-wQC
+amZ
 tQw
 tQw
 tQw
@@ -82046,7 +82903,7 @@ izh
 izh
 izh
 izh
-hPS
+otb
 otb
 izh
 izh

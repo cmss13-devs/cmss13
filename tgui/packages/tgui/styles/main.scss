@@ -62,6 +62,7 @@
 @include meta.load-css('./interfaces/ChemMaster.scss');
 @include meta.load-css('./interfaces/BugReportForm.scss');
 @include meta.load-css('./interfaces/DropshipWeapons.scss');
+@include meta.load-css('./interfaces/DropshipCameraConsole.scss');
 @include meta.load-css('./interfaces/ElevatorControl.scss');
 @include meta.load-css('./interfaces/ExperimentConfigure.scss');
 @include meta.load-css('./interfaces/HairPicker.scss');
@@ -95,6 +96,7 @@
 @include meta.load-css('./interfaces/TacticalMap.scss');
 @include meta.load-css('./interfaces/StripMenu.scss');
 @include meta.load-css('./interfaces/CrewManifest.scss');
+@include meta.load-css('./interfaces/LateJoin.scss');
 
 // Layouts
 @include meta.load-css('./layouts/Layout.scss');

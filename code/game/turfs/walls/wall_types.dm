@@ -539,12 +539,40 @@
 	icon_state = "bone_resin"
 	walltype = WALL_BONE_RESIN
 	turf_flags = TURF_HULL
+	tiles_with = list(/turf/closed/wall/mineral/bone_resin)
+	blend_objects = list(/obj/structure/mineral_door/resin/bone_resin)
 
 /turf/closed/wall/mineral/bone_resin/k_series //mineral wall because, reasons bro.
 	desc = "A wall made of molted resin. Seems these yellow xenomorphs are fast builders."
 	color = "#ffff80"
 /turf/closed/wall/mineral/bone
 	is_weedable = NOT_WEEDABLE
+
+/// Variant of bone resin that larva can burrow through
+/turf/closed/wall/mineral/bone_resin/burrowable/attack_larva(mob/living/carbon/xenomorph/larva/user)
+	var/turf/destination = can_burrow_to(user)
+	if(destination)
+		to_chat(user, SPAN_NOTICE("We start to burrow through the other side."))
+		if(do_after(user, 2 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_CLIMBING))
+			user.forceMove(destination)
+		return
+	return ..()
+
+/turf/closed/wall/mineral/bone_resin/burrowable/proc/can_burrow_to(mob/living/carbon/xenomorph/larva/user)
+	var/direction = get_dir(user, src)
+	var/atom/current = user
+	for(var/i in 1 to 3)
+		current = get_step(current, direction)
+		if(istype(current, /turf/open))
+			return current
+		if(!istype(current, /turf/closed/wall/mineral/bone_resin/burrowable))
+			return null
+	return null
+
+/turf/closed/wall/mineral/bone_resin/burrowable/get_examine_text(mob/user)
+	. = ..()
+	if(isxeno(user))
+		. += SPAN_HELPFUL("We maybe could burrow through to the other side as a larva.")
 
 //Misc walls
 
@@ -611,6 +639,7 @@
 
 /turf/closed/wall/wood
 	name = "wood wall"
+	desc = "A large wooden wall used to separate rooms. It makes for a very cozy atmosphere."
 	icon = 'icons/turf/walls/wood.dmi'
 	icon_state = "wood"
 	walltype = WALL_WOOD
@@ -624,6 +653,42 @@
 		var/r1 = rand(0,10) //Make a random chance for this to happen
 		if(r1 >= 9)
 			overlays += image(icon, icon_state = "wood_variant")
+
+/turf/closed/wall/wood/plain
+	name = "plain wood wall"
+	icon = 'icons/turf/walls/wood_plain.dmi'
+	icon_state = "wood"
+	walltype = WALL_WOOD
+	baseturfs = /turf/open/floor/wood
+
+/turf/closed/wall/wood/blue
+	name = "blue wood wall"
+	icon = 'icons/turf/walls/wood_blue.dmi'
+	icon_state = "wood"
+	walltype = WALL_WOOD
+	baseturfs = /turf/open/floor/wood
+
+/turf/closed/wall/wood/green
+	name = "green wood wall"
+	icon = 'icons/turf/walls/wood_green.dmi'
+	icon_state = "wood"
+	walltype = WALL_WOOD
+	baseturfs = /turf/open/floor/wood
+
+/turf/closed/wall/wood/purple
+	name = "purple wood wall"
+	icon = 'icons/turf/walls/wood_purple.dmi'
+	icon_state = "wood"
+	walltype = WALL_WOOD
+	baseturfs = /turf/open/floor/wood
+
+/turf/closed/wall/wood/teal
+	name = "teal wood wall"
+	icon = 'icons/turf/walls/wood_teal.dmi'
+	icon_state = "wood"
+	walltype = WALL_WOOD
+	baseturfs = /turf/open/floor/wood
+
 
 //Colorable rocks. Looks like moonsand.
 
@@ -954,9 +1019,8 @@
 	if(!(turf_flags & TURF_HULL))
 		var/area/area = get_area(src)
 		area?.current_resin_count--
-	if(upper_wall)
+	if(!QDESTROYING(upper_wall))
 		upper_wall.dismantle_wall()
-		upper_wall = null
 	var/turf/above = SSmapping.get_turf_above(src)
 	while(above && istransparentturf(above))
 		above.update_vis_contents()
@@ -1044,14 +1108,15 @@
 
 /turf/closed/wall/resin/above/Destroy(force)
 	. = ..()
-	if(wall_below)
+	// Keep a local copy in case we accidentally destroy ourselves, or the proc will crash
+	var/turf/closed/wall/resin/wall_below = src.wall_below
+	var/obj/structure/mineral_door/resin/door_below = src.door_below
+	if(!QDESTROYING(wall_below)) // Don't cause a delete loop
 		wall_below.upper_wall = null
 		wall_below.dismantle_wall()
-		wall_below = null
 	if(door_below)
 		door_below.upper_wall = null
 		door_below.Dismantle(TRUE)
-		door_below = null
 	var/turf/above = SSmapping.get_turf_above(src)
 	if(above && istransparentturf(above))
 		above.update_vis_contents()
@@ -1146,14 +1211,6 @@
 	damage_cap = HEALTH_WALL_XENO_MEMBRANE
 	opacity = FALSE
 	alpha = 180
-
-/turf/closed/wall/resin/membrane/can_bombard(mob/living/carbon/xenomorph/X)
-	if(!istype(X))
-		return FALSE
-
-	var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
-
-	return hive.is_ally(X)
 
 /turf/closed/wall/resin/membrane/initialize_pass_flags(datum/pass_flags_container/PF)
 	..()
@@ -1316,7 +1373,10 @@
 		hivenumber = hive
 		set_hive_data(src, hive)
 	recalculate_structure()
-	update_tied_turf(loc)
+	if(!mapload)
+		update_tied_turf()
+	// COMSIG_MOVABLE_TURF_ENTERED to handle movement and ChangeTurf
+	RegisterSignal(src, COMSIG_MOVABLE_TURF_ENTERED, PROC_REF(update_tied_turf))
 	RegisterSignal(src, COMSIG_MOVABLE_XENO_START_PULLING, PROC_REF(allow_xeno_drag))
 	RegisterSignal(src, COMSIG_MOVABLE_PULLED, PROC_REF(continue_allowing_drag))
 
@@ -1427,20 +1487,17 @@
 
 	return ..()
 
-/obj/structure/alien/movable_wall/proc/update_tied_turf(turf/T)
-	SIGNAL_HANDLER
+/obj/structure/alien/movable_wall/proc/update_tied_turf()
+	SIGNAL_HANDLER // COMSIG_MOVABLE_TURF_ENTERED
 
-	if(!T)
+	if(!loc)
 		return
 
 	if(tied_turf)
-		UnregisterSignal(tied_turf, COMSIG_TURF_ENTER)
-	RegisterSignal(T, COMSIG_TURF_ENTER, PROC_REF(check_for_move))
-	tied_turf = T
+		UnregisterSignal(tied_turf, list(COMSIG_TURF_ENTER))
 
-/obj/structure/alien/movable_wall/forceMove(atom/dest)
-	. = ..()
-	update_tied_turf(loc)
+	tied_turf = loc
+	RegisterSignal(loc, COMSIG_TURF_ENTER, PROC_REF(check_for_move))
 
 /obj/structure/alien/movable_wall/proc/check_for_move(turf/T, atom/movable/mover)
 	if(group.next_push > world.time)
@@ -1450,7 +1507,7 @@
 
 	if(isxeno(mover))
 		var/mob/living/carbon/xenomorph/X = mover
-		if(X.hivenumber != hivenumber || X.throwing)
+		if(X.hivenumber != hivenumber || HAS_TRAIT(X, TRAIT_LAUNCHED))
 			return
 
 		if(X.pulling == src)
@@ -1518,13 +1575,17 @@
 		return
 
 	//Ineffective if someone is sitting on the wall
-	if(locate(/mob) in contents)
+	if(locate(/mob/living/carbon) in contents)
 		return ..()
 
 	if(!prob(chance_to_reflect))
 		if(proj_bullet.ammo.damage_type == BRUTE)
 			proj_bullet.damage *= brute_multiplier
 		return ..()
+
+	if(proj_bullet.damage_boosted)
+		proj_bullet.damage = proj_bullet.ammo.damage
+		proj_bullet.damage_boosted = 0
 
 	var/atom/target = proj_bullet.firer
 	if(!target)

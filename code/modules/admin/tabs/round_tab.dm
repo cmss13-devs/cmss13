@@ -141,6 +141,10 @@
 	if(!admin_holder)
 		return
 
+	if(!SSticker || SSticker.current_state == GAME_STATE_STARTUP)
+		to_chat(src, SPAN_WARNING("The game is still setting up, please try again later."))
+		return
+
 	var/roles[] = new
 	var/datum/job/selected_job
 
@@ -160,25 +164,38 @@
 
 	selected_job = GLOB.RoleAuthority.roles_by_name[role]
 
-	var/slot_type = tgui_input_list(src, "Modify roundstart or latejoin slots?", "Modify which slots?", list("Roundstart", "Latejoin"), 30 SECONDS)
-	if(!slot_type)
-		return
+	if(isnull(selected_job.scaled) && SSticker.current_state == GAME_STATE_PREGAME)
+		if(tgui_alert(src, "[selected_job.title] is overriden.\nAmount of roundstart slots available: [selected_job.spawn_positions]\nDo you want to reset the override?", "Reset job slot override?", list("Yes", "No"), 30 SECONDS) == "Yes")
+			if(SSticker.current_state != GAME_STATE_PREGAME)
+				to_chat(usr, SPAN_BOLDNOTICE("Resetting the job's slots is no longer available because the game has started."))
+				return
+			selected_job.spawn_positions = initial(selected_job.spawn_positions)
+			selected_job.total_positions = initial(selected_job.total_positions)
+			selected_job.scaled = initial(selected_job.scaled)
+			message_admins("[key_name(usr)] reset the override of job slots for [selected_job.title].")
+			return
 
-	var/tpos  = selected_job.spawn_positions
-	var/slot_number = tgui_input_number(src, "How many slots should [selected_job.title] have?\nCurrently taken slots: [selected_job.current_positions]\nTotal amount of slots opened this round: [selected_job.total_positions_so_far]\nAmount of roundstart slots available: [selected_job.spawn_positions]", "Number", tpos)
+	var/existing_positions = selected_job.total_positions
+	var/scaled_state = selected_job.scaled ? "Yes" : isnull(selected_job.scaled) ? "Forced False" : "No"
+	var/slot_number = tgui_input_number(src, "How many slots should [selected_job.title] have?\nCurrently taken slots: [selected_job.current_positions]\nTotal amount of slots opened this round: [selected_job.total_positions_so_far]\nAmount of roundstart slots available: [selected_job.spawn_positions]\nCurrently scaled? [scaled_state]", "Number of slots", existing_positions, min_value=-1)
 	if(isnull(slot_number))
 		return
 
-	if(slot_type == "Roundstart")
-		var/confirmation = tgui_alert(src, "Altering roundstart slots will disable automatic slot scaling, are you sure?", "Confirm?", list("Yes", "No"), 30 SECONDS)
-		if(!confirmation || (confirmation == "No"))
-			return
+	if(tgui_alert(src, "Altering slots will disable automatic slot scaling, are you sure?", "Confirm?", list("Yes", "No"), 30 SECONDS) != "Yes")
+		return
+
+	UNTIL(SSticker.current_state != GAME_STATE_SETTING_UP)
+
+	if(SSticker.current_state == GAME_STATE_PREGAME)
 		selected_job.spawn_positions = slot_number
-		selected_job.scaled = FALSE
-	else if(slot_type == "Latejoin")
+		selected_job.total_positions = slot_number
+		selected_job.scaled = null
+	else
 		if(!GLOB.RoleAuthority.modify_role(selected_job, slot_number))
 			to_chat(usr, SPAN_BOLDNOTICE("Can't set job slots to be less than amount of log-ins or you are setting amount of slots less than minimal. Free slots first."))
-	message_admins("[key_name(usr)] adjusted [slot_type] job slots of [selected_job.title] to be [slot_number].")
+			return
+		selected_job.scaled = null
+	message_admins("[key_name(usr)] adjusted job slots of [selected_job.title] to be [slot_number] [SSticker.current_state == GAME_STATE_PREGAME ? "during pregame" : "after roundstart"].")
 
 
 /client/proc/check_antagonists()
@@ -222,7 +239,6 @@
 	SSticker.force_ending = TRUE
 	SSticker.mode.round_finished = winstate
 
-	log_admin("[key_name(usr)] has made the round end early - [winstate].")
 	message_admins("[key_name(usr)] has made the round end early - [winstate].")
 	for(var/client/C in GLOB.admins)
 		to_chat(C, {"
@@ -292,14 +308,12 @@
 			admin_disabled_cdn_transport = null
 			SSassets.OnConfigLoad()
 			message_admins("[key_name_admin(usr)] re-enabled the CDN asset transport")
-			log_admin("[key_name(usr)] re-enabled the CDN asset transport")
 			return
 
 		to_chat(usr, SPAN_ADMINNOTICE("The CDN is not enabled!"))
 		if(alert(usr, "CDN asset transport is not enabled! If you're having issues with assets, you can also try disabling filename mutations.", "CDN asset transport is not enabled!", "Try disabling filename mutations", "Nevermind") == "Try disabling filename mutations")
 			SSassets.transport.dont_mutate_filenames = !SSassets.transport.dont_mutate_filenames
 			message_admins("[key_name_admin(usr)] [(SSassets.transport.dont_mutate_filenames ? "disabled" : "re-enabled")] asset filename transforms.")
-			log_admin("[key_name(usr)] [(SSassets.transport.dont_mutate_filenames ? "disabled" : "re-enabled")] asset filename transforms.")
 		return
 
 	admin_disabled_cdn_transport = current_transport
@@ -307,4 +321,3 @@
 	SSassets.OnConfigLoad()
 	SSassets.transport.dont_mutate_filenames = TRUE
 	message_admins("[key_name_admin(usr)] disabled CDN asset transport")
-	log_admin("[key_name(usr)] disabled CDN asset transport")

@@ -15,7 +15,7 @@
 	unacidable = TRUE
 
 /obj/structure/medical_supply_link/ex_act(severity, direction)
-	return FALSE
+	return
 
 /obj/structure/medical_supply_link/Initialize()
 	. = ..()
@@ -176,7 +176,7 @@
 		playsound(src, 'sound/items/Crowbar.ogg', 25, 1)
 		new /obj/item/stack/sheet/metal(loc)
 		if(supplies_remaining)
-			msg_admin_niche("[key_name(user)] deconstructed [src] with [supplies_remaining] [supply_descriptor] remaining in [get_area(src)] [ADMIN_JMP(loc)]", loc.x, loc.y, loc.z)
+			msg_admin_niche("[key_name(user)] deconstructed [src] with [supplies_remaining] [supply_descriptor] remaining in [ADMIN_VERBOSEJMP(src)]")
 		deconstruct(TRUE)
 		return
 
@@ -185,7 +185,7 @@
 /obj/structure/restock_cart/proc/healthcheck(mob/user)
 	if(health <= 0)
 		if(supplies_remaining && ishuman(user))
-			msg_admin_niche("[key_name(user)] destroyed [src] with [supplies_remaining] [supply_descriptor] remaining in [get_area(src)] [ADMIN_JMP(loc)]", loc.x, loc.y, loc.z)
+			msg_admin_niche("[key_name(user)] destroyed [src] with [supplies_remaining] [supply_descriptor] remaining in [ADMIN_VERBOSEJMP(src)]")
 		deconstruct(FALSE)
 
 /obj/structure/restock_cart/bullet_act(obj/projectile/Proj)
@@ -567,6 +567,8 @@
 		return
 	if(Check_WO())
 		return
+	if(istype(get_area(src), /area/forward_base))
+		return
 	var/turf/location = get_turf(src)
 	if(location && is_ground_level(location.z))
 		random_unstock()
@@ -751,7 +753,11 @@
 		list("Fire Extinguisher (portable)", 5, /obj/item/tool/extinguisher/mini, VENDOR_ITEM_REGULAR),
 		list("Ointment", floor(scale * 8), /obj/item/stack/medical/ointment, VENDOR_ITEM_REGULAR),
 		list("Roll of Gauze", floor(scale * 8), /obj/item/stack/medical/bruise_pack, VENDOR_ITEM_REGULAR),
-		list("Splints", floor(scale * 8), /obj/item/stack/medical/splint, VENDOR_ITEM_REGULAR)
+		list("Splints", floor(scale * 8), /obj/item/stack/medical/splint, VENDOR_ITEM_REGULAR),
+
+		list("MEDICHEW GUM", -1, null, null),
+		list("Caffeine Medichew", 6,/obj/item/storage/gum/medichew/caffeine, VENDOR_ITEM_REGULAR),
+		list("Nicotine Medichew", 6, /obj/item/storage/gum/medichew/nicotine, VENDOR_ITEM_REGULAR),
 	)
 
 /obj/structure/machinery/cm_vending/sorted/medical/marinemed/antag

@@ -3,8 +3,7 @@
 	title = JOB_INTEL
 	total_positions = 3
 	spawn_positions = 3
-	allow_additional = 1
-	scaled = 1
+	scaled = TRUE
 	supervisors = "the auxiliary support officer"
 	flags_startup_parameters = ROLE_ADD_TO_DEFAULT|ROLE_ADD_TO_SQUAD
 	gear_preset = /datum/equipment_preset/uscm/intel
@@ -13,26 +12,29 @@
 /datum/job/command/intel/set_spawn_positions(count)
 	spawn_positions = int_slot_formula(count)
 
-/datum/job/command/intel/get_total_positions(latejoin = 0)
-	var/positions = spawn_positions
-	if(latejoin)
-		positions = int_slot_formula(get_total_marines())
-		if(positions <= total_positions_so_far)
-			positions = total_positions_so_far
-		else
-			total_positions_so_far = positions
+/datum/job/command/intel/get_total_positions(latejoin)
+	var/normal_positions = ..()
+	var/positions = isnull(scaled) ? normal_positions : int_slot_formula(get_total_marines())
+
+	if(positions <= total_positions_so_far)
+		positions = total_positions_so_far
+	else
+		total_positions_so_far = positions
+
 	return positions
 
-/datum/job/command/intel/generate_entry_conditions(mob/living/M, whitelist_status)
+/datum/job/command/intel/generate_entry_conditions(mob/living/candidate, whitelist_status)
 	. = ..()
 	if(!islist(GLOB.marine_officers[JOB_INTEL]))
 		GLOB.marine_officers[JOB_INTEL] = list()
-	GLOB.marine_officers[JOB_INTEL] += M
-	RegisterSignal(M, COMSIG_PARENT_QDELETING, PROC_REF(cleanup_leader_candidate))
+	GLOB.marine_officers[JOB_INTEL] += candidate
+	RegisterSignal(candidate, COMSIG_PARENT_QDELETING, PROC_REF(cleanup_leader_candidate))
 
-/datum/job/command/intel/proc/cleanup_leader_candidate(mob/M)
+/datum/job/command/intel/proc/cleanup_leader_candidate(mob/candidate)
 	SIGNAL_HANDLER
-	GLOB.marine_officers[JOB_INTEL] -= M
+	GLOB.marine_officers[JOB_INTEL] -= candidate
+	if(!length(GLOB.marine_leaders[JOB_INTEL]))
+		qdel(GLOB.marine_leaders[JOB_INTEL])
 
 AddTimelock(/datum/job/command/intel, list(
 	JOB_SQUAD_ROLES = 5 HOURS

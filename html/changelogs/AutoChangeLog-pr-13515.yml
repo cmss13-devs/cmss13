@@ -1,0 +1,5 @@
+author: "KCartridge"
+delete-after: True
+changes:
+  - bugfix: "missing sprite for headset on hats"
+  - qol: "allows ear option for USCM headset"

@@ -78,6 +78,12 @@
 "aal" = (
 /turf/open/asphalt,
 /area/tyrargo/outdoors/colony_streets/south_west)
+"aam" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2 - USASF Airbase Anderson"
+	},
+/turf/open_space,
+/area/tyrargo/landing_zone_2)
 "aan" = (
 /obj/structure/surface/table/almayer{
 	color = "#EBD9B7"
@@ -332,6 +338,12 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating/plating_catwalk/prison,
 /area/tyrargo/indoors/sewer_treatment/ground)
+"abf" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1 - Firebase Charlie"
+	},
+/turf/open_space,
+/area/tyrargo/landing_zone_1)
 "abg" = (
 /obj/structure/prop/vehicles/tank/longstreet/ballistic/destroyed{
 	pixel_y = -33;
@@ -19299,12 +19311,6 @@
 	dir = 1
 	},
 /turf/open/auto_turf/tyrargo_grass/layer0_mud,
-/area/tyrargo/landing_zone_1)
-"aWu" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1 - Firebase Charlie"
-	},
-/turf/open/gm/dirt/dark_brown,
 /area/tyrargo/landing_zone_1)
 "aWv" = (
 /obj/structure/prop/tyrargo/boards/boards_1{
@@ -107131,12 +107137,6 @@
 	},
 /turf/open/floor/hybrisa/wood/greywood,
 /area/tyrargo/indoors/apartment/north_ground)
-"rus" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2 - USASF Airbase Anderson"
-	},
-/turf/open/floor/plating,
-/area/tyrargo/landing_zone_2)
 "rvh" = (
 /obj/effect/decal/cleanable/generic,
 /turf/open/asphalt/cement/cement1,
@@ -159725,7 +159725,7 @@ eCH
 eCH
 eCH
 eEc
-aWu
+eCH
 eCH
 eCH
 eCH
@@ -160934,7 +160934,7 @@ btt
 btt
 btt
 btt
-rus
+btt
 btt
 btt
 btt
@@ -204070,7 +204070,7 @@ cVd
 cVd
 cVd
 cVd
-cVd
+abf
 cVd
 cVd
 cVd
@@ -205279,7 +205279,7 @@ bto
 bto
 bto
 bto
-bto
+aam
 bto
 bto
 bto

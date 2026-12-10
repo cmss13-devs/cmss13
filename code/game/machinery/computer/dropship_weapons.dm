@@ -560,7 +560,7 @@
 			if(linked_shuttle.mode != SHUTTLE_CALL)
 				return FALSE
 			if(linked_shuttle.paradrop_signal)
-				clear_locked_turf_and_lock_aft()
+				linked_shuttle.clear_paradrop_target()
 				return TRUE
 			var/datum/cas_signal/sig = get_cas_signal(camera_target_id)
 			if(!sig)
@@ -585,12 +585,7 @@
 					paradrop_system.system_cooldown = world.time + 5 SECONDS
 					paradrop_system.visible_message(SPAN_NOTICE("[equipment] hums as it locks to a signal."))
 					break
-			linked_shuttle.paradrop_signal = sig
-			if(paradrop_system)
-				paradrop_system.on_signal_lock()
-			addtimer(CALLBACK(src, PROC_REF(open_aft_for_paradrop)), 2 SECONDS)
-			RegisterSignal(linked_shuttle.paradrop_signal, COMSIG_PARENT_QDELETING, PROC_REF(clear_locked_turf_and_lock_aft))
-			RegisterSignal(linked_shuttle, COMSIG_SHUTTLE_SETMODE, PROC_REF(clear_locked_turf_and_lock_aft))
+			linked_shuttle.lock_paradrop_target(sig, src, paradrop_system)
 			return TRUE
 
 		if("tacmap-ceiling-toggle")
@@ -623,26 +618,6 @@
 				return FALSE
 			setup_tacmap(user, tacmap_holder.map.target-1, tacmap_holder.map.drawing)
 			return TRUE
-
-/obj/structure/machinery/computer/dropship_weapons/proc/open_aft_for_paradrop()
-	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
-	if(!shuttle || !shuttle.paradrop_signal || shuttle.mode != SHUTTLE_CALL)
-		return
-	shuttle.door_control.control_doors("force-unlock", "aft", TRUE)
-
-/obj/structure/machinery/computer/dropship_weapons/proc/clear_locked_turf_and_lock_aft()
-	SIGNAL_HANDLER
-	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
-	if(!shuttle)
-		return
-	shuttle.door_control.control_doors("force-lock", "aft", TRUE)
-	visible_message(SPAN_WARNING("[src] displays an alert as it loses the paradrop target."))
-	for(var/obj/structure/dropship_equipment/paradrop_system/parad in shuttle.equipments)
-		parad.visible_message(SPAN_WARNING("[parad] displays an alert as it loses the paradrop target."))
-		parad.on_signal_lost()
-	UnregisterSignal(shuttle.paradrop_signal, COMSIG_PARENT_QDELETING)
-	UnregisterSignal(shuttle, COMSIG_SHUTTLE_SETMODE)
-	shuttle.paradrop_signal = null
 
 /obj/structure/machinery/computer/dropship_weapons/proc/get_weapon(eqp_tag)
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)

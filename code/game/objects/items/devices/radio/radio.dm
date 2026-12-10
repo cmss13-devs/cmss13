@@ -30,6 +30,7 @@
 
 	var/datum/radio_frequency/radio_connection
 	var/list/datum/radio_frequency/secure_radio_connections = new
+	var/list/hear_only_channels = list() /// Used for the hear_only encryption keys.
 
 /obj/item/device/radio/proc/set_frequency(new_frequency)
 	SSradio.remove_object(src, frequency)
@@ -103,15 +104,22 @@
 	data["freqlock"] = freqlock
 
 	var/list/radio_channels = list()
+	var/list/hear_radio_channels = list()
 
 	for(var/channel in channels)
 		var/channel_key = channel_to_prefix(channel)
 		radio_channels += list(list(
-			"name" = channel,
+			"name" = channel == RADIO_CHANNEL_ALMAYER ? get_frequency_name(PUB_FREQ) : channel,
 			"status" = channels[channel] & FREQ_LISTENING,
 			"hotkey" = channel_key))
 
+	for(var/hear_channel in hear_only_channels)
+		hear_radio_channels += list(list(
+			"name" = hear_channel == RADIO_CHANNEL_ALMAYER ? get_frequency_name(PUB_FREQ) : hear_channel,
+			"status" = hear_only_channels[hear_channel] & FREQ_LISTENING))
+
 	data["channels"] = radio_channels
+	data["hear_channels"] = hear_radio_channels
 
 	data["command"] = volume
 	data["useCommand"] = use_volume
@@ -147,13 +155,22 @@
 			. = TRUE
 		if("channel")
 			var/channel = params["channel"]
-			if(!(channel in channels))
-				return
-			if(channels[channel] & FREQ_LISTENING)
-				channels[channel] &= ~FREQ_LISTENING
+			if(channel == RADIO_CHANNEL_BUNKER && istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base))
+				channel = RADIO_CHANNEL_ALMAYER
+			if(channel in channels)
+				if(channels[channel] & FREQ_LISTENING)
+					channels[channel] &= ~FREQ_LISTENING
+				else
+					channels[channel] |= FREQ_LISTENING
+				. = TRUE
+			else if(channel in hear_only_channels)
+				if(hear_only_channels[channel] & FREQ_LISTENING)
+					hear_only_channels[channel] &= ~FREQ_LISTENING
+				else
+					hear_only_channels[channel] |= FREQ_LISTENING
+				. = TRUE
 			else
-				channels[channel] |= FREQ_LISTENING
-			. = TRUE
+				return
 		if("command")
 			use_volume = !use_volume
 			. = TRUE
@@ -221,6 +238,9 @@
 
 	var/turf/position = get_turf(src)
 	if(QDELETED(position))
+		return
+
+	if(connection.frequency == PUB_FREQ && istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && !istype(get_area(src), /area/forward_base) && !(is_reserved_level(position.z) && istype(get_area(src), /area/shuttle)))
 		return
 
 	//#### Tagging the signal with all appropriate identity values ####//
@@ -331,6 +351,9 @@
 
 
 /obj/item/device/radio/proc/receive_range(freq, level)
+	var/turf/position = get_turf(src)
+	if((freq ? freq : frequency) == PUB_FREQ && istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && !istype(get_area(src), /area/forward_base) && !(is_reserved_level(position?.z) && istype(get_area(src), /area/shuttle)))
+		return -1
 	// check if this radio can receive on the given frequency, and if so,
 	// what the range is in which mobs will hear the radio
 	// returns: -1 if can't receive, range otherwise
@@ -338,7 +361,6 @@
 	if(!listening)
 		return -1
 	if(!(0 in level))
-		var/turf/position = get_turf(src)
 		if(QDELETED(position))
 			return FALSE
 		var/receive_z = position.z
@@ -360,9 +382,15 @@
 	else
 		var/accept = (freq==frequency && listening)
 		if (!accept)
-			for (var/ch_name in channels)
+			for(var/ch_name in channels)
 				var/datum/radio_frequency/RF = secure_radio_connections[ch_name]
-				if (RF.frequency==freq && (channels[ch_name]&FREQ_LISTENING))
+				if(RF.frequency==freq && (channels[ch_name]&FREQ_LISTENING))
+					accept = 1
+					break
+		if(!accept)
+			for(var/ch_name in hear_only_channels)
+				var/datum/radio_frequency/RF = secure_radio_connections[ch_name]
+				if(RF.frequency==freq && (hear_only_channels[ch_name]&FREQ_LISTENING))
 					accept = 1
 					break
 		if (!accept)

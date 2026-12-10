@@ -111,6 +111,7 @@
 	alpha = 80
 	appearance_flags = RESET_ALPHA | TILE_BOUND | PIXEL_SCALE
 	garbage = FALSE
+	overlay_on_initialize = FALSE
 
 /obj/effect/decal/cleanable/cobweb2/dynamic/Initialize(mapload, targetdir, webscale = 1.0)
 	alpha += floor(webscale * 120)
@@ -181,9 +182,6 @@
 	if(H.species.name == "Human")
 		if(!H.shoes && prob(50))
 			H.contract_disease(new /datum/disease/black_goo)
-
-
-
 
 /obj/effect/decal/cleanable/mucus
 	name = "mucus"

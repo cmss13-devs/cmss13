@@ -417,18 +417,30 @@
 		if(!OldLoc)
 			return
 		var/mob/mob_thing = thing
-		var/area/old_area = get_area(OldLoc)
-		if(old_area == src)
+		var/area/new_area = get_area(mob_thing)
+		var/area/old_area = null
+		if(!isarea(OldLoc))
+			old_area = get_area(OldLoc)
+		else
+			old_area = OldLoc
+
+		if(old_area == src || !old_area)
 			return
+		SEND_SIGNAL(mob_thing, COMSIG_MOVABLE_ENTERED_AREA, old_area, new_area)
+
 		mob_thing?.client?.soundOutput?.update_ambience(src, null, TRUE)
 	else if(istype(thing, /obj/structure/machinery))
 		add_machine(thing)
 
-/area/Exited(atom/movable/thing)
+/area/Exited(atom/movable/thing, atom/newloc)
 	if(istype(thing, /obj/structure/machinery))
 		remove_machine(thing)
 	else if(ismob(thing))
+		var/area/new_area = get_area(newloc)
+		if(new_area == src)
+			return
 		var/mob/exiting_mob = thing
+		SEND_SIGNAL(src, COMSIG_AREA_MOB_EXITED, exiting_mob, new_area)
 		exiting_mob?.client?.soundOutput?.update_ambience(target_area = null, ambience_override = null, force_update = TRUE)
 
 /area/proc/add_machine(obj/structure/machinery/machine)

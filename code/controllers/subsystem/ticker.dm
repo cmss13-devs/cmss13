@@ -41,8 +41,6 @@ SUBSYSTEM_DEF(ticker)
 	// TODO: move this into mapview ss
 	var/toweractive = FALSE
 
-	var/list/minds = list()
-
 	var/automatic_delay_end = FALSE
 
 	///If we have already done tip of the round.
@@ -53,7 +51,7 @@ SUBSYSTEM_DEF(ticker)
 	var/tutorial_disabled = FALSE
 
 /datum/controller/subsystem/ticker/Initialize(timeofday)
-	load_mode()
+	log_game("Saved mode is '[GLOB.master_mode]'")
 
 	var/all_music = CONFIG_GET(keyed_list/lobby_music)
 	var/key = SAFEPICK(all_music)
@@ -112,6 +110,8 @@ SUBSYSTEM_DEF(ticker)
 			if(!roundend_check_paused && mode.check_finished(force_ending) || force_ending)
 				current_state = GAME_STATE_FINISHED
 				GLOB.ooc_allowed = TRUE
+				if(force_ending && (SSticker.mode.round_finished in list(MODE_INFESTATION_M_MAJOR, MODE_INFESTATION_M_MINOR))) //unforced endings call it themselves
+					GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNRISE) //the new sun
 				mode.declare_completion(force_ending)
 				REDIS_PUBLISH("byond.round", "type" = "round-complete", "round_name" = GLOB.round_statistics.round_name, "round_finished" = mode.round_finished)
 				flash_clients()
@@ -284,6 +284,8 @@ SUBSYSTEM_DEF(ticker)
 
 	GLOB.supply_controller.start_processing()
 	GLOB.supply_controller_upp.start_processing()
+	if(SSticker.mode.flags_round_type && MODE_SUNSET)
+		GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNSET)
 
 	for(var/i in GLOB.closet_list) //Set up special equipment for lockers and vendors, depending on gamemode
 		var/obj/structure/closet/C = i
@@ -363,7 +365,6 @@ SUBSYSTEM_DEF(ticker)
 		GLOB.master_mode = SSmapping.configs[GROUND_MAP].force_mode ? SSmapping.configs[GROUND_MAP].force_mode : mode
 	else
 		GLOB.master_mode = GAMEMODE_EXTENDED
-	log_game("Saved mode is '[GLOB.master_mode]'")
 
 
 /datum/controller/subsystem/ticker/proc/save_mode(the_mode)
@@ -385,8 +386,7 @@ SUBSYSTEM_DEF(ticker)
 	if(!delay)
 		delay = CONFIG_GET(number/round_end_countdown) * 10
 
-	var/skip_delay = check_rights()
-	if(delay_end && !skip_delay)
+	if(delay_end)
 		to_chat(world, SPAN_BOLDNOTICE("An admin has delayed the round end."))
 		return
 
@@ -395,7 +395,7 @@ SUBSYSTEM_DEF(ticker)
 	var/start_wait = world.time
 	sleep(delay - (world.time - start_wait))
 
-	if(delay_end && !skip_delay)
+	if(delay_end)
 		to_chat(world, SPAN_BOLDNOTICE("Reboot was cancelled by an admin."))
 		return
 

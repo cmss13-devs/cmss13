@@ -6,16 +6,22 @@
 
 /datum/surgery/bone_repair
 	name = "Bone Repair Surgery"
-	possible_locs = ALL_LIMBS
+	possible_locs = list("head","chest","l_leg","l_foot","r_leg","r_foot","l_arm","l_hand","r_arm","r_hand")
 	invasiveness = list(SURGERY_DEPTH_SHALLOW)
-	required_surgery_skill = SKILL_SURGERY_TRAINED
+	required_surgery_skill = SKILL_SURGERY_ASSISTANT
 	pain_reduction_required = PAIN_REDUCTION_HEAVY
 	steps = list(
-		/datum/surgery_step/clamp_bleeders_step, //oop i forgor, also cuz you can't clamp bleeders here, normally, for some reason
 		/datum/surgery_step/mend_bones,
+		/datum/surgery_step/clamp_bleeders_step, //why not
+		/datum/surgery_step/cauterize/abort, //bones can wait, someone has a larba about to burst
+		/datum/surgery_step/suture_incision/abort,
 		/datum/surgery_step/set_bones,
 	)
 	var/affected_bone //Used for messaging.
+
+/datum/surgery/bone_repair/groin
+	possible_locs = list("groin")
+	invasiveness = list(SURGERY_DEPTH_DEEP)
 
 /datum/surgery/bone_repair/New(surgery_target, surgery_location, surgery_limb)
 	..()
@@ -25,8 +31,11 @@
 				affected_bone = "ribs"
 			if("head")
 				affected_bone = "skull"
-			if("groin")
-				affected_bone = "pelvis"
+
+/datum/surgery/bone_repair/groin/New(surgery_target, surgery_location, surgery_limb)
+	..()
+	if(affected_limb)
+		affected_bone = "pelvis"
 
 /datum/surgery/bone_repair/can_start(mob/user, mob/living/carbon/patient, obj/limb/patient_limb, obj/item/tool)
 	return patient_limb.status & LIMB_BROKEN
@@ -38,8 +47,8 @@
 	desc = "repair the fractured bones"
 	tools = SURGERY_TOOLS_BONE_MEND
 	time = 3 SECONDS
-	preop_sound = 'sound/handling/clothingrustle1.ogg'
-	success_sound = 'sound/handling/bandage.ogg'
+	//preop_sound is handled in surgery_step/proc/use_custom_preop_sound in surgery_steps.dm
+	//success_sound is handled in surgery_step/proc/use_custom_success_sound in surgery_steps.dm
 	failure_sound = 'sound/surgery/organ2.ogg'
 
 //Use materials to repair bones, same as /datum/surgery_step/mend_encased
@@ -75,7 +84,6 @@
 				SPAN_NOTICE("[user] begins to drive reinforcing pins into [target]'s [surgery.affected_bone] with [tool]."))
 
 			target.custom_pain("You can feel something grinding in your [surgery.affected_bone]!", 1)
-			playsound(target.loc, 'sound/items/Screwdriver.ogg', 25, TRUE)
 	else
 		if(tool_type == /obj/item/tool/surgery/bonegel)
 			user.affected_message(target,
@@ -188,7 +196,7 @@
 	target.custom_pain("You feel your fractured bones shifting around in your [surgery.affected_limb.display_name]! It feels horrible!", 1)
 	log_interact(user, target, "[key_name(user)] attempted to begin setting bones in [key_name(target)]'s [surgery.affected_limb.display_name] with [tool].")
 
-/datum/surgery_step/set_bones/success(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/bone_repair/surgery)
+/datum/surgery_step/set_bones/success(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/bone_repair/surgery)
 	if(surgery.affected_bone)
 		user.affected_message(target,
 			SPAN_NOTICE("You set [target]'s [surgery.affected_bone]."),
@@ -206,6 +214,7 @@
 
 	surgery.affected_limb.status &= ~(LIMB_SPLINTED|LIMB_SPLINTED_INDESTRUCTIBLE|LIMB_BROKEN)
 	surgery.affected_limb.perma_injury = 0
+	target.update_surgery_overlays()
 	target.pain.recalculate_pain()
 	log_interact(user, target, "[key_name(user)] successfully set bones in [key_name(target)]'s [surgery.affected_limb.display_name] with [tool], ending [surgery].")
 

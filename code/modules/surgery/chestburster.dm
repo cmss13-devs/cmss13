@@ -10,7 +10,7 @@
 	possible_locs = list("chest")
 	invasiveness = list(SURGERY_DEPTH_DEEP)
 	pain_reduction_required = PAIN_REDUCTION_FULL
-	required_surgery_skill = SKILL_SURGERY_TRAINED
+	required_surgery_skill = SKILL_SURGERY_ASSISTANT
 	steps = list(
 		/datum/surgery_step/cut_larval_pseudoroots,
 		/datum/surgery_step/remove_larva,
@@ -168,8 +168,8 @@
 			SPAN_NOTICE("[user] tries to forcefully rip the writhing larva from your chest with \his [user.hand ? "left" : "right"] hand."),
 			SPAN_NOTICE("[user], with \his [user.hand ? "left" : "right"] hand, tries to forcefully rip the writhing larva from [target]'s chest!"))
 
-	to_chat(target, SPAN_HIGHDANGER("IT'S COMING OUT! BRACE YOURSELF!"))
-	if(target.stat == CONSCIOUS) //larba is fighting inside your chest
+	if(target.stat == CONSCIOUS)
+		to_chat(target, SPAN_WARNING("The pressure caused by the larva flailing in your chest is immense! You don't think you can take it!"))
 		target.emote("scream")
 
 	log_interact(user, target, "[key_name(user)] started to remove an embryo from [key_name(target)]'s ribcage.")
@@ -210,25 +210,26 @@
 		user.count_niche_stat(STATISTICS_NICHE_SURGERY_LARVA)
 		var/mob/living/carbon/xenomorph/larva/larba = locate() in target //the larva was fully grown, ready to burst.
 		if(larba)
-			larba.forceMove(target.loc)
+			larba.forceMove(get_turf(target))
 			qdel(embryo)
 			user.affected_message(target,
 				SPAN_HIGHDANGER("You removed the larva just in time, but it is fully grown and alive!"),
 				SPAN_HIGHDANGER("[user] removed the larva just in time, but it is fully grown and alive!"),
 				SPAN_HIGHDANGER("[user] removed the larva just in time, but it is fully grown and alive!"))
 		else
-			embryo.forceMove(target.loc)
+			embryo.forceMove(get_turf(target))
 			target.status_flags &= ~XENO_HOST
 
+		target.pain.recalculate_pain()
 		SEND_SIGNAL(user, COMSIG_HUMAN_REMOVED_A_LARVA)
 		log_interact(user, target, "[key_name(user)] removed an embryo from [key_name(target)]'s ribcage with [tool ? "[tool]" : "their [user.hand ? "left" : "right"] hand"], ending [surgery].")
 
 /datum/surgery_step/remove_larva/failure(mob/living/carbon/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
 	var/datum/internal_organ/impacted_organ = pick(surgery.affected_limb.internal_organs)
 	user.affected_message(target,
-		SPAN_WARNING("Your [user.hand ? "left" : "right"] hand slips, bruising [target]'s [impacted_organ.name] and wounding the larva, who spills acid over your hand and into \his [surgery.affected_limb.cavity]!"),
-		SPAN_WARNING("[user]'s [user.hand ? "left" : "right"] hand slips, bruising your [impacted_organ.name] and wounding the larva, who spills acid over \his hand and into your [surgery.affected_limb.cavity]!"),
-		SPAN_WARNING("[user]'s [user.hand ? "left" : "right"] hand slips and wounds the larva, who spills acid all over \his hand, [target]'s [impacted_organ.name] and \his [surgery.affected_limb.cavity]! "))
+		SPAN_WARNING("Your [user.hand ? "left" : "right"] hand slips, bruising [target]'s [impacted_organ.name] and wounding the larva, who spills acid over your hand and into the surgical site!"),
+		SPAN_WARNING("[user]'s [user.hand ? "left" : "right"] hand slips, bruising your [impacted_organ.name] and wounding the larva, who spills acid over \his hand and into the surgical site!"),
+		SPAN_WARNING("[user]'s [user.hand ? "left" : "right"] hand slips, bruising [target]'s [impacted_organ.name] and wounding the larva, who spills acid over the doctor's hand and into the surgical site!"))
 
 	if(target.stat == CONSCIOUS)
 		to_chat(target, SPAN_HIGHDANGER("Your [impacted_organ.name] burns like hell in your [surgery.affected_limb.cavity]!"))

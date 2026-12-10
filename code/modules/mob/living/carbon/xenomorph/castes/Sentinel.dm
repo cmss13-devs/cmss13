@@ -1,5 +1,17 @@
 /datum/caste_datum/sentinel
 	caste_type = XENO_CASTE_SENTINEL
+	playstyle = "Build neurotoxin on 1 target with spit and Toxic Slash. Draining Bite turns stacks into a longer knockdown, while Catalytic Shock Tailstab spends them for burn damage and can boost your speed and armor."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab/sentinel,
+		/datum/action/xeno_action/activable/corrosive_acid/weak,
+		/datum/action/xeno_action/activable/slowing_spit, //first macro
+		/datum/action/xeno_action/onclick/paralyzing_slash, //third macro
+		/datum/action/xeno_action/activable/draining_bite,
+	)
 	tier = 1
 
 	melee_damage_lower = XENO_DAMAGE_TIER_1
@@ -11,7 +23,7 @@
 	xeno_explosion_resistance = XENO_EXPLOSIVE_ARMOR_TIER_1
 	armor_deflection = XENO_NO_ARMOR
 	evasion = XENO_EVASION_NONE
-	speed = XENO_SPEED_TIER_8
+	speed = XENO_SPEED_HELLHOUND
 
 	caste_desc = "A weak ranged combat alien."
 	evolves_to = list(XENO_CASTE_SPITTER)
@@ -41,20 +53,11 @@
 	old_x = -12
 	xenonid_pixel_x = -9
 	tier = 1
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab/sentinel,
-		/datum/action/xeno_action/activable/corrosive_acid/weak,
-		/datum/action/xeno_action/activable/slowing_spit, //first macro
-		/datum/action/xeno_action/onclick/paralyzing_slash, //third macro
-		/datum/action/xeno_action/activable/draining_bite,
-	)
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
+
+	water_config = /datum/water_overlay_config/xeno/small/squatter
 
 	icon_xeno = 'icons/mob/xenos/castes/tier_1/sentinel.dmi'
 	icon_xenonid = 'icons/mob/xenonids/castes/tier_1/sentinel.dmi'
@@ -85,6 +88,37 @@
 	var/buffed_slashes = 0
 	var/increment_amount = 10
 
+	// Used by append_to_start()
+	var/slash_duration = 0
+	var/slash_duration_start_time = -1
+	var/tail_speed = 0
+	var/tail_armor = 0
+	var/tail_buff = FALSE
+
+/datum/behavior_delegate/sentinel_base/append_to_stat()
+	sentinel_ats()
+	. = list()
+	. += "Buffed Slashes: [buffed_slashes]/[max_buffed_slashes]"
+	. += "Walking Speed: +[tail_buff ? (tail_speed * 100) : 0]%"
+	. += "Armor Increase: +[tail_buff ? tail_armor : 0]"
+	if(slash_duration_start_time != -1)
+		. += "Buffed Slash Duration: [(slash_duration - (world.time - slash_duration_start_time)) / 10] Seconds."
+
+/datum/behavior_delegate/sentinel_base/proc/sentinel_ats()
+	var/datum/action/xeno_action/onclick/paralyzing_slash/ability_action = get_action(bound_xeno, /datum/action/xeno_action/onclick/paralyzing_slash)
+	slash_duration = ability_action.buff_duration
+
+	var/datum/action/xeno_action/activable/tail_stab/sentinel/tail_action = get_action(bound_xeno, /datum/action/xeno_action/activable/tail_stab/sentinel)
+	tail_speed = tail_action.minimal_speed_buff_amount
+	tail_armor = tail_action.minimal_armor_buff_amount
+	tail_buff = tail_action.tail_buffed
+
+/datum/behavior_delegate/sentinel_base/get_slash_icon_state()
+	return buffed_slashes ? "toxic_slash" : ..()
+
+/datum/behavior_delegate/sentinel_base/get_tail_strike_icon_state(default_state)
+	return buffed_slashes ? "toxic_slash_tail" : ..()
+
 /datum/behavior_delegate/sentinel_base/melee_attack_modify_damage(original_damage, mob/living/carbon/carbon_target)
 	if (!buffed_slashes)
 		return original_damage
@@ -102,7 +136,7 @@
 			return original_damage //species like zombies or synths are immune to neurotoxin
 		if (buffed_slashes)
 			to_chat(bound_xeno, SPAN_XENOHIGHDANGER("Our slash applied a large amount of neurotoxin!"))
-			to_chat(carbon_target, SPAN_XENOHIGHDANGER("You feel your muscles, as [bound_xeno] slashes you with its neurotoxin coated claws!"))
+			to_chat(carbon_target, SPAN_XENOHIGHDANGER("You feel yourself losing muscular control as [bound_xeno] slashes you with its neurotoxin coated claws!"))
 			var/datum/effects/sentinel_neuro_stacks/sns = null
 			for (var/datum/effects/sentinel_neuro_stacks/sentinel_neuro_stacks in human.effects_list)
 				sns = sentinel_neuro_stacks
@@ -117,6 +151,7 @@
 		var/datum/action/xeno_action/onclick/paralyzing_slash/ability = get_action(bound_xeno, /datum/action/xeno_action/onclick/paralyzing_slash)
 		if (ability && istype(ability))
 			ability.button.icon_state = "template_xeno"
+		slash_duration_start_time = -1
 	return original_damage
 
 /datum/behavior_delegate/sentinel_base/override_intent(mob/living/carbon/target_carbon)
@@ -132,8 +167,6 @@
 
 /datum/action/xeno_action/activable/slowing_spit/use_ability(atom/target)
 	var/mob/living/carbon/xenomorph/slowspit_user = owner
-	if(!slowspit_user.check_state())
-		return
 
 	if(!action_cooldown_check())
 		to_chat(src, SPAN_WARNING("We must wait for our spit glands to refill."))
@@ -144,11 +177,10 @@
 	if(!current_turf)
 		return
 
-	if (!check_and_use_plasma_owner())
-		return
+	XENO_ACTION_CHECK_USE_PLASMA(slowspit_user)
 
 	slowspit_user.visible_message(SPAN_XENOWARNING("[slowspit_user] spits at [target]!"),
-	SPAN_XENOWARNING("You spit at [target]!") )
+	SPAN_XENOWARNING("We spit at [target]!") )
 	var/sound_to_play = pick(1, 2) == 1 ? 'sound/voice/alien_spitacid.ogg' : 'sound/voice/alien_spitacid2.ogg'
 	playsound(slowspit_user.loc, sound_to_play, 25, 1)
 
@@ -164,11 +196,9 @@
 
 /datum/action/xeno_action/activable/scattered_spit/use_ability(atom/target)
 	var/mob/living/carbon/xenomorph/scatterspit_user = owner
-	if(!scatterspit_user.check_state())
-		return
 
 	if(!action_cooldown_check())
-		to_chat(src, SPAN_WARNING("We must wait for your spit glands to refill."))
+		to_chat(src, SPAN_WARNING("We must wait for our spit glands to refill."))
 		return
 
 	var/turf/current_turf = get_turf(scatterspit_user)
@@ -176,11 +206,10 @@
 	if(!current_turf)
 		return
 
-	if (!check_and_use_plasma_owner())
-		return
+	XENO_ACTION_CHECK_USE_PLASMA(scatterspit_user)
 
 	scatterspit_user.visible_message(SPAN_XENOWARNING("[scatterspit_user] spits at [target]!"),
-	SPAN_XENOWARNING("You spit at [target]!") )
+	SPAN_XENOWARNING("We spit at [target]!") )
 	var/sound_to_play = pick(1, 2) == 1 ? 'sound/voice/alien_spitacid.ogg' : 'sound/voice/alien_spitacid2.ogg'
 	playsound(scatterspit_user.loc, sound_to_play, 25, 1)
 
@@ -197,14 +226,10 @@
 /datum/action/xeno_action/onclick/paralyzing_slash/use_ability(atom/target)
 	var/mob/living/carbon/xenomorph/paraslash_user = owner
 
-	if (!istype(paraslash_user))
+	if(!istype(paraslash_user))
 		return
 
-	if (!action_cooldown_check())
-		return
-
-	if (!check_and_use_plasma_owner())
-		return
+	XENO_ACTION_CHECK_USE_PLASMA(paraslash_user)
 
 	var/datum/behavior_delegate/sentinel_base/behavior = paraslash_user.behavior_delegate
 	if (istype(behavior))
@@ -213,6 +238,7 @@
 	to_chat(paraslash_user, SPAN_XENOHIGHDANGER("Our next three slashes will apply neurotoxin!"))
 	button.icon_state = "template_active"
 
+	behavior.slash_duration_start_time = world.time
 	addtimer(CALLBACK(src, PROC_REF(unbuff_slash)), buff_duration)
 
 	apply_cooldown()
@@ -220,14 +246,15 @@
 
 /datum/action/xeno_action/onclick/paralyzing_slash/proc/unbuff_slash()
 	var/mob/living/carbon/xenomorph/unbuffslash_user = owner
-	if (!istype(unbuffslash_user))
+	if(!istype(unbuffslash_user))
 		return
 	var/datum/behavior_delegate/sentinel_base/behavior = unbuffslash_user.behavior_delegate
-	if (istype(behavior))
+	if(istype(behavior))
 		// In case slash has already landed
-		if (!behavior.buffed_slashes)
+		if(!behavior.buffed_slashes)
 			return
 		behavior.buffed_slashes = 0
+	behavior.slash_duration_start_time = -1
 
 	to_chat(unbuffslash_user, SPAN_XENODANGER("We have waited too long, our slash will no longer apply neurotoxin!"))
 	button.icon_state = "template_xeno"
@@ -237,8 +264,6 @@
 	var/mob/living/carbon/xenomorph/xeno = owner
 
 	if(!ishuman(target))
-		return
-	if(!action_cooldown_check())
 		return
 
 	var/mob/living/carbon/human/target_human = target
@@ -253,8 +278,7 @@
 		to_chat(xeno, SPAN_XENOHIGHDANGER("We can only drain bite an adjacent target!"))
 		return
 
-	if(!xeno.check_state())
-		return
+	XENO_ACTION_CHECK(xeno)
 
 	if(xeno.action_busy)
 		return

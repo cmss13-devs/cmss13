@@ -40,11 +40,9 @@
 //Those are dealt with in their caste files.
 /mob/living/carbon/xenomorph/get_status_tab_items()
 	. = ..()
-
-	. += "Name: [name]"
-
 	. += ""
 
+	. += "Name: [name]"
 	. += "Health: [floor(health)]/[floor(maxHealth)]"
 	. += "Armor: [floor(0.01*armor_integrity*armor_deflection)+(armor_deflection_buff-armor_deflection_debuff)]/[floor(armor_deflection)]"
 	. += "Plasma: [floor(plasma_stored)]/[floor(plasma_max)]"
@@ -55,17 +53,6 @@
 		shieldtotal += XS.amount
 
 	. += "Shield: [shieldtotal]"
-
-	if(selected_ability)
-		. += ""
-		. += "Selected Ability: [selected_ability.name]"
-		if(selected_ability.charges != NO_ACTION_CHARGES)
-			. += "Charges Left: [selected_ability.charges]"
-
-		if(selected_ability.cooldown_timer_id != TIMER_ID_NULL && client?.prefs.show_cooldown_messages)
-			. += "On Cooldown: [DisplayTimeText(timeleft(selected_ability.cooldown_timer_id))]"
-
-	. += ""
 
 	var/stored_evolution = floor(evolution_stored)
 	var/evolve_progress
@@ -177,14 +164,16 @@
 	return TRUE
 
 //Checks your plasma levels and gives a handy message.
-/mob/living/carbon/xenomorph/proc/check_plasma(value)
+/mob/living/carbon/xenomorph/proc/check_plasma(value, message)
 	if(stat)
-		to_chat(src, SPAN_WARNING("We cannot do this in our current state."))
+		if(message)
+			to_chat(src, SPAN_WARNING("We cannot do this in our current state."))
 		return FALSE
 
 	if(value)
 		if(plasma_stored < value)
-			to_chat(src, SPAN_WARNING("We do not have enough plasma to do this. We require [value] plasma but have only [plasma_stored] stored."))
+			if(message)
+				to_chat(src, SPAN_WARNING("We do not have enough plasma to do this. We require [value] plasma but have only [plasma_stored] stored."))
 			return FALSE
 	return TRUE
 
@@ -292,6 +281,7 @@
 	if(slowed && !superslowed)
 		. += XENO_SLOWED_AMOUNT
 
+	. += CONFIG_GET(number/alien_delay)
 	var/list/L = list("speed" = .)
 	SEND_SIGNAL(src, COMSIG_XENO_MOVEMENT_DELAY, L)
 	. = L["speed"]
@@ -468,7 +458,7 @@
 /mob/living/carbon/xenomorph/proc/check_alien_construction(turf/current_turf, check_blockers = TRUE, silent = FALSE, check_doors = TRUE, ignore_nest = FALSE)
 	var/has_obstacle
 	for(var/obj/O in current_turf)
-		if(istype(O, /obj/effect/alien/resin/design/speed_node) || istype(O, /obj/effect/alien/resin/design/cost_node) || istype(O, /obj/effect/alien/resin/design/construct_node))
+		if(istype(O, /obj/effect/alien/resin/design/speed_node) || istype(O, /obj/effect/alien/resin/design/cost_node) || istype(O, /obj/effect/alien/resin/design/construct_node) || istype(O, /obj/effect/alien/resin/building_node))
 			continue
 		if(check_blockers && istype(O, /obj/effect/build_blocker))
 			var/obj/effect/build_blocker/bb = O
@@ -481,10 +471,19 @@
 					to_chat(src, SPAN_WARNING("[O] is blocking the resin! There's not enough space to build that here."))
 				return
 		if(istype(O, /obj/item/clothing/mask/facehugger))
-			if(!silent)
-				to_chat(src, SPAN_WARNING("There is a little one here already. Best move it."))
-			return
+			var/obj/item/clothing/mask/facehugger/blocking_hugger = O
+			if(blocking_hugger.stat != DEAD)
+				if(!silent)
+					to_chat(src, SPAN_WARNING("There is a little one here already. Best move it."))
+				return
 		if(istype(O, /obj/effect/alien/egg))
+			var/obj/effect/alien/egg/eggo = O
+			if(eggo.status == EGG_DESTROYED || eggo.status == EGG_BURST)
+				var/obj/effect/alien/weeds/weeds_on_turf = current_turf.weeds
+				if(weeds_on_turf)
+					to_chat(src, SPAN_NOTICE("You influence the [weeds_on_turf] to consume the remains of [eggo]."))
+					playsound(weeds_on_turf, "alien_resin_break", 25)
+					qdel(eggo)
 			if(!silent)
 				to_chat(src, SPAN_WARNING("There's already an egg."))
 			return

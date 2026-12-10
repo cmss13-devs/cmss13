@@ -1,4 +1,13 @@
 /datum/action/xeno_action
+	/// Player-facing explanation shown when comparing strain abilities.
+	var/ability_description
+	/// Grabs the ability stats for a datum/xeno_ability_stats
+	var/ability_stats_type
+	/// Representative sprite.
+	var/preview_icon_file
+	var/preview_icon_state
+	/// Equivalent ability when a subtype only changes the macro slot.
+	var/preview_as
 	icon_file = 'icons/mob/hud/actions_xeno.dmi'
 	button_icon_state = "template_xeno"
 	var/plasma_cost = 0
@@ -13,11 +22,15 @@
 	var/cooldown_message = null
 	var/no_cooldown_msg = FALSE
 
-	var/cooldown_timer_id = TIMER_ID_NULL // holds our timer ID
+	var/cooldown_timer_id = TIMER_ID_NULL // holds cooldown timer ID
 
 	// Track state so we can effectively REDUCE xeno_cooldown by removing and replacing timers.
 	var/current_cooldown_start_time = 0
 	var/current_cooldown_duration = 0
+
+	var/duration_timer_id = TIMER_ID_NULL // holds duration timer ID
+	var/current_duration_start_time = 0
+	var/current_duration_duration = 0
 
 	// Charging
 	/// When set, an ability has to be charged up by being the active ability before it can be used
@@ -29,6 +42,9 @@
 
 	/// Should the ability trigger an acid overlay for their respective caste upon action selection and deselection.
 	var/ability_uses_acid_overlay = FALSE
+
+	/// When set to TRUE, it will change button visual to "yellow" frame, remember to add FALSE later to stop.
+	var/display_buffed = FALSE
 
 /datum/action/xeno_action/New(Target, override_icon_state)
 	. = ..()
@@ -43,6 +59,9 @@
 	. = ..()
 
 /datum/action/xeno_action/process(delta_time)
+	if(duration_timer_id != TIMER_ID_NULL)
+		return update_duration_visual()
+
 	return update_cooldown_visual()
 
 /datum/action/xeno_action/proc/remove_charge()
@@ -83,6 +102,7 @@
 	var/mob/living/carbon/xenomorph/xeno = owner
 	if(xeno && !xeno.is_mob_incapacitated() && !HAS_TRAIT(xeno, TRAIT_DAZED) && xeno.body_position == STANDING_UP && !xeno.buckled && xeno.plasma_stored >= plasma_cost)
 		return TRUE
+	return FALSE
 
 /datum/action/xeno_action/give_to(mob/living/living)
 	..()
@@ -92,6 +112,7 @@
 /datum/action/xeno_action/update_button_icon()
 	if(!button)
 		return
+	button.icon_state = visual_button_upgrade(button.icon_state)
 	if(!can_use_action())
 		button.color = rgb(128,0,0,128)
 	else if(!action_cooldown_check())
@@ -101,6 +122,21 @@
 			button.color = rgb(240,180,0,200)
 	else
 		button.color = rgb(255,255,255,255)
+
+/// Used to display "upgraded" icon or overlay on button to visually indicate that ability A is powered by ability B.
+/datum/action/xeno_action/proc/visual_button_upgrade(current_icon_state)
+	current_icon_state = remove_upgrade_button_suffix(current_icon_state, "_buffed")
+
+	if(!display_buffed)
+		return current_icon_state
+
+	return "[current_icon_state]_buffed"
+
+/datum/action/xeno_action/proc/remove_upgrade_button_suffix(current_icon_state, suffix)
+	if(copytext(current_icon_state, length(current_icon_state) - length(suffix) + 1) != suffix)
+		return current_icon_state
+
+	return copytext(current_icon_state, 1, length(current_icon_state) - length(suffix) + 1)
 
 // Helper proc that checks and uses plasma if possible, returning TRUE
 // if the use was successful
@@ -201,6 +237,7 @@
 		if(ability_uses_acid_overlay && !xeno.resting && xeno.stat != DEAD)
 			if(!HAS_TRAIT(xeno, TRAIT_FLOORED))
 				xeno.overlays |= xeno.acid_overlay
+	update_button_icon()
 
 
 // Called when a different action is clicked on and this one is deselected.
@@ -209,6 +246,7 @@
 	if(ability_uses_acid_overlay)
 		xeno.overlays -= xeno.acid_overlay
 	button.icon_state = "template_xeno"
+	update_button_icon()
 
 /datum/action/xeno_action/activable/remove_from(mob/living/carbon/xenomorph/xeno)
 	..()
@@ -472,13 +510,42 @@
 	if(action_start_message)
 		to_chat(owner, SPAN_NOTICE(action_start_message))
 
+///Use to display duration time of active ability.
+/datum/action/xeno_action/proc/start_duration_display(duration)
+	if(duration_timer_id != TIMER_ID_NULL)
+		deltimer(duration_timer_id)
+		duration_timer_id = TIMER_ID_NULL
+
+	duration_timer_id = addtimer(CALLBACK(src, PROC_REF(end_duration_display)), duration, TIMER_STOPPABLE)
+
+	current_duration_start_time = world.time
+	current_duration_duration = duration
+
+	START_PROCESSING(SSfasteffects, src)
+
+///Use to stop display duration time of active ability.
+/datum/action/xeno_action/proc/end_duration_display()
+	if(duration_timer_id != TIMER_ID_NULL)
+		deltimer(duration_timer_id)
+		duration_timer_id = TIMER_ID_NULL
+	current_duration_start_time = 0
+	current_duration_duration = 0
+
+	update_button_icon()
+
+/datum/action/xeno_action/proc/update_duration_visual()
+	var/time_left = max(current_duration_start_time + current_duration_duration - world.time, 0)
+	if(!owner || time_left <= 0 || duration_timer_id == TIMER_ID_NULL)
+		button.set_maptext()
+		return PROCESS_KILL
+	button.set_maptext(SMALL_FONTS(7, round(time_left/10, 0.1)), 4, 4)
+
 /datum/action/xeno_action/proc/update_cooldown_visual()
 	var/time_left = max(current_cooldown_start_time + current_cooldown_duration - world.time, 0)
 	if(!owner || time_left <= 0 || cooldown_timer_id == TIMER_ID_NULL)
 		button.set_maptext()
 		return PROCESS_KILL
-	else
-		button.set_maptext(SMALL_FONTS(7, round(time_left/10, 0.1)), 4, 4)
+	button.set_maptext(SMALL_FONTS_COLOR(7, round(time_left/10, 0.1), "#fffb00"), 4, 4)
 
 /datum/action/xeno_action/proc/on_select(mob/user)
 	return
@@ -486,5 +553,111 @@
 /datum/action/xeno_action/proc/on_deselect(mob/user)
 	return
 
-#define XENO_ACTION_CHECK(X) if(!X.check_state() || !action_cooldown_check() || !check_plasma_owner(src.plasma_cost)) return
-#define XENO_ACTION_CHECK_USE_PLASMA(X) if(!X.check_state() || !action_cooldown_check() || !check_and_use_plasma_owner(src.plasma_cost)) return
+/// Type previews and real abilities share the same typed stat declarations
+/proc/get_xeno_ability_stats(datum/action/xeno_action/ability)
+	var/stats_type = initial(ability.ability_stats_type)
+	if(!stats_type)
+		return list()
+	var/datum/xeno_ability_stats/formatter = new stats_type
+	var/list/stats = formatter.get_stats(ability)
+	qdel(formatter)
+	return stats
+
+/// Compatibility for action button descriptions
+/proc/get_xeno_ability_description(datum/action/xeno_action/ability, structured = FALSE)
+	var/description = XENO_ABILITY_VALUE(ability, ability_description)
+	var/list/stats = get_xeno_ability_stats(ability)
+	if(!length(stats))
+		return description
+	var/list/parts = list(description)
+	for(var/list/stat as anything in stats)
+		parts += "\n[stat["label"]]: "
+		parts += stat["parts"]
+	if(structured)
+		return parts
+	var/list/text_parts = list()
+	for(var/part in parts)
+		if(islist(part))
+			var/list/value_part = part
+			text_parts += value_part["text"]
+		else
+			text_parts += part
+	return jointext(text_parts, "")
+
+/datum/action/xeno_action/proc/get_description()
+	return get_xeno_ability_description(src)
+
+/datum/xeno_ability_stats/proc/get_stats(datum/action/xeno_action/ability)
+	return list()
+
+/// A complete stat row
+/proc/xeno_stat_row(label, list/parts)
+	return list("label" = label, "parts" = parts)
+
+/// Numeric values
+/proc/xeno_description_value(value, kind = null)
+	return list("text" = "[value]", "kind" = kind)
+
+/// Melee based attacks
+/datum/xeno_ability_stats/proc/melee_damage(datum/action/xeno_action/ability, datum/caste_datum/caste_type, use_caste_upper = FALSE)
+	var/lower = initial(caste_type.melee_damage_lower)
+	var/upper = initial(caste_type.melee_damage_upper)
+	if(!ispath(ability) && isxeno(ability.owner))
+		var/mob/living/carbon/xenomorph/xeno = ability.owner
+		lower = xeno.melee_damage_lower
+		upper = use_caste_upper ? xeno.caste.melee_damage_upper : xeno.melee_damage_upper
+	if(use_caste_upper || lower == upper)
+		return list(xeno_description_value(upper, "brute"))
+	return list(xeno_description_value(lower, "brute"), " to ", xeno_description_value(upper, "brute"))
+
+/// Acid puddle values per application
+/datum/xeno_ability_stats/proc/spray_stats(obj/effect/xenomorph/spray/spray)
+	var/list/rows = list(
+		XENO_STAT_VALUE("Initial splash bonus burn damage", initial(spray.initial_hit_damage), "burn", "."),
+		XENO_STAT_VALUE("Standing contact burn damage", initial(spray.damage_amount) * initial(spray.standing_damage_multiplier) * 2, "burn", "."),
+		XENO_STAT_VALUE("Prone burn damage per application", initial(spray.damage_amount) * initial(spray.prone_damage_multiplier), "burn", "."),
+		XENO_STAT_VALUE("Puddle lifetime", initial(spray.time_to_live) * 0.1, null, "s."),
+	)
+	if(initial(spray.stun_duration))
+		rows += list(XENO_STAT_VALUE("Knockdown", initial(spray.stun_duration) * GLOBAL_STATUS_MULTIPLIER * 0.1, "crowd_control", "s."))
+	return rows
+
+/datum/xeno_ability_stats/proc/praetorian_acid_stats()
+	return list(
+		XENO_STAT_VALUE("Acid stacks to burst", /datum/effects/prae_acid_stacks::max_stacks, null, "."),
+		XENO_STAT_VALUE("Acid stack burst burn damage", /datum/effects/prae_acid_stacks::proc_damage, "burn", "."),
+	)
+
+/// Baseline action costs and timing
+/proc/get_xeno_ability_costs(datum/action/xeno_action/ability)
+	var/plasma = ispath(ability) ? initial(ability.plasma_cost) : ability.plasma_cost
+	var/cooldown = ispath(ability) ? initial(ability.xeno_cooldown) : ability.xeno_cooldown
+	var/charge = ispath(ability) ? initial(ability.charge_time) : ability.charge_time
+	var/list/parts = list()
+	if(plasma > 0)
+		parts += list(XENO_STAT_VALUE("Base plasma cost", plasma, "plasma", "."))
+	if(cooldown > 0)
+		parts += list(XENO_STAT_VALUE("Base cooldown", cooldown * 0.1, null, "s."))
+	if(charge > 0)
+		parts += list(XENO_STAT_VALUE("Charge time", charge * 0.1, null, "s."))
+	return parts
+
+/// Projectile stats for xeno ammo types
+/datum/xeno_ability_stats/proc/projectile_stats(datum/ammo/ammo)
+	var/damage = initial(ammo.damage)
+	var/range = initial(ammo.max_range)
+	var/damage_kind
+	switch(initial(ammo.damage_type))
+		if(BRUTE)
+			damage_kind = "brute"
+		if(BURN)
+			damage_kind = "burn"
+		if(TOX)
+			damage_kind = "toxin"
+		if(OXY)
+			damage_kind = "oxygen"
+	var/list/parts = list()
+	if(damage > 0)
+		parts += list(XENO_STAT_VALUE("Base [damage_kind || "projectile"] damage per projectile", damage, damage_kind, "."))
+	parts += list(XENO_STAT_VALUE("Projectile range", range, null, " tiles."))
+	return parts

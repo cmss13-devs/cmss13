@@ -395,7 +395,7 @@
 			postscript += " [SPAN_BOLD("(<a href='byond://?src=\ref[src];remove_splint=[org.name]'><span class='corp_label_red'>SPLINTED</a>)")]"
 
 		if(org.status & LIMB_THIRD_DEGREE_BURNS)
-			postscript += " [SPAN_BOLD("(SEVERE BURNS)")]"
+			postscript += " [SPAN_BOLD("(SEVERE BURN)")]"
 		if(org.status & LIMB_ESCHAR)
 			postscript += " [SPAN_BOLD("(ESCHAR)")]"
 

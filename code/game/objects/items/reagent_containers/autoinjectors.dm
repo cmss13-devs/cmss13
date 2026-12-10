@@ -696,8 +696,8 @@
 	if(reagents && reagents.reagent_list)
 		if(uses_left > 0)
 			if(HAS_TRAIT(user, TRAIT_YAUTJA_TECH))
-				. += SPAN_NOTICE("It injects its entire payload of a special life-giving essence your kind calls 'Thwei.'")
-				. += SPAN_HELPFUL("You instinctively know better than to inject more than one of these.")
+				. += SPAN_NOTICE("It injects its entire payload of [injectVOL]u a special life-giving essence your kind calls 'Thwei.'")
+				. += SPAN_HELPFUL("You instinctively know to avoid overdose you must not inject this more than once.")
 	else
 		if(HAS_TRAIT(user, TRAIT_YAUTJA_TECH))
 			. += SPAN_WARNING("It is spent and it will soon disintegrate.")
@@ -711,7 +711,7 @@
 	if(HAS_TRAIT(user, TRAIT_YAUTJA_TECH))
 		..()
 	else
-		to_chat(user, SPAN_DANGER("You have no idea where or how to inject [src]."))
+		to_chat(user, SPAN_DANGER("You do not know what this [src] is or what to do with it."))
 
 	if(uses_left == 0)
 		addtimer(CALLBACK(src, PROC_REF(remove_crystal)), 120 SECONDS)

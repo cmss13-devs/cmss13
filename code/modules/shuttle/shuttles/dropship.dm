@@ -524,11 +524,6 @@
 
 /obj/docking_port/stationary/marine_dropship/Destroy()
 	. = ..()
-	for(var/obj/structure/machinery/landinglight/light in landing_lights)
-		light.linked_port = null
-	if(landing_lights)
-		landing_lights.Cut()
-	landing_lights = null // We didn't make them, so lets leave them
 	for(var/obj/structure/machinery/computer/shuttle/dropship/flight/flight_console in GLOB.machines)
 		flight_console.compatible_landing_zones -= src
 

@@ -1448,11 +1448,11 @@
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
-/obj/structure/droppod/container/personnel,
+/obj/structure/largecrate/random/case/small,
 /turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "cK" = (
-/obj/structure/droppod/container/personnel,
+/obj/structure/powerloader_wreckage,
 /turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "cL" = (
@@ -1975,14 +1975,12 @@
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "dB" = (
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dC" = (
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dD" = (
@@ -2013,7 +2011,6 @@
 	light_color = "#dae2ff";
 	light_power = 0.7
 	},
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dH" = (
@@ -2053,7 +2050,6 @@
 	light_color = "#dae2ff";
 	light_power = 0.7
 	},
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dL" = (
@@ -2129,7 +2125,6 @@
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dQ" = (
@@ -2689,6 +2684,14 @@
 	},
 /turf/open/floor/almayer/mono,
 /area/golden_arrow)
+"fP" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "E";
+	pixel_x = 1
+	},
+/obj/structure/largecrate/random/secure,
+/turf/open/floor/almayer/plate,
+/area/golden_arrow)
 "fR" = (
 /obj/structure/prop/almayer/ai_wallmonitor/east,
 /turf/open/floor/almayer/aicore/glowing,
@@ -3171,6 +3174,10 @@
 	dir = 8
 	},
 /turf/open/floor/almayer/mono,
+/area/golden_arrow)
+"hT" = (
+/obj/vehicle/powerloader,
+/turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "hY" = (
 /obj/structure/disposalpipe/segment{
@@ -9545,6 +9552,17 @@
 	},
 /turf/open/floor/almayer/cargo_arrow/east,
 /area/golden_arrow)
+"Ea" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "SE-out";
+	pixel_x = 1
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "W"
+	},
+/obj/structure/largecrate/random/secure,
+/turf/open/floor/almayer/plate,
+/area/golden_arrow)
 "Ed" = (
 /obj/structure/machinery/light/double/blue{
 	dir = 1;
@@ -10499,6 +10517,21 @@
 	icon_state = "2-8"
 	},
 /turf/open/floor/almayer/flooredgesmooth,
+/area/golden_arrow)
+"Ho" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "NE-out";
+	pixel_x = 1;
+	pixel_y = 1
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "W"
+	},
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/largecrate/random/case/double,
+/turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "Hq" = (
 /obj/structure/surface/table/almayer,
@@ -20445,7 +20478,7 @@ ks
 cr
 TH
 Cf
-kZ
+fP
 ZR
 WN
 ZR
@@ -20541,7 +20574,7 @@ Kv
 RK
 ZR
 ZR
-cK
+hT
 hK
 EQ
 AQ
@@ -20571,13 +20604,13 @@ ZR
 ZR
 WN
 ZR
-cJ
+ro
 pI
 Xy
 pV
 gT
 VG
-cJ
+ro
 ZR
 uF
 uF
@@ -20751,7 +20784,7 @@ kt
 lp
 Db
 UE
-cJ
+ro
 ZR
 WN
 ZR
@@ -20775,13 +20808,13 @@ dA
 ZR
 WN
 ZR
-cK
+xV
 hK
 XS
 CS
 Db
 VG
-cK
+xV
 ZR
 uF
 uF
@@ -20847,13 +20880,13 @@ wg
 qv
 qv
 ZR
-qJ
+Ea
 ac
 cB
 yK
 Gz
 GA
-nD
+Ho
 ZR
 WN
 ZR
@@ -20954,7 +20987,7 @@ Az
 Nd
 ih
 Nd
-dj
+Nd
 ZR
 ZR
 WN
@@ -24009,13 +24042,13 @@ ZR
 uF
 uF
 ZR
-cK
+xV
 hK
 Xy
 CS
 gT
 VG
-cJ
+ro
 ZR
 ZR
 tT
@@ -24039,13 +24072,13 @@ gK
 aJ
 ZR
 ZR
-cJ
+ro
 hK
 Xy
 CS
 gT
 VG
-cJ
+ro
 ZR
 uF
 uF
@@ -24213,13 +24246,13 @@ uF
 uF
 uF
 ZR
-cK
+xV
 hK
 XS
 pV
 Db
 uC
-cK
+xV
 ZR
 ZR
 pT
@@ -24243,13 +24276,13 @@ Qp
 Do
 ZR
 ZR
-cK
+xV
 hK
 Xy
 pV
 Db
 uC
-cK
+xV
 ZR
 uF
 uF

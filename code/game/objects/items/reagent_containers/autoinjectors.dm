@@ -3,7 +3,7 @@
 	var/chemname = "inaprovaline"
 	var/autoinjector_type = "autoinjector" //referencing the icon state name in syringe.dmi
 	//desc = "A rapid and safe way to administer small amounts of drugs by untrained or trained personnel."
-	desc = "An autoinjector that injects an emergency oxygen stabilizer for critical patients."
+	desc = "You're not supposed to see this placeholder autoinjector. It was either mapped in or spawned in by mistake. Ahelp and report it."
 	icon_state = "empty"
 	item_state = "autoinjector"
 	item_state_slots = list(WEAR_AS_GARB = "injector")
@@ -21,6 +21,9 @@
 	starting_vial = null
 	transparent = FALSE
 	skilllock = SKILL_MEDICAL_DEFAULT
+	//an identifier for where an autoinjector can be refilled. If 1, it's only refillable at Wey-Meds. If 2, it's r
+	var/refill_identifier = 1
+
 	///How many uses are left in this autoinjector?
 	var/uses_left = 3
 	///If TRUE, this autoinjector has more than one reagent in it.
@@ -77,6 +80,7 @@
 /obj/item/reagent_container/hypospray/autoinjector/proc/get_autoinjector_info_text(mob/user, max_uses)
 	. = list()
 	var/reagent_list_text
+	var/refill_text = null
 
 	if(reagents.reagent_list)
 		for(var/datum/reagent/chemical in reagents.reagent_list)
@@ -103,12 +107,21 @@
 			else
 				. += SPAN_NOTICE("It has [uses_left]/[max_uses] injections left and its label says each dose contains [reagent_list_text].")
 			if(cannot_refill)
-				. += SPAN_WARNING("It has small label that says: Not refillable.")
+				. += SPAN_WARNING("It has small label that says: 'Not refillable.'")
 		else
 			if(cannot_refill)
-				. += SPAN_WARNING("It is spent and has no refill valve to refill it.")
+				. += SPAN_WARNING("It has small label that says: 'Not refillable.'")
+				. += SPAN_WARNING("It is spent.")
 			else
-				. += SPAN_HELPFUL("It is empty but it is always refillable at a Wey-Med Plus or with a Smart Refill Tank.")
+				if(refill_identifier)
+					switch(refill_identifier)
+						if(1)
+							refill_text += "any Wey-Med Plus, Wey-Med Resupply Stations, or with an MS-11 Smart Tank."
+						if(2)
+							refill_text += "any Wey-Med Plus, Wey-Med Resupply Stations, and most Wall-Meds"
+						if(3)
+							refill_text += "any Wey-Med Plus, Wey-Med Resupply Stations, and any Wall-Med"
+				. += SPAN_HELPFUL("It is empty but it can be refilled with an MS-11 Smart Tanks. It's also refillable at [refill_text].")
 
 	if(skilllock > SKILL_MEDICAL_DEFAULT)
 		if(skillcheck(user, SKILL_MEDICAL, skilllock))
@@ -176,7 +189,7 @@
 /obj/item/reagent_container/hypospray/autoinjector/standard
 	name = "autoinjector"
 	chemname = "tricordrazine"
-	desc = "You're not supposed to see this. Ahelp and report it."
+	desc = "You're not supposed to see this placeholder autoinjector. It was either mapped in or spawned in by mistake. Ahelp and report it."
 	amount_per_transfer_from_this = REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
 	volume = (REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD) * INJECTOR_USES
 	display_maptext = TRUE
@@ -346,7 +359,7 @@
 /obj/item/reagent_container/hypospray/autoinjector/ez //path made explicitly to make child paths
 	name = "EZ autoinjector"
 	chemname = "tricordrazine"
-	desc = "You're not supposed to see this. Ahelp and report it."
+	desc = "You're not supposed to see this placeholder autoinjector. It was either mapped in or spawned in by mistake. Ahelp and report it."
 	amount_per_transfer_from_this = REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
 	volume = (REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD) * INJECTOR_USES
 	icon_state = "empty_ez"
@@ -354,6 +367,7 @@
 	display_maptext = TRUE
 	skilllock = SKILL_MEDICAL_DEFAULT
 	maptext_label = "EzTc"
+	refill_identifier = 2
 
 /obj/item/reagent_container/hypospray/autoinjector/ez/tricordrazine
 	name = "tricordrazine EZ autoinjector"
@@ -406,7 +420,7 @@
 /obj/item/reagent_container/hypospray/autoinjector/ez/one_use
 	name = "EZ autoinjector"
 	chemname = "tricordrazine"
-	desc = "You're not supposed to see this. Ahelp and report it."
+	desc = "You're not supposed to see this placeholder autoinjector. It was either mapped in or spawned in by mistake. Ahelp and report it."
 	icon_state = "empty_single"
 	autoinjector_type = "autoinjector_single"
 	skilllock = SKILL_MEDICAL_DEFAULT
@@ -414,6 +428,7 @@
 	display_maptext = TRUE
 	amount_per_transfer_from_this = REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
 	volume = REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
+	refill_identifier = 3
 
 /obj/item/reagent_container/hypospray/autoinjector/ez/one_use/inaprovaline
 	name = "crit-save EZ autoinjector"
@@ -489,6 +504,7 @@
 	volume = REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
 	uses_left = 1
 	maptext_label = "OuTc"
+	refill_identifier = 2
 
 /obj/item/reagent_container/hypospray/autoinjector/tutorial/tramadol
 	name = "tramadol training autoinjector (FOR TRAINING USE ONLY)"

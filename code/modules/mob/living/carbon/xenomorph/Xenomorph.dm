@@ -374,6 +374,7 @@
 	var/frenzy_aura = 0 //Strength of aura we are affected by. NOT THE ONE WE ARE EMITTING
 	var/warding_aura = 0
 	var/recovery_aura = 0
+	var/brood_aegis_aura
 	/// Lazy list of pheros to ignore
 	var/list/ignore_aura = null
 

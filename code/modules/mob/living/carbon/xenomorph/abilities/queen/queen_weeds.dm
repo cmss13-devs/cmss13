@@ -529,6 +529,7 @@
 		var/obj/effect/alien/resin/brood_aegis/node = xeno.get_brood_aegis()
 		var/armor_bonus = xeno.is_receiving_brood_aegis_warding(node) ? node.get_armor_bonus() : 0
 		xeno.set_brood_aegis_armor_bonus(armor_bonus)
+		xeno.refresh_brood_aegis_pheromone()
 	aegis_hive = null
 	return ..()
 
@@ -628,6 +629,19 @@
 /mob/living/carbon/xenomorph/proc/is_receiving_brood_aegis_warding(obj/effect/alien/resin/brood_aegis/node)
 	return node && node.pheromone() == XENO_PHERO_WARDING && warding_aura && !ignores_pheromones && !LAZYISIN(ignore_aura, XENO_PHERO_WARDING)
 
+/mob/living/carbon/xenomorph/proc/set_brood_aegis_pheromone(aura)
+	if(brood_aegis_aura == aura)
+		return
+	brood_aegis_aura = aura
+	hud_set_pheromone()
+
+/mob/living/carbon/xenomorph/proc/refresh_brood_aegis_pheromone()
+	var/obj/effect/alien/resin/brood_aegis/node = get_brood_aegis()
+	var/aura = node?.pheromone()
+	if(ignores_pheromones || LAZYISIN(ignore_aura, aura))
+		aura = null
+	set_brood_aegis_pheromone(aura)
+
 /mob/living/carbon/xenomorph/proc/brood_aegis_frenzy()
 	var/obj/effect/alien/resin/brood_aegis/node = get_brood_aegis()
 	if(node && node.pheromone() == XENO_PHERO_FRENZY)
@@ -645,10 +659,16 @@
 		var/obj/effect/alien/resin/brood_aegis/node = sister.get_brood_aegis()
 		var/armor_bonus = sister.is_receiving_brood_aegis_warding(node) ? node.get_armor_bonus() : 0
 		sister.set_brood_aegis_armor_bonus(armor_bonus)
+		if(!node)
+			sister.set_brood_aegis_pheromone(null)
 		if(node != src)
 			continue
 		if(mode && !sister.ignores_pheromones && !LAZYISIN(sister.ignore_aura, mode))
 			sister.affected_by_pheromones(mode, pheromone_strength())
+		var/aegis_aura = mode
+		if(sister.ignores_pheromones || LAZYISIN(sister.ignore_aura, aegis_aura))
+			aegis_aura = null
+		sister.set_brood_aegis_pheromone(aegis_aura)
 		if(mode && mode != XENO_PHERO_RECOVERY)
 			continue
 		var/hive_weeds = on_hive_weeds()

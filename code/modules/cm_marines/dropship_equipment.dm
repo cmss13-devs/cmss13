@@ -784,7 +784,8 @@
 
 /obj/structure/dropship_equipment/electronics/targeting_system/update_equipment()
 	if(ship_base)
-		icon_state = "[initial(icon_state)]_installed"
+		system_enabled = TRUE
+		icon_state = "targeting_system_on"
 	else
 		system_enabled = FALSE
 		icon_state = initial(icon_state)

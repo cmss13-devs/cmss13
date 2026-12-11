@@ -130,12 +130,7 @@
 		STOP_PROCESSING(SSslowobj, src)
 		remove_xenos_from_minimap()
 		return TRUE
-	visible_message("[icon2html(src, viewers(src))] [SPAN_WARNING("<b>\The [src]</b> lights up as [usr] turns the power on.")]")
-	is_on = TRUE
-	cur_tick = 0
-	update_icon()
-	add_xenos_to_minimap()
-	START_PROCESSING(SSslowobj, src)
+	to_chat(user, SPAN_WARNING("\The [src] fails to power on."))
 	return TRUE
 
 /obj/structure/machinery/sensortower/attackby(obj/item/O as obj, mob/user as mob)

@@ -683,15 +683,15 @@
 
 /obj/structure/dropship_equipment/fuel/fuel_enhancer
 	name = "\improper fuel enhancer"
-	fabricator_summary = "Shortens dropship travel time and increases flyby time. Does not stack with itself."
-	desc = "A fuel enhancement system for dropships. It improves the thrust produced by the fuel combustion for faster travels. Fits inside the engine attach points. Does not stack with itself. You need a powerloader to lift it."
+	fabricator_summary = "Shortens dropship travel time and increases flyby time. Stacks with itself."
+	desc = "A fuel enhancement system for dropships. It improves the thrust produced by the fuel combustion for faster travels. Fits inside the engine attach points. Stacks with itself. You need a powerloader to lift it."
 	icon_state = "fuel_enhancer"
 	point_cost = 800
 
 /obj/structure/dropship_equipment/fuel/cooling_system
 	name = "\improper cooling system"
-	fabricator_summary = "Shortens the wait between dropship launches. Does not stack with itself."
-	desc = "A cooling system for dropships. It produces additional cooling reducing delays between launch. Fits inside the engine attach points. Does not stack with itself. You need a powerloader to lift it."
+	fabricator_summary = "Shortens the wait between dropship launches. Stacks with itself."
+	desc = "A cooling system for dropships. It produces additional cooling reducing delays between launch. Fits inside the engine attach points. Stackswith itself. You need a powerloader to lift it."
 	icon_state = "cooling_system"
 	point_cost = 800
 
@@ -764,7 +764,7 @@
 	fabricator_summary = "Improves weapon accuracy and reduces direct fire travel time while enabled. Does not stack with itself."
 	shorthand = "Targeting"
 	icon_state = "targeting_system"
-	desc = "A targeting system for dropships. It improves firing accuracy on laser targets. Fits on electronics attach points. You need a powerloader to lift this."
+	desc = "A targeting system for dropships. It improves firing accuracy on laser targets. Fits on electronics attach points. Does not stack with itself. You need a powerloader to lift this."
 	point_cost = 800
 	is_interactable = TRUE
 	var/system_enabled = FALSE
@@ -886,7 +886,7 @@
 
 /obj/structure/dropship_equipment/adv_comp/avionic
 	name = "AN/ALQ-1630 Avionics System"
-	fabricator_summary = "Enables firemissions during transport flights when enough flight time remains."
+	fabricator_summary = "Enables firemissions during transport flights when enough flight time remains. Transport weapon restrictions still apply."
 	shorthand = "Avionics Computer"
 	desc = "An advanced fire control computer that permits the use of firemission maneuvers during standard transport flight, provided enough flight time remains to complete the run. Transport weapon restrictions still apply. Fits only on dropship computer attach points. A powerloader is required to move it."
 	icon_state = "docking_comp"

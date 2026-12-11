@@ -105,6 +105,8 @@
 
 // need planetside comms, radio backpack, scout helmet or ARC in deploy mode for the warnings to display on minimap
 /datum/controller/subsystem/minimaps/proc/fire_support_comms_available(zlevel, mob/user)
+	if(isobserver(user))
+		return TRUE
 	for(var/obj/structure/machinery/telecomms/relay as anything in SSradio.tcomm_machines_ground)
 		if(relay.on && ((COMM_FREQ in relay.freq_listening) || (UNIVERSAL_FREQ in relay.freq_listening)))
 			return TRUE
@@ -134,7 +136,9 @@
 	// Ignore fire support warnings
 	var/faction_flags = minimap_flags & ~MINIMAP_FLAG_DROPSHIP
 	if(length(SSminimaps.fire_support_warnings) && (faction_flags == MINIMAP_FLAG_USCM || is_observer_minimap))
-		if(shared_comms_cache)
+		if(is_observer_minimap)
+			comms_available = TRUE
+		else if(shared_comms_cache)
 			var/key = "[target]"
 			if(!(key in shared_comms_cache))
 				shared_comms_cache[key] = SSminimaps.fire_support_comms_available(target)

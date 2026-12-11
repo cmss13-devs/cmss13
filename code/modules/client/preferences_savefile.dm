@@ -1034,7 +1034,7 @@
 	save_data["backbag"] = backbag
 	//save_data["blood_type"] = blood_type
 	save_data["spawnpoint"] = spawnpoint
-	save_data["mouth_style_name"] << m_style
+	save_data["mouth_style_name"] = m_style
 
 	//Jobs
 	save_data["alternate_option"] = alternate_option

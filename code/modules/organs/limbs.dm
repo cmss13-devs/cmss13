@@ -1947,7 +1947,6 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 		for(var/key in mandibles)
 			if(mandibles[key])
 				var/mutable_appearance/mandible = mutable_appearance(icon, "[input_human.skin_color]_[key][(speaking == 0 ? "" : (speaking == 1 ? "_talk" : "_scream"))]", FLOAT_LAYER, FLOAT_PLANE)
-				message_admins("[key] >>> [mandible.icon_state]")
 				overlays += mandible
 	else
 		if(speaking == 0 || (clenched && is_mouth_small && speaking <= 1))	//not talking at all, no mouth

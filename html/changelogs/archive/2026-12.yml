@@ -262,3 +262,8 @@
   KCartridge:
   - bugfix: missing sprite for headset on hats
   - qol: allows ear option for USCM headset
+2026-12-11:
+  Mary-Marilyn:
+  - bugfix: Fixes various bugs with the new dropships.
+  - rscadd: Added the queen being able to send off the dropship on forward base.
+  - rscadd: Tweaked dropship ramp behavior to be less annoying to use

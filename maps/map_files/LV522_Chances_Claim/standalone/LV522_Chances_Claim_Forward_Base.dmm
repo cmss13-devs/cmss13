@@ -1827,6 +1827,12 @@
 	},
 /turf/open/antre/plating/direction_west/east_north,
 /area/forward_base/chances/hallways/lower_north)
+"eB" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	id = "chances-claim-fb-hangar"
+	},
+/turf/open_space,
+/area/template_noop)
 "eC" = (
 /obj/structure/machinery/power/apc/almayer/south,
 /obj/structure/machinery/vending/cigarette/koorlander,
@@ -4447,16 +4453,6 @@
 /obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle,
 /turf/open/floor/almayer/cargo,
 /area/forward_base/chances/command/cic)
-"kr" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	id = "chances-claim-fb-hangar";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
-	},
-/turf/open/floor/plating,
-/area/forward_base/chances/underdeck/hangar)
 "ks" = (
 /turf/closed/wall/almayer/reinforced,
 /area/forward_base/chances/squads/lower)
@@ -61070,7 +61066,7 @@ Hz
 Hz
 Hz
 Hz
-kr
+Hz
 Hz
 HC
 Hz
@@ -100829,7 +100825,7 @@ aa
 aa
 aa
 aa
-aa
+eB
 aa
 aa
 aa

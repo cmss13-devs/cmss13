@@ -1,0 +1,6 @@
+author: "Mary-Marilyn"
+delete-after: True
+changes:
+  - bugfix: "Fixes various bugs with the new dropships."
+  - rscadd: "Added the queen being able to send off the dropship on forward base."
+  - rscadd: "Tweaked dropship ramp behavior to be less annoying to use"

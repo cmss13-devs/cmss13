@@ -912,17 +912,6 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/squads/alpha_bravo_shared)
-"cF" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	id = "bigred-fb-hangar";
-	name = "LZ1: Communications Landing Zone";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
-	},
-/turf/open/floor/plating,
-/area/forward_base/underdeck/hangar)
 "cG" = (
 /obj/structure/disposaloutlet,
 /obj/structure/disposalpipe/trunk{
@@ -1075,6 +1064,13 @@
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/mars_cave,
 /area/bigredv2/outside/lz1_telecomm_cas)
+"cZ" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	id = "bigred-fb-hangar";
+	name = "LZ1: Communications Landing Zone"
+	},
+/turf/open_space,
+/area/template_noop)
 "da" = (
 /obj/structure/machinery/conveyor_switch{
 	id = "lower_garbage"
@@ -68249,7 +68245,7 @@ Ih
 Ih
 Ih
 Ih
-cF
+Ih
 Ih
 Ih
 Ih
@@ -115749,7 +115745,7 @@ aa
 aa
 aa
 aa
-aa
+cZ
 aa
 aa
 aa

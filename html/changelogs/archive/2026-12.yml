@@ -256,3 +256,9 @@
       ascend, this will slowly illuminate the map.
   - rscadd: If the USS Almayer self-destructs, the planet will be briefly illuminated
       during the detonation.
+2026-12-10:
+  Drathek:
+  - code_imp: Various long lists formatted differently for new long list linting
+  KCartridge:
+  - bugfix: missing sprite for headset on hats
+  - qol: allows ear option for USCM headset

@@ -1761,6 +1761,10 @@
 /obj/structure/surface/table,
 /turf/open/floor/darkyellow2,
 /area/desert_dam/interior/dam_interior/control_room)
+"aft" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
+/turf/open_space,
+/area/sky)
 "afu" = (
 /obj/structure/surface/table,
 /obj/item/paper{
@@ -2500,6 +2504,10 @@
 	},
 /turf/open/floor/prison/bright_clean/southwest,
 /area/desert_dam/interior/dam_interior/break_room/upper)
+"ahJ" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1,
+/turf/open_space,
+/area/sky)
 "ahK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/surface/table,
@@ -25541,10 +25549,6 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/asphalt/cement,
 /area/desert_dam/interior/dam_interior/northwestern_tunnel)
-"cbN" = (
-/obj/docking_port/stationary/marine_dropship/lz2,
-/turf/open/floor/plating,
-/area/desert_dam/exterior/landing_pad_two)
 "cbO" = (
 /obj/structure/desertdam/decals/road_edge{
 	icon_state = "road_edge_decal3"
@@ -79888,10 +79892,6 @@
 	},
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached9,
 /area/desert_dam/exterior/landing_pad_two)
-"xnl" = (
-/obj/docking_port/stationary/marine_dropship/lz1,
-/turf/open/floor/plating,
-/area/desert_dam/exterior/landing_pad_one)
 "xnr" = (
 /obj/structure/prop/hybrisa/xenobiology/small/hugger,
 /turf/open/floor/prison/darkpurple2/southwest,
@@ -144853,7 +144853,7 @@ dyZ
 dyZ
 dyZ
 dyZ
-cbN
+dyZ
 dyZ
 dyZ
 dyZ
@@ -147715,7 +147715,7 @@ lpi
 lpi
 lpi
 lpi
-xnl
+lpi
 lpi
 lpi
 lpi
@@ -202184,7 +202184,7 @@ ipW
 ipW
 ipW
 ipW
-ipW
+aft
 ipW
 ipW
 ipW
@@ -205046,7 +205046,7 @@ ipW
 ipW
 ipW
 ipW
-ipW
+ahJ
 ipW
 ipW
 ipW

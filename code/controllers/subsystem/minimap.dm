@@ -935,12 +935,12 @@ SUBSYSTEM_DEF(minimaps)
 	choices_by_mob = list()
 	stop_polling = list()
 	icon = SSminimaps.minimaps_by_z["[target]"].hud_image
-	if(live)
-		SSminimaps.add_to_updaters(src, minimap_flags, target, drawing, labels=drawing)
 	src.drawing = drawing
 	src.minimap_flags = minimap_flags
 	src.target = target
 	src.live = live
+	if(live)
+		SSminimaps.add_to_updaters(src, minimap_flags, target, drawing, labels=drawing)
 
 	// Set observer flag based on flags
 	if(minimap_flags == MINIMAP_FLAG_ALL)

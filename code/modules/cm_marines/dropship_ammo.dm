@@ -45,6 +45,10 @@
 	var/faction_exclusive //if this ammo is obtainable only by certain faction
 	/// Category shown by the dropship part fabricator.
 	var/fabricator_category = "Uncategorized"
+	/// Broad ammo family shown on compatible equipment's fabricator tooltip.
+	var/fabricator_ammo_family
+	/// Brief description of the ammo for the dropship fabricator
+	var/fabricator_summary
 	/// Whether this ammo can break through cave roofs.
 	var/cavebreaker = FALSE
 	/// Whether this ammo can pierce metal roofs during direct fire.
@@ -53,6 +57,8 @@
 	var/shot_delay = 1 DECISECONDS
 	/// Explosion damage (double it to get the real dmg since it does equal brute/burn)
 	var/explosion_damage = 0
+	/// Brute damage dealt by a direct projectile impact.
+	var/directhit_damage = 0
 	/// Explosion damage fall off per tile
 	var/explosion_falloff = 0
 	/// Explosion damage fall off multiplier
@@ -138,9 +144,17 @@
 		. += SPAN_NOTICE("Can be loaded into the <b>[initial(equipment_type.name)]</b>.")
 	. += SPAN_NOTICE("Can be moved with a <b>powerloader</b>.")
 	if(laser_guided)
-		. += SPAN_NOTICE("IR Laser guided.")
+		. += SPAN_NOTICE("<b>IR laser guided</b>.")
+	if(metalbreaker)
+		. += SPAN_NOTICE("Can pierce through <b>metal ceilings</b> from suborbital direct fire.")
 	if(has_ammo_stats)
-		. += "<a href='byond://?src=\ref[src];list_stats=1'>\[See combat statistics]</a>"
+		. += get_combat_stats_link("\[See combat statistics]")
+
+/// Returns a clickable Combat Statistics label for payloads that have a stats page.
+/obj/structure/ship_ammo/proc/get_combat_stats_link(label)
+	if(!has_ammo_stats)
+		return label
+	return "<a href='byond://?src=[REF(src)];list_stats=1'>[label]</a>"
 
 /obj/structure/ship_ammo/Topic(href, href_list)
 	. = ..()
@@ -197,8 +211,13 @@
 	)
 
 //what to show to the user that examines the weapon we're loaded on.
-/obj/structure/ship_ammo/proc/show_loaded_desc(mob/user)
-	return "It's loaded with \a [src]."
+/obj/structure/ship_ammo/proc/show_loaded_desc()
+	if(!ammo_count)
+		return "It's loaded with an empty [get_combat_stats_link(name)]."
+	var/loaded_ammo = get_combat_stats_link("\a [src]")
+	if(max_ammo_count > 1)
+		return "It's loaded with [loaded_ammo] containing <b>[ammo_count]</b> [ammo_name][ammo_count == 1 ? "" : "s"]."
+	return "It's loaded with [loaded_ammo]."
 
 /obj/structure/ship_ammo/proc/detonate_on(turf/impact, obj/structure/dropship_equipment/weapon/fired_from, mob/firing_mob)
 	return
@@ -258,8 +277,10 @@
 //30mm gun
 
 /obj/structure/ship_ammo/heavygun
+	fabricator_ammo_family = "30mm cannon rounds"
 	fabricator_category = "GAU Cannon"
 	name = "\improper PGU-100 Multi-Purpose 30mm ammo crate"
+	fabricator_summary = "General-purpose cannon rounds for lightly armored targets."
 	icon_state = "30mm_crate"
 	impact_visual_type = /obj/effect/overlay/temp/cas_cannon_impact
 	desc = "A crate full of PGU-100 30mm Multi-Purpose ammo designed to penetrate light (non-reinforced) structures, as well as shred infantry, IAVs, LAVs, IMVs, and MRAPs. Works in large areas for use on Class 4 and superior alien insectoid infestations, as well as fitting within the armaments allowed for use against a tier 4 insurgency as well as higher tiers. However, it lacks armor penetrating capabilities, for which Anti-Tank 30mm ammo is needed."
@@ -272,7 +293,7 @@
 	fire_mission_delay = 2
 	var/bullet_spread_range = 3 //how far from the real impact turf can bullets land
 	var/shrapnel_type = /datum/ammo/bullet/shrapnel/gau //For siming 30mm bullet impacts.
-	var/directhit_damage = 105 //how much damage is to be inflicted to a mob, this is here so that we can hit resting mobs.
+	directhit_damage = 105
 	var/penetration = 10 //AP value pretty much
 
 /obj/structure/ship_ammo/heavygun/ui_data(mob/user)
@@ -288,12 +309,6 @@
 /obj/structure/ship_ammo/heavygun/get_examine_text(mob/user)
 	. = ..()
 	. += "It has [ammo_count] round\s."
-
-/obj/structure/ship_ammo/heavygun/show_loaded_desc(mob/user)
-	if(ammo_count)
-		return "It's loaded with \a [src] containing [ammo_count] round\s."
-	else
-		return "It's loaded with an empty [name]."
 
 /obj/structure/ship_ammo/heavygun/detonate_on(turf/impact, obj/structure/dropship_equipment/weapon/fired_from, mob/firing_mob)
 	set waitfor = 0
@@ -330,6 +345,7 @@
 
 /obj/structure/ship_ammo/heavygun/antitank
 	name = "\improper PGU-105 30mm Anti-tank ammo crate"
+	fabricator_summary = "Armor piercing cannon rounds with a wider range and faster volley. Can penetrate metal ceilings with direct fire."
 	icon_state = "30mm_crate_hv"
 	desc = "A crate full of PGU-105 Specialized 30mm APFSDS Titanium-Tungsten alloy penetrators, made for countering peer and near peer APCs, IFVs, and MBTs in CAS support. It is designed to penetrate up to the equivalent 1350mm of RHA when launched from a GAU-21. It is much less effective against soft targets however, in which case 30mm ball ammunition is recommended. WARNING: discarding petals from the ammunition can be harmful if the dropship does not pull out at the needed speeds. Please consult page 3574 of the manual, available for order at any Armat store. It can pierce through metal ceilings."
 	travelling_time = 60
@@ -348,6 +364,7 @@
 //laser battery
 
 /obj/structure/ship_ammo/laser_battery
+	fabricator_ammo_family = "Laser batteries"
 	fabricator_category = "Laser Cannon"
 	spread_range = 3
 	spread_count = 16
@@ -356,6 +373,7 @@
 	incendiary_intensity = 75
 	incendiary_color = "#EE6515"
 	name = "\improper BTU-17/LW Hi-Cap Laser Battery"
+	fabricator_summary = "Powers laser strikes that set the target area on fire."
 	icon_state = "laser_battery"
 	desc = "A high-capacity laser battery used to power laser beam weapons."
 	travelling_time = 10
@@ -377,11 +395,11 @@
 	. += "It's at [floor(100*ammo_count/max_ammo_count)]% charge."
 
 
-/obj/structure/ship_ammo/laser_battery/show_loaded_desc(mob/user)
+/obj/structure/ship_ammo/laser_battery/show_loaded_desc()
 	if(ammo_count)
-		return "It's loaded with \a [src] at [floor(100*ammo_count/max_ammo_count)]% charge."
-	else
-		return "It's loaded with an empty [name]."
+		var/loaded_ammo = get_combat_stats_link("\a [src]")
+		return "It's loaded with [loaded_ammo] at <b>[floor(100 * ammo_count / max_ammo_count)]%</b> charge."
+	return ..()
 
 
 /obj/structure/ship_ammo/laser_battery/detonate_on(turf/impact, obj/structure/dropship_equipment/weapon/fired_from)
@@ -400,6 +418,7 @@
 //Rockets
 
 /obj/structure/ship_ammo/rocket
+	fabricator_ammo_family = "Rockets"
 	fabricator_category = "Rocket Pod"
 	name = "abstract rocket"
 	icon_state = "single"
@@ -427,6 +446,7 @@
 	explosion_falloff = 40
 	explosion_falloff_shape = EXPLOSION_FALLOFF_SHAPE_LINEAR
 	name = "\improper AIM-224B 'Widowmaker'"
+	fabricator_summary = "Fast high-explosive payload for general purpose strikes."
 	desc = "The AIM-224B missile is a retrofit of the latest in air-to-air missile technology. Earning the nickname of 'Widowmaker' from various dropship pilots after improvements to its guidance warhead prevents it from being jammed leading to its high kill rate. Not well suited for ground bombardment but its high velocity makes it reach its target quickly. This one has been modified to be a free-fall bomb as a result of dropship ammo shortages."
 	icon_state = "single"
 	travelling_time = 30 //not powerful, but reaches target fast
@@ -447,6 +467,7 @@
 	explosion_falloff = 20
 	explosion_falloff_shape = EXPLOSION_FALLOFF_SHAPE_LINEAR
 	name = "\improper AGM-227 'Banshee'"
+	fabricator_summary = "An incendiary payload with a wide blast radius that can clear out large areas."
 	desc = "The AGM-227 missile is a mainstay of the overhauled dropship fleet against any mobile or armored ground targets. It's earned the nickname of 'Banshee' from the sudden wail that it emits right before hitting a target. Useful to clear out large areas."
 	icon_state = "banshee"
 	ammo_id = "b"
@@ -463,6 +484,7 @@
 	explosion_falloff = 100
 	explosion_falloff_shape = EXPLOSION_FALLOFF_SHAPE_EXPONENTIAL
 	name = "\improper GBU-67 'Keeper II'"
+	fabricator_summary = "An extremely fast and accurate anti-tank payload with a devastating explosion that has a tight blast radius. Can penetrate metal ceilings with direct fire."
 	desc = "The GBU-67 'Keeper II' is the latest in a generation of laser guided weaponry that spans all the way back to the 20th century. Earning its nickname from a shortening of 'Peacekeeper' which comes from the program that developed its guidance system and the various uses of it during peacekeeping conflicts. Its payload is designed to devastate armored targets. It can pierce through metal ceilings."
 	icon_state = "paveway"
 	travelling_time = 20 //A fast payload due to its very tight blast zone
@@ -482,6 +504,7 @@
 	explosion_falloff = 16
 	explosion_falloff_shape = EXPLOSION_FALLOFF_SHAPE_LINEAR
 	name = "\improper AGM-184 'Harpoon II'"
+	fabricator_summary = "A cheap payload with a low power, high radius explosion. Useful for clearing out structures."
 	desc = "The AGM-184 Harpoon II is an Anti-Ship Missile, designed and used to effectively take down enemy ships with a huge blast wave with low explosive power. This one is modified to use ground signals and can be seen as a cheaper alternative to conventional ordnance."
 	icon_state = "harpoon"
 	ammo_id = "s"
@@ -503,6 +526,7 @@
 	explosion_falloff = 25
 	explosion_falloff_shape = EXPLOSION_FALLOFF_SHAPE_LINEAR
 	name = "\improper AGM-99 'Napalm'"
+	fabricator_summary = "An enormous payload with a wide, long lasting incendiary blast zone. Useful for setting large swathes of areas on fire. Can not be used in a Firemission."
 	desc = "The AGM-99 'Napalm' is an incendiary missile used to turn specific targeted areas into giant balls of fire for a long time."
 	icon_state = "napalm"
 	ammo_id = "n"
@@ -516,11 +540,15 @@
 	QDEL_IN(src, 0.5 SECONDS)
 
 /obj/structure/ship_ammo/rocket/thermobaric
+	/// Blast power of the first and second stages of the detonation.
+	var/initial_blast_power = 50
+	var/secondary_blast_power = 75
 	incendiary_range = 4
 	incendiary_duration = 25
 	incendiary_intensity = 50
 	incendiary_color = "#c96500"
 	name = "\improper BLU-200 'Dragon's Breath'"
+	fabricator_summary = "A thermobaric payload that pulls in nearby targets with the initial blast, before igniting the area with the subsequent explosion. Useful when combined with other payloads."
 	desc = "The BLU-200 'Dragon's Breath' is a thermobaric fuel-air bomb. The aerosolized fuel mixture creates a vacuum when ignited causing serious damage to those in its way."
 	icon_state = "dragon"
 	ammo_id = "d"
@@ -530,8 +558,8 @@
 /obj/structure/ship_ammo/rocket/thermobaric/detonate_on(turf/impact, obj/structure/dropship_equipment/weapon/fired_from)
 	impact.ceiling_debris_check(3)
 	var/datum/cause_data/cause_data = create_cause_data(initial(name), source_mob)
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), impact, 50, 50, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, cause_data), 0.5 SECONDS)
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), impact, 75, 25, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, cause_data), 0.9 SECONDS)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), impact, initial_blast_power, 50, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, cause_data), 0.5 SECONDS)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), impact, secondary_blast_power, 25, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, cause_data), 0.9 SECONDS)
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(fire_spread), impact, cause_data, incendiary_range, incendiary_duration, incendiary_intensity, incendiary_color), 0.9 SECONDS)
 	for(var/mob/living/carbon/victim in orange(5, impact))
 		victim.throw_atom(impact, 2, 15, src, TRUE) // Implosion throws affected towards center of vacuum
@@ -541,12 +569,14 @@
 //minirockets
 
 /obj/structure/ship_ammo/minirocket
+	fabricator_ammo_family = "Minirockets"
 	fabricator_category = "Minirocket Pod"
 	explosion_damage = 200
 	explosion_falloff = 44
 	explosion_falloff_shape = EXPLOSION_FALLOFF_SHAPE_LINEAR
 	impact_visual_type = /obj/effect/overlay/temp/cas_minirocket_impact
 	name = "\improper AGR-59 'Mini-Mike'"
+	fabricator_summary = "General purpose explosive minirockets for repeated strikes."
 	desc = "The AGR-59 'Mini-Mike' minirocket is a cheap and efficient means of putting hate down range. Though rockets lack a guidance package, it makes up for it in ammunition count."
 	icon_state = "minirocket"
 	equipment_type = /obj/structure/dropship_equipment/weapon/minirocket_pod
@@ -566,10 +596,6 @@
 	if(!ammo_count && loc)
 		qdel(src) //deleted after last minirocket is fired and impact the ground.
 
-/obj/structure/ship_ammo/minirocket/show_loaded_desc(mob/user)
-	if(ammo_count)
-		return "It's loaded with \a [src] containing [ammo_count] minirocket\s."
-
 /obj/structure/ship_ammo/minirocket/get_examine_text(mob/user)
 	. = ..()
 	. += "It has [ammo_count] minirocket\s."
@@ -581,6 +607,7 @@
 	incendiary_intensity = 20
 	incendiary_color = "#EE6515"
 	name = "\improper AGR-59-I 'Mini-Mike'"
+	fabricator_summary = "Explosive minirockets that also leave lingering fire."
 	desc = "The AGR-59-I 'Mini-Mike' incendiary minirocket is a cheap and efficient means of putting hate down range AND setting them on fire! Though rockets lack a guidance package, it makes up for it in ammunition count."
 	icon_state = "minirocket_inc"
 	point_cost = 500
@@ -593,7 +620,9 @@
 /// M90 minigun twin linked ////
 
 /obj/structure/ship_ammo/m90_minigun
+	fabricator_ammo_family = "M90 minigun rounds"
 	name = "\improper PGU-27A1 Multi-Purpose 90mm 400 round ammo crate"
+	fabricator_summary = "General purpose ammunition for the twin M90 miniguns."
 	icon_state = "30mm_crate"
 	desc = "A crate full of 400 rounds of PGU-27A1 90mm Multi-Purpose ammo designed to penetrate light (non-reinforced) structures, as well as shred infantry, IAVs, LAVs, IMVs, and MRAPs. Works in large areas for use on Class 4 and superior alien insectoid infestations, as well as fitting within the armaments allowed for use against a tier 4 insurgency as well as higher tiers."
 	equipment_type = /obj/structure/dropship_equipment/weapon/m90_minigun
@@ -607,18 +636,12 @@
 	accuracy_range = 1
 	var/bullet_spread_range = 2 //how far from the real impact turf can bullets land
 	var/shrapnel_type = /datum/ammo/bullet/shrapnel/gau //For siming 30mm bullet impacts.
-	var/directhit_damage = 145 //how much damage is to be inflicted to a mob, this is here so that we can hit resting mobs.
+	directhit_damage = 145
 	var/penetration = 30 //AP value pretty much
 
 /obj/structure/ship_ammo/m90_minigun/get_examine_text(mob/user)
 	. = ..()
 	. += "It has [ammo_count] round\s."
-
-/obj/structure/ship_ammo/m90_minigun/show_loaded_desc(mob/user)
-	if(ammo_count)
-		return "It's loaded with \a [src] containing [ammo_count] round\s."
-	else
-		return "It's loaded with an empty [name]."
 
 /obj/structure/ship_ammo/m90_minigun/detonate_on(turf/impact, obj/structure/dropship_equipment/weapon/fired_from)
 	set waitfor = 0
@@ -652,9 +675,11 @@
 	playsound(impact, 'sound/effects/gau.ogg',100,1,60)
 
 /obj/structure/ship_ammo/sentry
+	fabricator_ammo_family = "Air deployable sentries"
 	fabricator_category = "Launch Bay"
 	has_ammo_stats = FALSE
 	name = "\improper A/C-49-P Air Deployable Sentry"
+	fabricator_summary = "Deploys an automated turret via drop pod."
 	desc = "An omni-directional sentry, capable of defending an area from lightly armored hostile incursion."
 	icon_state = "launchable_sentry"
 	equipment_type = /obj/structure/dropship_equipment/weapon/launch_bay

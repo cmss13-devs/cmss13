@@ -36,7 +36,7 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	var/knockdown_duration = 1
 	var/slow_duration = 1
 	ability_description = "Shake the ground to disrupt the footing of nearby enemies."
-	name = "Tremor (100)"
+	name = "Tremor"
 	action_icon_state = "stomp"
 	macro_path = /datum/action/xeno_action/verb/verb_tremor
 	action_type = XENO_ACTION_CLICK
@@ -54,7 +54,7 @@ XENO_ABILITY_STATS(tremor, datum/action/xeno_action/onclick/tremor)
 
 /datum/action/xeno_action/onclick/build_tunnel
 	ability_description = "Dig a tunnel entrance that sisters can travel through."
-	name = "Dig Tunnel (200)"
+	name = "Dig Tunnel"
 	action_icon_state = "build_tunnel"
 	plasma_cost = 200
 	macro_path = /datum/action/xeno_action/verb/verb_dig_tunnel

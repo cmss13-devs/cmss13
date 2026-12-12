@@ -5,6 +5,34 @@
 #define YOUNG_QUEEN_HEALTH_MULTIPLIER 0.5
 
 /datum/caste_datum/queen
+	/// Shared by ovipositor mounting and the ability information panel.
+	var/list/mounted_actions = list(
+		// These already have their placement locked in:
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/place_construction/not_primary,
+		/datum/action/xeno_action/onclick/emit_pheromones,
+		/datum/action/xeno_action/onclick/choose_resin/queen_macro, //fourth macro
+		/datum/action/xeno_action/onclick/queen_word,
+		/datum/action/xeno_action/onclick/manage_hive,
+		/datum/action/xeno_action/onclick/send_thoughts,
+		/datum/action/xeno_action/activable/info_marker/queen,
+		// Screech is typically new for this list, but its possible they never ovi and it then is forced here:
+		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
+		// These are new and their arrangement matters:
+		/datum/action/xeno_action/onclick/remove_eggsac,
+		/datum/action/xeno_action/onclick/set_xeno_lead,
+		/datum/action/xeno_action/activable/queen_heal, //first macro
+		/datum/action/xeno_action/activable/queen_give_plasma, //second macro
+		/datum/action/xeno_action/activable/expand_weeds, //third macro
+		/datum/action/xeno_action/activable/queen_weed_ability/weed_ripple,
+		/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom,
+		/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis,
+		/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse,
+		/datum/action/xeno_action/activable/secrete_resin/remote/queen, //fifth macro
+		/datum/action/xeno_action/onclick/eye,
+	)
 	var/screech_close_range = 4
 	var/screech_range = 7
 	var/screech_close_stun = 4
@@ -107,7 +135,7 @@
 
 	hud_possible = list(XENO_STATUS_HUD)
 
-	var/mob/is_watching
+	var/atom/movable/is_watching
 
 	var/hivenumber = XENO_HIVE_NORMAL
 	var/next_point = 0
@@ -173,7 +201,7 @@
 	return ..()
 
 
-/mob/hologram/queen/proc/start_watching(mob/living/carbon/xenomorph/X, mob/living/carbon/xenomorph/target)
+/mob/hologram/queen/proc/start_watching(mob/living/carbon/xenomorph/X, atom/movable/target)
 	SIGNAL_HANDLER
 	forceMove(target)
 	is_watching = target
@@ -182,11 +210,11 @@
 	return
 
 // able to stop watching here before the loc is set to null
-/mob/hologram/queen/proc/target_watching_qdeleted(mob/living/carbon/xenomorph/target)
+/mob/hologram/queen/proc/target_watching_qdeleted(atom/movable/target)
 	SIGNAL_HANDLER
 	stop_watching(linked_mob, target)
 
-/mob/hologram/queen/proc/stop_watching(mob/living/carbon/xenomorph/X, mob/living/carbon/xenomorph/target)
+/mob/hologram/queen/proc/stop_watching(mob/living/carbon/xenomorph/X, atom/movable/target)
 	SIGNAL_HANDLER
 	if(target)
 		if(loc == target)
@@ -607,6 +635,7 @@
 
 	for(var/datum/action/xeno_action/action in actions)
 		action.hide_from(src)
+		action.ability_primacy = initial(action.ability_primacy)
 		// Also update the choose_resin icon since it resets
 		if(istype(action, /datum/action/xeno_action/onclick/choose_resin))
 			var/datum/action/xeno_action/onclick/choose_resin/choose_resin_ability = action
@@ -841,32 +870,17 @@
 			var/datum/action/xeno_action/onclick/choose_resin/choose_resin_ability = action
 			choose_resin_ability.update_button_icon(selected_resin)
 
-	var/list/immobile_abilities = list(
-		// These already have their placement locked in:
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/place_construction/not_primary,
-		/datum/action/xeno_action/onclick/emit_pheromones,
-		/datum/action/xeno_action/onclick/choose_resin/queen_macro, //fourth macro
-		/datum/action/xeno_action/onclick/queen_word,
-		/datum/action/xeno_action/onclick/manage_hive,
-		/datum/action/xeno_action/onclick/send_thoughts,
-		/datum/action/xeno_action/activable/info_marker/queen,
-		// Screech is typically new for this list, but its possible they never ovi and it then is forced here:
-		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
-		// These are new and their arrangement matters:
-		/datum/action/xeno_action/onclick/remove_eggsac,
-		/datum/action/xeno_action/onclick/set_xeno_lead,
-		/datum/action/xeno_action/activable/queen_heal, //first macro
-		/datum/action/xeno_action/activable/queen_give_plasma, //second macro
-		/datum/action/xeno_action/activable/expand_weeds, //third macro
-		/datum/action/xeno_action/activable/secrete_resin/remote/queen, //fifth macro
-		/datum/action/xeno_action/onclick/eye,
-	)
+	var/datum/caste_datum/queen/queen_caste = caste
 
-	for(var/path in immobile_abilities)
+	for(var/path in queen_caste.mounted_actions)
 		give_action(src, path)
+
+	// Reserve the first four primary slots for ovipositor support abilities.
+	for(var/datum/action/xeno_action/action in actions)
+		if(istype(action, /datum/action/xeno_action/activable/queen_weed_ability))
+			continue
+		if(action.ability_primacy >= XENO_PRIMARY_ACTION_1 && action.ability_primacy <= XENO_PRIMARY_ACTION_4)
+			action.ability_primacy = XENO_NOT_PRIMARY_ACTION
 
 	ADD_TRAIT(src, TRAIT_ABILITY_NO_PLASMA_TRANSFER, TRAIT_SOURCE_ABILITY("Ovipositor"))
 	ADD_TRAIT(src, TRAIT_ABILITY_OVIPOSITOR, TRAIT_SOURCE_ABILITY("Ovipositor"))
@@ -1009,4 +1023,4 @@
 #undef YOUNG_QUEEN_HEALTH_MULTIPLIER
 
 /datum/caste_datum/queen/get_preview_actions()
-	return ..() | mature_actions
+	return ..() | mature_actions | mounted_actions

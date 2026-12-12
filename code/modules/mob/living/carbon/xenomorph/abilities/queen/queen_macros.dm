@@ -2,12 +2,36 @@
 	set category = "Alien"
 	set name = "Gut"
 	set hidden = TRUE
-	var/action_name = "Gut (200)"
+	var/action_name = "Gut"
 	handle_xeno_macro(src, action_name)
+
+/datum/action/xeno_action/verb/verb_weed_ripple()
+	set category = "Alien"
+	set name = "Weed Ripple"
+	set hidden = TRUE
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weed_ability/weed_ripple::name)
+
+/datum/action/xeno_action/verb/verb_closing_bloom()
+	set category = "Alien"
+	set name = "Closing Bloom"
+	set hidden = TRUE
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weed_ability/closing_bloom::name)
+
+/datum/action/xeno_action/verb/verb_brood_aegis()
+	set category = "Alien"
+	set name = "Brood Aegis"
+	set hidden = TRUE
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weed_ability/brood_aegis::name)
+
+/datum/action/xeno_action/verb/verb_reclamation_pulse()
+	set category = "Alien"
+	set name = "Reclamation Pulse"
+	set hidden = TRUE
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse::name)
 
 /datum/action/xeno_action/verb/verb_projected_resin()
 	set category = "Alien"
 	set name = "Projected Resin"
 	set hidden = TRUE
-	var/action_name = "Projected Resin (100)"
+	var/action_name = "Projected Resin"
 	handle_xeno_macro(src, action_name)

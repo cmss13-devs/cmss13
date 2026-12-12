@@ -104,6 +104,9 @@
 				if(acid_damage)
 					acid_damage += (attacking_xeno.frenzy_aura * FRENZY_DAMAGE_MULTIPLIER)
 
+			var/aegis_multiplier = 1 + attacking_xeno.brood_aegis_frenzy()
+			damage *= aegis_multiplier
+			acid_damage *= aegis_multiplier
 			attacking_xeno.animation_attack_on(src)
 
 			//Somehow we will deal no damage on this attack
@@ -282,6 +285,7 @@
 			//Frenzy auras stack in a way, then the raw value is multiplied by two to get the additive modifier
 			if(xeno.frenzy_aura > 0)
 				damage += (xeno.frenzy_aura * FRENZY_DAMAGE_MULTIPLIER)
+			damage *= 1 + xeno.brood_aegis_frenzy()
 
 			xeno.animation_attack_on(src)
 			//Somehow we will deal no damage on this attack

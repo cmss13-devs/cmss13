@@ -1,11 +1,12 @@
 /datum/action/xeno_action/onclick/remove_eggsac
+	ability_description = "Detach from your ovipositor to move freely again. Stops egg production and pauses hive evolution until you grow a new ovipositor."
 	name = "Remove Eggsac"
 	action_icon_state = "grow_ovipositor"
 	plasma_cost = 0
 
 /datum/action/xeno_action/onclick/grow_ovipositor
 	ability_description = "Anchor yourself to grow an ovipositor and lay eggs for the hive."
-	name = "Grow Ovipositor (500)"
+	name = "Grow Ovipositor"
 	action_icon_state = "grow_ovipositor"
 	plasma_cost = 500
 	xeno_cooldown = 5 MINUTES
@@ -19,7 +20,7 @@
 	xeno_cooldown = 3 SECONDS
 
 /datum/action/xeno_action/activable/queen_heal
-	name = "Heal Xenomorph (600)"
+	name = "Heal Xenomorph"
 	action_icon_state = "heal_xeno"
 	plasma_cost = 600
 	macro_path = /datum/action/xeno_action/verb/verb_heal_xeno
@@ -31,7 +32,7 @@
 /datum/action/xeno_action/onclick/screech
 	ability_stats_type = /datum/xeno_ability_stats/screech
 	ability_description = "Unleash a roar that stuns nearby enemies in sight, knocking down those closest to you and temporarily deafening them. Nearby facehuggers are also affected. Available once mature."
-	name = "Screech (250)"
+	name = "Screech"
 	action_icon_state = "screech"
 	macro_path = /datum/action/xeno_action/verb/verb_screech
 	action_type = XENO_ACTION_CLICK
@@ -52,7 +53,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	)
 
 /datum/action/xeno_action/activable/queen_give_plasma
-	name = "Give Plasma (400)"
+	name = "Give Plasma"
 	action_icon_state = "queen_give_plasma"
 	plasma_cost = 400
 	macro_path = /datum/action/xeno_action/verb/verb_plasma_xeno
@@ -63,7 +64,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 
 /datum/action/xeno_action/onclick/queen_word
 	ability_description = "Broadcast a message to your hive."
-	name = "Word of the Queen (50)"
+	name = "Word of the Queen"
 	action_icon_state = "queen_word"
 	plasma_cost = 50
 	xeno_cooldown = 10 SECONDS
@@ -71,7 +72,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 
 /datum/action/xeno_action/activable/gut
 	ability_description = "Rip open an adjacent victim with your claws."
-	name = "Gut (200)"
+	name = "Gut"
 	action_icon_state = "gut"
 	macro_path = /datum/action/xeno_action/verb/verb_gut
 	action_type = XENO_ACTION_CLICK
@@ -80,7 +81,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	cooldown_message = "We feel our anger return. We are ready to gut again."
 
 /datum/action/xeno_action/activable/expand_weeds
-	name = "Expand Weeds (50)"
+	name = "Expand Weeds"
 	action_icon_state = "plant_weeds"
 	plasma_cost = 50
 	ability_primacy = XENO_PRIMARY_ACTION_3
@@ -104,7 +105,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	plasma_cost = 0
 
 /datum/action/xeno_action/activable/secrete_resin/remote/queen
-	name = "Projected Resin (100)"
+	name = "Projected Resin"
 	action_icon_state = "secrete_resin"
 	plasma_cost = 100
 	xeno_cooldown = 2 SECONDS
@@ -274,3 +275,490 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 /datum/action/xeno_action/activable/blockade/proc/handle_dismount_ovipositor(mob/living/carbon/xenomorph/queen/Q)
 	SIGNAL_HANDLER
 	hide_from(Q)
+
+// Ovipositor weed support abilities
+/datum/action/xeno_action/activable/queen_weed_ability
+	action_icon_state = "plant_weeds"
+	plasma_cost = 200
+	xeno_cooldown = 25 SECONDS
+	var/field_type = /obj/effect/queen_weed_field
+	var/telegraph_type = /obj/effect/xenomorph/xeno_telegraph/attack/queen
+	var/telegraph_color = "#B176FF"
+	var/xeno_only_telegraph = FALSE
+	var/target_warning = "select a weeded tile"
+	var/line_prompt = "Select another weed tile to choose the lane's direction. Select the origin again to cancel."
+	var/patch_radius = 1
+	var/hive_patch_radius = 2
+	/// Lines use two clicks, their origin, then their cardinal direction.
+	var/line_targeting = FALSE
+	/// Auto routing when selecting a weed tile instead of a wall.
+	var/automatic_line_targeting = FALSE
+	var/line_length = 5
+	var/hive_line_length = 7
+	var/turf/line_origin
+
+/datum/action/xeno_action/activable/queen_weed_ability/Destroy()
+	line_origin = null
+	return ..()
+
+/datum/action/xeno_action/activable/queen_weed_ability/action_deselect()
+	line_origin = null
+	return ..()
+
+/datum/action/xeno_action/activable/queen_weed_ability/hide_from(mob/living/target)
+	line_origin = null
+	return ..()
+
+/datum/action/xeno_action/activable/queen_weed_ability/can_use_action()
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	return istype(queen) && queen.ovipositor && !queen.is_mob_incapacitated() && !HAS_TRAIT(queen, TRAIT_DAZED) && has_selection_plasma()
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/has_selection_plasma()
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	return queen.plasma_stored >= plasma_cost
+
+/datum/action/xeno_action/activable/queen_weed_ability/use_ability_wrapper(...)
+	var/turf/previous_line_origin = line_origin
+	. = ..()
+	if(. || (line_targeting && !previous_line_origin && line_origin))
+		return .
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	if(istype(queen))
+		var/atom/balloon_source = queen
+		var/mob/hologram/queen/queen_eye = queen.client?.get_eye()
+		if(queen_eye)
+			balloon_source = queen_eye
+		balloon_source.balloon_alert(queen, target_warning)
+	return .
+
+/// Check the actual viewed turf, not thermal vision of a mob behind a wall.
+/datum/action/xeno_action/activable/queen_weed_ability/proc/valid_target(turf/target)
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	if(!istype(queen) || !target || target.density || !target.weeds || target.weeds.hivenumber != queen.hivenumber)
+		return FALSE
+	return visible_target(target)
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/visible_target(turf/target)
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	if(!istype(queen) || !target)
+		return FALSE
+	var/turf/eye = get_turf(queen.client ? queen.client.get_eye() : queen)
+	if(!eye || target.z != eye.z || !SSmapping.same_z_map(queen.z, target.z))
+		return FALSE
+	var/list/view_dimensions = getviewsize(queen.client ? queen.client.view : world.view)
+	var/center_x = eye.x + (queen.client ? queen.client.get_pixel_x() / world.icon_size : 0)
+	var/center_y = eye.y + (queen.client ? queen.client.get_pixel_y() / world.icon_size : 0)
+	return abs(target.x - center_x) <= (view_dimensions[1] - 1) * 0.5 && abs(target.y - center_y) <= (view_dimensions[2] - 1) * 0.5
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/valid_origin(turf/target)
+	return valid_target(target)
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/valid_selection(turf/target)
+	return line_targeting && (!line_origin || line_origin == target) ? valid_origin(target) : valid_target(target)
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/find_line_origin(turf/target)
+	return null
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/find_line_route(turf/target)
+	return list(find_line_origin(target), target)
+
+/datum/action/xeno_action/activable/queen_weed_ability/use_ability(atom/target)
+	if(!can_use_action() || !action_cooldown_check())
+		return FALSE
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	if(!queen.check_state())
+		return FALSE
+	var/turf/target_turf = get_turf(target)
+	var/valid = valid_selection(target_turf)
+	var/turf/line_endpoint = target_turf
+	if(automatic_line_targeting && !line_origin && !valid_origin(target_turf))
+		var/list/route = valid ? find_line_route(target_turf) : null
+		line_origin = route?.len ? route[1] : null
+		line_endpoint = route?.len >= 2 ? route[2] : null
+		valid = !!line_origin
+	show_placement(target_turf, valid)
+	if(!valid)
+		to_chat(owner, SPAN_XENOWARNING(target_warning))
+		return FALSE
+	if(line_targeting && !line_origin)
+		line_origin = target_turf
+		to_chat(owner, SPAN_XENONOTICE(line_prompt))
+		return FALSE
+	var/turf/center = line_targeting ? line_origin : target_turf
+	line_origin = null
+	if(!valid_origin(center) || (line_targeting && center == line_endpoint))
+		return FALSE
+	var/direction = line_targeting ? get_cardinal_dir(center, line_endpoint) : NORTH
+	var/list/turfs = collect_turfs(center, direction, line_endpoint)
+	if(!length(turfs) || !check_and_use_plasma_owner())
+		return FALSE
+	apply_cooldown()
+	var/list/fields = create_fields(turfs, center, direction)
+	show_telegraph(fields, center)
+	playsound(center, "alien_resin_build", 40)
+	return ..()
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/create_fields(list/turfs, turf/center, direction)
+	var/list/fields = list()
+	for(var/turf/field_turf as anything in turfs)
+		fields += new field_type(field_turf, owner, center, direction)
+	return fields
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/show_telegraph(list/fields, turf/center)
+	var/list/affected_tiles = list()
+	var/radius = 1
+	var/duration
+	for(var/obj/effect/queen_weed_field/field as anything in fields)
+		affected_tiles += get_turf(field)
+		radius = max(radius, get_dist(center, field))
+		duration = field.telegraph
+		if(field.keep_telegraph)
+			duration += field.is_hive() ? field.hive_lifetime : field.lifetime
+	var/list/visuals = show_radial_telegraph(center, affected_tiles, line_targeting ? 1 : radius, telegraph_type, duration, telegraph_color)
+	for(var/obj/effect/xenomorph/xeno_telegraph/visual as anything in visuals)
+		if(xeno_only_telegraph)
+			visual.show_only_to_xenos()
+		for(var/obj/effect/queen_weed_field/field as anything in fields)
+			if(field.loc == visual.loc)
+				LAZYADD(field.warning_visuals, visual)
+				break
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/collect_turfs(turf/center, direction, turf/endpoint)
+	var/list/turfs = list()
+	var/hive_weeds = center.weeds.weed_strength >= WEED_LEVEL_HIVE
+	if(line_targeting)
+		var/turf/next_turf = center
+		for(var/index in 1 to (hive_weeds ? hive_line_length : line_length))
+			if(!valid_target(next_turf))
+				break
+			turfs += next_turf
+			var/turf/following_turf = get_step(next_turf, direction)
+			if(!following_turf || LinkBlocked(owner, next_turf, following_turf))
+				break
+			next_turf = following_turf
+	else
+		for(var/turf/nearby in view(hive_weeds ? hive_patch_radius : patch_radius, center))
+			if(valid_target(nearby) && (get_dist(center, nearby) <= patch_radius || nearby.weeds.weed_strength >= WEED_LEVEL_HIVE))
+				turfs += nearby
+	return turfs
+
+/datum/action/xeno_action/activable/queen_weed_ability/weed_ripple
+	macro_path = /datum/action/xeno_action/verb/verb_weed_ripple
+	ability_primacy = XENO_PRIMARY_ACTION_1
+	ability_stats_type = /datum/xeno_ability_stats/queen_weeds/weed_ripple
+	name = "Weed Ripple"
+	plasma_cost = 400
+	action_icon_state = "weed_ripple"
+	ability_description = "Knock down, daze, slow, and push enemies away on weeds. Has more range and strenth on Hive weeds."
+	field_type = /obj/effect/queen_weed_field/weed_ripple
+	patch_radius = 2
+	hive_patch_radius = 3
+
+XENO_ABILITY_STATS(queen_weeds/weed_ripple, datum/action/xeno_action/activable/queen_weed_ability/weed_ripple)
+	return list(
+		XENO_STAT_VALUE("Telegraph", /obj/effect/queen_weed_field/weed_ripple::telegraph * 0.1, null, "s."),
+		XENO_STAT_TILES(patch_radius, "Radius"),
+		XENO_STAT_TILES(hive_patch_radius, "Hive weed radius"),
+		XENO_STAT_VALUE("Knockdown duration", /obj/effect/queen_weed_field/weed_ripple::knockdown_duration * 0.1, "crowd_control", "s."),
+		XENO_STAT_VALUE("Hive knockdown duration", /obj/effect/queen_weed_field/weed_ripple::hive_knockdown_duration * 0.1, "crowd_control", "s."),
+		XENO_STAT_VALUE("Daze duration", /obj/effect/queen_weed_field/weed_ripple::daze_duration * 0.1, "crowd_control", "s."),
+		XENO_STAT_VALUE("Hive daze duration", /obj/effect/queen_weed_field/weed_ripple::hive_daze_duration * 0.1, "crowd_control", "s."),
+		XENO_STAT_VALUE("Slow duration", /obj/effect/queen_weed_field/weed_ripple::slow_duration * 0.1, "crowd_control", "s."),
+		XENO_STAT_VALUE("Hive slow duration", /obj/effect/queen_weed_field/weed_ripple::hive_slow_duration * 0.1, "crowd_control", "s."),
+	)
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom
+	macro_path = /datum/action/xeno_action/verb/verb_closing_bloom
+	ability_primacy = XENO_PRIMARY_ACTION_2
+	ability_stats_type = /datum/xeno_ability_stats/queen_weeds/closing_bloom
+	name = "Closing Bloom"
+	plasma_cost = 300
+	xeno_cooldown = 20 SECONDS
+	action_icon_state = "closing_bloom"
+	ability_description = "Grow a temporary barrier from a resin structure or a weeded wall toward a selected tile. Xenos, prone mobs, and projectiles can pass through. Has more range and health on Hive weeds."
+	field_type = /obj/effect/queen_weed_field/closing_bloom
+	target_warning = "select a weeded tile or resin structure"
+	line_prompt = "Select an aligned tile to grow the resin lattice chain. Select the first anchor again to cancel."
+	line_targeting = TRUE
+	automatic_line_targeting = TRUE
+	line_length = 5
+	hive_line_length = 7
+
+XENO_ABILITY_STATS(queen_weeds/closing_bloom, datum/action/xeno_action/activable/queen_weed_ability/closing_bloom)
+	return list(
+		XENO_STAT_VALUE("Telegraph", /obj/effect/queen_weed_field/closing_bloom::telegraph * 0.1, null, "s."),
+		XENO_STAT_TILES(line_length, "Maximum length"),
+		XENO_STAT_TILES(hive_line_length, "Hive weed maximum length"),
+		XENO_STAT_VALUE("Health", /obj/effect/queen_weed_field/closing_bloom::lattice_health, "health", "."),
+		XENO_STAT_VALUE("Hive weed health", /obj/effect/queen_weed_field/closing_bloom::hive_lattice_health, "health", "."),
+		XENO_STAT_VALUE("Duration", /obj/effect/queen_weed_field/closing_bloom::lifetime * 0.1, null, "s."),
+		XENO_STAT_VALUE("Hive weed duration", /obj/effect/queen_weed_field/closing_bloom::hive_lifetime * 0.1, null, "s."),
+	)
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/valid_origin(turf/target)
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	return visible_target(target) && target.closing_bloom_anchor(queen.hivenumber)
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/valid_selection(turf/target)
+	if(!visible_target(target))
+		return FALSE
+	if(!line_origin || line_origin == target)
+		return valid_origin(target) || valid_target(target)
+	if(target.x != line_origin.x && target.y != line_origin.y)
+		return FALSE
+	return valid_origin(target) || valid_target(target)
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/find_line_origin(turf/target)
+	var/list/route = find_line_route(target)
+	return length(route) ? route[1] : null
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/find_line_route(turf/target)
+	if(!target)
+		return null
+	var/max_distance = hive_line_length + 1
+	var/list/routes = list()
+	for(var/list/axis in list(list(NORTH, SOUTH), list(EAST, WEST)))
+		var/turf/first = closing_bloom_anchor_in_direction(target, axis[1], max_distance)
+		var/turf/second = closing_bloom_anchor_in_direction(target, axis[2], max_distance)
+		if(!first || !second)
+			continue
+		var/max_length = closing_bloom_max_length(first)
+		if(get_dist(first, second) - 1 > max_length || !closing_bloom_path_clear(first, second, TRUE))
+			continue
+		routes += list(list(first, second))
+
+	if(length(routes))
+		var/list/shortest_route = routes[1]
+		for(var/list/route as anything in routes)
+			if(get_dist(route[1], route[2]) < get_dist(shortest_route[1], shortest_route[2]))
+				shortest_route = route
+		return shortest_route
+
+	for(var/distance in 1 to max_distance)
+		for(var/direction in GLOB.cardinals)
+			var/turf/candidate = target
+			for(var/step in 1 to distance)
+				candidate = get_step(candidate, direction)
+				if(!candidate)
+					break
+			if(!candidate || candidate == target || !valid_origin(candidate))
+				continue
+			if(get_dist(candidate, target) != distance)
+				continue
+			var/endpoint_is_anchor = valid_origin(target)
+			var/path_length = distance - (endpoint_is_anchor ? 1 : 0)
+			var/max_length = closing_bloom_max_length(candidate)
+			if(path_length < 1 || path_length > max_length)
+				continue
+			if(closing_bloom_path_clear(candidate, target, endpoint_is_anchor))
+				return list(candidate, target)
+	return null
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/proc/closing_bloom_anchor_in_direction(turf/target, direction, max_distance)
+	var/turf/candidate = target
+	for(var/distance in 1 to max_distance)
+		candidate = get_step(candidate, direction)
+		if(!candidate)
+			return null
+		if(valid_origin(candidate))
+			return candidate
+	return null
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/proc/closing_bloom_max_length(turf/origin)
+	return origin.weeds?.weed_strength >= WEED_LEVEL_HIVE ? hive_line_length : line_length
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/proc/closing_bloom_path_clear(turf/origin, turf/target, endpoint_is_anchor)
+	var/direction = get_cardinal_dir(origin, target)
+	var/turf/next_turf = origin
+	for(var/step in 1 to get_dist(origin, target))
+		next_turf = get_step(next_turf, direction)
+		if(!next_turf)
+			return FALSE
+		if(next_turf == target && endpoint_is_anchor)
+			return TRUE
+		if(!visible_target(next_turf) || !next_turf.can_grow_closing_bloom())
+			return FALSE
+		if(step > 1)
+			var/turf/previous = get_step(next_turf, GLOB.reverse_dir[direction])
+			var/list/ignored_mobs = list()
+			for(var/mob/occupant in previous)
+				ignored_mobs += occupant
+			for(var/mob/occupant in next_turf)
+				ignored_mobs += occupant
+			if(LinkBlocked(owner, previous, next_turf, ignored_mobs))
+				return FALSE
+	return TRUE
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/show_placement(turf/target, valid)
+	if(!target || !visible_target(target))
+		return
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	var/obj/effect/overlay/temp/tent_deployment_area/queen/marker = new(target)
+	marker.color = valid ? "#228822" : "#bb0000"
+	marker.show_to_queen(queen.client)
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/collect_turfs(turf/center, direction, turf/endpoint)
+	if(!valid_origin(center))
+		return list()
+	if(endpoint && (center.x != endpoint.x && center.y != endpoint.y))
+		show_placement(endpoint, FALSE)
+		return list()
+	var/turf/start = get_step(center, direction)
+	if(!start || !visible_target(start) || !start.can_grow_closing_bloom())
+		show_placement(start, FALSE)
+		to_chat(owner, SPAN_XENOWARNING("The lattice must stretch from its resin anchor across unblocked weeds."))
+		return list()
+	var/max_length = closing_bloom_max_length(center)
+	var/second_anchor = endpoint && valid_origin(endpoint) && get_dist(center, endpoint) - 1 <= max_length
+	if(endpoint)
+		max_length = min(max_length, get_dist(center, endpoint) - (second_anchor ? 1 : 0))
+	var/list/turfs = list()
+	var/turf/next_turf = start
+	for(var/index in 1 to max_length)
+		if(second_anchor && next_turf == endpoint)
+			break
+		if(!visible_target(next_turf) || !next_turf.can_grow_closing_bloom())
+			show_placement(next_turf, FALSE)
+			return second_anchor ? list() : turfs
+		if(length(turfs))
+			var/turf/previous = turfs[length(turfs)]
+			var/list/ignored_mobs = list()
+			for(var/mob/occupant in previous)
+				ignored_mobs += occupant
+			for(var/mob/occupant in next_turf)
+				ignored_mobs += occupant
+			if(LinkBlocked(owner, previous, next_turf, ignored_mobs))
+				show_placement(next_turf, FALSE)
+				return second_anchor ? list() : turfs
+		turfs += next_turf
+		show_placement(next_turf, TRUE)
+		next_turf = get_step(next_turf, direction)
+	return turfs
+
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/valid_target(turf/target)
+	return ..() && target.can_grow_closing_bloom()
+
+/// Ordinary weeds alone are not an anchor. Resin walls and doors track their own hive.
+/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis
+	macro_path = /datum/action/xeno_action/verb/verb_brood_aegis
+	ability_primacy = XENO_PRIMARY_ACTION_3
+	ability_stats_type = /datum/xeno_ability_stats/queen_weeds/brood_aegis
+	plasma_cost = 500
+	xeno_cooldown = 60 SECONDS
+	name = "Brood Aegis"
+	action_icon_state = "brood_aegis"
+	ability_description = "Grow a pheromone beacon that carries your pheromones when attached to an ovipositor and regrows nearby weed nodes. Recovery grants off weed healing, Warding grants extra armor and fire extinguishes faster when resisting or patting, Frenzy improves slashes and tackles, no pheromones grants passive health and plasma."
+	field_type = /obj/effect/queen_weed_field/brood_aegis
+
+XENO_ABILITY_STATS(queen_weeds/brood_aegis, datum/action/xeno_action/activable/queen_weed_ability/brood_aegis)
+	return list(
+		XENO_STAT_VALUE("Telegraph", /obj/effect/queen_weed_field/brood_aegis::telegraph * 0.1, null, "s."),
+		XENO_STAT_VALUE("Maximum nodes", /obj/effect/alien/resin/brood_aegis::max_nodes, null, "."),
+		XENO_STAT_VALUE("Node health", /obj/effect/alien/resin/brood_aegis::health, "health", "."),
+		XENO_STAT_VALUE("Armor bonus", /obj/effect/alien/resin/brood_aegis::armor_bonus, "armor", "."),
+		XENO_STAT_VALUE("Hive weed armor bonus", /obj/effect/alien/resin/brood_aegis::hive_armor_bonus, "armor", "."),
+		XENO_STAT_VALUE("Frenzy slash bonus", /obj/effect/alien/resin/brood_aegis::frenzy_damage_bonus * 100, "brute", "%."),
+		XENO_STAT_VALUE("Hive weed Frenzy slash bonus", /obj/effect/alien/resin/brood_aegis::hive_frenzy_damage_bonus * 100, "brute", "%."),
+		XENO_STAT_VALUE("Frenzy maximum tackle reduction", /obj/effect/alien/resin/brood_aegis::frenzy_tackle_reduction, "crowd_control", "."),
+		XENO_STAT_VALUE("Weed regrowth interval", /obj/effect/alien/resin/brood_aegis::regrowth_interval, null, "s."),
+	)
+
+/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis/has_selection_plasma()
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	// Dismantling an existing beacon does not require plasma.
+	return ..() || length(queen.hive?.brood_aegis_nodes)
+
+/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis/valid_target(turf/target)
+	var/mob/living/carbon/xenomorph/queen/caster = owner
+	return ..() && caster.hive && length(caster.hive.brood_aegis_nodes) + length(caster.hive.brood_aegis_pending) < /obj/effect/alien/resin/brood_aegis::max_nodes && target.can_grow_closing_bloom() && !(locate(/obj/effect/alien/resin/brood_aegis) in target) && !(locate(/obj/effect/queen_weed_field/brood_aegis) in target)
+
+/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis/use_ability(atom/target)
+	var/mob/living/carbon/xenomorph/queen/caster = owner
+	var/turf/target_turf = get_turf(target)
+	var/obj/effect/alien/resin/brood_aegis/node = locate() in target_turf
+	if(node)
+		if(!can_use_action() || !caster.check_state() || node.aegis_hive != caster.hive || !visible_target(target_turf))
+			show_placement(target_turf, FALSE)
+			return FALSE
+		show_placement(target_turf, TRUE)
+		to_chat(caster, SPAN_XENONOTICE("We dissolve [node]."))
+		node.dissolve_by_queen()
+		return TRUE
+	if(caster.hive && length(caster.hive.brood_aegis_nodes) + length(caster.hive.brood_aegis_pending) >= /obj/effect/alien/resin/brood_aegis::max_nodes)
+		show_placement(target_turf, FALSE)
+		to_chat(owner, SPAN_XENOWARNING("Our hive already has reached the maximum number of Brood Aegis pylons. Destroy one before growing another."))
+		return FALSE
+	return ..()
+
+/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis/collect_turfs(turf/center, direction, turf/endpoint)
+	var/radius = center.weeds.weed_strength >= WEED_LEVEL_HIVE ? hive_patch_radius : patch_radius
+	var/list/tiles = list()
+	for(var/turf/tile in view(radius, center))
+		tiles += tile
+	return tiles
+
+/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis/create_fields(list/turfs, turf/center, direction)
+	var/obj/effect/queen_weed_field/brood_aegis/field = new(center, owner, center, direction)
+	field.reserved_hive = field.queen.hive
+	field.reserved_hive.brood_aegis_pending += field
+	field.support_tiles = turfs.Copy()
+	return list(field)
+
+/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis/show_telegraph(list/fields, turf/center)
+	var/obj/effect/queen_weed_field/brood_aegis/field = fields[1]
+	var/obj/effect/resin_construct/brood_aegis/construction = new(center, field.telegraph)
+	field.warning_visuals = list(construction)
+
+/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse
+	macro_path = /datum/action/xeno_action/verb/verb_reclamation_pulse
+	ability_primacy = XENO_PRIMARY_ACTION_4
+	ability_stats_type = /datum/xeno_ability_stats/queen_weeds/reclamation_pulse
+	plasma_cost = 400
+	telegraph_type = /obj/effect/xenomorph/xeno_telegraph/attack/queen/reclamation
+	telegraph_color = "#76FF76"
+	xeno_only_telegraph = TRUE
+	name = "Reclamation Pulse"
+	xeno_cooldown = 60 SECONDS
+	action_icon_state = "reclamation_pulse"
+	ability_description = "Speed up dragging with a pheromone cloud which also bursts from hive leaders. Cast on weeds, or off them if a leader or a Brood Aegis beacon is nearby. Increased range and duration on hive weeds."
+	field_type = /obj/effect/queen_weed_field/reclamation_pulse
+	patch_radius = 3
+	hive_patch_radius = 4
+
+XENO_ABILITY_STATS(queen_weeds/reclamation_pulse, datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse)
+	return list(
+		XENO_STAT_VALUE("Telegraph", /obj/effect/queen_weed_field/reclamation_pulse::telegraph * 0.1, null, "s."),
+		XENO_STAT_TILES(patch_radius, "Radius"),
+		XENO_STAT_TILES(hive_patch_radius, "Hive weed radius"),
+		XENO_STAT_VALUE("Duration", /obj/effect/queen_weed_field/reclamation_pulse::lifetime * 0.1, null, "s."),
+		XENO_STAT_VALUE("Hive weed duration", /obj/effect/queen_weed_field/reclamation_pulse::hive_lifetime * 0.1, null, "s."),
+		XENO_STAT_VALUE("Leader burst duration", /datum/status_effect/queen_reclamation_burst::duration * 0.1, null, "s."),
+	)
+
+/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse/valid_target(turf/target)
+	if(..())
+		return TRUE
+	if(!target || target.density || !visible_target(target))
+		return FALSE
+	var/mob/living/carbon/xenomorph/queen/caster = owner
+	for(var/mob/living/carbon/xenomorph/leader in caster.hive?.xeno_leader_list)
+		if(leader.stat == DEAD || leader.banished || leader.z != target.z)
+			continue
+		if(target in view(leader.client ? leader.client.view : world.view, leader))
+			return TRUE
+	for(var/obj/effect/alien/resin/brood_aegis/node as anything in caster.hive?.brood_aegis_nodes)
+		if(QDELETED(node) || node.z != target.z)
+			continue
+		if(target in view(world.view, node))
+			return TRUE
+	return FALSE
+
+/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse/collect_turfs(turf/center, direction, turf/endpoint)
+	var/mob/living/carbon/xenomorph/queen/caster = owner
+	var/hive_weeds = center.weeds?.hivenumber == caster.hivenumber && center.weeds?.weed_strength >= WEED_LEVEL_HIVE
+	var/radius = hive_weeds ? hive_patch_radius : patch_radius
+	var/list/tiles = list()
+	for(var/turf/tile in view(radius, center))
+		if(!tile.density)
+			tiles += tile
+	return tiles

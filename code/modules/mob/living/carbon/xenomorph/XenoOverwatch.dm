@@ -1,4 +1,24 @@
 // File that holds everything related to Xeno overwatch.
+/mob/living/carbon/xenomorph
+	var/obj/effect/alien/resin/brood_aegis/observed_brood_aegis
+
+/mob/living/carbon/xenomorph/proc/overwatch_brood_aegis(obj/effect/alien/resin/brood_aegis/node)
+	if(!check_state(TRUE) || buckled || HAS_TRAIT(src, TRAIT_ABILITY_BURROWED) || HAS_TRAIT(src, TRAIT_HIVEMIND_INTERFERENCE))
+		return
+	if(QDELETED(node) || !hive || !(node in hive.brood_aegis_nodes) || should_block_game_interaction(node))
+		return
+	var/was_watching = observed_brood_aegis == node
+	overwatch(null, TRUE)
+	if(was_watching)
+		return
+	if(is_zoomed && !isqueen(src))
+		zoom_out()
+	observed_brood_aegis = node
+	RegisterSignal(src, COMSIG_MOB_MOVE_OR_LOOK, PROC_REF(overwatch_handle_mob_move_or_look))
+	RegisterSignal(node, COMSIG_PARENT_QDELETING, PROC_REF(overwatch_handle_deletion))
+	SEND_SIGNAL(src, COMSIG_XENO_OVERWATCH_XENO, node)
+	reset_view()
+
 // The action for watching another Xeno (Queen still has some shitty leftovers, but it's mostly been cleaned out)
 /datum/action/xeno_action/watch_xeno
 	ability_description = "Watch a sister through the hivemind."
@@ -28,12 +48,12 @@
 	if (X.caste_type == XENO_CASTE_QUEEN)
 		isQueen = TRUE
 
-	if(!X.hive.living_xeno_queen && !X.hive.allow_no_queen_actions)
+	if(!X.hive.living_xeno_queen && !X.hive.allow_no_queen_actions && !length(X.hive.brood_aegis_nodes))
 		to_chat(X, SPAN_WARNING("There is no Queen. We are alone."))
 		return
 
 	// We are already overwatching something
-	if (X.observed_xeno)
+	if (X.observed_xeno || X.observed_brood_aegis)
 		if (isQueen)
 			var/mob/living/carbon/xenomorph/oldXeno = X.observed_xeno
 			X.overwatch(X.observed_xeno, TRUE)
@@ -48,7 +68,12 @@
 		if (T != X && !should_block_game_interaction(T) && X.hivenumber == T.hivenumber) // Can't overwatch yourself, Xenos in Thunderdome, or Xenos in other hives
 			possible_xenos += T
 
-	var/mob/living/carbon/xenomorph/selected_xeno = tgui_input_list(X, "Target", "Watch which xenomorph?", possible_xenos, theme="hive_status")
+	possible_xenos += X.hive.brood_aegis_nodes
+	var/atom/movable/selected_target = tgui_input_list(X, "Target", "Watch which sister or beacon?", possible_xenos, theme="hive_status")
+	if(istype(selected_target, /obj/effect/alien/resin/brood_aegis))
+		X.overwatch_brood_aegis(selected_target)
+		return
+	var/mob/living/carbon/xenomorph/selected_xeno = selected_target
 
 	if (!selected_xeno || QDELETED(selected_xeno) || selected_xeno == X.observed_xeno || selected_xeno.stat == DEAD || should_block_game_interaction(selected_xeno) || !X.check_state(TRUE))
 		X.overwatch(X.observed_xeno, TRUE) // Cancel OW
@@ -67,6 +92,12 @@
 // Third var is only for custom event handlers for OW hud indicators, currently only used for the Queen icon
 // If you use it, be sure to manually specify the second var, even if its the default value.
 /mob/living/carbon/xenomorph/proc/overwatch(mob/living/carbon/xenomorph/targetXeno, stop_overwatch = FALSE)
+	if(observed_brood_aegis)
+		var/obj/effect/alien/resin/brood_aegis/old_node = observed_brood_aegis
+		observed_brood_aegis = null
+		UnregisterSignal(old_node, COMSIG_PARENT_QDELETING)
+		UnregisterSignal(src, COMSIG_MOB_MOVE_OR_LOOK)
+		SEND_SIGNAL(src, COMSIG_XENO_STOP_OVERWATCH, old_node)
 	if(stop_overwatch || (observed_xeno && targetXeno && observed_xeno == targetXeno))
 		var/mob/living/carbon/xenomorph/oldXeno = observed_xeno
 		observed_xeno = null
@@ -124,13 +155,15 @@
 
 	src.reset_view()
 
-/mob/living/carbon/xenomorph/proc/overwatch_handle_deletion(mob/living/carbon/xenomorph/deleted, forced)
+/mob/living/carbon/xenomorph/proc/overwatch_handle_deletion(atom/movable/deleted, forced)
 	SIGNAL_HANDLER
-	overwatch(deleted, TRUE)
+	overwatch(null, TRUE)
 
 // Called from xeno Life()
 // Makes sure that Xeno overwatch is reset when the overwatched Xeno dies.
 /mob/living/carbon/xenomorph/proc/handle_overwatch()
+	if(observed_brood_aegis && (stat == DEAD || QDELETED(observed_brood_aegis) || !(observed_brood_aegis in hive?.brood_aegis_nodes)))
+		overwatch(null, TRUE)
 	if(observed_xeno)
 		if(observed_xeno.stat == DEAD || QDELETED(observed_xeno))
 			overwatch(null, TRUE)
@@ -183,6 +216,9 @@
 		if(observed_xeno && !stat)
 			client.perspective = EYE_PERSPECTIVE
 			client.set_eye(observed_xeno)
+		else if(observed_brood_aegis && !stat)
+			client.perspective = EYE_PERSPECTIVE
+			client.set_eye(observed_brood_aegis)
 
 	if(queued_cursor)
 		client.mouse_pointer_icon = queued_cursor

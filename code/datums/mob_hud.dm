@@ -785,6 +785,14 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 				has_recovery_aura = TRUE
 				has_warding_aura = TRUE
 
+		switch(brood_aegis_aura)
+			if(XENO_PHERO_FRENZY)
+				holder.overlays += image('icons/mob/hud/hud.dmi', src, "hudaegisfrenzy")
+			if(XENO_PHERO_RECOVERY)
+				holder.overlays += image('icons/mob/hud/hud.dmi', src, "hudaegisrecovery")
+			if(XENO_PHERO_WARDING)
+				holder.overlays += image('icons/mob/hud/hud.dmi', src, "hudaegiswarding")
+
 		if (has_frenzy_aura)
 			holder.overlays += image('icons/mob/hud/hud.dmi',src, "hudaurafrenzy")
 		if(has_recovery_aura)

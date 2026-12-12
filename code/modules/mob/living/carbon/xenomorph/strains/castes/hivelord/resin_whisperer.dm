@@ -39,7 +39,7 @@
 
 // Remote resin building
 /datum/action/xeno_action/activable/secrete_resin/remote
-	name = "Coerce Resin (100)"
+	name = "Coerce Resin"
 	action_icon_state = "secrete_resin"
 	xeno_cooldown = 2.5 SECONDS
 	thick = FALSE
@@ -129,7 +129,7 @@
 	set category = "Alien"
 	set name = "Coerce Resin"
 	set hidden = TRUE
-	var/action_name = "Coerce Resin (150)"
+	var/action_name = "Coerce Resin"
 	handle_xeno_macro(src, action_name)
 
 // farsight

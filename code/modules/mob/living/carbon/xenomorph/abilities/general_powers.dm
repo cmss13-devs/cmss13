@@ -595,6 +595,8 @@
 		SEND_SIGNAL(src, COMSIG_XENO_START_EMIT_PHEROMONES, pheromone)
 		playsound(loc, "alien_drool", 25)
 
+	hud_set_pheromone()
+
 	if(isqueen(src) && hive && length(hive.xeno_leader_list) && anchored)
 		for(var/mob/living/carbon/xenomorph/leader_xeno in hive.xeno_leader_list)
 			leader_xeno.handle_xeno_leader_pheromones()

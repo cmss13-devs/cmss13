@@ -304,6 +304,7 @@
 	. = list()
 	.["selected_resin"] = xeno.selected_resin
 	.["nodes"] = length(xeno.current_building_nodes) ? length(xeno.current_building_nodes) : 0
+	.["structures"] = length(xeno.built_structures)
 
 /datum/action/xeno_action/onclick/choose_resin/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -354,6 +355,9 @@
 				to_chat(xeno, SPAN_XENONOTICE("We clear [length(xeno.current_building_nodes)] psychic marks from our mind."))
 				QDEL_NULL_LIST(xeno.current_building_nodes)
 			. = TRUE
+		if("clear_structures")
+			xeno.clear_built_structures()
+			. = TRUE
 		if("refresh_ui")
 			. = TRUE
 
@@ -385,6 +389,7 @@
 	switch(xeno_owner.build_resin(target_atom, null, thick, make_message, plasma_cost != 0, build_speed_mod))
 		if(SECRETE_RESIN_INTERRUPT)
 			if(xeno_cooldown || xeno_cooldown_interrupt_penalty)
+				to_chat(xeno_owner, SPAN_XENOWARNING("Our ability to secrete resin is disrupted by the sudden interruption!"))
 				apply_cooldown_override(xeno_cooldown + xeno_cooldown_interrupt_penalty)
 			return FALSE
 		if(SECRETE_RESIN_FAIL)
@@ -400,6 +405,8 @@
 /datum/action/xeno_action/activable/secrete_resin/life_tick()
 	. = ..()
 	if(owner.action_busy)
+		return
+	if(!action_cooldown_check())
 		return
 	var/obj/effect/fill_spot/fill_spot = locate() in get_turf(owner)
 	if(!fill_spot)

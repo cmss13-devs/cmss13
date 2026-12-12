@@ -107,7 +107,8 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	name = "Projected Resin (100)"
 	action_icon_state = "secrete_resin"
 	plasma_cost = 100
-	xeno_cooldown = 2 SECONDS
+	xeno_cooldown = 0 SECONDS
+	xeno_cooldown_interrupt_penalty = 15 SECONDS
 	ability_primacy = XENO_PRIMARY_ACTION_5
 
 	care_about_adjacency = FALSE
@@ -182,8 +183,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 		boost_duration = (30 MINUTES) - (world.time - SSticker.round_start_time)
 	if(boost_duration > 0)
 		boosted = TRUE
-		xeno_cooldown = 0
-		xeno_cooldown_interrupt_penalty = 3 SECONDS // still punish the queen when interrupted
+		xeno_cooldown_interrupt_penalty = 7 SECONDS // still punish the queen when interrupted
 		plasma_cost = 0
 		build_speed_mod = 1
 		thick = TRUE // Allow queen to remotely thicken structures.
@@ -191,8 +191,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 		addtimer(CALLBACK(src, PROC_REF(disable_boost)), boost_duration)
 
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/proc/disable_boost()
-	xeno_cooldown = 3 SECONDS
-	xeno_cooldown_interrupt_penalty = 1 SECONDS // lower the penalty as we now have cooldown applied as well
+	xeno_cooldown_interrupt_penalty = 15 SECONDS // lower the penalty as we now have cooldown applied as well
 	plasma_cost = 100
 	boosted = FALSE
 	thick = FALSE

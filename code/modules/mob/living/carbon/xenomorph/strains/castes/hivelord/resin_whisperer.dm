@@ -62,13 +62,27 @@
 	xeno_cooldown_fail = 0.5 // She specializes in this, which is why she adapts better after mistakes.
 	build_speed_mod = 1 // Updated dynamically based on the distance to the target.
 
+
+// You can still 'use' this ability even if you lack the plasma to build with it, which only allows you to manage nodes.
+/datum/action/xeno_action/activable/secrete_resin/remote/can_use_action()
+	if(!owner)
+		return FALSE
+	var/mob/living/carbon/xenomorph/xeno = owner
+	if(xeno && !xeno.is_mob_incapacitated() && !HAS_TRAIT(xeno, TRAIT_DAZED) && xeno.body_position == STANDING_UP && !xeno.buckled)
+		return TRUE
+	return FALSE
+
 /datum/action/xeno_action/activable/secrete_resin/remote/use_ability(atom/target_atom, mods)
+	var/mob/living/carbon/xenomorph/remote_xeno = owner
+	if(!remote_xeno.selected_resin)
+		return
+
 	if(!can_remote_build())
 		to_chat(owner, SPAN_XENONOTICE("We must be standing on weeds to establish a connection to the resin."))
 		return
 
-	if(!action_cooldown_check())
-		return
+	if(!action_cooldown_check() || remote_xeno.plasma_stored < plasma_cost)
+		return remote_xeno.handle_building_node(target_atom, remote_xeno.selected_resin)
 
 	if(mods[CLICK_CATCHER])
 		return
@@ -95,14 +109,13 @@
 			return
 
 	// since actions are instanced per hivelord, and only one construction can be made at a time, tweaking the datum on the fly here is fine. you're going to have to figure something out if these conditions change, though
-	var/mob/living/carbon/xenomorph/hivelord = owner
 	if(care_about_adjacency)
-		var/max_build_distance = hivelord.caste.max_build_dist + hivelord.extra_build_dist
-		var/distance = clamp(get_dist(hivelord, target_turf), 1, max_build_distance)
+		var/max_build_distance = remote_xeno.caste.max_build_dist + remote_xeno.extra_build_dist
+		var/distance = clamp(get_dist(remote_xeno, target_turf), 1, max_build_distance)
 		var/distance_ratio = clamp((distance - 1) / 5, 0, 1) // Reach maximum build time at 6 tiles.
 		build_speed_mod = 1 + (distance_ratio * 1.2)
 
-		if(hivelord.Adjacent(target_turf))
+		if(remote_xeno.Adjacent(target_turf))
 			xeno_cooldown = 1 SECONDS
 		else
 			xeno_cooldown = initial(xeno_cooldown)
@@ -110,10 +123,7 @@
 	if(!..())
 		return
 
-	if(!hivelord.selected_resin)
-		return
-
-	var/datum/resin_construction/resing_construction = GLOB.resin_constructions_list[hivelord.selected_resin]
+	var/datum/resin_construction/resing_construction = GLOB.resin_constructions_list[remote_xeno.selected_resin]
 	target_turf.visible_message(SPAN_XENONOTICE("The weeds begin pulsating wildly and secrete resin in the shape of \a [resing_construction.construction_name]!"), null, 5)
 	to_chat(owner, SPAN_XENONOTICE("We focus our plasma into the weeds below us and force them to secrete resin in the shape of \a [resing_construction.construction_name]."))
 	playsound(target_turf, "alien_resin_build", 25)

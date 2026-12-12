@@ -1,0 +1,8 @@
+author: "lilacrhododendron"
+delete-after: True
+changes:
+  - balance: "Toolbelt can hold two more items"
+  - balance: "Toolbelt can hold sentry laptops and empty sandbags"
+  - balance: "Engineer kit pouch can hold two more items"
+  - balance: "Engineer kit pouch can hold empty sandbags, folded e-tools, sentry laptops, and light replacers."
+  - balance: "Engineer kit pouch can now be found in the surplus uniform vendor"

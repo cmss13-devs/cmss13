@@ -1,4 +1,0 @@
-author: "Venuska1117"
-delete-after: True
-changes:
-  - bugfix: "Fixed replacing weed nodes causing weeds to be unbuildable on."

@@ -1,4 +1,0 @@
-author: "carlarcCM"
-delete-after: True
-changes:
-  - qol: "Fix legacy clan masks being invisible"

@@ -1,17 +1,17 @@
 // Group to populate with all the explosives exept OB and mortar shell
 
 /datum/supply_packs/explosives
-	name = "surplus explosives crate (claymore mine x5, M40 HIDP x2, M40 HEDP x2, M15 Frag x2, M12 Blast x2, M40 MFHS x2)"
+	name = "surplus explosives crate (claymore mine x5, M40 HIDP x2, M40 HEDP x3, M15 Frag x3, M40 MFHS x2)"
 	contains = list(
 		/obj/item/storage/box/explosive_mines,
 		/obj/item/explosive/grenade/high_explosive,
 		/obj/item/explosive/grenade/high_explosive,
-		/obj/item/explosive/grenade/incendiary,
-		/obj/item/explosive/grenade/incendiary,
-		/obj/item/explosive/grenade/high_explosive/m15,
-		/obj/item/explosive/grenade/high_explosive/m15,
-		/obj/item/explosive/grenade/high_explosive/m15,
 		/obj/item/explosive/grenade/high_explosive,
+		/obj/item/explosive/grenade/incendiary,
+		/obj/item/explosive/grenade/incendiary,
+		/obj/item/explosive/grenade/high_explosive/m15,
+		/obj/item/explosive/grenade/high_explosive/m15,
+		/obj/item/explosive/grenade/high_explosive/m15,
 		/obj/item/explosive/grenade/metal_foam,
 		/obj/item/explosive/grenade/metal_foam,
 	)

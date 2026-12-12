@@ -29,6 +29,11 @@
 	var/base_icon = "sensor_"
 
 
+/obj/structure/machinery/sensortower/Initialize(mapload, ...)
+	. = ..()
+	if(type == /obj/structure/machinery/sensortower && !SSticker.HasRoundStarted())
+		return INITIALIZE_HINT_QDEL
+
 /obj/structure/machinery/sensortower/update_icon()
 	..()
 	if(!buildstate && is_on)
@@ -130,7 +135,12 @@
 		STOP_PROCESSING(SSslowobj, src)
 		remove_xenos_from_minimap()
 		return TRUE
-	to_chat(user, SPAN_WARNING("\The [src] fails to power on."))
+	visible_message("[icon2html(src, viewers(src))] [SPAN_WARNING("<b>\The [src]</b> lights up as [usr] turns the power on.")]")
+	is_on = TRUE
+	cur_tick = 0
+	update_icon()
+	add_xenos_to_minimap()
+	START_PROCESSING(SSslowobj, src)
 	return TRUE
 
 /obj/structure/machinery/sensortower/attackby(obj/item/O as obj, mob/user as mob)

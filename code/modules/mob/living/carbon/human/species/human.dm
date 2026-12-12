@@ -129,7 +129,7 @@
 	name_plural = "Thralls"
 	pain_type = /datum/pain/yautja
 	stamina_type = /datum/stamina/none
-	flags = HAS_SKIN_TONE|HAS_LIPS|HAS_UNDERWEAR|HAS_HARDCRIT|HAS_SKIN_COLOR|NO_SHRAPNEL
+	flags = HAS_SKIN_TONE|HAS_LIPS|HAS_UNDERWEAR|HAS_HARDCRIT|HAS_SKIN_COLOR|NO_SHRAPNEL|HAS_MOUTH
 	mob_inherent_traits = list(
 		TRAIT_DEXTROUS,
 		TRAIT_IRON_TEETH,

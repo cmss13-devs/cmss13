@@ -1,0 +1,7 @@
+author: "carlarcCM"
+delete-after: True
+changes:
+  - code_imp: "Made ovi timer a variable"
+  - balance: "Removed the cooldown on building without boost as queen"
+  - balance: "Having your building interrupted as queen will put building on cooldown for seven or fifteen seconds"
+  - rscadd: "Added a button to clear built structures in the building menu"

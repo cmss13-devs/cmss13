@@ -1,0 +1,5 @@
+author: "carlarcCM"
+delete-after: True
+changes:
+  - rscadd: "Made ready players visible to the whole lobby"
+  - rscadd: "Added a window flash + alert to ready up at 60 seconds to roundstart. Don't miss your spec roll!!"

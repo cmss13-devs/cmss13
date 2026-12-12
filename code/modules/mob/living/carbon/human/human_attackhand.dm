@@ -232,7 +232,7 @@
 			else
 				set_resting(FALSE)
 		shaken_friend = TRUE
-		mob.visible_message(SPAN_NOTICE("[mob] shakes [src] trying to wake [t_him] up!"),
+		mob.visible_message(SPAN_NOTICE("[mob] shakes [src], trying to wake [t_him] up!"),
 			SPAN_NOTICE("You shake [src], trying to wake [t_him] up!"), null, 4)
 	else if(HAS_TRAIT(src, TRAIT_INCAPACITATED))
 		mob.visible_message(SPAN_NOTICE("[mob] shakes [src], trying to shake [t_him] out of his stupor!"),
@@ -261,8 +261,8 @@
 	if(!checker)
 		return
 
-	if((checker != src && (checker.sdisabilities & DISABILITY_BLIND || checker.blinded)) || checker.stat != CONSCIOUS)
-		to_chat(checker, boxed_message(SPAN_NOTICE("You can't exactly tell what the problem is currently.")))
+	if(checker != src || checker.stat != CONSCIOUS)
+		to_chat(checker, boxed_message(SPAN_NOTICE("You can't see anything right now.")))
 		return
 
 	if(checker == src) // this probably would be better off in a separate, universal proc so itll be easier for everyone involved i think
@@ -274,10 +274,23 @@
 				pronoun = "herself"
 			if(PLURAL)
 				pronoun = "themself"
-		visible_message(SPAN_NOTICE("[src] examines [pronoun] for injuries."),
-			SPAN_NOTICE("You check yourself for injuries."), null, 3)
+		if(checker.sdisabilities & DISABILITY_BLIND || checker.blinded)
+			balloon_alert(checker, "checking for injuries")
+			if(do_after(checker, 5 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+				visible_message(SPAN_NOTICE("[src] takes some time to carefully pat down [pronoun] to feel for injuries."),
+					SPAN_NOTICE("You carefully pat yourself down to check for injuries."), null, 3)
+		else
+			visible_message(SPAN_NOTICE("[src] examines [pronoun] for injuries."),
+				SPAN_NOTICE("You check yourself for injuries."), null, 3)
 	else
-		checker.visible_message(SPAN_NOTICE("[checker] examines [src]."), SPAN_NOTICE("You check [src] for injuries."), null, 3)
+		if(checker.sdisabilities & DISABILITY_BLIND || checker.blinded)
+			balloon_alert(checker, "checking injuries")
+			if(do_after(checker, 5 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+				visible_message(SPAN_NOTICE("[checker] takes some time to carefully pat down [src] to feel for injuries."),
+					SPAN_NOTICE("You carefully pat [src] down to check for injuries."), null, 3)
+		else
+			visible_message(SPAN_NOTICE("[checker] examines [src] for injuries."),
+				SPAN_NOTICE("You check [src] for injuries."), null, 3)
 
 	var/list/limb_message = list()
 	for(var/obj/limb/org as anything in limbs)
@@ -288,41 +301,72 @@
 			status += "MISSING!"
 		else if(org.status & (LIMB_ROBOT|LIMB_SYNTHSKIN))
 			switch(brutedamage)
-				if(1 to 20)
+				if(1 to 10)
+					status += "scratched"
+				if(10 to 20)
+					status += "chipped"
+				if(20 to 30)
 					status += "dented"
-				if(20 to 40)
-					status += "battered"
-				if(40 to INFINITY)
+				if(30 to 40)
+					status += "sparking"
+				if(40 to 50)
 					status += "mangled"
+				if(50 to 60)
+					status += "corroded"
+				if(60 to INFINITY)
+					status += "disintegrating"
 
 			switch(burndamage)
 				if(1 to 10)
+					status += "discolored"
+				if(10 to 20)
 					status += "singed"
-				if(10 to 40)
+				if(20 to 30)
 					status += "scorched"
-				if(40 to INFINITY)
+				if(30 to 40)
+					status += "smoking"
+				if(40 to 50)
 					status += "charred"
-
+				if(50 to 60)
+					status += "melted"
+				if(60 to INFINITY)
+					status += "carbonized"
 		else
 			if(org.status & LIMB_MUTATED)
 				status += "weirdly shaped"
 			if(halloss > 0)
 				status += "tingling"
 			switch(brutedamage)
-				if(1 to 20)
+				if(1 to 10)
+					status += "scuffed"
+				if(10 to 20)
 					status += "bruised"
-				if(20 to 40)
+				if(20 to 30)
+					status += "wounded"
+				if(30 to 40)
 					status += "battered"
-				if(40 to INFINITY)
+				if(40 to 50)
 					status += "mangled"
+				if(50 to 60)
+					status += "mutilated"
+				if(60 to INFINITY)
+					status += "gored to the bone"
 
 			switch(burndamage)
 				if(1 to 10)
-					status += "numb"
-				if(10 to 40)
-					status += "blistered"
-				if(40 to INFINITY)
+					status += "inflamed"
+				if(10 to 20)
+					status += "blistered"  //second degree burns here
+				if(20 to 30)
 					status += "peeling away"
+				if(30 to 40)
+					status += "crusted over" //Third degree burn
+				if(40 to 50)
+					status += "partially charred"
+				if(50 to 60)
+					status += "mostly charred"
+				if(60 to INFINITY)
+					status += "charred to the bone" //fourth degree fuck
 
 		if(org.get_incision_depth()) //Unindented because robotic and severed limbs may also have surgeries performed upon them.
 			status += "cut open"
@@ -351,7 +395,7 @@
 			postscript += " [SPAN_BOLD("(<a href='byond://?src=\ref[src];remove_splint=[org.name]'><span class='corp_label_red'>SPLINTED</a>)")]"
 
 		if(org.status & LIMB_THIRD_DEGREE_BURNS)
-			postscript += SPAN_BOLD("(SEVERE BURN)")
+			postscript += " [SPAN_BOLD("(SEVERE BURN)")]"
 		if(org.status & LIMB_ESCHAR)
 			postscript += " [SPAN_BOLD("(ESCHAR)")]"
 

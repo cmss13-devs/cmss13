@@ -48,6 +48,7 @@ SUBSYSTEM_DEF(ticker)
 
 	var/totalPlayers = 0 //used for pregame stats on statpanel
 	var/totalPlayersReady = 0 //used for pregame stats on statpanel
+	var/list/list/list/readied_up_roles //used for pregame role counts
 	var/tutorial_disabled = FALSE
 
 /datum/controller/subsystem/ticker/Initialize(timeofday)
@@ -83,10 +84,14 @@ SUBSYSTEM_DEF(ticker)
 
 			totalPlayers = LAZYLEN(GLOB.new_player_list)
 			totalPlayersReady = 0
-			for(var/i in GLOB.new_player_list)
-				var/mob/new_player/player = i
-				if(player.ready) // TODO: port this  == PLAYER_READY_TO_PLAY)
+			var/list/role_candidates = list()
+			for(var/mob/new_player/player as anything in GLOB.new_player_list)
+				if(player.ready)
 					++totalPlayersReady
+					if(!player.job && player.client)
+						role_candidates += player
+			readied_up_roles = GLOB.RoleAuthority.tally_readied_up_roles(role_candidates)
+			SStgui.update_uis(src)
 
 			if(start_immediately)
 				time_left = 0
@@ -124,6 +129,23 @@ SUBSYSTEM_DEF(ticker)
 					TRUE
 				), 3 SECONDS)
 				Master.SetRunLevel(RUNLEVEL_POSTGAME)
+
+/datum/controller/subsystem/ticker/tgui_interact(mob/user, datum/tgui/ui)
+	if(SStgui.try_update_ui(user, src, ui))
+		return
+
+	ui = new(user, src, "ReadiedUpRoles", "Readied Up Roles")
+	ui.set_autoupdate(FALSE)
+	if(!ui.open())
+		qdel(ui)
+
+/datum/controller/subsystem/ticker/ui_status(mob/user, datum/ui_state/state)
+	if(current_state == GAME_STATE_PREGAME && user?.client && isnewplayer(user))
+		return UI_INTERACTIVE
+	return UI_CLOSE
+
+/datum/controller/subsystem/ticker/ui_data(mob/user)
+	return list("readyPlayers" = totalPlayersReady, "departments" = readied_up_roles)
 
 /// Attempt to start game asynchronously if applicable
 /datum/controller/subsystem/ticker/proc/request_start()

@@ -111,6 +111,8 @@
 	bound_weeds = field_turf?.weeds
 	if(!istype(queen) || (requires_weeds && (!bound_weeds || bound_weeds.hivenumber != queen.hivenumber)))
 		return INITIALIZE_HINT_QDEL
+	if(queen.hive?.color)
+		color = queen.hive.color
 	if(requires_weeds)
 		RegisterSignal(bound_weeds, COMSIG_PARENT_QDELETING, PROC_REF(cancel))
 	else
@@ -302,11 +304,13 @@
 /obj/effect/alien/resin/closing_bloom/ex_act(severity)
 	..(severity * EXPLOSION_DAMAGE_MULTIPLIER_WALL)
 
-/obj/effect/alien/resin/closing_bloom/Initialize(mapload, mob/builder)
+/obj/effect/alien/resin/closing_bloom/Initialize(mapload, mob/living/carbon/xenomorph/builder)
 	. = ..()
 	proximity_turfs = list()
 	if(. == INITIALIZE_HINT_QDEL)
 		return .
+	if(istype(builder) && builder.hive)
+		set_hive_data(src, builder.hive.hivenumber)
 	for(var/turf/proximity_turf in range(1, src))
 		register_proximity_turf(proximity_turf)
 	for(var/mob/living/carbon/xenomorph/xeno in range(1, src))
@@ -449,7 +453,7 @@
 
 /obj/effect/queen_weed_field/brood_aegis/activate()
 	var/turf/node_turf = get_turf(src)
-	if(is_valid() && node_turf.can_grow_closing_bloom() && !(locate(/obj/effect/alien/resin/brood_aegis) in node_turf) && length(reserved_hive?.brood_aegis_nodes) < /obj/effect/alien/resin/brood_aegis::max_nodes)
+	if(is_valid() && queen.hive == reserved_hive && node_turf.can_grow_closing_bloom() && !(locate(/obj/effect/alien/resin/brood_aegis) in node_turf) && length(reserved_hive?.brood_aegis_nodes) < /obj/effect/alien/resin/brood_aegis::max_nodes)
 		new /obj/effect/alien/resin/brood_aegis(loc, queen)
 	qdel(src)
 
@@ -474,6 +478,7 @@
 	layer = RESIN_STRUCTURE_LAYER
 	should_track_build = TRUE
 	var/datum/hive_status/aegis_hive
+	var/datum/weakref/builder_ref
 	/// Seconds accumulated toward the next nearby weed restoration pulse.
 	var/weed_regrowth_elapsed = 0
 	var/beacon_number
@@ -507,7 +512,10 @@
 	for(var/obj/effect/alien/resin/brood_aegis/node as anything in aegis_hive.brood_aegis_nodes)
 		available_numbers -= node.beacon_number
 	beacon_number = available_numbers[1]
-	name = "brood aegis"
+	builder_ref = WEAKREF(caster)
+	set_hive_data(src, aegis_hive.hivenumber)
+	if(aegis_hive.color)
+		light_color = aegis_hive.color
 	aegis_hive.brood_aegis_nodes += src
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(aegis_hive.hivenumber), image('icons/ui_icons/map_blips.dmi', null, "brood_aegis"))
 	xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has grown at [sanitize_area(get_area_name(src))]! (<a href='byond://?src=\ref[src];aegis_action=watch'>Watch</a>) (<a href='byond://?src=\ref[src];aegis_action=track'>Track</a>)", 3, aegis_hive.hivenumber)
@@ -525,7 +533,10 @@
 		else
 			xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has been destroyed at [sanitize_area(get_area_name(src))]!", 3, aegis_hive.hivenumber)
 	aegis_hive?.brood_aegis_nodes.Remove(src)
+	builder_ref = null
 	for(var/mob/living/carbon/xenomorph/xeno as anything in GLOB.living_xeno_list)
+		if(xeno.hive != aegis_hive)
+			continue
 		var/obj/effect/alien/resin/brood_aegis/node = xeno.get_brood_aegis()
 		var/armor_bonus = xeno.is_receiving_brood_aegis_warding(node) ? node.get_armor_bonus() : 0
 		xeno.set_brood_aegis_armor_bonus(armor_bonus)
@@ -585,7 +596,9 @@
 
 /obj/effect/alien/resin/brood_aegis/proc/pheromone()
 	var/mob/living/carbon/xenomorph/queen/queen = aegis_hive?.living_xeno_queen
-	if(queen && queen.stat != DEAD && queen.ovipositor && !queen.banished)
+	if(QDELETED(queen) || queen.hive != aegis_hive || queen.stat == DEAD)
+		queen = builder_ref?.resolve()
+	if(queen && queen.hive == aegis_hive && queen.stat != DEAD && queen.ovipositor && !queen.banished)
 		return queen.current_aura
 	return null
 
@@ -656,6 +669,8 @@
 	var/mode = pheromone()
 	update_icon()
 	for(var/mob/living/carbon/xenomorph/sister as anything in GLOB.living_xeno_list)
+		if(sister.hive != aegis_hive)
+			continue
 		var/obj/effect/alien/resin/brood_aegis/node = sister.get_brood_aegis()
 		var/armor_bonus = sister.is_receiving_brood_aegis_warding(node) ? node.get_armor_bonus() : 0
 		sister.set_brood_aegis_armor_bonus(armor_bonus)
@@ -753,6 +768,7 @@
 	if(QDELETED(src) || !active)
 		return
 	cloud = new(loc)
+	cloud.color = queen.hive?.color
 	if(loc == center)
 		release_leader_bursts()
 

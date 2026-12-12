@@ -565,7 +565,8 @@ XENO_ABILITY_STATS(queen_weeds/closing_bloom, datum/action/xeno_action/activable
 	return null
 
 /datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/proc/closing_bloom_max_length(turf/origin)
-	return origin.weeds?.weed_strength >= WEED_LEVEL_HIVE ? hive_line_length : line_length
+	var/mob/living/carbon/xenomorph/queen/caster = owner
+	return origin.weeds?.hivenumber == caster.hivenumber && origin.weeds.weed_strength >= WEED_LEVEL_HIVE ? hive_line_length : line_length
 
 /datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/proc/closing_bloom_path_clear(turf/origin, turf/target, endpoint_is_anchor)
 	var/direction = get_cardinal_dir(origin, target)
@@ -707,6 +708,7 @@ XENO_ABILITY_STATS(queen_weeds/brood_aegis, datum/action/xeno_action/activable/q
 /datum/action/xeno_action/activable/queen_weed_ability/brood_aegis/show_telegraph(list/fields, turf/center)
 	var/obj/effect/queen_weed_field/brood_aegis/field = fields[1]
 	var/obj/effect/resin_construct/brood_aegis/construction = new(center, field.telegraph)
+	construction.color = field.reserved_hive.color
 	field.warning_visuals = list(construction)
 
 /datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse

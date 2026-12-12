@@ -295,6 +295,8 @@
 
 	// If the xeno is part of another hive, they should be removed from that one first
 	if(X.hive && X.hive != src)
+		X.set_brood_aegis_armor_bonus(0)
+		X.set_brood_aegis_pheromone(null)
 		X.hive.remove_xeno(X, TRUE)
 
 	// Already in the hive
@@ -338,7 +340,7 @@
 	if(living_xeno_queen == xeno)
 		var/mob/living/carbon/xenomorph/queen/next_queen = null
 		for(var/mob/living/carbon/xenomorph/queen/queen in totalXenos)
-			if(!should_block_game_interaction(queen) && queen != src && !QDELETED(queen))
+			if(!should_block_game_interaction(queen) && queen != xeno && !QDELETED(queen))
 				next_queen = queen
 				break
 

@@ -233,7 +233,7 @@
 
 /// All operators viewing the same faction, floor and drawing mode use the same map window ID.
 /obj/structure/machinery/computer/dropship_weapons/proc/get_dropship_map(zlevel, drawing)
-	var/atom/movable/screen/minimap/map = SSminimaps.fetch_minimap_object(zlevel, minimap_flag | MINIMAP_FLAG_DROPSHIP, live=TRUE, drawing=drawing)
+	var/atom/movable/screen/minimap/map = SSminimaps.fetch_minimap_object(zlevel, minimap_flag|MINIMAP_FLAG_DROPSHIP, live=TRUE, drawing=drawing)
 	if(!map)
 		return
 

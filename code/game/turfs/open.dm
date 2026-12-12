@@ -1837,29 +1837,30 @@
 
 /turf/open/shuttle/vehicle/dark_sterile
 	icon_state = "dark_sterile"
+	supports_surgery = TRUE
 
-/turf/open/shuttle/vehicle/dark_sterile_green_11
+/turf/open/shuttle/vehicle/dark_sterile/green_11
 	icon_state = "dark_sterile_green_11"
 
-/turf/open/shuttle/vehicle/dark_sterile_green_12
+/turf/open/shuttle/vehicle/dark_sterile/green_12
 	icon_state = "dark_sterile_green_12"
 
-/turf/open/shuttle/vehicle/dark_sterile_green_13
+/turf/open/shuttle/vehicle/dark_sterile/green_13
 	icon_state = "dark_sterile_green_13"
 
-/turf/open/shuttle/vehicle/dark_sterile_green_14
+/turf/open/shuttle/vehicle/dark_sterile/green_14
 	icon_state = "dark_sterile_green_14"
 
-/turf/open/shuttle/vehicle/dark_sterile_green_5
+/turf/open/shuttle/vehicle/dark_sterile/green_5
 	icon_state = "dark_sterile_green_5"
 
-/turf/open/shuttle/vehicle/dark_sterile_green_6
+/turf/open/shuttle/vehicle/dark_sterile/green_6
 	icon_state = "dark_sterile_green_6"
 
-/turf/open/shuttle/vehicle/dark_sterile_green_7
+/turf/open/shuttle/vehicle/dark_sterile/green_7
 	icon_state = "dark_sterile_green_7"
 
-/turf/open/shuttle/vehicle/dark_sterile_green_8
+/turf/open/shuttle/vehicle/dark_sterile/green_8
 	icon_state = "dark_sterile_green_8"
 
 /turf/open/shuttle/vehicle/floor_0_1_15
@@ -1918,6 +1919,9 @@
 
 /turf/open/shuttle/vehicle/floor_3
 	icon_state = "floor_3"
+
+/turf/open/shuttle/vehicle/floor_3_10
+	icon_state = "floor_3_10"
 
 /turf/open/shuttle/vehicle/floor_3_10_1
 	icon_state = "floor_3_10_1"

@@ -79,6 +79,12 @@
 	UnregisterSignal(src, list(COMSIG_CAMERA_MAPNAME_ASSIGNED, COMSIG_ATOM_AFTER_SHUTTLE_MOVE))
 	. = ..()
 
+/obj/structure/machinery/computer/dropship_weapons/allowed(mob/user)
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		var/datum/game_mode/bug_hunt/mode = SSticker.mode
+		return mode.can_use_dropship(user)
+	return ..()
+
 /obj/structure/machinery/computer/dropship_weapons/proc/clear_direct_fire_reticle(atom/movable/screen/plane_master/above_lighting = null)
 	if(!direct_fire_reticle)
 		return
@@ -222,6 +228,8 @@
 
 /obj/structure/machinery/computer/dropship_weapons/ui_status(mob/user, datum/ui_state/state)
 	. = ..()
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) && !allowed(user))
+		return UI_CLOSE
 	if(inoperable())
 		return UI_CLOSE
 	if(!faction)

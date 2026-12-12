@@ -1,5 +1,6 @@
 /datum/job/antag/xenos/queen
 	title = JOB_XENOMORPH_QUEEN
+	gamemode_display_titles = list(GAMEMODE_BUG_HUNT = "Queen (Perma Ovi / Off-map)")
 	role_ban_alternative = "Queen"
 	supervisors = "Queen Mother"
 	selection_class = "job_xeno_queen"

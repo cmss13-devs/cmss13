@@ -124,6 +124,7 @@
 	var/small_explosives_stun = TRUE // Have to put this here, otherwise it can't be strain specific
 	var/counts_for_slots = TRUE
 	var/counts_for_roundend = TRUE
+	var/gib_on_ghost = TRUE
 	var/refunds_larva_if_banished = TRUE
 	var/can_hivemind_speak = TRUE
 
@@ -1275,6 +1276,9 @@
 
 /mob/living/carbon/xenomorph/ghostize(can_reenter_corpse = TRUE, aghosted = FALSE, transfer = FALSE)
 	. = ..()
+	if(. && istype(SSticker.mode, /datum/game_mode/bug_hunt) && gib_on_ghost && !aghosted && !transfer && !QDELETED(src))
+		gib()
+		return .
 	if(. && !can_reenter_corpse && !transfer && stat != DEAD && !QDELETED(src) && !should_block_game_interaction(src))
 		handle_ghost_message()
 	if(selected_ability)

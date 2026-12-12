@@ -425,6 +425,9 @@
 		SQUAD_MARINE_CRYO = FALSE,
 		)
 
+/obj/item/device/encryptionkey/soc/bug_hunt
+	channels = list(SQUAD_SOF = TRUE)
+
 /obj/item/device/encryptionkey/soc/forecon
 	channels = list(SQUAD_SOF = TRUE, RADIO_CHANNEL_COLONY = TRUE)
 

@@ -604,6 +604,8 @@ SUBSYSTEM_DEF(minimaps)
 			if(updater.ztarget == target_turf.z)
 				updater.raw_blips -= blip
 	blip.UnregisterSignal(target, COMSIG_MOVABLE_MOVED)
+	if(ismovableatom(target.loc)) //So the drop pods don't break the tacmap
+		blip.UnregisterSignal(target.loc, COMSIG_MOVABLE_MOVED)
 	removal_cbs -= target
 
 /**
@@ -637,6 +639,8 @@ SUBSYSTEM_DEF(minimaps)
  */
 /image/proc/minimap_on_move(atom/movable/source, oldloc)
 	SIGNAL_HANDLER
+	if(ismovableatom(oldloc))
+		UnregisterSignal(oldloc, COMSIG_MOVABLE_MOVED)
 	if(source.z)
 		var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[source.z]"]
 		pixel_x = MINIMAP_PIXEL_FROM_WORLD(source.x) + minimap.x_offset
@@ -649,12 +653,10 @@ SUBSYSTEM_DEF(minimaps)
 	pixel_x = MINIMAP_PIXEL_FROM_WORLD(movable_loc.x) + minimap.x_offset
 	pixel_y = MINIMAP_PIXEL_FROM_WORLD(movable_loc.y) + minimap.y_offset
 
-	UnregisterSignal(source, COMSIG_MOVABLE_MOVED)
-
 ///Used to handle minimap tracking inside other movables
 /atom/movable/proc/override_minimap_tracking()
 	var/image/blip = SSminimaps.images_by_source[src]
-	blip.RegisterSignal(loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
+	blip.RegisterSignal(loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move), override = TRUE)
 
 
 /**

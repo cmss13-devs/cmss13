@@ -126,11 +126,17 @@
 	pixel_y = -7
 	},
 /obj/structure/machinery/computer/shuttle/dropship/flight/toc{
+	name = "Omaha autopilot console";
+	shuttleId = "dropship_omaha";
 	pixel_y = 12;
 	pixel_x = 7
 	},
 /obj/structure/machinery/computer/overwatch/groundside_operations/apc{
 	pixel_y = 12
+	},
+/obj/structure/machinery/recharger{
+	pixel_y = -10;
+	pixel_x = -6
 	},
 /turf/open/shuttle/vehicle/floor_1_3,
 /area/interior/vehicle/apc)
@@ -227,7 +233,7 @@
 	pixel_y = 26;
 	layer = 3
 	},
-/obj/structure/machinery/medical_pod/autodoc{
+/obj/structure/machinery/medical_pod/autodoc/unskilled{
 	pixel_y = 15;
 	density = 0
 	},
@@ -235,7 +241,7 @@
 	icon_state = "triagedecalleft";
 	pixel_x = 20
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_13,
+/turf/open/shuttle/vehicle/dark_sterile/green_13,
 /area/interior/vehicle/apc)
 "z" = (
 /obj/structure/interior_wall/apc{
@@ -279,7 +285,7 @@
 	pixel_x = 4;
 	layer = 3.1
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_12,
+/turf/open/shuttle/vehicle/dark_sterile/green_12,
 /area/interior/vehicle/apc)
 "E" = (
 /obj/structure/interior_wall/apc{
@@ -368,6 +374,7 @@
 	icon_state = "corner_inverse_R";
 	opacity = 0
 	},
+/obj/structure/machinery/recharger,
 /turf/open/space/basic,
 /area/interior/vehicle/apc)
 "R" = (
@@ -377,7 +384,8 @@
 /obj/structure/machinery/optable{
 	pixel_y = -4
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_11,
+/obj/item/storage/surgical_tray,
+/turf/open/shuttle/vehicle/dark_sterile/green_11,
 /area/interior/vehicle/apc)
 "T" = (
 /obj/structure/interior_wall/apc{
@@ -398,7 +406,7 @@
 	icon_state = "triagedecalleft";
 	pixel_x = 20
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_14,
+/turf/open/shuttle/vehicle/dark_sterile/green_14,
 /area/interior/vehicle/apc)
 "W" = (
 /obj/structure/interior_wall/apc{

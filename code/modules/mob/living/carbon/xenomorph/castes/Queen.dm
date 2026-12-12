@@ -413,6 +413,29 @@
 
 	hivenumber = XENO_HIVE_CORRUPTED
 
+/mob/living/carbon/xenomorph/queen/bug_hunt
+	AUTOWIKI_SKIP(TRUE)
+	counts_for_slots = FALSE
+	counts_for_roundend = FALSE
+	gib_on_ghost = FALSE
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/mount_ovipositor()
+	..()
+	qdel(get_action(src, /datum/action/xeno_action/onclick/remove_eggsac))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/dismount_ovipositor(instant_dismount)
+	return
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/Login()
+	. = ..()
+	to_chat(src, SPAN_XENOANNOUNCE("You are the off-map support Queen. You are permanently on your ovipositor and cannot detach or enter the battlefield."))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/Logout()
+	. = ..()
+	SetSleeping(0)
+	aghosted = TRUE
+	auto_queen = TRUE
+
 /mob/living/carbon/xenomorph/queen/forsaken
 	AUTOWIKI_SKIP(TRUE)
 

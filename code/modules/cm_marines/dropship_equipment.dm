@@ -956,7 +956,7 @@
 		ammo_equipped.ammo_count = max(ammo_equipped.ammo_count-ammo_equipped.ammo_used_per_firing, 0)
 	update_icon()
 
-/obj/structure/dropship_equipment/weapon/proc/open_fire(obj/selected_target, mob/user = usr)
+/obj/structure/dropship_equipment/weapon/proc/open_fire(obj/selected_target, mob/user = usr, datum/component/camera_manager/impact_camera)
 	set waitfor = 0
 
 	if(!linked_shuttle?.in_flyby && !can_fire_during_transport())
@@ -996,6 +996,7 @@
 	var/obj/effect/overlay/temp/dropship_reticle/direct/impact_overlay = null
 	if(impact)
 		impact_overlay = new /obj/effect/overlay/temp/dropship_reticle/direct(impact)
+		impact_camera?.show_impact_reticle(impact_overlay)
 		if(GLOB.huds[MOB_HUD_DROPSHIP])
 			for(var/mob/pilot as anything in GLOB.huds[MOB_HUD_DROPSHIP].hudusers)
 				if(pilot)
@@ -1229,29 +1230,52 @@
 	else
 		icon_state = "launch_bay"
 
-/obj/structure/dropship_equipment/weapon/m90_minigun
-	name = "\improper Twin-linked m90 miniguns"
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun
+	name = "\improper Twin-linked M90 rotary cannons"
+	desc = "A pair of rotary cannons built into the Midway's nose. Accepts PGU-27A1 ammo crates."
 	icon = 'icons/obj/structures/machinery/midway/misc_96x96.dmi'
 	icon_state = "m90_minigun"
 	layer = FLY_LAYER
 	alpha = 225
 	density = FALSE
-	firing_sound = 'sound/effects/gau_incockpit.ogg'
-	skill_required = SKILL_PILOT_TRAINED
+	point_cost = 0
 	gunnery_only = TRUE
-	fire_mission_only = FALSE
+	transport_firemission_allowed = FALSE
+	is_interactable = FALSE
+	firing_sound = 'sound/effects/gau_incockpit.ogg'
 	detachable = FALSE
 	firing_delay = 10
 	shorthand = "M90"
 
-/obj/structure/dropship_equipment/weapon/m90_minigun/update_icon() // change icons
-	if(ammo_equipped)
-		icon_state = "m90_minigun"
-	else
-		if(ship_base)
-			icon_state = "m90_minigun"
-		else
-			icon_state = "m90_minigun"
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/update_icon()
+	icon_state = initial(icon_state)
+
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/attackby(obj/item/item, mob/user)
+	if(!istype(item, /obj/item/m35_ammo_crate))
+		return ..()
+
+	var/obj/item/m35_ammo_crate/crate = item
+	if(!ship_base || !crate.stored_ammo?.ammo_count || user.get_active_hand() != crate)
+		return TRUE
+	if(ammo_equipped?.ammo_count)
+		to_chat(user, SPAN_WARNING("Unload [ammo_equipped] first."))
+		return TRUE
+	if(!do_after(user, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, src))
+		return TRUE
+	if(!ship_base || ammo_equipped?.ammo_count || !crate.stored_ammo?.ammo_count || user.get_active_hand() != crate)
+		return TRUE
+	if(!user.drop_inv_item_to_loc(crate, src))
+		return TRUE
+
+	QDEL_NULL(ammo_equipped)
+	ammo_equipped = crate.stored_ammo
+	crate.stored_ammo = null
+	ammo_equipped.forceMove(src)
+	qdel(crate)
+	playsound(src, 'sound/machines/hydraulics_2.ogg', 40, TRUE)
+	to_chat(user, SPAN_NOTICE("You load [ammo_equipped] into [src]."))
+	update_equipment()
+	return TRUE
 
 //================= OTHER EQUIPMENT =================//
 

@@ -101,6 +101,9 @@
 	var/aim_assist_retargeted = FALSE
 	var/image/autoshot_image
 
+	/// the harness thats currently connected via tethering
+	var/obj/item/clothing/suit/storage/marine/smartgunner/connected_harness
+
 /obj/item/weapon/gun/smartgun/Initialize(mapload, ...)
 	ammo_primary_def = GLOB.ammo_list[ammo_primary_def] //Gun initialize calls replace_ammo() so we need to set these first.
 	ammo_secondary_def = GLOB.ammo_list[ammo_secondary_def]
@@ -119,9 +122,6 @@
 	autoshot_image.appearance_flags = RESET_COLOR|RESET_ALPHA|RESET_TRANSFORM|KEEP_APART
 	autoshot_image.alpha = 190
 	. = ..()
-	if(has_cover)
-		desc += SPAN_INFO("\nAlt-click it to open the feed cover and allow for reloading.")
-	desc += SPAN_INFO("\nYou may toggle firing restrictions by using a special action.")
 	AddComponent(/datum/component/iff_fire_prevention)
 	update_icon()
 
@@ -130,6 +130,7 @@
 	ammo_secondary = null
 	QDEL_NULL(MD)
 	QDEL_NULL(battery)
+	detach_harness()
 	. = ..()
 
 /obj/item/weapon/gun/smartgun/cock(mob/user)
@@ -162,16 +163,34 @@
 
 /obj/item/weapon/gun/smartgun/get_examine_text(mob/user)
 	. = ..()
-	var/rounds = 0
-	if(current_mag && current_mag.current_rounds)
-		rounds = current_mag.current_rounds
-	var/message = "[rounds ? "Ammo counter shows [rounds] round\s remaining." : "It's dry."]"
-	. += message
-	. += "Frontline mode is [frontline_enabled ?  "<B>on</b>" : "<B>off</b>"]."
-	. += "The restriction system is [iff_enabled ? "<B>on</b>" : "<B>off</b>"]."
+	if(connected_harness)
+		. += SPAN_HELPFUL("[src] is connected to the [connected_harness] via the gyroscopic armature.")
 
-	if(battery && get_dist(user, src) <= 1)
-		. += "A small gauge on [battery] reads: Power: [battery.power_cell.charge] / [battery.power_cell.maxcharge]."
+// smartguns own ammo_desc override (because adding the GUN_AMMO_COUNTER flag to all smartguns would just flood the users chat lol)
+/obj/item/weapon/gun/smartgun/ammo_desc(mob/user)
+	var/dat = ""
+	var/adjacent = user && Adjacent(user)
+
+	if(has_cover)
+		dat += SPAN_ORANGE("The [src] has a feed cover, alt-click it to open the feed cover and allow for reloading.")
+
+	if(current_mag)
+		if(adjacent)
+			dat += SPAN_NOTICE("Ammo counter shows [SPAN_BOLD(SPAN_ORANGE(current_mag.current_rounds))] round[current_mag.current_rounds == 1 ? "" : "s"] remaining with [in_chamber ? SPAN_HELPFUL("a [in_chamber.name]") : SPAN_RED("nothing")] chambered.<br>")
+		else
+			dat += SPAN_NOTICE("Ammo counter shows [SPAN_BOLD(SPAN_ORANGE(current_mag.current_rounds))] round[current_mag.current_rounds == 1 ? "" : "s"] remaining.<br>")
+
+	else
+		if(adjacent)
+			dat += SPAN_NOTICE("It's [SPAN_RED("unloaded")][in_chamber ? " but has [SPAN_ORANGE("a [in_chamber.name]")] chambered" : ""].<br>")
+		else
+			dat += SPAN_NOTICE("It's [SPAN_RED("unloaded")].<br>")
+
+	dat += SPAN_NOTICE("Frontline mode is [frontline_enabled ? SPAN_BOLD(SPAN_GREEN("on")) : SPAN_BOLD(SPAN_ORANGE("off"))].<br>")
+	dat += SPAN_NOTICE("The restriction system is [iff_enabled ? SPAN_BOLD(SPAN_HELPFUL("on")) : SPAN_BOLD(SPAN_RED("off"))].<br>")
+	if(battery && adjacent)
+		dat += SPAN_NOTICE("The [battery] reads: [SPAN_ORANGE(battery.power_cell.charge)] / [SPAN_ORANGE(battery.power_cell.maxcharge)] Power.<br>")
+	return dat
 
 /obj/item/weapon/gun/smartgun/clicked(mob/user, list/mods)
 	if(mods[ALT_CLICK])
@@ -226,14 +245,65 @@
 			SPAN_NOTICE("You unscrew and remove the power cell from [src]."))
 		playsound(src, 'sound/items/Screwdriver.ogg', 25, TRUE)
 		return
+	if(HAS_TRAIT(attacking_object, TRAIT_TOOL_MULTITOOL))
+		if(!connected_harness)
+			balloon_alert(user, "no armature connected")
+			return
+		attempt_disconnect_harness(user)
+		return
 
 	return ..()
+
+/obj/item/weapon/gun/smartgun/proc/attempt_disconnect_harness(mob/user, atom/alert_source = src)
+	if(!connected_harness || !user)
+		return FALSE
+
+	if(user.action_busy)
+		to_chat(user, SPAN_WARNING("You are a bit preoccupied to disconnect the harness at the moment."))
+		return FALSE
+	if(!do_after(user, 1 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD, alert_source))
+		return FALSE
+	if(!connected_harness || QDELETED(connected_harness) || QDELETED(src))
+		return FALSE
+
+	user.visible_message(SPAN_NOTICE("[user] disconnects [src] from [connected_harness]'s gyroscopic armature."),
+		SPAN_NOTICE("You disconnect [src] from [connected_harness]'s gyroscopic armature."))
+	alert_source.balloon_alert(user, "armature disconnected")
+	playsound(alert_source, 'sound/machines/click.ogg', 25, TRUE)
+	return detach_harness()
+
+/obj/item/weapon/gun/smartgun/proc/detach_harness()
+	if(!connected_harness)
+		return FALSE
+
+	RemoveElement(/datum/element/drop_retrieval/smartgun, auto_retrieval_slot, connected_harness, connected_harness.armature_icon, connected_harness.armature_range)
+	connected_harness.connected_gun = null
+	connected_harness = null
+	return TRUE
 
 /obj/item/weapon/gun/smartgun/replace_magazine(mob/user, obj/item/ammo_magazine/magazine)
 	if(!cover_open && has_cover)
 		to_chat(user, SPAN_WARNING("\The [src]'s feed cover is closed! You can't put a new drum in! (alt-click to open it)"))
 		return
 	. = ..()
+
+/obj/item/weapon/gun/smartgun/equipped(mob/user, slot)
+	. = ..()
+	if(slot == WEAR_J_STORE && ishuman(user))
+		var/mob/living/carbon/human/gunner = user
+		var/obj/item/clothing/suit/storage/marine/smartgunner/harness = gunner.wear_suit
+
+		if(connected_harness == harness)
+			return
+
+		if(requires_harness && istype(harness) && (harness.flags_inventory & SMARTGUN_HARNESS)) // might as well check the flag too, makes sense really
+			AddElement(/datum/element/drop_retrieval/smartgun, auto_retrieval_slot, harness, harness.armature_icon, harness.armature_range)
+
+			connected_harness = harness
+			connected_harness.connected_gun = src
+
+			to_chat(gunner, SPAN_NOTICE("You connect [src] to [connected_harness] via the gyroscopic armature."))
+			balloon_alert(gunner, "armature connected")
 
 /obj/item/weapon/gun/smartgun/unload(mob/user, reload_override, drop_override, loc_override)
 	if(!cover_open && has_cover)
@@ -379,12 +449,12 @@
 //more general procs
 
 /obj/item/weapon/gun/smartgun/proc/toggle_frontline_mode(mob/user, silent)
-	to_chat(user, "[icon2html(src, user)] You [frontline_enabled? "<B>disable</b>" : "<B>enable</b>"] [src]'s frontline mode. You will now [frontline_enabled ? "be able to shoot through friendlies" : "deal increased damage but be unable to shoot through friendlies"].")
-	if(!silent)
-		balloon_alert(user, "frontline mode [frontline_enabled ? "disabled" : "enabled"]")
-		playsound(loc,'sound/machines/click.ogg', 25, 1)
 	frontline_enabled = !frontline_enabled
-///Determines the color of the muzzle flash, depending on whether frontline mode is enabled or not.
+	to_chat(user, SPAN_NOTICE("[icon2html(src, user)] You [frontline_enabled ? SPAN_GREEN("enabled") : SPAN_ORANGE("disabled")] frontline mode. You will now [frontline_enabled ? "deal increased damage but be unable to shoot through friendlies" : "be able to shoot through friendlies"]."))
+	if(!silent)
+		balloon_alert(user, "frontline mode [frontline_enabled ? "enabled" : "disabled"]")
+		playsound(loc, 'sound/machines/click.ogg', 25, 1)
+	//Determines the color of the muzzle flash, depending on whether frontline mode is enabled or not.
 	if (!frontline_enabled)
 		muzzle_flash = "muzzle_flash_blue"
 		muzzle_flash_color = COLOR_MUZZLE_BLUE
@@ -394,8 +464,8 @@
 
 	SEND_SIGNAL(src, COMSIG_GUN_ALT_IFF_TOGGLED, frontline_enabled)
 	recalculate_attachment_bonuses()
-///Having the SG check it's config after toggling frontline mode & IFF is essential, or it won't update properly.
-///e.g. turning IFF off, firing once, turning IFF on will let the user fire frontline bullets over friendlies if the gun doesn't check.
+	//Having the SG check it's config after toggling frontline mode & IFF is essential, or it won't update properly.
+	//e.g. turning IFF off, firing once, turning IFF on will let the user fire frontline bullets over friendlies if the gun doesn't check.
 	set_gun_config_values()
 	if(user)
 		set_mouse_pointer(user)
@@ -405,16 +475,18 @@
 	if(.)
 		if(!ishuman(user))
 			return FALSE
-		var/mob/living/carbon/human/H = user
+		var/mob/living/carbon/human/gunner = user
 		if(!skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_SMARTGUN) && !skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL))
 			balloon_alert(user, "insufficient skills")
 			return FALSE
-		if(requires_harness)
-			if(!H.wear_suit || !(H.wear_suit.flags_inventory & SMARTGUN_HARNESS))
-				balloon_alert(user, "harness required")
-				return FALSE
+
+		if(requires_harness && !connected_harness)
+			to_chat(gunner, SPAN_WARNING("[src] must be connected to a gyroscopic armature to fire!"))
+			balloon_alert(user, "no armature")
+			return FALSE
+
 		if(cover_open)
-			to_chat(H, SPAN_WARNING("You can't fire \the [src] with the feed cover open! (alt-click to close)"))
+			to_chat(gunner, SPAN_WARNING("You can't fire \the [src] with the feed cover open! (alt-click to close)"))
 			balloon_alert(user, "cannot fire; feed cover open")
 			return FALSE
 
@@ -426,7 +498,7 @@
 
 /obj/item/weapon/gun/smartgun/proc/toggle_ammo_type(mob/user)
 	secondary_toggled = !secondary_toggled
-	to_chat(user, "[icon2html(src, user)] You changed [src]'s ammo preparation procedures. You now fire [secondary_toggled ? "armor piercing rounds" : "highly precise rounds"].")
+	to_chat(user, SPAN_NOTICE("[icon2html(src, user)] You will now fire [secondary_toggled ? SPAN_GREEN("armor piercing rounds") : SPAN_ORANGE("highly precise rounds")]."))
 	balloon_alert(user, "firing [secondary_toggled ? "armor piercing" : "highly precise"]")
 	playsound(loc,'sound/machines/click.ogg', 25, 1)
 	ammo = secondary_toggled ? ammo_secondary : ammo_primary
@@ -440,10 +512,10 @@
 	ammo = secondary_toggled ? ammo_secondary : ammo_primary
 
 /obj/item/weapon/gun/smartgun/proc/toggle_lethal_mode(mob/user)
-	to_chat(user, "[icon2html(src, usr)] You [iff_enabled? "<B>disable</b>" : "<B>enable</b>"] \the [src]'s fire restriction. You will [iff_enabled ? "harm anyone in your way" : "target through IFF"].")
-	balloon_alert(user, "[iff_enabled ? "disabled" : "enabled"] IFF")
-	playsound(loc,'sound/machines/click.ogg', 25, 1)
 	iff_enabled = !iff_enabled
+	to_chat(user, SPAN_NOTICE("[icon2html(src, user)] You [iff_enabled ? SPAN_GREEN("enable") : SPAN_ORANGE("disable")] the Identification Friend or Foe system."))
+	balloon_alert(user, "[iff_enabled ? "enabled" : "disabled"] IFF")
+	playsound(loc, 'sound/machines/click.ogg', 25, 1)
 	ammo = ammo_primary
 	secondary_toggled = FALSE
 	if(iff_enabled)
@@ -455,8 +527,8 @@
 		MD.iff_signal = null
 		SEND_SIGNAL(src, COMSIG_GUN_ALT_IFF_TOGGLED, FALSE)
 		recalculate_attachment_bonuses()
-///Having the SG check it's config after toggling frontline mode & IFF is essential, or it won't update properly.
-///e.g. turning IFF off, firing once, turning IFF on will let the user fire frontline bullets over friendlies if the gun doesn't check.
+	//Having the SG check it's config after toggling frontline mode & IFF is essential, or it won't update properly.
+	//e.g. turning IFF off, firing once, turning IFF on will let the user fire frontline bullets over friendlies if the gun doesn't check.
 	set_gun_config_values()
 
 /obj/item/weapon/gun/smartgun/proc/set_mouse_pointer(mob/user)
@@ -670,10 +742,10 @@
 	reset_autoshot_image()
 
 /obj/item/weapon/gun/smartgun/proc/toggle_motion_detector(mob/user)
-	to_chat(user, "[icon2html(src, usr)] You [motion_detector? "<B>disable</b>" : "<B>enable</b>"] \the [src]'s motion detector.")
-	balloon_alert(user, "motion detector [motion_detector ? "disabled" : "enabled"]")
-	playsound(loc,'sound/machines/click.ogg', 25, 1)
 	motion_detector = !motion_detector
+	to_chat(user, SPAN_NOTICE("[icon2html(src, user)] You [motion_detector ? SPAN_GREEN("enable") : SPAN_ORANGE("disable")] the system motion detector."))
+	balloon_alert(user, "motion detector [motion_detector ? "enabled" : "disabled"]")
+	playsound(loc, 'sound/machines/click.ogg', 25, 1)
 	var/datum/action/item_action/smartgun/toggle_motion_detector/TMD = locate(/datum/action/item_action/smartgun/toggle_motion_detector) in actions
 	TMD.update_button_icon()
 	motion_detector()
@@ -762,8 +834,8 @@
 		name_after_co(usr)
 
 	is_locked = !is_locked
-	to_chat(usr, SPAN_NOTICE("[icon2html(src, usr)] You [is_locked? "lock": "unlock"] \the [src]."))
-	playsound(loc,'sound/machines/click.ogg', 25, 1)
+	to_chat(usr, SPAN_NOTICE("[icon2html(src, usr)] You [is_locked ? SPAN_ORANGE("lock") : SPAN_GREEN("unlock")] \the [src]."))
+	playsound(loc, 'sound/machines/click.ogg', 25, 1)
 
 // action end \\
 
@@ -779,11 +851,12 @@
 
 /obj/item/weapon/gun/smartgun/co/get_examine_text()
 	. = ..()
+	var/paygrade = linked_human.get_paygrade()
 	if(linked_human)
 		if(is_locked)
-			. += SPAN_NOTICE("It is registered to [linked_human].")
+			. += SPAN_NOTICE("It is registered to [paygrade].[linked_human].")
 		else
-			. += SPAN_NOTICE("It is registered to [linked_human] but has its fire restrictions unlocked.")
+			. += SPAN_NOTICE("It is registered to [paygrade].[linked_human], but has its fire restrictions unlocked.")
 	else
 		. += SPAN_NOTICE("It's unregistered. Pick it up to register yourself as its owner.")
 	if(!iff_enabled)

@@ -45,6 +45,7 @@ SUBSYSTEM_DEF(ticker)
 
 	///If we have already done tip of the round.
 	var/tipped
+	var/ready_alert
 
 	var/totalPlayers = 0 //used for pregame stats on statpanel
 	var/totalPlayersReady = 0 //used for pregame stats on statpanel
@@ -95,6 +96,15 @@ SUBSYSTEM_DEF(ticker)
 				return
 
 			time_left -= wait
+
+			if(time_left <= 60 SECONDS && !ready_alert)
+				for(var/i in GLOB.new_player_list)
+					var/mob/new_player/player = i
+					if(player.ready != TRUE)
+						to_chat(player, SPAN_BOLDANNOUNCE("Don't forget to ready up to increase the chance of rolling your favorite roles!"))
+						if(player.client)
+							window_flash(player.client)
+				ready_alert = TRUE
 
 			if(time_left <= 40 SECONDS && !tipped)
 				send_tip_of_the_round()

@@ -36,6 +36,7 @@ type LobbyData = {
   round_start: BooleanLike;
   round_starting: BooleanLike;
   readied: BooleanLike;
+  readied_up_roles_available: BooleanLike;
 
   confirmation_message?: string | string[];
 
@@ -302,6 +303,7 @@ const LobbyButtons = (props: {
     round_start,
     round_starting,
     readied,
+    readied_up_roles_available,
     predator_enabled,
     fax_responder_enabled,
     upp_enabled,
@@ -448,7 +450,7 @@ const LobbyButtons = (props: {
         </LobbyButton>
 
         {round_start ? (
-          <Stack.Item>
+          <>
             <LobbyButton
               index={6}
               selected={!!readied}
@@ -461,7 +463,16 @@ const LobbyButtons = (props: {
             >
               {readied ? 'Unready' : 'Ready'}
             </LobbyButton>
-          </Stack.Item>
+            {!!readied_up_roles_available && (
+              <LobbyButton
+                index={7}
+                icon="chart-column"
+                onClick={() => act('readied_up_roles')}
+              >
+                Readied Up Roles
+              </LobbyButton>
+            )}
+          </>
         ) : (
           <>
             <Stack.Item>

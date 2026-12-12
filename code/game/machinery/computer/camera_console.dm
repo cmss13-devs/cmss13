@@ -951,7 +951,7 @@
 	if(!skillcheck(user, SKILL_PILOT, linked_m90.skill_required)) //only pilots can fire dropship weapons.
 		to_chat(user, SPAN_WARNING("You don't have the training to fire this weapon!"))
 		return FALSE
-	if(!user.allow_gun_usage)
+	if(HAS_TRAIT_FROM(user, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES))
 		to_chat(user, SPAN_WARNING("Your programming prevents you from operating dropship weaponry!"))
 		return FALSE
 	if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))

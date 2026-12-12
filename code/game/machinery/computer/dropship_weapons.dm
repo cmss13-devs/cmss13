@@ -760,7 +760,7 @@
 		return FALSE
 	if(ishuman(weapon_operator))
 		var/mob/living/carbon/human/human_operator = weapon_operator
-		if(!human_operator.allow_gun_usage)
+		if(HAS_TRAIT_FROM(human_operator, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES))
 			to_chat(human_operator, SPAN_WARNING("Your programming prevents you from operating dropship weaponry!"))
 			return FALSE
 		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))

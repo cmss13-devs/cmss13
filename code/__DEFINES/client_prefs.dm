@@ -67,7 +67,10 @@
 #define TOGGLE_LEADERSHIP_SPOKEN_ORDERS (1<<21)
 ///Toggles the wield assist system for guns
 #define TOGGLE_WIELD_ASSIST (1<<22)
+/// Toggle alt screenshake (Daze, slow, inability to shoot, slash, or use abilities)
+#define TOGGLE_ALT_SCREENSHAKE (1<<23)
 
+// oh no!!!!!!
 // NOTE: Don't add flags past 1<<23, it'll break things due to BYOND limitations.
 //=================================================
 

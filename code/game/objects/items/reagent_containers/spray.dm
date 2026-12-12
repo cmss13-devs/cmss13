@@ -74,7 +74,7 @@
 /obj/item/reagent_container/spray/proc/spray_at(atom/target, mob/user)
 	if(ishuman(user))
 		var/mob/living/carbon/human/human_user = user
-		if(!human_user.allow_gun_usage && reagents.contains_harmful_substances())
+		if(HAS_TRAIT_FROM(human_user, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES) && reagents.contains_harmful_substances())
 			to_chat(user, SPAN_WARNING("Your programming prevents you from using this!"))
 			return FALSE
 		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))
@@ -188,7 +188,7 @@
 /obj/item/reagent_container/spray/chemsprayer/spray_at(atom/target, mob/user)
 	if(ishuman(user))
 		var/mob/living/carbon/human/human_user = user
-		if(!human_user.allow_gun_usage && reagents.contains_harmful_substances())
+		if(HAS_TRAIT_FROM(human_user, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES) && reagents.contains_harmful_substances())
 			to_chat(user, SPAN_WARNING("Your programming prevents you from using this!"))
 			return FALSE
 		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))

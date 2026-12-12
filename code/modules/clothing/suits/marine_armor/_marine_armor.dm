@@ -247,7 +247,7 @@
 /obj/item/clothing/suit/storage/marine/mob_can_equip(mob/living/carbon/human/M, slot, disable_warning = 0)
 	. = ..()
 	if (.)
-		if(issynth(M) && M.allow_gun_usage == FALSE && !(flags_marine_armor & SYNTH_ALLOWED))
+		if(issynth(M) && HAS_TRAIT_FROM(M, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES) && !(flags_marine_armor & SYNTH_ALLOWED))
 			M.visible_message(SPAN_DANGER("Your programming prevents you from wearing this!"))
 			return 0
 

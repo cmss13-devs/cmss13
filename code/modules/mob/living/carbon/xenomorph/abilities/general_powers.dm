@@ -1160,8 +1160,9 @@
 		to_chat(stabbing_xeno, SPAN_XENOWARNING("We must be above ground to do this."))
 		return
 
-	if(stabbing_xeno.cannot_slash)
-		return FALSE
+	if(HAS_TRAIT(stabbing_xeno, TRAIT_XENO_CANNOT_SLASH))
+		to_chat(stabbing_xeno, SPAN_XENOWARNING("We cannot use our tail stab right now!"))
+		return
 
 	var/pre_result = pre_ability_act(stabbing_xeno, targetted_atom)
 

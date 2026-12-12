@@ -40,7 +40,7 @@
 		to_chat(user, SPAN_WARNING("You don't have the dexterity to do this!"))
 		return FALSE
 
-	if(harmful && ishuman(user) && !user.allow_gun_usage)
+	if(harmful && ishuman(user) && HAS_TRAIT_FROM(user, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES))
 		to_chat(user, SPAN_WARNING("Your programming prevents you from using this!"))
 		return FALSE
 	if(harmful && ishuman(user) && MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))

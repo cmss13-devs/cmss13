@@ -10,8 +10,8 @@
 		/obj/item/explosive/grenade/incendiary,
 		/obj/item/explosive/grenade/high_explosive/m15,
 		/obj/item/explosive/grenade/high_explosive/m15,
-		/obj/item/explosive/grenade/high_explosive/pmc,
-		/obj/item/explosive/grenade/high_explosive/pmc,
+		/obj/item/explosive/grenade/high_explosive/m15,
+		/obj/item/explosive/grenade/high_explosive,
 		/obj/item/explosive/grenade/metal_foam,
 		/obj/item/explosive/grenade/metal_foam,
 	)

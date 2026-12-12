@@ -24,7 +24,7 @@
 	action_icon_state = "heal_xeno"
 	plasma_cost = 600
 	macro_path = /datum/action/xeno_action/verb/verb_heal_xeno
-	ability_primacy = XENO_PRIMARY_ACTION_1
+	ability_primacy = XENO_PRIMARY_ACTION_5
 	action_type = XENO_ACTION_CLICK
 	xeno_cooldown = 8 SECONDS
 	cooldown_message = "If we have the stores, we can heal one of our children again."
@@ -109,7 +109,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	action_icon_state = "secrete_resin"
 	plasma_cost = 100
 	xeno_cooldown = 2 SECONDS
-	ability_primacy = XENO_PRIMARY_ACTION_5
+	ability_primacy = XENO_NOT_PRIMARY_ACTION
 
 	care_about_adjacency = FALSE
 	build_speed_mod = 1.2

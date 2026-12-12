@@ -23,14 +23,14 @@
 		// These are new and their arrangement matters:
 		/datum/action/xeno_action/onclick/remove_eggsac,
 		/datum/action/xeno_action/onclick/set_xeno_lead,
-		/datum/action/xeno_action/activable/queen_heal, //first macro
-		/datum/action/xeno_action/activable/queen_give_plasma, //second macro
-		/datum/action/xeno_action/activable/expand_weeds, //third macro
-		/datum/action/xeno_action/activable/queen_weed_ability/weed_ripple,
-		/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom,
-		/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis,
-		/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse,
-		/datum/action/xeno_action/activable/secrete_resin/remote/queen, //fifth macro
+		/datum/action/xeno_action/activable/queen_heal, //fifth macro
+		/datum/action/xeno_action/activable/queen_give_plasma,
+		/datum/action/xeno_action/activable/expand_weeds,
+		/datum/action/xeno_action/activable/queen_weed_ability/weed_ripple, //first macro
+		/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom, //second macro
+		/datum/action/xeno_action/activable/queen_weed_ability/brood_aegis, //third macro
+		/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse, //fourth macro
+		/datum/action/xeno_action/activable/secrete_resin/remote/queen,
 		/datum/action/xeno_action/onclick/eye,
 	)
 	var/screech_close_range = 4

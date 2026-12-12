@@ -3513,6 +3513,12 @@
 	},
 /turf/open/auto_turf/hybrisa_auto_turf/layer1,
 /area/fort_mcneil/outdoors/comms)
+"akp" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "Fort McNeil - East - Landing Zone"
+	},
+/turf/open_space,
+/area/fort_mcneil/oob)
 "akq" = (
 /obj/effect/decal/cleanable/blood/gibs/limb,
 /turf/open/floor/prison/blue/north,
@@ -10219,12 +10225,6 @@
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_door,
 /turf/open/auto_turf/hybrisa_auto_turf/layer1,
 /area/fort_mcneil/indoors/caves/north)
-"oBR" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "Fort McNeil - East - Landing Zone"
-	},
-/turf/open/auto_turf/strata_grass/layer0_mud_alt,
-/area/fort_mcneil/landing_zone_1)
 "oBT" = (
 /obj/structure/prop/colorable_rock/colorable/alt{
 	color = "#5F5F70";
@@ -29675,7 +29675,7 @@ uTL
 xtT
 xtT
 xtT
-oBR
+xtT
 xtT
 xtT
 xtT
@@ -46644,7 +46644,7 @@ gye
 gye
 gye
 gye
-gye
+akp
 gye
 gye
 gye

@@ -1,0 +1,11 @@
+author: "TrollerNoob"
+delete-after: True
+changes:
+  - rscadd: "The USCM's tactical minimap has undergone an extensive software update, dynamically linking it to fire support systems. A deployed ARC or a communication relay must be on for proper connection!"
+  - rscadd: "Added dynamic area markers on the minimap whenever an OB, Mortar or Firemission is fired. Comms must be on."
+  - rscadd: "Added markers for signal flares, lases and coordinates."
+  - rscadd: "Radio Telephone Pack and Scout's Helmet gains the ability to see their last gotten coordinate, or current active lase, on the minimap."
+  - rscadd: "Radio Telephone Pack and Scout's Helmet can still see dynamic area markers even if comms is down."
+  - rscadd: "Dropship Weapon Console gains the ability to see all currently active lases, signal flares, and the current targeting position on its minimap."
+  - rscadd: "Overwatch Console gains the ability to see up to three saved coordinates on the minimap, each squad specific. Coordinates must be gotten from a designator to appear. A checkmark appears next to properly saved coordinates."
+  - qol: "Mortar Targeting interface changed from X/Y/Z to Longitude/Latitude/Height."

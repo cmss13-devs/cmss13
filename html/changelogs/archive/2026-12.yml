@@ -262,3 +262,30 @@
   KCartridge:
   - bugfix: missing sprite for headset on hats
   - qol: allows ear option for USCM headset
+2026-12-11:
+  Mary-Marilyn:
+  - bugfix: Fixes various bugs with the new dropships.
+  - rscadd: Added the queen being able to send off the dropship on forward base.
+  - rscadd: Tweaked dropship ramp behavior to be less annoying to use
+2026-12-12:
+  Venuska1117:
+  - bugfix: Fixed replacing weed nodes causing weeds to be unbuildable on.
+  carlarcCM:
+  - qol: Fix legacy clan masks being invisible
+  - rscadd: Made ready players visible to the whole lobby
+  - rscadd: Added a window flash + alert to ready up at 60 seconds to roundstart.
+      Don't miss your spec roll!!
+  - code_imp: Made ovi timer a variable
+  - balance: Removed the cooldown on building without boost as queen
+  - balance: Having your building interrupted as queen will put building on cooldown
+      for seven or fifteen seconds
+  - rscadd: Added a button to clear built structures in the building menu
+  - soundtweak: Hive Surge uses WO Wave SFX instead of predalien roar
+  - bugfix: Fixes eggs blocking Queen's build queue
+  lilacrhododendron:
+  - balance: Toolbelt can hold two more items
+  - balance: Toolbelt can hold sentry laptops and empty sandbags
+  - balance: Engineer kit pouch can hold two more items
+  - balance: Engineer kit pouch can hold empty sandbags, folded e-tools, sentry laptops,
+      and light replacers.
+  - balance: Engineer kit pouch can now be found in the surplus uniform vendor

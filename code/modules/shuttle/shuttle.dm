@@ -248,6 +248,13 @@
 	#ifdef DOCKING_PORT_HIGHLIGHT
 	highlight("#f00")
 	#endif
+	// Roundstart map inserts can replace lights along a groundside dock.
+	if(mapload && is_ground_level(z))
+		return INITIALIZE_HINT_ROUNDSTART
+	link_landing_lights()
+
+/obj/docking_port/stationary/LateInitialize()
+	. = ..()
 	link_landing_lights()
 
 /obj/docking_port/stationary/unregister()
@@ -257,9 +264,8 @@
 /obj/docking_port/stationary/Destroy(force)
 	if(force)
 		unregister()
-	for(var/obj/structure/machinery/landinglight/light in landing_lights)
-		light.linked_port = null
-	if(landing_lights)
+		for(var/obj/structure/machinery/landinglight/light as anything in landing_lights)
+			LAZYREMOVE(light.linked_ports, src)
 		landing_lights.Cut()
 	. = ..()
 
@@ -331,8 +337,8 @@
 			for(var/zscan in 0 to 1)
 				var/turf/searchspot = locate(xscan, yscan, src.z - zscan)
 				for(var/obj/structure/machinery/landinglight/light in searchspot)
-					landing_lights += light
-					light.linked_port = src
+					landing_lights |= light
+					LAZYOR(light.linked_ports, src)
 
 /obj/docking_port/stationary/proc/turn_on_landing_lights()
 	for(var/obj/structure/machinery/landinglight/light in landing_lights)

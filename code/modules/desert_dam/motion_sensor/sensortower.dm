@@ -29,6 +29,11 @@
 	var/base_icon = "sensor_"
 
 
+/obj/structure/machinery/sensortower/Initialize(mapload, ...)
+	. = ..()
+	if(type == /obj/structure/machinery/sensortower && !SSticker.HasRoundStarted())
+		return INITIALIZE_HINT_QDEL
+
 /obj/structure/machinery/sensortower/update_icon()
 	..()
 	if(!buildstate && is_on)

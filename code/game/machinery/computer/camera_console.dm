@@ -632,7 +632,7 @@
 			if(dropship.mode != SHUTTLE_CALL)
 				return FALSE
 			if(dropship.paradrop_signal)
-				clear_locked_turf_and_lock_aft()
+				dropship.clear_paradrop_target()
 				return TRUE
 			var/datum/cas_signal/sig = get_cas_signal(camera_target_id)
 			if(!sig)
@@ -652,11 +652,7 @@
 				return FALSE
 			paradrop_system.system_cooldown = world.time + 5 SECONDS
 			paradrop_system.visible_message(SPAN_NOTICE("[paradrop_system] hums as it locks to a signal."))
-			dropship.paradrop_signal = sig
-			paradrop_system.on_signal_lock()
-			addtimer(CALLBACK(src, PROC_REF(open_aft_for_paradrop)), 2 SECONDS)
-			RegisterSignal(dropship.paradrop_signal, COMSIG_PARENT_QDELETING, PROC_REF(clear_locked_turf_and_lock_aft))
-			RegisterSignal(dropship, COMSIG_SHUTTLE_SETMODE, PROC_REF(clear_locked_turf_and_lock_aft))
+			dropship.lock_paradrop_target(sig, src, paradrop_system)
 			return TRUE
 
 		if("firemission-dual-offset-camera")
@@ -1030,24 +1026,3 @@
 	SEND_SIGNAL(src, COMSIG_CAMERA_SET_NVG, 5, NV_COLOR_RED)
 
 #undef DEFAULT_MAP_SIZE
-
-/obj/structure/machinery/computer/cameras/dropship/proc/open_aft_for_paradrop()
-	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
-	if(!dropship || !dropship.paradrop_signal || dropship.mode != SHUTTLE_CALL)
-		return
-	dropship.door_control.control_doors("force-unlock", "aft", TRUE)
-
-/obj/structure/machinery/computer/cameras/dropship/proc/clear_locked_turf_and_lock_aft()
-	SIGNAL_HANDLER
-	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
-	if(!dropship)
-		return
-	dropship.door_control.control_doors("force-lock", "aft", TRUE)
-	visible_message(SPAN_WARNING("[src] displays an alert as it loses the paradrop target."))
-	for(var/obj/structure/dropship_equipment/paradrop_system/parad in dropship.equipments)
-		parad.visible_message(SPAN_WARNING("[parad] displays an alert as it loses the paradrop target."))
-		parad.on_signal_lost()
-	if(dropship.paradrop_signal)
-		UnregisterSignal(dropship.paradrop_signal, COMSIG_PARENT_QDELETING)
-	UnregisterSignal(dropship, COMSIG_SHUTTLE_SETMODE)
-	dropship.paradrop_signal = null

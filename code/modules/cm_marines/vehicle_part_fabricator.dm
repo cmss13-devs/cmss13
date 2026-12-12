@@ -302,7 +302,7 @@
 				"details" = details,
 				"cost" = build_cost,
 				"index" = index,
-				"is_ammo" = is_ammo
+				"is_ammo" = is_ammo,
 			)
 
 			var/equipment_category_flags = initial(dropship_equipment_data.compatible_category_flags)
@@ -346,7 +346,7 @@
 				"details" = get_dropship_ammo_details(ship_ammo_data),
 				"cost" = build_cost,
 				"index" = index,
-				"is_ammo" = is_ammo
+				"is_ammo" = is_ammo,
 			)
 
 			var/category = initial(ship_ammo_data.fabricator_category)

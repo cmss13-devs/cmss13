@@ -669,7 +669,7 @@
 	if(!weapon_console)
 		return
 
-	if(!weapon_console.offset_firemission_camera(direction))
+	if(!weapon_console.offset_firemission_camera(direction, user))
 		return
 	next_camera_offset_time = world.time + 0.1 SECONDS
 	return TRUE
@@ -861,7 +861,7 @@
 	icon = 'icons/obj/structures/props/furniture/chairs.dmi'
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items/furniture_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/furniture_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/furniture_righthand.dmi',
 	)
 	icon_state = "folding_chair"
 	item_state = "folding_chair"

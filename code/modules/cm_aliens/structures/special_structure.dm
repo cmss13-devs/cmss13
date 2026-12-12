@@ -14,6 +14,7 @@
 	unacidable = TRUE
 	anchored = TRUE
 	block_range = 1
+	var/minimap_icon = ""
 	var/boosted_structure = FALSE
 	var/datum/hive_status/linked_hive
 	var/protection_level = TURF_PROTECTION_NONE
@@ -57,12 +58,22 @@
 	START_PROCESSING(SSfastobj, src)
 	update_icon()
 
+/obj/effect/alien/resin/special/proc/update_minimap_icon()
+	if(!minimap_icon)
+		return
+	SSminimaps.remove_marker(src)
+	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), get_minimap_icon())
+
+/obj/effect/alien/resin/special/proc/get_minimap_icon()
+	return image('icons/UI_icons/map_blips.dmi', null, minimap_icon)
+
 /obj/effect/alien/resin/special/Destroy()
 	if(linked_hive)
 		linked_hive.remove_special_structure(src)
 		if(linked_hive.living_xeno_queen)
 			xeno_message("Hive: \A [name] has been destroyed at [sanitize_area(get_area_name(src))]!", 3, linked_hive.hivenumber)
 	linked_hive = null
+	SSminimaps.remove_marker(src)
 	STOP_PROCESSING(SSfastobj, src)
 
 	. = ..()

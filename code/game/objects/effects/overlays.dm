@@ -13,6 +13,9 @@
 
 /obj/effect/overlay/busy_ring/Initialize(mapload, image/indicator, duration, datum/maintained_by)
 	. = ..()
+	if(!indicator)
+		return INITIALIZE_HINT_QDEL
+
 	pixel_y = indicator.pixel_y
 	if(maintained_by)
 		icon = indicator.icon

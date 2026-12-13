@@ -241,9 +241,7 @@
 	icon_state = "triagedecalleft";
 	pixel_x = 20
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_13{
-	supports_surgery = 1
-	},
+/turf/open/shuttle/vehicle/dark_sterile/green_13,
 /area/interior/vehicle/apc)
 "z" = (
 /obj/structure/interior_wall/apc{
@@ -287,7 +285,7 @@
 	pixel_x = 4;
 	layer = 3.1
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_12,
+/turf/open/shuttle/vehicle/dark_sterile/green_12,
 /area/interior/vehicle/apc)
 "E" = (
 /obj/structure/interior_wall/apc{
@@ -387,9 +385,7 @@
 	pixel_y = -4
 	},
 /obj/item/storage/surgical_tray,
-/turf/open/shuttle/vehicle/dark_sterile_green_11{
-	supports_surgery = 1
-	},
+/turf/open/shuttle/vehicle/dark_sterile/green_11,
 /area/interior/vehicle/apc)
 "T" = (
 /obj/structure/interior_wall/apc{
@@ -410,7 +406,7 @@
 	icon_state = "triagedecalleft";
 	pixel_x = 20
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_14,
+/turf/open/shuttle/vehicle/dark_sterile/green_14,
 /area/interior/vehicle/apc)
 "W" = (
 /obj/structure/interior_wall/apc{

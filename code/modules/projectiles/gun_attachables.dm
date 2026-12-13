@@ -3342,9 +3342,8 @@ Defined in conflicts.dm of the #defines folder.
 	attachment_firing_delay = 30
 
 /obj/item/attachable/attached_gun/grenade/mk1/recon
-	icon = 'icons/obj/items/weapons/guns/attachments/forecon.dmi'
-	icon_state = "green_grenade-mk1"
-	attach_icon = "green_grenade-mk1_a"
+	icon_state = "j_grenade-mk1"
+	attach_icon = "j_grenade-mk1_a"
 
 /obj/item/attachable/attached_gun/grenade/m203 //M16 GL, only DD have it.
 	name = "\improper M203 Grenade Launcher"

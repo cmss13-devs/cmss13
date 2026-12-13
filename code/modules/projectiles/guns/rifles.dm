@@ -501,15 +501,8 @@
 
 /obj/item/weapon/gun/rifle/m41aMK1/forecon
 	desc = "An M41A pulse rifle in Humbrol 76 camouflage, issued to USCM Force Reconnaissance units. Uses standard 10x24mm M41A MK1 magazines."
-	icon = 'icons/obj/items/weapons/guns/guns_by_faction/USCM/forecon.dmi'
-	icon_state = "reconm41amk1"
-	item_state = "reconm41amk1"
-	item_icons = list(
-		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/guns_by_type/forecon.dmi',
-		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/forecon.dmi',
-		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/forecon_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/forecon_righthand.dmi',
-	)
+	icon_state = "j_mk1"
+	item_state = "j_mk1"
 	map_specific_decoration = FALSE
 	starting_attachment_types = list(/obj/item/attachable/attached_gun/grenade/mk1/recon, /obj/item/attachable/stock/rifle/collapsible)
 

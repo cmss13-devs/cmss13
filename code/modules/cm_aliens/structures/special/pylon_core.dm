@@ -269,7 +269,8 @@
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/announce_destruction()
 	linked_hive.evolution_bonus++
 	var/datum/game_mode/bug_hunt/mode = SSticker.mode
-	mode.destroyed_hive_cores++
+	if(istype(mode))
+		mode.destroyed_hive_cores++
 	COOLDOWN_START(linked_hive, ability_lockout, 1.5 MINUTES)
 	for(var/mob/living/carbon/xenomorph/xeno as anything in linked_hive.totalXenos)
 		for(var/datum/action/xeno_action/active_toggle/toggle in xeno.actions)

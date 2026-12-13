@@ -211,6 +211,14 @@
 	},
 /turf/open/floor/almayer/black,
 /area/golden_arrow)
+"au" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "E";
+	pixel_x = 1
+	},
+/obj/structure/largecrate/random/secure,
+/turf/open/floor/almayer/plate,
+/area/golden_arrow)
 "av" = (
 /obj/effect/landmark/late_join,
 /obj/structure/prop/invuln/overhead_pipe{
@@ -559,6 +567,21 @@
 	},
 /obj/structure/closet/secure_closet/forecon_uniform,
 /turf/open/floor/almayer/flooredge/north,
+/area/golden_arrow)
+"aW" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "NE-out";
+	pixel_x = 1;
+	pixel_y = 1
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "W"
+	},
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/largecrate/random/case/double,
+/turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "aX" = (
 /obj/docking_port/stationary/marine_dropship/almayer_hangar_omaha{
@@ -995,6 +1018,10 @@
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow)
+"bQ" = (
+/obj/structure/powerloader_wreckage,
+/turf/open/floor/almayer/cargo,
+/area/golden_arrow)
 "bR" = (
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
@@ -1232,6 +1259,17 @@
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/almayer/flooredge/north,
 /area/golden_arrow)
+"co" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "SE-out";
+	pixel_x = 1
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "W"
+	},
+/obj/structure/largecrate/random/secure,
+/turf/open/floor/almayer/plate,
+/area/golden_arrow)
 "cp" = (
 /obj/structure/machinery/cm_vending/clothing/engi/bug_hunt,
 /turf/open/floor/almayer/test_floor4,
@@ -1448,11 +1486,11 @@
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
-/obj/structure/droppod/container/personnel,
+/obj/structure/largecrate/random/case/small,
 /turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "cK" = (
-/obj/structure/droppod/container/personnel,
+/obj/vehicle/powerloader,
 /turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "cL" = (
@@ -1975,14 +2013,12 @@
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "dB" = (
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dC" = (
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dD" = (
@@ -2013,7 +2049,6 @@
 	light_color = "#dae2ff";
 	light_power = 0.7
 	},
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dH" = (
@@ -2053,7 +2088,6 @@
 	light_color = "#dae2ff";
 	light_power = 0.7
 	},
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dL" = (
@@ -2129,7 +2163,6 @@
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
-/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dQ" = (
@@ -20445,7 +20478,7 @@ ks
 cr
 TH
 Cf
-kZ
+au
 ZR
 WN
 ZR
@@ -20571,13 +20604,13 @@ ZR
 ZR
 WN
 ZR
-cJ
+ro
 pI
 Xy
 pV
 gT
 VG
-cJ
+ro
 ZR
 uF
 uF
@@ -20745,13 +20778,13 @@ ZR
 ZR
 ZR
 ZR
-cK
+bQ
 hK
 kt
 lp
 Db
 UE
-cJ
+ro
 ZR
 WN
 ZR
@@ -20775,13 +20808,13 @@ dA
 ZR
 WN
 ZR
-cK
+xV
 hK
 XS
 CS
 Db
 VG
-cK
+xV
 ZR
 uF
 uF
@@ -20847,13 +20880,13 @@ wg
 qv
 qv
 ZR
-qJ
+co
 ac
 cB
 yK
 Gz
 GA
-nD
+aW
 ZR
 WN
 ZR
@@ -20954,7 +20987,7 @@ Az
 Nd
 ih
 Nd
-dj
+Nd
 ZR
 ZR
 WN
@@ -24009,13 +24042,13 @@ ZR
 uF
 uF
 ZR
-cK
+xV
 hK
 Xy
 CS
 gT
 VG
-cJ
+ro
 ZR
 ZR
 tT
@@ -24039,13 +24072,13 @@ gK
 aJ
 ZR
 ZR
-cJ
+ro
 hK
 Xy
 CS
 gT
 VG
-cJ
+ro
 ZR
 uF
 uF
@@ -24213,13 +24246,13 @@ uF
 uF
 uF
 ZR
-cK
+xV
 hK
 XS
 pV
 Db
 uC
-cK
+xV
 ZR
 ZR
 pT
@@ -24243,13 +24276,13 @@ Qp
 Do
 ZR
 ZR
-cK
+xV
 hK
 Xy
 pV
 Db
 uC
-cK
+xV
 ZR
 uF
 uF

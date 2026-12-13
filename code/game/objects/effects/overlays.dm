@@ -6,10 +6,11 @@
 #define BUSY_RING_STEPS 20
 
 /obj/effect/overlay/busy_ring
+	icon = 'icons/mob/do_afters.dmi'
+	icon_state = "busy_generic"
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	layer = FLY_LAYER
 	plane = ABOVE_GAME_PLANE
-	icon_state = "0"
 
 /obj/effect/overlay/busy_ring/Initialize(mapload, image/indicator, duration, datum/maintained_by)
 	. = ..()
@@ -32,6 +33,7 @@
 	if(!cover)
 		cover = build_progress_cover()
 	icon = cover
+	icon_state = "0"
 
 	var/step_time = duration / BUSY_RING_STEPS
 	animate(src, time = step_time * 0.5)

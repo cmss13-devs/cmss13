@@ -618,25 +618,32 @@ SUBSYSTEM_DEF(minimaps)
  */
 /datum/controller/subsystem/minimaps/proc/on_z_change(atom/movable/source, oldz, newz)
 	SIGNAL_HANDLER
-	var/image/blip
+
+	var/image/blip = images_by_source[source]
+	if(!blip)
+		CRASH("Blip for [source] is lost (transition from [oldz] to [newz])!")
+
+	blip.minimap_on_move(source)
+
+	var/datum/hud_displays/new_z_map = minimaps_by_z["[newz]"]
+	var/datum/hud_displays/old_z_map = minimaps_by_z["[oldz]"]
+
 	// Assumption: Never would a label be attached to a moveable atom
 	for(var/flag in GLOB.all_minimap_flags)
-		if(!minimaps_by_z["[oldz]"]?.images_assoc["[flag]"][source])
-			continue
-		if(!blip)
-			blip = minimaps_by_z["[oldz]"].images_assoc["[flag]"][source]
-			blip.minimap_on_move(source, null)
 		// todo maybe make update_targets also sort by zlevel?
 		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]"])
 			if(updater.ztarget == oldz)
 				updater.raw_blips -= blip
 			else if(updater.ztarget == newz)
 				updater.raw_blips += blip
-		minimaps_by_z["[newz]"].images_assoc["[flag]"][source] = blip
-		minimaps_by_z["[oldz]"].images_assoc["[flag]"] -= source
 
-		minimaps_by_z["[newz]"].images_raw["[flag]"] += blip
-		minimaps_by_z["[oldz]"].images_raw["[flag]"] -= blip
+		if(new_z_map)
+			new_z_map.images_assoc["[flag]"][source] = blip
+			new_z_map.images_raw["[flag]"] += blip
+		if(old_z_map)
+			old_z_map.images_assoc["[flag]"] -= source
+			old_z_map.images_raw["[flag]"] -= blip
+
 /**
  * Simple proc, updates overlay position on the map when a atom moves
  */
@@ -648,11 +655,12 @@ SUBSYSTEM_DEF(minimaps)
 		pixel_y = MINIMAP_PIXEL_FROM_WORLD(source.y) + minimap.y_offset
 		return
 
-	var/atom/movable/movable_loc = source.loc // How does none of this just crash if the loc isn't on map?
+	var/atom/movable/movable_loc = source.loc
 	source.override_minimap_tracking()
 	var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[movable_loc.z]"]
-	pixel_x = MINIMAP_PIXEL_FROM_WORLD(movable_loc.x) + minimap.x_offset
-	pixel_y = MINIMAP_PIXEL_FROM_WORLD(movable_loc.y) + minimap.y_offset
+	if(minimap)
+		pixel_x = MINIMAP_PIXEL_FROM_WORLD(movable_loc.x) + minimap.x_offset
+		pixel_y = MINIMAP_PIXEL_FROM_WORLD(movable_loc.y) + minimap.y_offset
 
 	UnregisterSignal(source, COMSIG_MOVABLE_MOVED)
 

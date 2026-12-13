@@ -533,7 +533,7 @@ SUBSYSTEM_DEF(minimaps)
 	raw_blips = list()
 
 /**
- * Adds an atom we want to track with blips to the subsystem
+ * Adds an atom we want to track with blips to the subsystem. Be sure to remove first if there potentially already is one.
  * Arguments:
  * * target: atom we want to track
  * * hud_flags: tracked HUDs we want this atom to be displayed on

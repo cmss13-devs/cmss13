@@ -760,6 +760,9 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 	if(!istype(busy_user) || delay < 0)
 		return FALSE
 
+	// This should never exist HERE, get it outta here
+	REMOVE_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER, null)
+
 	SEND_SIGNAL(busy_user, COMSIG_LIVING_PRE_DOAFTER, delay)
 	if(delay == 0) // Nothing to wait for, so action passes
 		return TRUE
@@ -831,6 +834,10 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 			. = FALSE
 			break
 		if(has_target && (QDELETED(target) || !istype(target))) // Checks if the target exists and is not destroyed
+			. = FALSE
+			break
+		if(HAS_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER))
+			REMOVE_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER, null)
 			. = FALSE
 			break
 		if(user_flags & INTERRUPT_DIFF_LOC && busy_user.loc != user_orig_loc || \

@@ -279,7 +279,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 /datum/action/xeno_action/activable/queen_weed_ability
 	action_icon_state = "plant_weeds"
 	plasma_cost = 200
-	xeno_cooldown = 25 SECONDS
+	xeno_cooldown = 30 SECONDS
 	var/field_type = /obj/effect/queen_weed_field
 	var/telegraph_type = /obj/effect/xenomorph/xeno_telegraph/attack/queen
 	var/telegraph_color = "#B176FF"
@@ -446,7 +446,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	ability_primacy = XENO_PRIMARY_ACTION_1
 	ability_stats_type = /datum/xeno_ability_stats/queen_weeds/weed_ripple
 	name = "Weed Ripple"
-	plasma_cost = 400
+	plasma_cost = 300
 	action_icon_state = "weed_ripple"
 	ability_description = "Knock down, daze, slow, and push enemies away on weeds. Has more range and strenth on Hive weeds."
 	field_type = /obj/effect/queen_weed_field/weed_ripple
@@ -471,8 +471,8 @@ XENO_ABILITY_STATS(queen_weeds/weed_ripple, datum/action/xeno_action/activable/q
 	ability_primacy = XENO_PRIMARY_ACTION_2
 	ability_stats_type = /datum/xeno_ability_stats/queen_weeds/closing_bloom
 	name = "Closing Bloom"
-	plasma_cost = 300
-	xeno_cooldown = 20 SECONDS
+	plasma_cost = 200
+	xeno_cooldown = 25 SECONDS
 	action_icon_state = "closing_bloom"
 	ability_description = "Grow a temporary barrier from a resin structure or a weeded wall toward a selected tile. Xenos, prone mobs, and projectiles can pass through. Has more range and health on Hive weeds."
 	field_type = /obj/effect/queen_weed_field/closing_bloom
@@ -643,8 +643,8 @@ XENO_ABILITY_STATS(queen_weeds/closing_bloom, datum/action/xeno_action/activable
 	macro_path = /datum/action/xeno_action/verb/verb_brood_aegis
 	ability_primacy = XENO_PRIMARY_ACTION_3
 	ability_stats_type = /datum/xeno_ability_stats/queen_weeds/brood_aegis
-	plasma_cost = 500
-	xeno_cooldown = 60 SECONDS
+	plasma_cost = 350
+	xeno_cooldown = 75 SECONDS
 	name = "Brood Aegis"
 	action_icon_state = "brood_aegis"
 	ability_description = "Grow a pheromone beacon that carries your pheromones when attached to an ovipositor and regrows nearby weed nodes. Recovery grants off weed healing, Warding grants extra armor and fire extinguishes faster when resisting or patting, Frenzy improves slashes and tackles, no pheromones grants passive health and plasma."
@@ -714,12 +714,12 @@ XENO_ABILITY_STATS(queen_weeds/brood_aegis, datum/action/xeno_action/activable/q
 	macro_path = /datum/action/xeno_action/verb/verb_reclamation_pulse
 	ability_primacy = XENO_PRIMARY_ACTION_4
 	ability_stats_type = /datum/xeno_ability_stats/queen_weeds/reclamation_pulse
-	plasma_cost = 400
+	plasma_cost = 300
 	telegraph_type = /obj/effect/xenomorph/xeno_telegraph/attack/queen/reclamation
 	telegraph_color = "#76FF76"
 	xeno_only_telegraph = TRUE
 	name = "Reclamation Pulse"
-	xeno_cooldown = 60 SECONDS
+	xeno_cooldown = 75 SECONDS
 	action_icon_state = "reclamation_pulse"
 	ability_description = "Speed up dragging with a pheromone cloud which also bursts from hive leaders. Cast on weeds, or off them if a leader or a Brood Aegis beacon is nearby. Increased range and duration on hive weeds."
 	field_type = /obj/effect/queen_weed_field/reclamation_pulse

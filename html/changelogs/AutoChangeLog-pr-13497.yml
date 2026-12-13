@@ -1,7 +1,0 @@
-author: "carlarcCM"
-delete-after: True
-changes:
-  - rscadd: "To succesfully fire the BRUTE, two things are now necessary:"
-  - balance: "- You must be within 5 tiles of the target."
-  - balance: "- You cannot shoot through mobs: The moment someone alive passes through the laser, your blast is cancelled."
-  - code_imp: "Added a trait for interrupting doafters that is checked during the latter's sleeping for loop."

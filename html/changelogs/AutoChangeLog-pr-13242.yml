@@ -1,5 +1,0 @@
-author: "rattybag"
-delete-after: True
-changes:
-  - balance: "rockets punch through lesser drones"
-  - code_imp: "rockets now gib lesser drones, traveling through them without detonating, unless directly clicked"

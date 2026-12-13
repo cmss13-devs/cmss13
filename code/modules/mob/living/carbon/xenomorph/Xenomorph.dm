@@ -538,6 +538,7 @@
 	if(hivenumber != XENO_HIVE_TUTORIAL)
 		last_minimap_flags = get_minimap_flag_for_faction(hivenumber)
 		INVOKE_NEXT_TICK(src, PROC_REF(update_minimap_icon))
+		RegisterSignal(src, COMSIG_MOB_STAT_SET_ALIVE, PROC_REF(update_minimap_icon))
 
 	//Sight
 	sight |= SEE_MOBS

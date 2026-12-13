@@ -835,7 +835,6 @@
 	if(istype(caste, /datum/caste_datum/queen))
 		return
 
-	SSminimaps.remove_marker(src)
 	add_minimap_marker(last_minimap_flags)
 
 /mob/living/carbon/xenomorph/lying_angle_on_lying_down(new_lying_angle)

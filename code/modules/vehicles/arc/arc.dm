@@ -112,7 +112,6 @@
 
 /obj/vehicle/multitile/arc/proc/clear_tacmap()
 	for(var/datum/weakref/xeno as anything in minimap_added)
-		SSminimaps.remove_marker(xeno.resolve())
 		minimap_added.Remove(xeno)
 
 /obj/vehicle/multitile/arc/process()
@@ -136,11 +135,9 @@
 			if(xeno_weakref in minimap_added)
 				continue
 
-			SSminimaps.remove_marker(current_xeno)
 			current_xeno.add_minimap_marker(MINIMAP_FLAG_USCM|MINIMAP_FLAG_XENO)
 			minimap_added += xeno_weakref
 		else if(xeno_weakref in minimap_added)
-			SSminimaps.remove_marker(current_xeno)
 			current_xeno.add_minimap_marker()
 			minimap_added -= xeno_weakref
 

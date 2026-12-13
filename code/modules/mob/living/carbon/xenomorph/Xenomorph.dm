@@ -536,7 +536,8 @@
 
 	//Minimap
 	if(hivenumber != XENO_HIVE_TUTORIAL)
-		INVOKE_NEXT_TICK(src, PROC_REF(add_minimap_marker))
+		last_minimap_flags = get_minimap_flag_for_faction(hivenumber)
+		INVOKE_NEXT_TICK(src, PROC_REF(update_minimap_icon))
 
 	//Sight
 	sight |= SEE_MOBS

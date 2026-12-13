@@ -1492,6 +1492,10 @@ SUBSYSTEM_DEF(minimaps)
 	minimap_flags = MINIMAP_FLAG_UPP
 	marker_flags = MINIMAP_FLAG_UPP
 
+/datum/action/minimap/marine/upp/give_to(mob/user)
+	live = SSticker.bug_hunt_platoon == FACTION_UPP && (user.job == JOB_CO || user.job == JOB_XO)
+	return ..()
+
 /datum/action/minimap/ai	//I'll keep this as seperate type despite being identical so it's easier if people want to make different aspects different.
 	minimap_flags = MINIMAP_FLAG_USCM
 	marker_flags = MINIMAP_FLAG_USCM

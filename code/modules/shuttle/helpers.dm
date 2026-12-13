@@ -109,23 +109,14 @@
 					if (status == SHUTTLE_DOOR_BROKEN)
 						continue
 					INVOKE_ASYNC(ramp_control, TYPE_PROC_REF(/obj/structure/machinery/door_control/shuttle_ramp, raise))
-					status = SHUTTLE_DOOR_LOCKED
 				if("lock")
 					INVOKE_ASYNC(ramp_control, TYPE_PROC_REF(/obj/structure/machinery/door_control/shuttle_ramp, raise))
-					if (status != SHUTTLE_DOOR_BROKEN)
-						status = SHUTTLE_DOOR_LOCKED
 				if("unlock")
 					INVOKE_ASYNC(ramp_control, TYPE_PROC_REF(/obj/structure/machinery/door_control/shuttle_ramp, lower))
-					if (status != SHUTTLE_DOOR_BROKEN)
-						status = SHUTTLE_DOOR_UNLOCKED
 				if("force-lock-launch")
 					INVOKE_ASYNC(ramp_control, TYPE_PROC_REF(/obj/structure/machinery/door_control/shuttle_ramp, raise_forced))
-					if (status != SHUTTLE_DOOR_BROKEN)
-						status = SHUTTLE_DOOR_LOCKED
 				if("force-unlock")
 					INVOKE_ASYNC(ramp_control, TYPE_PROC_REF(/obj/structure/machinery/door_control/shuttle_ramp, lower))
-					if (status != SHUTTLE_DOOR_BROKEN)
-						status = SHUTTLE_DOOR_UNLOCKED
 				else
 					CRASH("Unknown door command [action]")
 	else if(!is_ramp)

@@ -925,10 +925,10 @@
 	empty = TRUE
 
 
-//-----------------------Type64 Bizon SMG Mag Box-----------------------
+//-----------------------PPZ-49/64 SMG Mag Box-----------------------
 
 /obj/item/ammo_box/magazine/type64
-	name = "magazine box (Type64 Bizon x 10)"
+	name = "magazine box (PPZ-49/64 x 10)"
 	icon_state = "base_type64"
 	flags_equip_slot = SLOT_BACK
 	overlay_ammo_type = "_type71_reg"
@@ -1276,3 +1276,24 @@
 
 /obj/item/ammo_box/magazine/m20a/empty
 	empty = TRUE
+
+/obj/item/ammo_box/magazine/pkp
+	name = "magazine box (QYJ-72 x 8)"
+	icon_state = "base_m41ae2"
+	overlay_ammo_type = "_reg_heavy"
+	overlay_gun_type = null
+	magazine_type = /obj/item/ammo_magazine/pkp
+	num_of_magazines = 8
+
+/obj/item/ammo_box/magazine/pkp/holo
+	name = "magazine box (QYJ-72 holo-target x 8)"
+	overlay_ammo_type = "_holo_heavy"
+	magazine_type = /obj/item/ammo_magazine/pkp/holo_target
+
+/obj/item/ammo_box/magazine/rfvs37
+	name = "drum box (RFVS37 x 8)"
+	icon_state = "base_m56b"
+	overlay_ammo_type = "_reg_heavy"
+	overlay_gun_type = null
+	magazine_type = /obj/item/ammo_magazine/smartgun/upp
+	num_of_magazines = 8

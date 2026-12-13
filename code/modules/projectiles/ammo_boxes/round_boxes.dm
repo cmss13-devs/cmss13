@@ -237,3 +237,12 @@
 
 /obj/item/ammo_box/rounds/pistol/m10/ap/empty
 	empty = TRUE
+
+/obj/item/ammo_box/rounds/smartgun
+	name = "\improper smartgun ammunition box (10x28mm)"
+	desc = "A 10x28mm ammunition box. Used to refill smartgun drum magazines. It comes with a leather strap that allows you to wear it on your back."
+	overlay_gun_type = "_sg"
+	default_ammo = /datum/ammo/bullet/smartgun
+	caliber = "10x28mm"
+	bullet_amount = 1000
+	max_bullet_amount = 1000

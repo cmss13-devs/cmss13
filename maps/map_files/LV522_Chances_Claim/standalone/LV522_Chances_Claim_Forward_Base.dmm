@@ -4449,16 +4449,6 @@
 /obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle,
 /turf/open/floor/almayer/cargo,
 /area/forward_base/chances/command/cic)
-"kr" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	id = "chances-claim-fb-hangar";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
-	},
-/turf/open/floor/plating,
-/area/forward_base/chances/underdeck/hangar)
 "ks" = (
 /turf/closed/wall/almayer/reinforced,
 /area/forward_base/chances/squads/lower)
@@ -5380,6 +5370,12 @@
 "mF" = (
 /turf/open/floor/almayer,
 /area/forward_base/chances/command/corporateliaison)
+"mG" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	id = "chances-claim-fb-hangar"
+	},
+/turf/open_space,
+/area/template_noop)
 "mK" = (
 /turf/open/asphalt/cement/cement2,
 /area/lv522/outdoors/colony_streets/central_streets)
@@ -61074,7 +61070,7 @@ Hz
 Hz
 Hz
 Hz
-kr
+Hz
 Hz
 HC
 Hz
@@ -100833,7 +100829,7 @@ aa
 aa
 aa
 aa
-aa
+mG
 aa
 aa
 aa

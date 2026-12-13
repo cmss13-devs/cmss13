@@ -1738,6 +1738,16 @@ GLOBAL_LIST_INIT(allowed_helmet_items, list(
 	armor_bomb = CLOTHING_ARMOR_HIGH
 	var/protection_on = TRUE
 
+/obj/item/clothing/head/helmet/marine/veteran/UPP/naval
+	name = "\improper 6B82 Naval Infantry helmet"
+	desc = "A Naval Infantry helmet with a three-piece ballistic shell and protective liner. This version has a rubberized cover in standard UPP armor colors."
+	icon_state = "upp_helmet_naval"
+
+/obj/item/clothing/head/helmet/marine/veteran/UPP/naval/alt
+	name = "\improper 6B82 Naval Infantry helmet (fabric cover)"
+	desc = "A Naval Infantry helmet with a three-piece ballistic shell and protective liner. Its fabric cover matches standard UPP fatigues."
+	icon_state = "upp_helmet_naval_alt"
+
 /obj/item/clothing/head/helmet/marine/veteran/UPP/heavy
 	name = "\improper UH7 helmet"
 	desc = "Like the UM4, this helmet is very resistant to ballistic damage, but both its flaws and benefits have been doubled. The few UPP Zhergeants that have lived past age 30 have all needed to retire from terminal neck problems caused from the stress of wearing this helmet."
@@ -1814,6 +1824,11 @@ GLOBAL_LIST_INIT(allowed_helmet_items, list(
 /obj/item/clothing/head/uppcap/beret
 	name = "\improper UL3 UPP beret"
 	icon_state = "upp_beret"
+
+/obj/item/clothing/head/uppcap/beret/naval
+	name = "\improper UL4 Naval Infantry beret"
+	desc = "A black beret worn by the UPP's Naval Infantry. Wear it with pride."
+	icon_state = "upp_beret_naval"
 
 /obj/item/clothing/head/uppcap/peaked
 	name = "\improper UL3 UPP peaked cap"

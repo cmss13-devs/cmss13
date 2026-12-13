@@ -566,8 +566,11 @@
 		var/datum/job/job = GLOB.RoleAuthority.roles_by_name[title]
 		var/normalized_title = replacetext(lowertext(title), " ", "_")
 		var/icon/role_icon
-		// Jobs are weakly linked to factions through their gear preset,
-		var/datum/equipment_preset/job_preset = GLOB.equipment_presets.gear_path_presets_list[job.gear_preset]
+		var/datum/equipment_preset/job_preset
+		if(title in GLOB.ROLES_BUG_HUNT)
+			job_preset = job.get_bug_hunt_upp_preset()
+		if(!job_preset)
+			job_preset = GLOB.equipment_presets.gear_path_presets_list[job.gear_preset]
 		if(!isnull(job_preset))
 			// Using the faction from the job's gear preset, render the HUD into our holder
 			var/datum/faction/faction = GLOB.faction_datums[job_preset.faction]

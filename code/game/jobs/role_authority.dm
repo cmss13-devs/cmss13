@@ -179,19 +179,20 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 	GLOB.players_preassigned = assign_roles(temp_roles_for_mode.Copy(), unassigned_players.Copy(), TRUE)
 
 	// Even though we pass a copy of temp_roles_for_mode, job counters still change, so we reset them here.
+	var/datum/game_mode/bug_hunt/bug_hunt = istype(G, /datum/game_mode/bug_hunt) ? G : null
 	var/marine_count = 0
 	for(var/title in temp_roles_for_mode)
-		var/datum/job/J = temp_roles_for_mode[title]
-		if(istype(G, /datum/game_mode/bug_hunt) && !(title in GLOB.ROLES_XENO))
-			marine_count += J.current_positions
-		J.current_positions = 0
+		var/datum/job/job = temp_roles_for_mode[title]
+		if(bug_hunt && !(title in GLOB.ROLES_XENO))
+			marine_count += job.current_positions
+		job.current_positions = 0
 
 	// Set up limits for other roles based on our balancing weight number.
 	// Set the xeno starting amount based on marines assigned
 	var/datum/job/antag/xenos/XJ = temp_roles_for_mode[JOB_XENOMORPH]
 	if(istype(XJ) && !isnull(XJ.scaled))
-		if(istype(G, /datum/game_mode/bug_hunt))
-			XJ.spawn_positions = job_slot_formula(marine_count, 3, 0, 2, max(2, XJ.spawn_positions)) + floor(marine_count / 10)
+		if(bug_hunt)
+			XJ.spawn_positions = bug_hunt.get_xeno_population_limit(marine_count, XJ.spawn_positions)
 			XJ.total_positions = XJ.spawn_positions
 		else
 			XJ.set_spawn_positions(GLOB.players_preassigned)
@@ -257,7 +258,7 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 		SSticker.mode.flags_round_type |= MODE_COLONY_JOE
 
 	// Assign the roles, this time for real, respecting limits we have established.
-	if(istype(G, /datum/game_mode/bug_hunt))
+	if(bug_hunt)
 		for(var/mob/new_player/player as anything in unassigned_players)
 			player.job = null
 	var/list/roles_left = assign_roles(temp_roles_for_mode, unassigned_players)
@@ -394,9 +395,7 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 			return TRUE
 
 /datum/authority/branch/role/proc/check_role_entry(mob/new_player/M, datum/job/J, latejoin=FALSE, faction, ignore_positions=FALSE)
-	if(jobban_isbanned(M, J.title))
-		return FALSE
-	if(J.role_ban_alternative && jobban_isbanned(M, J.role_ban_alternative))
+	if(J.is_banned(M))
 		return FALSE
 	if(!J.can_play_role(M.client))
 		return FALSE

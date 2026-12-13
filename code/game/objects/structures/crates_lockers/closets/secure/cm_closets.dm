@@ -369,6 +369,27 @@ GLOBAL_LIST_EMPTY(co_secure_boxes)
 	icon_off = "secure_unlocked_cmdcabinet"
 	wall_mounted = TRUE
 
+/obj/structure/closet/secure_closet/forecon_uniform
+	name = "FORECON uniform locker"
+	desc = "A locker containing spare Force Recon uniforms and combat boots."
+	icon_state = "secure"
+	locked = FALSE
+	storage_capacity = 40
+
+/obj/structure/closet/secure_closet/forecon_uniform/Initialize()
+	. = ..()
+	if(SSticker.bug_hunt_platoon == FACTION_UPP)
+		name = "173rd Recon uniform locker"
+		desc = "A locker containing spare fatigues and combat boots for the UPP's 173rd Airborne Reconnaissance."
+		for(var/i in 1 to 8)
+			new /obj/item/clothing/under/marine/veteran/UPP(src)
+			new /obj/item/clothing/shoes/marine/upp(src)
+		return
+	for(var/i in 1 to 8)
+		var/obj/item/clothing/under/marine/uniform = new(src)
+		uniform.add_forecon_patches()
+		new /obj/item/clothing/shoes/marine(src)
+
 /obj/structure/closet/secure_closet/cmdcabinet/marine
 	name = "command tablet cabinet"
 	desc = "A bulletproof cabinet containing the command tablet for usage by the CO and XO. Opens only to them and department heads."
@@ -377,11 +398,17 @@ GLOBAL_LIST_EMPTY(co_secure_boxes)
 
 /obj/structure/closet/secure_closet/cmdcabinet/marine/Initialize()
 	. = ..()
-	new headset_type(src)
-	new /obj/item/device/cotablet(src)
-	new /obj/item/device/radio/marine/command(src)
-	new /obj/item/device/radio/marine/command(src)
-	new /obj/item/device/radio/marine/command(src)
+	if(SSticker.bug_hunt_platoon == FACTION_UPP)
+		new /obj/item/device/radio/headset/distress/UPP/bug_hunt/command(src)
+		var/obj/item/device/cotablet/upp/tablet = new(src)
+		tablet.req_access = list(ACCESS_MARINE_SENIOR)
+	else
+		new headset_type(src)
+		new /obj/item/device/cotablet(src)
+	for(var/i in 1 to 3)
+		var/obj/item/device/radio/marine/command/radio = new(src)
+		if(SSticker.bug_hunt_platoon == FACTION_UPP)
+			radio.set_frequency(UPP_CMD_FREQ)
 
 /obj/structure/closet/secure_closet/cmdcabinet/comms_mp
 	name = "communications cabinet"

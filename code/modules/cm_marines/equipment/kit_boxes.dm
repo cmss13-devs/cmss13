@@ -564,6 +564,8 @@
 /obj/item/storage/box/kit/mini_jtac
 	name = "\improper JTAC Radio Kit"
 	pro_case_overlay = "jtac"
+	var/radio_key = /obj/item/device/encryptionkey/jtac
+	var/radio_pack = /obj/item/storage/backpack/marine/satchel/rto
 
 /obj/item/storage/box/kit/mini_jtac/fill_preset_inventory()
 	new /obj/item/device/vulture_spotter_tripod(src)
@@ -574,9 +576,14 @@
 	new /obj/item/storage/box/m94/signal(src)
 	new /obj/item/storage/box/m94/signal(src)
 	new /obj/item/device/binoculars/range/designator(src)
-	new /obj/item/device/encryptionkey/jtac(src)
-	new /obj/item/storage/backpack/marine/satchel/rto(src)
+	new radio_key(src)
+	new radio_pack(src)
 	new /obj/item/pamphlet/upgradeable/jtac(src)
+
+/obj/item/storage/box/kit/mini_jtac/upp
+	name = "\improper UPP Combat Controller Kit"
+	radio_key = /obj/item/device/encryptionkey/upp/engi
+	radio_pack = /obj/item/storage/backpack/marine/satchel/rto/upp_net
 
 /obj/item/storage/box/kit/mini_intel
 	name = "\improper Field Intelligence Support Kit"

@@ -319,6 +319,13 @@
 	icon_state = "upp_key"
 	channels = list(RADIO_CHANNEL_UPP_GEN = TRUE)
 
+/obj/item/device/encryptionkey/upp/Initialize()
+	. = ..()
+	if(SSticker.bug_hunt_platoon == FACTION_UPP)
+		channels = list(RADIO_CHANNEL_UPP_GEN = TRUE)
+		if(istype(src, /obj/item/device/encryptionkey/upp/command))
+			channels[RADIO_CHANNEL_UPP_CMD] = TRUE
+
 /obj/item/device/encryptionkey/upp/engi
 	name = "\improper UPP Engineering Radio Encryption Key"
 	channels = list(RADIO_CHANNEL_UPP_GEN = TRUE, RADIO_CHANNEL_UPP_ENGI = TRUE, RADIO_CHANNEL_UPP_CCT = TRUE)

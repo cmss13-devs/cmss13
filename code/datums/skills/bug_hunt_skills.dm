@@ -35,3 +35,9 @@
 
 /datum/skills/tank_crew/bug_hunt
 	additional_skills = list(SKILL_MEDICAL = SKILL_MEDICAL_MEDIC, SKILL_ENDURANCE = SKILL_ENDURANCE_MAX)
+
+/datum/skills/upp/commander/bug_hunt
+	additional_skills = list(SKILL_SPEC_WEAPONS = SKILL_SPEC_SMARTGUN)
+
+/datum/skills/upp/combat_engineer/bug_hunt
+	additional_skills = list(SKILL_ENGINEER = SKILL_ENGINEER_ENGI)

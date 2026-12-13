@@ -24,6 +24,16 @@
 "aag" = (
 /turf/closed/ice_rock/eastWall,
 /area/ice_colony/exterior/surface/cliff)
+"aah" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
+/turf/open_space,
+/area/space)
+"aai" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Hangar Landing Zone"
+	},
+/turf/open_space,
+/area/space)
 "aak" = (
 /obj/structure/ice/thin/end{
 	dir = 8
@@ -26010,10 +26020,6 @@
 /obj/structure/machinery/door/unpowered/shuttle,
 /turf/open/shuttle/can_surgery/red,
 /area/ice_colony/surface/hangar/beta)
-"cEG" = (
-/obj/docking_port/stationary/marine_dropship/lz2,
-/turf/open/floor/plating/icefloor,
-/area/ice_colony/underground/hangar)
 "cNY" = (
 /obj/structure/machinery/power/power_generator/reactor/colony,
 /obj/structure/machinery/light{
@@ -26536,12 +26542,6 @@
 	},
 /turf/open/floor/darkbrown2/west,
 /area/ice_colony/surface/hangar/hallway)
-"sto" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Hangar Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/ice_colony/exterior/surface/landing_pad)
 "sKH" = (
 /obj/structure/surface/table,
 /obj/item/device/analyzer,
@@ -45221,7 +45221,7 @@ aZW
 aZW
 aZW
 aZW
-cEG
+aZW
 aZW
 aZW
 aZW
@@ -82145,7 +82145,7 @@ aWp
 aWp
 aWp
 aWp
-sto
+aWp
 aWp
 aWp
 aWp
@@ -107262,7 +107262,7 @@ aab
 aab
 aab
 aab
-aab
+aah
 aab
 aab
 aab
@@ -144186,7 +144186,7 @@ aab
 aab
 aab
 aab
-aab
+aai
 aab
 aab
 aab

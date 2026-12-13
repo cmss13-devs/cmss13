@@ -111,7 +111,7 @@
 	group = "UPP Special Weapon"
 
 /datum/supply_packs/upp/Type88_marksman_rifle_x10
-	name = "UPP Type 88 designated marksman rifle (x2)"
+	name = "UPP FPA-299 designated marksman rifle (x2)"
 	contains = list(
 		/obj/item/weapon/gun/rifle/sniper/svd,
 		/obj/item/weapon/gun/rifle/sniper/svd,
@@ -120,7 +120,7 @@
 	)
 	cost = 40
 	containertype = /obj/structure/closet/crate/weapon
-	containername = "Type 88 designated marksman rifle Crate"
+	containername = "FPA-299 designated marksman rifle Crate"
 	group = "UPP Special Weapon"
 
 /datum/supply_packs/upp/Type71_carbine_commando_x10

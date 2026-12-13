@@ -140,43 +140,47 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 
 	if(hive)
 		hive.remove_xeno(src)
-		// Finding the last xeno for anti-delay.
-		if(SSticker.mode && SSticker.current_state != GAME_STATE_FINISHED)
-			if((GLOB.last_ares_callout + 2 MINUTES) > world.time)
-				return
-			if(hive.hivenumber == XENO_HIVE_NORMAL)
-				var/num_xenos = 0
-				var/mob/living/carbon/xenomorph/last_xeno
-				for(var/mob/living/carbon/xenomorph/remaining_xeno as anything in hive.totalXenos)
-					if(!remaining_xeno.counts_for_roundend)
-						continue
-					last_xeno = remaining_xeno
-					num_xenos++
-					if(num_xenos > 1)
-						break
-				if(num_xenos == 1)
-					var/mob/living/carbon/xenomorph/xeno = last_xeno
-					GLOB.last_ares_callout = world.time
-					// Tell the marines where the last one is.
-					var/name = "[MAIN_AI_SYSTEM] Bioscan Status"
-					var/input = "Bioscan complete.\n\nSensors indicate one remaining unknown lifeform signature in [get_area(xeno)]."
-					log_ares_bioscan(name, input)
-					marine_announcement(input, name, 'sound/AI/bioscan.ogg', logging = ARES_LOG_NONE)
-					// Tell the xeno she is the last one, heal her and make her fight to the death
-					if(xeno.client)
-						to_chat(xeno, SPAN_XENOANNOUNCE("Your carapace rattles with RAGE. You are all that remains of the hive! Go out fighting, kill them all!"))
-						if(!TIMER_COOLDOWN_CHECK(xeno, LAST_XENO_HEAL_COOLDOWN))
-							xeno.rejuvenate()
-							TIMER_COOLDOWN_START(xeno, LAST_XENO_HEAL_COOLDOWN, 10 MINUTES)
-						if(!isqueen(xeno))
-							xeno.can_heal = FALSE
-					notify_ghosts(header = "Last Xenomorph", message = "There is only one Xenomorph left: [xeno.name].", source = xeno, action = NOTIFY_ORBIT)
-					if(istype(SSticker.mode, /datum/game_mode/survive))
-						var/datum/game_mode/survive/game_mode = SSticker.mode
-						game_mode.release_the_queen()
+		if(SSticker.mode && SSticker.current_state != GAME_STATE_FINISHED && hive.hivenumber == XENO_HIVE_NORMAL)
+			check_last_xeno()
 
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_XENO_DEATH, src, gibbed)
 	give_action(src, /datum/action/ghost/xeno)
+
+/mob/living/carbon/xenomorph/proc/check_last_xeno()
+	if(world.time < GLOB.last_ares_callout + 2 MINUTES)
+		return
+
+	var/mob/living/carbon/xenomorph/last_xeno
+	var/is_bug_hunt = istype(SSticker.mode, /datum/game_mode/bug_hunt)
+	if(is_bug_hunt)
+		for(var/mob/living/carbon/xenomorph/xeno as anything in hive.totalXenos)
+			if(!xeno.counts_for_roundend)
+				continue
+			if(last_xeno)
+				return
+			last_xeno = xeno
+	else if(length(hive.totalXenos) == 1)
+		last_xeno = hive.totalXenos[1]
+
+	if(last_xeno)
+		GLOB.last_ares_callout = world.time
+		if(!is_bug_hunt)
+			var/title = "[MAIN_AI_SYSTEM] Bioscan Status"
+			var/message = "Bioscan complete.\n\nSensors indicate one remaining unknown lifeform signature in [get_area(last_xeno)]."
+			log_ares_bioscan(title, message)
+			marine_announcement(message, title, 'sound/AI/bioscan.ogg', logging = ARES_LOG_NONE)
+		if(last_xeno.client)
+			to_chat(last_xeno, SPAN_XENOANNOUNCE("Your carapace rattles with RAGE. You are all that remains of the hive! Go out fighting, kill them all!"))
+			if(!TIMER_COOLDOWN_CHECK(last_xeno, LAST_XENO_HEAL_COOLDOWN))
+				last_xeno.rejuvenate()
+				TIMER_COOLDOWN_START(last_xeno, LAST_XENO_HEAL_COOLDOWN, 10 MINUTES)
+			if(!isqueen(last_xeno))
+				last_xeno.can_heal = FALSE
+		notify_ghosts(header = "Last Xenomorph", message = "There is only one Xenomorph left: [last_xeno.name].", source = last_xeno, action = NOTIFY_ORBIT)
+
+	if(length(hive.totalXenos) <= 4 && istype(SSticker.mode, /datum/game_mode/survive))
+		var/datum/game_mode/survive/game_mode = SSticker.mode
+		game_mode.release_the_queen()
 
 /mob/living/carbon/xenomorph/gib(datum/cause_data/cause = create_cause_data("gibbing", src))
 	var/no_remains

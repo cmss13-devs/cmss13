@@ -72,6 +72,11 @@
 
 	.["confirmation_message"] = lobby_confirmation_message
 
+	if(istype(SSticker?.mode, /datum/game_mode/bug_hunt))
+		var/datum/game_mode/bug_hunt/mode = SSticker.mode
+		.["human_faction"] = mode.human_faction
+	else if(!SSticker?.mode && GLOB.master_mode == GAMEMODE_BUG_HUNT)
+		.["human_faction"] = SSticker?.get_bug_hunt_platoon()
 	.["upp_enabled"] = GLOB.master_mode == /datum/game_mode/extended/faction_clash/cm_vs_upp::name
 	.["xenomorph_enabled"] = GLOB.master_mode == /datum/game_mode/colonialmarines::name && client.prefs && (client.prefs.get_job_priority(JOB_XENOMORPH) || client.prefs.get_job_priority(JOB_XENOMORPH_QUEEN))
 	.["predator_enabled"] = MODE_HAS_FLAG(MODE_PREDATOR) && SSticker.mode.check_predator_late_join(src, FALSE)
@@ -275,13 +280,16 @@
 
 	attempt_observe()
 
-	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) && isobserver(current_client.mob))
-		SSticker.mode.attempt_to_join_as_xeno(current_client.mob)
+	var/mob/dead/observer/observer = current_client?.mob
+	if(!istype(observer))
+		return
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		SSticker.mode.attempt_to_join_as_xeno(observer)
+		return
 
 	// If a mod wants to join as a xeno, disable their larva protection so that they can enter the larva pool.
-	if(check_client_rights(current_client, R_MOD, FALSE) && current_client.mob)
-		var/mob/dead/observer/mod_observer = current_client.mob
-		mod_observer.admin_larva_protection = FALSE
+	if(check_client_rights(current_client, R_MOD, FALSE))
+		observer.admin_larva_protection = FALSE
 
 /mob/new_player/proc/lobby()
 	if(!client)

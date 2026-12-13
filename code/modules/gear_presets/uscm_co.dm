@@ -52,48 +52,37 @@
 
 
 /datum/equipment_preset/uscm_co/proc/get_sidearm_gear(sidearm)
-	var/kit = null
-	var/sidearmpath = /obj/item/storage/belt/gun/mateba/cmateba/full
-
 	switch(sidearm)
 		if(CO_GUN_MATEBA)
-			sidearmpath = /obj/item/storage/belt/gun/mateba/cmateba/full
-			kit = /obj/item/storage/mateba_case/captain
+			return list(/obj/item/storage/belt/gun/mateba/cmateba/full, /obj/item/storage/mateba_case/captain)
 		if(CO_GUN_MATEBA_SPECIAL)
-			sidearmpath = /obj/item/storage/belt/gun/mateba/cmateba/special
+			return list(/obj/item/storage/belt/gun/mateba/cmateba/special)
 		if(CO_GUN_MATEBA_CLASSIC)
-			sidearmpath = /obj/item/storage/belt/gun/mateba/full
-			kit = /obj/item/storage/mateba_case/captain
+			return list(/obj/item/storage/belt/gun/mateba/full, /obj/item/storage/mateba_case/captain)
 		if(CO_GUN_2006M)
-			sidearmpath = /obj/item/storage/belt/gun/mateba/mtr6m/full
+			return list(/obj/item/storage/belt/gun/mateba/mtr6m/full)
 		if(CO_GUN_DEAGLE)
-			sidearmpath = /obj/item/storage/belt/gun/m4a3/deagle/co
+			return list(/obj/item/storage/belt/gun/m4a3/deagle/co)
 		if(CO_GUN_M1911C)
-			sidearmpath = /obj/item/storage/belt/gun/m4a3/m1911/commander
-		//Council variants
+			return list(/obj/item/storage/belt/gun/m4a3/m1911/commander)
+		// Council variants
 		if(CO_GUN_MATEBA_COUNCIL)
-			sidearmpath = /obj/item/storage/belt/gun/mateba/council/full
-			kit = /obj/item/storage/mateba_case/captain/council
+			return list(/obj/item/storage/belt/gun/mateba/council/full, /obj/item/storage/mateba_case/captain/council)
 		if(CO_GUN_MATEBA_COUNCIL_GOLDEN)
-			sidearmpath = /obj/item/storage/belt/gun/mateba/council/full_golden
-			kit = /obj/item/storage/mateba_case/captain/council_gold
+			return list(/obj/item/storage/belt/gun/mateba/council/full_golden, /obj/item/storage/mateba_case/captain/council_gold)
 		if(CO_GUN_2006M_COUNCIL)
-			sidearmpath = /obj/item/storage/belt/gun/mateba/council/mtr6m/full
+			return list(/obj/item/storage/belt/gun/mateba/council/mtr6m/full)
 		if(CO_GUN_2006MB_COUNCIL)
-			sidearmpath = /obj/item/storage/belt/gun/mateba/council/mtr6m/full_black
+			return list(/obj/item/storage/belt/gun/mateba/council/mtr6m/full_black)
 		if(CO_GUN_2006MS_COUNCIL)
-			sidearmpath = /obj/item/storage/belt/gun/mateba/council/mtr6m/full_silver
+			return list(/obj/item/storage/belt/gun/mateba/council/mtr6m/full_silver)
 		if(CO_GUN_DEAGLE_COUNCIL)
-			sidearmpath = /obj/item/storage/belt/gun/m4a3/deagle/co_golden
-
-	. = list(sidearmpath)
-	if(kit)
-		. += kit
+			return list(/obj/item/storage/belt/gun/m4a3/deagle/co_golden)
+	return list(/obj/item/storage/belt/gun/mateba/cmateba/full)
 
 /datum/equipment_preset/uscm_co/load_gear(mob/living/carbon/human/new_human)
 	var/list/sidearm_gear = get_sidearm_gear(new_human.client?.prefs?.commander_sidearm)
-	var/sidearmpath = sidearm_gear[1]
-	var/kit = length(sidearm_gear) > 1 ? sidearm_gear[2] : null
+	var/sidearm_path = sidearm_gear[1]
 	var/back_item = /obj/item/storage/backpack/satchel/lockable
 
 	switch(whitelist_level)
@@ -111,10 +100,11 @@
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/under/marine/officer/bridge(new_human), WEAR_BODY)
 	new_human.equip_to_slot_or_del(new back_item(new_human), WEAR_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/storage/pouch/pistol/command(new_human), WEAR_L_STORE)
-	new_human.equip_to_slot_or_del(new sidearmpath(new_human), WEAR_WAIST)
+	new_human.equip_to_slot_or_del(new sidearm_path(new_human), WEAR_WAIST)
 	new_human.equip_to_slot_or_del(new /obj/item/storage/pouch/general/large(new_human), WEAR_R_STORE)
 
-	if(kit)
+	if(length(sidearm_gear) > 1)
+		var/kit = sidearm_gear[2]
 		new_human.equip_to_slot_or_del(new kit(new_human), WEAR_IN_BACK)
 
 /datum/equipment_preset/uscm_co/infantry

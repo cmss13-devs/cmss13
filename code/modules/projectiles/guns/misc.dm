@@ -294,9 +294,13 @@
 	if(!skillcheck(user, SKILL_FIREARMS, SKILL_FIREARMS_TRAINED))
 		to_chat(user, SPAN_WARNING("You don't seem to know how to use [src]..."))
 		return 0
-	if(!skillcheck(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL) && user.skills.get_skill_level(SKILL_SPEC_WEAPONS) != SKILL_SPEC_UPP)
+	if((flags_gun_features & GUN_SPECIALIST) && !skillcheck(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL) && user.skills.get_skill_level(SKILL_SPEC_WEAPONS) != SKILL_SPEC_UPP)
 		to_chat(user, SPAN_WARNING("You don't seem to know how to use [src]..."))
 		return 0
+
+/obj/item/weapon/gun/pkp/bug_hunt
+	aim_slowdown = SLOWDOWN_ADS_LMG
+	flags_gun_features = parent_type::flags_gun_features & ~GUN_SPECIALIST
 
 //PILLGUN
 /obj/item/weapon/gun/pill

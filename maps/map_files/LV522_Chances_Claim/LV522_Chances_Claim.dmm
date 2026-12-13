@@ -2324,6 +2324,18 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/corsat/marked,
 /area/lv522/indoors/b_block/bar)
+"aip" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Southeast Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
+"aiq" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Southwest Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
 "aiw" = (
 /obj/structure/desertdam/decals/road_edge{
 	icon_state = "road_edge_decal3";
@@ -2868,12 +2880,6 @@
 	},
 /turf/open/floor/plating,
 /area/lv522/outdoors/colony_streets/north_east_street)
-"aDE" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: Southeast Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/shuttle/drop2/lv522)
 "aDT" = (
 /obj/structure/platform_decoration/metal/almayer/west,
 /obj/structure/stairs/perspective{
@@ -7664,12 +7670,6 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/corsat/marked,
 /area/lv522/indoors/a_block/dorms)
-"dos" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Southwest Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/shuttle/drop1/lv522)
 "dox" = (
 /obj/structure/prop/invuln/ice_prefab/roof_greeble{
 	icon_state = "vent5";
@@ -51993,7 +51993,7 @@ sYH
 sYH
 sYH
 sYH
-dos
+sYH
 sYH
 sYH
 sYH
@@ -81261,7 +81261,7 @@ aIp
 aIp
 aIp
 aIp
-aDE
+aIp
 aIp
 aIp
 aIp
@@ -91752,7 +91752,7 @@ rzq
 rzq
 rzq
 rzq
-rzq
+aiq
 rzq
 rzq
 rzq
@@ -121020,7 +121020,7 @@ rzq
 rzq
 rzq
 rzq
-rzq
+aip
 rzq
 rzq
 rzq

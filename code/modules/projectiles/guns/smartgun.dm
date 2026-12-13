@@ -59,6 +59,7 @@
 	var/requires_battery = TRUE
 	/// Whether the smartgun requires a harness to use
 	var/requires_harness = TRUE
+	var/required_specialist_skill = SKILL_SPEC_SMARTGUN
 
 	/// The current normal ammo datum
 	var/datum/ammo/ammo_primary //Toggled ammo type
@@ -406,7 +407,7 @@
 		if(!ishuman(user))
 			return FALSE
 		var/mob/living/carbon/human/H = user
-		if(!skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_SMARTGUN) && !skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL))
+		if(!skillcheckexplicit(user, SKILL_SPEC_WEAPONS, required_specialist_skill) && !skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL))
 			balloon_alert(user, "insufficient skills")
 			return FALSE
 		if(requires_harness)
@@ -662,7 +663,7 @@
 
 /obj/item/weapon/gun/smartgun/wield(mob/living/user)
 	. = ..()
-	user.client.images |= autoshot_image
+	user.client?.images |= autoshot_image
 
 /obj/item/weapon/gun/smartgun/unwield(mob/user)
 	. = ..()
@@ -1069,7 +1070,26 @@
 	mouse_pointer = 'icons/effects/mouse_pointer/upp_smartgun_mouse.dmi'
 	gun_faction = FACTION_UPP
 
+/obj/item/weapon/gun/smartgun/upp/bug_hunt
+	required_specialist_skill = SKILL_SPEC_UPP
+
 /obj/item/weapon/gun/smartgun/upp/Initialize()
+	. = ..()
+	AddElement(/datum/element/corp_label/norcomm)
+
+/obj/item/weapon/gun/smartgun/co/upp
+	name = "\improper RFVS37 command smartgun"
+	desc = "An RFVS37 smartgun issued to UPP platoon commanders."
+	desc_lore = /obj/item/weapon/gun/smartgun/upp::desc_lore
+	icon = /obj/item/weapon/gun/smartgun/upp::icon
+	icon_state = /obj/item/weapon/gun/smartgun/upp::icon_state
+	item_state = /obj/item/weapon/gun/smartgun/upp::item_state
+	current_mag = /obj/item/weapon/gun/smartgun/upp::current_mag
+	mouse_pointer = /obj/item/weapon/gun/smartgun/upp::mouse_pointer
+	gun_faction = FACTION_UPP
+	random_cosmetic_chance = 0
+
+/obj/item/weapon/gun/smartgun/co/upp/Initialize(mapload, ...)
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
 

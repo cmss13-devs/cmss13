@@ -18,7 +18,7 @@
 	return ..()
 
 /datum/equipment_preset/uscm_co/bug_hunt/load_gear(mob/living/carbon/human/new_human)
-	new_human.rank_override = "wo_co"
+	new_human.rank_override = hud_icon
 	var/back_item = get_backpack_item(new_human)
 	new_human.equip_to_slot_or_del(new back_item(new_human), WEAR_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/device/radio/headset/distress/forecon/bug_hunt/command/live(new_human), WEAR_L_EAR)
@@ -41,7 +41,7 @@
 	utility_under = list(/obj/item/clothing/under/marine)
 
 /datum/equipment_preset/uscm_ship/xo/bug_hunt/load_gear(mob/living/carbon/human/new_human)
-	new_human.rank_override = "wo_xo"
+	new_human.rank_override = hud_icon
 	var/back_item = get_backpack_item(new_human)
 	new_human.equip_to_slot_or_del(new back_item(new_human), WEAR_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/device/radio/headset/distress/forecon/bug_hunt/command/live(new_human), WEAR_L_EAR)
@@ -166,12 +166,13 @@
 	return ..()
 
 /datum/equipment_preset/synth/uscm/bug_hunt/load_gear(mob/living/carbon/human/new_human)
-	new_human.rank_override = "syn"
+	new_human.rank_override = hud_icon
 	new_human.equip_to_slot_or_del(new /obj/item/device/radio/headset/distress/forecon/bug_hunt/command(new_human), WEAR_L_EAR)
 
 /datum/equipment_preset/proc/load_bug_hunt_equipment(mob/living/carbon/human/new_human, head_type = /obj/item/clothing/head/helmet/marine, armor_type = /obj/item/clothing/suit/storage/marine/light/recon/bug_hunt, back_type = /obj/item/storage/backpack/marine/satchel, uniform_type = /obj/item/clothing/under/marine)
 	var/obj/item/clothing/under/marine/uniform = new uniform_type(new_human)
 	uniform.add_forecon_patches(new_human)
+	uniform.add_rank_pins(new_human)
 	new_human.equip_to_slot_or_del(uniform, WEAR_BODY)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/shoes/marine/knife(new_human), WEAR_FEET)
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/gloves/marine/insulated/black(new_human), WEAR_HANDS)
@@ -180,10 +181,6 @@
 	if(!new_human.back)
 		new_human.equip_to_slot_or_del(new back_type(new_human), WEAR_BACK)
 	new_human.equip_to_slot_or_del(new /obj/item/storage/pouch/firstaid/full(new_human), WEAR_R_STORE)
-	var/obj/item/card/id/id = new_human.get_idcard()
-	var/rank_type = get_rank_pins(id.paygrade)
-	if(rank_type && !(locate(/obj/item/clothing/accessory/ranks) in new_human.w_uniform.accessories))
-		new_human.w_uniform.attach_accessory(new_human, new rank_type, TRUE)
 
 /datum/equipment_preset/uscm_co/bug_hunt/equipped
 	name = "Bug Hunt Platoon Commander (Equipped)"

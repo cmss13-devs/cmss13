@@ -171,6 +171,16 @@
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
 
+/obj/item/clothing/suit/storage/marine/faction/UPP/command
+	name = "\improper UM5 command armor"
+	desc = "A platoon commander's UM5 vest with an integrated RFVS37 smartgun harness."
+	flags_inventory = parent_type::flags_inventory|SMARTGUN_HARNESS
+
+/obj/item/clothing/suit/storage/marine/faction/UPP/naval
+	name = "\improper 6B90 pattern UPP armor"
+	desc = "Union frontline body armor in the 6B90 pattern, fitted with greaves and a crotch guard. Its alloy plates and ballistic mesh protect the wearer, while a transmitter supports audio, video and biotelemetry feeds."
+	icon_state = "upp_armor_naval"
+
 /obj/item/clothing/suit/storage/marine/faction/UPP/support
 	name = "\improper UL6 personal armor"
 	desc = "Standard body armor of the UPP military, the UL6 (Union Light MK6) is a light body armor, slightly weaker than the M3 pattern body armor in service with the USCM, specialized towards ballistics protection. This set of personal armor lacks the iconic neck piece and some of the armor in favor of user mobility."
@@ -182,6 +192,11 @@
 	armor_bio = CLOTHING_ARMOR_MEDIUMLOW
 	armor_rad = CLOTHING_ARMOR_MEDIUMLOW
 	armor_internaldamage = CLOTHING_ARMOR_HIGH
+
+/obj/item/clothing/suit/storage/marine/faction/UPP/support/naval
+	name = "\improper 6B72-03 pattern UPP armor"
+	desc = "A lightweight UPP armored vest in the 6B72-03 pattern, with soft armor, composite chest plates and greaves. Originally issued to vehicle crews and rear echelon personnel, it remains popular for its mobility."
+	icon_state = "upp_armor_naval_light"
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/support/synth
 	name = "\improper UL6 Synthetic personal armor"
@@ -230,6 +245,16 @@
 		/obj/item/ammo_magazine/minigun,
 		/obj/item/ammo_magazine/pkp,
 		)
+
+/obj/item/clothing/suit/storage/marine/faction/UPP/heavy/smartgunner
+	name = "\improper UH7 smartgun harness"
+	desc = "A UH7 heavy armored vest fitted with the harness required to operate the RFVS37 smartgun."
+	flags_inventory = BLOCKSHARPOBJ|BLOCK_KNOCKDOWN|SMARTGUN_HARNESS
+
+/obj/item/clothing/suit/storage/marine/faction/UPP/heavy/smartgunner/naval
+	name = "\improper 6B91-2 UPP armor"
+	desc = "A 6B90-derived armor system for Union machinegunners, fitted with a smartgun harness and greaves. Its fire control computers and armored cable support the RFVS37 smartgun."
+	icon_state = "upp_armor_naval_support"
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/officer
 	name = "\improper UL4 officer jacket"

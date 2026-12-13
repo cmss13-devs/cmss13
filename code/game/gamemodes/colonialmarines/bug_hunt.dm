@@ -1,3 +1,5 @@
+GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
+
 /datum/game_mode/bug_hunt
 	name = GAMEMODE_BUG_HUNT
 	config_tag = GAMEMODE_BUG_HUNT
@@ -5,10 +7,9 @@
 	votable = TRUE
 	max_players = 50
 	flags_round_type = MODE_INFESTATION|MODE_PREDATOR|MODE_NEW_SPAWN
+	static_comms_amount = 0
 	latejoin_larva_drop = 0
 	latejoin_larva_drop_early = 0
-	var/hive_core_count = 3
-	var/destroyed_hive_cores = 0
 	xeno_respawn_delay = 60 SECONDS
 	role_mappings = list(
 		/datum/job/command/commander/bug_hunt = JOB_CO,
@@ -22,6 +23,9 @@
 		/datum/job/marine/standard/bug_hunt = JOB_SQUAD_MARINE,
 		/datum/job/civilian/synthetic/bug_hunt = JOB_SYNTH,
 	)
+	var/human_faction = FACTION_MARINE
+	var/hive_core_count = 0
+	var/destroyed_hive_cores = 0
 
 /datum/game_mode/bug_hunt/get_roles_list()
 	return GLOB.ROLES_BUG_HUNT
@@ -29,25 +33,11 @@
 /datum/game_mode/bug_hunt/proc/can_use_dropship(mob/user)
 	if(SSobjectives.first_drop_complete)
 		return TRUE
-	return user == acting_commander || (user.job in list(JOB_CO, JOB_XO, JOB_SYNTH, JOB_TANK_CREW, JOB_SQUAD_LEADER))
+	return user.faction == human_faction && (user == acting_commander || (user.job in list(JOB_CO, JOB_XO, JOB_SYNTH, JOB_TANK_CREW, JOB_SQUAD_LEADER)))
 
 /datum/game_mode/bug_hunt/pre_setup()
-	for(var/datum/squad/marine/squad in GLOB.RoleAuthority.squads)
-		squad.lock_squad(TRUE)
-		squad.roundstart = FALSE
-	var/datum/squad/recon = GLOB.RoleAuthority.squads_by_type[/datum/squad/marine/alpha]
-	var/datum/squad/forecon = GLOB.RoleAuthority.squads_by_type[/datum/squad/marine/forecon]
-	recon.name = "Recon"
-	recon.prepend_squad_name_to_assignment = FALSE
-	recon.radio_freq = SOF_FREQ
-	recon.equipment_color = initial(forecon.equipment_color)
-	recon.chat_color = initial(forecon.chat_color)
-	recon.minimap_color = initial(forecon.minimap_color)
-	recon.background_icon = initial(forecon.background_icon)
-	recon.omni_squad_vendor = TRUE
-	recon.roles_cap[JOB_SQUAD_SMARTGUN] = 2
-	recon.roundstart = TRUE
-	recon.engage_squad(TRUE)
+	human_faction = SSticker.get_bug_hunt_platoon()
+	setup_platoon_roster()
 	. = ..()
 	for(var/obj/structure/blocker/forcefield/blocker in world)
 		if(istype(blocker, /obj/structure/blocker/forcefield/vehicles) || istype(blocker, /obj/structure/blocker/forcefield/multitile_vehicles))
@@ -61,27 +51,25 @@
 	hive.allow_core_larva_spawning = FALSE
 	hive.hive_structure_types -= XENO_STRUCTURE_CORE
 	LAZYADD(hive.blacklisted_castes, XENO_CASTE_QUEEN)
-	setup_hive_cores()
-	for(var/obj/docking_port/stationary/marine_dropship/dock in SSshuttle.stationary)
-		if(!is_ground_level(dock.z) || dock.faction != FACTION_MARINE)
-			continue
-		var/turf/cabin_turf = get_turf(dock)
-		if(!istype(cabin_turf, /turf/open_space))
-			cabin_turf = SSmapping.get_turf_above(cabin_turf)
-			dock.forceMove(cabin_turf)
-		dock.area_type = cabin_turf.loc.type
-		dock.width = 17
-		dock.height = 24
-		dock.dwidth = 8
-		dock.dheight = 12
+	setup_hive_cores(hive)
+	setup_platoon_equipment()
 	SSradio.update_cache()
 	setup_auto_queen()
 
-/datum/game_mode/bug_hunt/proc/setup_hive_cores()
-	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
+/datum/game_mode/bug_hunt/proc/setup_hive_cores(datum/hive_status/hive)
+	var/list/spawn_pools = list(GLOB.objective_landmarks_medium, GLOB.objective_landmarks_far, GLOB.queen_spawns)
+	var/list/core_turfs = list()
+	for(var/list/spawn_pool as anything in spawn_pools)
+		var/list/candidates = list()
+		for(var/atom/landmark as anything in spawn_pool)
+			candidates |= get_turf(landmark)
+		candidates -= core_turfs
+		if(length(candidates))
+			core_turfs += pick(candidates)
+
+	hive_core_count = length(core_turfs)
 	hive.hive_structures_limit[XENO_STRUCTURE_CORE] = hive_core_count
-	for(var/list/spawn_pool as anything in list(GLOB.objective_landmarks_medium, GLOB.objective_landmarks_far, GLOB.queen_spawns))
-		var/turf/core_turf = get_turf(pick(spawn_pool))
+	for(var/turf/core_turf as anything in core_turfs)
 		for(var/obj/obstacle in core_turf)
 			if(obstacle.density)
 				qdel(obstacle)
@@ -108,23 +96,35 @@
 			if(istype(action, /datum/action/xeno_action/onclick/plant_weeds) || istype(action, /datum/action/xeno_action/activable/secrete_resin))
 				action.plasma_cost = initial(action.plasma_cost)
 
-/datum/game_mode/bug_hunt/proc/get_xeno_population_limit(marine_count = count_marines())
-	return max(2, floor(marine_count / 3)) + floor(marine_count / 10) + destroyed_hive_cores
+/datum/game_mode/bug_hunt/proc/get_xeno_population_limit(human_count, initial_slots = INFINITY)
+	return job_slot_formula(human_count, 3, 0, 2, max(2, initial_slots)) + floor(human_count / 10)
+
+/datum/game_mode/bug_hunt/proc/is_platoon_survivor(mob/living/carbon/human/human)
+	return human.faction == human_faction && !iszombie(human) && !human.hivenumber && !HAS_TRAIT(human, TRAIT_NESTED)
+
+/datum/game_mode/bug_hunt/proc/count_groundside_humans()
+	var/human_count = 0
+	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
+		if(!is_platoon_survivor(human))
+			continue
+		var/turf/location = SSinterior.get_exterior_turf(human)
+		if(is_ground_level(location?.z) && !istype(location, /turf/open/space))
+			human_count++
+	return human_count
 
 /datum/game_mode/bug_hunt/check_xeno_late_join(mob/xeno_candidate, check_population = FALSE)
 	if(SSticker.current_state != GAME_STATE_PLAYING || !xeno_candidate?.client || !..() || round_finished)
 		return FALSE
 	if(check_population)
 		var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
-		var/marine_count = count_marines()
+		var/human_count = count_groundside_humans()
 		var/xeno_count = hive.get_real_total_xeno_count()
-		var/xeno_limit = get_xeno_population_limit(marine_count)
+		var/xeno_limit = get_xeno_population_limit(human_count)
 		if(xeno_count >= xeno_limit)
-			to_chat(xeno_candidate, SPAN_WARNING("The hive has reached its population limit of ([xeno_limit] xenomorphs for [marine_count] living marines)."))
+			to_chat(xeno_candidate, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorphs for [human_count] living [human_faction == FACTION_UPP ? "UPP personnel" : "marines"] on the ground."))
 			return FALSE
 	return TRUE
 
-/** Offers the existing support Queen or a tier-one xeno at a selected core, rechecking eligibility after dialogs. */
 /datum/game_mode/bug_hunt/attempt_to_join_as_xeno(mob/xeno_candidate, instant_join = FALSE)
 	if(!isobserver(xeno_candidate) || !check_xeno_late_join(xeno_candidate))
 		return FALSE
@@ -148,7 +148,7 @@
 	if(!caste_choice)
 		return FALSE
 	if(caste_choice == queen_option)
-		if(QDELETED(queen) || queen.client || queen.stat == DEAD || !check_xeno_late_join(xeno_candidate) || !(xeno_candidate in get_alien_candidates(hive)))
+		if(QDELETED(queen) || queen.client || queen.stat == DEAD || !check_xeno_late_join(xeno_candidate) || !(xeno_candidate in get_alien_candidates(hive, sorted = FALSE)))
 			return FALSE
 		var/datum/job/antag/xenos/queen/queen_job = GLOB.RoleAuthority.roles_by_path[/datum/job/antag/xenos/queen]
 		if(!GLOB.RoleAuthority.check_role_entry(xeno_candidate, queen_job, ignore_positions = TRUE))
@@ -172,7 +172,7 @@
 	if(!core_choice)
 		return FALSE
 	var/obj/effect/alien/resin/special/pylon/core/core = core_choices[core_choice]
-	if(QDELETED(core) || !check_xeno_late_join(xeno_candidate, check_population = TRUE) || !(xeno_candidate in get_alien_candidates(hive)))
+	if(QDELETED(core) || !check_xeno_late_join(xeno_candidate, check_population = TRUE) || !(xeno_candidate in get_alien_candidates(hive, sorted = FALSE)))
 		return FALSE
 	var/xeno_type = GLOB.RoleAuthority.get_caste_by_text(caste_choice)
 	var/mob/living/carbon/xenomorph/new_xeno = new xeno_type(get_turf(core), null, hive.hivenumber)
@@ -181,10 +181,10 @@
 		return FALSE
 	return new_xeno
 
-
 /datum/game_mode/bug_hunt/announce()
 	to_world(SPAN_ROUNDHEADER("The current game mode is - BUG HUNT!"))
-	to_world(SPAN_ROUNDBODY("A USCM Force Reconnaissance platoon has been deployed to [SSmapping.configs[GROUND_MAP].map_name] to eradicate a confirmed Xenomorph infestation."))
+	var/force_name = human_faction == FACTION_UPP ? "2nd Platoon of the UPP's 173rd Airborne Reconnaissance" : "A USCM Force Reconnaissance platoon"
+	to_world(SPAN_ROUNDBODY("[force_name] has been deployed to [SSmapping.configs[GROUND_MAP].map_name] to eradicate a confirmed Xenomorph infestation."))
 
 /datum/game_mode/bug_hunt/check_fax_responder_late_join(mob/responder, show_warning = TRUE)
 	return FALSE
@@ -214,7 +214,7 @@
 	queen.auto_queen = TRUE
 
 /datum/game_mode/bug_hunt/post_setup()
-	initialize_post_marine_gear_list()
+	initialize_post_marine_gear_list(human_faction)
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 	if(!hive.living_xeno_queen.client)
 		notify_ghosts("The Bug Hunt Queen is available: off-map and permanently on her ovipositor. Use Join as Xeno to take control.", source = hive.living_xeno_queen)
@@ -230,17 +230,23 @@
 	if(ship)
 		ship.lightswitch = TRUE
 		ship.power_change()
-	shipwide_ai_announcement("[MAIN_AI_SYSTEM]. Online. Good morning, marines.", "[MAIN_AI_SYSTEM] Online", 'sound/AI/ares_online.ogg')
+	shipwide_ai_announcement("[MAIN_AI_SYSTEM]. Online. Good morning, [human_faction == FACTION_UPP ? "comrades" : "marines"].", "[MAIN_AI_SYSTEM] Online", 'sound/AI/ares_online.ogg')
 
 /datum/game_mode/bug_hunt/proc/mission_briefing()
 	var/briefing = "Snake Eaters, this is SOCOM Actual. Intelligence confirms a Class IV xenomorph infestation on [SSmapping.configs[GROUND_MAP].map_name], due to that, Special Operations Command has authorized a full extermination operation."
+	if(human_faction == FACTION_UPP)
+		briefing = "Second Platoon, this is Fourth Fleet Command. Intelligence confirms a Class IV xenomorph infestation on [SSmapping.configs[GROUND_MAP].map_name]. The 173rd has orders to eliminate the infestation."
 	briefing += "\n\nYour platoon will conduct an insertion deep into infested territory. There is no civilian presence in the AO, as such, all surface movement is to be considered hostile. Expect contact from the moment you touch down."
 	briefing += "\n\nThe infestation has grown too extensive to eradicate through direct combat alone. As long as the hive cores remain intact, the enemy will continue to replenish its numbers. Locate and destroy all hive cores and return to the [MAIN_SHIP_NAME]."
-	briefing += "\n\nGood hunting, Snake Eaters. SOCOM Actual out."
-	marine_announcement(briefing, "USCM Special Operations Command", 'sound/AI/commandreport.ogg')
+	briefing += human_faction == FACTION_UPP ? "\n\nBring your comrades home. Fourth Fleet Command out." : "\n\nGood hunting, Snake Eaters. SOCOM Actual out."
+	marine_announcement(briefing, human_faction == FACTION_UPP ? "UPP Fourth Fleet Command" : "USCM Special Operations Command", 'sound/AI/commandreport.ogg', human_faction)
 	var/xeno_briefing = "The tallhosts will soon descend upon this world to destroy our hive. Our [hive_core_count] hive cores must be defended, if every core is destroyed, the hive is lost."
 	xeno_briefing += "\n\nEvery sister can summon weeds and walls prior to the talls arrival for free. Prepare your killing grounds."
 	xeno_announcement(xeno_briefing, XENO_HIVE_NORMAL, QUEEN_MOTHER_ANNOUNCE)
+
+/datum/game_mode/bug_hunt/proc/is_on_ground(mob/living/carbon/human/human)
+	var/turf/location = SSinterior.get_exterior_turf(human)
+	return is_ground_level(location?.z) || is_reserved_level(location?.z)
 
 /datum/game_mode/bug_hunt/check_win()
 	if(SSticker.current_state != GAME_STATE_PLAYING || round_finished)
@@ -251,29 +257,22 @@
 		if(!SSobjectives.first_drop_complete)
 			return
 		hive.check_antidelay(force = TRUE)
-		for(var/mob/living/carbon/human/marine as anything in GLOB.alive_human_list)
-			if(marine.faction != FACTION_MARINE || iszombie(marine) || marine.hivenumber)
-				continue
-			var/turf/location = get_turf(marine)
-			if(!location)
-				continue
-			if(SSinterior.in_interior(location))
-				var/datum/interior/interior = SSinterior.get_interior_by_coords(location.x, location.y, location.z)
-				location = get_turf(interior?.exterior)
-			if(is_ground_level(location?.z) || is_reserved_level(location?.z))
-				return
 
-	var/surviving_marines = 0
-	for(var/mob/living/carbon/human/marine as anything in GLOB.human_mob_list)
-		if(marine.stat != DEAD && marine.faction == FACTION_MARINE && !iszombie(marine) && !marine.hivenumber)
-			surviving_marines++
-	var/datum/entity/statistic/marine_participants = round_stats?.participants[FACTION_MARINE]
+	var/surviving_humans = 0
+	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
+		if(!is_platoon_survivor(human))
+			continue
+		if(cores_remaining && is_on_ground(human))
+			return
+		surviving_humans++
+
+	var/datum/entity/statistic/human_participants = round_stats?.participants[human_faction]
 	if(!cores_remaining)
-		if(marine_participants?.value > 0 && surviving_marines <= marine_participants.value * 0.5)
+		if(human_participants?.value > 0 && surviving_humans <= human_participants.value * 0.5)
 			round_finished = MODE_INFESTATION_M_MINOR
 		else
 			round_finished = MODE_INFESTATION_M_MAJOR
-	else if(destroyed_hive_cores >= 2 || (marine_participants?.value > 0 && surviving_marines >= marine_participants.value * 0.5))
+	else if(destroyed_hive_cores >= 2 || (human_participants?.value > 0 && surviving_humans >= human_participants.value * 0.5))
 		round_finished = MODE_INFESTATION_X_MINOR
 	else
 		round_finished = MODE_INFESTATION_X_MAJOR
@@ -283,7 +282,7 @@
 	return !!round_finished
 
 /datum/game_mode/bug_hunt/declare_completion()
-	announce_ending()
+	announce_ending(get_round_result())
 	var/marine_victory = round_finished == MODE_INFESTATION_M_MAJOR || round_finished == MODE_INFESTATION_M_MINOR
 	send_end_round_music(marine_victory ? 'sound/theme/winning_triumph1.ogg' : 'sound/theme/sad_loss1.ogg')
 	if(GLOB.round_statistics)
@@ -293,14 +292,21 @@
 		GLOB.round_statistics.end_round_player_population = length(GLOB.clients)
 		GLOB.round_statistics.log_round_statistics()
 	calculate_end_statistics()
-	var/end_icon = marine_victory ? "marine_major" : "xeno_major"
-	if(round_finished == MODE_INFESTATION_M_MINOR)
-		end_icon = "marine_minor"
-	else if(round_finished == MODE_INFESTATION_X_MINOR)
-		end_icon = "xeno_minor"
-	show_end_statistics(end_icon)
+	var/winner = "xeno"
+	if(marine_victory)
+		winner = human_faction == FACTION_UPP ? "upp" : "marine"
+	var/minor_victory = round_finished == MODE_INFESTATION_M_MINOR || round_finished == MODE_INFESTATION_X_MINOR
+	show_end_statistics("[winner]_[minor_victory ? "minor" : "major"]")
 	GLOB.round_statistics?.save()
 
 /datum/game_mode/bug_hunt/end_round_message()
-	return "Round has ended. [round_finished]."
+	return "Round has ended. [get_round_result()]."
 
+/datum/game_mode/bug_hunt/proc/get_round_result()
+	if(human_faction == FACTION_UPP)
+		switch(round_finished)
+			if(MODE_INFESTATION_M_MAJOR)
+				return MODE_FACTION_CLASH_UPP_MAJOR
+			if(MODE_INFESTATION_M_MINOR)
+				return MODE_FACTION_CLASH_UPP_MINOR
+	return round_finished

@@ -40,6 +40,7 @@ type LobbyData = {
   confirmation_message?: string | string[];
 
   survivor_replace_uscm: BooleanLike;
+  human_faction?: string;
   upp_enabled: BooleanLike;
   xenomorph_enabled: BooleanLike;
   predator_enabled: BooleanLike;
@@ -62,8 +63,13 @@ const LobbyContext = createContext<LobbyContextType>({
 export const LobbyMenu = () => {
   const { act, data } = useBackend<LobbyData>();
 
-  const { lobby_author, upp_enabled, confirmation_message, preference_issues } =
-    data;
+  const {
+    lobby_author,
+    upp_enabled,
+    human_faction,
+    confirmation_message,
+    preference_issues,
+  } = data;
 
   const onLoadPlayer = useRef<HTMLAudioElement>(null);
 
@@ -141,7 +147,7 @@ export const LobbyMenu = () => {
 
   const themeToUse = themeDisabled
     ? 'weyland_yutani'
-    : upp_enabled
+    : upp_enabled || human_faction === 'UPP'
       ? 'crtlobbyred'
       : 'crtlobby';
 
@@ -306,6 +312,7 @@ const LobbyButtons = (props: {
     fax_responder_enabled,
     upp_enabled,
     survivor_replace_uscm,
+    human_faction,
     tutorials_ready,
     xenomorph_enabled,
   } = data;
@@ -329,7 +336,7 @@ const LobbyButtons = (props: {
                   <Box height="68px">
                     <Box
                       style={{
-                        backgroundImage: `url("${resolveAsset(upp_enabled ? 'upp.png' : 'uscm.png')}")`,
+                        backgroundImage: `url("${resolveAsset(upp_enabled || human_faction === 'UPP' ? 'upp.png' : 'uscm.png')}")`,
                       }}
                       width="67px"
                       className="loadEffect"
@@ -474,7 +481,7 @@ const LobbyButtons = (props: {
                       onClick={() => act('late_join')}
                       icon="users"
                     >
-                      Join the USCM
+                      Join the {human_faction || 'USCM'}
                     </LobbyButton>
                   </Stack.Item>
                 ) : (

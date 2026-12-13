@@ -397,6 +397,9 @@
 
 	flags_item = TWOHANDED|NO_CRYO_STORE
 
+/obj/item/weapon/gun/launcher/rocket/upp/bug_hunt
+	current_mag = /obj/item/ammo_magazine/rocket/upp
+
 /obj/item/weapon/gun/launcher/rocket/upp/Initialize()
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)

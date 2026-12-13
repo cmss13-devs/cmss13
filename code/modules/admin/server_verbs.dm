@@ -129,6 +129,28 @@
 	log_admin("[key_name(usr)] changed the ship map to [VM.map_name].")
 	message_admins("[key_name_admin(usr)] changed the ship map to [VM.map_name].")
 
+/datum/admins/proc/set_game_mode(new_mode, event_prep = FALSE)
+	if(!(new_mode in config.modes))
+		return FALSE
+	var/platoon
+	if(new_mode == GAMEMODE_BUG_HUNT)
+		platoon = tgui_input_list(usr, "Which platoon?", "Bug Hunt Platoon", GLOB.bug_hunt_platoons, default = SSticker.get_bug_hunt_platoon())
+		if(!(platoon in GLOB.bug_hunt_platoons))
+			return FALSE
+
+	GLOB.master_mode = new_mode
+	SSticker.save_mode(new_mode, platoon)
+	if(SSvote.mode == "platoon")
+		SSvote.reset()
+
+	var/selection = platoon ? "[new_mode] ([platoon])" : new_mode
+	message_admins("[key_name_admin(usr)] set the game mode to [selection][event_prep ? " via event prep" : ""].")
+	if(event_prep || platoon)
+		to_world(SPAN_NOTICE("<b><i>[selection] will load on restart.</i></b>"))
+	else
+		to_world(SPAN_NOTICE("<b><i>The game mode is now [selection]!</i></b>"))
+	return TRUE
+
 /datum/admins/proc/prep_events()
 	set category = "Server"
 	set name = "M: Prepare Events"
@@ -136,7 +158,6 @@
 	var/list/maprotatechoices = list()
 	var/datum/map_config/VM
 	var/chosenmap
-	var/list/mode_list
 
 	if(!check_rights(R_SERVER))
 		return
@@ -147,9 +168,7 @@
 	if(accept != "Yes")
 		return
 //
-	mode_list = config.modes
-	mode_list += "Cancel"
-	var/modeset = tgui_input_list(usr, "current mode: [GLOB.master_mode]", "Mode Selection", mode_list)
+	var/modeset = tgui_input_list(usr, "current mode: [GLOB.master_mode]", "Mode Selection", config.modes + "Cancel")
 
 // Override ground map
 	var/accept_mapchange = tgui_alert(usr, "Do you wish to change the next ground map?", "Prepare Events", list("Yes", "No"))
@@ -185,11 +204,8 @@
 
 // All changes should happen here incase of failure
 	//Change gamemode
-	if(modeset != "Cancel" && !!modeset)
-		GLOB.master_mode = modeset
-		message_admins("[key_name_admin(usr)] set the mode as [GLOB.master_mode] via event prep.")
-		to_world(SPAN_NOTICE("<b><i>The mode for next round is: [GLOB.master_mode]!</i></b>"))
-		SSticker.save_mode(GLOB.master_mode)
+	if(modeset && modeset != "Cancel" && !set_game_mode(modeset, event_prep = TRUE))
+		return
 
 	//Change map
 	if(chosenmap)

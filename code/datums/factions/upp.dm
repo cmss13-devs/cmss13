@@ -6,6 +6,21 @@
 /datum/faction/upp/modify_hud_holder_from_data(image/holder, location, job_rank, paygrade, assignment, rank_fallback, rank_override, datum/squad/squad)
 	var/hud_icon_state = null
 	var/default_color = FALSE //so squad units get red icons as survs and ERT
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) || (!SSticker.mode && SSticker.bug_hunt_platoon == FACTION_UPP))
+		var/static/list/platoon_icons = list(
+			JOB_CO = "co",
+			JOB_XO = "xo",
+			JOB_SQUAD_LEADER = "sl",
+			JOB_SQUAD_TEAM_LEADER = "sl_a",
+			JOB_SQUAD_MEDIC = "med",
+			JOB_SQUAD_ENGI = "sapper",
+			JOB_SQUAD_SMARTGUN = "spec",
+			JOB_SQUAD_MARINE = "pvt",
+			JOB_TANK_CREW = "vc",
+			JOB_SYNTH = "synth",
+		)
+		hud_icon_state = platoon_icons[job_rank]
+		default_color = (job_rank in GLOB.ROLES_MARINES)
 	switch(job_rank)
 		if(JOB_UPP_MEDIC)
 			hud_icon_state = "med"

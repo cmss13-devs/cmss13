@@ -3,7 +3,6 @@
 	var/title = null
 	///Determined on new(). Usually the same as the title, but doesn't have to be. Set this to override what the player sees in the game as their title.
 	var/disp_title
-	/// Optional display title
 	var/list/gamemode_display_titles
 	///If the roleban title needs to be an extra check, like Xenomorphs = Alien.
 	var/role_ban_alternative
@@ -96,6 +95,9 @@
 
 /datum/job/proc/get_whitelist_status(client/player)
 	return WHITELIST_NORMAL
+
+/datum/job/proc/is_banned(mob/user)
+	return !!(jobban_isbanned(user, title) || (role_ban_alternative && jobban_isbanned(user, role_ban_alternative)))
 
 /datum/timelock
 	var/name
@@ -247,7 +249,14 @@
 				account_user.mind.initial_account = generated_account
 	return generated_account
 
-/datum/job/proc/generate_entry_message()
+/datum/job/proc/get_display_title()
+	var/datum/equipment_preset/upp_preset = get_bug_hunt_upp_preset()
+	return upp_preset?.manifest_title || gamemode_display_titles?[GLOB.master_mode] || disp_title
+
+/datum/job/proc/generate_entry_message(mob/living/carbon/human/player)
+	var/datum/equipment_preset/upp_preset = get_bug_hunt_upp_preset()
+	if(upp_preset && player?.faction == FACTION_UPP)
+		return "<b>UPP Fourth Fleet &mdash; 2nd Platoon, 173rd Airborne Reconnaissance</b><br>[get_bug_hunt_upp_briefing(upp_preset.job_title)]"
 	if(!entry_message_intro)
 		entry_message_intro = "You are the [title]!"
 	if(!entry_message_end)

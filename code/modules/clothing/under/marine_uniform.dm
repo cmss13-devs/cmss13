@@ -44,17 +44,22 @@
 
 /obj/item/clothing/under/marine/equipped(mob/user, slot, silent)
 	. = ..()
-	if(slot != WEAR_BODY || !ishuman(user) || !istype(SSticker.mode, /datum/game_mode/bug_hunt) || (locate(/obj/item/clothing/accessory/ranks) in accessories))
+	if(slot != WEAR_BODY || !ishuman(user) || !istype(SSticker.mode, /datum/game_mode/bug_hunt))
 		return
-	var/mob/living/carbon/human/human_user = user
-	var/obj/item/card/id/id = human_user.get_idcard()
+	add_rank_pins(user)
+
+/obj/item/clothing/under/marine/proc/add_rank_pins(mob/living/carbon/human/user)
+	if(locate(/obj/item/clothing/accessory/ranks) in accessories)
+		return
+	var/obj/item/card/id/id = user.get_idcard()
 	var/rank_type = get_rank_pins(id?.paygrade)
 	if(rank_type)
-		attach_accessory(human_user, new rank_type, TRUE)
+		attach_accessory(user, new rank_type, TRUE)
 
 /obj/item/clothing/under/marine/post_vendor_spawn_hook(mob/living/carbon/human/user)
 	. = ..()
-	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode) && mode.human_faction == FACTION_MARINE)
 		add_forecon_patches(user)
 
 /obj/item/clothing/under/marine/proc/add_forecon_patches(mob/user)
@@ -1259,7 +1264,7 @@
 	icon = 'icons/obj/items/clothing/uniforms/uniforms_by_faction/UPP.dmi'
 	min_cold_protection_temperature = ICE_PLANET_MIN_COLD_PROT
 	has_sensor = UNIFORM_HAS_SENSORS
-	suit_restricted = list(/obj/item/clothing/suit/storage/marine/faction/UPP, /obj/item/clothing/suit/gimmick/jason, /obj/item/clothing/suit/storage/snow_suit/soviet, /obj/item/clothing/suit/storage/snow_suit/survivor, /obj/item/clothing/suit/storage/webbing, /obj/item/clothing/suit/storage/webbing/brown, /obj/item/clothing/suit/storage/webbing/black)
+	suit_restricted = list(/obj/item/clothing/suit/storage/marine/faction/UPP, /obj/item/clothing/suit/storage/jacket/marine/upp, /obj/item/clothing/suit/gimmick/jason, /obj/item/clothing/suit/storage/snow_suit/soviet, /obj/item/clothing/suit/storage/snow_suit/survivor, /obj/item/clothing/suit/storage/webbing, /obj/item/clothing/suit/storage/webbing/brown, /obj/item/clothing/suit/storage/webbing/black)
 	flags_jumpsuit = UNIFORM_SLEEVE_ROLLABLE
 	undershirt = TRUE
 
@@ -1270,6 +1275,31 @@
 /obj/item/clothing/under/marine/veteran/UPP/Initialize()
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
+	if(SSticker.bug_hunt_platoon == FACTION_UPP)
+		attach_accessory(null, new /obj/item/clothing/accessory/patch/upp/alt, TRUE)
+		attach_accessory(null, new /obj/item/clothing/accessory/patch/upp/airborne, TRUE)
+
+/obj/item/clothing/under/marine/veteran/UPP/service
+	name = "\improper UPP service uniform"
+	desc = "A pair of brown-green slacks coupled with a green shirt, featuring venlar armor inserts at critical areas to protect from blades and low caliber ballistics."
+	icon_state = "upp_uniform_service"
+	worn_state = "upp_uniform_service"
+	flags_jumpsuit = UNIFORM_SLEEVE_ROLLABLE|UNIFORM_JACKET_REMOVABLE
+
+/obj/item/clothing/under/marine/veteran/UPP/naval
+	name = "\improper UPP naval infantry uniform"
+	desc = "A pair of black bell-bottom naval pants matched with a blue telnyashka."
+	icon_state = "upp_uniform_naval"
+	worn_state = "upp_uniform_naval"
+	flags_jumpsuit = NO_FLAGS
+	flags_bodypart_hidden = BODY_FLAG_CHEST|BODY_FLAG_LEGS
+
+/obj/item/clothing/under/marine/veteran/UPP/boiler
+	name = "\improper UPP operations boilersuit"
+	desc = "A deep green boilersuit common with UPP Armed Collective personnel outside combat zones, featuring venlar armor inserts at critical areas to protect from blades and low caliber ballistics."
+	icon_state = "upp_boiler"
+	worn_state = "upp_boiler"
+	flags_jumpsuit = UNIFORM_SLEEVE_ROLLABLE|UNIFORM_JACKET_REMOVABLE
 
 /obj/item/clothing/under/marine/veteran/UPP/medic
 	name = "\improper UPP medic fatigues"

@@ -225,6 +225,16 @@
 	name = "heavy rifle bullet"
 	damage = 55
 
+/datum/ammo/bullet/rifle/ag80
+	name = "9.7x16mm bullet"
+	damage = 35
+	penetration = ARMOR_PENETRATION_TIER_1
+
+/datum/ammo/bullet/rifle/ag80/ap
+	name = "armor-piercing 9.7x16mm bullet"
+	damage = 30
+	penetration = ARMOR_PENETRATION_TIER_7
+
 /datum/ammo/bullet/rifle/type71
 	name = "heavy rifle bullet"
 

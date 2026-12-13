@@ -27,6 +27,7 @@
 	/// weakrefs of xenos temporarily added to the marine minimap
 	var/list/minimap_added = list()
 	var/base_icon = "sensor_"
+	var/minimap_flags = MINIMAP_FLAG_USCM
 
 
 /obj/structure/machinery/sensortower/update_icon()
@@ -74,7 +75,7 @@
 			continue
 
 		SSminimaps.remove_marker(current_xeno)
-		current_xeno.add_minimap_marker(MINIMAP_FLAG_USCM|get_minimap_flag_for_faction(current_xeno.hivenumber))
+		current_xeno.add_minimap_marker(minimap_flags|get_minimap_flag_for_faction(current_xeno.hivenumber))
 		minimap_added += WEAKREF(current_xeno)
 
 /obj/structure/machinery/sensortower/proc/checkfailure()
@@ -285,7 +286,7 @@ Higher severity explosion will damage the sensor tower more
 			continue
 
 		SSminimaps.remove_marker(current_xeno)
-		current_xeno.add_minimap_marker(MINIMAP_FLAG_USCM|get_minimap_flag_for_faction(current_xeno.hivenumber))
+		current_xeno.add_minimap_marker(minimap_flags|get_minimap_flag_for_faction(current_xeno.hivenumber))
 		minimap_added += WEAKREF(current_xeno)
 
 

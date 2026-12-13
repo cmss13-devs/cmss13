@@ -2904,6 +2904,12 @@
 "aln" = (
 /turf/open_space,
 /area/space)
+"alo" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Sigma Landing Zone"
+	},
+/turf/open_space,
+/area/space)
 "alp" = (
 /obj/structure/machinery/door_control{
 	id = "GammaAdmin";
@@ -2917,6 +2923,12 @@
 	},
 /turf/open/floor/corsat/bluegrey/east,
 /area/corsat/gamma/administration)
+"alq" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Gamma Landing Zone"
+	},
+/turf/open_space,
+/area/space)
 "alr" = (
 /obj/structure/surface/table/woodentable,
 /obj/item/device/flashlight/lamp/green,
@@ -27171,12 +27183,6 @@
 /obj/structure/closet/firecloset,
 /turf/open/floor/corsat/purplewhite,
 /area/corsat/gamma/biodome/virology)
-"drp" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Gamma Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/corsat/gamma/hangar)
 "drv" = (
 /obj/effect/landmark/hunter_secondary,
 /turf/open/gm/river/desert/shallow/pool,
@@ -27722,12 +27728,6 @@
 /obj/structure/closet/radiation,
 /turf/open/floor/corsat/purplewhite/east,
 /area/corsat/omega/complex)
-"dUj" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: Sigma Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/corsat/sigma/hangar)
 "dUn" = (
 /obj/structure/machinery/camera/autoname{
 	network = list("gamma")
@@ -75861,7 +75861,7 @@ aaG
 aaG
 aaG
 aaG
-drp
+aaG
 aaG
 aaG
 aaG
@@ -103374,7 +103374,7 @@ afi
 afi
 afi
 afi
-dUj
+afi
 afi
 afi
 afi
@@ -137602,7 +137602,7 @@ aln
 aln
 aln
 aln
-aln
+alq
 aln
 aln
 aln
@@ -165115,7 +165115,7 @@ aln
 aln
 aln
 aln
-aln
+alo
 aln
 aln
 aln

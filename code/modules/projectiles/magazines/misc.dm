@@ -45,6 +45,13 @@
 	reload_delay = 12
 	gun_type = /obj/item/weapon/gun/pkp
 
+/obj/item/ammo_magazine/pkp/holo_target
+	name = "QYJ-72 ammo box (12x28mm holo-target)"
+	desc = "A 250-round box of holo-targeting ammunition for the QYJ-72."
+	gun_type = /obj/item/weapon/gun/pkp/bug_hunt
+	default_ammo = /datum/ammo/bullet/rifle/holo_target
+	ammo_band_color = AMMO_BAND_COLOR_HOLOTARGETING
+
 //rocket launchers
 
 /obj/item/ammo_magazine/rifle/grenadespawner

@@ -138,38 +138,3 @@
 
 /obj/item/storage/cabinet/utensils/flip
 	icon_state = "cabinet2"
-
-/obj/structure/closet/secure_closet/forecon_uniform
-	name = "FORECON uniform locker"
-	desc = "A locker containing spare Force Recon uniforms and combat boots."
-	icon_state = "secure"
-	locked = FALSE
-	storage_capacity = 40
-
-/obj/structure/closet/secure_closet/forecon_uniform/Initialize()
-	. = ..()
-	for(var/i in 1 to 8)
-		var/obj/item/clothing/under/marine/uniform = new(src)
-		uniform.add_forecon_patches()
-		new /obj/item/clothing/shoes/marine(src)
-
-/obj/item/ammo_box/rounds/smartgun
-	name = "\improper smartgun ammunition box (10x28mm)"
-	desc = "A 10x28mm ammunition box. Used to refill smartgun drum magazines. It comes with a leather strap that allows you to wear it on your back."
-	overlay_gun_type = "_sg"
-	default_ammo = /datum/ammo/bullet/smartgun
-	caliber = "10x28mm"
-	bullet_amount = 1000
-	max_bullet_amount = 1000
-
-/turf/open/floor/almayer/flooredgesmooth/corner
-	icon_state = "floor_edge_smooth_corner"
-
-/turf/open/floor/almayer/flooredgesmooth/corner/north
-	dir = NORTH
-
-/turf/open/floor/almayer/flooredgesmooth/corner/east
-	dir = EAST
-
-/turf/open/floor/almayer/flooredgesmooth/corner/west
-	dir = WEST

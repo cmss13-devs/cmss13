@@ -507,8 +507,7 @@
 	starting_attachment_types = list(/obj/item/attachable/attached_gun/grenade/mk1/recon, /obj/item/attachable/stock/rifle/collapsible)
 
 /obj/item/weapon/gun/rifle/m41aMK1/forecon/Initialize()
-	attachable_allowed = attachable_allowed.Copy()
-	attachable_allowed += /obj/item/attachable/attached_gun/grenade/mk1/recon
+	attachable_allowed = attachable_allowed + /obj/item/attachable/attached_gun/grenade/mk1/recon
 	return ..()
 
 /obj/item/weapon/gun/rifle/m41aMK1/forecon/ap
@@ -1593,7 +1592,45 @@
 
 
 //-------------------------------------------------------
-//UPP TYPE 71 RIFLE
+//UPP RIFLES
+
+/obj/item/weapon/gun/rifle/ag80
+	name = "\improper AG80 pulse rifle"
+	desc = "A 9.7x16mm caseless pulse rifle used by UPP Naval Infantry. A compact counterpart to the Type 71, fitted with an extendable stock and GP-45 grenade launcher."
+	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/assault_rifles.dmi'
+	icon_state = "ag80"
+	item_state = "ag80"
+	fire_sound = "gun_pulse"
+	reload_sound = 'sound/weapons/handling/m41_reload.ogg'
+	unload_sound = 'sound/weapons/handling/m41_unload.ogg'
+	current_mag = /obj/item/ammo_magazine/rifle/ag80
+	attachable_allowed = list(
+		/obj/item/attachable/suppressor,
+		/obj/item/attachable/reddot,
+		/obj/item/attachable/reflex,
+		/obj/item/attachable/flashlight,
+		/obj/item/attachable/scope,
+		/obj/item/attachable/scope/mini,
+		/obj/item/attachable/stock/rifle/collapsible/ag80,
+		/obj/item/attachable/attached_gun/grenade/ag80,
+	)
+	flags_gun_features = GUN_AUTO_EJECTOR|GUN_CAN_POINTBLANK|GUN_AMMO_COUNTER
+	starting_attachment_types = list(/obj/item/attachable/stock/rifle/collapsible/ag80, /obj/item/attachable/attached_gun/grenade/ag80)
+	start_automatic = TRUE
+
+/obj/item/weapon/gun/rifle/ag80/set_gun_attachment_offsets()
+	attachable_offset = list("muzzle_x" = 32, "muzzle_y" = 18, "rail_x" = 12, "rail_y" = 22, "under_x" = 21, "under_y" = 14, "stock_x" = 22, "stock_y" = 14)
+
+/obj/item/weapon/gun/rifle/ag80/set_gun_config_values()
+	..()
+	set_fire_delay(FIRE_DELAY_TIER_10)
+	set_burst_amount(BURST_AMOUNT_TIER_3)
+	set_burst_delay(FIRE_DELAY_TIER_10)
+	accuracy_mult = BASE_ACCURACY_MULT + HIT_ACCURACY_MULT_TIER_10
+	accuracy_mult_unwielded = BASE_ACCURACY_MULT - HIT_ACCURACY_MULT_TIER_4
+	scatter = SCATTER_AMOUNT_TIER_10
+	burst_scatter_mult = SCATTER_AMOUNT_TIER_10
+	scatter_unwielded = SCATTER_AMOUNT_TIER_4
 
 /obj/item/weapon/gun/rifle/type71
 	name = "\improper Type 71 pulse rifle"

@@ -211,14 +211,6 @@
 	},
 /turf/open/floor/almayer/black,
 /area/golden_arrow)
-"au" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "E";
-	pixel_x = 1
-	},
-/obj/structure/largecrate/random/secure,
-/turf/open/floor/almayer/plate,
-/area/golden_arrow)
 "av" = (
 /obj/effect/landmark/late_join,
 /obj/structure/prop/invuln/overhead_pipe{
@@ -567,21 +559,6 @@
 	},
 /obj/structure/closet/secure_closet/forecon_uniform,
 /turf/open/floor/almayer/flooredge/north,
-/area/golden_arrow)
-"aW" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "NE-out";
-	pixel_x = 1;
-	pixel_y = 1
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "W"
-	},
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/obj/structure/largecrate/random/case/double,
-/turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "aX" = (
 /obj/docking_port/stationary/marine_dropship/almayer_hangar_omaha{
@@ -1018,10 +995,6 @@
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow)
-"bQ" = (
-/obj/structure/powerloader_wreckage,
-/turf/open/floor/almayer/cargo,
-/area/golden_arrow)
 "bR" = (
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
@@ -1259,17 +1232,6 @@
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/almayer/flooredge/north,
 /area/golden_arrow)
-"co" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "SE-out";
-	pixel_x = 1
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "W"
-	},
-/obj/structure/largecrate/random/secure,
-/turf/open/floor/almayer/plate,
-/area/golden_arrow)
 "cp" = (
 /obj/structure/machinery/cm_vending/clothing/engi/bug_hunt,
 /turf/open/floor/almayer/test_floor4,
@@ -1395,6 +1357,7 @@
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
+/obj/structure/largecrate/random/secure,
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "cC" = (
@@ -1481,17 +1444,6 @@
 	},
 /obj/structure/surface/table/reinforced/almayer_B,
 /turf/open/floor/almayer,
-/area/golden_arrow)
-"cJ" = (
-/obj/effect/decal/cleanable/dirt{
-	layer = 2.52
-	},
-/obj/structure/largecrate/random/case/small,
-/turf/open/floor/almayer/cargo,
-/area/golden_arrow)
-"cK" = (
-/obj/vehicle/powerloader,
-/turf/open/floor/almayer/cargo,
 /area/golden_arrow)
 "cL" = (
 /obj/structure/machinery/door/poddoor/railing{
@@ -1861,25 +1813,6 @@
 	},
 /turf/open/floor/almayer/test_floor4,
 /area/golden_arrow)
-"ds" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "E";
-	pixel_x = 1
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "NW-out";
-	pixel_y = 1
-	},
-/obj/structure/largecrate/supply/weapons/m56d{
-	pixel_x = 9;
-	pixel_y = 10
-	},
-/obj/structure/largecrate/supply/weapons/m56d{
-	pixel_x = 9;
-	pixel_y = 25
-	},
-/turf/open/floor/almayer/plate,
-/area/golden_arrow)
 "dt" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "S";
@@ -2013,12 +1946,14 @@
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "dB" = (
+/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dC" = (
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
+/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dD" = (
@@ -2049,6 +1984,7 @@
 	light_color = "#dae2ff";
 	light_power = 0.7
 	},
+/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dH" = (
@@ -2088,6 +2024,7 @@
 	light_color = "#dae2ff";
 	light_power = 0.7
 	},
+/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dL" = (
@@ -2163,6 +2100,7 @@
 /obj/effect/decal/cleanable/dirt{
 	layer = 2.52
 	},
+/obj/structure/droppod/container/personnel,
 /turf/open/floor/almayer/cargo/southwest,
 /area/golden_arrow)
 "dQ" = (
@@ -2311,12 +2249,31 @@
 /obj/vehicle/powerloader,
 /turf/open/floor/almayer/cargo_arrow/west,
 /area/golden_arrow)
+"ef" = (
+/obj/effect/decal/cleanable/dirt{
+	layer = 2.52
+	},
+/obj/structure/droppod/container/personnel,
+/turf/open/floor/almayer/cargo,
+/area/golden_arrow)
 "eg" = (
 /obj/structure/cable/heavyduty{
 	icon_state = "1-2"
 	},
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/almayer/flooredgesmooth,
+/area/golden_arrow)
+"eh" = (
+/obj/structure/droppod/container/personnel,
+/turf/open/floor/almayer/cargo,
+/area/golden_arrow)
+"ei" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "SE-out";
+	pixel_x = 1
+	},
+/obj/structure/largecrate/random/secure,
+/turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "ej" = (
 /obj/structure/pipes/vents/scrubber{
@@ -2336,6 +2293,26 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
+"em" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "E";
+	pixel_x = 1
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "SW-out"
+	},
+/obj/structure/largecrate/random/case/double,
+/turf/open/floor/almayer/plate,
+/area/golden_arrow)
+"en" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "NE-out";
+	pixel_x = 1;
+	pixel_y = 1
+	},
+/obj/structure/powerloader_wreckage,
+/turf/open/floor/almayer/plate,
+/area/golden_arrow)
 "eo" = (
 /obj/structure/sink{
 	pixel_y = 24;
@@ -2346,6 +2323,14 @@
 	pixel_x = -1
 	},
 /turf/open/floor/almayer/dark_sterile,
+/area/golden_arrow)
+"ep" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "E";
+	pixel_x = 1
+	},
+/obj/structure/largecrate/random/case/small,
+/turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "eq" = (
 /obj/structure/pipes/standard/simple/hidden/supply,
@@ -20473,12 +20458,12 @@ AF
 ZR
 ZR
 kZ
-kZ
-ks
+ep
+en
 cr
-TH
+ei
 Cf
-au
+kZ
 ZR
 WN
 ZR
@@ -20574,13 +20559,13 @@ Kv
 RK
 ZR
 ZR
-cK
+eh
 hK
 EQ
 AQ
 gT
 VG
-cJ
+ef
 ZR
 WN
 ZR
@@ -20604,13 +20589,13 @@ ZR
 ZR
 WN
 ZR
-ro
+ef
 pI
 Xy
 pV
 gT
 VG
-ro
+ef
 ZR
 uF
 uF
@@ -20778,13 +20763,13 @@ ZR
 ZR
 ZR
 ZR
-bQ
+eh
 hK
 kt
 lp
 Db
 UE
-ro
+ef
 ZR
 WN
 ZR
@@ -20808,13 +20793,13 @@ dA
 ZR
 WN
 ZR
-xV
+eh
 hK
 XS
 CS
 Db
 VG
-xV
+eh
 ZR
 uF
 uF
@@ -20880,13 +20865,13 @@ wg
 qv
 qv
 ZR
-co
+qJ
 ac
 cB
 yK
-Gz
+em
 GA
-aW
+nD
 ZR
 WN
 ZR
@@ -20912,7 +20897,7 @@ WN
 ZR
 qJ
 xy
-ds
+Ro
 vE
 or
 cN
@@ -20987,7 +20972,7 @@ Az
 Nd
 ih
 Nd
-Nd
+dj
 ZR
 ZR
 WN
@@ -24042,13 +24027,13 @@ ZR
 uF
 uF
 ZR
-xV
+eh
 hK
 Xy
 CS
 gT
 VG
-ro
+ef
 ZR
 ZR
 tT
@@ -24072,13 +24057,13 @@ gK
 aJ
 ZR
 ZR
-ro
+ef
 hK
 Xy
 CS
 gT
 VG
-ro
+ef
 ZR
 uF
 uF
@@ -24246,13 +24231,13 @@ uF
 uF
 uF
 ZR
-xV
+eh
 hK
 XS
 pV
 Db
 uC
-xV
+eh
 ZR
 ZR
 pT
@@ -24276,13 +24261,13 @@ Qp
 Do
 ZR
 ZR
-xV
+eh
 hK
 Xy
 pV
 Db
 uC
-xV
+eh
 ZR
 uF
 uF

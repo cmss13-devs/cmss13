@@ -53,11 +53,11 @@
 	ammo_band_icon_empty = "+xm43e1_band_e"
 
 
-//Type 88 //Based on the actual Dragunov designated marksman rifle.
+//FPA-299
 
 /obj/item/ammo_magazine/sniper/svd
 	name = "\improper FPA-299 Magazine (12x28mm)"
-	desc = "A large-caliber 12x28mm caseless magazine for the Type-88 designated marksman rifle."
+	desc = "A large-caliber 12x28mm caseless magazine for the FPA-299 designated marksman rifle."
 	caliber = "12x28mm"
 	icon = 'icons/obj/items/weapons/guns/ammo_by_faction/UPP/marksman_rifles.dmi'
 	icon_state = "type88mag"

@@ -972,11 +972,14 @@
 
 //moved the main proc for ft management from human.dm here to make it support both examine and squad info way to edit fts
 /datum/squad/proc/manage_fireteams(mob/living/carbon/human/target_mob)
-	var/obj/item/card/id/ID = target_mob.get_idcard()
-
-	if(!ID || ((!(ID.rank in GLOB.ROLES_MARINES) && faction == FACTION_MARINE) || (!(ID.rank in GLOB.ROLES_MARINES_ANTAG) && faction == FACTION_UPP)))
+	var/obj/item/card/id/id_card = target_mob.get_idcard()
+	if(!id_card)
 		return
-	if(ID.rank == JOB_SQUAD_LEADER || squad_leader == target_mob) //if SL/aSL are chosen
+	if(istype(src, /datum/squad/marine) && !(id_card.rank in GLOB.ROLES_MARINES))
+		return
+	if(istype(src, /datum/squad/upp) && !(id_card.rank in GLOB.ROLES_MARINES_ANTAG))
+		return
+	if(id_card.rank == JOB_SQUAD_LEADER || squad_leader == target_mob) //if SL/aSL are chosen
 		var/choice = tgui_input_list(squad_leader, "Manage Fireteams and Team leaders.", "Fireteams Management", list("Cancel", "Unassign Fireteam 1 Leader", "Unassign Fireteam 2 Leader", "Unassign Fireteam 3 Leader", "Unassign all Team Leaders"))
 		if(target_mob.assigned_squad != src)
 			return //in case they somehow change squad while SL is choosing

@@ -190,6 +190,30 @@
 	new /obj/item/ammo_magazine/m2c(src)
 	new /obj/item/storage/belt/marine/m2c(src)
 
+/obj/item/storage/box/guncase/bug_hunt_qyj
+	name = "\improper QYJ-72 general purpose machine gun case"
+	desc = "A case containing a QYJ-72 with a spare belt of standard and holo-targeting ammunition."
+	storage_slots = 3
+	can_hold = list(/obj/item/weapon/gun/pkp/bug_hunt, /obj/item/ammo_magazine/pkp)
+
+/obj/item/storage/box/guncase/bug_hunt_qyj/fill_preset_inventory()
+	new /obj/item/weapon/gun/pkp/bug_hunt(src)
+	new /obj/item/ammo_magazine/pkp(src)
+	new /obj/item/ammo_magazine/pkp/holo_target(src)
+
+/obj/item/storage/box/guncase/t37
+	name = "\improper T37 medium machine gun case"
+	desc = "A gun case containing an unloaded UPP T37 medium machine gun, four ammunition boxes, a loading rig and a machinegunner training pamphlet."
+	storage_slots = 7
+	can_hold = list(/obj/item/pamphlet/upgradeable/machinegunner, /obj/item/device/m2c_gun/t37, /obj/item/ammo_magazine/m2c/t37, /obj/item/storage/belt/marine/m2c)
+
+/obj/item/storage/box/guncase/t37/fill_preset_inventory()
+	new /obj/item/pamphlet/upgradeable/machinegunner(src)
+	new /obj/item/device/m2c_gun/t37(src)
+	for(var/i in 1 to 4)
+		new /obj/item/ammo_magazine/m2c/t37(src)
+	new /obj/item/storage/belt/marine/m2c(src)
+
 //------------
 /obj/item/storage/box/guncase/m41a
 	name = "\improper M41A pulse rifle MK2 case"

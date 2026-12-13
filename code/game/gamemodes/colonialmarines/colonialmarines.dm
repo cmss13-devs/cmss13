@@ -192,13 +192,16 @@
 
 	// Assumption: Shuttle origin is its center
 	// Assumption: dwidth is atleast 2 and dheight is atleast 4 otherwise there will be overlap
-	var/list/options = list()
+	var/list/turf/options = list()
 	var/list/structures_to_break = list(/obj/structure/barricade, /obj/structure/surface/table, /obj/structure/bed)
 	var/bottom = marine_dropship.y - marine_dropship.dheight - 2
 	var/top = marine_dropship.y + marine_dropship.dheight + 2
 	var/left = marine_dropship.x - marine_dropship.dwidth - 2
 	var/right = marine_dropship.x + marine_dropship.dwidth + 2
 	var/z = marine_dropship.z
+	if(marine_dropship.multiz_ship)
+		var/turf/landing_surface = SSmapping.get_turf_below(get_turf(marine_dropship))
+		z = landing_surface.z
 
 	var/dropship_type = marine_dropship.type
 
@@ -206,8 +209,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_BOTTOM_LEFT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_BOTTOM_LEFT]
 	else
-		options += get_valid_sentry_turfs(left, bottom, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(left, bottom + 2, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(left, bottom, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(left, bottom + 2, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 	// Bottom right
@@ -215,8 +218,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_BOTTOM_RIGHT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_BOTTOM_RIGHT]
 	else
-		options += get_valid_sentry_turfs(right-4, bottom, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(right-1, bottom + 2, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(right-4, bottom, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(right-1, bottom + 2, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 	// Top left
@@ -224,8 +227,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_TOP_LEFT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_TOP_LEFT]
 	else
-		options += get_valid_sentry_turfs(left, top-1, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(left, top-7, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(left, top-1, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(left, top-7, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 	// Top right
@@ -233,8 +236,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_TOP_RIGHT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_TOP_RIGHT]
 	else
-		options += get_valid_sentry_turfs(right-4, top-1, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(right-1, top-7, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(right-4, top-1, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(right-1, top-7, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 ///Returns a list of non-dense turfs using the given block arguments ignoring the provided structure types
@@ -427,18 +430,18 @@
 	if(commander) // pre-provided commander overrides the automatic selection.
 		person_in_charge = commander
 	else
-		//Get all mobs, make it into a list of all active mobs by jobs. Filter by job order.
-		var/list/living_players = GLOB.living_player_list.Copy()
-		var/list/mobs_by_jobs = list()
-		for(var/mob/living/person as anything in living_players)
-			if(person.job)
-				if(!islist(mobs_by_jobs[person.job]))
-					mobs_by_jobs[person.job] = list()
-				mobs_by_jobs[person.job] += person
-
 		var/list/command_roles = CHAIN_OF_COMMAND_ROLES
+		var/command_faction
 		if(istype(src, /datum/game_mode/bug_hunt))
+			var/datum/game_mode/bug_hunt/mode = src
+			command_faction = mode.human_faction
 			command_roles = list(JOB_CO, JOB_XO, JOB_SQUAD_LEADER, JOB_SQUAD_TEAM_LEADER, JOB_TANK_CREW, JOB_SQUAD_ENGI, JOB_SQUAD_MEDIC, JOB_SQUAD_MARINE)
+
+		var/list/mobs_by_jobs = list()
+		for(var/mob/living/person as anything in GLOB.living_player_list)
+			if(!person.job || (command_faction && person.faction != command_faction))
+				continue
+			LAZYADD(mobs_by_jobs[person.job], person)
 
 		for(var/job_by_chain in command_roles)
 			if(mobs_by_jobs[job_by_chain])

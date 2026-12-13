@@ -548,7 +548,7 @@
 /obj/item/weapon/gun/rifle/sniper/svd
 	name = "\improper FPA-299 designated marksman rifle"
 	desc = "The standard issue DMR of the UPP, the FPA-299 is an accurate and powerful rifle, whilst not a true sniper rifle, it greatly exceeds the range and accuracy of similar DMRs used by other nations such as the M4RA and L64 rifles used by the USCM and TWE."
-	desc_lore = "The Fusil de Precisión Avanzado, or the FPA-299, is the current standard DMR of all branches of the UPPAC. It is an exceedingly accurate rifle, and is used by snipers of the UPP more than the actual purpose made anti-material rifle of the Union, the HpG-A. \nMore of an upgrade than an actual new weapon, the design of the FTA-299 is nearly identical to the older FPA-270 DMR of Dog War fame, but with an upscaled 12x28mm cartridge also used by the QYJ-72, in comparision to the older 9x28mm cartridge used by the FPA-270."
+	desc_lore = "The Fusil de Precisión Avanzado, or the FPA-299, is the current standard DMR of all branches of the UPPAC. It is an exceedingly accurate rifle, and is used by snipers of the UPP more than the actual purpose made anti-material rifle of the Union, the HpG-A. \nMore of an upgrade than an actual new weapon, the design of the FPA-299 is nearly identical to the older FPA-270 DMR of Dog War fame, but with an upscaled 12x28mm cartridge also used by the QYJ-72, in comparision to the older 9x28mm cartridge used by the FPA-270."
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/marksman_rifles.dmi'
 	icon_state = "type88"
 	item_state = "type88"
@@ -603,3 +603,46 @@
 	damage_mult = BASE_BULLET_DAMAGE_MULT
 	recoil = RECOIL_AMOUNT_TIER_4
 	damage_falloff_mult = 0
+
+/obj/item/weapon/gun/rifle/sniper/svd/iff
+	name = "\improper FPA-299 designated marksman rifle (IFF)"
+	desc = /obj/item/weapon/gun/rifle/sniper/svd::desc + " This model is fitted with a toggleable IFF system."
+	actions_types = list(/datum/action/item_action/toggle_iff_svd)
+	var/iff_enabled = TRUE
+
+/obj/item/weapon/gun/rifle/sniper/svd/iff/set_bullet_traits()
+	..()
+	if(iff_enabled)
+		add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
+
+/obj/item/weapon/gun/rifle/sniper/svd/iff/proc/toggle_iff(mob/user)
+	iff_enabled = !iff_enabled
+	to_chat(user, SPAN_NOTICE("[icon2html(src, user)] You [iff_enabled ? "enable" : "disable"] the IFF on [src]."))
+	playsound(loc, 'sound/machines/click.ogg', 25, TRUE)
+	if(iff_enabled)
+		add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
+	else
+		remove_bullet_trait("iff")
+	SEND_SIGNAL(src, COMSIG_GUN_ALT_IFF_TOGGLED, iff_enabled)
+
+/datum/action/item_action/toggle_iff_svd/New(Target, obj/item/holder)
+	. = ..()
+	name = "Toggle IFF"
+	button.name = name
+
+/datum/action/item_action/toggle_iff_svd/action_activate()
+	. = ..()
+	if(!ishuman(owner))
+		return
+	var/mob/living/carbon/human/user = owner
+	var/obj/item/weapon/gun/rifle/sniper/svd/iff/rifle = holder_item
+	if(user.is_mob_incapacitated() || !isturf(user.loc) || user.get_active_hand() != rifle || (rifle.flags_gun_features & GUN_BURST_FIRING))
+		return
+	rifle.toggle_iff(user)
+	update_button_icon()
+
+/datum/action/item_action/toggle_iff_svd/update_button_icon()
+	var/obj/item/weapon/gun/rifle/sniper/svd/iff/rifle = holder_item
+	action_icon_state = rifle.iff_enabled ? "iff_toggle_on" : "iff_toggle_off"
+	button.overlays.Cut()
+	button.overlays += image('icons/mob/hud/actions.dmi', button, action_icon_state)

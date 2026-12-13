@@ -1,0 +1,206 @@
+GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
+	/obj/item/storage/box/guncase/smartpistol,
+	/obj/item/ammo_magazine/pistol/smart,
+	/obj/item/ammo_box/magazine/su6,
+	/obj/item/storage/box/guncase/xm88,
+	/obj/item/ammo_magazine/lever_action/xm88,
+	/obj/item/ammo_box/magazine/lever_action/xm88,
+	/obj/item/ammo_magazine/rifle/m4ra,
+	/obj/item/ammo_magazine/rifle/m4ra/ap,
+	/obj/item/ammo_magazine/rifle/m4ra/extended,
+	/obj/item/ammo_box/magazine/m4ra,
+	/obj/item/ammo_box/magazine/m4ra/ap,
+	/obj/item/ammo_box/magazine/m4ra/ext,
+))
+
+/proc/bug_hunt_upp_armory_products(scale, list/products)
+	var/static/list/replacements = list(
+		/obj/item/weapon/gun/rifle/m41aMK1/forecon = /obj/item/weapon/gun/rifle/type71,
+		/obj/item/weapon/gun/rifle/m41a = /obj/item/weapon/gun/rifle/type71,
+		/obj/item/weapon/gun/smg/m39 = /obj/item/weapon/gun/smg/bizon/upp,
+		/obj/item/weapon/gun/shotgun/pump/m37a = /obj/item/weapon/gun/shotgun/type23,
+		/obj/item/weapon/gun/pistol/m1911/socom = /obj/item/weapon/gun/pistol/np92/suppressed,
+		/obj/item/weapon/gun/pistol/m10 = /obj/item/weapon/gun/pistol/np92,
+		/obj/item/weapon/gun/pistol/mod88 = /obj/item/weapon/gun/pistol/np92/suppressed,
+		/obj/item/weapon/gun/pistol/m4a3 = /obj/item/weapon/gun/pistol/t73,
+		/obj/item/weapon/gun/revolver/m44 = /obj/item/weapon/gun/revolver/upp,
+		/obj/item/storage/box/guncase/m10_custom_kit = /obj/item/storage/box/guncase/type19,
+		/obj/item/storage/box/guncase/m41aMK1 = /obj/item/weapon/gun/rifle/type71/carbine,
+		/obj/item/storage/box/guncase/lmg = /obj/item/storage/box/guncase/bug_hunt_qyj,
+		/obj/item/storage/box/guncase/m2c = /obj/item/storage/box/guncase/t37,
+		/obj/item/ammo_magazine/rifle = /obj/item/ammo_magazine/rifle/type71,
+		/obj/item/ammo_magazine/rifle/m41aMK1 = /obj/item/ammo_magazine/rifle/type71,
+		/obj/item/ammo_magazine/rifle/ap = /obj/item/ammo_magazine/rifle/type71/ap,
+		/obj/item/ammo_magazine/rifle/m41aMK1/ap = /obj/item/ammo_magazine/rifle/type71/ap,
+		/obj/item/ammo_magazine/smg/m39 = /obj/item/ammo_magazine/smg/bizon,
+		/obj/item/ammo_magazine/shotgun/buckshot = /obj/item/ammo_magazine/shotgun/heavy/buckshot,
+		/obj/item/ammo_magazine/shotgun/slugs = /obj/item/ammo_magazine/shotgun/heavy/slug,
+		/obj/item/ammo_magazine/shotgun/flechette = /obj/item/ammo_magazine/shotgun/heavy/flechette,
+		/obj/item/ammo_magazine/pistol/m1911 = /obj/item/ammo_magazine/pistol/np92/suppressed,
+		/obj/item/ammo_magazine/pistol/m10 = /obj/item/ammo_magazine/pistol/np92,
+		/obj/item/ammo_magazine/pistol = /obj/item/ammo_magazine/pistol/t73,
+		/obj/item/ammo_magazine/revolver = /obj/item/ammo_magazine/revolver/upp,
+		/obj/item/ammo_magazine/revolver/heavy = /obj/item/ammo_magazine/revolver/upp/shrapnel,
+		/obj/item/ammo_magazine/revolver/marksman = /obj/item/ammo_magazine/revolver/upp/shrapnel,
+		/obj/item/ammo_magazine/rifle/lmg = /obj/item/ammo_magazine/pkp,
+		/obj/item/ammo_magazine/rifle/lmg/holo_target = /obj/item/ammo_magazine/pkp/holo_target,
+		/obj/item/ammo_magazine/m2c = /obj/item/ammo_magazine/m2c/t37,
+		/obj/item/ammo_magazine/smartgun = /obj/item/ammo_magazine/smartgun/upp,
+		/obj/item/attachable/bayonet = /obj/item/attachable/bayonet/upp,
+		/obj/item/attachable/attached_gun/grenade/mk1/recon = /obj/item/attachable/attached_gun/flamer,
+		/obj/item/attachable/stock/synth/collapsible = /obj/item/attachable/stock/type23,
+		/obj/item/storage/backpack/marine = /obj/item/storage/backpack/lightpack/upp,
+		/obj/item/storage/backpack/marine/engineerpack = /obj/item/storage/backpack/marine/engineerpack/upp,
+		/obj/item/storage/belt/marine = /obj/item/storage/belt/marine/upp,
+		/obj/item/storage/belt/gun/m4a3 = /obj/item/storage/belt/gun/type47,
+		/obj/item/storage/belt/gun/m44 = /obj/item/storage/belt/gun/type47,
+		/obj/item/storage/belt/gun/m10 = /obj/item/storage/belt/gun/type47,
+		/obj/item/storage/belt/grenade = /obj/item/storage/belt/grenade/upp,
+		/obj/item/storage/belt/shotgun = /obj/item/storage/belt/shotgun/upp,
+		/obj/item/explosive/grenade/high_explosive = /obj/item/explosive/grenade/high_explosive/upp,
+		/obj/item/explosive/grenade/phosphorus = /obj/item/explosive/grenade/phosphorus/upp,
+		/obj/item/storage/box/packet/high_explosive = /obj/item/storage/box/packet/high_explosive/upp,
+		/obj/item/storage/box/packet/phosphorus = /obj/item/storage/box/packet/phosphorus/upp,
+		/obj/item/ammo_box/magazine = /obj/item/ammo_box/magazine/type71,
+		/obj/item/ammo_box/magazine/ap = /obj/item/ammo_box/magazine/type71/ap,
+		/obj/item/ammo_box/magazine/mk1 = /obj/item/ammo_box/magazine/type71,
+		/obj/item/ammo_box/magazine/mk1/ap = /obj/item/ammo_box/magazine/type71/ap,
+		/obj/item/ammo_box/magazine/m39 = /obj/item/ammo_box/magazine/type64,
+		/obj/item/ammo_box/magazine/m4a3 = /obj/item/ammo_box/magazine/type73,
+		/obj/item/ammo_box/magazine/m44 = /obj/item/ammo_box/magazine/zhnk,
+		/obj/item/ammo_box/magazine/m41ae2 = /obj/item/ammo_box/magazine/pkp,
+		/obj/item/ammo_box/magazine/m41ae2/holo = /obj/item/ammo_box/magazine/pkp/holo,
+		/obj/item/ammo_box/magazine/m2c = /obj/item/ammo_box/magazine/m2c/t37,
+		/obj/item/ammo_box/magazine/m56a2 = /obj/item/ammo_box/magazine/rfvs37,
+		/obj/item/ammo_box/magazine/shotgun/buckshot = /obj/item/ammo_box/magazine/shotgun/upp/buckshot,
+		/obj/item/ammo_box/magazine/shotgun/flechette = /obj/item/ammo_box/magazine/shotgun/upp/flechette,
+		/obj/item/ammo_box/magazine/shotgun = /obj/item/ammo_box/magazine/shotgun/upp,
+		/obj/item/storage/belt/gun/m39 = /obj/item/storage/belt/gun/m39/upp,
+		/obj/item/storage/large_holster/m37 = /obj/item/storage/large_holster/m37/upp,
+		/obj/item/storage/box/kit/mini_jtac = /obj/item/storage/box/kit/mini_jtac/upp,
+	)
+
+	var/static/list/omitted = list(
+		/obj/item/weapon/gun/rifle/m4ra,
+		/obj/item/storage/box/guncase/vp78,
+		/obj/item/storage/box/guncase/mou53,
+		/obj/item/ammo_magazine/pistol/vp78,
+		/obj/item/ammo_box/magazine/vp78,
+		/obj/item/ammo_magazine/pistol/mod88,
+		/obj/item/ammo_magazine/rifle/extended,
+		/obj/item/ammo_magazine/smg/m39/ap,
+		/obj/item/ammo_magazine/smg/m39/extended,
+		/obj/item/ammo_magazine/pistol/ap,
+		/obj/item/ammo_magazine/pistol/hp,
+		/obj/item/ammo_magazine/pistol/m10/extended,
+		/obj/item/attachable/stock/m10_solid,
+		/obj/item/attachable/stock/pistol/collapsible,
+		/obj/item/attachable/stock/smg/collapsible/brace,
+		/obj/item/attachable/stock/smg/collapsible,
+		/obj/item/attachable/stock/smg,
+		/obj/item/attachable/stock/rifle,
+		/obj/item/attachable/stock/rifle/collapsible,
+		/obj/item/attachable/stock/revolver,
+		/obj/item/attachable/compensator,
+		/obj/item/attachable/compensator/m10,
+		/obj/item/attachable/shotgun_choke,
+		/obj/item/attachable/alt_iff_scope,
+		/obj/item/attachable/lasersight/micro,
+		/obj/item/attachable/attached_gun/flare_launcher,
+		/obj/item/ammo_box/magazine/m10,
+		/obj/item/ammo_box/magazine/m10/extended,
+		/obj/item/ammo_box/magazine/m39/ap,
+		/obj/item/ammo_box/magazine/m39/ext,
+		/obj/item/ammo_box/magazine/ext,
+		/obj/item/ammo_box/magazine/m4a3/ap,
+		/obj/item/ammo_box/magazine/m4a3/hp,
+		/obj/item/ammo_box/magazine/mod88,
+		/obj/item/ammo_box/magazine/m44/heavy,
+		/obj/item/ammo_box/magazine/m44/marksman,
+		/obj/item/storage/box/nade_box,
+		/obj/item/storage/box/nade_box/phophorus,
+	)
+	var/list/converted = list()
+	var/list/products_by_type = list()
+	var/list/category
+	for(var/list/product as anything in products)
+		var/item_type = product[3]
+		if(!item_type)
+			category = product
+			continue
+		if((item_type in GLOB.bug_hunt_upp_retired_stock) || (item_type in omitted))
+			continue
+		var/obj/item/replacement = replacements[item_type]
+		if(replacement)
+			product[1] = initial(replacement.name)
+			product[3] = replacement
+		var/list/previous_product = products_by_type[product[3]]
+		if(previous_product)
+			previous_product[2] += product[2]
+			continue
+		if(category)
+			converted += list(category)
+			category = null
+		products_by_type[product[3]] = product
+		converted += list(product)
+	return converted
+
+/proc/bug_hunt_upp_armaments(scale, list/products)
+	return bug_hunt_upp_armory_products(scale, products) + list(
+		list("ADDITIONAL WEAPONS", -1, null, null),
+		list("FPA-299 Designated Marksman Rifle", floor(scale * 3), /obj/item/weapon/gun/rifle/sniper/svd, VENDOR_ITEM_REGULAR),
+		list("KS-29 Riot Shotgun", floor(scale * 3), /obj/item/weapon/gun/shotgun/pump/type23, VENDOR_ITEM_REGULAR),
+		list("AK-4047 Assault Rifle", floor(scale * 2), /obj/item/weapon/gun/rifle/ak4047, VENDOR_ITEM_REGULAR),
+		list("PPSh-17b Submachine Gun Case", floor(scale * 2), /obj/item/storage/box/guncase/ppsh, VENDOR_ITEM_REGULAR),
+	)
+
+/proc/bug_hunt_upp_squad_weapons(scale, list/products)
+	return bug_hunt_upp_armory_products(scale, products) + list(
+		list("SUPPORT AMMUNITION", -1, null, null),
+		list("Type-19 Stick Magazine (10mm)", 2 * floor(scale * 3), /obj/item/ammo_magazine/smg/pps43, VENDOR_ITEM_REGULAR),
+		list("Type-19 Drum Magazine (10mm)", floor(scale), /obj/item/ammo_magazine/smg/pps43/extended, VENDOR_ITEM_REGULAR),
+		list("QYJ-72 Ammunition Belt (12x28mm)", floor(scale * 8), /obj/item/ammo_magazine/pkp, VENDOR_ITEM_REGULAR),
+		list("RFVS37 Smartgun Drum", floor(scale * 2), /obj/item/ammo_magazine/smartgun/upp, VENDOR_ITEM_REGULAR),
+		list("GSh-7.62 Drum (300 rounds)", floor(scale * 4), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
+		list("M240 Incinerator Tank", floor(scale * 3), /obj/item/ammo_magazine/flamer_tank, VENDOR_ITEM_REGULAR),
+		list("Type 74 High Impact Magazine (10mm)", floor(scale * 2), /obj/item/ammo_magazine/pistol/t73_impact, VENDOR_ITEM_REGULAR),
+	)
+
+/proc/bug_hunt_upp_dropship_weapons(scale, list/products)
+	for(var/list/product as anything in products)
+		if(product[3] == /obj/item/attachable/attached_gun/grenade)
+			product[1] = "Mini Flamethrower"
+			product[3] = /obj/item/attachable/attached_gun/flamer
+	return bug_hunt_upp_squad_weapons(scale, products)
+
+/proc/bug_hunt_upp_ammunition(scale, list/products)
+	return bug_hunt_upp_armory_products(scale, products) + list(
+		list("SUPPORT AMMUNITION", -1, null, null),
+		list("RFVS37 Power Pack", floor(scale * 2), /obj/item/smartgun_battery, VENDOR_ITEM_REGULAR),
+		list("HJRA-12 High-Explosive Rocket", floor(scale * 3), /obj/item/ammo_magazine/rocket/upp, VENDOR_ITEM_REGULAR),
+		list("GSh-7.62 Drum (300 rounds)", floor(scale * 8), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
+		list("AG80 Magazine (9.7x16mm)", floor(scale * 10), /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR),
+		list("AG80 AP Magazine (9.7x16mm)", floor(scale * 4), /obj/item/ammo_magazine/rifle/ag80/ap, VENDOR_ITEM_REGULAR),
+		list("NP92 Magazine (8.6x20mm, Recent Production)", floor(scale * 50), /obj/item/ammo_magazine/pistol/np92/suppressed, VENDOR_ITEM_REGULAR),
+		list("Type-19 Stick Magazine (10mm)", floor(scale * 12), /obj/item/ammo_magazine/smg/pps43, VENDOR_ITEM_REGULAR),
+		list("Type-19 Drum Magazine (10mm)", floor(scale), /obj/item/ammo_magazine/smg/pps43/extended, VENDOR_ITEM_REGULAR),
+		list("Type 74 High Impact Magazine (10mm)", floor(scale * 2), /obj/item/ammo_magazine/pistol/t73_impact, VENDOR_ITEM_REGULAR),
+
+		list("Box of Buckshot Shells (12g)", floor(scale * 5), /obj/item/ammo_magazine/shotgun/buckshot, VENDOR_ITEM_REGULAR),
+		list("Box of Shotgun Slugs (12g)", floor(scale * 5), /obj/item/ammo_magazine/shotgun/slugs, VENDOR_ITEM_REGULAR),
+		list("Box of Flechette Shells (12g)", floor(scale * 3), /obj/item/ammo_magazine/shotgun/flechette, VENDOR_ITEM_REGULAR),
+		list("MARKSMAN AND SURPLUS AMMUNITION", -1, null, null),
+		list("FPA-299 Magazine (12x28mm)", floor(scale * 12), /obj/item/ammo_magazine/sniper/svd, VENDOR_ITEM_REGULAR),
+		list("AK-4047 Magazine (10x24mm)", floor(scale * 12), /obj/item/ammo_magazine/rifle/ak4047, VENDOR_ITEM_REGULAR),
+		list("PPSh-17b Stick Magazine (7.62x25mm)", floor(scale * 8), /obj/item/ammo_magazine/smg/ppsh, VENDOR_ITEM_REGULAR),
+		list("PPSh-17b Drum Magazine (7.62x25mm)", floor(scale * 4), /obj/item/ammo_magazine/smg/ppsh/extended, VENDOR_ITEM_REGULAR),
+	)
+
+/proc/bug_hunt_upp_squad_ammunition(scale, list/products)
+	return bug_hunt_upp_armory_products(scale, products) + list(
+		list("SUPPORT AMMUNITION", -1, null, null),
+		list("GSh-7.62 Drum (300 rounds)", floor(scale * 4), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
+		list("Type-19 Stick Magazine (10mm)", floor(scale * 6), /obj/item/ammo_magazine/smg/pps43, VENDOR_ITEM_REGULAR),
+		list("Type-19 Drum Magazine (10mm)", floor(scale), /obj/item/ammo_magazine/smg/pps43/extended, VENDOR_ITEM_REGULAR),
+		list("Type 74 High Impact Magazine (10mm)", floor(scale * 2), /obj/item/ammo_magazine/pistol/t73_impact, VENDOR_ITEM_REGULAR),
+	)

@@ -828,7 +828,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 			continue
 		if(job.flags_startup_parameters & ROLE_HIDDEN)
 			continue
-		var/job_display_title = job.gamemode_display_titles?[GLOB.master_mode] || job.disp_title
+		var/job_display_title = job.get_display_title()
 		index++
 		if((index >= limit) || (job.title in splitJobs))
 			HTML += "</table></td><td valign='top' width='20%'><table width='100%' cellpadding='1' cellspacing='0'>"
@@ -838,7 +838,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		var/job_classes = "[job.selection_class][department ? " job_department_[department]" : ""]"
 		HTML += "<tr class='[job_classes][is_job_leader(job.title) ? " job_leader" : ""]'><td width='40%' align='right'>"
 
-		if(jobban_isbanned(user, job.title))
+		if(job.is_banned(user))
 			HTML += "<del>[job_display_title]</del></td><td width='10%' align='center'></td><td><b>BANNED</b></td></tr>"
 			continue
 		else if(!job.check_whitelist_status(user))
@@ -947,7 +947,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		if(!job)
 			debug_log("Missing job for prefs: [role_name]")
 			continue
-		var/job_display_title = job.gamemode_display_titles?[GLOB.master_mode] || job.disp_title
+		var/job_display_title = job.get_display_title()
 		index++
 		if((index >= limit) || (job.title in splitJobs))
 			HTML += "</table></td><td valign='top' width='20%'><table width='100%' cellpadding='1' cellspacing='0'>"
@@ -956,7 +956,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		var/department = get_job_department(job.title)
 		var/job_classes = "[job.selection_class][department ? " job_department_[department]" : ""]"
 		HTML += "<tr class='[job_classes][is_job_leader(job.title) ? " job_leader" : ""]'><td width='40%' align='right'>"
-		if(jobban_isbanned(user, job.title))
+		if(job.is_banned(user))
 			HTML += "<del>[job_display_title]</del></td><td width='60%'><b>BANNED</b></td></tr>"
 			continue
 		else if(!job.check_whitelist_status(user))
@@ -1082,6 +1082,9 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 	return TRUE
 
 /datum/preferences/proc/assign_job_slot(mob/user, target_job)
+	var/datum/job/job = GLOB.RoleAuthority.roles_by_name[target_job]
+	if(!job)
+		return
 	var/list/slot_options = list(JOB_SLOT_RANDOMISED_TEXT = JOB_SLOT_RANDOMISED_SLOT, JOB_SLOT_CURRENT_TEXT = JOB_SLOT_CURRENT_SLOT)
 	for(var/slot in 1 to MAX_SAVE_SLOTS)
 		var/tree_key = "character[slot]"
@@ -1089,7 +1092,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		var/slot_name = save_data?["real_name"]
 		if(slot_name)
 			slot_options["[slot_name] (slot #[slot])"] = slot
-	var/chosen_slot = tgui_input_list(user, "Assign character for [target_job] job", "Slot assignment", slot_options)
+	var/chosen_slot = tgui_input_list(user, "Assign character for [job.get_display_title()] job", "Slot assignment", slot_options)
 	if(chosen_slot)
 		pref_job_slots[target_job] = slot_options[chosen_slot]
 	set_job_slots(user)

@@ -1355,6 +1355,22 @@
 	minimap_flag = MINIMAP_FLAG_UPP
 	minimap_type = /datum/action/minimap/marine/upp
 
+/obj/item/device/radio/headset/distress/UPP/bug_hunt
+	name = "173rd Recon headset"
+	desc = "A headset tuned to the UPP platoon channel. Use ; to transmit."
+	initial_keys = list(/obj/item/device/encryptionkey/upp)
+	inbuilt_tracking_options = list(
+		JOB_UPP_SQUAD_SERGEANT = TRACKER_FTL,
+		JOB_UPP_PLATOON_SERGEANT = TRACKER_SL,
+		JOB_UPP_OPERATIONS_OFFICER = TRACKER_XO,
+		JOB_UPP_PLATOON_COMMANDER = TRACKER_CO,
+	)
+
+/obj/item/device/radio/headset/distress/UPP/bug_hunt/command
+	name = "173rd Recon command headset"
+	desc = "A headset tuned to the UPP platoon and command channels. Use ; for the platoon and #v for command."
+	initial_keys = list(/obj/item/device/encryptionkey/upp/command)
+
 /obj/item/device/radio/headset/distress/UPP/cct
 	name = "UPP-CCT headset"
 	desc = "A special headset used by UPP military. Channels are as follows: :o - colony, #j - combat controller, #n engineering."

@@ -280,24 +280,21 @@
 
 /obj/effect/alien/resin/special/pylon/core/Initialize(mapload, datum/hive_status/hive_ref)
 	. = ..()
+	if(. == INITIALIZE_HINT_QDEL)
+		linked_hive = null
+		return
 
-	// Pick the closest xeno resource activator
-
-	update_minimap_icon()
+	var/hud_flags = linked_hive.minimap_type
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
+		hud_flags |= get_minimap_flag_for_faction(mode.human_faction)
+	SSminimaps.add_marker(src, hud_flags, image('icons/ui_icons/map_blips.dmi', null, "core"))
 
 	if(hive_ref)
-		hive_ref.set_hive_location(src, linked_hive.hivenumber)
-
-/obj/effect/alien/resin/special/pylon/core/proc/update_minimap_icon()
-	SSminimaps.remove_marker(src)
-	var/hud_flags = get_minimap_flag_for_faction(linked_hive?.hivenumber)
-	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
-		hud_flags |= MINIMAP_FLAG_USCM
-	SSminimaps.add_marker(src, hud_flags, image('icons/ui_icons/map_blips.dmi', null, "core"))
+		hive_ref.set_hive_location(src)
 
 /obj/effect/alien/resin/special/pylon/core/process()
 	. = ..()
-	update_minimap_icon()
 
 	// Handle spawning larva if core is connected to a hive
 	if(linked_hive)
@@ -314,7 +311,7 @@
 		var/spawning_larva = can_spawn_larva() && (last_larva_time + spawn_cooldown) < world.time
 		if(spawning_larva)
 			last_larva_time = world.time
-		if(spawning_larva || (last_larva_pool_time + spawn_cooldown * 4) < world.time)
+		if(spawning_larva || (linked_hive.allow_core_larva_spawning && last_larva_pool_time + spawn_cooldown * 4 < world.time))
 			last_larva_pool_time = world.time
 			var/list/players_with_xeno_pref = get_alien_candidates(linked_hive)
 			if(spawning_larva)
@@ -454,16 +451,17 @@
 		visible_message(SPAN_XENOHIGHDANGER("The resin roof withers away as \the [src] dies!"), max_distance = WEED_RANGE_CORE)
 		if(linked_hive.hive_location == src)
 			linked_hive.hive_location = null
-			for(var/obj/effect/alien/resin/special/pylon/core/core in linked_hive.hive_structures[XENO_STRUCTURE_CORE])
-				if(core != src && !QDELETED(core))
-					linked_hive.set_hive_location(core)
-					break
+			for(var/obj/effect/alien/resin/special/pylon/core/core as anything in linked_hive.hive_structures[XENO_STRUCTURE_CORE])
+				if(QDELETED(core))
+					continue
+				linked_hive.set_hive_location(core)
+				break
 		if(world.time < XENOMORPH_PRE_SETUP_CUTOFF && !hardcore)
 			. = ..()
 			return
 		if(linked_hive.hive_structures_limit[XENO_STRUCTURE_CORE])
 			linked_hive.hivecore_cooldown = TRUE
-			INVOKE_ASYNC(src, PROC_REF(cooldownFinish),linked_hive) // start cooldown
+			INVOKE_ASYNC(src, PROC_REF(cooldownFinish), linked_hive)
 		if(hardcore)
 			xeno_message(SPAN_XENOANNOUNCE("We can no longer gain new sisters or another Queen. Additionally, we are unable to heal if our Queen is dead."), 2, linked_hive.hivenumber)
 			linked_hive.hardcore = TRUE

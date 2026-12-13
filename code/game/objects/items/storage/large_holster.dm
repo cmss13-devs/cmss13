@@ -101,6 +101,12 @@
 /obj/item/storage/large_holster/m37/full/fill_preset_inventory()
 	new /obj/item/weapon/gun/shotgun/pump(src)
 
+/obj/item/storage/large_holster/m37/upp
+	name = "\improper UPP shotgun scabbard"
+	desc = "A back-mounted scabbard fitted for the Type 23 shotgun."
+	max_w_class = SIZE_MASSIVE
+	can_hold = list(/obj/item/weapon/gun/shotgun/type23)
+
 /obj/item/storage/large_holster/machete
 	name = "\improper H5 pattern M2132 machete scabbard"
 	desc = "A large leather scabbard used to carry a M2132 machete. It can be strapped to the back or the armor."
@@ -220,6 +226,11 @@
 	var/gun_offset = 0
 	///Whether the gun had pixel scaling set before being holstered.
 	var/gun_scaling = FALSE
+
+/obj/item/storage/large_holster/m39/upp
+	name = "\improper UPP SMG holster"
+	desc = "A waist holster fitted for the PPZ-49/64 and Type-19 submachine guns."
+	can_hold = list(/obj/item/weapon/gun/smg/bizon, /obj/item/weapon/gun/smg/pps43)
 
 /obj/item/storage/large_holster/m39/_item_insertion(obj/item/W, prevent_warning)
 	if(istype(W)) //Doing this before calling parent so that the gun isn't misaligned in the inventory screen.

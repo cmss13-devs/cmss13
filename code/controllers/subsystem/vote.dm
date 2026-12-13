@@ -39,7 +39,14 @@ SUBSYSTEM_DEF(vote)
 		time_remaining = floor((started_time + CONFIG_GET(number/vote_period) - world.time)/10)
 
 		if(time_remaining < 0 || length(choices) == 1)
-			result()
+			var/winner = result()
+			if(mode == "gamemode" && winner == GAMEMODE_BUG_HUNT)
+				// Runs the follow-up (the ground map vote) after the platoon vote
+				var/datum/callback/follow_up = on_vote_end
+				on_vote_end = null
+				reset()
+				initiate_vote("platoon", "SERVER", follow_up, TRUE)
+				return
 			reset()
 
 /datum/controller/subsystem/vote/proc/reset()
@@ -164,6 +171,8 @@ SUBSYSTEM_DEF(vote)
 				SSticker.save_mode(.)
 				GLOB.master_mode = .
 				to_chat(world, SPAN_BOLDNOTICE("Notice: The Gamemode for next round has been set to [.]"))
+			if("platoon")
+				SSticker.save_bug_hunt_platoon(.)
 			if("restart")
 				if(. == "Restart Round")
 					restart = TRUE
@@ -286,6 +295,11 @@ SUBSYSTEM_DEF(vote)
 						if(initial(cur_mode.votable) && vote_cycle_met && min_players_met && max_players_met)
 							choices += initial(cur_mode.config_tag)
 						qdel(cur_mode)
+			if("platoon")
+				if(GLOB.master_mode != GAMEMODE_BUG_HUNT)
+					return FALSE
+				question = "Bug Hunt Platoon Vote"
+				choices.Add(GLOB.bug_hunt_platoons)
 			if("groundmap")
 				question = "Ground map vote"
 				vote_sound = 'sound/voice/start_your_voting.ogg'

@@ -30,8 +30,6 @@
 /obj/effect/alien/resin/special/cluster/Initialize(mapload, hive_ref)
 	. = ..()
 	node = place_node()
-	update_minimap_icon()
-
 	if(node)
 		for(var/turf/covered_turf in RANGE_TURFS(node.node_range, src))
 			LAZYADD(covered_turf.linked_pylons, src)
@@ -49,6 +47,10 @@
 /obj/effect/alien/resin/special/cluster/proc/update_minimap_icon()
 	SSminimaps.remove_marker(src)
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/ui_icons/map_blips.dmi', null, "cluster"))
+
+/obj/effect/alien/resin/special/cluster/set_hive_data(atom/focused_atom, hivenumber)
+	. = ..()
+	update_minimap_icon()
 
 /obj/effect/alien/resin/special/cluster/Destroy()
 	if(node)

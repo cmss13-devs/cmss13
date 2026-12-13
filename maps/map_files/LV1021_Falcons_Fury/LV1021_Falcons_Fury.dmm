@@ -7105,12 +7105,6 @@
 	},
 /turf/open/auto_turf/tyrargo_grass/layer0,
 /area/lv1021/outdoors/jungle/jungleC_clf_n)
-"arX" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: South Landing Zone"
-	},
-/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
-/area/lv1021/landing_zone_2)
 "arY" = (
 /obj/structure/flora/jungle/plantbot1,
 /turf/open/auto_turf/tyrargo_grass/layer0,
@@ -28485,6 +28479,18 @@
 	},
 /turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
+"bsQ" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: South Landing Zone"
+	},
+/turf/open_space,
+/area/lv1021/oob)
+"bsR" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: North-West Landing Zone"
+	},
+/turf/open_space,
+/area/lv1021/oob)
 "btS" = (
 /obj/structure/machinery/power/apc/power/north,
 /obj/structure/closet{
@@ -28519,16 +28525,13 @@
 /obj/structure/surface/rack{
 	color = "#8B7B5B"
 	},
-/obj/item/ammo_magazine/sniper/svd{
-	pixel_x = -4
+/obj/item/ammo_magazine/rifle/l42a/ap{
+	pixel_x = -10
 	},
-/obj/item/ammo_magazine/sniper/svd{
-	pixel_x = 6;
-	pixel_y = -7
-	},
-/obj/item/ammo_magazine/sniper/svd{
-	pixel_y = 4;
-	pixel_x = 3
+/obj/item/ammo_magazine/rifle/l42a/rubber,
+/obj/item/ammo_magazine/rifle/l42a/abr40/holo_target{
+	pixel_y = 3;
+	pixel_x = -5
 	},
 /turf/open/floor/interior/wood/damage_5,
 /area/lv1021/outdoors/comms/west_2)
@@ -28824,12 +28827,15 @@
 /obj/structure/surface/rack{
 	color = "#8B7B5B"
 	},
-/obj/item/weapon/gun/rifle/sniper/svd,
 /obj/structure/machinery/light/small{
 	dir = 1
 	},
 /obj/structure/sign/banners/clf_worn{
 	pixel_y = 32
+	},
+/obj/item/weapon/gun/rifle/l42a,
+/obj/item/attachable/scope/variable_zoom/twe{
+	pixel_y = 6
 	},
 /turf/open/floor/interior/wood,
 /area/lv1021/outdoors/comms/west_2)
@@ -34904,12 +34910,6 @@
 	},
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/lv1021/outdoors/jungle/jungleC_mid)
-"kMg" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: North-West Landing Zone"
-	},
-/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
-/area/lv1021/landing_zone_1)
 "kNH" = (
 /obj/structure/flora/jungle/alienplant1,
 /turf/open/auto_turf/tyrargo_grass/layer0,
@@ -50474,7 +50474,7 @@ hci
 hci
 hci
 hci
-kMg
+hci
 hci
 hci
 hci
@@ -62944,7 +62944,7 @@ tCf
 tCf
 tCf
 tCf
-arX
+tCf
 tCf
 tCf
 tCf
@@ -90555,7 +90555,7 @@ hiw
 hiw
 hiw
 hiw
-hiw
+bsR
 hiw
 hiw
 hiw
@@ -103025,7 +103025,7 @@ hiw
 hiw
 hiw
 hiw
-hiw
+bsQ
 hiw
 hiw
 hiw

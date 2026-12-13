@@ -89,18 +89,15 @@
 	var/buffed_slash_damage_ratio = 1.2
 	var/slash_slow_duration = 3.5 SECONDS
 
-	// State
-	var/next_slash_buffed = FALSE
-
 	// Used by append_to_start()
 	var/cd_timer_id = TIMER_ID_NULL
 	var/speed_buff = 0
 
 /datum/behavior_delegate/lurker_base/get_slash_icon_state()
-	return next_slash_buffed ? "crippling_strike" : ..()
+	return HAS_TRAIT(bound_xeno, TRAIT_ABILITY_ASSASSINATE) ? "crippling_strike" : ..()
 
 /datum/behavior_delegate/lurker_base/get_tail_strike_icon_state(default_state)
-	return next_slash_buffed ? "crippling_strike_tail" : ..()
+	return HAS_TRAIT(bound_xeno, TRAIT_ABILITY_ASSASSINATE) ? "crippling_strike_tail" : ..()
 
 /datum/behavior_delegate/lurker_base/melee_attack_modify_damage(original_damage, mob/living/carbon/target_carbon)
 	if(!isxeno_human(target_carbon))
@@ -111,7 +108,7 @@
 		to_chat(target_carbon, SPAN_XENOHIGHDANGER("You feel a sharp pain as [bound_xeno] slashes you, slowing you down!"))
 		original_damage *= buffed_slash_damage_ratio
 		target_carbon.set_effect(get_xeno_stun_duration(target_carbon, 3), SUPERSLOW)
-		REMOVE_TRAIT(bound_xeno, TRAIT_ABILITY_ASSASSINATE, TRAIT_SOURCE_ABILITY("lurker_melee"))
+		REMOVE_TRAIT(bound_xeno, TRAIT_ABILITY_ASSASSINATE, TRAIT_SOURCE_ABILITY("assassinate"))
 		var/datum/action/xeno_action/onclick/lurker_assassinate/ability = get_action(bound_xeno, /datum/action/xeno_action/onclick/lurker_assassinate)
 		if(ability)
 			ability.button.icon_state = "template_xeno"

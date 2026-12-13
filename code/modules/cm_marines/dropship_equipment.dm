@@ -35,6 +35,7 @@
 		linked_shuttle = null
 	if(ship_base)
 		ship_base.installed_equipment = null
+		ship_base.linked_bottom_point?.update_icon()
 		ship_base = null
 	if(linked_console)
 		if(linked_console.selected_equipment && linked_console.selected_equipment == src)
@@ -95,8 +96,6 @@
 	health = min(initial(health), health-damage)
 	if(health <= 0)
 		visible_message(SPAN_DANGER("[src] is destroyed!"))
-		if(ship_base.linked_bottom_point)
-			ship_base.linked_bottom_point.icon_state = "[initial(ship_base.linked_bottom_point.icon_state)]"
 		qdel(src)
 
 /obj/structure/dropship_equipment/attack_alien(mob/living/carbon/xenomorph/current_xenomorph)
@@ -266,15 +265,16 @@
 	powerloader_clamp.grab_object(user, src, "ds_gear", 'sound/machines/hydraulics_1.ogg')
 	if(ship_base)
 		ship_base.installed_equipment = null
-		if(ship_base.linked_bottom_point)
-			ship_base.linked_bottom_point.update_icon()
+		ship_base.linked_bottom_point?.update_icon()
 		if(linked_shuttle)
 			on_removed_from_shuttle()
 			SEND_SIGNAL(linked_shuttle, COMSIG_DROPSHIP_REMOVE_EQUIPMENT, src)
 			linked_shuttle = null
 			if(linked_console && linked_console.selected_equipment == src)
 				linked_console.selected_equipment = null
-		ship_base.installed_equipment = null
+		if(ship_base.category_flag == DROPSHIP_CATEGORY_CREW_WEAPON)
+			pixel_x = initial(pixel_x)
+			pixel_y = initial(pixel_y)
 		ship_base = null
 	update_equipment()
 
@@ -325,6 +325,7 @@
 	if(!deployed_turret)
 		deployed_turret = new(src)
 		deployed_turret.deployment_system = src
+	deployed_turret.flags_atom |= NO_ZFALL
 	health = deployed_turret.health
 
 /obj/structure/dropship_equipment/sentry_holder/update_health(damage, pass_forward = FALSE)
@@ -414,9 +415,6 @@
 					if(WEST)
 						deployed_turret.pixel_x = 8
 						deployed_turret.pixel_y = 0
-			else
-				deployed_turret.pixel_x = 0
-				deployed_turret.pixel_y = 0
 	else
 		setDir(initial(dir))
 		if(deployed_turret)
@@ -438,9 +436,17 @@
 	deployed_turret.turned_on = TRUE
 
 	if(ship_base.base_category == DROPSHIP_WEAPON)
-		deployed_turret.forceMove(get_step(src, dir))
+		if(ship_base.linked_bottom_point)
+			deployed_turret.forceMove(get_step(SSmapping.get_turf_below(loc), dir))
+			deployed_turret.setDir(dir)
+			deployed_turret.pixel_x = 0
+			deployed_turret.pixel_y = 0
+		else
+			deployed_turret.forceMove(get_step(src, dir))
 	else
 		deployed_turret.forceMove(src.loc)
+		deployed_turret.pixel_x = ship_base.pixel_x
+		deployed_turret.pixel_y = ship_base.pixel_y
 
 	icon_state = "sentry_system_deployed"
 
@@ -510,6 +516,7 @@
 	if(!deployed_mg)
 		deployed_mg = new(src)
 		deployed_mg.deployment_system = src
+	deployed_mg.flags_atom |= NO_ZFALL
 	health = deployed_mg.health
 
 /obj/structure/dropship_equipment/mg_holder/update_health(damage, pass_forward = FALSE)
@@ -597,9 +604,6 @@
 						deployed_mg.pixel_y = 9
 					if(WEST)
 						deployed_mg.pixel_y = 9
-			else
-				deployed_mg.pixel_x = 0
-				deployed_mg.pixel_y = 0
 	else
 		setDir(initial(dir))
 		if(deployed_mg)
@@ -616,19 +620,27 @@
 		playsound(loc, 'sound/machines/hydraulics_1.ogg', 40, 1)
 		deployment_cooldown = world.time + 20
 		if(ship_base.base_category == DROPSHIP_WEAPON)
-			switch(dir)
-				if(NORTH)
-					var/step_contents = get_step(src, EAST).contents
-					if(locate(/obj/structure) in step_contents)
-						deployed_mg.forceMove(get_step(src, WEST))
-					else
-						deployed_mg.forceMove(get_step(src, EAST))
-				if(EAST)
-					deployed_mg.forceMove(get_step(src, SOUTH))
-				if(WEST)
-					deployed_mg.forceMove(get_step(src, SOUTH))
+			if(ship_base.linked_bottom_point)
+				deployed_mg.forceMove(get_step(SSmapping.get_turf_below(loc), dir))
+				deployed_mg.setDir(dir)
+				deployed_mg.pixel_x = 0
+				deployed_mg.pixel_y = 0
+			else
+				switch(dir)
+					if(NORTH)
+						var/step_contents = get_step(src, EAST).contents
+						if(locate(/obj/structure) in step_contents)
+							deployed_mg.forceMove(get_step(src, WEST))
+						else
+							deployed_mg.forceMove(get_step(src, EAST))
+					if(EAST)
+						deployed_mg.forceMove(get_step(src, SOUTH))
+					if(WEST)
+						deployed_mg.forceMove(get_step(src, SOUTH))
 		else
 			deployed_mg.forceMove(src.loc)
+			deployed_mg.pixel_x = ship_base.pixel_x
+			deployed_mg.pixel_y = ship_base.pixel_y
 		icon_state = "mg_system_deployed"
 
 		for(var/mob/M in deployed_mg.loc)

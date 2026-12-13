@@ -2419,6 +2419,18 @@
 	},
 /turf/closed/cordon,
 /area/space)
+"ajD" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Dunes Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
+"ajE" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: NW Colony Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
 "akH" = (
 /obj/item/weapon/gun/rifle/mar40/carbine,
 /turf/open/floor/kutjevo/multi_tiles,
@@ -6364,12 +6376,6 @@
 	},
 /turf/open/auto_turf/sand/layer0,
 /area/kutjevo/interior/oob)
-"gnj" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Dunes Landing Zone"
-	},
-/turf/open/floor/plating/kutjevo,
-/area/shuttle/drop1/kutjevo)
 "gnP" = (
 /turf/open/floor/kutjevo/colors/cyan/tile,
 /area/kutjevo/interior/complex/med/cells)
@@ -9372,12 +9378,6 @@
 /obj/effect/landmark/corpsespawner/colonist/kutjevo,
 /turf/open/gm/river/desert/deep/covered,
 /area/kutjevo/interior/power/comms)
-"lkY" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: NW Colony Landing Zone"
-	},
-/turf/open/floor/plating/kutjevo,
-/area/shuttle/drop2/kutjevo)
 "llg" = (
 /obj/effect/decal/cleanable/blood/drip,
 /turf/open/auto_turf/sand/layer0,
@@ -20563,7 +20563,7 @@ lAI
 lAI
 lAI
 lAI
-gnj
+lAI
 lAI
 lAI
 lAI
@@ -21635,7 +21635,7 @@ ppX
 ppX
 ppX
 ppX
-lkY
+ppX
 ppX
 ppX
 ppX
@@ -60644,7 +60644,7 @@ qOu
 qOu
 qOu
 qOu
-qOu
+ajD
 qOu
 qOu
 qOu
@@ -61716,7 +61716,7 @@ qOu
 qOu
 qOu
 qOu
-qOu
+ajE
 qOu
 qOu
 qOu

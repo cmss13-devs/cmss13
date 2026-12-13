@@ -295,6 +295,9 @@
 	///Prefix for damage states caste.caste_type by default
 	var/damage_state_prefix
 
+	/// The last bitfield of flags used for add_minimap_marker()
+	var/last_minimap_flags = NONE
+
 
 	//////////////////////////////////////////////////////////////////
 	//
@@ -600,6 +603,7 @@
 /mob/living/carbon/xenomorph/proc/add_minimap_marker(flags)
 	if(!flags)
 		flags = get_minimap_flag_for_faction(hivenumber)
+	last_minimap_flags = flags
 
 	var/image/background = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_background)
 	var/image/xeno = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_icon)

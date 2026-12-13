@@ -1,0 +1,5 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - bugfix: "Fixed some erroneous cell_explosion calls - namely with SHARP mines and mini sentry flamer exploding"
+  - bugfix: "Fixed automata_cell on_turf_entered sometimes breaking"

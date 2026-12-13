@@ -3,6 +3,51 @@
 	unacidable = TRUE
 	var/i_attached //Added for possible image attachments to objects. For hallucinations and the like.
 
+#define BUSY_RING_STEPS 20
+
+/obj/effect/overlay/busy_ring
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	layer = FLY_LAYER
+	plane = ABOVE_GAME_PLANE
+	icon_state = "0"
+
+/obj/effect/overlay/busy_ring/Initialize(mapload, image/indicator, duration)
+	. = ..()
+	pixel_y = indicator.pixel_y
+
+	var/static/list/animated_rings = list()
+	if(!animated_rings[indicator.icon_state])
+		animated_rings[indicator.icon_state] = mutable_appearance(indicator.icon, indicator.icon_state)
+	underlays += animated_rings[indicator.icon_state]
+
+	var/static/icon/cover
+	if(!cover)
+		cover = build_progress_cover()
+	icon = cover
+
+	var/step_time = duration / BUSY_RING_STEPS
+	animate(src, time = step_time * 0.5)
+	for(var/step in 1 to BUSY_RING_STEPS)
+		animate(icon_state = "[step]", time = 0)
+		animate(time = step == BUSY_RING_STEPS ? step_time * 0.5 : step_time)
+
+/obj/effect/overlay/busy_ring/proc/build_progress_cover()
+	// Fills clockwise
+	var/list/pixel_columns = list(17, 18, 19, 20, 20, 20, 20, 19, 18, 17, 16, 15, 14, 13, 13, 13, 13, 14, 15, 16)
+	var/list/pixel_rows = list(22, 22, 21, 20, 19, 18, 17, 16, 15, 15, 15, 15, 16, 17, 18, 19, 20, 21, 22, 22)
+	var/icon/frame = icon('icons/effects/effects.dmi', "nothing")
+	for(var/index in 1 to BUSY_RING_STEPS)
+		frame.DrawBox("#48485c", pixel_columns[index], pixel_rows[index])
+
+	var/icon/progress = icon()
+	progress.Insert(frame, icon_state = "0")
+	for(var/index in 1 to BUSY_RING_STEPS)
+		frame.DrawBox(null, pixel_columns[index], pixel_rows[index])
+		progress.Insert(frame, icon_state = "[index]")
+	return progress
+
+#undef BUSY_RING_STEPS
+
 /obj/effect/overlay/palmtree_r
 	name = "Palm tree"
 	icon = 'icons/turf/beach2.dmi'

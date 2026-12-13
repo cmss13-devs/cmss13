@@ -40,49 +40,20 @@
 /obj/vehicle/multitile/apc/command/Destroy()
 	GLOB.command_apc_list -= src
 	STOP_PROCESSING(SSslowobj, src)
-	remove_xenos_from_minimap()
+	remove_xenos_on_sensors(minimap_added)
 	minimap_added = null
 	return ..()
 
 /obj/vehicle/multitile/apc/command/update_minimap_icon(modules_broken)
 	. = ..()
 	if(modules_broken)
-		remove_xenos_from_minimap()
-
-/obj/vehicle/multitile/apc/command/proc/remove_xenos_from_minimap()
-	for(var/datum/weakref/xeno_weakref as anything in minimap_added)
-		var/mob/living/carbon/xenomorph/current_xeno = xeno_weakref.resolve()
-		current_xeno?.add_minimap_marker() // Resets their flags
-	minimap_added.Cut()
-
-/obj/vehicle/multitile/apc/command/proc/update_xenos_on_minimap()
-	var/turf/my_turf = get_turf(src)
-	var/is_ground = is_ground_level(my_turf.z)
-	if(!is_ground && !is_mainship_level(my_turf.z))
-		remove_xenos_from_minimap()
-		return
-
-	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
-		var/turf/xeno_turf = get_turf(current_xeno)
-		var/datum/weakref/xeno_weakref = WEAKREF(current_xeno)
-		var/matching_z = xeno_turf && is_ground ? is_ground_level(xeno_turf.z) : is_mainship_level(xeno_turf.z)
-		if(!matching_z || get_dist(current_xeno, src) > sensor_radius)
-			if(xeno_weakref in minimap_added)
-				current_xeno.add_minimap_marker() // Resets their flags
-				minimap_added -= xeno_weakref
-			continue
-
-		if(xeno_weakref in minimap_added)
-			continue
-
-		current_xeno.add_minimap_marker(MINIMAP_FLAG_USCM|get_minimap_flag_for_faction(current_xeno.hivenumber))
-		minimap_added += xeno_weakref
+		remove_xenos_on_sensors(minimap_added)
 
 /obj/vehicle/multitile/apc/command/process()
 	if(health <= 0 || !visible_in_tacmap)
 		return
 
-	update_xenos_on_minimap()
+	update_xenos_on_sensors_within(minimap_added, sensor_radius)
 
 /obj/vehicle/multitile/apc/command/load_role_reserved_slots()
 	var/datum/role_reserved_slots/RRS = new

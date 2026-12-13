@@ -366,6 +366,9 @@
 		var/turf/xeno_turf = get_turf(current_xeno)
 		var/datum/weakref/xeno_weakref = WEAKREF(current_xeno)
 		var/matching_z = xeno_turf && is_ground ? is_ground_level(xeno_turf.z) : is_mainship_level(xeno_turf.z)
+		if(matching_z)
+			var/area/xeno_area = xeno_turf.loc
+			matching_z = !(xeno_area.flags_area & AREA_AVOID_SENSORS)
 		if(!matching_z)
 			if(xeno_weakref in already_added)
 				current_xeno.add_minimap_marker() // Resets their flags
@@ -390,6 +393,9 @@
 		var/turf/xeno_turf = get_turf(current_xeno)
 		var/datum/weakref/xeno_weakref = WEAKREF(current_xeno)
 		var/matching_z = xeno_turf && is_ground ? is_ground_level(xeno_turf.z) : is_mainship_level(xeno_turf.z)
+		if(matching_z)
+			var/area/xeno_area = xeno_turf.loc
+			matching_z = !(xeno_area.flags_area & AREA_AVOID_SENSORS)
 		if(!matching_z || get_dist(current_xeno, my_turf) > sensor_range) // Only difference in this variant
 			if(xeno_weakref in already_added)
 				current_xeno.add_minimap_marker() // Resets their flags

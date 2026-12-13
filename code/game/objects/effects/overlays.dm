@@ -11,9 +11,14 @@
 	plane = ABOVE_GAME_PLANE
 	icon_state = "0"
 
-/obj/effect/overlay/busy_ring/Initialize(mapload, image/indicator, duration)
+/obj/effect/overlay/busy_ring/Initialize(mapload, image/indicator, duration, datum/maintained_by)
 	. = ..()
 	pixel_y = indicator.pixel_y
+	if(maintained_by)
+		icon = indicator.icon
+		icon_state = indicator.icon_state
+		RegisterSignal(maintained_by, COMSIG_PARENT_QDELETING, PROC_REF(end_maintenance))
+		return .
 
 	var/static/list/animated_rings = list()
 	if(!animated_rings[indicator.icon_state])
@@ -30,6 +35,10 @@
 	for(var/step in 1 to BUSY_RING_STEPS)
 		animate(icon_state = "[step]", time = 0)
 		animate(time = step == BUSY_RING_STEPS ? step_time * 0.5 : step_time)
+
+/obj/effect/overlay/busy_ring/proc/end_maintenance()
+	SIGNAL_HANDLER
+	qdel(src)
 
 /obj/effect/overlay/busy_ring/proc/build_progress_cover()
 	// Fills clockwise
@@ -298,6 +307,11 @@
 	effect_duration = 600
 	var/obj/item/device/binoculars/range/designator/source_binoc
 
+/obj/effect/overlay/temp/laser_coordinate/Initialize(mapload, squad_name, mob/living/user)
+	. = ..()
+	if(user)
+		show_busy_indicator(user, BUSY_ICON_GENERIC, maintained_by = src)
+
 /obj/effect/overlay/temp/laser_coordinate/Destroy()
 	if(source_binoc)
 		source_binoc.laser_cooldown = world.time + source_binoc.cooldown_duration
@@ -321,6 +335,8 @@
 /obj/effect/overlay/temp/laser_target/New(loc, squad_name, _user, tracking_id)
 	..()
 	user = _user
+	if(user)
+		show_busy_indicator(user, BUSY_ICON_GENERIC, maintained_by = src)
 	if(squad_name)
 		name = "[squad_name] laser"
 	if(user && user.faction && GLOB.cas_groups[user.faction])

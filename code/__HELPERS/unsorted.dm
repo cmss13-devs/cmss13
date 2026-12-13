@@ -745,14 +745,15 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 
 
 
-/proc/show_busy_indicator(atom/movable/holder, busy_type, duration)
+/// Pass maintained_by for indefinite actions like lasing
+/proc/show_busy_indicator(atom/movable/holder, busy_type, duration, datum/maintained_by)
 	var/image/indicator = get_busy_icon(busy_type)
 	if(!indicator)
 		return
 
 	switch(busy_type)
 		if(BUSY_ICON_GENERIC, BUSY_ICON_BUILD, BUSY_ICON_FRIENDLY, BUSY_ICON_HOSTILE)
-			var/obj/effect/overlay/busy_ring/ring = new(null, indicator, duration)
+			var/obj/effect/overlay/busy_ring/ring = new(null, indicator, duration, maintained_by)
 			holder.vis_contents += ring
 			return ring
 

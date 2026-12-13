@@ -45,8 +45,7 @@
 				F = new(loc, linked_hive.hivenumber)
 				step_away(F,src,1)
 
-	SSminimaps.remove_marker(src)
-	. = ..()
+	return ..()
 
 /obj/effect/alien/resin/special/eggmorph/get_examine_text(mob/user)
 	. = ..()

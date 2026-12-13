@@ -77,10 +77,6 @@
 	SSminimaps.remove_marker(src)
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/UI_icons/map_blips.dmi', null, "recovery_node"))
 
-/obj/effect/alien/resin/special/recovery/Destroy()
-	. = ..()
-	SSminimaps.remove_marker(src)
-
 /obj/effect/alien/resin/special/recovery/get_examine_text(mob/user)
 	. = ..()
 	if((isxeno(user) || isobserver(user)) && linked_hive)

@@ -56,7 +56,6 @@
 			LAZYREMOVE(covered_turf.linked_pylons, src)
 	weakrefs_of_bursted = null
 	QDEL_NULL(node)
-	SSminimaps.remove_marker(src)
 	return ..()
 
 /obj/effect/alien/resin/special/cluster/attack_alien(mob/living/carbon/xenomorph/M)

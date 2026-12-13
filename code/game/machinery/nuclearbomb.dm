@@ -453,7 +453,6 @@ GLOBAL_VAR_INIT(bomb_set, FALSE)
 
 /obj/structure/machinery/nuclearbomb/Destroy()
 	GLOB.bomb_set = FALSE
-	SSminimaps.remove_marker(src)
 	return ..()
 
 /obj/structure/machinery/nuclearbomb/tech

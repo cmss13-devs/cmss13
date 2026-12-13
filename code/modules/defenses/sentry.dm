@@ -13,6 +13,7 @@
 	display_additional_stats = TRUE
 	has_camera = TRUE
 	handheld_type = /obj/item/defenses/handheld/sentry
+	tacmap_icon = null // We explicitly do not want the handling from machinery parent
 
 	/// action list is configurable for all subtypes, this is just an example
 	choice_categories = list(

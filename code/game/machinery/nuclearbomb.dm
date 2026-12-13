@@ -4,10 +4,16 @@ GLOBAL_VAR_INIT(bomb_set, FALSE)
 	desc = "Mainly intended as a demolition charge, this device, also called 'W-135', is primarily used by USCM space vessels that don't have the equipment to remotely nuke planets from orbit. According to the Nuclear Regulatory Commission of the United Americas, this device has an estimated yield of 15 to 30 kilotonnes of TNT, enough to flatten everything that moves in a 6.30 kilometer, or 3.9 mile range. It also weighs 422 kilograms, or 930 pounds."
 	icon = 'icons/obj/structures/machinery/nuclearbomb.dmi'
 	icon_state = "nuke"
+	pixel_x = -16
+	use_power = USE_POWER_NONE
+	req_access = list()
+	flags_atom = FPRINT
 	density = TRUE
 	unslashable = TRUE
 	unacidable = TRUE
 	anchored = FALSE
+	tacmap_icon = null // We explicitly do not want the handling from machinery parent
+
 	var/timing = FALSE
 	var/deployable = FALSE
 	var/explosion_time = null
@@ -19,11 +25,8 @@ GLOBAL_VAR_INIT(bomb_set, FALSE)
 	var/decryption_time = 0
 	var/decryption_end_time = null
 	var/decrypting = FALSE
-	pixel_x = -16
-	use_power = USE_POWER_NONE
-	req_access = list()
-	flags_atom = FPRINT
-	var/command_lockout = FALSE //If set to TRUE, only command staff would be able to disable the nuke
+	///If set to TRUE, only command staff would be able to disable the nuke
+	var/command_lockout = FALSE
 
 /obj/structure/machinery/nuclearbomb/Initialize(mapload, ...)
 	. = ..()
@@ -401,6 +404,7 @@ GLOBAL_VAR_INIT(bomb_set, FALSE)
 		stop_processing()
 		update_icon()
 		return FALSE
+
 	timing = -1
 	update_icon()
 	safety = TRUE
@@ -576,7 +580,6 @@ GLOBAL_VAR_INIT(bomb_set, FALSE)
 		update_minimap_icon()
 		announce_to_players(NUKE_DECRYPT_SHOW_TIMER_COMPLETE)
 		timer_announcements_flags &= ~NUKE_DECRYPT_SHOW_TIMER_COMPLETE
-
 		return
 
 	if(!timer_announcements_flags)

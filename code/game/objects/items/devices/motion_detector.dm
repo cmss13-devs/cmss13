@@ -91,8 +91,15 @@
 	. = ..()
 	. += SPAN_INFO(get_help_text())
 
-/obj/item/device/motiondetector/Initialize()
+/obj/item/device/motiondetector/Initialize(mapload)
 	. = ..()
+	if(mapload && SSticker.bug_hunt_platoon == FACTION_UPP)
+		if(type == /obj/item/device/motiondetector || type == /obj/item/device/motiondetector/m717 || istype(src, /obj/item/device/motiondetector/hacked))
+			var/obj/item/device/motiondetector/m717/hacked/pocket_detector = new(loc)
+			pocket_detector.pixel_x = pixel_x
+			pocket_detector.pixel_y = pixel_y
+			return INITIALIZE_HINT_QDEL
+
 	range_bounds = new //Just creating a square datum
 	update_icon()
 
@@ -361,6 +368,11 @@
 	w_class = SIZE_SMALL
 	blip_type = "tracker"
 	long_range_locked = TRUE
+
+/obj/item/device/motiondetector/m717/hacked
+	name = "UPP M717 pocket motion detector"
+	iff_signal = FACTION_UPP
+	minimap_flag = MINIMAP_FLAG_UPP
 
 /obj/item/device/motiondetector/m717/hacked/contractor
 	name = "modified M717 pocket motion detector"

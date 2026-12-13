@@ -558,6 +558,8 @@
 
 	fire_sound = 'sound/weapons/gun_mg.ogg'
 	current_mag = /obj/item/ammo_magazine/sniper/svd
+	aim_slowdown = SLOWDOWN_ADS_RIFLE
+	wield_delay = WEAPON_DELAY_FAST
 	attachable_allowed = list(
 		//Muzzle,
 		/obj/item/attachable/bayonet,

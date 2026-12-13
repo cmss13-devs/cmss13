@@ -386,7 +386,7 @@
 	icon_state = "hjra12"
 	item_state = "hjra12"
 	skill_locked = FALSE
-	current_mag = /obj/item/ammo_magazine/rocket/upp/at
+	current_mag = /obj/item/ammo_magazine/rocket/upp
 	unacidable = TRUE
 	explo_proof = TRUE
 
@@ -396,9 +396,6 @@
 	flags_gun_features = GUN_SPECIALIST|GUN_WIELDED_FIRING_ONLY
 
 	flags_item = TWOHANDED|NO_CRYO_STORE
-
-/obj/item/weapon/gun/launcher/rocket/upp/bug_hunt
-	current_mag = /obj/item/ammo_magazine/rocket/upp
 
 /obj/item/weapon/gun/launcher/rocket/upp/Initialize()
 	. = ..()

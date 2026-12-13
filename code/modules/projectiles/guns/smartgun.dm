@@ -111,6 +111,8 @@
 	ammo_secondary = ammo_secondary_def
 	MD = new(src)
 	MD.iff_signal = gun_faction
+	if(gun_faction == FACTION_UPP)
+		MD.minimap_flag = MINIMAP_FLAG_UPP
 	battery = new /obj/item/smartgun_battery(src)
 	muzzle_flash = "muzzle_flash_blue"
 	muzzle_flash_color = COLOR_MUZZLE_BLUE
@@ -1069,8 +1071,6 @@
 	current_mag = /obj/item/ammo_magazine/smartgun/upp
 	mouse_pointer = 'icons/effects/mouse_pointer/upp_smartgun_mouse.dmi'
 	gun_faction = FACTION_UPP
-
-/obj/item/weapon/gun/smartgun/upp/bug_hunt
 	required_specialist_skill = SKILL_SPEC_UPP
 
 /obj/item/weapon/gun/smartgun/upp/Initialize()

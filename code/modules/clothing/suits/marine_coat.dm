@@ -551,11 +551,6 @@
 	. = ..()
 	allowed = allowed + /obj/item/storage/belt/gun/type47
 
-/obj/item/clothing/suit/storage/jacket/marine/upp/naval
-	name = "\improper UPP naval infantry jacket"
-	desc = "A standard-issue naval infantry service jacket featuring small dispersed para-aramid inserts providing the barest of defensive functionality."
-	icon_state = "upp_coat_naval"
-
 // TWE - RMC - Royal Marine Commandos
 
 /obj/item/clothing/suit/storage/jacket/marine/rmc/service

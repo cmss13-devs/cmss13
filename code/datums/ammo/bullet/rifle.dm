@@ -227,7 +227,7 @@
 
 /datum/ammo/bullet/rifle/ag80
 	name = "9.7x16mm bullet"
-	damage = 35
+	damage = 44
 	penetration = ARMOR_PENETRATION_TIER_1
 
 /datum/ammo/bullet/rifle/ag80/ap

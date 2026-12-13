@@ -1598,7 +1598,7 @@
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/assault_rifles.dmi'
 	icon_state = "ag80"
 	item_state = "ag80"
-	fire_sound = "gun_pulse"
+	fire_sound = 'sound/weapons/gun_ak4047.ogg'
 	reload_sound = 'sound/weapons/handling/m41_reload.ogg'
 	unload_sound = 'sound/weapons/handling/m41_unload.ogg'
 	current_mag = /obj/item/ammo_magazine/rifle/ag80

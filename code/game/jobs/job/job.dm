@@ -256,7 +256,7 @@
 /datum/job/proc/generate_entry_message(mob/living/carbon/human/player)
 	var/datum/equipment_preset/upp_preset = get_bug_hunt_upp_preset()
 	if(upp_preset && player?.faction == FACTION_UPP)
-		return "<b>UPP Fourth Fleet &mdash; 2nd Platoon, 173rd Airborne Reconnaissance</b><br>[get_bug_hunt_upp_briefing(upp_preset.job_title)]"
+		return "<b>UPP Fourth Fleet - 2nd Platoon, 173rd Airborne Reconnaissance</b><br>[get_bug_hunt_upp_briefing(upp_preset.job_title)]"
 	if(!entry_message_intro)
 		entry_message_intro = "You are the [title]!"
 	if(!entry_message_end)

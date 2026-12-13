@@ -198,12 +198,23 @@
 	force = 40 //the image of a upp machinegunner beating someone to death with a gpmg makes me laugh
 	start_semiauto = FALSE
 	start_automatic = TRUE
-	flags_gun_features = GUN_WIELDED_FIRING_ONLY|GUN_CAN_POINTBLANK|GUN_AUTO_EJECTOR|GUN_SPECIALIST|GUN_AMMO_COUNTER
+	flags_gun_features = GUN_WIELDED_FIRING_ONLY|GUN_CAN_POINTBLANK|GUN_AUTO_EJECTOR|GUN_AMMO_COUNTER
 	gun_category = GUN_CATEGORY_HEAVY
+	aim_slowdown = SLOWDOWN_ADS_LMG
 	attachable_allowed = list(
 		/obj/item/attachable/bipod/pkp,
 	)
 	var/cover_open = FALSE //if the gun's feed-cover is open or not.
+
+/obj/item/weapon/gun/pkp/specialist
+	name = "\improper QYJ-72 specialist machine gun"
+	desc = "A QYJ-72 issued to UPP machinegunners. It hits harder and fires faster than the standard model. Its IFF is active only while the bipod is deployed. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
+
+/obj/item/weapon/gun/pkp/specialist/apply_bullet_effects(obj/projectile/projectile_to_fire, mob/user, atom/target, reflex = 0, dual_wield = 0)
+	. = ..()
+	if(HAS_TRAIT(src, TRAIT_GUN_BIPODDED))
+		GIVE_BULLET_TRAIT(projectile_to_fire, /datum/element/bullet_trait_iff)
 
 /obj/item/weapon/gun/pkp/handle_starting_attachment()
 	..()
@@ -233,17 +244,23 @@
 
 /obj/item/weapon/gun/pkp/set_gun_config_values()
 	..()
-	fire_delay = FIRE_DELAY_TIER_11
-	burst_amount = BURST_AMOUNT_TIER_6
-	burst_delay = FIRE_DELAY_TIER_11
+	var/deployed = HAS_TRAIT(src, TRAIT_GUN_BIPODDED)
+	var/shot_delay
+	if(flags_gun_features & GUN_SPECIALIST)
+		shot_delay = deployed ? FIRE_DELAY_TIER_12 : FIRE_DELAY_TIER_SMG
+		damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_4
+	else
+		shot_delay = deployed ? FIRE_DELAY_TIER_SMG : FIRE_DELAY_TIER_LMG
+	set_fire_delay(shot_delay)
+	set_burst_amount(BURST_AMOUNT_TIER_6)
+	set_burst_delay(shot_delay)
 	accuracy_mult = BASE_ACCURACY_MULT + HIT_ACCURACY_MULT_TIER_3
 	accuracy_mult_unwielded = BASE_ACCURACY_MULT
 	fa_max_scatter = SCATTER_AMOUNT_TIER_8
 	scatter = SCATTER_AMOUNT_TIER_9
 	burst_scatter_mult = SCATTER_AMOUNT_TIER_8
 	scatter_unwielded = SCATTER_AMOUNT_TIER_10
-	damage_mult = BASE_BULLET_DAMAGE_MULT
-	recoil = RECOIL_AMOUNT_TIER_5
+	recoil = !deployed && (flags_gun_features & GUN_SPECIALIST) ? RECOIL_OFF : RECOIL_AMOUNT_TIER_5
 	empty_sound = 'sound/weapons/gun_empty.ogg'
 
 /obj/item/weapon/gun/pkp/clicked(mob/user, list/mods)
@@ -294,13 +311,9 @@
 	if(!skillcheck(user, SKILL_FIREARMS, SKILL_FIREARMS_TRAINED))
 		to_chat(user, SPAN_WARNING("You don't seem to know how to use [src]..."))
 		return 0
-	if((flags_gun_features & GUN_SPECIALIST) && !skillcheck(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL) && user.skills.get_skill_level(SKILL_SPEC_WEAPONS) != SKILL_SPEC_UPP)
-		to_chat(user, SPAN_WARNING("You don't seem to know how to use [src]..."))
-		return 0
-
-/obj/item/weapon/gun/pkp/bug_hunt
-	aim_slowdown = SLOWDOWN_ADS_LMG
-	flags_gun_features = parent_type::flags_gun_features & ~GUN_SPECIALIST
+	if((flags_gun_features & GUN_SPECIALIST) && !skillcheck(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_UPP))
+		to_chat(user, SPAN_WARNING("You need UPP specialist training to use [src]."))
+		return FALSE
 
 //PILLGUN
 /obj/item/weapon/gun/pill

@@ -1299,14 +1299,6 @@
 	worn_state = "upp_uniform_service"
 	flags_jumpsuit = UNIFORM_SLEEVE_ROLLABLE|UNIFORM_JACKET_REMOVABLE
 
-/obj/item/clothing/under/marine/veteran/UPP/naval
-	name = "\improper UPP naval infantry uniform"
-	desc = "A pair of black bell-bottom naval pants matched with a blue telnyashka."
-	icon_state = "upp_uniform_naval"
-	worn_state = "upp_uniform_naval"
-	flags_jumpsuit = NO_FLAGS
-	flags_bodypart_hidden = BODY_FLAG_CHEST|BODY_FLAG_LEGS
-
 /obj/item/clothing/under/marine/veteran/UPP/boiler
 	name = "\improper UPP operations boilersuit"
 	desc = "A deep green boilersuit common with UPP Armed Collective personnel outside combat zones, featuring venlar armor inserts at critical areas to protect from blades and low caliber ballistics."

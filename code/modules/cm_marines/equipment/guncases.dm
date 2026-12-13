@@ -223,14 +223,14 @@
 	new /obj/item/ammo_magazine/m2c(src)
 	new /obj/item/storage/belt/marine/m2c(src)
 
-/obj/item/storage/box/guncase/bug_hunt_qyj
+/obj/item/storage/box/guncase/pkp
 	name = "\improper QYJ-72 general purpose machine gun case"
 	desc = "A case containing a QYJ-72 with a spare belt of standard and holo-targeting ammunition."
 	storage_slots = 3
-	can_hold = list(/obj/item/weapon/gun/pkp/bug_hunt, /obj/item/ammo_magazine/pkp)
+	can_hold = list(/obj/item/weapon/gun/pkp, /obj/item/ammo_magazine/pkp)
 
-/obj/item/storage/box/guncase/bug_hunt_qyj/fill_preset_inventory()
-	new /obj/item/weapon/gun/pkp/bug_hunt(src)
+/obj/item/storage/box/guncase/pkp/fill_preset_inventory()
+	new /obj/item/weapon/gun/pkp(src)
 	new /obj/item/ammo_magazine/pkp(src)
 	new /obj/item/ammo_magazine/pkp/holo_target(src)
 

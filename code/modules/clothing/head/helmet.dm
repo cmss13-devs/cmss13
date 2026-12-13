@@ -1740,13 +1740,25 @@ GLOBAL_LIST_INIT(allowed_helmet_items, list(
 
 /obj/item/clothing/head/helmet/marine/veteran/UPP/naval
 	name = "\improper 6B82 Naval Infantry helmet"
-	desc = "A Naval Infantry helmet with a three-piece ballistic shell and protective liner. This version has a rubberized cover in standard UPP armor colors."
+	desc = "A Naval Infantry helmet with a three-piece ballistic shell, protective liner and rubberized cover in standard UPP armor colors."
 	icon_state = "upp_helmet_naval"
 
-/obj/item/clothing/head/helmet/marine/veteran/UPP/naval/alt
-	name = "\improper 6B82 Naval Infantry helmet (fabric cover)"
-	desc = "A Naval Infantry helmet with a three-piece ballistic shell and protective liner. Its fabric cover matches standard UPP fatigues."
-	icon_state = "upp_helmet_naval_alt"
+/obj/item/clothing/head/helmet/marine/veteran/UPP/naval/command
+	name = "\improper 6B82 Naval Infantry command helmet"
+	armor_melee = CLOTHING_ARMOR_MEDIUMHIGH
+	armor_bio = CLOTHING_ARMOR_MEDIUMHIGH
+	built_in_visors = list(new /obj/item/device/helmet_visor/upp, new /obj/item/device/helmet_visor/medical/advanced, new /obj/item/device/helmet_visor/security)
+
+/obj/item/clothing/head/helmet/marine/veteran/UPP/naval/engi
+	name = "\improper 6B82 Naval Infantry engineer helmet"
+	armor_melee = CLOTHING_ARMOR_MEDIUMHIGH
+	armor_bomb = CLOTHING_ARMOR_HIGH
+	built_in_visors = list(new /obj/item/device/helmet_visor/upp, new /obj/item/device/helmet_visor/welding_visor)
+
+/obj/item/clothing/head/helmet/marine/veteran/UPP/naval/medic
+	name = "\improper 6B82 Naval Infantry medic helmet"
+	built_in_visors = list(new /obj/item/device/helmet_visor/upp, new /obj/item/device/helmet_visor/medical/advanced)
+	start_down_visor_type = /obj/item/device/helmet_visor/medical/advanced
 
 /obj/item/clothing/head/helmet/marine/veteran/UPP/heavy
 	name = "\improper UH7 helmet"

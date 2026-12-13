@@ -42,6 +42,7 @@
 	if(!type_to_change_to)
 		return
 
+	var/upp_sentry = SSticker.bug_hunt_platoon == FACTION_UPP && D.TR.selected_categories[SENTRY_CATEGORY_IFF] == FACTION_UPP
 	H.drop_inv_item_on_ground(D)
 	qdel(D)
 
@@ -50,6 +51,9 @@
 
 	if(D.loc != H)
 		D.forceMove(H.loc)
+
+	if(upp_sentry)
+		D.TR.update_choice(H, SENTRY_CATEGORY_IFF, FACTION_UPP)
 
 	H.drop_held_item(src)
 	qdel(src)

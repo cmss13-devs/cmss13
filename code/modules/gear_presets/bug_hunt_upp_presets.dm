@@ -1,12 +1,13 @@
 /datum/equipment_preset/upp/officer/major/dressed/bug_hunt
 	name = "Bug Hunt UPP 173rd Recon Platoon Commander"
-	skills = /datum/skills/upp/commander/bug_hunt
+	skills = /datum/skills/commander/bug_hunt
 	job_title = JOB_CO
 	assignment = JOB_UPP_PLATOON_COMMANDER
 	manifest_title = JOB_UPP_PLATOON_COMMANDER
 	paygrades = list(PAY_SHORT_UO2 = JOB_PLAYTIME_TIER_0)
 	role_comm_title = "173/RECON PltCo"
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP/officer)
+	utility_over = list(/obj/item/clothing/suit/storage/marine/faction/UPP/officer, /obj/item/clothing/suit/storage/marine/faction/UPP/kapitan)
 	utility_hat = list(/obj/item/clothing/head/uppcap/peaked)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp/black)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
@@ -20,12 +21,14 @@
 
 /datum/equipment_preset/upp/officer/kapitan/dressed/bug_hunt
 	name = "Bug Hunt UPP 173rd Recon Operations Officer"
+	skills = /datum/skills/XO/bug_hunt
 	job_title = JOB_XO
 	assignment = JOB_UPP_OPERATIONS_OFFICER
 	manifest_title = JOB_UPP_OPERATIONS_OFFICER
 	paygrades = list(PAY_SHORT_UO1 = JOB_PLAYTIME_TIER_0)
 	role_comm_title = "173/RECON Ops"
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP/officer)
+	utility_over = list(/obj/item/clothing/suit/storage/marine/faction/UPP/officer, /obj/item/clothing/suit/storage/marine/faction/UPP/kapitan)
 	utility_hat = list(/obj/item/clothing/head/uppcap/peaked)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp/black)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
@@ -34,6 +37,7 @@
 
 /datum/equipment_preset/upp/leader/dressed/bug_hunt
 	name = "Bug Hunt UPP 173rd Recon Platoon Sergeant"
+	skills = /datum/skills/sl_pve/bug_hunt/upp
 	job_title = JOB_SQUAD_LEADER
 	assignment = JOB_UPP_PLATOON_SERGEANT
 	manifest_title = JOB_UPP_PLATOON_SERGEANT
@@ -46,6 +50,7 @@
 
 /datum/equipment_preset/upp/leader/dressed/bug_hunt/section
 	name = "Bug Hunt UPP 173rd Recon Squad Sergeant"
+	skills = /datum/skills/tl_pve/bug_hunt/upp
 	job_title = JOB_SQUAD_TEAM_LEADER
 	assignment = JOB_UPP_SQUAD_SERGEANT
 	manifest_title = JOB_UPP_SQUAD_SERGEANT
@@ -54,6 +59,7 @@
 
 /datum/equipment_preset/upp/medic/dressed/bug_hunt
 	name = "Bug Hunt UPP 173rd Recon Sanitar"
+	skills = /datum/skills/combat_medic_pve/bug_hunt/upp
 	job_title = JOB_SQUAD_MEDIC
 	assignment = JOB_UPP_PLATOON_SANITAR
 	manifest_title = JOB_UPP_PLATOON_SANITAR
@@ -66,7 +72,7 @@
 
 /datum/equipment_preset/upp/sapper/dressed/bug_hunt
 	name = "Bug Hunt UPP 173rd Recon Sapper"
-	skills = /datum/skills/upp/combat_engineer/bug_hunt
+	skills = /datum/skills/rifleman_pve/bug_hunt/upp
 	job_title = JOB_SQUAD_ENGI
 	assignment = JOB_UPP_SAPPER
 	manifest_title = JOB_UPP_SAPPER
@@ -79,6 +85,7 @@
 
 /datum/equipment_preset/upp/tank/dressed/bug_hunt
 	name = "Bug Hunt UPP 173rd Recon Vehicle Crewman"
+	skills = /datum/skills/tank_crew/bug_hunt
 	job_title = JOB_TANK_CREW
 	assignment = JOB_UPP_RECON_CREWMAN
 	manifest_title = JOB_UPP_RECON_CREWMAN
@@ -91,6 +98,7 @@
 
 /datum/equipment_preset/upp/machinegunner/dressed/bug_hunt
 	name = "Bug Hunt UPP 173rd Recon Machinegunner"
+	skills = /datum/skills/upp/specialist/bug_hunt
 	job_title = JOB_SQUAD_SMARTGUN
 	assignment = JOB_UPP_MACHINEGUNNER
 	manifest_title = JOB_UPP_MACHINEGUNNER
@@ -103,6 +111,7 @@
 
 /datum/equipment_preset/upp/soldier/dressed/bug_hunt
 	name = "Bug Hunt UPP 173rd Recon Trooper"
+	skills = /datum/skills/rifleman_pve/bug_hunt/upp
 	job_title = JOB_SQUAD_MARINE
 	assignment = JOB_UPP_RECON_TROOPER
 	manifest_title = JOB_UPP_RECON_TROOPER

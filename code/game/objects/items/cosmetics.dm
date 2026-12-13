@@ -109,6 +109,10 @@
 	paint_type = "sunscreen_stick"
 	icon_state = "sunscreen_stick"
 
+/obj/item/facepaint/sunscreen_stick/upp
+	name = "\improper UPP issue sunscreen"
+	desc = "A stick of SPF 50 sunscreen issued to UPP personnel. The label advises against eating it."
+
 /obj/item/facepaint/attack(mob/target, mob/user)
 	if(user.a_intent == INTENT_HARM)
 		return ..()

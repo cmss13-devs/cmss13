@@ -183,7 +183,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 	recon.faction = human_faction
 	recon.prepend_squad_name_to_assignment = FALSE
 	recon.radio_freq = human_faction == FACTION_UPP ? UPP_FREQ : SOF_FREQ
-	recon.equipment_color = initial(presentation.equipment_color)
+	recon.equipment_color = human_faction == FACTION_UPP ? "#3D6F43" : initial(presentation.equipment_color)
 	recon.chat_color = initial(presentation.chat_color)
 	recon.minimap_color = initial(presentation.minimap_color)
 	recon.background_icon = initial(presentation.background_icon)

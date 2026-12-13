@@ -1166,12 +1166,7 @@
 /turf/open/floor/almayer/dark_sterile,
 /area/golden_arrow)
 "cj" = (
-/obj/structure/machinery/cm_vending/sorted/cargo_guns{
-	dir = 2;
-	req_access = list();
-	vend_x_offset = 0;
-	vend_y_offset = -1
-	},
+/obj/structure/machinery/cm_vending/sorted/cargo_guns/bug_hunt,
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "ck" = (
@@ -1296,42 +1291,6 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
-"cy" = (
-/obj/item/device/motiondetector{
-	pixel_x = -6;
-	pixel_y = -12
-	},
-/obj/item/device/motiondetector{
-	pixel_x = 6;
-	pixel_y = -12
-	},
-/obj/item/device/motiondetector{
-	pixel_x = -6;
-	pixel_y = -4
-	},
-/obj/item/device/motiondetector{
-	pixel_x = 6;
-	pixel_y = -4
-	},
-/obj/item/device/motiondetector{
-	pixel_x = -6;
-	pixel_y = 4
-	},
-/obj/item/device/motiondetector{
-	pixel_x = 6;
-	pixel_y = 4
-	},
-/obj/item/device/motiondetector{
-	pixel_x = -6;
-	pixel_y = 12
-	},
-/obj/item/device/motiondetector{
-	pixel_x = 6;
-	pixel_y = 12
-	},
-/obj/structure/surface/table/reinforced/almayer_B,
-/turf/open/floor/almayer,
-/area/golden_arrow)
 "cz" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 5
@@ -1413,30 +1372,6 @@
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "cI" = (
-/obj/item/weapon/gun/flamer/m240{
-	pixel_x = -3;
-	pixel_y = -10
-	},
-/obj/item/weapon/gun/flamer/m240{
-	pixel_x = -1;
-	pixel_y = -3
-	},
-/obj/item/weapon/gun/flamer/m240{
-	pixel_x = 1;
-	pixel_y = 4
-	},
-/obj/item/weapon/gun/flamer/m240{
-	pixel_x = 3;
-	pixel_y = 11
-	},
-/obj/item/ammo_box/magazine/flamer{
-	pixel_x = -9;
-	pixel_y = 13
-	},
-/obj/item/ammo_box/magazine/flamer/bgel{
-	pixel_x = 10;
-	pixel_y = 13
-	},
 /obj/structure/machinery/light/double/blue{
 	dir = 1;
 	light_color = "#dae2ff";
@@ -1656,12 +1591,7 @@
 /area/golden_arrow)
 "dc" = (
 /obj/item/stack/sheet/cardboard/full_stack,
-/obj/structure/machinery/cm_vending/sorted/cargo_ammo{
-	dir = 2;
-	req_access = list();
-	vend_x_offset = 0;
-	vend_y_offset = -1
-	},
+/obj/structure/machinery/cm_vending/sorted/cargo_ammo/bug_hunt,
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "dd" = (
@@ -4554,10 +4484,6 @@
 	pixel_y = -10;
 	pixel_x = 5
 	},
-/obj/item/smartgun_battery{
-	pixel_x = 4;
-	pixel_y = -5
-	},
 /obj/item/prop/magazine{
 	icon_state = "poster8";
 	name = "Soldier Of Fortune: Issue March 2182";
@@ -7043,22 +6969,6 @@
 	},
 /turf/open/floor/almayer/flooredgesmooth/west,
 /area/golden_arrow)
-"vk" = (
-/obj/structure/surface/table/reinforced/almayer_B,
-/obj/item/storage/box/nade_box{
-	name = "plastic explosives box";
-	desc = "A secure box holding 25 plastic explosives.";
-	grenade_type = /obj/item/explosive/plastic;
-	can_hold = list(/obj/item/explosive/plastic);
-	type_icon = null;
-	model_icon = null;
-	pixel_y = 13;
-	layer = 3.2
-	},
-/obj/item/defenses/handheld/sentry,
-/obj/item/ammo_box/rounds/smartgun,
-/turf/open/floor/almayer,
-/area/golden_arrow)
 "vm" = (
 /obj/structure/machinery/door_control{
 	id = "hangarlockdownwest";
@@ -8573,32 +8483,6 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
-"AF" = (
-/obj/item/ammo_box/magazine{
-	pixel_x = -6;
-	pixel_y = -3
-	},
-/obj/item/ammo_box/magazine{
-	pixel_x = 1;
-	pixel_y = -3
-	},
-/obj/item/ammo_box/magazine/ap{
-	pixel_x = 8;
-	pixel_y = -3
-	},
-/obj/structure/surface/table/reinforced/almayer_B,
-/obj/item/ammo_box/magazine/m4a3{
-	pixel_y = 11;
-	pixel_x = -7;
-	layer = 2.98
-	},
-/obj/item/ammo_box/magazine/mk1{
-	pixel_y = 12;
-	pixel_x = 16;
-	layer = 2.98
-	},
-/turf/open/floor/almayer,
-/area/golden_arrow)
 "AG" = (
 /obj/structure/machinery/light/double/blue{
 	dir = 1;
@@ -9871,18 +9755,6 @@
 /obj/structure/machinery/light/small/blue{
 	pixel_y = -1
 	},
-/obj/item/storage/box/nade_box{
-	name = "breaching charge box";
-	desc = "A secure box holding 25 breaching charges.";
-	grenade_type = /obj/item/explosive/plastic/breaching_charge;
-	can_hold = list(/obj/item/explosive/plastic/breaching_charge);
-	type_icon = null;
-	model_icon = null;
-	pixel_y = 15;
-	layer = 3.2;
-	pixel_x = -4
-	},
-/obj/item/defenses/handheld/sentry,
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "Fh" = (
@@ -10905,15 +10777,6 @@
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "IK" = (
-/obj/item/weapon/gun/rifle/m41a{
-	pixel_y = -8
-	},
-/obj/item/weapon/gun/rifle/m41a{
-	pixel_y = 0
-	},
-/obj/item/weapon/gun/rifle/m41a{
-	pixel_y = 8
-	},
 /obj/structure/surface/rack,
 /turf/open/floor/almayer,
 /area/golden_arrow)
@@ -11416,16 +11279,6 @@
 	layer = 2.52
 	},
 /obj/structure/surface/table/almayer,
-/obj/item/ammo_box/magazine/mk1{
-	layer = 3.1;
-	pixel_y = 13;
-	pixel_x = 3
-	},
-/obj/item/facepaint/sunscreen_stick{
-	pixel_y = 2;
-	pixel_x = -2;
-	layer = 3.2
-	},
 /obj/structure/sign/poster{
 	desc = "YOU ALWAYS KNOW A WORKING JOE. YOU ALWAYS KNOW A WORKING JOE. YOU ALWAYS KNOW A WORKING JOE. YOU ALWAYS KNOW A WORKING JOE. YOU ALWAYS KNOW A WORKING JOE.";
 	icon_state = "poster11";
@@ -11897,10 +11750,6 @@
 /area/golden_arrow)
 "Mj" = (
 /obj/structure/surface/table/reinforced/almayer_B,
-/obj/item/ammo_box/magazine/shotgun/buckshot,
-/obj/item/ammo_box/magazine/shotgun{
-	pixel_y = 9
-	},
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "Mk" = (
@@ -12741,7 +12590,6 @@
 	pixel_y = 8;
 	pixel_x = -2
 	},
-/obj/item/storage/box/pdt_kit/advanced,
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "Pe" = (
@@ -13611,31 +13459,6 @@
 	},
 /turf/open/floor/almayer,
 /area/golden_arrow)
-"RK" = (
-/obj/item/ammo_box/magazine{
-	pixel_x = -6;
-	pixel_y = -3
-	},
-/obj/item/ammo_box/magazine{
-	pixel_x = 1;
-	pixel_y = -3
-	},
-/obj/item/ammo_box/magazine/ap{
-	pixel_x = 8;
-	pixel_y = -3
-	},
-/obj/structure/surface/table/reinforced/almayer_B,
-/obj/structure/machinery/light/small/blue{
-	pixel_y = -1
-	},
-/obj/item/ammo_box/magazine/mk1{
-	pixel_y = 12;
-	pixel_x = 16;
-	layer = 2.98
-	},
-/obj/item/ammo_box/rounds/smartgun,
-/turf/open/floor/almayer,
-/area/golden_arrow)
 "RM" = (
 /obj/structure/machinery/door/airlock/almayer/secure{
 	dir = 1;
@@ -13721,18 +13544,6 @@
 	layer = 2.52
 	},
 /obj/structure/surface/table/almayer,
-/obj/item/facepaint/green{
-	pixel_y = 12;
-	pixel_x = 2
-	},
-/obj/item/facepaint/black{
-	pixel_x = -7;
-	pixel_y = 7
-	},
-/obj/item/facepaint/brown{
-	pixel_x = -2;
-	pixel_y = 1
-	},
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "RV" = (
@@ -20140,7 +19951,7 @@ nk
 nA
 DV
 ZR
-cy
+Mj
 wb
 qK
 bI
@@ -20454,7 +20265,7 @@ da
 cO
 Pq
 yG
-AF
+Mj
 ZR
 ZR
 kZ
@@ -20556,7 +20367,7 @@ da
 cO
 TT
 Kv
-RK
+Fe
 ZR
 ZR
 eh
@@ -20658,7 +20469,7 @@ KE
 cQ
 re
 Kv
-vk
+Mj
 ZR
 ZR
 ac

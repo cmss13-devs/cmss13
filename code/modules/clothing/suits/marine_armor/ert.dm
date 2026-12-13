@@ -171,15 +171,18 @@
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
 
-/obj/item/clothing/suit/storage/marine/faction/UPP/command
-	name = "\improper UM5 command armor"
-	desc = "A platoon commander's UM5 vest with an integrated RFVS37 smartgun harness."
-	flags_inventory = parent_type::flags_inventory|SMARTGUN_HARNESS
-
 /obj/item/clothing/suit/storage/marine/faction/UPP/naval
 	name = "\improper 6B90 pattern UPP armor"
 	desc = "Union frontline body armor in the 6B90 pattern, fitted with greaves and a crotch guard. Its alloy plates and ballistic mesh protect the wearer, while a transmitter supports audio, video and biotelemetry feeds."
 	icon_state = "upp_armor_naval"
+
+/obj/item/clothing/suit/storage/marine/faction/UPP/naval/command
+	name = "\improper 6B90 Naval Infantry command armor"
+	desc = "A platoon commander's 6B90 vest with an integrated RFVS37 smartgun harness and three storage pouches."
+	armor_melee = CLOTHING_ARMOR_MEDIUMHIGH
+	storage_slots = 3
+	slowdown = SLOWDOWN_ARMOR_LIGHT
+	flags_inventory = parent_type::flags_inventory|SMARTGUN_HARNESS
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/support
 	name = "\improper UL6 personal armor"
@@ -246,10 +249,13 @@
 		/obj/item/ammo_magazine/pkp,
 		)
 
+/obj/item/clothing/suit/storage/marine/faction/UPP/heavy/bug_hunt
+	flags_inventory = parent_type::flags_inventory & ~BLOCK_KNOCKDOWN
+
 /obj/item/clothing/suit/storage/marine/faction/UPP/heavy/smartgunner
 	name = "\improper UH7 smartgun harness"
 	desc = "A UH7 heavy armored vest fitted with the harness required to operate the RFVS37 smartgun."
-	flags_inventory = BLOCKSHARPOBJ|BLOCK_KNOCKDOWN|SMARTGUN_HARNESS
+	flags_inventory = BLOCKSHARPOBJ|SMARTGUN_HARNESS
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/heavy/smartgunner/naval
 	name = "\improper 6B91-2 UPP armor"

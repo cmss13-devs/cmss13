@@ -1,3 +1,63 @@
+/obj/structure/machinery/cm_vending/sorted/cargo_guns/bug_hunt
+	desc = "A public requisitions rack dispensing weapons and field equipment for the reconnaissance platoon."
+	req_access = list()
+	vend_y_offset = -1
+
+/obj/structure/machinery/cm_vending/sorted/cargo_guns/bug_hunt/populate_product_list(scale)
+	..()
+	for(var/list/product as anything in listed_products)
+		switch(product[3])
+			if(/obj/item/device/motiondetector)
+				product[2] += 8
+			if(/obj/item/weapon/gun/rifle/m41a)
+				product[2] += 6
+			if(/obj/item/explosive/plastic, /obj/item/explosive/plastic/breaching_charge)
+				product[2] += /obj/item/storage/box/nade_box::storage_slots
+
+	listed_products += list(
+		list("RECON EQUIPMENT", -1, null, null),
+		list("M240A1 Incinerator Unit", 4, /obj/item/weapon/gun/flamer/m240, VENDOR_ITEM_REGULAR),
+		list("UA 571-C Sentry Gun", 2, /obj/item/defenses/handheld/sentry, VENDOR_ITEM_REGULAR),
+		list("DV9 Smartgun Battery", 1, /obj/item/smartgun_battery, VENDOR_ITEM_REGULAR),
+		list("Advanced PDT/L Battle Buddy Kit", 1, /obj/item/storage/box/pdt_kit/advanced, VENDOR_ITEM_REGULAR),
+		list("Green Facepaint", 1, /obj/item/facepaint/green, VENDOR_ITEM_REGULAR),
+		list("Black Facepaint", 1, /obj/item/facepaint/black, VENDOR_ITEM_REGULAR),
+		list("Brown Facepaint", 1, /obj/item/facepaint/brown, VENDOR_ITEM_REGULAR),
+		list("Sunscreen", 1, /obj/item/facepaint/sunscreen_stick, VENDOR_ITEM_REGULAR),
+	)
+
+/obj/structure/machinery/cm_vending/sorted/cargo_ammo/bug_hunt
+	desc = "A public requisitions rack dispensing ammunition for the reconnaissance platoon."
+	req_access = list()
+	vend_y_offset = -1
+
+/obj/structure/machinery/cm_vending/sorted/cargo_ammo/bug_hunt/populate_product_list(scale)
+	..()
+	// The vendor builds boxes from loose stock and dispenses the rifles and incinerators empty.
+	var/obj/item/ammo_box/magazine/rifle_box = upp_platoon_catalog ? /obj/item/ammo_box/magazine/type71 : /obj/item/ammo_box/magazine
+	var/obj/item/ammo_box/magazine/mk1_box = upp_platoon_catalog ? /obj/item/ammo_box/magazine/type71 : /obj/item/ammo_box/magazine/mk1
+	var/obj/item/ammo_box/magazine/shotgun/shell_box = upp_platoon_catalog ? /obj/item/ammo_box/magazine/shotgun/upp : /obj/item/ammo_box/magazine/shotgun
+	for(var/list/product as anything in listed_products)
+		switch(product[3])
+			if(/obj/item/ammo_magazine/rifle)
+				product[2] += 4 * initial(rifle_box.num_of_magazines) + 6
+			if(/obj/item/ammo_magazine/rifle/ap)
+				product[2] += 2 * initial(rifle_box.num_of_magazines)
+			if(/obj/item/ammo_magazine/rifle/m41aMK1)
+				product[2] += 3 * initial(mk1_box.num_of_magazines)
+			if(/obj/item/ammo_magazine/pistol)
+				product[2] += /obj/item/ammo_box/magazine/m4a3::num_of_magazines
+			if(/obj/item/ammo_magazine/shotgun/buckshot, /obj/item/ammo_magazine/shotgun/slugs)
+				product[2] += GLOB.item_to_box_mapping.get_box_to_item_mapping(shell_box).items_in_box
+			if(/obj/item/ammo_magazine/flamer_tank)
+				product[2] += /obj/item/ammo_box/magazine/flamer::num_of_magazines + 4
+
+	listed_products += list(
+		list("RECON AMMUNITION", -1, null, null),
+		list("M240 Incinerator Tank (B-Gel)", /obj/item/ammo_box/magazine/flamer/bgel::num_of_magazines, /obj/item/ammo_magazine/flamer_tank/gellied, VENDOR_ITEM_REGULAR),
+		list("Smartgun Ammunition Box (10x28mm)", 2, /obj/item/ammo_box/rounds/smartgun, VENDOR_ITEM_REGULAR),
+	)
+
 /obj/structure/machinery/cm_vending/sorted/cargo_guns/squad_prep/bug_hunt
 	name = "\improper ColMarTech Recon Weapons Rack"
 	desc = "An automated rack of firearms and ammunition for Force Reconnaissance operations."

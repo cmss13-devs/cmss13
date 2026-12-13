@@ -385,6 +385,7 @@ GLOBAL_LIST_INIT_TYPED(cardboard_recipes, /datum/stack_recipe, list ( \
 		new/datum/stack_recipe("empty magazine box (Type19)", /obj/item/ammo_box/magazine/type19/empty), \
 		null, \
 		new/datum/stack_recipe("empty magazine box (ZhNK-72)", /obj/item/ammo_box/magazine/zhnk/empty), \
+		new/datum/stack_recipe("empty magazine box (ZhNK-72 Shrapnel)", /obj/item/ammo_box/magazine/zhnk/shrapnel/empty), \
 		null, \
 		new/datum/stack_recipe("empty magazine box (PPZ-49/64)", /obj/item/ammo_box/magazine/type64/empty), \
 		null, \
@@ -402,6 +403,8 @@ GLOBAL_LIST_INIT_TYPED(cardboard_recipes, /datum/stack_recipe, list ( \
 		null, \
 		new/datum/stack_recipe("empty magazine box (Type71)", /obj/item/ammo_box/magazine/type71/empty), \
 		new/datum/stack_recipe("empty magazine box (Type71 AP)", /obj/item/ammo_box/magazine/type71/ap/empty), \
+		null, \
+		new/datum/stack_recipe("empty magazine box (FPA-299)", /obj/item/ammo_box/magazine/svd/empty), \
 		null, \
 		new/datum/stack_recipe("empty magazine box (Type73)", /obj/item/ammo_box/magazine/type73/empty), \
 		new/datum/stack_recipe("empty magazine box (Type73 High-Impact)", /obj/item/ammo_box/magazine/type73/impact/empty), \

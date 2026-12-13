@@ -14,6 +14,8 @@
 	platoon_products = bug_hunt_upp_role_products(preset)
 	if(clothing_rack)
 		vend_flags &= ~VEND_UNIFORM_RANKS
+		if(role != JOB_CO)
+			platoon_products = bug_hunt_upp_field_equipment(platoon_products, role)
 	var/rack_type = clothing_rack ? "Equipment" : "Gear"
 	name = "\improper UnionAraratCorp [preset.manifest_title] [rack_type] Rack"
 	desc = "An automated rack dispensing [lowertext(rack_type)] to the UPP's 173rd Airborne Reconnaissance."
@@ -33,7 +35,7 @@
 	if(configure_bug_hunt_upp_support())
 		return
 	switch(type)
-		if(/obj/structure/machinery/cm_vending/sorted/cargo_guns)
+		if(/obj/structure/machinery/cm_vending/sorted/cargo_guns, /obj/structure/machinery/cm_vending/sorted/cargo_guns/bug_hunt)
 			name = "\improper UnionAraratCorp Armaments Vendor"
 			desc = "A requisitions rack of firearms, explosives and field equipment for UPP personnel."
 			upp_platoon_catalog = GLOBAL_PROC_REF(bug_hunt_upp_armaments)
@@ -49,7 +51,7 @@
 			name = "\improper UD-6 UPP Armory"
 			desc = "The Omaha's onboard supply rack of UPP firearms and ammunition."
 			upp_platoon_catalog = GLOBAL_PROC_REF(bug_hunt_upp_dropship_weapons)
-		if(/obj/structure/machinery/cm_vending/sorted/cargo_ammo)
+		if(/obj/structure/machinery/cm_vending/sorted/cargo_ammo, /obj/structure/machinery/cm_vending/sorted/cargo_ammo/bug_hunt)
 			name = "\improper UnionAraratCorp Ammunition Vendor"
 			desc = "A supply rack for ammunition used by the UPP platoon."
 			upp_platoon_catalog = GLOBAL_PROC_REF(bug_hunt_upp_ammunition)

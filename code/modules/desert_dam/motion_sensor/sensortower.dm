@@ -28,6 +28,10 @@
 	var/list/minimap_added = list()
 	var/base_icon = "sensor_"
 
+/obj/structure/machinery/sensortower/Destroy()
+	remove_xenos_from_minimap()
+	minimap_added = null
+	return ..()
 
 /obj/structure/machinery/sensortower/update_icon()
 	..()
@@ -54,28 +58,38 @@
 	if(inoperable())
 		remove_xenos_from_minimap()
 		return FALSE
-	checkfailure()
-	add_xenos_to_minimap()
-
-/obj/structure/machinery/sensortower/stop_processing()
-	. = ..()
-	remove_xenos_from_minimap()
+	if(checkfailure())
+		return FALSE
+	update_xenos_on_minimap()
 
 /obj/structure/machinery/sensortower/proc/remove_xenos_from_minimap()
-	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
-		if(WEAKREF(current_xeno) in minimap_added)
-			SSminimaps.remove_marker(current_xeno)
-			current_xeno.add_minimap_marker()
-			minimap_added -= WEAKREF(current_xeno)
+	for(var/datum/weakref/xeno_weakref as anything in minimap_added)
+		var/mob/living/carbon/xenomorph/current_xeno = xeno_weakref.resolve()
+		current_xeno?.add_minimap_marker() // Resets their flags
+	minimap_added.Cut()
 
-/obj/structure/machinery/sensortower/proc/add_xenos_to_minimap()
+/obj/structure/machinery/sensortower/proc/update_xenos_on_minimap()
+	var/turf/my_turf = get_turf(src)
+	var/is_ground = is_ground_level(my_turf.z)
+	if(!is_ground && !is_mainship_level(my_turf.z))
+		remove_xenos_from_minimap()
+		return
+
 	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
-		if(WEAKREF(current_xeno) in minimap_added)
+		var/turf/xeno_turf = get_turf(current_xeno)
+		var/datum/weakref/xeno_weakref = WEAKREF(current_xeno)
+		var/matching_z = xeno_turf && is_ground ? is_ground_level(xeno_turf.z) : is_mainship_level(xeno_turf.z)
+		if(!matching_z)
+			if(xeno_weakref in minimap_added)
+				current_xeno.add_minimap_marker() // Resets their flags
+				minimap_added -= xeno_weakref
 			continue
 
-		SSminimaps.remove_marker(current_xeno)
+		if(xeno_weakref in minimap_added)
+			continue
+
 		current_xeno.add_minimap_marker(MINIMAP_FLAG_USCM|get_minimap_flag_for_faction(current_xeno.hivenumber))
-		minimap_added += WEAKREF(current_xeno)
+		minimap_added += xeno_weakref
 
 /obj/structure/machinery/sensortower/proc/checkfailure()
 	cur_tick++
@@ -94,7 +108,8 @@
 		is_on = FALSE
 		update_icon()
 		cur_tick = 0
-		stop_processing()
+		STOP_PROCESSING(SSslowobj, src)
+		remove_xenos_from_minimap()
 		return TRUE
 	return FALSE
 
@@ -134,7 +149,7 @@
 	is_on = TRUE
 	cur_tick = 0
 	update_icon()
-	add_xenos_to_minimap()
+	update_xenos_on_minimap()
 	START_PROCESSING(SSslowobj, src)
 	return TRUE
 
@@ -228,7 +243,8 @@
 		if(is_on)
 			is_on = FALSE
 			cur_tick = 0
-			stop_processing()
+			STOP_PROCESSING(SSslowobj, src)
+			remove_xenos_from_minimap()
 		update_icon()
 		msg_admin_niche("[key_name(M)] has destroyed the sensor tower.")
 		M.visible_message(SPAN_DANGER("[M] pulls apart \the [src]'s panels and breaks all its internal wiring and tubing!"),
@@ -258,37 +274,39 @@ Higher severity explosion will damage the sensor tower more
 	if(is_on)
 		is_on = FALSE
 		cur_tick = 0
-		stop_processing()
+		STOP_PROCESSING(SSslowobj, src)
+		remove_xenos_from_minimap()
 	update_icon()
 
 /obj/structure/machinery/sensortower/short_range
-	desc = "This tower does not look that powerful, it detects only in short range and does not penetrate floors."
+	desc = "This tower does not look that powerful, it detects only in a short range."
 	icon_state = "sensors_tower_small_broken"
 	var/sensor_radius = 30
 	base_icon = "sensors_tower_small_"
 	tacmap_icon = "sensor_tower_small"
 
-/obj/structure/machinery/sensortower/short_range/add_xenos_to_minimap()
+/obj/structure/machinery/sensortower/short_range/update_xenos_on_minimap()
+	var/turf/my_turf = get_turf(src)
+	var/is_ground = is_ground_level(my_turf.z)
+	if(!is_ground && !is_mainship_level(my_turf.z))
+		remove_xenos_from_minimap()
+		return
+
 	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
 		var/turf/xeno_turf = get_turf(current_xeno)
-		if(!is_ground_level(xeno_turf.z))
-			if(WEAKREF(current_xeno) in minimap_added)
-				SSminimaps.remove_marker(current_xeno)
-				current_xeno.add_minimap_marker()
-				minimap_added -= WEAKREF(current_xeno)
-			continue
-		if(get_dist(current_xeno, src) > sensor_radius)
-			if(WEAKREF(current_xeno) in minimap_added)
-				SSminimaps.remove_marker(current_xeno)
-				current_xeno.add_minimap_marker()
-				minimap_added -= WEAKREF(current_xeno)
+		var/datum/weakref/xeno_weakref = WEAKREF(current_xeno)
+		var/matching_z = xeno_turf && is_ground ? is_ground_level(xeno_turf.z) : is_mainship_level(xeno_turf.z)
+		if(!matching_z || get_dist(current_xeno, src) > sensor_radius) // Only difference in this variant
+			if(xeno_weakref in minimap_added)
+				current_xeno.add_minimap_marker() // Resets their flags
+				minimap_added -= xeno_weakref
 			continue
 
-		SSminimaps.remove_marker(current_xeno)
+		if(xeno_weakref in minimap_added)
+			continue
+
 		current_xeno.add_minimap_marker(MINIMAP_FLAG_USCM|get_minimap_flag_for_faction(current_xeno.hivenumber))
-		minimap_added += WEAKREF(current_xeno)
-
-
+		minimap_added += xeno_weakref
 
 #undef SENSORTOWER_BUILDSTATE_WORKING
 #undef SENSORTOWER_BUILDSTATE_WRENCH

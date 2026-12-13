@@ -443,6 +443,39 @@
 	animate(src, pixel_y = 0, time = 0.8 SECONDS)
 	animate(icon_state = null, icon = null, time = 0.2 SECONDS)
 
+/// Falling projectile animation for Laser Battery
+/obj/effect/overlay/temp/cas_laser_impact
+	name = "cas laser impact animation"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	effect_duration = 0.3 SECONDS
+	light_system = MOVABLE_LIGHT
+	light_range = 1.5
+	light_power = 0.5
+	light_color = LIGHT_COLOR_FIRE
+	light_on = TRUE
+
+/obj/effect/overlay/temp/cas_laser_impact/Initialize(mapload)
+	. = ..()
+	var/turf/beam_turf = get_turf(src)
+	for(var/segment in 1 to 12)
+		if(!beam_turf)
+			break
+		new /obj/effect/overlay/temp/cas_laser_beam_segment(beam_turf)
+		beam_turf = get_step(beam_turf, NORTH)
+
+/// Keeps the beam unbroken across mltiple tiles
+/obj/effect/overlay/temp/cas_laser_beam_segment
+	name = "cas laser beam"
+	icon = 'icons/effects/beam.dmi'
+	icon_state = "solar_beam"
+	pixel_y = 16
+	effect_duration = 0.3 SECONDS
+
+/obj/effect/overlay/temp/cas_laser_beam_segment/Initialize(mapload)
+	. = ..()
+	animate(src, alpha = 255, time = 0.1 SECONDS)
+	animate(alpha = 0, time = 0.2 SECONDS)
+
 /// Falling projectile animation for cluster bombs.
 /obj/effect/overlay/temp/cas_cluster_impact
 	name = "cas cluster impact animation"

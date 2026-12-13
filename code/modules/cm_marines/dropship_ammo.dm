@@ -404,6 +404,7 @@
 
 /obj/structure/ship_ammo/laser_battery/detonate_on(turf/impact, obj/structure/dropship_equipment/weapon/fired_from)
 	set waitfor = 0
+	new /obj/effect/overlay/temp/cas_laser_impact(impact)
 	var/list/turf_list = RANGE_TURFS(spread_range, impact) //This is its area of effect
 	playsound(impact, 'sound/effects/pred_vision.ogg', 20, 1)
 	for(var/i=1 to spread_count) //This is how many tiles within that area of effect will be randomly ignited

@@ -531,10 +531,6 @@
 		hardcore = TRUE
 	time_of_birth = world.time
 
-	//Minimap
-	if(hivenumber != XENO_HIVE_TUTORIAL)
-		INVOKE_NEXT_TICK(src, PROC_REF(add_minimap_marker))
-
 	//Sight
 	sight |= SEE_MOBS
 	see_invisible = SEE_INVISIBLE_LIVING
@@ -578,6 +574,10 @@
 
 	RegisterSignal(src, COMSIG_MOB_SCREECH_ACT, PROC_REF(handle_screech_act))
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_XENO_SPAWN, src)
+
+	//Minimap
+	if(hivenumber != XENO_HIVE_TUTORIAL)
+		add_minimap_marker()
 
 /mob/living/carbon/xenomorph/proc/update_minimap_see_humans()
 	var/datum/action/minimap/ref

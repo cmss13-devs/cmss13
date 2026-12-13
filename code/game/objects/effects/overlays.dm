@@ -456,23 +456,25 @@
 
 /obj/effect/overlay/temp/cas_laser_impact/Initialize(mapload)
 	. = ..()
+	var/segment_scale = 2
 	var/turf/beam_turf = get_turf(src)
-	for(var/segment in 1 to 12)
+	for(var/segment in 1 to (12 / segment_scale))
 		if(!beam_turf)
 			break
-		new /obj/effect/overlay/temp/cas_laser_beam_segment(beam_turf)
-		beam_turf = get_step(beam_turf, NORTH)
+		new /obj/effect/overlay/temp/cas_laser_beam_segment(beam_turf, segment_scale)
+		beam_turf = locate(beam_turf.x, beam_turf.y + segment_scale, beam_turf.z)
 
 /// Keeps the beam unbroken across mltiple tiles
 /obj/effect/overlay/temp/cas_laser_beam_segment
 	name = "cas laser beam"
 	icon = 'icons/effects/beam.dmi'
 	icon_state = "solar_beam"
-	pixel_y = 16
 	effect_duration = 0.3 SECONDS
 
-/obj/effect/overlay/temp/cas_laser_beam_segment/Initialize(mapload)
+/obj/effect/overlay/temp/cas_laser_beam_segment/Initialize(mapload, segment_scale = 1)
 	. = ..()
+	apply_transform(matrix().Scale(segment_scale, segment_scale))
+	pixel_y = world.icon_size * segment_scale * 0.5
 	animate(src, alpha = 255, time = 0.1 SECONDS)
 	animate(alpha = 0, time = 0.2 SECONDS)
 

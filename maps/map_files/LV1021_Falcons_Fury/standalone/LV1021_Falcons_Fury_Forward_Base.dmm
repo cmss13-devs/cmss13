@@ -6241,6 +6241,17 @@
 /obj/structure/flora/jungle/vines/light_1,
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/lv624/tent_camp/lv1021)
+"oA" = (
+/obj/structure/surface/table/woodentable/poor,
+/obj/effect/decal/lv_decals/red_mud_corner{
+	dir = 1
+	},
+/obj/item/reagent_container/food/condiment/hotsauce/franks/macho{
+	pixel_x = -1;
+	pixel_y = 11
+	},
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/forward_base/lv624/tent_camp/lv1021)
 "oB" = (
 /obj/item/prop/magazine/boots/n131{
 	pixel_x = -1;
@@ -7284,6 +7295,13 @@
 	layer = 3
 	},
 /turf/open/auto_turf/tyrargo_grass/layer1,
+/area/forward_base/lv624/tent_camp/lv1021)
+"rf" = (
+/obj/structure/surface/table/woodentable/poor,
+/obj/item/reagent_container/food/condiment/hotsauce/sriracha{
+	pixel_y = 11
+	},
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
 /area/forward_base/lv624/tent_camp/lv1021)
 "ta" = (
 /turf/open/auto_turf/tyrargo_grass/layer1,
@@ -16219,7 +16237,7 @@ gT
 er
 er
 gU
-gV
+rf
 gW
 gX
 gV
@@ -16723,7 +16741,7 @@ gU
 hZ
 ia
 hq
-hr
+oA
 eG
 er
 ib

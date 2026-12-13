@@ -1694,7 +1694,7 @@
 /turf/open/floor/almayer/mono,
 /area/golden_arrow)
 "db" = (
-/obj/structure/machinery/cm_vending/sorted/attachments{
+/obj/structure/machinery/cm_vending/sorted/attachments/bug_hunt{
 	dir = 2;
 	req_access = list();
 	vend_x_offset = 0;

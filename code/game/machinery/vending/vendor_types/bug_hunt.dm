@@ -138,6 +138,9 @@ GLOBAL_LIST_INIT(cm_vending_clothing_marine_bug_hunt, list(
 /obj/structure/machinery/cm_vending/clothing/marine/bug_hunt/get_listed_products(mob/user)
 	return GLOB.cm_vending_clothing_marine_bug_hunt
 
+/obj/structure/machinery/cm_vending/sorted/attachments/bug_hunt
+	vend_flags = parent_type::vend_flags | VEND_TO_HAND
+
 /obj/structure/machinery/cm_vending/sorted/uniform_supply/squad_prep/bug_hunt
 	name = "\improper ColMarTech FORECON Surplus Uniform Vendor"
 	desc = "An automated supply rack holding spare uniforms and field equipment for Force Reconnaissance operations."

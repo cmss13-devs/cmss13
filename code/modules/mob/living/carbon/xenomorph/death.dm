@@ -127,7 +127,7 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 /// This is called midway in death if !should_block_game_interaction to handle things like caste specific sfx
 /// This should generally NOT call parent unless you want the base sfx
 /mob/living/carbon/xenomorph/proc/handle_death(cause, gibbed)
-	playsound(loc, prob(50) == 1 ? 'sound/voice/alien_death.ogg' : 'sound/voice/alien_death2.ogg', 25, 1)
+	playsound(loc, pick('sound/voice/alien_death.ogg','sound/voice/alien_death2.ogg'), 25, 1)
 
 /mob/living/carbon/xenomorph/gib(datum/cause_data/cause = create_cause_data("gibbing", src))
 	var/no_remains

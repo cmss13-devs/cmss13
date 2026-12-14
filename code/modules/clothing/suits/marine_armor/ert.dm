@@ -175,12 +175,12 @@
 	name = "\improper 6B90 pattern UPP armor"
 	desc = "Union frontline body armor in the 6B90 pattern, fitted with greaves and a crotch guard. Its alloy plates and ballistic mesh protect the wearer, while a transmitter supports audio, video and biotelemetry feeds."
 	icon_state = "upp_armor_naval"
+	storage_slots = 4
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/naval/command
 	name = "\improper 6B90 Naval Infantry command armor"
-	desc = "A platoon commander's 6B90 vest with an integrated RFVS37 smartgun harness and three storage pouches."
+	desc = "A platoon commander's 6B90 vest with an integrated RFVS37 smartgun harness and four storage pouches."
 	armor_melee = CLOTHING_ARMOR_MEDIUMHIGH
-	storage_slots = 3
 	slowdown = SLOWDOWN_ARMOR_LIGHT
 	flags_inventory = parent_type::flags_inventory|SMARTGUN_HARNESS
 
@@ -200,6 +200,7 @@
 	name = "\improper 6B72-03 pattern UPP armor"
 	desc = "A lightweight UPP armored vest in the 6B72-03 pattern, with soft armor, composite chest plates and greaves. Originally issued to vehicle crews and rear echelon personnel, it remains popular for its mobility."
 	icon_state = "upp_armor_naval_light"
+	storage_slots = 2
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/support/synth
 	name = "\improper UL6 Synthetic personal armor"
@@ -248,9 +249,6 @@
 		/obj/item/ammo_magazine/minigun,
 		/obj/item/ammo_magazine/pkp,
 		)
-
-/obj/item/clothing/suit/storage/marine/faction/UPP/heavy/bug_hunt
-	flags_inventory = parent_type::flags_inventory & ~BLOCK_KNOCKDOWN
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/heavy/smartgunner
 	name = "\improper UH7 smartgun harness"

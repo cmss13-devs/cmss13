@@ -1423,7 +1423,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	. = ..()
 	. += ""
 	if(SSticker.current_state != GAME_STATE_STARTUP)
-		. += "Game Mode: [GLOB.master_mode]"
+		. += "Game Mode: [SSticker.get_mode_name()]"
 
 	if(!SSticker.HasRoundStarted())
 		var/time_remaining = SSticker.GetTimeLeft()

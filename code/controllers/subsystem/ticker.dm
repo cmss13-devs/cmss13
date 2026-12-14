@@ -400,6 +400,13 @@ SUBSYSTEM_DEF(ticker)
 /datum/controller/subsystem/ticker/proc/get_bug_hunt_platoon()
 	return bug_hunt_platoon || CONFIG_GET(string/bug_hunt_faction)
 
+/datum/controller/subsystem/ticker/proc/get_mode_name()
+	if(mode)
+		return mode.name
+	if(GLOB.master_mode == GAMEMODE_BUG_HUNT)
+		return bug_hunt_mode_name(get_bug_hunt_platoon())
+	return GLOB.master_mode
+
 
 /datum/controller/subsystem/ticker/proc/Reboot(reason, delay)
 	set waitfor = FALSE

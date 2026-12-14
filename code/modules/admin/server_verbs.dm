@@ -134,16 +134,18 @@
 		return FALSE
 	var/platoon
 	if(new_mode == GAMEMODE_BUG_HUNT)
-		platoon = tgui_input_list(usr, "Which platoon?", "Bug Hunt Platoon", GLOB.bug_hunt_platoons, default = SSticker.get_bug_hunt_platoon())
-		if(!(platoon in GLOB.bug_hunt_platoons))
+		var/list/factions = bug_hunt_faction_choices()
+		var/choice = tgui_input_list(usr, "Which human faction?", "Bug Hunt Human Faction", factions, default = GLOB.bug_hunt_platoons[SSticker.get_bug_hunt_platoon()])
+		if(!choice)
 			return FALSE
+		platoon = factions[choice]
 
 	GLOB.master_mode = new_mode
 	SSticker.save_mode(new_mode, platoon)
-	if(SSvote.mode == "platoon")
+	if(SSvote.mode == "human faction")
 		SSvote.reset()
 
-	var/selection = platoon ? "[new_mode] ([platoon])" : new_mode
+	var/selection = platoon ? bug_hunt_mode_name(platoon) : new_mode
 	message_admins("[key_name_admin(usr)] set the game mode to [selection][event_prep ? " via event prep" : ""].")
 	if(event_prep || platoon)
 		to_world(SPAN_NOTICE("<b><i>[selection] will load on restart.</i></b>"))

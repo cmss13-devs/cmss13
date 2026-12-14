@@ -1,4 +1,15 @@
-GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
+GLOBAL_LIST_INIT(bug_hunt_platoons, list(
+	FACTION_MARINE = "USCM Force Reconnaisance",
+	FACTION_UPP = "UPP Airborne Naval Infantry",
+))
+
+/proc/bug_hunt_faction_choices()
+	. = list()
+	for(var/faction in GLOB.bug_hunt_platoons)
+		.[GLOB.bug_hunt_platoons[faction]] = faction
+
+/proc/bug_hunt_mode_name(faction)
+	return "[GAMEMODE_BUG_HUNT] ([GLOB.bug_hunt_platoons[faction]])"
 
 /datum/game_mode/bug_hunt
 	name = GAMEMODE_BUG_HUNT
@@ -37,6 +48,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 
 /datum/game_mode/bug_hunt/pre_setup()
 	human_faction = SSticker.get_bug_hunt_platoon()
+	name = bug_hunt_mode_name(human_faction)
 	setup_platoon_roster()
 	. = ..()
 	for(var/obj/structure/blocker/forcefield/blocker in world)
@@ -208,7 +220,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 	return new_xeno
 
 /datum/game_mode/bug_hunt/announce()
-	to_world(SPAN_ROUNDHEADER("The current game mode is - BUG HUNT!"))
+	to_world(SPAN_ROUNDHEADER("The current game mode is - [name]!"))
 	var/force_name = human_faction == FACTION_UPP ? "2nd Platoon of the UPP's 173rd Airborne Reconnaissance" : "A USCM Force Reconnaissance platoon"
 	to_world(SPAN_ROUNDBODY("[force_name] has been deployed to [SSmapping.configs[GROUND_MAP].map_name] to eradicate a confirmed Xenomorph infestation."))
 
@@ -243,7 +255,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 	initialize_post_marine_gear_list(human_faction)
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 	if(!hive.living_xeno_queen.client)
-		notify_ghosts("The Bug Hunt Queen is available: off-map and permanently on her ovipositor. Use Join as Xeno to take control.", source = hive.living_xeno_queen)
+		notify_ghosts("The Bug Hunt Queen is available. She is permanently off-map and permanently on her ovipositor. Use Join as Xeno to take control.", source = hive.living_xeno_queen)
 	hive.stored_larva = 0
 	hive.hive_ui.update_all_data()
 	addtimer(CALLBACK(src, PROC_REF(ares_online)), 5 SECONDS)
@@ -259,12 +271,18 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 	shipwide_ai_announcement("[MAIN_AI_SYSTEM]. Online. Good morning, [human_faction == FACTION_UPP ? "comrades" : "marines"].", "[MAIN_AI_SYSTEM] Online", 'sound/AI/ares_online.ogg')
 
 /datum/game_mode/bug_hunt/proc/mission_briefing()
-	var/briefing = "Snake Eaters, this is SOCOM Actual. Intelligence confirms a Class IV xenomorph infestation on [SSmapping.configs[GROUND_MAP].map_name], due to that, Special Operations Command has authorized a full extermination operation."
+	var/briefing
 	if(human_faction == FACTION_UPP)
-		briefing = "Second Platoon, this is Fourth Fleet Command. Intelligence confirms a Class IV xenomorph infestation on [SSmapping.configs[GROUND_MAP].map_name]. The 173rd has orders to eliminate the infestation."
-	briefing += "\n\nYour platoon will conduct an insertion deep into infested territory. There is no civilian presence in the AO, as such, all surface movement is to be considered hostile. Expect contact from the moment you touch down."
-	briefing += "\n\nThe infestation has grown too extensive to eradicate through direct combat alone. As long as the hive cores remain intact, the enemy will continue to replenish its numbers. Locate and destroy all hive cores and return to the [MAIN_SHIP_NAME]."
-	briefing += human_faction == FACTION_UPP ? "\n\nBring your comrades home. Fourth Fleet Command out." : "\n\nGood hunting, Snake Eaters. SOCOM Actual out."
+		briefing = "Comrades, this is Colonel Ganbaatar. I have received orders from the Military Council concerning the situation on [SSmapping.configs[GROUND_MAP].map_name]."
+		briefing += "\n\nThe colony has fallen silent. Our reconnaissance elements have since confirmed the presence of hostile extraterrestrial lifeforms in considerable numbers. The Presidium has declared the entire settlement a quarantine zone."
+		briefing += "\n\nThe responsibility for liquidating this infestation has been entrusted to the Smoldering Sons."
+		briefing += "\n\nIntelligence has identified a number of organic structures responsible for the continued propagation of these creatures. Your platoon will make planetfall, locate and destroy every hive core, and withdraw to the [MAIN_SHIP_NAME] upon completion of your assignment."
+		briefing += "\n\nGlory to the Union. Ganbataar out."
+	else
+		briefing = "Snake Eaters, this is SOCOM Actual. Intelligence confirms a Class IV xenomorph infestation on [SSmapping.configs[GROUND_MAP].map_name], due to that, Special Operations Command has authorized a full extermination operation."
+		briefing += "\n\nYour platoon will conduct an insertion deep into infested territory. There is no civilian presence in the AO, as such, all surface movement is to be considered hostile. Expect contact from the moment you touch down."
+		briefing += "\n\nThe infestation has grown too extensive to eradicate through direct combat alone. As long as the hive cores remain intact, the enemy will continue to replenish its numbers. Locate and destroy all hive cores and return to the [MAIN_SHIP_NAME]."
+		briefing += "\n\nGood hunting, Snake Eaters. SOCOM Actual out."
 	marine_announcement(briefing, human_faction == FACTION_UPP ? "UPP Fourth Fleet Command" : "USCM Special Operations Command", 'sound/AI/commandreport.ogg', human_faction)
 	var/xeno_briefing = "The tallhosts will soon descend upon this world to destroy our hive. Our [hive_core_count] hive cores must be defended, if every core is destroyed, the hive is lost."
 	xeno_briefing += "\n\nEvery sister can summon weeds and walls prior to the talls arrival for free. Prepare your killing grounds."

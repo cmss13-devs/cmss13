@@ -280,7 +280,7 @@
 	. = ..()
 	. += ""
 	if(SSticker.current_state != GAME_STATE_STARTUP)
-		. += "Game Mode: [GLOB.master_mode]"
+		. += "Game Mode: [SSticker.get_mode_name()]"
 
 	if(SSticker.HasRoundStarted())
 		return

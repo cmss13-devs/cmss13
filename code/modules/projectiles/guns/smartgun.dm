@@ -1068,6 +1068,8 @@
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/machineguns.dmi'
 	icon_state = "rfvs37"
 	item_state = "rfvs37"
+	fire_sound = 'sound/weapons/gun_rfvs37.ogg'
+	fire_rattle = null
 	current_mag = /obj/item/ammo_magazine/smartgun/upp
 	mouse_pointer = 'icons/effects/mouse_pointer/upp_smartgun_mouse.dmi'
 	gun_faction = FACTION_UPP
@@ -1084,6 +1086,8 @@
 	icon = /obj/item/weapon/gun/smartgun/upp::icon
 	icon_state = /obj/item/weapon/gun/smartgun/upp::icon_state
 	item_state = /obj/item/weapon/gun/smartgun/upp::item_state
+	fire_sound = /obj/item/weapon/gun/smartgun/upp::fire_sound
+	fire_rattle = /obj/item/weapon/gun/smartgun/upp::fire_rattle
 	current_mag = /obj/item/weapon/gun/smartgun/upp::current_mag
 	mouse_pointer = /obj/item/weapon/gun/smartgun/upp::mouse_pointer
 	gun_faction = FACTION_UPP

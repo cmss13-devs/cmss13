@@ -12,9 +12,6 @@
 				continue
 			var/original_type = ops_product[3]
 			switch(original_type)
-				if(/obj/item/clothing/suit/storage/marine/CIC)
-					ops_product[3] = /obj/item/clothing/suit/storage/marine/faction/UPP/heavy/bug_hunt
-					ops_product[5] = VENDOR_ITEM_REGULAR
 				if(/obj/item/clothing/head/marine/peaked/service)
 					ops_product[1] = "UL3 Armored UPP Peaked Cap"
 					ops_product[3] = /obj/item/clothing/head/uppcap/peaked
@@ -43,8 +40,17 @@
 	else
 		products = deep_copy_list(get_listed_products())
 
+	var/static/list/rifleman_only = list(
+		/obj/item/storage/box/guncase/vp78,
+		/obj/item/ammo_magazine/pistol/vp78,
+		/obj/item/ammo_magazine/pistol/hp,
+		/obj/item/ammo_magazine/pistol/ap,
+		/obj/item/ammo_magazine/smg/m39/ap,
+		/obj/item/ammo_magazine/smg/m39/extended,
+	)
 	var/list/converted = list()
 	var/list/seen = list()
+	var/list/category
 	var/crew_rack = type == /obj/structure/machinery/cm_vending/clothing/vehicle_crew/bug_hunt
 	var/machinegunner_clothing = type == /obj/structure/machinery/cm_vending/clothing/smartgun/bug_hunt
 	for(var/list/product as anything in products)
@@ -58,45 +64,39 @@
 			else if(machinegunner_clothing && product[1] == "BELT")
 				product[1] = "BELT (CHOOSE 1)"
 			product[1] = replacetext(product[1], "CAPTAIN'S", "OFFICER'S")
-			converted += list(product)
+			category = product
 			continue
 		var/original = product[3]
-		if(original == /obj/item/ammo_magazine/rifle/m4ra/ap)
-			switch(type)
-				if(/obj/structure/machinery/cm_vending/gear/leader/bug_hunt)
-					product[1] = "FPA-299 Magazine (12x28mm)"
-					product[3] = /obj/item/ammo_magazine/sniper/svd
-				if(/obj/structure/machinery/cm_vending/clothing/marine/bug_hunt)
-					product[1] = "AG80 AP Magazine (9.7x16mm)"
-					product[3] = /obj/item/ammo_magazine/rifle/ag80/ap
-				else
-					continue
-			converted += list(product)
+		if(original == /obj/item/ammo_magazine/rifle/m4ra/ap && preset.job_title == JOB_SQUAD_MARINE)
+			product[1] = "AG80 AP Magazine (9.7x16mm)"
+			original = /obj/item/ammo_magazine/rifle/ag80/ap
+		else if(original in GLOB.bug_hunt_upp_retired_stock)
 			continue
-		if(original in GLOB.bug_hunt_upp_retired_stock)
-			continue
-		if(original == /obj/item/storage/box/kit/mini_sniper)
-			converted += list(bug_hunt_upp_primary_kit("FPA-299 Marksman Kit (IFF)", /obj/item/weapon/gun/rifle/sniper/svd/iff, /obj/item/ammo_magazine/sniper/svd, product[4]))
+		if(preset.job_title != JOB_SQUAD_MARINE && (original in rifleman_only))
 			continue
 		if(crew_rack)
 			switch(original)
 				if(/obj/item/attachable/stock/m10_solid, /obj/item/attachable/stock/pistol/collapsible, /obj/item/attachable/stock/synth/collapsible, /obj/item/attachable/stock/smg, /obj/item/attachable/stock/rifle)
 					continue
-				if(/obj/item/weapon/gun/pistol/mod88)
-					converted += list(bug_hunt_upp_sidearm_kit("Type 73 Pistol Kit", /obj/item/weapon/gun/pistol/t73, /obj/item/ammo_magazine/pistol/t73, product[4]))
-					continue
-				if(/obj/item/weapon/gun/pistol/vp78)
-					converted += list(bug_hunt_upp_sidearm_kit("NP92 Pistol Kit", /obj/item/weapon/gun/pistol/np92, /obj/item/ammo_magazine/pistol/np92, product[4]))
-					continue
-				if(/obj/item/ammo_magazine/revolver/heavy)
-					converted += list(
-						list("Type-19 Stick Magazine (10mm)", 10, /obj/item/ammo_magazine/smg/pps43, null, VENDOR_ITEM_REGULAR),
-						list("Type-19 Drum Magazine (10mm)", 10, /obj/item/ammo_magazine/smg/pps43/extended, null, VENDOR_ITEM_REGULAR),
-						list("NP92 Magazine (8.6x20mm)", product[2], /obj/item/ammo_magazine/pistol/np92, null, VENDOR_ITEM_REGULAR),
-						list("Type 73 Magazine (10mm)", product[2], /obj/item/ammo_magazine/pistol/t73, null, VENDOR_ITEM_REGULAR),
-					)
+				if(/obj/item/weapon/gun/pistol/mod88, /obj/item/weapon/gun/pistol/vp78)
 					continue
 		if(ispath(original, /obj/item/ammo_magazine/revolver))
+			continue
+		switch(original)
+			if(/obj/item/ammo_magazine/rifle/m41aMK1, /obj/item/ammo_magazine/rifle/extended)
+				continue
+			if(/obj/item/ammo_magazine/shotgun/buckshot, /obj/item/ammo_magazine/shotgun/slugs, /obj/item/ammo_magazine/shotgun/flechette)
+				continue
+		if(category)
+			converted += list(category)
+			category = null
+		if(original == /obj/item/storage/box/kit/mini_sniper)
+			converted += list(bug_hunt_upp_primary_kit("FPA-299 Marksman Kit (IFF)", /obj/item/weapon/gun/rifle/sniper/svd/iff, /obj/item/ammo_magazine/sniper/svd, product[4]))
+			continue
+		if(original == /obj/item/storage/box/guncase/mou53)
+			product[1] = "Type 23 Shotgun Kit"
+			product[3] = list(/obj/item/weapon/gun/shotgun/type23, /obj/item/ammo_magazine/shotgun/heavy/buckshot, /obj/item/ammo_magazine/shotgun/heavy/slug, /obj/item/ammo_magazine/shotgun/heavy/flechette)
+			converted += list(product)
 			continue
 		if(preset.job_title == JOB_SQUAD_SMARTGUN && ispath(original, /obj/item/storage/box/m56a2_system))
 			product[1] = "GSh-7.62 Rotary Machine Gun Kit"
@@ -109,7 +109,10 @@
 			continue
 		if(original == /obj/item/clothing/suit/storage/marine/smartgunner)
 			converted += list(list("COMBAT HARNESS", 0, null, null, null))
-		product[3] = bug_hunt_upp_role_item(original, preset)
+		if(product[2] > 0 && ispath(original, /obj/item/clothing/suit/storage/marine))
+			product[3] = /obj/item/clothing/suit/storage/marine/faction/UPP/heavy
+		else
+			product[3] = bug_hunt_upp_role_item(original, preset)
 		if(crew_rack || type == /obj/structure/machinery/cm_vending/gear/executive_officer/bug_hunt)
 			switch(original)
 				if(/obj/item/attachable/angledgrip)
@@ -142,10 +145,8 @@
 				product[1] = initial(item_type.name)
 			else if(original == /obj/item/storage/box/kit/m41a_kit || ispath(original, /obj/item/storage/box/guncase/m41aMK1))
 				product[1] = "Type 71 Rifle Kit"
-			else if(original == /obj/effect/essentials_set/xo/shotgunpreset)
-				product[1] = "Type 23 Shotgun Kit"
 			else
-				product[1] = "[ispath(original, /obj/item/storage/box/kit/dual_vp78) ? "Dual " : ""]NP92 Pistol Kit"
+				product[1] = "NP92 Pistol Kit"
 		if(ispath(product[3]))
 			var/key = "[product[3]]:[product[4]]"
 			if(key in seen)
@@ -154,44 +155,25 @@
 				continue
 			seen[key] = product
 		converted += list(product)
-		if(product[3] == /obj/item/storage/box/kit/UPP_leader_AR)
-			converted += list(bug_hunt_upp_primary_kit("Type 71-K Commando Kit", /obj/item/weapon/gun/rifle/type71/carbine/commando, /obj/item/ammo_magazine/rifle/type71/ap, product[4]))
-		else if(product[3] == /obj/item/storage/belt/marine/upp/drum_rig)
+		if(product[3] == /obj/item/storage/belt/marine/upp/drum_rig)
 			converted += list(list("Type 41 QYJ-72 Ammunition Rig", 0, /obj/item/storage/belt/marine/upp/machinegunner, MARINE_CAN_BUY_BELT, VENDOR_ITEM_MANDATORY))
 		else if(type == /obj/structure/machinery/cm_vending/gear/engi/bug_hunt && original == /obj/item/storage/belt/gun/brutepack/full)
 			converted += list(list("HJRA-12 Demolition Kit", 0, /obj/effect/essentials_set/bug_hunt_upp_demolition, MARINE_CAN_BUY_ATTACHMENT, VENDOR_ITEM_REGULAR))
 	if(type == /obj/structure/machinery/cm_vending/gear/executive_officer/bug_hunt)
 		converted = list(
 			list("OFFICER'S SIDEARM (CHOOSE 1)", 0, null, null, null),
-			bug_hunt_upp_sidearm_kit("NP92 Pistol Kit", /obj/item/weapon/gun/pistol/np92, /obj/item/ammo_magazine/pistol/np92, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_MANDATORY),
-			bug_hunt_upp_sidearm_kit("NPZ92 Suppressed Pistol Kit", /obj/item/weapon/gun/pistol/np92/suppressed, /obj/item/ammo_magazine/pistol/np92/suppressed, MARINE_CAN_BUY_SECONDARY),
-			bug_hunt_upp_sidearm_kit("Type 73 Pistol Kit", /obj/item/weapon/gun/pistol/t73, /obj/item/ammo_magazine/pistol/t73, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_MANDATORY),
-			bug_hunt_upp_sidearm_kit("Type 74 Officer Pistol Kit", /obj/item/weapon/gun/pistol/t73/leader/standard, /obj/item/ammo_magazine/pistol/t73, MARINE_CAN_BUY_SECONDARY),
-			bug_hunt_upp_sidearm_kit("ZHNK-72 Shrapnel Revolver Kit", /obj/item/weapon/gun/revolver/upp/shrapnel, /obj/item/ammo_magazine/revolver/upp/shrapnel, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_MANDATORY),
+			list("Type 74 Officer Pistol Belt", 0, /obj/item/storage/belt/gun/type47/t73/leader/standard, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_MANDATORY),
+			list("ZHNK-72 Shrapnel Revolver Belt", 0, /obj/item/storage/belt/gun/type47/revolver/shrapnel, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_MANDATORY),
 
 			list("SIDEARM AMMUNITION", 0, null, null, null),
 			list("NP92 Magazine (8.6x20mm)", 15, /obj/item/ammo_magazine/pistol/np92, null, VENDOR_ITEM_REGULAR),
 			list("NP92 Magazine (8.6x20mm, Recent Production)", 15, /obj/item/ammo_magazine/pistol/np92/suppressed, null, VENDOR_ITEM_REGULAR),
 			list("Type 73 Magazine (10mm)", 15, /obj/item/ammo_magazine/pistol/t73, null, VENDOR_ITEM_REGULAR),
 		) + converted
-	else if(type == /obj/structure/machinery/cm_vending/gear/tl/bug_hunt)
-		converted = list(
-			list("SQUAD SERGEANT KIT (CHOOSE 1)", 0, null, null, null),
-			list("Type 71-F Rifle Kit", 0, /obj/item/storage/box/kit/UPP_leader_AR, MARINE_CAN_BUY_KIT, VENDOR_ITEM_REGULAR),
-			bug_hunt_upp_primary_kit("Type 71-K Commando Kit", /obj/item/weapon/gun/rifle/type71/carbine/commando, /obj/item/ammo_magazine/rifle/type71/ap),
-		) + converted
-	else if(type == /obj/structure/machinery/cm_vending/gear/engi/bug_hunt)
-		converted = list(
-			list("SAPPER PRIMARY (CHOOSE 1)", 0, null, null, null),
-			bug_hunt_upp_primary_kit("Type 71 Sapper Kit", /obj/item/weapon/gun/rifle/type71/sapper, /obj/item/ammo_magazine/rifle/type71/ap),
-			bug_hunt_upp_primary_kit("AG80 Sapper Kit", /obj/item/weapon/gun/rifle/ag80, /obj/item/ammo_magazine/rifle/ag80),
-			list("KS-29 Sapper Kit", 0, list(/obj/item/weapon/gun/shotgun/pump/type23, /obj/item/ammo_magazine/shotgun/heavy/buckshot, /obj/item/ammo_magazine/shotgun/heavy/slug, /obj/item/ammo_magazine/shotgun/heavy/flechette), MARINE_CAN_BUY_KIT, VENDOR_ITEM_REGULAR),
-		) + converted
-	else if(type == /obj/structure/machinery/cm_vending/gear/medic || crew_rack)
+	else if(type == /obj/structure/machinery/cm_vending/gear/medic)
 		converted = list(
 			list("COMPACT PRIMARY (CHOOSE 1)", 0, null, null, null),
 			bug_hunt_upp_primary_kit("Type 71-C Carbine Kit", /obj/item/weapon/gun/rifle/type71/carbine, /obj/item/ammo_magazine/rifle/type71),
-			list("Type-19 Submachinegun Case", 0, /obj/item/storage/box/guncase/type19, MARINE_CAN_BUY_KIT, VENDOR_ITEM_REGULAR),
 			bug_hunt_upp_primary_kit("PPZ-49/64 Submachinegun Kit", /obj/item/weapon/gun/smg/bizon/upp, /obj/item/ammo_magazine/smg/bizon),
 		) + converted
 	return converted
@@ -250,9 +232,6 @@
 /proc/bug_hunt_upp_primary_kit(label, weapon, magazine, category = MARINE_CAN_BUY_KIT)
 	return list(label, 0, list(weapon, magazine, magazine, magazine, magazine), category, VENDOR_ITEM_REGULAR)
 
-/proc/bug_hunt_upp_sidearm_kit(label, weapon, magazine, category, priority = VENDOR_ITEM_REGULAR)
-	return list(label, 0, list(weapon, magazine, magazine, magazine), category, priority)
-
 /proc/bug_hunt_upp_command_gear()
 	return list(
 		list("COMMANDER'S PRIMARY (CHOOSE 1)", 0, null, null, null),
@@ -266,7 +245,6 @@
 		list("Command Pouch", 0, /obj/item/storage/pouch/pistol/command, MARINE_CAN_BUY_SPECIALIZATION, VENDOR_ITEM_REGULAR),
 
 		list("PRIMARY AMMUNITION", 0, null, null, null),
-		list("Type 71 Magazine (10x27mm)", 20, /obj/item/ammo_magazine/rifle/type71, null, VENDOR_ITEM_REGULAR),
 		list("Type 71 AP Magazine (10x27mm)", 20, /obj/item/ammo_magazine/rifle/type71/ap, null, VENDOR_ITEM_REGULAR),
 		list("RFVS37 Smartgun Drum", 20, /obj/item/ammo_magazine/smartgun/upp, null, VENDOR_ITEM_REGULAR),
 
@@ -279,7 +257,6 @@
 		list("G2 Electroshock Grenade Packet", 15, /obj/item/storage/box/packet/sebb, null, VENDOR_ITEM_REGULAR),
 
 		list("HELMET VISORS", 0, null, null, null),
-		list("UPP Squad Optic", 10, /obj/item/device/helmet_visor/upp, null, VENDOR_ITEM_REGULAR),
 		list("Night Vision Visor", 10, /obj/item/device/helmet_visor/night_vision, null, VENDOR_ITEM_REGULAR),
 		list("Advanced Medical Optic", 5, /obj/item/device/helmet_visor/medical/advanced, null, VENDOR_ITEM_REGULAR),
 		list("Welding Visor", 5, /obj/item/device/helmet_visor/welding_visor, null, VENDOR_ITEM_REGULAR),
@@ -387,17 +364,13 @@
 			return /obj/item/clothing/head/uppcap/ushanka
 	if(ispath(item, /obj/item/clothing/accessory/patch/forecon) || ispath(item, /obj/item/clothing/accessory/patch/falcon))
 		return /obj/item/clothing/accessory/patch/upp/airborne
-	if(role == JOB_SYNTH && ispath(item, /obj/item/clothing/suit/storage/marine))
-		return /obj/item/clothing/suit/storage/marine/faction/UPP/support/synth
-	if(ispath(item, /obj/item/clothing/suit/storage/marine/light))
-		return /obj/item/clothing/suit/storage/marine/faction/UPP/support/naval
-	if(ispath(item, /obj/item/clothing/suit/storage/marine/smartgunner))
-		return /obj/item/clothing/suit/storage/marine/faction/UPP/heavy/smartgunner/naval
-	if(ispath(item, /obj/item/clothing/suit/storage/marine/heavy))
-		return /obj/item/clothing/suit/storage/marine/faction/UPP/heavy/bug_hunt
-	if(ispath(item, /obj/item/clothing/suit/storage/marine/CIC))
-		return /obj/item/clothing/suit/storage/marine/faction/UPP/kapitan
-	if(ispath(item, /obj/item/clothing/suit/storage/marine/medium) || ispath(item, /obj/item/clothing/suit/storage/marine/tanker))
+	if(ispath(item, /obj/item/clothing/suit/storage/marine))
+		if(role == JOB_SYNTH)
+			return /obj/item/clothing/suit/storage/marine/faction/UPP/support/synth
+		if(ispath(item, /obj/item/clothing/suit/storage/marine/light))
+			return /obj/item/clothing/suit/storage/marine/faction/UPP/support/naval
+		if(ispath(item, /obj/item/clothing/suit/storage/marine/smartgunner))
+			return /obj/item/clothing/suit/storage/marine/faction/UPP/heavy/smartgunner/naval
 		return /obj/item/clothing/suit/storage/marine/faction/UPP/naval
 	if(ispath(item, /obj/item/device/radio/headset/almayer) || ispath(item, /obj/item/device/radio/headset/distress/forecon))
 		return preset.get_bug_hunt_upp_headset()
@@ -461,38 +434,26 @@
 		return /obj/item/storage/box/packet/high_explosive/upp
 	if(item == /obj/item/storage/box/packet/phosphorus)
 		return /obj/item/storage/box/packet/phosphorus/upp
-	if(ispath(item, /obj/item/storage/box/kit/m41aMK1_kit) || ispath(item, /obj/item/storage/box/guncase/m41aMK1AP))
-		return /obj/item/storage/box/kit/UPP_leader_AR
+	if(ispath(item, /obj/item/storage/box/guncase/m41aMK1AP))
+		return /obj/item/storage/box/kit/type71_commando
+	if(item == /obj/effect/essentials_set/xo/shotgunpreset)
+		return /obj/item/storage/box/kit/type23
 	if(ispath(item, /obj/item/storage/box/guncase/m41aMK1))
 		return list(/obj/item/weapon/gun/rifle/type71, /obj/item/ammo_magazine/rifle/type71/ap, /obj/item/ammo_magazine/rifle/type71/ap, /obj/item/ammo_magazine/rifle/type71/ap)
 	if(item == /obj/item/storage/box/kit/m41a_kit)
 		return list(/obj/item/weapon/gun/rifle/type71, /obj/item/ammo_magazine/rifle/type71, /obj/item/ammo_magazine/rifle/type71, /obj/item/ammo_magazine/rifle/type71)
-	if(item == /obj/effect/essentials_set/xo/shotgunpreset)
-		return list(/obj/item/weapon/gun/shotgun/type23, /obj/item/ammo_magazine/shotgun/heavy/buckshot, /obj/item/ammo_magazine/shotgun/heavy/slug, /obj/item/ammo_magazine/shotgun/heavy/flechette)
-	if(item == /obj/item/storage/box/guncase/m10_custom_kit)
-		return /obj/item/storage/box/guncase/type19
-	if(ispath(item, /obj/item/storage/box/kit/dual_vp78))
-		return list(/obj/item/weapon/gun/pistol/np92, /obj/item/weapon/gun/pistol/np92, /obj/item/ammo_magazine/pistol/np92, /obj/item/ammo_magazine/pistol/np92, /obj/item/ammo_magazine/pistol/np92, /obj/item/ammo_magazine/pistol/np92)
+	if(item == /obj/item/storage/box/guncase/m2c)
+		return /obj/item/storage/box/guncase/t37
 	if(item == /obj/item/storage/box/guncase/vp78)
 		return list(/obj/item/weapon/gun/pistol/np92, /obj/item/ammo_magazine/pistol/np92, /obj/item/ammo_magazine/pistol/np92, /obj/item/ammo_magazine/pistol/np92)
 	if(ispath(item, /obj/item/ammo_magazine/rifle/m41aMK1/ap) || item == /obj/item/ammo_magazine/rifle/ap)
 		return /obj/item/ammo_magazine/rifle/type71/ap
-	if(ispath(item, /obj/item/ammo_magazine/rifle/m41aMK1) || item == /obj/item/ammo_magazine/rifle || item == /obj/item/ammo_magazine/rifle/extended)
-		return /obj/item/ammo_magazine/rifle/type71
 	if(ispath(item, /obj/item/ammo_magazine/smartgun))
 		return /obj/item/ammo_magazine/smartgun/upp
 	if(ispath(item, /obj/item/ammo_magazine/smg/m39))
 		return /obj/item/ammo_magazine/smg/bizon
-	if(ispath(item, /obj/item/ammo_magazine/pistol/m10))
-		return /obj/item/ammo_magazine/smg/pps43/extended
 	if(ispath(item, /obj/item/ammo_magazine/pistol/deagle) || ispath(item, /obj/item/ammo_magazine/pistol/m1911))
 		return /obj/item/ammo_magazine/pistol/t73
-	if(item == /obj/item/ammo_magazine/shotgun/buckshot)
-		return /obj/item/ammo_magazine/shotgun/heavy/buckshot
-	if(item == /obj/item/ammo_magazine/shotgun/slugs || item == /obj/item/ammo_magazine/shotgun)
-		return /obj/item/ammo_magazine/shotgun/heavy/slug
-	if(item == /obj/item/ammo_magazine/shotgun/flechette)
-		return /obj/item/ammo_magazine/shotgun/heavy/flechette
 	if(item == /obj/item/ammo_magazine/pistol || ispath(item, /obj/item/ammo_magazine/pistol/hp) || ispath(item, /obj/item/ammo_magazine/pistol/ap) || ispath(item, /obj/item/ammo_magazine/pistol/vp78))
 		return /obj/item/ammo_magazine/pistol/np92
 	return item

@@ -84,7 +84,6 @@
 				products += list(
 					list("6B90 Naval Infantry Armor", floor(scale * 10), /obj/item/clothing/suit/storage/marine/faction/UPP/naval, VENDOR_ITEM_REGULAR),
 					list("6B72-03 Light Armor", floor(scale * 10), /obj/item/clothing/suit/storage/marine/faction/UPP/support/naval, VENDOR_ITEM_REGULAR),
-					list("UH7 Heavy Plated Armor", floor(scale * 10), /obj/item/clothing/suit/storage/marine/faction/UPP/heavy/bug_hunt, VENDOR_ITEM_REGULAR),
 					list("6B82 Naval Infantry Helmet", floor(scale * 10), /obj/item/clothing/head/helmet/marine/veteran/UPP/naval, VENDOR_ITEM_REGULAR),
 					um4_helmet,
 					list("UM4-V Helmet", floor(scale * 10), /obj/item/clothing/head/helmet/marine/veteran/UPP/engi, VENDOR_ITEM_REGULAR),

@@ -1,4 +1,8 @@
 GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
+	/obj/item/storage/box/kit/m41aMK1_kit/forecon,
+	/obj/item/storage/box/kit/dual_vp78,
+	/obj/item/storage/box/guncase/m10_custom_kit,
+	/obj/item/ammo_magazine/pistol/m10/extended,
 	/obj/item/storage/box/guncase/smartpistol,
 	/obj/item/ammo_magazine/pistol/smart,
 	/obj/item/ammo_box/magazine/su6,
@@ -18,12 +22,10 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		/obj/item/weapon/gun/rifle/m4ra = /obj/item/weapon/gun/rifle/ag80,
 		/obj/item/weapon/gun/smg/m39 = /obj/item/weapon/gun/smg/bizon/upp,
 		/obj/item/weapon/gun/shotgun/pump/m37a = /obj/item/weapon/gun/shotgun/pump/type23,
-		/obj/item/weapon/gun/pistol/m1911/socom = /obj/item/weapon/gun/pistol/np92/suppressed,
 		/obj/item/weapon/gun/pistol/m10 = /obj/item/weapon/gun/pistol/np92,
 		/obj/item/weapon/gun/pistol/mod88 = /obj/item/weapon/gun/pistol/np92/suppressed,
 		/obj/item/weapon/gun/pistol/m4a3 = /obj/item/weapon/gun/pistol/t73,
 		/obj/item/weapon/gun/revolver/m44 = /obj/item/weapon/gun/revolver/upp,
-		/obj/item/storage/box/guncase/m10_custom_kit = /obj/item/storage/box/guncase/type19,
 		/obj/item/storage/box/guncase/m41aMK1 = /obj/item/weapon/gun/rifle/type71/carbine,
 		/obj/item/storage/box/guncase/lmg = /obj/item/storage/box/guncase/pkp,
 		/obj/item/storage/box/guncase/m2c = /obj/item/storage/box/guncase/t37,
@@ -36,7 +38,6 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		/obj/item/ammo_magazine/shotgun/buckshot = /obj/item/ammo_magazine/shotgun/heavy/buckshot,
 		/obj/item/ammo_magazine/shotgun/slugs = /obj/item/ammo_magazine/shotgun/heavy/slug,
 		/obj/item/ammo_magazine/shotgun/flechette = /obj/item/ammo_magazine/shotgun/heavy/flechette,
-		/obj/item/ammo_magazine/pistol/m1911 = /obj/item/ammo_magazine/pistol/np92/suppressed,
 		/obj/item/ammo_magazine/pistol/m10 = /obj/item/ammo_magazine/pistol/np92,
 		/obj/item/ammo_magazine/pistol = /obj/item/ammo_magazine/pistol/t73,
 		/obj/item/ammo_magazine/revolver = /obj/item/ammo_magazine/revolver/upp,
@@ -86,6 +87,8 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 	)
 
 	var/static/list/omitted = list(
+		/obj/item/weapon/gun/pistol/m1911/socom,
+		/obj/item/ammo_magazine/pistol/m1911,
 		/obj/item/storage/box/guncase/vp78,
 		/obj/item/storage/box/guncase/mou53,
 		/obj/item/ammo_magazine/pistol/vp78,
@@ -96,7 +99,6 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		/obj/item/ammo_magazine/smg/m39/extended,
 		/obj/item/ammo_magazine/pistol/ap,
 		/obj/item/ammo_magazine/pistol/hp,
-		/obj/item/ammo_magazine/pistol/m10/extended,
 		/obj/item/attachable/stock/m10_solid,
 		/obj/item/attachable/stock/pistol/collapsible,
 		/obj/item/attachable/stock/smg/collapsible/brace,
@@ -168,8 +170,6 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 /proc/bug_hunt_upp_support_ammunition(scale)
 	return list(
 		list("SUPPORT AMMUNITION", -1, null, null),
-		list("Type-19 Stick Magazine (10mm)", 2 * floor(scale * 3), /obj/item/ammo_magazine/smg/pps43, VENDOR_ITEM_REGULAR),
-		list("Type-19 Drum Magazine (10mm)", floor(scale), /obj/item/ammo_magazine/smg/pps43/extended, VENDOR_ITEM_REGULAR),
 		list("QYJ-72 Ammunition Belt (12x28mm)", floor(scale * 8), /obj/item/ammo_magazine/pkp, VENDOR_ITEM_REGULAR),
 		list("M240 Incinerator Tank", floor(scale * 3), /obj/item/ammo_magazine/flamer_tank, VENDOR_ITEM_REGULAR),
 	)
@@ -194,8 +194,6 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		list("GSh-7.62 Drum", floor(scale * 8), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
 		list("AG80 Magazine (9.7x16mm)", floor(scale * 10), /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR),
 		list("NP92 Magazine (8.6x20mm, Recent Production)", floor(scale * 50), /obj/item/ammo_magazine/pistol/np92/suppressed, VENDOR_ITEM_REGULAR),
-		list("Type-19 Stick Magazine (10mm)", floor(scale * 12), /obj/item/ammo_magazine/smg/pps43, VENDOR_ITEM_REGULAR),
-		list("Type-19 Drum Magazine (10mm)", floor(scale), /obj/item/ammo_magazine/smg/pps43/extended, VENDOR_ITEM_REGULAR),
 		list("Box of Buckshot Shells (12g)", floor(scale * 5), /obj/item/ammo_magazine/shotgun/buckshot, VENDOR_ITEM_REGULAR),
 		list("Box of Shotgun Slugs (12g)", floor(scale * 5), /obj/item/ammo_magazine/shotgun/slugs, VENDOR_ITEM_REGULAR),
 		list("Box of Flechette Shells (12g)", floor(scale * 3), /obj/item/ammo_magazine/shotgun/flechette, VENDOR_ITEM_REGULAR),
@@ -205,6 +203,4 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 	return bug_hunt_upp_armory_products(scale, products) + list(
 		list("SUPPORT AMMUNITION", -1, null, null),
 		list("GSh-7.62 Drum", floor(scale * 4), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
-		list("Type-19 Stick Magazine (10mm)", floor(scale * 6), /obj/item/ammo_magazine/smg/pps43, VENDOR_ITEM_REGULAR),
-		list("Type-19 Drum Magazine (10mm)", floor(scale), /obj/item/ammo_magazine/smg/pps43/extended, VENDOR_ITEM_REGULAR),
 	)

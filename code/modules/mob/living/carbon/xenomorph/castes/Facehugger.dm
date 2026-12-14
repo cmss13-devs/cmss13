@@ -120,7 +120,7 @@
 	if(QDELETED(src))
 		return
 
-	if(!aghosted)
+	if(!aghosted && !client && !disconnect_gib_timer)
 		gib()
 
 /mob/living/carbon/xenomorph/facehugger/update_icons()

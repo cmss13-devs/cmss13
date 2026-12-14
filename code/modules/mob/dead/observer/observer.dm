@@ -1101,6 +1101,14 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		if("Cancel")
 			return
 
+/mob/dead/observer/proc/check_xeno_respawn_delay(respawn_delay = SSticker.mode.get_xeno_respawn_delay(), silent = FALSE, allow_admin_bypass = TRUE)
+	var/time_left = timeofdeath + respawn_delay - world.time
+	if(time_left <= 0 || bypass_time_of_death_checks || (allow_admin_bypass && check_client_rights(client, R_ADMIN, FALSE)))
+		return TRUE
+	if(!silent)
+		to_chat(src, SPAN_WARNING("You must wait [DisplayTimeText(time_left)] before rejoining as a xenomorph."))
+	return FALSE
+
 /mob/dead/verb/join_as_alien()
 	set category = "Ghost.Join"
 	set name = "Join as Xeno"

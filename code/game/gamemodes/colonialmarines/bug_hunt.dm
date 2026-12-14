@@ -10,7 +10,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 	static_comms_amount = 0
 	latejoin_larva_drop = 0
 	latejoin_larva_drop_early = 0
-	xeno_respawn_delay = 60 SECONDS
+	xeno_respawn_delay = 30 SECONDS
 	role_mappings = list(
 		/datum/job/command/commander/bug_hunt = JOB_CO,
 		/datum/job/command/executive/bug_hunt = JOB_XO,
@@ -116,6 +116,25 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 			human_count++
 	return human_count
 
+/datum/game_mode/bug_hunt/proc/get_xeno_join_warning()
+	var/human_count = count_humans_for_xeno_cap()
+	if(!human_count)
+		return
+	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
+	var/xeno_count = hive.get_real_total_xeno_count()
+	if(human_count > xeno_count * 8)
+		return "danger"
+	if(human_count >= xeno_count * 6)
+		return "caution"
+
+/datum/game_mode/bug_hunt/get_xeno_respawn_delay(mob/living/carbon/xenomorph/xeno)
+	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
+		var/turf/location = SSinterior.get_exterior_turf(human)
+		for(var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core in location?.linked_pylons)
+			if(core.node?.is_in_range(location))
+				return 10 SECONDS
+	return xeno_respawn_delay
+
 /datum/game_mode/bug_hunt/check_xeno_late_join(mob/xeno_candidate, check_population = FALSE)
 	if(SSticker.current_state != GAME_STATE_PLAYING || !xeno_candidate?.client || !..() || round_finished)
 		return FALSE
@@ -134,6 +153,8 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 	if(!isobserver(xeno_candidate) || !check_xeno_late_join(xeno_candidate))
 		return FALSE
 	var/mob/dead/observer/observer = xeno_candidate
+	if(!observer.check_xeno_respawn_delay())
+		return FALSE
 	observer.client.prefs.be_special |= BE_ALIEN
 	observer.admin_larva_protection = FALSE
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
@@ -150,7 +171,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 	if(!length(castes))
 		return FALSE
 	var/caste_choice = tgui_input_list(xeno_candidate, "Choose a caste.", "Join as Xeno", castes, timeout = 10 SECONDS, theme = "hive_status")
-	if(!caste_choice)
+	if(!caste_choice || !observer.check_xeno_respawn_delay())
 		return FALSE
 	if(caste_choice == queen_option)
 		if(QDELETED(queen) || queen.client || queen.stat == DEAD || !check_xeno_late_join(xeno_candidate) || !(xeno_candidate in get_alien_candidates(hive, sorted = FALSE)))
@@ -174,7 +195,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 	for(var/obj/effect/alien/resin/special/pylon/core/spawn_core as anything in cores)
 		core_choices[avoid_assoc_duplicate_keys(get_area_name(spawn_core), area_name_counts)] = spawn_core
 	var/core_choice = tgui_input_list(xeno_candidate, "Choose a hive core to spawn at.", "Join as Xeno", core_choices, timeout = 10 SECONDS, theme = "hive_status")
-	if(!core_choice)
+	if(!core_choice || !observer.check_xeno_respawn_delay())
 		return FALSE
 	var/obj/effect/alien/resin/special/pylon/core/core = core_choices[core_choice]
 	if(QDELETED(core) || !check_xeno_late_join(xeno_candidate, check_population = TRUE) || !(xeno_candidate in get_alien_candidates(hive, sorted = FALSE)))

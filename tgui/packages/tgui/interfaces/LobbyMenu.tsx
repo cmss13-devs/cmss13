@@ -41,6 +41,7 @@ type LobbyData = {
 
   survivor_replace_uscm: BooleanLike;
   human_faction?: string;
+  xeno_join_warning?: 'caution' | 'danger';
   upp_enabled: BooleanLike;
   xenomorph_enabled: BooleanLike;
   predator_enabled: BooleanLike;
@@ -125,7 +126,14 @@ export const LobbyMenu = () => {
           </Stack>
           <Stack justify="center">
             <Stack.Item>
-              <Button onClick={() => act('confirm')}>Confirm</Button>
+              <Button
+                onClick={() => {
+                  setModal(false);
+                  act('confirm');
+                }}
+              >
+                Confirm
+              </Button>
             </Stack.Item>
           </Stack>
         </Box>
@@ -313,6 +321,7 @@ const LobbyButtons = (props: {
     upp_enabled,
     survivor_replace_uscm,
     human_faction,
+    xeno_join_warning,
     tutorials_ready,
     xenomorph_enabled,
   } = data;
@@ -511,7 +520,15 @@ const LobbyButtons = (props: {
                 <Stack.Item grow>
                   <LobbyButton
                     index={7}
-                    icon="viruses"
+                    color={xeno_join_warning}
+                    icon={
+                      xeno_join_warning === 'danger'
+                        ? 'triangle-exclamation'
+                        : 'viruses'
+                    }
+                    tooltip={
+                      xeno_join_warning && 'The hive needs more xenomorphs.'
+                    }
                     disabled={!!round_starting}
                     onClick={() => act('late_join_xeno')}
                   >

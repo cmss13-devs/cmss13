@@ -593,6 +593,9 @@ Additional game mode variables.
 	new_xeno.roundstart_picked = TRUE
 	new_xeno.setup_xeno_stats()
 
+/datum/game_mode/proc/get_xeno_respawn_delay(mob/living/carbon/xenomorph/xeno)
+	return islarva(xeno) ? XENO_JOIN_DEAD_LARVA_TIME : xeno_respawn_delay
+
 /datum/game_mode/proc/check_xeno_late_join(mob/xeno_candidate)
 	if(jobban_isbanned(xeno_candidate, JOB_XENOMORPH)) // User is jobbanned
 		to_chat(xeno_candidate, SPAN_WARNING("You are banned from playing aliens and cannot spawn as a xenomorph."))
@@ -726,25 +729,15 @@ Additional game mode variables.
 			to_chat(xeno_candidate, SPAN_WARNING("You cannot join if the xenomorph is in critical condition or unconscious."))
 			return FALSE
 
-		var/required_leave_time = XENO_LEAVE_TIMER
-		var/required_dead_time = XENO_JOIN_DEAD_TIME
-		if(islarva(new_xeno))
-			required_leave_time = XENO_LEAVE_TIMER_LARVA
-			required_dead_time = XENO_JOIN_DEAD_LARVA_TIME
+		var/required_leave_time = islarva(new_xeno) ? XENO_LEAVE_TIMER_LARVA : XENO_LEAVE_TIMER
 
 		if(new_xeno.away_timer < required_leave_time)
 			var/to_wait = required_leave_time - new_xeno.away_timer
 			to_chat(xeno_candidate, SPAN_WARNING("That player hasn't been away long enough. Please wait [to_wait] second\s longer."))
 			return FALSE
 
-		if(!xeno_bypass_timer)
-			var/deathtime = world.time - xeno_candidate.timeofdeath
-			if(istype(xeno_candidate, /mob/new_player))
-				deathtime = INFINITY //so new players don't have to wait to latejoin as xeno in the round's first 5 mins.
-			if(deathtime < required_dead_time && !candidate_observer.bypass_time_of_death_checks && !check_client_rights(xeno_candidate.client, R_ADMIN, FALSE))
-				to_chat(xeno_candidate, SPAN_WARNING("You have been dead for [DisplayTimeText(deathtime)]."))
-				to_chat(xeno_candidate, SPAN_WARNING("You must wait at least [required_dead_time / 600] minute\s before rejoining the game!"))
-				return FALSE
+		if(!xeno_bypass_timer && candidate_observer && !candidate_observer.check_xeno_respawn_delay(get_xeno_respawn_delay(new_xeno)))
+			return FALSE
 
 		if(tgui_alert(xeno_candidate, "Are you sure you want to transfer yourself into [new_xeno]?", "Confirm Transfer", list("Yes", "No")) != "Yes")
 			return FALSE

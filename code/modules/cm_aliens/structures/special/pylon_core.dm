@@ -18,6 +18,7 @@
 	var/damaged = FALSE
 	var/plasma_stored = 0
 	var/plasma_required_to_repair = 1000
+	var/repair_spawn_delay = 0
 
 	protection_level = TURF_PROTECTION_CAS
 
@@ -93,6 +94,11 @@
 	var/can_repair = damaged || health < maxhealth
 	if(!can_repair)
 		to_chat(xeno, SPAN_XENONOTICE("\The [name] is in good condition, you don't need to repair it."))
+		return
+
+	var/time_left = xeno.creation_time + repair_spawn_delay - world.time
+	if(time_left > 0)
+		to_chat(xeno, SPAN_XENOWARNING("We must wait [DisplayTimeText(time_left)] before repairing \the [src]."))
 		return
 
 	to_chat(xeno, SPAN_XENONOTICE("We begin adding the plasma to \the [name] to repair it."))
@@ -248,6 +254,7 @@
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt
 	health = 6000
+	repair_spawn_delay = 20 SECONDS
 	cover_range = WEED_RANGE_CORE * 1.5
 	node_type = /obj/effect/alien/weeds/node/pylon/core/bug_hunt
 	var/attack_announced = FALSE

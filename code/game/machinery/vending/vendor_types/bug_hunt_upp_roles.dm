@@ -61,9 +61,16 @@
 			converted += list(product)
 			continue
 		var/original = product[3]
-		if(type == /obj/structure/machinery/cm_vending/gear/leader/bug_hunt && original == /obj/item/ammo_magazine/rifle/m4ra/ap)
-			product[1] = "FPA-299 Magazine (12x28mm)"
-			product[3] = /obj/item/ammo_magazine/sniper/svd
+		if(original == /obj/item/ammo_magazine/rifle/m4ra/ap)
+			switch(type)
+				if(/obj/structure/machinery/cm_vending/gear/leader/bug_hunt)
+					product[1] = "FPA-299 Magazine (12x28mm)"
+					product[3] = /obj/item/ammo_magazine/sniper/svd
+				if(/obj/structure/machinery/cm_vending/clothing/marine/bug_hunt)
+					product[1] = "AG80 AP Magazine (9.7x16mm)"
+					product[3] = /obj/item/ammo_magazine/rifle/ag80/ap
+				else
+					continue
 			converted += list(product)
 			continue
 		if(original in GLOB.bug_hunt_upp_retired_stock)

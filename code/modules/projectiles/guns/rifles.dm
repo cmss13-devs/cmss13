@@ -1883,10 +1883,12 @@
 
 /obj/item/weapon/gun/rifle/type71/carbine/commando
 	name = "\improper Type 71-K 'Commando' pulse carbine"
-	desc = "A much rarer variant of the Type 71, this version contains an integrated suppressor, integrated scope, IFF capable targetting system, and extensive fine-tuning. Many parts have been replaced, filed down, and improved upon. As a result, this variant is rarely seen outside of commando units."
+	desc = "This finely tuned variant of the Type 71 features an integrated suppressor, scope, and magnetic harness, along with an IFF-capable targeting system. Many parts have been replaced, filed down, and improved upon. As a result, this variant is rarely seen outside of commando units."
 	desc_lore = "The Type 71-K is the newest, and most rare variant of the Type 71. Issued sparingly to commando and special forces units throughout the entire UPPAC, the Type 71-K features several improvements over both the Type 71-C and standard Type 71; such as an integrated suppressor, superior accuracy and fire-rate, a computerised tracking system, an attached low-power scope for precise shots, superior reliability(when properly maintained) whilst at the same time remaining lighter than the standard Type 71 rifle by use of several lighter and cut down parts."
 	icon_state = "type73"
 	item_state = "type73"
+	unacidable = TRUE
+	auto_retrieval_slot = WEAR_J_STORE
 
 	pixel_x = -2
 	hud_offset = -2

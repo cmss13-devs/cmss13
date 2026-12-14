@@ -102,13 +102,17 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 /datum/game_mode/bug_hunt/proc/is_platoon_survivor(mob/living/carbon/human/human)
 	return human.faction == human_faction && !iszombie(human) && !human.hivenumber && !HAS_TRAIT(human, TRAIT_NESTED)
 
-/datum/game_mode/bug_hunt/proc/count_groundside_humans()
+/datum/game_mode/bug_hunt/proc/count_humans_for_xeno_cap()
+	var/list/counted_levels = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+	if(!SSobjectives.first_drop_complete)
+		counted_levels += SSmapping.levels_by_any_trait(list(ZTRAIT_MARINE_MAIN_SHIP, ZTRAIT_RESERVED))
+
 	var/human_count = 0
 	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
 		if(!is_platoon_survivor(human))
 			continue
 		var/turf/location = SSinterior.get_exterior_turf(human)
-		if(is_ground_level(location?.z) && !istype(location, /turf/open/space))
+		if((location?.z in counted_levels) && !istype(location, /turf/open/space))
 			human_count++
 	return human_count
 
@@ -117,11 +121,12 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(FACTION_MARINE, FACTION_UPP))
 		return FALSE
 	if(check_population)
 		var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
-		var/human_count = count_groundside_humans()
+		var/human_count = count_humans_for_xeno_cap()
 		var/xeno_count = hive.get_real_total_xeno_count()
 		var/xeno_limit = get_xeno_population_limit(human_count)
 		if(xeno_count >= xeno_limit)
-			to_chat(xeno_candidate, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorphs for [human_count] living [human_faction == FACTION_UPP ? "UPP personnel" : "marines"] on the ground."))
+			var/location = SSobjectives.first_drop_complete ? "on the ground" : "in the platoon"
+			to_chat(xeno_candidate, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorphs for [human_count] living [human_faction == FACTION_UPP ? "UPP personnel" : "marines"] [location]."))
 			return FALSE
 	return TRUE
 

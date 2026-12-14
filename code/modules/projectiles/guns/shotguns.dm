@@ -1432,7 +1432,10 @@ can cause issues with ammo types getting mixed up during the burst.
 	item_state = "type23_wood"
 	fire_sound = 'sound/weapons/gun_type23.ogg'
 	current_mag = /obj/item/ammo_magazine/internal/shotgun/type23
-	attachable_allowed = list(/obj/item/attachable/stock/type23/wood)
+	attachable_allowed = list(
+		/obj/item/attachable/magnetic_harness,
+		/obj/item/attachable/stock/type23/wood,
+	)
 	starting_attachment_types = list(/obj/item/attachable/stock/type23/wood)
 	map_specific_decoration = FALSE
 	gauge = "8g"
@@ -1443,7 +1446,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	AddElement(/datum/element/corp_label/norcomm)
 
 /obj/item/weapon/gun/shotgun/pump/type23/set_gun_attachment_offsets()
-	attachable_offset = list("stock_x" = 16, "stock_y" = 15)
+	attachable_offset = list("rail_x" = 10, "rail_y" = 20, "stock_x" = 16, "stock_y" = 15)
 
 /obj/item/weapon/gun/shotgun/pump/type23/set_gun_config_values()
 	..()

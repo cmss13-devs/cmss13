@@ -248,9 +248,12 @@
 	var/shot_delay
 	if(flags_gun_features & GUN_SPECIALIST)
 		shot_delay = deployed ? FIRE_DELAY_TIER_12 : FIRE_DELAY_TIER_SMG
+		recoil = deployed ? RECOIL_AMOUNT_TIER_5 : RECOIL_OFF
 		damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_4
 	else
 		shot_delay = deployed ? FIRE_DELAY_TIER_SMG : FIRE_DELAY_TIER_LMG
+		// Cancel the folded bipod's recoil so point-blank fire doesn't shake the camera.
+		recoil = deployed ? RECOIL_AMOUNT_TIER_5 : -RECOIL_AMOUNT_TIER_5
 	set_fire_delay(shot_delay)
 	set_burst_amount(BURST_AMOUNT_TIER_6)
 	set_burst_delay(shot_delay)
@@ -260,7 +263,6 @@
 	scatter = SCATTER_AMOUNT_TIER_9
 	burst_scatter_mult = SCATTER_AMOUNT_TIER_8
 	scatter_unwielded = SCATTER_AMOUNT_TIER_10
-	recoil = !deployed && (flags_gun_features & GUN_SPECIALIST) ? RECOIL_OFF : RECOIL_AMOUNT_TIER_5
 	empty_sound = 'sound/weapons/gun_empty.ogg'
 
 /obj/item/weapon/gun/pkp/clicked(mob/user, list/mods)

@@ -151,10 +151,6 @@
 "ap" = (
 /turf/open/floor/corsat/plate,
 /area/caperiver/oob)
-"aq" = (
-/obj/structure/reagent_dispensers/tank/water,
-/turf/open/floor/almayer/cargo,
-/area/forward_base/serica/engineering/storage)
 "ar" = (
 /obj/structure/machinery/light/red{
 	light_color = "#BB3F3F";
@@ -368,7 +364,9 @@
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/squads/upper)
 "aT" = (
-/obj/structure/closet/secure_closet/guncabinet,
+/obj/structure/closet/secure_closet/guncabinet{
+	density = 0
+	},
 /obj/item/ammo_box/magazine/shotgun/buckshot,
 /obj/item/ammo_box/magazine/shotgun/buckshot,
 /obj/item/ammo_box/magazine/shotgun/flechette,
@@ -389,9 +387,6 @@
 /obj/item/storage/belt/shotgun/black,
 /obj/item/storage/belt/shotgun/black,
 /obj/item/storage/belt/shotgun/black,
-/obj/structure/machinery/light/red{
-	light_color = "#BB3F3F"
-	},
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/shipboard/security)
 "aU" = (
@@ -487,16 +482,24 @@
 /turf/open/floor/almayer/mono,
 /area/forward_base/serica/squads/req)
 "bh" = (
-/obj/structure/barricade/handrail{
-	dir = 4
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/structure/window/reinforced{
+	dir = 8
 	},
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/extinguisher_cabinet{
-	pixel_y = 26
+/obj/item/storage/box/ids{
+	pixel_x = 39;
+	pixel_y = 20
 	},
-/obj/structure/largecrate/random/barrel/yellow,
-/turf/open/floor/almayer/plating_striped/east,
-/area/forward_base/serica/hallways/deck1)
+/obj/item/storage/box/flashbangs{
+	pixel_x = -3;
+	pixel_y = 6
+	},
+/obj/item/storage/box/handcuffs{
+	pixel_y = -1;
+	pixel_x = -1
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/living/briefing)
 "bi" = (
 /obj/structure/closet/radiation,
 /turf/open/floor/almayer/cargo,
@@ -564,34 +567,6 @@
 /obj/structure/blocker/invisible_wall,
 /turf/open/floor/almayer_hull/outerhull_dir/northeast,
 /area/caperiver/oob)
-"bp" = (
-/obj/structure/closet/crate,
-/obj/item/stack/sheet/mineral/phoron/medium_stack{
-	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
-	},
-/obj/item/stack/sheet/mineral/phoron/medium_stack{
-	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
-	},
-/obj/item/stack/sheet/mineral/phoron/medium_stack{
-	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
-	},
-/obj/item/stack/sheet/mineral/phoron/medium_stack{
-	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
-	},
-/obj/item/stack/sheet/mineral/phoron/medium_stack{
-	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
-	},
-/obj/item/stack/sheet/mineral/phoron/medium_stack{
-	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
-	},
-/obj/item/stack/sheet/mineral/phoron/medium_stack{
-	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
-	},
-/obj/item/stack/sheet/mineral/phoron/medium_stack{
-	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
-	},
-/turf/open/floor/almayer/cargo,
-/area/forward_base/serica/engineering/storage)
 "bq" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "SW-out";
@@ -989,6 +964,10 @@
 	pixel_y = 4;
 	layer = 2.99
 	},
+/obj/structure/sign/prop2{
+	pixel_y = 30;
+	pixel_x = -1
+	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/command/securestorage)
 "cq" = (
@@ -1282,10 +1261,6 @@
 	},
 /turf/open/floor/almayer/plating_striped/east,
 /area/forward_base/serica/hallways/deck1)
-"cT" = (
-/obj/effect/decal/cleanable/dirt,
-/turf/open/floor/almayer/flooredge/west,
-/area/forward_base/serica/engineering/storage)
 "cU" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/engidoor/glass/autoname,
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
@@ -1294,17 +1269,21 @@
 /turf/open/floor/almayer/sterile_green_side/west,
 /area/forward_base/serica/medical/medical_science)
 "cW" = (
-/obj/structure/barricade/handrail{
-	dir = 8
+/obj/structure/machinery/computer/crew/alt{
+	pixel_x = 7;
+	pixel_y = -1
 	},
-/obj/structure/extinguisher_cabinet{
-	pixel_y = 26
+/obj/structure/machinery/computer/cameras/almayer{
+	layer = 2.99;
+	pixel_x = -10;
+	pixel_y = -1
 	},
-/obj/structure/largecrate/random/barrel/green{
-	pixel_y = 0
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/structure/window/reinforced{
+	dir = 4
 	},
-/turf/open/floor/almayer/plating_striped/west,
-/area/forward_base/serica/hallways/deck1)
+/turf/open/floor/plating,
+/area/forward_base/serica/living/briefing)
 "cX" = (
 /turf/open/floor/almayer/black,
 /area/forward_base/serica/engineering)
@@ -1426,7 +1405,35 @@
 /turf/open/floor/carpet,
 /area/forward_base/serica/command/corporateliaison)
 "dm" = (
-/turf/open/floor/almayer/flooredge/west,
+/obj/structure/closet/crate,
+/obj/item/stack/sheet/mineral/phoron/medium_stack{
+	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
+	},
+/obj/item/stack/sheet/mineral/phoron/medium_stack{
+	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
+	},
+/obj/item/stack/sheet/mineral/phoron/medium_stack{
+	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
+	},
+/obj/item/stack/sheet/mineral/phoron/medium_stack{
+	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
+	},
+/obj/item/stack/sheet/mineral/phoron/medium_stack{
+	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
+	},
+/obj/item/stack/sheet/mineral/phoron/medium_stack{
+	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
+	},
+/obj/item/stack/sheet/mineral/phoron/medium_stack{
+	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
+	},
+/obj/item/stack/sheet/mineral/phoron/medium_stack{
+	desc = "Phoron is an extremely rare mineral with exotic properties, often used in cutting-edge research. Just getting it into a stable, solid form is already hard enough. Handle with care."
+	},
+/obj/structure/machinery/light/blue{
+	dir = 4
+	},
+/turf/open/floor/almayer/cargo,
 /area/forward_base/serica/engineering/storage)
 "dn" = (
 /obj/structure/machinery/light/blue,
@@ -2289,11 +2296,11 @@
 /turf/open/floor/almayer/silver/west,
 /area/forward_base/serica/command/cic)
 "fv" = (
-/obj/structure/machinery/cm_vending/sorted/cargo_guns/intelligence_officer{
-	density = 0;
-	pixel_y = 32
+/obj/structure/machinery/door/airlock/multi_tile/almayer/glass{
+	name = "\improper Intel Storage"
 	},
-/turf/open/floor/almayer/silver,
+/obj/structure/pipes/standard/simple/hidden/supply,
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/command/securestorage)
 "fw" = (
 /obj/structure/machinery/cryopod,
@@ -2537,9 +2544,6 @@
 	},
 /turf/open/floor/almayer/orange/northwest,
 /area/forward_base/serica/hallways/deck1)
-"gd" = (
-/turf/open/floor/almayer/silvercorner/east,
-/area/forward_base/serica/command/securestorage)
 "ge" = (
 /obj/structure/platform/metal/almayer/west,
 /turf/open/floor/prison/rampbottom,
@@ -2673,10 +2677,9 @@
 	name = "Cell 2"
 	},
 /obj/effect/decal/warning_stripes{
-	icon_state = "N";
-	pixel_y = 1
+	icon_state = "test_warning_red"
 	},
-/turf/open/floor/almayer/mono,
+/turf/open/floor/almayer,
 /area/forward_base/serica/shipboard/security)
 "gz" = (
 /turf/open/floor/almayer/plating_striped/east,
@@ -3043,7 +3046,7 @@
 	dir = 4
 	},
 /turf/open/floor/wood/ship,
-/area/forward_base/serica/command/securestorage)
+/area/forward_base/serica/shipboard/security)
 "hs" = (
 /obj/structure/flora/grass/desert/lightgrass_1,
 /turf/open/desert/rock,
@@ -4069,9 +4072,9 @@
 /obj/item/folder/blue{
 	pixel_x = -7
 	},
-/obj/structure/sign/prop2{
-	pixel_y = 30;
-	pixel_x = -1
+/obj/structure/machinery/cm_vending/sorted/cargo_guns/intelligence_officer{
+	density = 0;
+	pixel_y = 32
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/command/securestorage)
@@ -4128,11 +4131,11 @@
 /turf/open/floor/almayer/sterile_green_side/north,
 /area/forward_base/serica/medical/operating_theatres)
 "kc" = (
-/obj/effect/decal/cleanable/dirt,
+/obj/structure/reagent_dispensers/tank/fuel,
 /obj/structure/machinery/light/blue{
-	dir = 4
+	pixel_x = -16
 	},
-/turf/open/floor/almayer/flooredge/southwest,
+/turf/open/floor/almayer/cargo,
 /area/forward_base/serica/engineering/storage)
 "kd" = (
 /turf/open/floor/almayer/plating_striped/west,
@@ -4144,7 +4147,10 @@
 /turf/open/shuttle/escapepod/west,
 /area/forward_base/serica/hallways/deck1)
 "kf" = (
-/turf/open/floor/almayer/silver/northwest,
+/obj/structure/bed/chair/bolted{
+	dir = 4
+	},
+/turf/open/floor/almayer/red/northwest,
 /area/forward_base/serica/command/securestorage)
 "kg" = (
 /obj/structure/flora/grass/desert/lightgrass_1,
@@ -4491,7 +4497,9 @@
 /turf/open/floor/almayer/cargo_arrow/north,
 /area/forward_base/serica/hallways/deck1)
 "kY" = (
-/obj/structure/closet/secure_closet/guncabinet,
+/obj/structure/closet/secure_closet/guncabinet{
+	density = 0
+	},
 /obj/item/weapon/gun/rifle/m41a{
 	pixel_y = -4
 	},
@@ -4512,9 +4520,6 @@
 /obj/item/storage/belt/marine/shotgun_ammo,
 /obj/item/storage/belt/marine/shotgun_ammo,
 /obj/item/storage/belt/marine/shotgun_ammo,
-/obj/structure/machinery/light/red{
-	light_color = "#BB3F3F"
-	},
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/shipboard/security)
 "kZ" = (
@@ -4537,7 +4542,7 @@
 /obj/effect/decal/warning_stripes{
 	icon_state = "test_warning_red"
 	},
-/turf/open/floor/almayer/plate,
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/shipboard/security)
 "lc" = (
 /obj/effect/decal/large_stain{
@@ -4584,14 +4589,20 @@
 /turf/open/floor/almayer,
 /area/forward_base/serica/engineering)
 "lg" = (
-/obj/structure/barricade/handrail{
-	dir = 8
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/structure/machinery/door/window/eastright{
+	access_modified = 1;
+	req_access_txt = "19"
 	},
-/obj/structure/bed/chair/stack/five{
-	dir = 4
+/obj/item/paper_bin/uscm{
+	pixel_x = -7
 	},
-/turf/open/floor/almayer/plating_striped/west,
-/area/forward_base/serica/hallways/deck1)
+/obj/item/tool/pen{
+	pixel_y = -5;
+	pixel_x = -5
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/living/briefing)
 "lh" = (
 /obj/structure/flora/grass/desert/heavygrass_5,
 /obj/effect/landmark/lv624/fog_blocker/short,
@@ -4802,12 +4813,6 @@
 /obj/structure/pipes/standard/simple/hidden/supply,
 /turf/open/floor/almayer/green/west,
 /area/forward_base/serica/hallways/deck2)
-"lG" = (
-/obj/structure/bed/chair/stack/four{
-	dir = 8
-	},
-/turf/open/floor/almayer/cargo,
-/area/forward_base/serica/living/briefing)
 "lH" = (
 /obj/structure/machinery/landinglight/delayone{
 	dir = 4
@@ -6386,20 +6391,6 @@
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/hallways/deck3)
-"ph" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "S"
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "E"
-	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "SE-out"
-	},
-/obj/structure/prop/hybrisa/fakeplatforms/platform3,
-/obj/structure/platform_decoration/metal/almayer/southeast,
-/turf/open/floor/plating/plating_catwalk,
-/area/forward_base/serica/living/briefing)
 "pi" = (
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/auto_turf/sand/layer2,
@@ -6474,8 +6465,16 @@
 /turf/open/desert/dirt,
 /area/template_noop)
 "pw" = (
-/obj/structure/machinery/light/blue,
-/turf/open/floor/almayer/red/southwest,
+/obj/effect/decal/warning_stripes{
+	icon_state = "test_warning_red"
+	},
+/obj/structure/window/framed/almayer,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	id = "interrogationshutters";
+	name = "\improper Interrogation Shutters";
+	dir = 4
+	},
+/turf/open/floor/plating,
 /area/forward_base/serica/shipboard/security)
 "px" = (
 /obj/structure/reagent_dispensers/tank/water{
@@ -6538,10 +6537,6 @@
 	layer = 3.7;
 	pixel_x = 5;
 	pixel_y = 8
-	},
-/obj/structure/machinery/light/blue{
-	invisibility = 101;
-	dir = 1
 	},
 /turf/open/floor/almayer/cargo,
 /area/forward_base/serica/living/briefing)
@@ -6697,6 +6692,8 @@
 /area/forward_base/serica/command/corporateliaison)
 "pV" = (
 /obj/structure/closet/firecloset/full,
+/obj/item/tool/extinguisher,
+/obj/item/tool/extinguisher,
 /turf/open/floor/almayer/cargo,
 /area/forward_base/serica/engineering)
 "pW" = (
@@ -7182,8 +7179,32 @@
 /turf/open/floor/almayer/sterile_green_side/north,
 /area/forward_base/serica/medical/operating_theatres)
 "rc" = (
-/obj/structure/pipes/standard/simple/hidden/supply,
-/turf/open/floor/almayer/silver/northeast,
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/item/device/taperecorder{
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/obj/item/paper_bin/uscm{
+	pixel_x = -7;
+	pixel_y = 6
+	},
+/obj/item/tool/pen{
+	pixel_x = -9;
+	pixel_y = 3
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/structure/machinery/light/small{
+	dir = 1;
+	pixel_y = 16
+	},
+/obj/structure/machinery/door_control{
+	pixel_x = 7;
+	pixel_y = -5;
+	name = "Interrogation Shutters";
+	id = "interrogationshutters";
+	req_access = list(3)
+	},
+/turf/open/floor/almayer/red/north,
 /area/forward_base/serica/command/securestorage)
 "rd" = (
 /obj/structure/sign/safety/bridge{
@@ -7620,11 +7641,6 @@
 /turf/open/floor/almayer/redfull2,
 /area/forward_base/serica/squads/lower)
 "rY" = (
-/obj/structure/barricade/handrail{
-	dir = 1;
-	pixel_y = 2
-	},
-/obj/structure/bed/chair,
 /turf/open/floor/almayer,
 /area/forward_base/serica/living/briefing)
 "rZ" = (
@@ -8611,16 +8627,8 @@
 	dir = 1;
 	pixel_y = 2
 	},
-/obj/structure/machinery/vending/cigarette/koorlander,
-/obj/item/ashtray/plastic{
-	layer = 3.4;
-	pixel_x = 7;
-	pixel_y = 11
-	},
-/obj/item/trash/cigbutt/ucigbutt{
-	layer = 3.7;
-	pixel_x = 7;
-	pixel_y = 19
+/obj/structure/bed/chair{
+	pixel_y = 3
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/living/briefing)
@@ -8836,17 +8844,8 @@
 	layer = 2.7;
 	pixel_y = 2
 	},
-/obj/structure/largecrate/random/case,
-/obj/effect/spawner/prop_gun/m41aMK1{
-	pixel_y = 7
-	},
-/obj/item/prop/helmetgarb/gunoil{
-	pixel_x = -10;
-	pixel_y = 1
-	},
-/obj/item/tool/screwdriver{
-	pixel_x = 7;
-	pixel_y = 4
+/obj/structure/bed/chair{
+	pixel_y = 3
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/living/briefing)
@@ -9324,9 +9323,6 @@
 /turf/open/floor/darkish,
 /area/caperiver/oob)
 "vF" = (
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 4
-	},
 /turf/open/floor/almayer/silver/east,
 /area/forward_base/serica/command/securestorage)
 "vG" = (
@@ -9502,7 +9498,7 @@
 	pixel_x = 25
 	},
 /turf/open/floor/wood/ship,
-/area/forward_base/serica/command/securestorage)
+/area/forward_base/serica/shipboard/security)
 "vZ" = (
 /obj/structure/surface/table/almayer,
 /obj/item/pizzabox/margherita{
@@ -9526,9 +9522,6 @@
 "wb" = (
 /turf/closed/wall/almayer/reinforced/temphull,
 /area/forward_base/serica/squads/upper)
-"wc" = (
-/turf/open/floor/wood/ship,
-/area/forward_base/serica/command/securestorage)
 "wd" = (
 /obj/effect/decal/medical_decals{
 	icon_state = "cryocell1decal"
@@ -9548,7 +9541,7 @@
 	name = "\improper Brig Lobby";
 	dir = 2
 	},
-/turf/open/floor/wood/ship,
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/shipboard/security)
 "wh" = (
 /obj/effect/decal/warning_stripes{
@@ -9557,17 +9550,6 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/hallways/deck1)
-"wi" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "N";
-	pixel_y = 1
-	},
-/obj/structure/machinery/door/window/brigdoor/southright{
-	id = "Cell 2";
-	name = "Cell 2"
-	},
-/turf/open/floor/almayer/mono,
-/area/forward_base/serica/shipboard/security)
 "wj" = (
 /obj/structure/largecrate/random,
 /turf/open/floor/almayer/no_build/test_floor4,
@@ -9650,7 +9632,7 @@
 /obj/effect/landmark/start/police,
 /obj/effect/landmark/late_join/police,
 /turf/open/floor/wood/ship,
-/area/forward_base/serica/command/securestorage)
+/area/forward_base/serica/shipboard/security)
 "wt" = (
 /obj/structure/barricade/handrail/no_vault{
 	dir = 8
@@ -9691,7 +9673,7 @@
 /obj/effect/landmark/start/police,
 /obj/effect/landmark/late_join/police,
 /turf/open/floor/wood/ship,
-/area/forward_base/serica/command/securestorage)
+/area/forward_base/serica/shipboard/security)
 "wx" = (
 /obj/structure/machinery/cm_vending/clothing/engi{
 	pixel_y = -30;
@@ -9723,11 +9705,11 @@
 /obj/structure/stairs/perspective{
 	dir = 1
 	},
-/turf/open/floor/almayer/silver/north,
+/turf/open/floor/almayer/silver,
 /area/forward_base/serica/command/securestorage)
 "wC" = (
 /obj/structure/platform/metal/almayer,
-/turf/open/floor/almayer/silver/northeast,
+/turf/open/floor/almayer/silver/southeast,
 /area/forward_base/serica/command/securestorage)
 "wD" = (
 /obj/structure/machinery/door/poddoor/almayer{
@@ -9737,12 +9719,6 @@
 	},
 /turf/open/floor/almayer/plating_striped/west,
 /area/forward_base/serica/hallways/deck1)
-"wE" = (
-/obj/effect/decal/warning_stripes{
-	icon_state = "test_warning_red"
-	},
-/turf/open/floor/almayer/plate,
-/area/forward_base/serica/shipboard/security)
 "wF" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/almayer/flooredge/west,
@@ -9798,14 +9774,7 @@
 /obj/structure/machinery/cm_vending/clothing/intelligence_officer{
 	density = 0
 	},
-/turf/open/floor/almayer/silver/southwest,
-/area/forward_base/serica/command/securestorage)
-"wN" = (
-/obj/structure/sign/poster/propaganda{
-	pixel_x = -1;
-	pixel_y = 30
-	},
-/turf/open/floor/almayer/silver,
+/turf/open/floor/almayer/plate,
 /area/forward_base/serica/command/securestorage)
 "wO" = (
 /obj/structure/platform/metal/almayer/east,
@@ -9829,11 +9798,12 @@
 /area/forward_base/serica/hallways/deck3)
 "wS" = (
 /obj/structure/machinery/vending/security/riot{
+	pixel_y = -22;
 	density = 0
 	},
 /obj/structure/machinery/vending/security/riot{
-	pixel_y = -32;
-	density = 0
+	density = 0;
+	pixel_y = 2
 	},
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/shipboard/security)
@@ -11565,11 +11535,6 @@
 /turf/open/floor/almayer,
 /area/forward_base/serica/shipboard/security)
 "Aw" = (
-/obj/structure/barricade/handrail{
-	dir = 1;
-	pixel_y = 2
-	},
-/obj/structure/bed/chair,
 /turf/open/floor/almayer/mono,
 /area/forward_base/serica/living/briefing)
 "Ax" = (
@@ -11655,7 +11620,7 @@
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/living/dorms)
 "AB" = (
-/turf/open/floor/almayer/silver/south,
+/turf/open/floor/almayer/silver/north,
 /area/forward_base/serica/command/securestorage)
 "AC" = (
 /obj/structure/machinery/light/blue{
@@ -11851,7 +11816,7 @@
 /area/forward_base/serica/medical/chemistry)
 "Bd" = (
 /obj/structure/platform/metal/almayer,
-/turf/open/floor/almayer/silver/north,
+/turf/open/floor/almayer/silver,
 /area/forward_base/serica/command/securestorage)
 "Be" = (
 /obj/effect/decal/cleanable/dirt,
@@ -12141,7 +12106,7 @@
 /area/forward_base/serica/medical/medical_science)
 "BQ" = (
 /obj/structure/bed/chair/office/dark,
-/turf/open/floor/almayer/silver/southwest,
+/turf/open/floor/almayer/silver/northwest,
 /area/forward_base/serica/command/securestorage)
 "BR" = (
 /turf/open/floor/almayer/plate,
@@ -12290,7 +12255,7 @@
 /area/forward_base/serica/command/cic)
 "Cn" = (
 /obj/structure/platform_decoration/metal/almayer,
-/turf/open/floor/almayer/silvercorner/east,
+/turf/open/floor/almayer/silvercorner/south,
 /area/forward_base/serica/command/securestorage)
 "Co" = (
 /obj/structure/machinery/light/blue{
@@ -12548,17 +12513,6 @@
 	},
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/hallways/deck3)
-"CV" = (
-/obj/structure/machinery/door/airlock/multi_tile/almayer/glass{
-	req_access = list(19);
-	name = "\improper Intel Storage";
-	dir = 2
-	},
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 4
-	},
-/turf/open/floor/hybrisa/metal/yellow_warning_floor,
-/area/forward_base/serica/command/securestorage)
 "CW" = (
 /obj/structure/barricade/handrail/no_vault,
 /turf/open/floor/almayer/plating_stripedcorner/west,
@@ -12971,6 +12925,11 @@
 /area/forward_base/serica/hallways/deck3)
 "DU" = (
 /obj/structure/window/framed/almayer/hull/hijack_bustable,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	id = "briglobbyprivacyshutters";
+	name = "\improper Privacy Shutters";
+	dir = 2
+	},
 /turf/open/floor/plating,
 /area/forward_base/serica/shipboard/security)
 "DV" = (
@@ -13190,9 +13149,7 @@
 /obj/effect/decal/warning_stripes{
 	icon_state = "SW-out"
 	},
-/obj/structure/prop/hybrisa/fakeplatforms/platform3,
-/obj/structure/platform_decoration/metal/almayer/southwest,
-/turf/open/floor/plating/plating_catwalk,
+/turf/closed/wall/almayer,
 /area/forward_base/serica/living/briefing)
 "EA" = (
 /obj/structure/window/framed/almayer/hull,
@@ -13326,12 +13283,6 @@
 /obj/effect/landmark/start/marine/spec/bravo,
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/upper)
-"ET" = (
-/obj/structure/machinery/door/airlock/multi_tile/almayer/glass{
-	name = "\improper Intel Storage"
-	},
-/turf/open/floor/hybrisa/metal/yellow_warning_floor,
-/area/forward_base/serica/command/securestorage)
 "EU" = (
 /obj/structure/machinery/cm_vending/clothing/senior_officer{
 	density = 0;
@@ -13519,6 +13470,10 @@
 /obj/structure/blocker/invisible_wall,
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
+"Fq" = (
+/obj/structure/window/framed/almayer,
+/turf/open/floor/plating,
+/area/forward_base/serica/living/briefing)
 "Fr" = (
 /turf/open/floor/almayer/plating_stripedcorner/west,
 /area/forward_base/serica/squads/req)
@@ -13729,11 +13684,11 @@
 /turf/open/floor/plating,
 /area/caperiver/oob)
 "FQ" = (
-/obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
-	name = "\improper CMP Office"
-	},
 /obj/effect/decal/warning_stripes{
 	icon_state = "test_warning_red"
+	},
+/obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
+	name = "\improper CMP Office"
 	},
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/shipboard/security)
@@ -13784,7 +13739,7 @@
 	density = 0
 	},
 /turf/open/floor/wood/ship,
-/area/forward_base/serica/command/securestorage)
+/area/forward_base/serica/shipboard/security)
 "FY" = (
 /obj/structure/window/framed/almayer/hull,
 /obj/structure/machinery/door/poddoor/shutters/almayer/open{
@@ -13993,10 +13948,15 @@
 /obj/item/device/radio/intercom{
 	freerange = 1;
 	name = "General Listening Channel";
-	pixel_y = 25
+	pixel_y = 25;
+	pixel_x = -6
 	},
 /obj/structure/machinery/prop/almayer/CICmap{
 	pixel_x = 3
+	},
+/obj/structure/sign/poster/propaganda{
+	pixel_x = 10;
+	pixel_y = 36
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/command/securestorage)
@@ -14297,7 +14257,7 @@
 	pixel_y = -25
 	},
 /turf/open/floor/wood/ship,
-/area/forward_base/serica/command/securestorage)
+/area/forward_base/serica/shipboard/security)
 "GS" = (
 /obj/structure/shuttle/engine/router,
 /turf/open/floor/almayer_hull/outerhull_dir_alt/east,
@@ -14541,11 +14501,6 @@
 	can_block_movement = 0;
 	density = 0
 	},
-/obj/structure/machinery/camera/autoname/almayer{
-	name = "ship-grade camera";
-	dir = 8;
-	pixel_y = 9
-	},
 /turf/open/floor/almayer/red/northeast,
 /area/forward_base/serica/shipboard/security)
 "Hu" = (
@@ -14731,6 +14686,13 @@
 "HS" = (
 /turf/open/floor/almayer/blue/northeast,
 /area/forward_base/serica/hallways/deck3)
+"HT" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "S"
+	},
+/obj/structure/platform/metal/almayer,
+/turf/open/floor/plating/plating_catwalk,
+/area/forward_base/serica/living/briefing)
 "HU" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "N";
@@ -14822,7 +14784,8 @@
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/hallways/deck2)
 "Ie" = (
-/turf/closed/wall/almayer/reinforced,
+/obj/structure/pipes/standard/simple/hidden/supply,
+/turf/open/floor/almayer/silver/west,
 /area/forward_base/serica/engineering/storage)
 "If" = (
 /obj/effect/landmark/start/marine/engineer/bravo,
@@ -15537,19 +15500,10 @@
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/command/securestorage)
 "JJ" = (
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 4
-	},
-/turf/open/floor/almayer/silver/west,
+/turf/open/floor/almayer/red/southwest,
 /area/forward_base/serica/command/securestorage)
 "JK" = (
-/obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 9
-	},
-/obj/structure/machinery/light/blue{
-	dir = 4
-	},
-/turf/open/floor/almayer/silver/east,
+/turf/open/floor/almayer/red/south,
 /area/forward_base/serica/command/securestorage)
 "JL" = (
 /obj/structure/pipes/vents/pump,
@@ -15689,12 +15643,13 @@
 	},
 /turf/open/floor/almayer/sterile_green_side/west,
 /area/forward_base/serica/medical/medical_lobby)
-"JT" = (
-/obj/structure/pipes/standard/simple/hidden/supply,
-/turf/open/floor/hybrisa/metal/yellow_warning_floor,
-/area/forward_base/serica/command/securestorage)
 "JU" = (
 /obj/structure/window/framed/almayer/hull/hijack_bustable,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	id = "briglobbyprivacyshutters";
+	name = "\improper Privacy Shutters";
+	dir = 2
+	},
 /obj/structure/pipes/standard/simple/hidden/supply,
 /turf/open/floor/plating,
 /area/forward_base/serica/shipboard/security)
@@ -15778,12 +15733,6 @@
 	},
 /turf/open/floor/almayer/plating_striped/west,
 /area/forward_base/serica/hallways/deck1)
-"Kd" = (
-/obj/structure/pipes/standard/manifold/hidden/supply{
-	dir = 8
-	},
-/turf/open/floor/almayer/silver/south,
-/area/forward_base/serica/hallways/deck3)
 "Ke" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/almayer/orange/west,
@@ -15848,9 +15797,7 @@
 /turf/open/floor/almayer/red/south,
 /area/forward_base/serica/hallways/deck3)
 "Km" = (
-/obj/structure/pipes/standard/manifold/hidden/supply{
-	dir = 8
-	},
+/obj/structure/pipes/standard/manifold/fourway/hidden/supply,
 /turf/open/floor/almayer/silvercorner/east,
 /area/forward_base/serica/hallways/deck3)
 "Kn" = (
@@ -16088,7 +16035,7 @@
 	},
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_29";
-	pixel_x = -8
+	pixel_x = -7
 	},
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/shipboard/security)
@@ -16815,7 +16762,9 @@
 	pixel_x = 7;
 	pixel_y = 10
 	},
-/obj/structure/closet/secure_closet/guncabinet,
+/obj/structure/closet/secure_closet/guncabinet{
+	density = 0
+	},
 /obj/item/weapon/shield/riot{
 	pixel_x = -8
 	},
@@ -16841,10 +16790,8 @@
 	pixel_x = 7;
 	pixel_y = 31
 	},
-/obj/structure/bed/chair{
-	dir = 4;
-	pixel_x = 6;
-	pixel_y = 5
+/obj/structure/bed/chair/stack/five{
+	dir = 4
 	},
 /turf/open/floor/almayer/plating_striped/west,
 /area/forward_base/serica/hallways/deck1)
@@ -17173,7 +17120,8 @@
 "Nv" = (
 /obj/structure/bed/chair/office/dark{
 	dir = 1;
-	layer = 2.97
+	layer = 2.97;
+	pixel_y = 2
 	},
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/shipboard/security)
@@ -17236,6 +17184,9 @@
 /obj/structure/sign/safety/distribution_pipes{
 	pixel_x = 7;
 	pixel_y = 31
+	},
+/obj/structure/bed/chair/stack/five{
+	dir = 8
 	},
 /turf/open/floor/almayer/plating_striped/east,
 /area/forward_base/serica/hallways/deck1)
@@ -17402,6 +17353,16 @@
 	},
 /turf/open/shuttle/escapepod/north,
 /area/forward_base/serica/hallways/deck1)
+"NQ" = (
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/structure/window/reinforced{
+	dir = 8
+	},
+/obj/item/storage/firstaid/regular{
+	pixel_x = 1
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/living/briefing)
 "NR" = (
 /obj/structure/sign/safety/rewire{
 	pixel_x = -17
@@ -17411,6 +17372,10 @@
 	},
 /turf/open/floor/almayer/sterile_green_corner/west,
 /area/forward_base/serica/medical/operating_theatres)
+"NS" = (
+/obj/structure/machinery/vending/security,
+/turf/open/floor/almayer/redfull,
+/area/forward_base/serica/living/briefing)
 "NT" = (
 /obj/structure/closet/secure_closet/brig,
 /turf/open/floor/almayer,
@@ -17418,6 +17383,9 @@
 "NU" = (
 /turf/open/floor/almayer/cargo_arrow,
 /area/forward_base/serica/hallways/deck2)
+"NV" = (
+/turf/open/floor/plating/plating_catwalk,
+/area/forward_base/serica/living/briefing)
 "NW" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/comdoor/reinforced{
 	name = "\improper Combat Information Center"
@@ -17427,10 +17395,49 @@
 	},
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/command/cic)
+"NX" = (
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/item/storage/firstaid/regular,
+/obj/item/storage/box/flashbangs{
+	pixel_x = -5;
+	pixel_y = -1
+	},
+/obj/item/storage/box/handcuffs{
+	pixel_y = -5
+	},
+/obj/structure/window/reinforced{
+	dir = 4
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/living/briefing)
 "NY" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/almayer/plating_striped/south,
 /area/forward_base/serica/hallways/deck1)
+"NZ" = (
+/obj/structure/bed/chair/office/dark{
+	dir = 8
+	},
+/turf/open/floor/almayer/red/west,
+/area/forward_base/serica/living/briefing)
+"Oa" = (
+/obj/structure/machinery/door/airlock/almayer/security{
+	access_modified = 1;
+	name = "\improper Security Checkpoint";
+	req_access = null;
+	req_one_access_txt = "3;19"
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/living/briefing)
+"Ob" = (
+/obj/structure/machinery/door/airlock/almayer/security{
+	access_modified = 1;
+	name = "\improper Security Checkpoint";
+	req_access = null;
+	req_one_access_txt = "3;19"
+	},
+/turf/open/floor/almayer/red/east,
+/area/forward_base/serica/living/briefing)
 "Oc" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "SW-out";
@@ -17441,6 +17448,12 @@
 	},
 /turf/open/floor/almayer/orange/northeast,
 /area/forward_base/serica/hallways/deck1)
+"Od" = (
+/obj/structure/bed/chair/office/dark{
+	dir = 4
+	},
+/turf/open/floor/almayer/red/east,
+/area/forward_base/serica/living/briefing)
 "Oe" = (
 /obj/structure/surface/rack,
 /obj/item/storage/backpack/marine,
@@ -17510,10 +17523,38 @@
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/underdeck/hangar)
+"Ol" = (
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/structure/machinery/computer/squad_changer{
+	pixel_x = -2
+	},
+/obj/structure/machinery/computer/card{
+	pixel_x = 15
+	},
+/obj/structure/machinery/computer/secure_data{
+	layer = 3.01;
+	pixel_x = -19
+	},
+/turf/open/floor/almayer/redfull,
+/area/forward_base/serica/living/briefing)
 "Om" = (
 /obj/structure/bed/chair/comfy,
 /turf/open/floor/almayer/silver,
 /area/forward_base/serica/living/kitchen)
+"On" = (
+/obj/structure/machinery/computer/cameras/wooden_tv/broadcast{
+	pixel_x = 4;
+	layer = 3;
+	pixel_y = 3
+	},
+/obj/structure/machinery/computer/secure_data{
+	layer = 3.01;
+	pixel_x = -15;
+	pixel_y = -1
+	},
+/obj/structure/surface/table/reinforced/almayer_B,
+/turf/open/floor/almayer/plate,
+/area/forward_base/serica/living/briefing)
 "Oo" = (
 /obj/structure/barricade/handrail{
 	dir = 1;
@@ -17526,16 +17567,12 @@
 /obj/item/device/megaphone,
 /turf/open/floor/almayer,
 /area/forward_base/serica/living/briefing)
-"Oq" = (
-/obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
-	closeOtherId = "briglobby";
-	name = "\improper Brig Lobby"
-	},
+"Op" = (
 /obj/effect/decal/warning_stripes{
-	icon_state = "test_warning_red"
+	icon_state = "W"
 	},
-/turf/open/floor/hybrisa/metal/yellow_warning_floor,
-/area/forward_base/serica/shipboard/security)
+/turf/closed/wall/almayer,
+/area/forward_base/serica/living/briefing)
 "Or" = (
 /obj/structure/machinery/landinglight/delaythree{
 	dir = 4
@@ -17556,6 +17593,20 @@
 	},
 /turf/open/floor/almayer/cargo,
 /area/forward_base/serica/squads/upper)
+"Ou" = (
+/obj/structure/barricade/handrail{
+	dir = 1;
+	pixel_y = 2
+	},
+/obj/item/clothing/head/cmcap{
+	pixel_x = -2;
+	pixel_y = 9
+	},
+/obj/structure/bed/chair{
+	pixel_y = 3
+	},
+/turf/open/floor/almayer,
+/area/forward_base/serica/living/briefing)
 "Ov" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "W"
@@ -17593,15 +17644,21 @@
 /turf/open/floor/almayer/silver/east,
 /area/forward_base/serica/command/cic)
 "OA" = (
-/obj/structure/barricade/handrail{
-	dir = 4
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/structure/machinery/door/window/eastright{
+	access_modified = 1;
+	dir = 8;
+	req_access_txt = "19"
 	},
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/bed/chair/stack/five{
-	dir = 8
+/obj/item/paper_bin/uscm{
+	pixel_x = -7
 	},
-/turf/open/floor/almayer/plating_striped/east,
-/area/forward_base/serica/hallways/deck1)
+/obj/item/tool/pen{
+	pixel_y = -5;
+	pixel_x = -5
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/living/briefing)
 "OB" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/pipes/standard/simple/hidden/supply{
@@ -17638,6 +17695,35 @@
 /obj/structure/machinery/light/blue,
 /turf/open/floor/almayer/sterile_green_side,
 /area/forward_base/serica/medical/medical_lobby)
+"OH" = (
+/obj/structure/machinery/vending/cigarette/koorlander,
+/obj/item/trash/cigbutt/ucigbutt{
+	layer = 3.7;
+	pixel_x = 7;
+	pixel_y = 19
+	},
+/obj/item/ashtray/plastic{
+	layer = 3.4;
+	pixel_x = 7;
+	pixel_y = 11
+	},
+/turf/open/floor/almayer/cargo,
+/area/forward_base/serica/living/briefing)
+"OI" = (
+/obj/structure/largecrate/random/case,
+/obj/item/tool/screwdriver{
+	pixel_x = 7;
+	pixel_y = 4
+	},
+/obj/effect/spawner/prop_gun/m41aMK1{
+	pixel_y = 7
+	},
+/obj/item/prop/helmetgarb/gunoil{
+	pixel_x = -10;
+	pixel_y = 1
+	},
+/turf/open/floor/almayer/cargo,
+/area/forward_base/serica/living/briefing)
 "OJ" = (
 /obj/structure/surface/table/almayer,
 /obj/structure/machinery/power/monitor{
@@ -17648,6 +17734,15 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/engineering)
+"OK" = (
+/obj/structure/machinery/vending/security{
+	pixel_x = -31;
+	density = 0
+	},
+/obj/effect/landmark/start/police,
+/obj/effect/landmark/late_join/police,
+/turf/open/floor/wood/ship,
+/area/forward_base/serica/shipboard/security)
 "OL" = (
 /turf/open/floor/almayer/blue/north,
 /area/forward_base/serica/hallways/deck3)
@@ -17665,11 +17760,15 @@
 	},
 /turf/open/floor/almayer/dark_sterile2,
 /area/forward_base/serica/medical/operating_theatres)
+"OO" = (
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
+/area/forward_base/serica/shipboard/security)
 "OP" = (
 /obj/structure/surface/table/almayer,
-/obj/structure/machinery/computer/crew/alt{
+/obj/structure/machinery/computer/card{
 	dir = 1;
-	pixel_y = -4;
+	pixel_y = -2;
+	layer = 2.99;
 	pixel_x = 5
 	},
 /obj/item/prop/tableflag/uscm{
@@ -17688,6 +17787,66 @@
 	},
 /turf/open/floor/almayer/aicore/glowing/no_build/ai_floor3_4range,
 /area/forward_base/serica/engineering/synth)
+"OR" = (
+/turf/open/floor/almayer/red/southeast,
+/area/forward_base/serica/shipboard/security)
+"OS" = (
+/obj/structure/machinery/door_control{
+	pixel_x = -7;
+	pixel_y = -20;
+	name = "Interrogation Shutters";
+	id = "interrogationshutters";
+	req_access = list(3)
+	},
+/obj/structure/machinery/light/blue,
+/turf/open/floor/almayer/red/southwest,
+/area/forward_base/serica/shipboard/security)
+"OT" = (
+/obj/structure/bed/chair/bolted{
+	dir = 8
+	},
+/obj/structure/closet/secure_closet/cmdcabinet/comms_mp{
+	pixel_y = 24
+	},
+/turf/open/floor/almayer/red/northeast,
+/area/forward_base/serica/shipboard/security)
+"OU" = (
+/obj/structure/machinery/door/airlock/almayer/security/reinforced{
+	dir = 4;
+	name = "\improper Interrogation";
+	closeOtherId = "briginterrogation";
+	id = "briginterrogation"
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "test_warning_red"
+	},
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
+/area/forward_base/serica/shipboard/security)
+"OV" = (
+/obj/effect/decal/warning_stripes{
+	icon_state = "test_warning_red"
+	},
+/obj/structure/machinery/door/airlock/multi_tile/almayer/secdoor/glass/reinforced{
+	closeOtherId = "briglobby";
+	name = "\improper Brig Lobby"
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "test_warning_red"
+	},
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
+/area/forward_base/serica/shipboard/security)
+"OW" = (
+/obj/structure/window/framed/almayer,
+/obj/structure/machinery/door/poddoor/shutters/almayer/open{
+	id = "briglobbyprivacyshutters";
+	name = "\improper Privacy Shutters";
+	dir = 2
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/shipboard/security)
+"OX" = (
+/turf/open/floor/almayer/silvercorner,
+/area/forward_base/serica/engineering/storage)
 "OY" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/almayer/mono,
@@ -17718,6 +17877,14 @@
 	},
 /turf/open/floor/almayer/sterile_green_corner,
 /area/forward_base/serica/medical/medical_lobby)
+"Pb" = (
+/obj/structure/machinery/door/airlock/multi_tile/almayer/glass{
+	req_access = list(19);
+	name = "\improper Intel Storage";
+	dir = 2
+	},
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
+/area/forward_base/serica/engineering/storage)
 "Pc" = (
 /obj/structure/medical_supply_link,
 /obj/structure/machinery/cm_vending/sorted/medical/marinemed,
@@ -17740,6 +17907,15 @@
 	},
 /turf/closed/wall/almayer,
 /area/forward_base/serica/squads/lower)
+"Pf" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 6
+	},
+/obj/structure/machinery/light/blue{
+	dir = 8
+	},
+/turf/open/floor/almayer/silver/northwest,
+/area/forward_base/serica/engineering/storage)
 "Pg" = (
 /obj/structure/toilet{
 	pixel_y = 16
@@ -17764,6 +17940,23 @@
 /obj/effect/landmark/late_join,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/serica/squads/upper)
+"Pi" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 4
+	},
+/turf/open/floor/almayer/silver/north,
+/area/forward_base/serica/engineering/storage)
+"Pj" = (
+/obj/structure/pipes/standard/simple/hidden/supply{
+	dir = 4
+	},
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
+/area/forward_base/serica/engineering/storage)
+"Pk" = (
+/obj/structure/reagent_dispensers/tank/water,
+/obj/effect/decal/cleanable/dirt,
+/turf/open/floor/almayer/cargo,
+/area/forward_base/serica/engineering)
 "Pl" = (
 /obj/structure/barricade/handrail/no_vault{
 	dir = 4
@@ -17830,7 +18023,7 @@
 /obj/effect/landmark/start/intel,
 /obj/effect/landmark/late_join/intel,
 /obj/structure/pipes/standard/simple/hidden/supply{
-	dir = 4
+	dir = 9
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/command/securestorage)
@@ -18495,6 +18688,9 @@
 	dir = 8;
 	pixel_y = 2
 	},
+/obj/structure/machinery/computer/crew/alt{
+	pixel_y = 22
+	},
 /turf/open/floor/almayer/red/north,
 /area/forward_base/serica/shipboard/security)
 "RR" = (
@@ -18592,10 +18788,6 @@
 	},
 /turf/open/floor/almayer/test_floor4,
 /area/forward_base/serica/medical/operating_theatres)
-"Sg" = (
-/obj/effect/decal/cleanable/dirt,
-/turf/open/floor/almayer/cargo,
-/area/forward_base/serica/living/briefing)
 "Sh" = (
 /obj/effect/landmark/start/synthetic,
 /obj/effect/landmark/late_join/synthetic,
@@ -18751,9 +18943,6 @@
 /obj/effect/landmark/start/cargo,
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/req)
-"SN" = (
-/turf/open/floor/almayer/silvercorner/west,
-/area/forward_base/serica/command/securestorage)
 "SP" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "door_warning2";
@@ -19440,10 +19629,9 @@
 	name = "Cell 3"
 	},
 /obj/effect/decal/warning_stripes{
-	icon_state = "N";
-	pixel_y = 1
+	icon_state = "test_warning_red"
 	},
-/turf/open/floor/almayer/mono,
+/turf/open/floor/almayer,
 /area/forward_base/serica/shipboard/security)
 "Vz" = (
 /obj/structure/machinery/cm_vending/sorted/tech/electronics_storage{
@@ -19687,7 +19875,7 @@
 /area/forward_base/serica/hallways/deck1)
 "We" = (
 /obj/structure/window/framed/almayer,
-/turf/open/floor/plating,
+/turf/open/floor/almayer,
 /area/forward_base/serica/shipboard/security)
 "Wf" = (
 /obj/effect/landmark/yautja_teleport,
@@ -19834,6 +20022,10 @@
 /obj/structure/machinery/recharger{
 	pixel_y = -2;
 	pixel_x = 25
+	},
+/obj/item/storage/box/ids{
+	pixel_x = 9;
+	pixel_y = -18
 	},
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/shipboard/security)
@@ -20442,7 +20634,7 @@
 	},
 /obj/structure/machinery/recharger{
 	pixel_y = -9;
-	pixel_x = -2
+	pixel_x = 4
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/shipboard/security)
@@ -20673,6 +20865,11 @@
 	pixel_x = 6;
 	pixel_y = 15
 	},
+/obj/structure/machinery/camera/autoname/almayer{
+	name = "ship-grade camera";
+	dir = 8;
+	pixel_y = 9
+	},
 /obj/structure/machinery/vending/security{
 	pixel_x = 30;
 	density = 0
@@ -20873,10 +21070,6 @@
 /obj/item/cell/crap{
 	pixel_y = 14
 	},
-/obj/structure/machinery/light/blue{
-	invisibility = 101;
-	dir = 1
-	},
 /turf/open/floor/almayer/cargo,
 /area/forward_base/serica/living/briefing)
 "ZL" = (
@@ -20889,11 +21082,10 @@
 	req_access = list(3)
 	},
 /obj/structure/machinery/door_control{
-	id = "Brig Lockdown Shutters";
-	name = "Brig Lockdown Shutters";
+	id = "briglobbyprivacyshutters";
+	name = "Privacy Shutters";
 	pixel_x = 6;
-	pixel_y = 2;
-	req_access_txt = "3"
+	req_access = list(3)
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/shipboard/security)
@@ -20901,7 +21093,8 @@
 /turf/open/desert/rock,
 /area/template_noop)
 "ZO" = (
-/turf/open/floor/almayer/plate,
+/obj/structure/pipes/standard/simple/hidden/supply,
+/turf/open/floor/almayer/silvercorner/north,
 /area/forward_base/serica/command/securestorage)
 "ZX" = (
 /obj/effect/decal/warning_stripes{
@@ -40274,11 +40467,11 @@ Wm
 eC
 eC
 eC
-hk
+KG
 bh
 OA
-cS
-hk
+NQ
+KG
 iB
 Dq
 Jg
@@ -40478,11 +40671,11 @@ KG
 VJ
 FO
 FO
-FO
-FO
-FO
-FO
-FO
+Fq
+Ol
+NZ
+NS
+Fq
 rJ
 ot
 rJ
@@ -40682,10 +40875,10 @@ hJ
 il
 il
 il
-il
-il
-il
-il
+Op
+Fq
+Oa
+Fq
 Ez
 rJ
 ot
@@ -40884,13 +41077,13 @@ mq
 aH
 fE
 lM
-Cx
-lG
+rY
+rY
 rY
 kC
-eb
-eb
-Jt
+NV
+NV
+HT
 rJ
 ot
 rJ
@@ -41088,8 +41281,8 @@ ms
 aH
 zV
 Sc
-Sg
 Es
+OH
 ua
 vr
 eb
@@ -41292,9 +41485,9 @@ aH
 Qf
 Jv
 Sc
-Cx
+Es
 ZK
-rY
+Ou
 DB
 eb
 eb
@@ -42108,7 +42301,7 @@ aH
 Qf
 Jv
 Sc
-Cx
+OI
 pF
 uC
 LU
@@ -42312,9 +42505,9 @@ mw
 aH
 Qv
 PU
-Sg
+WN
 Vm
-rY
+ua
 cN
 eb
 eb
@@ -42516,13 +42709,13 @@ my
 aH
 Mx
 Sc
-Cx
-WN
+rY
+rY
 Aw
 IA
-eb
-eb
-Jt
+NV
+NV
+HT
 rJ
 ot
 rJ
@@ -42722,11 +42915,11 @@ gX
 DK
 DK
 DK
-DK
-DK
-DK
-DK
-ph
+Op
+Fq
+Ob
+Fq
+Ez
 PJ
 ot
 rJ
@@ -42926,11 +43119,11 @@ KG
 VJ
 nu
 FO
-FO
-FO
-FO
-FO
-FO
+Fq
+On
+Od
+NS
+Fq
 rJ
 zr
 PJ
@@ -43130,11 +43323,11 @@ YS
 Zz
 Zc
 Zc
-hk
+KG
 cW
 lg
-Fh
-hk
+NX
+KG
 Sv
 uY
 ni
@@ -119850,7 +120043,7 @@ VL
 Ew
 iH
 iH
-pV
+Pk
 pV
 pV
 vK
@@ -120052,7 +120245,7 @@ LE
 Ba
 bZ
 eH
-qH
+dy
 qH
 qH
 dy
@@ -121087,7 +121280,7 @@ wO
 wO
 ij
 wM
-SN
+AB
 hb
 Bd
 aO
@@ -121286,12 +121479,12 @@ nb
 Ew
 nb
 nb
+nb
 Ew
-nb
-nb
+Ew
 ij
 wM
-ZO
+AB
 hb
 wB
 zI
@@ -121488,11 +121681,11 @@ cU
 LK
 mM
 iM
-aq
 ZJ
-bp
 Ma
 Ma
+wQ
+Pf
 Ie
 fv
 ZO
@@ -121693,13 +121886,13 @@ Sk
 LK
 dt
 dm
-cT
+sI
 kc
-sI
-sI
-Ie
-wN
-gd
+wQ
+Pi
+OX
+tI
+vF
 vF
 wC
 HA
@@ -121898,18 +122091,18 @@ dx
 GF
 wQ
 wQ
-GF
-wQ
 wQ
 GF
-Wq
-tI
-CV
-Wq
+Pj
+Pb
 Wq
 Wq
 Wq
-Wq
+ud
+ud
+ud
+ud
+ud
 aH
 HN
 uL
@@ -122104,14 +122297,14 @@ AF
 IH
 IH
 IH
-IH
+LA
 in
-ET
+Wq
 kf
 JJ
-Wq
+ud
 ws
-FX
+OK
 FX
 GR
 aH
@@ -122309,13 +122502,13 @@ Ky
 Ky
 cH
 Km
-Kd
-JT
+LJ
+Wq
 rc
 JK
-Wq
+ud
 ww
-wc
+zU
 vY
 hr
 aH
@@ -122515,10 +122708,10 @@ ze
 AL
 Kf
 ud
+OT
+OR
 ud
-ud
-ud
-zU
+OO
 wg
 ud
 ud
@@ -122718,8 +122911,8 @@ Su
 eV
 AL
 TX
-Oq
-OE
+ud
+OU
 pw
 ud
 UW
@@ -122922,9 +123115,9 @@ za
 eV
 Kn
 WX
-bH
-vW
-qD
+OV
+OE
+OS
 ud
 zk
 zU
@@ -123125,9 +123318,9 @@ go
 za
 eV
 Kn
-BG
-ud
-LO
+cj
+bH
+vW
 oT
 FQ
 zU
@@ -123330,7 +123523,7 @@ RW
 eV
 Kn
 cj
-We
+OW
 LO
 rk
 bH
@@ -123535,7 +123728,7 @@ eV
 Kn
 BG
 ud
-wE
+bH
 lb
 ud
 We
@@ -124554,12 +124747,12 @@ Nf
 ze
 AM
 cj
-DU
+ud
 RQ
 xr
 ZL
 qD
-wi
+gy
 LO
 PQ
 aH

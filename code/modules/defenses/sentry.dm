@@ -58,6 +58,12 @@
 
 	///Minimap iconstate to use for this sentry
 	var/minimap_icon_state = "sentry"
+	///Last used minimap_icon_state to know if minimap_icon_state is stale
+	var/last_minimap_icon_state
+	///Last used faction group to know if minimap_icon_state is stale
+	var/list/last_faction_group
+	///Last uased dir to know if minimap_icon_state is stale
+	var/last_dir
 
 /obj/structure/machinery/defenses/sentry/Initialize()
 	. = ..()
@@ -314,7 +320,6 @@
 
 	if(omni_directional)
 		setDir(get_dir(src, A))
-		update_minimap_icon()
 	for(var/i in 1 to burst)
 		if(actual_fire(A))
 			break
@@ -503,21 +508,32 @@
 
 ///Updates the vehicles minimap icon
 /obj/structure/machinery/defenses/sentry/proc/update_minimap_icon(firing, off)
+	minimap_icon_state = initial(minimap_icon_state)
 	if(!minimap_icon_state)
-		return
+		return // No minimap icon so don't bother
+
+	if(firing)
+		minimap_icon_state += "_firing"
+	else if(!off)
+		minimap_icon_state += "_passive"
+	else
+		minimap_icon_state = null
+
+	if(minimap_icon_state == last_minimap_icon_state && faction_group == last_faction_group && dir == last_dir)
+		return // No changes needed
+
+	last_minimap_icon_state = minimap_icon_state
+	last_faction_group = faction_group
+	last_dir = dir
+
 	SSminimaps.remove_marker(src)
-	if(off)
-		return
+
 	var/minimap_flags = NO_FLAGS
 	for(var/faction in faction_group)
 		minimap_flags |= get_minimap_flag_for_faction(faction)
 	if(!minimap_flags)
 		return
-	minimap_icon_state = initial(minimap_icon_state)
-	if(firing)
-		minimap_icon_state += "_firing"
-	else
-		minimap_icon_state += "_passive"
+
 	SSminimaps.add_marker(src, minimap_flags, image('icons/ui_icons/map_blips_larger.dmi', null, minimap_icon_state, HIGH_FLOAT_LAYER, dir = src.dir), -28.25, -28.25)
 
 /obj/structure/machinery/defenses/sentry/premade

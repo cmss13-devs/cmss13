@@ -73,7 +73,6 @@
 		if(linked_hive.living_xeno_queen)
 			xeno_message("Hive: \A [name] has been destroyed at [sanitize_area(get_area_name(src))]!", 3, linked_hive.hivenumber)
 	linked_hive = null
-	SSminimaps.remove_marker(src)
 	STOP_PROCESSING(SSfastobj, src)
 
 	. = ..()

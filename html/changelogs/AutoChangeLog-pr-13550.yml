@@ -1,0 +1,4 @@
+author: "carlarcCM"
+delete-after: True
+changes:
+  - bugfix: "Replaced unusable scope with usable scope for the L42A in Falcon's Fury"

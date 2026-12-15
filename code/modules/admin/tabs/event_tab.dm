@@ -1126,14 +1126,16 @@
 		return
 
 	if(SSweather.is_weather_event)
-		if(tgui_alert(src, "A weather event is already in progress! End it?", "Confirm", list("End", "Continue"), 10 SECONDS) == "Continue")
+		if(tgui_alert(src, "A weather event is already in progress! End it?", "Confirm", list("End", "Continue"), 10 SECONDS) != "End")
 			return
 		if(SSweather.is_weather_event)
 			SSweather.end_weather_event()
 
 	var/list/mappings = list()
+	var/abstract_name = /datum/weather_event::name
 	for(var/datum/weather_event/typepath as anything in subtypesof(/datum/weather_event))
-		mappings[initial(typepath.name)] = typepath
+		if(typepath::name != abstract_name)
+			mappings[typepath::name] = typepath
 	var/chosen_name = tgui_input_list(src, "Select a weather event to start", "Weather Selector", mappings)
 	var/chosen_typepath = mappings[chosen_name]
 	if(!chosen_typepath)

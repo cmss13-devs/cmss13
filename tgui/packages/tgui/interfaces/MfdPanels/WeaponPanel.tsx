@@ -40,6 +40,21 @@ interface WeaponPanelContext extends TargetContext, FiremissionContext {
   worldtime: number;
 }
 
+const WeaponAmmoBar = (props: {
+  readonly ammo?: number | null;
+  readonly maxAmmo?: number | null;
+  readonly color: string;
+}) => (
+  <ProgressBar
+    value={props.maxAmmo ? (props.ammo ?? 0) / props.maxAmmo : 0}
+    color={props.color}
+    height="0.65em"
+    title="Ammunition remaining"
+  >
+    {null}
+  </ProgressBar>
+);
+
 const WeaponPanel = (props: {
   readonly panelId: string;
   readonly equipment: DropshipEquipment;
@@ -88,6 +103,11 @@ const WeaponPanel = (props: {
         <h3>
           {getMountPointLabel(weapon)} {weapon.name}: {renderAmmoText(weapon)}
         </h3>
+        <WeaponAmmoBar
+          ammo={weapon.ammo}
+          maxAmmo={weapon.max_ammo}
+          color={props.color || '#00e94e'}
+        />
       </Stack.Item>
     );
   return (
@@ -172,6 +192,13 @@ const WeaponPanel = (props: {
               </Stack.Item>
               <Stack.Item>
                 <h3>Ammo {renderAmmoText(props.equipment)}</h3>
+              </Stack.Item>
+              <Stack.Item>
+                <WeaponAmmoBar
+                  ammo={props.equipment.ammo}
+                  maxAmmo={props.equipment.max_ammo}
+                  color={props.color || '#00e94e'}
+                />
               </Stack.Item>
               {isOnCooldown && (
                 <Stack.Item>
@@ -334,16 +361,11 @@ export const WeaponPanelDisplay = ({
     <Box className="WeaponPanelReadout">
       <WeaponAmmoReadout {...ammoProps} />
       {showAmmoBar && (
-        <ProgressBar
-          value={
-            ammoProps.maxAmmo ? (ammoProps.ammo ?? 0) / ammoProps.maxAmmo : 0
-          }
+        <WeaponAmmoBar
+          ammo={ammoProps.ammo}
+          maxAmmo={ammoProps.maxAmmo}
           color={accent}
-          height="0.65em"
-          title="Ammunition remaining"
-        >
-          {null}
-        </ProgressBar>
+        />
       )}
     </Box>
     {readoutStatus && <Box className="WeaponPanelStatus">{readoutStatus}</Box>}

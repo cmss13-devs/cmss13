@@ -2827,6 +2827,7 @@
 /area/forward_base/living/briefing)
 "ie" = (
 /obj/structure/surface/table/reinforced/prison,
+/obj/item/reagent_container/food/condiment/hotsauce/franks,
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/briefing)
 "if" = (
@@ -3960,6 +3961,9 @@
 /obj/item/reagent_container/food/condiment/peppermill{
 	pixel_y = 12;
 	pixel_x = -1
+	},
+/obj/item/reagent_container/food/condiment/hotsauce/franks/macho{
+	pixel_x = 7
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/briefing)

@@ -2758,6 +2758,7 @@
 /area/forward_base/living/briefing)
 "hM" = (
 /obj/structure/surface/table/reinforced/prison,
+/obj/item/reagent_container/food/condiment/hotsauce/franks/macho,
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/briefing)
 "hN" = (
@@ -3804,6 +3805,9 @@
 /obj/item/storage/box/drinkingglasses{
 	pixel_x = -6;
 	pixel_y = 6
+	},
+/obj/item/reagent_container/food/condiment/hotsauce/tabasco{
+	pixel_x = 7
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/briefing)

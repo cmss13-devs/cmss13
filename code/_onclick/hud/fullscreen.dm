@@ -326,3 +326,6 @@
 /atom/movable/screen/firemission_direction_anchor/Destroy()
 	QDEL_NULL(direction_overlay)
 	return ..()
+
+/atom/movable/screen/fullscreen/pilot_camera/gunner
+	icon_state = "Bellygun_Camera"

@@ -102,6 +102,9 @@
 /mob/living/carbon/xenomorph/predalien/gib(datum/cause_data/cause = create_cause_data("gibbing", src))
 	death(cause, gibbed = TRUE)
 
+/mob/living/carbon/xenomorph/predalien/handle_death(cause, gibbed)
+	playsound(loc,'sound/voice/predalien_death.ogg', 25, TRUE)
+
 /mob/living/carbon/xenomorph/predalien/proc/announce_spawn()
 	if(!loc)
 		return FALSE

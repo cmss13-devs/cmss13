@@ -2707,6 +2707,13 @@
 /obj/structure/disposalpipe/up/almayer{
 	dir = 4
 	},
+/obj/item/reagent_container/food/condiment/hotsauce/sriracha,
+/obj/item/reagent_container/food/condiment/hotsauce/tabasco{
+	pixel_x = 10
+	},
+/obj/item/reagent_container/food/condiment/hotsauce/franks/macho{
+	pixel_x = -10
+	},
 /turf/open/floor/almayer/green/west,
 /area/forward_base/lv624/living/cafeteria)
 "hZ" = (

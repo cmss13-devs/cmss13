@@ -28833,9 +28833,11 @@
 /obj/structure/sign/banners/clf_worn{
 	pixel_y = 32
 	},
-/obj/item/weapon/gun/rifle/l42a,
-/obj/item/attachable/scope/variable_zoom/twe{
-	pixel_y = 6
+/obj/item/attachable/scope{
+	pixel_y = 3
+	},
+/obj/item/weapon/gun/rifle/l42a{
+	pixel_y = -4
 	},
 /turf/open/floor/interior/wood,
 /area/lv1021/outdoors/comms/west_2)

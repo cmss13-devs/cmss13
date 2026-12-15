@@ -1,7 +1,7 @@
 import { range } from 'common/collections';
-import { useBackend } from 'tgui/backend';
-import { useSharedState } from 'tgui/backend';
-import { Box, Icon, Stack } from 'tgui/components';
+import type { ReactNode } from 'react';
+import { useBackend, useSharedState } from 'tgui/backend';
+import { Box, Icon, ProgressBar, Stack } from 'tgui/components';
 
 import type { DropshipEquipment } from '../DropshipWeaponsConsole';
 import { MfdPanel, type MfdProps } from './MultifunctionDisplay';
@@ -9,6 +9,7 @@ import { mfdState, useWeaponState } from './stateManagers';
 import {
   getLastTargetName,
   lazeMapper,
+  TargetLinePaths,
   TargetLines,
   useTargetOffset,
 } from './TargetAquisition';
@@ -89,7 +90,6 @@ const WeaponPanel = (props: {
         </h3>
       </Stack.Item>
     );
-
   return (
     <Stack>
       <Stack.Item>
@@ -281,6 +281,125 @@ const WeaponPanel = (props: {
     </Stack>
   );
 };
+
+type WeaponAmmoProps = {
+  readonly weaponName: string;
+  readonly ammoName?: string | null;
+  readonly ammo?: number | null;
+  readonly maxAmmo?: number | null;
+};
+
+const WeaponAmmoReadout = ({
+  weaponName,
+  ammoName,
+  ammo,
+  maxAmmo,
+}: WeaponAmmoProps) => (
+  <Stack vertical className="WeaponsDesc">
+    <Stack.Item>
+      <h3>{weaponName}</h3>
+    </Stack.Item>
+    {ammoName && (
+      <Stack.Item>
+        <h3>{ammoName}</h3>
+      </Stack.Item>
+    )}
+    <Stack.Item>
+      <h3>
+        Ammo {typeof ammo === 'number' ? `${ammo} / ${maxAmmo}` : 'DEPLETED'}
+      </h3>
+    </Stack.Item>
+  </Stack>
+);
+
+export const WeaponPanelDisplay = ({
+  targetCount,
+  visibleTargetCount,
+  latestTarget,
+  readoutStatus,
+  showAmmoBar = false,
+  showActions = false,
+  accent = '#00e94e',
+  ...ammoProps
+}: WeaponAmmoProps & {
+  readonly targetCount: number;
+  readonly visibleTargetCount: number;
+  readonly latestTarget?: string;
+  readonly readoutStatus?: ReactNode;
+  readonly showAmmoBar?: boolean;
+  readonly showActions?: boolean;
+  readonly accent?: string;
+}) => (
+  <Box className="WeaponPanelDisplay">
+    <Box className="WeaponPanelReadout">
+      <WeaponAmmoReadout {...ammoProps} />
+      {showAmmoBar && (
+        <ProgressBar
+          value={
+            ammoProps.maxAmmo ? (ammoProps.ammo ?? 0) / ammoProps.maxAmmo : 0
+          }
+          color={accent}
+          height="0.65em"
+          title="Ammunition remaining"
+        >
+          {null}
+        </ProgressBar>
+      )}
+    </Box>
+    {readoutStatus && <Box className="WeaponPanelStatus">{readoutStatus}</Box>}
+    <svg
+      className="WeaponPanelDiagram"
+      viewBox="0 0 500 500"
+      preserveAspectRatio="none"
+    >
+      {showActions && (
+        <>
+          <text stroke={accent} x={60} y={230}>
+            ACTIONS
+          </text>
+          <path
+            fill="none"
+            stroke={accent}
+            d="M 50 210 l -20 0 l -20 -180 l -40 0"
+          />
+        </>
+      )}
+      <g transform="translate(402)">
+        {targetCount ? (
+          <text stroke={accent} y={190} textAnchor="end">
+            <tspan x={40} dy="1.2em">
+              SELECT
+            </tspan>
+            <tspan x={40} dy="1.2em">
+              TARGETS
+            </tspan>
+            <tspan x={40} dy="1.2em">
+              {visibleTargetCount} of {targetCount}
+            </tspan>
+            <tspan x={40} dy="1.2em">
+              LATEST
+            </tspan>
+            <tspan x={40} dy="1.2em">
+              {latestTarget}
+            </tspan>
+          </text>
+        ) : (
+          <text
+            stroke={accent}
+            textAnchor="end"
+            transform="rotate(-90 20 210)"
+            fontSize="2em"
+          >
+            <tspan x={50} y={250} dy="1.2em">
+              NO TARGETS
+            </tspan>
+          </text>
+        )}
+        <TargetLinePaths count={visibleTargetCount} color={accent} />
+      </g>
+    </svg>
+  </Box>
+);
 
 export const WeaponMfdPanel = (props: MfdProps) => {
   const { setPanelState } = mfdState(props.panelStateId);

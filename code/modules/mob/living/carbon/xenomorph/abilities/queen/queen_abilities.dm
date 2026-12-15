@@ -59,7 +59,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	action_type = XENO_ACTION_CLICK
 	ability_primacy = XENO_PRIMARY_ACTION_2
 	xeno_cooldown = 12 SECONDS
-	cooldown_message = "If we have the stores, we can can heal one of our children again."
+	cooldown_message = "If we have the stores, we can can offer plasma to one of our children again."
 
 /datum/action/xeno_action/onclick/queen_word
 	ability_description = "Broadcast a message to your hive."

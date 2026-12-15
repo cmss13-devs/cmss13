@@ -143,7 +143,7 @@
 
 	xeno.visible_message(SPAN_XENOWARNING("\The [xeno] starts to grow an ovipositor."),
 	SPAN_XENOWARNING("We start to grow an ovipositor...(takes 20 seconds, hold still)"))
-	if(!do_after(xeno, 20 SECONDS, INTERRUPT_NO_NEEDHAND, BUSY_ICON_FRIENDLY, numticks = 20) && xeno.check_plasma(plasma_cost))
+	if(!do_after(xeno, xeno.ovi_timer, INTERRUPT_NO_NEEDHAND, BUSY_ICON_FRIENDLY, numticks = 20) && xeno.check_plasma(plasma_cost))
 		return
 	if(!xeno.check_state())
 		return
@@ -329,7 +329,7 @@
 	var/static/list/options = list(
 		"Psychic Radiance (100)" = icon(/datum/action/xeno_action::icon_file, "psychic_radiance"),
 		"Psychic Whisper (0)" = icon(/datum/action/xeno_action::icon_file, "psychic_whisper"),
-		"Give Order (100)" = icon(/datum/action/xeno_action::icon_file, "queen_order")
+		"Give Order (100)" = icon(/datum/action/xeno_action::icon_file, "queen_order"),
 	)
 
 	var/choice

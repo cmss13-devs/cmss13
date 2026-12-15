@@ -1273,6 +1273,37 @@
 /obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/update_icon()
 	icon_state = initial(icon_state)
 
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/get_examine_text(mob/user)
+	. = ..()
+	. += SPAN_NOTICE("Use an empty hand to unload its ammunition.")
+
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/attack_hand(mob/user)
+	if(!ishuman(user) || !ship_base || !ammo_equipped || check_pickup_blocked(user))
+		return ..()
+	if(user.buckled || user.is_mob_restrained() || user.is_mob_incapacitated(TRUE))
+		return TRUE
+
+	var/obj/structure/ship_ammo/heavygun/m90_minigun/loaded_ammo = ammo_equipped
+	var/obj/effect/attach_point/original_base = ship_base
+	if(!do_after(user, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, src))
+		return TRUE
+	if(ship_base != original_base || ammo_equipped != loaded_ammo || QDELETED(loaded_ammo))
+		return TRUE
+
+	var/obj/item/m35_ammo_crate/crate = new(get_turf(user))
+	crate.desc = loaded_ammo.desc
+	if(!user.put_in_hands(crate, drop_on_fail = FALSE))
+		qdel(crate)
+		to_chat(user, SPAN_WARNING("You need a free hand to unload [src]."))
+		return TRUE
+	ammo_equipped = null
+	crate.stored_ammo = loaded_ammo
+	loaded_ammo.forceMove(crate)
+	playsound(src, 'sound/machines/hydraulics_2.ogg', 40, TRUE)
+	to_chat(user, SPAN_NOTICE("You unload [loaded_ammo] from [src]."))
+	update_equipment()
+	return TRUE
+
 /obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/attackby(obj/item/item, mob/user)
 	if(!istype(item, /obj/item/m35_ammo_crate))
 		return ..()

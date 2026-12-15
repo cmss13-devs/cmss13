@@ -74,7 +74,7 @@
 /obj/effect/alien/resin/special/pylon/get_examine_text(mob/user)
 	. = ..()
 
-	if(!isobserver(user) && !isxeno(user))
+	if(!lesser_drone_spawn_limit || (!isobserver(user) && !isxeno(user)))
 		return
 
 	var/lesser_count = 0
@@ -86,7 +86,8 @@
 
 /obj/effect/alien/resin/special/pylon/attack_ghost(mob/dead/observer/user)
 	. = ..()
-	spawn_lesser_drone(user)
+	if(lesser_drone_spawn_limit)
+		spawn_lesser_drone(user)
 
 /obj/effect/alien/resin/special/pylon/proc/can_repair(mob/living/carbon/xenomorph/xeno)
 	if(health <= maxhealth * repair_cutoff)
@@ -137,9 +138,6 @@
 	pylon_node.resin_parent = src
 	return pylon_node
 
-/obj/effect/alien/resin/special/pylon/proc/claim_spawn(mob/xeno_candidate)
-	return TRUE
-
 /obj/effect/alien/resin/special/pylon/proc/spawn_lesser_drone(mob/xeno_candidate)
 	if(!linked_hive.can_spawn_as_lesser_drone(xeno_candidate, src))
 		return FALSE
@@ -147,7 +145,7 @@
 	if(tgui_alert(xeno_candidate, "Are you sure you want to become a lesser drone?", "Confirmation", list("Yes", "No")) != "Yes")
 		return FALSE
 
-	if(QDELETED(src) || !linked_hive.can_spawn_as_lesser_drone(xeno_candidate, src) || !claim_spawn(xeno_candidate))
+	if(QDELETED(src) || !linked_hive.can_spawn_as_lesser_drone(xeno_candidate, src))
 		return FALSE
 
 	var/mob/living/carbon/xenomorph/lesser_drone/new_drone = new(loc, null, linked_hive.hivenumber)
@@ -258,6 +256,7 @@
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt
 	health = 6000
+	lesser_drone_spawn_limit = 0
 	repair_spawn_delay = 20 SECONDS
 	repair_cutoff = 0.33
 	repair_weeds = FALSE
@@ -282,6 +281,12 @@
 	. = ..()
 	if(isxeno(user) || isobserver(user))
 		. += SPAN_XENONOTICE("Alt-click to enter or exit the tunnel.")
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/attack_ghost(mob/dead/observer/user)
+	. = ..()
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
+		mode.attempt_to_join_as_xeno(user, selected_core = src)
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/attack_alien(mob/living/carbon/xenomorph/xeno)
 	if(xeno.a_intent == INTENT_HELP)
@@ -322,7 +327,7 @@
 		return FALSE
 	return health > maxhealth * 0.66 || linked_hive.has_special_structure(XENO_STRUCTURE_CORE) == 1
 
-/obj/effect/alien/resin/special/pylon/core/bug_hunt/claim_spawn(mob/xeno_candidate)
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/proc/claim_spawn(mob/xeno_candidate)
 	if(!can_spawn_xeno())
 		to_chat(xeno_candidate, SPAN_WARNING("That hive core is too damaged or has just spawned a sister."))
 		return FALSE

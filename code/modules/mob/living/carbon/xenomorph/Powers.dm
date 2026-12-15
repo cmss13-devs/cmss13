@@ -140,6 +140,9 @@
 		else
 			return handle_building_node(target, resin_construct)
 
+	if(!can_build_resin(current_turf, resin_construct.type))
+		return node_fill_override ? SECRETE_RESIN_FAIL_NODEBREAK : SECRETE_RESIN_FAIL
+
 	var/wait_time = resin_construct.build_time * caste.build_time_mult * add_build_mod
 
 	for(var/obj/effect/alien/resin/design/speed_node/sn in current_turf.contents)
@@ -179,6 +182,9 @@
 
 	if(!succeeded)
 		return SECRETE_RESIN_INTERRUPT
+
+	if(!can_build_resin(current_turf, resin_construct.type))
+		return node_fill_override ? SECRETE_RESIN_FAIL_NODEBREAK : SECRETE_RESIN_FAIL
 
 	if(maybe_convert_to_weedbound(current_turf, resin_construct, thick))
 		if(use_plasma)
@@ -234,6 +240,9 @@
 
 	return SECRETE_RESIN_SUCCESS
 
+/mob/living/carbon/xenomorph/proc/can_build_resin(turf/build_turf, resin_type)
+	return TRUE
+
 /mob/living/carbon/xenomorph/proc/can_build_instantly(turf/build_turf)
 	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt) || SSobjectives.first_drop_complete)
 		return FALSE
@@ -274,6 +283,9 @@
 	// No message to prevent spam from trying to thicken.
 	if(!check_alien_construction(get_turf(target), check_doors = TRUE))
 		return
+
+	if(!can_build_resin(current_turf, resin_construct.type))
+		return SECRETE_RESIN_FAIL
 
 	new /obj/effect/alien/resin/building_node(get_turf(target), src, resin_construct.type)
 

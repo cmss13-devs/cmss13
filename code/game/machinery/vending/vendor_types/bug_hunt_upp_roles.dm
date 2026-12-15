@@ -15,6 +15,7 @@
 				if(/obj/item/clothing/head/marine/peaked/service)
 					ops_product[1] = "UL3 Armored UPP Peaked Cap"
 					ops_product[3] = /obj/item/clothing/head/uppcap/peaked
+					products.Insert(products.Find(ops_product) + 1, list(list("UPP Officer Beret", 0, /obj/item/clothing/head/ivanberet, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_REGULAR)))
 					continue
 				if(/obj/item/storage/belt/gun/utility/full)
 					ops_product[3] = /obj/item/storage/belt/utility/full
@@ -273,11 +274,13 @@
 
 /proc/bug_hunt_upp_command_clothing()
 	var/list/products = deep_copy_list(GLOB.cm_vending_clothing_upp_commanding_officer)
-	products.Insert(2, list(list("UL3 Armored UPP Peaked Cap", 0, /obj/item/clothing/head/uppcap/peaked, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_MANDATORY)))
 	products.Insert(1, list(
 		list("UNIFORM (CHOOSE ONE)", 0, null, null, null),
 		list("UPP Officer Fatigues", 0, /obj/item/clothing/under/marine/veteran/UPP/officer, MARINE_CAN_BUY_UNIFORM, VENDOR_ITEM_RECOMMENDED),
 		list("UPP Operations Boilersuit", 0, /obj/item/clothing/under/marine/veteran/UPP/boiler, MARINE_CAN_BUY_UNIFORM, VENDOR_ITEM_REGULAR),
+		list("HATS (CHOOSE 1)", 0, null, null, null),
+		list("UL3 Armored UPP Peaked Cap", 0, /obj/item/clothing/head/uppcap/peaked, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_RECOMMENDED),
+		list("UPP Officer Beret", 0, /obj/item/clothing/head/ivanberet, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_REGULAR),
 	))
 	for(var/list/product as anything in products.Copy())
 		if(product[1] == "COMMANDING OFFICER ESSENTIALS KIT (TAKE ALL)")

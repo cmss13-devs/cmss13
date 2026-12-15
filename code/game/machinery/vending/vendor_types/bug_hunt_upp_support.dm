@@ -90,6 +90,8 @@
 					list("UH7 Heavy Helmet", floor(scale * 10), /obj/item/clothing/head/helmet/marine/veteran/UPP/heavy, VENDOR_ITEM_REGULAR),
 				)
 		switch(product[3])
+			if(/obj/item/clothing/glasses/mgoggles/prescription)
+				products += list(list("Prescription Glasses", product[2], /obj/item/clothing/glasses/regular/hipster, VENDOR_ITEM_REGULAR))
 			if(/obj/item/device/radio/headset/distress/UPP)
 				product[1] = "173rd Recon Headset"
 				product[3] = /obj/item/device/radio/headset/distress/UPP/bug_hunt

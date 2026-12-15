@@ -1048,6 +1048,9 @@
 // XSS Spacecheck
 
 /datum/action/xeno_action/activable/place_construction/proc/spacecheck(mob/living/carbon/xenomorph/xeno, turf/target_turf, datum/construction_template/xenomorph/tem)
+	if(QDELETED(src))
+		qdel(tem)
+		return FALSE
 	if(tem.block_range)
 		for(var/turf/targetted_turf in range(tem.block_range, target_turf))
 			if(!xeno.check_alien_construction(targetted_turf, FALSE, TRUE, ignore_nest = TRUE))

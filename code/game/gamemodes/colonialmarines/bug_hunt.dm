@@ -37,6 +37,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	var/human_faction = FACTION_MARINE
 	var/hive_core_count = 0
 	var/destroyed_hive_cores = 0
+	var/list/xeno_join_reservations = list()
 
 /datum/game_mode/bug_hunt/get_roles_list()
 	return GLOB.ROLES_BUG_HUNT
@@ -70,14 +71,33 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	setup_auto_queen()
 
 /datum/game_mode/bug_hunt/proc/setup_hive_cores(datum/hive_status/hive)
-	var/list/spawn_pools = list(GLOB.objective_landmarks_medium, GLOB.objective_landmarks_far, GLOB.queen_spawns)
+	var/obj/docking_port/stationary/landing_port = SSshuttle.getDock(DROPSHIP_LZ1)
+	var/turf/landing_surface = get_turf(landing_port)
+	if(landing_port?.multiz_ship)
+		landing_surface = SSmapping.get_turf_below(landing_surface)
+	var/main_z = landing_surface?.z || SSmapping.levels_by_trait(ZTRAIT_GROUND)[1]
+
+	var/datum/map_config/ground_map = config.maplist[GROUND_MAP][SSmapping.configs[GROUND_MAP].map_name]
+	var/two_far_cores = ground_map?.config_min_users >= 100
+	var/list/spawn_pools = list(GLOB.objective_landmarks_medium, GLOB.objective_landmarks_far)
+	if(!two_far_cores)
+		spawn_pools += list(GLOB.queen_spawns)
 	var/list/core_turfs = list()
 	for(var/list/spawn_pool as anything in spawn_pools)
 		var/list/candidates = list()
-		for(var/atom/landmark as anything in spawn_pool)
+		for(var/obj/effect/landmark/landmark as anything in spawn_pool)
+			if(landmark.z != main_z)
+				continue
+			if(spawn_pool != GLOB.queen_spawns)
+				var/area/spawn_area = get_area(landmark)
+				if(CEILING_IS_PROTECTED(spawn_area.ceiling, CEILING_PROTECTION_TIER_3))
+					continue
 			candidates |= get_turf(landmark)
 		candidates -= core_turfs
-		if(length(candidates))
+		if(!length(candidates))
+			continue
+		core_turfs += pick_n_take(candidates)
+		if(two_far_cores && spawn_pool == GLOB.objective_landmarks_far && length(candidates))
 			core_turfs += pick(candidates)
 
 	hive_core_count = length(core_turfs)
@@ -86,7 +106,9 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		for(var/obj/obstacle in core_turf)
 			if(obstacle.density)
 				qdel(obstacle)
-		new /obj/effect/alien/resin/special/pylon/core/bug_hunt(core_turf, hive)
+		var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core = new(core_turf, hive)
+		if(!(locate(/obj/effect/landmark/queen_spawn) in core_turf))
+			core.protection_level = TURF_PROTECTION_MORTAR
 		var/list/pillar_turfs = list()
 		for(var/turf/open/pillar_turf in oview(2, core_turf))
 			var/area/pillar_area = get_area(pillar_turf)
@@ -102,6 +124,9 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	. = ..()
 	xeno_announcement("The tallhosts have landed. Defend the hive and drive them from this world!", XENO_HIVE_NORMAL, QUEEN_MOTHER_ANNOUNCE)
 	for(var/mob/living/carbon/xenomorph/xeno as anything in GLOB.xeno_mob_list)
+		if(istype(xeno, /mob/living/carbon/xenomorph/queen/bug_hunt))
+			var/mob/living/carbon/xenomorph/queen/bug_hunt/queen = xeno
+			queen.on_first_landing()
 		qdel(get_action(xeno, /datum/action/xeno_action/onclick/plant_weeds/predrop))
 		qdel(get_action(xeno, /datum/action/xeno_action/onclick/choose_resin/predrop))
 		qdel(get_action(xeno, /datum/action/xeno_action/activable/secrete_resin/predrop))
@@ -160,13 +185,33 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 			var/location = SSobjectives.first_drop_complete ? "on the ground" : "in the platoon"
 			to_chat(xeno_candidate, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorphs for [human_count] living [human_faction == FACTION_UPP ? "UPP personnel" : "marines"] [location]."))
 			return FALSE
+		for(var/mob/dead/observer/pending as anything in xeno_join_reservations)
+			if(!pending?.client || xeno_join_reservations[pending] <= world.time)
+				xeno_join_reservations -= pending
+		if(xeno_count + length(xeno_join_reservations) >= xeno_limit)
+			to_chat(xeno_candidate, SPAN_WARNING("Other players are currently spawning. Please wait."))
+			return FALSE
 	return TRUE
+
+/datum/game_mode/bug_hunt/proc/prompt_xeno_join(mob/dead/observer/observer, message, list/choices, reserve_slot = TRUE)
+	var/timeout = 10 SECONDS
+	var/expires_at = world.time + timeout
+	if(reserve_slot)
+		xeno_join_reservations[observer] = expires_at
+	var/choice = tgui_input_list(observer, message, "Join as Xeno", choices, timeout = timeout, theme = "hive_status")
+	if(reserve_slot)
+		if(xeno_join_reservations[observer] != expires_at)
+			return
+		xeno_join_reservations -= observer
+	if(!choice || world.time >= expires_at || !check_xeno_late_join(observer) || !observer.check_xeno_respawn_delay())
+		return
+	return choice
 
 /datum/game_mode/bug_hunt/attempt_to_join_as_xeno(mob/xeno_candidate, instant_join = FALSE)
 	if(!isobserver(xeno_candidate) || !check_xeno_late_join(xeno_candidate))
 		return FALSE
 	var/mob/dead/observer/observer = xeno_candidate
-	if(!observer.check_xeno_respawn_delay())
+	if(xeno_join_reservations[observer] > world.time || !observer.check_xeno_respawn_delay())
 		return FALSE
 	observer.client.prefs.be_special |= BE_ALIEN
 	observer.admin_larva_protection = FALSE
@@ -177,17 +222,20 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		var/datum/caste_datum/caste = GLOB.xeno_datum_list[caste_name]
 		if(caste.minimum_evolve_time > ROUND_TIME || !caste.can_play_caste(xeno_candidate.client))
 			castes -= caste_name
+	var/reserve_slot = length(castes) && check_xeno_late_join(observer, check_population = TRUE)
+	if(!reserve_slot)
+		castes.Cut()
 	var/queen_option = "Queen (off-map, permanently on ovipositor)"
 	var/mob/living/carbon/xenomorph/queen/bug_hunt/queen = hive.living_xeno_queen
 	if(istype(queen) && !queen.client && queen.stat != DEAD)
 		castes += queen_option
-	if(!length(castes))
+	if(!length(castes) || !(observer in get_alien_candidates(hive, sorted = FALSE)))
 		return FALSE
-	var/caste_choice = tgui_input_list(xeno_candidate, "Choose a caste.", "Join as Xeno", castes, timeout = 10 SECONDS, theme = "hive_status")
-	if(!caste_choice || !observer.check_xeno_respawn_delay())
+	var/caste_choice = prompt_xeno_join(observer, "Choose a caste.", castes, reserve_slot)
+	if(!caste_choice)
 		return FALSE
 	if(caste_choice == queen_option)
-		if(QDELETED(queen) || queen.client || queen.stat == DEAD || !check_xeno_late_join(xeno_candidate) || !(xeno_candidate in get_alien_candidates(hive, sorted = FALSE)))
+		if(QDELETED(queen) || queen.client || queen.stat == DEAD || !(observer in get_alien_candidates(hive, sorted = FALSE)))
 			return FALSE
 		var/datum/job/antag/xenos/queen/queen_job = GLOB.RoleAuthority.roles_by_path[/datum/job/antag/xenos/queen]
 		if(!GLOB.RoleAuthority.check_role_entry(xeno_candidate, queen_job, ignore_positions = TRUE))
@@ -197,25 +245,28 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 			return FALSE
 		queen.aghosted = TRUE
 		return queen
-	if(!check_xeno_late_join(xeno_candidate, check_population = TRUE))
-		return FALSE
 
-	var/list/cores = hive.hive_structures[XENO_STRUCTURE_CORE]
-	if(!length(cores))
-		return FALSE
 	var/list/core_choices = list()
 	var/list/area_name_counts = list()
-	for(var/obj/effect/alien/resin/special/pylon/core/spawn_core as anything in cores)
+	for(var/obj/effect/alien/resin/special/pylon/core/bug_hunt/spawn_core in hive.hive_structures[XENO_STRUCTURE_CORE])
+		if(!spawn_core.can_spawn_xeno())
+			continue
 		core_choices[avoid_assoc_duplicate_keys(get_area_name(spawn_core), area_name_counts)] = spawn_core
-	var/core_choice = tgui_input_list(xeno_candidate, "Choose a hive core to spawn at.", "Join as Xeno", core_choices, timeout = 10 SECONDS, theme = "hive_status")
-	if(!core_choice || !observer.check_xeno_respawn_delay())
+	if(!length(core_choices))
+		to_chat(xeno_candidate, SPAN_WARNING("No hive core is ready."))
 		return FALSE
-	var/obj/effect/alien/resin/special/pylon/core/core = core_choices[core_choice]
-	if(QDELETED(core) || !check_xeno_late_join(xeno_candidate, check_population = TRUE) || !(xeno_candidate in get_alien_candidates(hive, sorted = FALSE)))
+	var/core_choice = prompt_xeno_join(observer, "Choose a hive core to spawn at.", core_choices)
+	if(!core_choice)
+		return FALSE
+	var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core = core_choices[core_choice]
+	if(QDELETED(core) || !(observer in get_alien_candidates(hive, sorted = FALSE)))
+		return FALSE
+	if(!core.claim_spawn(xeno_candidate))
 		return FALSE
 	var/xeno_type = GLOB.RoleAuthority.get_caste_by_text(caste_choice)
 	var/mob/living/carbon/xenomorph/new_xeno = new xeno_type(get_turf(core), null, hive.hivenumber)
 	if(!transfer_xeno(xeno_candidate, new_xeno))
+		COOLDOWN_RESET(core, xeno_spawn_cooldown)
 		qdel(new_xeno)
 		return FALSE
 	return new_xeno

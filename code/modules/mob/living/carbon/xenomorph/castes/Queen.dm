@@ -427,6 +427,33 @@
 /mob/living/carbon/xenomorph/queen/bug_hunt/dismount_ovipositor(instant_dismount)
 	return
 
+/mob/living/carbon/xenomorph/queen/bug_hunt/proc/on_first_landing()
+	QDEL_NULL_LIST(current_building_nodes)
+	set_resin_build_order(list(/datum/resin_construction/resin_turf/wall, /datum/resin_construction/resin_obj/door))
+	var/datum/action/xeno_action/onclick/choose_resin/choose_resin = locate() in actions
+	choose_resin.update_button_icon(selected_resin)
+	choose_resin.update_static_data(src)
+	var/datum/action/xeno_action/activable/secrete_resin/remote/queen/projected_resin = locate() in actions
+	projected_resin.thick = FALSE
+	qdel(get_action(src, /datum/action/xeno_action/activable/place_construction))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/can_build_resin(turf/build_turf, resin_type)
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(!istype(mode) || !SSobjectives.first_drop_complete)
+		return TRUE
+	if(!(resin_type in resin_build_order))
+		return FALSE
+
+	var/const/marine_range = 6
+	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
+		if(!mode.is_platoon_survivor(human))
+			continue
+		var/turf/location = SSinterior.get_exterior_turf(human)
+		if(location?.z == build_turf.z && get_dist(location, build_turf) <= marine_range)
+			to_chat(src, SPAN_XENOWARNING("We cannot shape resin within [marine_range] tiles of a tallhost."))
+			return FALSE
+	return TRUE
+
 /mob/living/carbon/xenomorph/queen/bug_hunt/Login()
 	. = ..()
 	to_chat(src, SPAN_XENOANNOUNCE("You are the off-map support Queen. You are permanently on your ovipositor and cannot detach or enter the battlefield."))

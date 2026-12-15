@@ -253,7 +253,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	return castes_available
 
 /mob/living/carbon/xenomorph/proc/evolve_checks()
-	if(!check_state(TRUE))
+	if(!check_state(permissive = TRUE, ignore_ability_lockout = TRUE))
 		return FALSE
 
 	if(hivenumber == XENO_HIVE_YAUTJA_BADBLOOD)
@@ -409,7 +409,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		GLOB.deevolved_ckeys += new_xeno.ckey
 
 /mob/living/carbon/xenomorph/proc/can_deevolve()
-	if(!check_state())
+	if(!check_state(ignore_ability_lockout = TRUE))
 		return FALSE
 	if(is_ventcrawling)
 		to_chat(src, SPAN_XENOWARNING("You can't deevolve here."))

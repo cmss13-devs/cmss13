@@ -147,8 +147,36 @@
 
 	. += ""
 
+/mob/living/carbon/xenomorph/proc/cancel_active_abilities()
+	for(var/datum/action/xeno_action/active_toggle/toggle in actions)
+		if(toggle.action_active)
+			toggle.disable_toggle()
+
+	SEND_SIGNAL(src, COMSIG_MOB_EFFECT_CLOAK_CANCEL)
+	if(HAS_TRAIT(src, TRAIT_ABILITY_FORTIFY))
+		var/datum/action/xeno_action/activable/fortify/fortify = locate() in actions
+		fortify.stop_fortify()
+	if(HAS_TRAIT(src, TRAIT_ABILITY_CREST))
+		var/datum/action/xeno_action/onclick/toggle_crest/crest = locate() in actions
+		crest.stop_crest()
+	if(HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
+		var/datum/action/xeno_action/onclick/reflective_shield/shield = locate() in actions
+		shield.reflective_safe_click_cooldown = -1
+		shield.remove_reflective_shield()
+	if(HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES))
+		var/datum/action/xeno_action/onclick/toggle_plates/plates = locate() in actions
+		plates.disengage_plates()
+
+/mob/living/carbon/xenomorph/proc/check_ability_lockout()
+	if(!hive || !COOLDOWN_TIMELEFT(hive, ability_lockout))
+		return TRUE
+	balloon_alert(src, "psychic shock for [ceil(COOLDOWN_SECONDSLEFT(hive, ability_lockout))]s", text_color = "#7d32bb", delay = 2 SECONDS)
+	return FALSE
+
 //A simple handler for checking your state. Used in pretty much all the procs.
-/mob/living/carbon/xenomorph/proc/check_state(permissive = FALSE)
+/mob/living/carbon/xenomorph/proc/check_state(permissive = FALSE, ignore_ability_lockout = FALSE)
+	if(!ignore_ability_lockout && !check_ability_lockout())
+		return FALSE
 	if(!permissive)
 		if(is_mob_incapacitated() || body_position == LYING_DOWN || buckled || evolving || !isturf(loc))
 			to_chat(src, SPAN_WARNING("We cannot do this in our current state."))

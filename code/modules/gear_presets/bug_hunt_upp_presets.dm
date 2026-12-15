@@ -8,7 +8,7 @@
 	role_comm_title = "173/RECON PltCo"
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP/officer)
 	utility_over = list(/obj/item/clothing/suit/storage/marine/faction/UPP/officer, /obj/item/clothing/suit/storage/marine/faction/UPP/kapitan)
-	utility_hat = list(/obj/item/clothing/head/uppcap/peaked)
+	utility_hat = list(/obj/item/clothing/head/uppcap/peaked, /obj/item/clothing/head/ivanberet)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp/black)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
 	service_under = list(/obj/item/clothing/under/marine/veteran/UPP/service)
@@ -29,7 +29,7 @@
 	role_comm_title = "173/RECON Ops"
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP/officer)
 	utility_over = list(/obj/item/clothing/suit/storage/marine/faction/UPP/officer, /obj/item/clothing/suit/storage/marine/faction/UPP/kapitan)
-	utility_hat = list(/obj/item/clothing/head/uppcap/peaked)
+	utility_hat = list(/obj/item/clothing/head/uppcap/peaked, /obj/item/clothing/head/ivanberet)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp/black)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
 	service_under = list(/obj/item/clothing/under/marine/veteran/UPP/service)

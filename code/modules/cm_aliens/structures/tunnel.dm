@@ -51,7 +51,8 @@
 	if(hivenumber == XENO_HIVE_NORMAL)
 		RegisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING, PROC_REF(forsaken_handling))
 
-	SSminimaps.add_marker(src, get_minimap_flag_for_faction(hivenumber), image('icons/UI_icons/map_blips.dmi', null, "xenotunnel", VERY_HIGH_FLOAT_LAYER))
+	if(invisibility != INVISIBILITY_ABSTRACT)
+		SSminimaps.add_marker(src, get_minimap_flag_for_faction(hivenumber), image('icons/UI_icons/map_blips.dmi', null, "xenotunnel", VERY_HIGH_FLOAT_LAYER))
 
 /obj/structure/tunnel/proc/forsaken_handling()
 	SIGNAL_HANDLER
@@ -154,7 +155,10 @@
 				continue
 
 			input_tunnels += list(T.tunnel_desc = T)
-		var/pick = tgui_input_list(usr, "Which tunnel would you like to move to?", "Tunnel", input_tunnels, theme="hive_status")
+		if(!length(input_tunnels))
+			to_chat(X, SPAN_WARNING("There are no other tunnels to travel to."))
+			return FALSE
+		var/pick = tgui_input_list(X, "Which tunnel would you like to move to?", "Tunnel", input_tunnels, theme = "hive_status")
 		if(!pick)
 			return FALSE
 
@@ -175,16 +179,15 @@
 		if(!do_after(X, tunnel_time, INTERRUPT_NO_NEEDHAND, 0))
 			return FALSE
 
-		var/obj/structure/tunnel/T = input_tunnels[pick]
-
-		if(length(T.contents) > 2)// max 3 xenos in a tunnel
-			to_chat(X, SPAN_WARNING("The tunnel is too crowded, wait for others to exit!"))
-			return FALSE
-		if(!T.loc)
+		var/obj/structure/tunnel/destination = input_tunnels[pick]
+		if(QDELETED(destination) || !destination.loc)
 			to_chat(X, SPAN_WARNING("The tunnel has collapsed before we reached its exit!"))
 			return FALSE
+		if(length(destination.contents) >= 3)
+			to_chat(X, SPAN_WARNING("The tunnel is too crowded, wait for others to exit!"))
+			return FALSE
 
-		X.forceMove(T)
+		X.forceMove(destination)
 		to_chat(X, SPAN_XENONOTICE("We have reached our destination."))
 		return TRUE
 
@@ -286,7 +289,7 @@
 			SPAN_XENONOTICE("We begin crawling down into [src] (<i>[tunnel_desc]</i>)."))
 
 	xeno_attack_delay(user)
-	if(!do_after(user, tunnel_time, INTERRUPT_NO_NEEDHAND, BUSY_ICON_GENERIC))
+	if(!do_after(user, tunnel_time, INTERRUPT_NO_NEEDHAND, BUSY_ICON_GENERIC, target = src))
 		to_chat(user, SPAN_WARNING("Our crawling was interrupted!"))
 		return XENO_NO_DELAY_ACTION
 
@@ -295,8 +298,8 @@
 		user.balloon_alert(user, "we're hauling someone!", text_color = "#7d32bb", delay = 1 SECONDS)
 		return XENO_NO_DELAY_ACTION
 
-	if(!length(hive.tunnels)) //Make sure other tunnels exist
-		to_chat(user, SPAN_WARNING("[src] doesn't seem to lead anywhere anymore."))
+	if(length(contents) >= 3)
+		to_chat(user, SPAN_WARNING("The tunnel is too crowded, wait for others to exit!"))
 		return XENO_NO_DELAY_ACTION
 
 	user.forceMove(src) //become one with the tunnel
@@ -308,6 +311,18 @@
 	to_chat(user, SPAN_HIGHDANGER("Alt + Click the tunnel to exit, Ctrl + Click to choose a destination."))
 	pick_tunnel(user)
 	return XENO_NO_DELAY_ACTION
+
+/obj/structure/tunnel/hive_core
+	name = "hive core"
+	invisibility = INVISIBILITY_ABSTRACT
+	flags_atom = NOINTERACT
+
+/obj/structure/tunnel/hive_core/Initialize(mapload, h_number)
+	. = ..()
+	tunnel_desc = "Hive core - [tunnel_desc]"
+
+/obj/structure/tunnel/hive_core/ex_act(severity)
+	return
 
 /obj/structure/tunnel/maint_tunnel
 	name = "\improper Maintenance Hatch"

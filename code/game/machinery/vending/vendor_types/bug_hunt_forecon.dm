@@ -170,6 +170,7 @@ GLOBAL_LIST_INIT(cm_vending_clothing_marine_bug_hunt, list(
 		list("FORECON EQUIPMENT", -1, null, null),
 		list("M3-R Recon Armor", floor(scale * 10), /obj/item/clothing/suit/storage/marine/light/recon/bug_hunt, VENDOR_ITEM_REGULAR),
 		list("Insulated Combat Gloves", floor(scale * 15), /obj/item/clothing/gloves/marine/insulated/black, VENDOR_ITEM_REGULAR),
+		list("Prescription Glasses", floor(scale * 10), /obj/item/clothing/glasses/regular/hipster, VENDOR_ITEM_REGULAR),
 	) + forecon_uniforms(listed_products)
 
 /obj/structure/machinery/cm_vending/clothing/leader/bug_hunt

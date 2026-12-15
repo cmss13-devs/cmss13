@@ -147,28 +147,16 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 	give_action(src, /datum/action/ghost/xeno)
 
 /mob/living/carbon/xenomorph/proc/check_last_xeno()
-	if(world.time < GLOB.last_ares_callout + 2 MINUTES)
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) || world.time < GLOB.last_ares_callout + 2 MINUTES)
 		return
 
-	var/mob/living/carbon/xenomorph/last_xeno
-	var/is_bug_hunt = istype(SSticker.mode, /datum/game_mode/bug_hunt)
-	if(is_bug_hunt)
-		for(var/mob/living/carbon/xenomorph/xeno as anything in hive.totalXenos)
-			if(!xeno.counts_for_roundend)
-				continue
-			if(last_xeno)
-				return
-			last_xeno = xeno
-	else if(length(hive.totalXenos) == 1)
-		last_xeno = hive.totalXenos[1]
-
-	if(last_xeno)
+	if(length(hive.totalXenos) == 1)
+		var/mob/living/carbon/xenomorph/last_xeno = hive.totalXenos[1]
 		GLOB.last_ares_callout = world.time
-		if(!is_bug_hunt)
-			var/title = "[MAIN_AI_SYSTEM] Bioscan Status"
-			var/message = "Bioscan complete.\n\nSensors indicate one remaining unknown lifeform signature in [get_area(last_xeno)]."
-			log_ares_bioscan(title, message)
-			marine_announcement(message, title, 'sound/AI/bioscan.ogg', logging = ARES_LOG_NONE)
+		var/title = "[MAIN_AI_SYSTEM] Bioscan Status"
+		var/message = "Bioscan complete.\n\nSensors indicate one remaining unknown lifeform signature in [get_area(last_xeno)]."
+		log_ares_bioscan(title, message)
+		marine_announcement(message, title, 'sound/AI/bioscan.ogg', logging = ARES_LOG_NONE)
 		if(last_xeno.client)
 			to_chat(last_xeno, SPAN_XENOANNOUNCE("Your carapace rattles with RAGE. You are all that remains of the hive! Go out fighting, kill them all!"))
 			if(!TIMER_COOLDOWN_CHECK(last_xeno, LAST_XENO_HEAL_COOLDOWN))

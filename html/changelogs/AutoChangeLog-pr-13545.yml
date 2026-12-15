@@ -1,0 +1,5 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - bugfix: "Fixed/tweaked a runtime with weather subsystem setup"
+  - admin: "Tweaked Change Weather verb to handle Xing out of the end weather prompt and to not offer abstract weather types"

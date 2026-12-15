@@ -364,7 +364,7 @@
 /obj/structure/ship_ammo/heavygun/m90_minigun
 	fabricator_ammo_family = "M90 minigun rounds"
 	name = "\improper PGU-27A1 Multi-Purpose 35mm ammo crate"
-	fabricator_summary = "General purpose ammunition for the twin M90 miniguns."
+	fabricator_summary = "General purpose ammunition for the twin M90 miniguns. Can be installed by hand."
 	icon_state = "35mm_crate_bg"
 	density = FALSE
 	anchored = FALSE

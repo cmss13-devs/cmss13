@@ -517,6 +517,8 @@
 	if(aegis_hive.color)
 		light_color = aegis_hive.color
 	aegis_hive.brood_aegis_nodes += src
+	LAZYADD(caster.built_structures[type], src)
+	caster.refresh_resin_build_menu()
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(aegis_hive.hivenumber), image('icons/ui_icons/map_blips.dmi', null, "brood_aegis"))
 	xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has grown at [sanitize_area(get_area_name(src))]! (<a href='byond://?src=\ref[src];aegis_action=watch'>Watch</a>) (<a href='byond://?src=\ref[src];aegis_action=track'>Track</a>)", 3, aegis_hive.hivenumber)
 	update_icon()
@@ -533,6 +535,10 @@
 		else
 			xeno_message("Hive: <b>Brood Aegis [beacon_number]</b> has been destroyed at [sanitize_area(get_area_name(src))]!", 3, aegis_hive.hivenumber)
 	aegis_hive?.brood_aegis_nodes.Remove(src)
+	var/mob/living/carbon/xenomorph/queen/builder = builder_ref?.resolve()
+	if(builder?.built_structures)
+		builder.remove_built_structure(src)
+		builder.refresh_resin_build_menu()
 	builder_ref = null
 	for(var/mob/living/carbon/xenomorph/xeno as anything in GLOB.living_xeno_list)
 		if(xeno.hive != aegis_hive)

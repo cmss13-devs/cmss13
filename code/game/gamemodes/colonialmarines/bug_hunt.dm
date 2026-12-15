@@ -63,6 +63,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	hive.allow_core_larva_spawning = FALSE
 	hive.hive_structure_types -= XENO_STRUCTURE_CORE
 	LAZYADD(hive.blacklisted_castes, XENO_CASTE_QUEEN)
+	hive.blacklisted_castes += XENO_T3_CASTES
 	setup_hive_cores(hive)
 	setup_platoon_equipment()
 	SSradio.update_cache()
@@ -285,6 +286,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		briefing += "\n\nGood hunting, Snake Eaters. SOCOM Actual out."
 	marine_announcement(briefing, human_faction == FACTION_UPP ? "UPP Fourth Fleet Command" : "USCM Special Operations Command", 'sound/AI/commandreport.ogg', human_faction)
 	var/xeno_briefing = "The tallhosts will soon descend upon this world to destroy our hive. Our [hive_core_count] hive cores must be defended, if every core is destroyed, the hive is lost."
+	xeno_briefing += "\n\nWe can only evolve into Tier 3 castes after the first hive core falls."
 	xeno_briefing += "\n\nEvery sister can summon weeds and walls prior to the talls arrival for free. Prepare your killing grounds."
 	xeno_announcement(xeno_briefing, XENO_HIVE_NORMAL, QUEEN_MOTHER_ANNOUNCE)
 

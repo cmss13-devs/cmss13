@@ -277,6 +277,9 @@
 	var/datum/game_mode/bug_hunt/mode = SSticker.mode
 	if(istype(mode))
 		mode.destroyed_hive_cores++
+		if(mode.destroyed_hive_cores == 1)
+			linked_hive.blacklisted_castes -= XENO_T3_CASTES
+			linked_hive.hive_ui.update_xeno_counts()
 	xeno_announcement("Our hive core at [get_area_name(src)] has been destroyed! Vengeance!", linked_hive.hivenumber, XENO_GENERAL_ANNOUNCE)
 
 /obj/effect/alien/resin/special/pylon/core/Initialize(mapload, datum/hive_status/hive_ref)

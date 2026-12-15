@@ -772,7 +772,8 @@
 		effective_total += floor(min(stored_larva, sqrt(4 * stored_larva)))
 
 	// Tier 3 slots scale with 20% of the hive
-	slots[TIER_3][OPEN_SLOTS] = max(0, ceil(0.20*effective_total/tier_slot_divisor) - used_tier_3_slots)
+	if(!blacklisted_castes || length(XENO_T3_CASTES - blacklisted_castes))
+		slots[TIER_3][OPEN_SLOTS] = max(0, ceil(0.20*effective_total/tier_slot_divisor) - used_tier_3_slots)
 	// Tier 2 slots are between 30% and 50% of the hive, depending
 	// on how many T3s there are.
 	slots[TIER_2][OPEN_SLOTS] = max(0, ceil(0.5*effective_total/tier_slot_divisor) - used_tier_2_slots - used_tier_3_slots)

@@ -166,7 +166,7 @@
 		return
 
 	var/current = client.prefs.xeno_defensive_grab_pref[caste_type] * 100
-	var/choice = tgui_input_number(src, "What percentage of health as a [caste_type] before damage stops redirecting? NOTE: A setting of 100 will disable defensive grab entirely for this caste.", "Defensive Grab Threshold", current, 100, 25)
+	var/choice = tgui_input_number(src, "What percentage of health as \a [caste_type] before damage stops redirecting? NOTE: A setting of 100 will disable defensive grab entirely for this caste.", "Defensive Grab Threshold", current, 100, 25)
 	if(!choice)
 		return
 	client.prefs.xeno_defensive_grab_pref[caste_type] = clamp(choice / 100, 0.25, 1)
@@ -174,9 +174,9 @@
 
 	var/percent = client.prefs.xeno_defensive_grab_pref[caste_type] * 100
 	if(percent == 100)
-		to_chat(src, SPAN_NOTICE("You will no longer utilize a defensive grab as a [caste_type]."))
+		to_chat(src, SPAN_NOTICE("You will no longer utilize a defensive grab as \a [caste_type]."))
 	else
-		to_chat(src, SPAN_NOTICE("You will use a defensive grab and redirect damage while above [percent]% health as a [caste_type]."))
+		to_chat(src, SPAN_NOTICE("You will use a defensive grab and redirect damage while above [percent]% health as \a [caste_type]."))
 
 /mob/living/carbon/xenomorph/cancel_camera()
 	. = ..()

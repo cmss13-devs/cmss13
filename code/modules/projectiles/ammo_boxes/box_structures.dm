@@ -97,13 +97,13 @@
 	. = ..()
 	if(get_dist(src,user) > 2 && !isobserver(user))
 		return
-	. += SPAN_INFO("[SPAN_HELPFUL("Click")] on the box with an empty hand to take a magazine out. [SPAN_HELPFUL("Drag")] it onto yourself to pick it up.")
+	. += SPAN_INFO("[SPAN_HELPFUL("Click")] on the box with an empty hand to take a [item_box.content_name] out. [SPAN_HELPFUL("Drag")] it onto yourself to pick it up.")
 	if(item_box.handfuls)
 		var/obj/item/ammo_magazine/AM = locate(/obj/item/ammo_magazine) in item_box.contents
 		if(AM)
 			. +=  SPAN_INFO("It has roughly [floor(AM.current_rounds/AM.transfer_handful_amount)] handfuls remaining.")
 	else
-		. +=  SPAN_INFO("It has [length(item_box.contents)] magazines out of [item_box.num_of_magazines].")
+		. += SPAN_INFO("It holds [length(item_box.contents)] of [item_box.num_of_magazines] [item_box.content_name]s.")
 	if(burning)
 		. +=  SPAN_DANGER("It's on fire and might explode!")
 
@@ -113,10 +113,10 @@
 		return
 	if(length(item_box.contents))
 		if(!item_box.handfuls)
-			var/obj/item/ammo_magazine/AM = pick(item_box.contents)
-			item_box.contents -= AM
-			user.put_in_hands(AM)
-			to_chat(user, SPAN_NOTICE("You retrieve \a [AM] from \the [src]."))
+			var/obj/item/item = pick(item_box.contents)
+			item_box.contents -= item
+			user.put_in_hands(item)
+			to_chat(user, SPAN_NOTICE("You retrieve \a [item] from \the [src]."))
 		else
 			var/obj/item/ammo_magazine/AM = locate(/obj/item/ammo_magazine) in item_box.contents
 			if(AM)
@@ -164,8 +164,9 @@
 				update_icon()
 			else
 				to_chat(user, SPAN_WARNING("[src] is full."))
+			return ATTACKBY_HINT_NO_AFTERATTACK
 		else
-			to_chat(user, SPAN_WARNING("You don't want to mix different magazines in one box."))
+			to_chat(user, SPAN_WARNING("You don't want to mix different [item_box.content_name]s in one box."))
 	else
 		if(istype(W, /obj/item/ammo_magazine/shotgun) || istype(W, /obj/item/ammo_magazine/lever_action) )
 			var/obj/item/ammo_magazine/O = W

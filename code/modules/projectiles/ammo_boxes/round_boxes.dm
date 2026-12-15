@@ -246,3 +246,17 @@
 	caliber = "10x28mm"
 	bullet_amount = 1000
 	max_bullet_amount = 1000
+
+/obj/item/ammo_box/rounds/pkp
+	name = "\improper QYJ-72 ammunition box (12x28mm)"
+	desc = "A box of loose 12x28mm rounds for QYJ-72 magazines. A leather strap lets you carry it on your back."
+	icon_state = "base_type71"
+	overlay_gun_type = "_blank"
+	overlay_content = "_type71_reg"
+	default_ammo = /datum/ammo/bullet/pkp
+	caliber = "12x28mm"
+	bullet_amount = 1500
+	max_bullet_amount = 1500
+
+/obj/item/ammo_box/rounds/pkp/empty
+	empty = TRUE

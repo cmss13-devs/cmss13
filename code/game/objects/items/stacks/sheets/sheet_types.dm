@@ -334,6 +334,7 @@ GLOBAL_LIST_INIT_TYPED(cardboard_recipes, /datum/stack_recipe, list ( \
 		new/datum/stack_recipe("empty box of flashlights", /obj/item/ammo_box/magazine/misc/flashlight/empty), \
 		new/datum/stack_recipe("empty box of combat flashlights", /obj/item/ammo_box/magazine/misc/flashlight/combat/empty), \
 		new/datum/stack_recipe("empty box of High-Capacity Power Cells", /obj/item/ammo_box/magazine/misc/power_cell/empty), \
+		new/datum/stack_recipe("empty box of C4 plastic explosives", /obj/item/ammo_box/magazine/plastic/empty), \
 		null, \
 		new/datum/stack_recipe("empty box of UPP rations", /obj/item/ammo_box/magazine/misc/mre/upp/empty), \
 		new/datum/stack_recipe("empty box of WY rations", /obj/item/ammo_box/magazine/misc/mre/wy/empty), \
@@ -405,6 +406,10 @@ GLOBAL_LIST_INIT_TYPED(cardboard_recipes, /datum/stack_recipe, list ( \
 		new/datum/stack_recipe("empty magazine box (Type71 AP)", /obj/item/ammo_box/magazine/type71/ap/empty), \
 		null, \
 		new/datum/stack_recipe("empty magazine box (FPA-299)", /obj/item/ammo_box/magazine/svd/empty), \
+		null, \
+		new/datum/stack_recipe("empty magazine box (QYJ-72)", /obj/item/ammo_box/magazine/pkp/empty), \
+		new/datum/stack_recipe("empty magazine box (QYJ-72 Holo-Target)", /obj/item/ammo_box/magazine/pkp/holo/empty), \
+		new/datum/stack_recipe("empty ammunition box (QYJ-72 12x28mm)", /obj/item/ammo_box/rounds/pkp/empty), \
 		null, \
 		new/datum/stack_recipe("empty magazine box (Type73)", /obj/item/ammo_box/magazine/type73/empty), \
 		new/datum/stack_recipe("empty magazine box (Type73 High-Impact)", /obj/item/ammo_box/magazine/type73/impact/empty), \

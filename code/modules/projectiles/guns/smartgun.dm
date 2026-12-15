@@ -545,6 +545,8 @@
 	return FALSE
 
 /obj/item/weapon/gun/smartgun/proc/toggle_aim_assist(mob/user, silent)
+	if(!(/datum/action/item_action/smartgun/toggle_aim_assist in actions_types))
+		return
 	if(!silent)
 		to_chat(user, "[icon2html(src, user)] You [aim_assist ? "<B>disable</b>" : "<B>enable</b>"] \the [src]'s aim assist.[aim_assist ? "" : " This substantially increases battery drain."]")
 		balloon_alert(user, "aim assist [aim_assist ? "disabled" : "enabled ++BATTERY DRAIN"]")
@@ -1076,8 +1078,14 @@
 	required_specialist_skill = SKILL_SPEC_UPP
 
 /obj/item/weapon/gun/smartgun/upp/Initialize()
+	actions_types -= /datum/action/item_action/smartgun/toggle_aim_assist
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
+
+/obj/item/weapon/gun/smartgun/upp/set_gun_config_values()
+	..()
+	set_fire_delay(FIRE_DELAY_TIER_11)
+	damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_6
 
 /obj/item/weapon/gun/smartgun/co/upp
 	name = "\improper RFVS37 command smartgun"
@@ -1094,8 +1102,14 @@
 	random_cosmetic_chance = 0
 
 /obj/item/weapon/gun/smartgun/co/upp/Initialize(mapload, ...)
+	actions_types -= /datum/action/item_action/smartgun/toggle_aim_assist
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
+
+/obj/item/weapon/gun/smartgun/co/upp/set_gun_config_values()
+	..()
+	set_fire_delay(FIRE_DELAY_TIER_11)
+	damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_6
 
 //  Solar devils SG, frontline mode only
 

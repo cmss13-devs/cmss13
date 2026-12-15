@@ -1301,13 +1301,21 @@
 	icon_state = "base_m41ae2"
 	overlay_ammo_type = "_reg_heavy"
 	overlay_gun_type = null
+	overlay_content = "_m41ae2"
 	magazine_type = /obj/item/ammo_magazine/pkp
 	num_of_magazines = 8
+
+/obj/item/ammo_box/magazine/pkp/empty
+	empty = TRUE
 
 /obj/item/ammo_box/magazine/pkp/holo
 	name = "magazine box (QYJ-72 holo-target)"
 	overlay_ammo_type = "_holo_heavy"
+	overlay_content = "_m41ae2_holo"
 	magazine_type = /obj/item/ammo_magazine/pkp/holo_target
+
+/obj/item/ammo_box/magazine/pkp/holo/empty
+	empty = TRUE
 
 /obj/item/ammo_box/magazine/rfvs37
 	name = "drum box (RFVS37)"

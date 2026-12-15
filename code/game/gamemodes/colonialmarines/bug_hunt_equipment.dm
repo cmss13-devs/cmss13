@@ -19,6 +19,14 @@
 			continue
 		console.faction = human_faction
 		console.minimap_flag = MINIMAP_FLAG_UPP
+	for(var/obj/structure/machinery/computer/cameras/dropship/console in GLOB.machines)
+		var/datum/component/tacmap/tacmap = console.GetComponent(/datum/component/tacmap)
+		tacmap.minimap_flag = MINIMAP_FLAG_UPP
+	for(var/obj/structure/machinery/prop/almayer/CICmap/table in GLOB.machines)
+		if(table.minimap_flag != MINIMAP_FLAG_USCM)
+			continue
+		table.minimap_flag = MINIMAP_FLAG_UPP
+		table.tacmap.minimap_flag = MINIMAP_FLAG_UPP
 	for(var/obj/structure/machinery/computer/overwatch/console as anything in GLOB.active_overwatch_consoles)
 		console.faction = human_faction
 		console.freq = UPP_FREQ

@@ -21,6 +21,11 @@
 
 //---------------------GENERAL PROCS
 
+/obj/item/ammo_box/get_examine_text(mob/user)
+	. = ..()
+	if(loc == user && !istype(src, /obj/item/ammo_box/magazine/misc))
+		. += SPAN_INFO("[SPAN_HELPFUL("Click")] a vendor with this box to refill it from matching ammunition in stock.")
+
 /obj/item/ammo_box/attack_self(mob/living/user)
 	..()
 	if(burning)
@@ -41,6 +46,79 @@
 
 /obj/item/ammo_box/proc/is_loaded()
 	return FALSE
+
+/obj/item/ammo_box/proc/remaining_capacity()
+	return 0
+
+/// Units supplied by one vendor item, or zero if it doesn't fit this box.
+/obj/item/ammo_box/proc/refill_pack_size(product_type)
+	return 0
+
+/obj/item/ammo_box/proc/start_vendor_refill(obj/structure/machinery/vendor, mob/user, list/matches)
+	if(burning || user.action_busy)
+		return FALSE
+	if(remaining_capacity() <= 0)
+		to_chat(user, SPAN_NOTICE("\The [src] is already full."))
+		return FALSE
+	if(!length(matches))
+		to_chat(user, SPAN_WARNING("\The [vendor] has no matching ammunition in stock."))
+		return FALSE
+	if(!do_after(user, 1.5 SECONDS, INTERRUPT_ALL, BUSY_ICON_FRIENDLY, vendor))
+		to_chat(user, SPAN_NOTICE("You stop filling \the [src]."))
+		return FALSE
+	return !burning && remaining_capacity() > 0
+
+/obj/item/ammo_box/proc/play_refill_sound()
+	playsound(src, pick('sound/weapons/handling/mag_refill_1.ogg', 'sound/weapons/handling/mag_refill_2.ogg', 'sound/weapons/handling/mag_refill_3.ogg'), 20, TRUE, 6)
+
+/obj/item/ammo_box/proc/finish_vendor_refill(obj/structure/machinery/vendor, mob/user, previous_space)
+	var/space = remaining_capacity()
+	if(space == previous_space)
+		to_chat(user, SPAN_WARNING("\The [vendor] has no matching ammunition in stock."))
+		return FALSE
+	play_refill_sound()
+	update_icon()
+	SStgui.update_uis(vendor)
+	to_chat(user, SPAN_NOTICE("You [space ? "partially fill" : "fill"] \the [src] from \the [vendor]."))
+	return TRUE
+
+/obj/item/ammo_box/proc/rounds_per_pack(product_type, ammo_type, caliber)
+	if(ispath(product_type, /obj/item/ammo_box/rounds))
+		var/obj/item/ammo_box/rounds/box = product_type
+		if(initial(box.empty) || initial(box.default_ammo) != ammo_type || initial(box.caliber) != caliber)
+			return 0
+		return initial(box.bullet_amount)
+
+	if(!ispath(product_type, /obj/item/ammo_magazine))
+		return 0
+	var/obj/item/ammo_magazine/pack = product_type
+	if(initial(pack.default_ammo) != ammo_type || initial(pack.caliber) != caliber)
+		return 0
+	var/flags = initial(pack.flags_magazine)
+	if(!(flags & (AMMUNITION_REFILLABLE|AMMUNITION_HANDFUL)) || (flags & AMMUNITION_CANNOT_REMOVE_BULLETS))
+		return 0
+	return initial(pack.current_rounds) == -1 ? initial(pack.max_rounds) : initial(pack.current_rounds)
+
+/obj/item/ammo_box/proc/add_from_stock(amount, mob/user)
+	return
+
+/obj/item/ammo_box/proc/refill_from_stock(product_type, available, pack_size, turf/output, mob/user)
+	var/transferred = min(remaining_capacity(), available * pack_size)
+	add_from_stock(transferred, user)
+	var/taken = ceil(transferred / pack_size)
+	var/leftover = taken * pack_size - transferred
+	if(leftover)
+		var/obj/item/partial = new product_type(output)
+		if(istype(partial, /obj/item/ammo_magazine))
+			var/obj/item/ammo_magazine/magazine = partial
+			magazine.current_rounds = leftover
+		else
+			var/obj/item/ammo_box/rounds/box = partial
+			box.bullet_amount = leftover
+		partial.update_icon()
+		partial.add_fingerprint(user)
+		to_chat(user, SPAN_NOTICE("\The [partial] comes out with [leftover] round\s left."))
+	return taken
 
 /obj/item/ammo_box/proc/deploy_ammo_box(mob/user, turf/T)
 	user.drop_held_item()
@@ -83,6 +161,7 @@
 	var/overlay_content = "_reg"
 	var/obj/item/ammo_magazine/magazine_type = /obj/item/ammo_magazine/rifle
 	var/num_of_magazines = 10
+	var/content_name = "magazine"
 	var/handfuls = FALSE
 	var/icon_state_deployed = null
 	var/handful = "shells" //used for 'magazine' boxes that give handfuls to determine what kind for the sprite
@@ -154,6 +233,24 @@
 		var/obj/item/ammo_magazine/AM = locate(/obj/item/ammo_magazine) in contents
 		return AM?.current_rounds
 	return length(contents)
+
+/obj/item/ammo_box/magazine/remaining_capacity()
+	return num_of_magazines - is_loaded()
+
+/obj/item/ammo_box/magazine/refill_pack_size(product_type)
+	if(handfuls)
+		return rounds_per_pack(product_type, initial(magazine_type.default_ammo), initial(magazine_type.caliber))
+	return product_type == magazine_type
+
+/obj/item/ammo_box/magazine/add_from_stock(amount, mob/user)
+	if(handfuls)
+		var/obj/item/ammo_magazine/shells = locate() in src
+		shells.current_rounds += amount
+		return
+
+	for(var/i in 1 to amount)
+		var/obj/item/item = new magazine_type(src)
+		item.add_fingerprint(user)
 
 /obj/item/ammo_box/magazine/deploy_ammo_box(mob/living/user, turf/T)
 	if(burning)
@@ -320,6 +417,15 @@
 /obj/item/ammo_box/rounds/is_loaded()
 	return bullet_amount
 
+/obj/item/ammo_box/rounds/remaining_capacity()
+	return max_bullet_amount - bullet_amount
+
+/obj/item/ammo_box/rounds/refill_pack_size(product_type)
+	return rounds_per_pack(product_type, default_ammo, caliber)
+
+/obj/item/ammo_box/rounds/add_from_stock(amount, mob/user)
+	bullet_amount += amount
+
 /obj/item/ammo_box/rounds/attackby(obj/item/I, mob/user)
 	if(burning)
 		to_chat(user, SPAN_DANGER("It's on fire and might explode!"))
@@ -370,7 +476,7 @@
 						transferring = -transferring
 					AM.current_rounds += transferring
 					bullet_amount  -= transferring
-					playsound(src, pick('sound/weapons/handling/mag_refill_1.ogg', 'sound/weapons/handling/mag_refill_2.ogg', 'sound/weapons/handling/mag_refill_3.ogg'), 20, TRUE, 6)
+					play_refill_sound()
 					to_chat(user, SPAN_NOTICE("You have transferred [abs(transferring)] round\s to [dumping ? src : AM]."))
 					transferring = 0
 

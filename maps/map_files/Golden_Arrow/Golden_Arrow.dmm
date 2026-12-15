@@ -211,6 +211,11 @@
 	},
 /turf/open/floor/almayer/black,
 /area/golden_arrow)
+"au" = (
+/obj/item/stack/sheet/cardboard/full_stack,
+/obj/structure/surface/table/reinforced/almayer_B,
+/turf/open/floor/almayer,
+/area/golden_arrow)
 "av" = (
 /obj/effect/landmark/late_join,
 /obj/structure/prop/invuln/overhead_pipe{
@@ -1372,6 +1377,7 @@
 /turf/open/floor/almayer,
 /area/golden_arrow)
 "cI" = (
+/obj/item/stack/sheet/cardboard/full_stack,
 /obj/structure/machinery/light/double/blue{
 	dir = 1;
 	light_color = "#dae2ff";
@@ -10777,6 +10783,7 @@
 /turf/open/floor/almayer/plate,
 /area/golden_arrow)
 "IK" = (
+/obj/item/stack/sheet/cardboard/full_stack,
 /obj/structure/surface/rack,
 /turf/open/floor/almayer,
 /area/golden_arrow)
@@ -19951,7 +19958,7 @@ nk
 nA
 DV
 ZR
-Mj
+au
 wb
 qK
 bI

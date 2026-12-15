@@ -274,7 +274,6 @@
 	return ..()
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/announce_destruction()
-	linked_hive.evolution_bonus++
 	var/datum/game_mode/bug_hunt/mode = SSticker.mode
 	if(istype(mode))
 		mode.destroyed_hive_cores++

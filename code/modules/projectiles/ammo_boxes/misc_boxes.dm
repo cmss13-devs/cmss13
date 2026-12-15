@@ -1,5 +1,19 @@
 //-----------------------MISC SUPPLIES BOXES-----------------------
 
+/obj/item/ammo_box/magazine/plastic
+	name = "\improper C4 plastic explosives box (x 5)"
+	desc = "A box for five C4 charges."
+	overlay_gun_type = null
+	overlay_ammo_type = "_expl"
+	overlay_content = "_expl"
+	magazine_type = /obj/item/explosive/plastic
+	num_of_magazines = 5
+	content_name = "charge"
+	can_explode = FALSE
+
+/obj/item/ammo_box/magazine/plastic/empty
+	empty = TRUE
+
 /obj/item/ammo_box/magazine/misc
 	name = "\improper miscellaneous equipment box"
 	desc = "A box for miscellaneous equipment."

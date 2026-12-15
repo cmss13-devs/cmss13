@@ -241,6 +241,20 @@ export const TgFontTarget = new Juke.Target({
   },
 });
 
+export const MapMergePythonTarget = new Juke.Target({
+  inputs: ['dependencies.sh', 'tools/requirements.txt'],
+  outputs: ['tools/.cache'],
+  executes: async () => {
+    if (process.platform === 'win32') {
+      await Juke.exec('cmd.exe', ['/c', 'call', 'tools/hooks/install.bat']);
+    } else {
+      await Juke.exec('sh', ['tools/hooks/install.sh']);
+    }
+
+    fs.writeFileSync('tools/.cache', 'installed');
+  },
+});
+
 export const TguiTarget = new Juke.Target({
   dependsOn: [BunTarget],
   inputs: [
@@ -318,7 +332,7 @@ export const LintTarget = new Juke.Target({
 });
 
 export const BuildTarget = new Juke.Target({
-  dependsOn: [TguiTarget, DmTarget],
+  dependsOn: [TguiTarget, DmTarget, MapMergePythonTarget],
 });
 
 export const ServerTarget = new Juke.Target({

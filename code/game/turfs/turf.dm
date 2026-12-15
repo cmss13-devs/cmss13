@@ -443,7 +443,7 @@
 
 	// Let explosions know that the atom entered
 	if(OldLoc != src)
-		for(var/datum/automata_cell/explosion/cell as anything in autocells)
+		for(var/datum/automata_cell/explosion/cell in autocells)
 			cell.on_turf_entered(entered_movable)
 
 /turf/proc/is_plating()

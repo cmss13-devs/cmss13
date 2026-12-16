@@ -303,7 +303,8 @@
 
 	. = list()
 	.["selected_resin"] = xeno.selected_resin
-
+	.["nodes"] = length(xeno.current_building_nodes) ? length(xeno.current_building_nodes) : 0
+	.["structures"] = length(xeno.built_structures)
 
 /datum/action/xeno_action/onclick/choose_resin/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -311,9 +312,21 @@
 		ui = new(user, src, "ChooseResin", "Choose Resin")
 		ui.set_autoupdate(FALSE)
 		ui.open()
+		RegisterSignal(owner, list(COMSIG_XENO_BUILDING_NODE_CLEARED, COMSIG_XENO_BUILDING_NODE_DESTROYED, COMSIG_XENO_CREATE_BUILDING_NODE, COMSIG_XENO_FINISH_BUILDING), PROC_REF(refresh_ui_if_open), ui)
+
+/datum/action/xeno_action/onclick/choose_resin/proc/refresh_ui_if_open(mob/user)
+	SIGNAL_HANDLER
+
+	var/datum/tgui/ui = SStgui.get_open_ui(user, src, "ChooseResin")
+
+	if(!ui)
+		return
+
+	ui = SStgui.try_update_ui(user, src, ui)
 
 /datum/action/xeno_action/onclick/choose_resin/Destroy()
 	SStgui.close_uis(src)
+	UnregisterSignal(owner, list(COMSIG_XENO_BUILDING_NODE_CLEARED, COMSIG_XENO_BUILDING_NODE_DESTROYED, COMSIG_XENO_CREATE_BUILDING_NODE, COMSIG_XENO_FINISH_BUILDING))
 	return ..()
 
 /datum/action/xeno_action/onclick/choose_resin/ui_state(mob/user)
@@ -336,6 +349,14 @@
 			//update the button's overlay with new choice
 			update_button_icon(selected_type, to_chat=TRUE)
 			xeno.selected_resin = selected_type
+			. = TRUE
+		if("clear_nodes")
+			if(length(xeno.current_building_nodes))
+				to_chat(xeno, SPAN_XENONOTICE("We clear [length(xeno.current_building_nodes)] psychic marks from our mind."))
+				QDEL_NULL_LIST(xeno.current_building_nodes)
+			. = TRUE
+		if("clear_structures")
+			xeno.clear_built_structures()
 			. = TRUE
 		if("refresh_ui")
 			. = TRUE
@@ -374,6 +395,7 @@
 	switch(xeno_owner.build_resin(target_atom, null, thick, make_message, plasma_cost != 0, build_speed_mod))
 		if(SECRETE_RESIN_INTERRUPT)
 			if(xeno_cooldown || xeno_cooldown_interrupt_penalty)
+				to_chat(xeno_owner, SPAN_XENOWARNING("Our ability to secrete resin is disrupted by the sudden interruption!"))
 				apply_cooldown_override(xeno_cooldown + xeno_cooldown_interrupt_penalty)
 			return FALSE
 		if(SECRETE_RESIN_FAIL)
@@ -391,6 +413,8 @@
 /datum/action/xeno_action/activable/secrete_resin/life_tick()
 	. = ..()
 	if(owner.action_busy)
+		return
+	if(!action_cooldown_check())
 		return
 	var/obj/effect/fill_spot/fill_spot = locate() in get_turf(owner)
 	if(!fill_spot)
@@ -560,7 +584,12 @@
 				if(!pheromone || pheromone == "cancel" || current_aura || !check_state(TRUE)) //If they are stacking windows, disable all input
 					return
 			else
-				var/static/list/phero_selections = list("Help" = image(icon = 'icons/mob/radial.dmi', icon_state = "radial_help"), "Frenzy" = image(icon = 'icons/mob/radial.dmi', icon_state = "phero_frenzy"), "Warding" = image(icon = 'icons/mob/radial.dmi', icon_state = "phero_warding"), "Recovery" = image(icon = 'icons/mob/radial.dmi', icon_state = "phero_recov"))
+				var/static/list/phero_selections = list(
+					"Help" = image(icon = 'icons/mob/radial.dmi', icon_state = "radial_help"),
+					"Frenzy" = image(icon = 'icons/mob/radial.dmi', icon_state = "phero_frenzy"),
+					"Warding" = image(icon = 'icons/mob/radial.dmi', icon_state = "phero_warding"),
+					"Recovery" = image(icon = 'icons/mob/radial.dmi', icon_state = "phero_recov"),
+					)
 				pheromone = lowertext(show_radial_menu(src, src.client?.get_eye(), phero_selections))
 				if(pheromone == "help")
 					to_chat(src, SPAN_XENONOTICE("<br>Pheromones provide a buff to all Xenos in range at the cost of some stored plasma every second, as follows:<br><B>Frenzy (Red)</B> - Increased run speed, damage and chance to knock off headhunter masks.<br><B>Warding (Green)</B> - While in critical state, increased maximum negative health and slower off weed bleedout.<br><B>Recovery (Blue)</B> - Increased plasma and health regeneration.<br>"))
@@ -1019,7 +1048,7 @@
 		qdel(structure_template)
 		return FALSE
 
-	xeno.use_plasma(400)
+	xeno.use_plasma(100)
 	xeno.place_construction(target_turf, structure_template)
 
 	return ..()

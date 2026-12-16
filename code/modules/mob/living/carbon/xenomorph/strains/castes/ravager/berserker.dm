@@ -82,6 +82,15 @@
 /datum/behavior_delegate/ravager_berserker/append_to_stat()
 	. = list()
 	. += "Rage: [rage]/[resource_capacity]"
+	. += "Rage Armor: +[(rage != 0) ? (rage * armor_buff_per_rage) : 0]"
+	. += "Walking Speed: +[(rage != 0) ? (rage * (movement_speed_buff_per_rage * 100)) : 0]%"
+	. += "Slashing Speed: +[(rage != 0) ? (rage * (attack_delay_buff_per_rage * 100)) : 0]%"
+	. += ""
+	if(rage_lock_start_time != 0)
+		. += "Max Rage Duration: [(rage_lock_duration - (world.time - rage_lock_start_time)) / 10] Seconds"
+	if(rage_cooldown_start_time != 0)
+		. += "Rage Cooldown: [(rage_cooldown_duration - (world.time - rage_cooldown_start_time)) / 10] Seconds"
+
 
 /datum/behavior_delegate/ravager_berserker/on_life()
 	// Compute our current rage (demerit if necessary)

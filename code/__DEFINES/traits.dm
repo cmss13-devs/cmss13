@@ -290,6 +290,9 @@
 #define TRAIT_ABILITY_FORTIFY "t_ability_fortify"
 #define TRAIT_ABILITY_ASSASSINATE "t_ability_assassinate"
 #define TRAIT_ABILITY_INVIS "t_ability_invis"
+#define TRAIT_ABILITY_CLEAVE_FLING "t_ability_cleave_fling"
+#define TRAIT_ABILITY_CLEAVE_BUFFED "t_ability_cleave_buffed"
+#define TRAIT_ABILITY_PRE_DASH "t_ability_pre_dash"
 /// Used by dancer dodge ability.
 #define TRAIT_ABILITY_DODGE "t_ability_dodge"
 /// Used by xenos with spit_windup: TRUE, currently used only by boiler.
@@ -363,6 +366,10 @@
 
 // This item can't be implanted into someone, regardless of the size of the item.
 #define TRAIT_ITEM_NOT_IMPLANTABLE "t_item_not_implantable"
+
+// You may think this is GIGAJANK but it's the LEAST JANK way to interrupt a doafter externally that I can think of.
+// Removed once the doafter proc notices. Will be removed at the start of a doafter if it's somehow already there when that proc begins.
+#define TRAIT_INTERRUPT_DOAFTER "t_interrupt_doafter"
 
 //This item is being dissolved. Used by yautja_cleaner.
 #define TRAIT_ITEM_DISSOLVING "item_dissolving"
@@ -469,7 +476,7 @@ GLOBAL_LIST_INIT(traits_by_type, list(
 		"TRAIT_HEARS_FROM_CONTENTS" = TRAIT_HEARS_FROM_CONTENTS,
 	),
 	/obj/item/clothing = list(
-		"TRAIT_CLOTHING_HOOD" = TRAIT_CLOTHING_HOOD
+		"TRAIT_CLOTHING_HOOD" = TRAIT_CLOTHING_HOOD,
 	),
 	/obj/item/weapon/gun = list(
 		"TRAIT_GUN_SILENCED" = TRAIT_GUN_SILENCED,

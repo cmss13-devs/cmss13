@@ -14,7 +14,6 @@
 	var/macro_path
 	var/action_type = XENO_ACTION_CLICK // Determines how macros interact with this action. Defines are in xeno.dm in the defines folder.
 	var/ability_primacy = XENO_NOT_PRIMARY_ACTION // Determines how the default ability macros handle this.
-	var/ignore_ability_lockout = FALSE
 
 	// Cooldown
 	/// Cooldown of the ability (do not use the cooldown var)
@@ -176,8 +175,7 @@
 /// A wrapper for use_ability that sends a signal
 /datum/action/xeno_action/proc/use_ability_wrapper(...)
 	// TODO: make hidden a part of can_use_action
-	var/mob/living/carbon/xenomorph/xeno = owner
-	if(!xeno || !can_use_action() || (!ignore_ability_lockout && !xeno.check_ability_lockout()))
+	if(!can_use_action())
 		SEND_SIGNAL(src, COMSIG_XENO_FAILED_ACTION_USED, owner)
 		return FALSE
 
@@ -494,9 +492,7 @@
 /datum/action/xeno_action/active_toggle/proc/toggle_toggle()
 	if(action_active)
 		disable_toggle()
-		return
-	var/mob/living/carbon/xenomorph/xeno = owner
-	if(xeno?.check_ability_lockout())
+	else
 		enable_toggle()
 
 /datum/action/xeno_action/active_toggle/proc/disable_toggle()

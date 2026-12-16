@@ -87,6 +87,9 @@
 	. = ..()
 
 	respawn_start = body?.get_respawn_start() || world.time
+	if(ishuman(body) && body.stat == DEAD)
+		body.respawn_start = respawn_start
+
 	GLOB.observer_list += src
 
 	// Ghosts don't move, they teleport via a special case in mob code

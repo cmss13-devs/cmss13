@@ -20,7 +20,6 @@
 	var/plasma_required_to_repair = 1000
 	var/repair_spawn_delay = 0
 	var/repair_cutoff = 0
-	var/repair_weeds = TRUE
 
 	protection_level = TURF_PROTECTION_CAS
 
@@ -93,7 +92,7 @@
 	if(health <= maxhealth * repair_cutoff)
 		to_chat(xeno, SPAN_XENOWARNING("\The [name] is too damaged to repair!"))
 		return FALSE
-	if(health >= maxhealth && !(repair_weeds && damaged))
+	if(health >= maxhealth && !damaged)
 		to_chat(xeno, SPAN_XENONOTICE("\The [name] is in good condition, you don't need to repair it."))
 		return FALSE
 	return TRUE
@@ -124,7 +123,7 @@
 	plasma_stored = 0
 	health = initial(health)
 
-	if(repair_weeds && node)
+	if(node)
 		for(var/obj/effect/alien/weeds/weed as anything in node.children)
 			if(istype(weed, /obj/effect/alien/weeds/weedwall) || get_dist(node, weed) >= node.node_range)
 				continue
@@ -259,7 +258,6 @@
 	lesser_drone_spawn_limit = 0
 	repair_spawn_delay = 20 SECONDS
 	repair_cutoff = 0.33
-	repair_weeds = FALSE
 	cover_range = WEED_RANGE_CORE * 1.5
 	node_type = /obj/effect/alien/weeds/node/pylon/core/bug_hunt
 	var/attack_announced = FALSE
@@ -323,13 +321,11 @@
 		new /obj/item/xeno_egg(loc, linked_hive.hivenumber)
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/proc/can_spawn_xeno()
-	if(health <= 0 || COOLDOWN_TIMELEFT(src, xeno_spawn_cooldown))
-		return FALSE
-	return health > maxhealth * 0.66 || linked_hive.has_special_structure(XENO_STRUCTURE_CORE) == 1
+	return health > 0 && !COOLDOWN_TIMELEFT(src, xeno_spawn_cooldown)
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/proc/claim_spawn(mob/xeno_candidate)
 	if(!can_spawn_xeno())
-		to_chat(xeno_candidate, SPAN_WARNING("That hive core is too damaged or has just spawned a sister."))
+		to_chat(xeno_candidate, SPAN_WARNING("That hive core isn't ready."))
 		return FALSE
 	COOLDOWN_START(src, xeno_spawn_cooldown, 5 SECONDS)
 	return TRUE
@@ -347,9 +343,6 @@
 		if(mode.destroyed_hive_cores == 1)
 			linked_hive.blacklisted_castes -= XENO_T3_CASTES
 			linked_hive.hive_ui.update_xeno_counts()
-	COOLDOWN_START(linked_hive, ability_lockout, 90 SECONDS)
-	for(var/mob/living/carbon/xenomorph/xeno as anything in linked_hive.totalXenos)
-		xeno.cancel_active_abilities()
 	xeno_announcement("Our hive core at [get_area_name(src)] has been destroyed! Vengeance!", linked_hive.hivenumber, XENO_GENERAL_ANNOUNCE)
 
 /obj/effect/alien/resin/special/pylon/core/Initialize(mapload, datum/hive_status/hive_ref)

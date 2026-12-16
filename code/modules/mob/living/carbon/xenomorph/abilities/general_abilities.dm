@@ -56,7 +56,6 @@
 // Resting
 /datum/action/xeno_action/onclick/xeno_resting
 	ability_description = "Lie down to rest or stand back up."
-	ignore_ability_lockout = TRUE
 	name = "Rest"
 	action_icon_state = "resting"
 	action_type = XENO_ACTION_CLICK
@@ -576,7 +575,6 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 
 /datum/action/xeno_action/onclick/evolve
 	name = "Evolve"
-	ignore_ability_lockout = TRUE
 	action_icon_state = "evolve"
 	action_type = XENO_ACTION_CLICK
 	listen_signal = COMSIG_KB_XENO_EVOLVE

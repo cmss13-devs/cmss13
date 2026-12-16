@@ -2039,5 +2039,6 @@
 	if(undefibbable)
 		return // Already set
 	undefibbable = TRUE
-	respawn_start = world.time
+	if(isnull(respawn_start))
+		respawn_start = world.time
 	SEND_SIGNAL(src, COMSIG_HUMAN_SET_UNDEFIBBABLE)

@@ -168,12 +168,12 @@
 			to_chat(user, SPAN_WARNING("You don't want to mix different magazines in one box."))
 	else
 		if(istype(needs_filled, /obj/item/ammo_magazine/shotgun) || istype(needs_filled, /obj/item/ammo_magazine/lever_action) )
-			var/obj/item/ammo_magazine/needs_filled = needs_filled
+			var/obj/item/ammo_magazine/magazine = needs_filled
 			var/obj/item/ammo_magazine/AM = locate(/obj/item/ammo_magazine) in item_box.contents
 			if(!needs_filled || !needs_filled)
 				return
-			if(needs_filled.default_ammo == AM.default_ammo)
-				if(needs_filled.current_rounds <= 0)
+			if(magazine.default_ammo == AM.default_ammo)
+				if(magazine.current_rounds <= 0)
 					to_chat(user, SPAN_WARNING("[needs_filled] is empty."))
 					return
 				if(AM.current_rounds >= AM.max_rounds)
@@ -183,14 +183,14 @@
 					if(!do_after(user, 15, INTERRUPT_ALL, BUSY_ICON_FRIENDLY))
 						return
 					playsound(loc, 'sound/weapons/gun_revolver_load3.ogg', 25, 1)
-					var/S = min(needs_filled.current_rounds, AM.max_rounds - AM.current_rounds)
+					var/S = min(magazine.current_rounds, AM.max_rounds - AM.current_rounds)
 					AM.current_rounds += S
-					needs_filled.current_rounds -= S
-					to_chat(user, SPAN_NOTICE("You transfer [needs_filled.description_ammo] from [needs_filled] into [src]."))
+					magazine.current_rounds -= S
+					to_chat(user, SPAN_NOTICE("You transfer [magazine.description_ammo] from [magazine] into [src]."))
 					update_icon()
 					needs_filled.update_icon()
 			else
-				to_chat(user, SPAN_WARNING("Wrong type of [needs_filled.description_ammo]."))
+				to_chat(user, SPAN_WARNING("Wrong type of [magazine.description_ammo]."))
 
 		if(istype(needs_filled, /obj/item/ammo_magazine/handful))
 			var/obj/item/ammo_magazine/AM = locate(/obj/item/ammo_magazine) in item_box.contents

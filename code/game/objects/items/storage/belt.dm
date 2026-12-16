@@ -1888,7 +1888,7 @@
 		/obj/item/ammo_magazine/smg/bizon,
 		/obj/item/ammo_magazine/smg/pps43,
 	)
-	holster_slots = list("1" = list("icon_x" = -9, "icon_y" = 0))
+	holster_slots = list("1" = list("icon_x" = -12, "icon_y" = -2))
 
 /obj/item/storage/belt/gun/m39/full/extended/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/smg/m39(src))

@@ -112,14 +112,14 @@
 					worn_gum.wrapped = TRUE
 					worn_gum.reagents.add_reagent("gum_paper", 4)
 				else
-					to_chat(user, SPAN_NOTICE("You cram a [src] into the gum you're already chewing, it was already chewed.. gross. Although, you could probably blow larger bubbles now!"))
+					to_chat(user, SPAN_NOTICE("You cram \a [src] into the gum you're already chewing, it was already chewed.. gross. Although, you could probably blow larger bubbles now!"))
 			else
 				if(wrapped)
 					to_chat(user, SPAN_NOTICE("You cram a ") + SPAN_BOLDWARNING("still wrapped") + SPAN_NOTICE(" [src] into the gum you're already chewing, adding flavor and paper!"))
 					worn_gum.wrapped = TRUE
 					worn_gum.reagents.add_reagent("gum_paper", 4)
 				else
-					to_chat(user, SPAN_NOTICE("You cram a [src] into the gum you're already chewing, refreshing the taste! You could probably blow larger bubbles now!"))
+					to_chat(user, SPAN_NOTICE("You cram \a [src] into the gum you're already chewing, refreshing the taste! You could probably blow larger bubbles now!"))
 			worn_gum.gum_color = BlendRGB(worn_gum.gum_color, gum_color, gum_size / (worn_gum.gum_size + gum_size))
 			worn_gum.gum_size += gum_size
 			worn_gum.wrapped = wrapped
@@ -127,12 +127,12 @@
 			reagents.trans_to(worn_gum, reagents.total_volume)
 			qdel(src)
 		else
-			to_chat(human_user, SPAN_WARNING("You're wearing [human_user.wear_mask]! You can't chew gum with it on!"))
+			to_chat(human_user, SPAN_WARNING("You're wearing \a [human_user.wear_mask]! You can't chew gum with it on!"))
 
 
 /obj/item/reagent_container/food/gum/attack_hand(mob/user)
 	if(is_stuck())
-		to_chat(user, SPAN_WARNING("The [src] is stuck!"))
+		to_chat(user, SPAN_WARNING("[src] is stuck!"))
 		return
 	return ..()
 
@@ -145,18 +145,18 @@
 		gum_size += gum_attacker.gum_size
 		if(gum_attacker.chewed)
 			if(gum_attacker.wrapped)
-				to_chat(user, SPAN_NOTICE("You cram a ") + SPAN_BOLDWARNING("wrapped up") + SPAN_NOTICE(" [gum_attacker] into the gum you're already chewing, it was already chewed.. gross."))
+				to_chat(user, SPAN_NOTICE("You cram a ") + SPAN_BOLDWARNING("wrapped up") + SPAN_NOTICE(" [gum_attacker.name] into the gum you're already chewing, it was already chewed.. gross."))
 				wrapped = TRUE
 				reagents.add_reagent("gum_paper", 4)
 			else
-				to_chat(user, SPAN_NOTICE("You cram a [gum_attacker] into the gum you're already chewing, it was already chewed.. gross. You could probably blow larger bubbles now!"))
+				to_chat(user, SPAN_NOTICE("You cram \a [gum_attacker] into the gum you're already chewing, it was already chewed.. gross. You could probably blow larger bubbles now!"))
 		else
 			if(gum_attacker.wrapped)
-				to_chat(user, SPAN_NOTICE("You cram a ") + SPAN_BOLDWARNING("still wrapped") + SPAN_NOTICE(" [gum_attacker] into the gum you're already chewing, adding flavor and paper!"))
+				to_chat(user, SPAN_NOTICE("You cram a ") + SPAN_BOLDWARNING("still wrapped") + SPAN_NOTICE(" [gum_attacker.name] into the gum you're already chewing, adding flavor and paper!"))
 				wrapped = TRUE
 				reagents.add_reagent("gum_paper", 4)
 			else
-				to_chat(user, SPAN_NOTICE("You cram a [gum_attacker] into the gum you're already chewing, refreshing the taste! You could probably blow larger bubbles now!"))
+				to_chat(user, SPAN_NOTICE("You cram \a [gum_attacker] into the gum you're already chewing, refreshing the taste! You could probably blow larger bubbles now!"))
 		gum_color = BlendRGB(gum_color, gum_attacker.gum_color, gum_attacker.gum_size / (gum_size + gum_attacker.gum_size))
 		gum_size += gum_attacker.gum_size
 		gum_attacker.reagents.trans_to(src, reagents.total_volume)
@@ -165,9 +165,9 @@
 		update_icon()
 	else if(istype(item_attacker, /obj/item/gum_wrapper))
 		if(bubble_blower && bubble_blower.wear_mask == src)
-			to_chat(user, SPAN_NOTICE("You spit out the gum into the [item_attacker] and wrap it around it."))
+			to_chat(user, SPAN_NOTICE("You spit out the gum into \the [item_attacker] and wrap it around it."))
 		else
-			to_chat(user, SPAN_NOTICE("You crumple up the [item_attacker] around the [src], how decent of you."))
+			to_chat(user, SPAN_NOTICE("You crumple up \the [item_attacker] around \the [src], how decent of you."))
 		qdel(item_attacker)
 		wrapped = TRUE
 		reagents.add_reagent("gum_paper", 4)
@@ -213,7 +213,7 @@
 /obj/item/reagent_container/food/gum/set_to_table(obj/structure/surface/target, mob/user)
 	. = ..()
 	if(istype(target, /obj/structure/surface/table))
-		user.visible_message(SPAN_NOTICE("[user] reaches under the [target] briefly."), SPAN_NOTICE("You reach under the [target] and stick the [src] underneath."))
+		user.visible_message(SPAN_NOTICE("[user] reaches under \the [target] briefly."), SPAN_NOTICE("You reach under \the [target] and stick \the [src] underneath."))
 		var/obj/structure/surface/table/table = target
 		table.stuck_gums.Add(src)
 		stuck_on = table
@@ -326,7 +326,7 @@
 		bubble_blower = human_user
 
 	if(wrapped)
-		to_chat(bubble_blower, SPAN_WARNING("The [src] has a wrapper mashed in and torn to bits, blowing bubbles with this is impossible!"))
+		to_chat(bubble_blower, SPAN_WARNING("[src] has a wrapper mashed in and torn to bits, blowing bubbles with this is impossible!"))
 		return
 
 	to_chat(bubble_blower, SPAN_INFO("You casually blow a [gum_size < GUM_SIZE_MEDIUM ? "small" : (gum_size < GUM_SIZE_LARGE ? "middling" : (gum_size < GUM_SIZE_HUGE ? "large" : "dangerously huge"))] bubble with your gum!"))
@@ -349,7 +349,7 @@
 
 
 	if(wrapped)
-		to_chat(human_user, SPAN_WARNING("The [src] has a wrapper mashed in and torn to bits, blowing bubbles with this is impossible!"))
+		to_chat(human_user, SPAN_WARNING("[src] has a wrapper mashed in and torn to bits, blowing bubbles with this is impossible!"))
 		return
 
 	bubble_blower = human_user

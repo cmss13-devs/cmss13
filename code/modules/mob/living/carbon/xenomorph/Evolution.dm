@@ -229,6 +229,14 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	SEND_SIGNAL(src, COMSIG_XENO_EVOLVE_TO_NEW_CASTE, new_xeno)
 
 /mob/living/carbon/xenomorph/proc/evolution_choices()
+	var/list/tier_one_choices
+	if(tier_one_evolution_time)
+		if(world.time < tier_one_evolution_time)
+			return list()
+		tier_one_choices = isdrone(src) ? (XENO_T1_CASTES - XENO_CASTE_DRONE) : list(XENO_CASTE_DEFENDER)
+		if(evolution_stored < evolution_threshold)
+			return tier_one_choices
+
 	var/list/castes_available = caste.evolves_to.Copy()
 
 	// Also offer queen to any tier 1 that can evolve at all if there isn't a queen
@@ -242,10 +250,17 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	for(var/caste_name in castes_available)
 		if(GLOB.xeno_datum_list[caste_name].minimum_evolve_time > ROUND_TIME)
 			castes_available -= caste_name
-	return castes_available
+	return tier_one_choices ? tier_one_choices + castes_available : castes_available
+
+/mob/living/carbon/xenomorph/proc/can_change_caste()
+	var/time_left = COOLDOWN_TIMELEFT(src, tier_one_evolution_time)
+	if(time_left)
+		to_chat(src, SPAN_XENOWARNING("We must wait [DisplayTimeText(time_left)] before changing caste."))
+		return FALSE
+	return TRUE
 
 /mob/living/carbon/xenomorph/proc/evolve_checks()
-	if(!check_state(TRUE))
+	if(!can_change_caste() || !check_state(TRUE))
 		return FALSE
 
 	if(hivenumber == XENO_HIVE_YAUTJA_BADBLOOD)
@@ -401,7 +416,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		GLOB.deevolved_ckeys += new_xeno.ckey
 
 /mob/living/carbon/xenomorph/proc/can_deevolve()
-	if(!check_state())
+	if(!can_change_caste() || !check_state())
 		return FALSE
 	if(is_ventcrawling)
 		to_chat(src, SPAN_XENOWARNING("You can't deevolve here."))
@@ -528,6 +543,8 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 
 //checks if transmuting T2 is guaranteed slot holder and prevents them from going over general T2 slot cap
 /mob/living/carbon/xenomorph/proc/can_transmute(caste_pick)
+	if(!can_change_caste())
+		return FALSE
 	if(caste_type == caste_pick)
 		to_chat(src, SPAN_WARNING("We are already [caste_pick]!"))
 		return FALSE

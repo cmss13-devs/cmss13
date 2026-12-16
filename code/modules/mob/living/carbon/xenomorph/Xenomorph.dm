@@ -180,6 +180,7 @@
 	var/show_only_numbers = FALSE
 	var/evolution_stored = 0 //How much evolution they have stored
 	var/evolution_threshold = 200
+	COOLDOWN_DECLARE(tier_one_evolution_time)
 	var/tier = 1 //This will track their "tier" to restrict/limit evolutions
 	var/time_of_birth
 
@@ -407,7 +408,7 @@
 	var/hugger_throw_cooldown = 0
 
 
-/mob/living/carbon/xenomorph/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber)
+/mob/living/carbon/xenomorph/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber, tier_one_evolution_time)
 	if(old_xeno && old_xeno.hivenumber)
 		src.hivenumber = old_xeno.hivenumber
 	else if(hivenumber)
@@ -573,6 +574,16 @@
 		RegisterSignal(hive, COMSIG_XENO_REVEAL_TACMAP, PROC_REF(update_minimap_see_humans))
 
 	creation_time = world.time
+
+	if(old_xeno && tier == 1 && caste_type != XENO_CASTE_DEFENDER)
+		tier_one_evolution_time = old_xeno.tier_one_evolution_time
+	if(tier_one_evolution_time)
+		src.tier_one_evolution_time = tier_one_evolution_time
+		var/time_left = COOLDOWN_TIMELEFT(src, tier_one_evolution_time)
+		if(time_left)
+			addtimer(CALLBACK(src, PROC_REF(evolve_message)), time_left)
+		else
+			give_action(src, /datum/action/xeno_action/onclick/evolve)
 
 	Decorate()
 

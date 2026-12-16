@@ -103,21 +103,9 @@
 	skull = /obj/item/skull/drone
 	pelt = /obj/item/pelt/drone
 
-	/// Only Drones emerging from a Bug Hunt hivecoe can "evolve" into other T1 castes
-	COOLDOWN_DECLARE(tier_one_evolution_time)
-
-/mob/living/carbon/xenomorph/drone/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber, tier_one_evolution_time)
+/mob/living/carbon/xenomorph/drone/Initialize(mapload, ...)
 	. = ..()
-	if(isdrone(old_xeno))
-		var/mob/living/carbon/xenomorph/drone/old_drone = old_xeno
-		tier_one_evolution_time = old_drone.tier_one_evolution_time
 	if(tier_one_evolution_time)
-		src.tier_one_evolution_time = tier_one_evolution_time
-		var/time_left = COOLDOWN_TIMELEFT(src, tier_one_evolution_time)
-		if(time_left)
-			addtimer(CALLBACK(src, PROC_REF(evolve_message)), time_left)
-		else
-			give_action(src, /datum/action/xeno_action/onclick/evolve)
 		return
 
 	if(hive && !should_block_game_interaction(src))
@@ -125,39 +113,6 @@
 			var/datum/action/xeno_action/onclick/evolve/evolve_action = new()
 			evolve_action.give_to(src)
 		RegisterSignal(hive, COMSIG_HIVE_NEW_QUEEN, PROC_REF(handle_queen))
-
-/mob/living/carbon/xenomorph/drone/evolve_message()
-	if(stat == DEAD || world.time < tier_one_evolution_time)
-		return
-	return ..()
-
-/mob/living/carbon/xenomorph/drone/evolution_choices()
-	if(!tier_one_evolution_time)
-		return ..()
-	if(world.time < tier_one_evolution_time)
-		return list()
-
-	var/list/choices = XENO_T1_CASTES
-	choices -= XENO_CASTE_DRONE
-	if(evolution_stored >= evolution_threshold)
-		choices += ..()
-	return choices
-
-/mob/living/carbon/xenomorph/drone/proc/can_change_caste()
-	var/time_left = COOLDOWN_TIMELEFT(src, tier_one_evolution_time)
-	if(time_left)
-		to_chat(src, SPAN_XENOWARNING("We must wait [DisplayTimeText(time_left)] before changing caste."))
-		return FALSE
-	return TRUE
-
-/mob/living/carbon/xenomorph/drone/evolve_checks()
-	return can_change_caste() && ..()
-
-/mob/living/carbon/xenomorph/drone/can_deevolve()
-	return can_change_caste() && ..()
-
-/mob/living/carbon/xenomorph/drone/can_transmute(caste_pick)
-	return can_change_caste() && ..()
 
 /// SIGNAL_HANDLER for COMSIG_HIVE_NEW_QUEEN to handle granting/removing evolve button
 /mob/living/carbon/xenomorph/drone/proc/handle_queen(datum/hive_status/hive, mob/living/carbon/xenomorph/queen/new_queen)

@@ -206,7 +206,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 	var/last_core = hive.has_special_structure(XENO_STRUCTURE_CORE) == 1
-	var/list/castes = last_core ? XENO_T1_CASTES : list(XENO_CASTE_DRONE)
+	var/list/castes = last_core ? (XENO_T1_CASTES - XENO_CASTE_DEFENDER) : list(XENO_CASTE_DRONE)
 	castes -= hive.blacklisted_castes
 	for(var/caste_name in castes)
 		var/datum/caste_datum/caste = GLOB.xeno_datum_list[caste_name]
@@ -224,7 +224,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 			if(!spawn_core.can_spawn_xeno())
 				continue
 			if(last_core)
-				message = "Choose a Tier 1 caste to emerge from the last hive core in [get_area_name(spawn_core)]."
+				message = "Choose a Tier 1 caste to emerge from the last hive core in [get_area_name(spawn_core)]. You can evolve into a Defender after [DisplayTimeText(tier_one_delay)]."
 				for(var/caste_name in castes)
 					choices[caste_name] = spawn_core
 				break
@@ -272,12 +272,8 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	var/caste_choice = last_core ? choice : XENO_CASTE_DRONE
 	if((caste_choice in hive.blacklisted_castes) || !core.claim_spawn(observer))
 		return FALSE
-	var/mob/living/carbon/xenomorph/new_xeno
-	if(caste_choice == XENO_CASTE_DRONE)
-		new_xeno = new /mob/living/carbon/xenomorph/drone(get_turf(core), null, hive.hivenumber, world.time + tier_one_delay)
-	else
-		var/xeno_type = GLOB.RoleAuthority.get_caste_by_text(caste_choice)
-		new_xeno = new xeno_type(get_turf(core), null, hive.hivenumber)
+	var/xeno_type = GLOB.RoleAuthority.get_caste_by_text(caste_choice)
+	var/mob/living/carbon/xenomorph/new_xeno = new xeno_type(get_turf(core), null, hive.hivenumber, world.time + tier_one_delay)
 	if(!transfer_xeno(observer, new_xeno))
 		COOLDOWN_RESET(core, xeno_spawn_cooldown)
 		qdel(new_xeno)

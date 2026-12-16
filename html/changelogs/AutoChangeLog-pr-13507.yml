@@ -1,0 +1,5 @@
+author: "carlarcCM"
+delete-after: True
+changes:
+  - rscadd: "Adds an alternate screen shake preference, which replaces the shaking with a slowdown, blindness, and your abilities/slashes/guns being disabled"
+  - code_imp: "Refactored how an inability to slash and inability to shoot guns are handled"

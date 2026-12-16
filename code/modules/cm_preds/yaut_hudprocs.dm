@@ -482,7 +482,7 @@
 			message_all_yautja("[real_name] has released [thrall] from thralldom!", broadcast_networks = bracer.received_networks)
 
 		thrall.set_species("Human")
-		thrall.allow_gun_usage = TRUE
+		REMOVE_TRAIT(thrall, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_THRALLED)
 		thrall.hunter_data.thralled_set = null
 		thrall.hunter_data.thralled = FALSE
 		thrall.hunter_data.thralled_reason = null

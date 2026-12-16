@@ -19,7 +19,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		return
 	var/mob/living/carbon/human/user = hauled_mob?.resolve()
 	if(user)
-		to_chat(src, "Release what you are hauling before evolving!")
+		to_chat(src, "We must release what we are hauling before evolving!")
 		return
 
 	var/list/castes_available = evolution_choices()
@@ -56,7 +56,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	if(QDELETED(src) || !client || !hive || evolving)
 		return
 	if(hauled_mob?.resolve())
-		to_chat(src, SPAN_WARNING("Release what you are hauling before evolving!"))
+		to_chat(src, SPAN_WARNING("We must release what we are hauling before evolving!"))
 		return
 	if(!(castepick in evolution_choices()))
 		to_chat(src, SPAN_WARNING("This caste is no longer available to us."))
@@ -412,13 +412,13 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	if(!check_state())
 		return FALSE
 	if(is_ventcrawling)
-		to_chat(src, SPAN_XENOWARNING("We can't deevolve here."))
+		to_chat(src, SPAN_XENOWARNING("We can't de-evolve here."))
 		return FALSE
 	if(!isturf(loc))
-		to_chat(src, SPAN_XENOWARNING("We can't deevolve here."))
+		to_chat(src, SPAN_XENOWARNING("We can't de-evolve here."))
 		return FALSE
 	if(health < maxHealth)
-		to_chat(src, SPAN_XENOWARNING("We are too weak to deevolve, we must regain our health first."))
+		to_chat(src, SPAN_XENOWARNING("We are too weak to de-evolve, we must regain our health first."))
 		return FALSE
 	if(!organ && caste.organ_type)
 		to_chat(src, SPAN_XENOWARNING("We must wait for our organs to regenerate."))
@@ -428,17 +428,17 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("Our link to the hive is being suppressed...we should wait a bit."))
 		return FALSE
 	if(length(caste.deevolves_to) < 1)
-		to_chat(src, SPAN_XENOWARNING("We can't deevolve any further."))
+		to_chat(src, SPAN_XENOWARNING("We can't de-evolve any further."))
 		return FALSE
 	if(lock_evolve || hive.evolution_locked)
 		if(banished)
-			to_chat(src, SPAN_WARNING("We are banished and cannot reach the hivemind."))
+			to_chat(src, SPAN_WARNING("You are banished and cannot reach the hivemind."))
 		else
-			to_chat(src, SPAN_WARNING("We can't deevolve."))
+			to_chat(src, SPAN_WARNING("We can't de-evolve."))
 		return FALSE
 
 	if(hardcore)
-		to_chat(src, SPAN_WARNING("We can't deevolve."))
+		to_chat(src, SPAN_WARNING("We can't de-evolve."))
 		return FALSE
 
 	var/alleged_queens = hive.get_potential_queen_count()

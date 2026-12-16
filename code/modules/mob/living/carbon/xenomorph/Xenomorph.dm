@@ -1242,7 +1242,7 @@
 		var/datum/action/xeno_action/onclick/xenohide/hide = get_action(src, /datum/action/xeno_action/onclick/xenohide)
 		if (hide)
 			INVOKE_ASYNC(hide, TYPE_PROC_REF(/datum/action/xeno_action/onclick/xenohide, use_ability))
-			visible_message(SPAN_DANGER("[src] is forced out of hiding by the flames!"), SPAN_DANGER("You are forced out of hiding by the flames!"))
+			visible_message(SPAN_DANGER("[src] is forced out of hiding by the flames!"), SPAN_DANGER("We are forced out of hiding by the flames!"))
 
 	var/penetrating = fire_reagent?.fire_penetrating && !(fire_immunity & FIRE_IMMUNITY_IGNORE_PEN)
 	if(!force && !penetrating)
@@ -1385,12 +1385,12 @@
 		if(target_mounting)
 			to_chat(target, SPAN_XENOWARNING("You cannot mount [src]!"))
 			return
-		to_chat(src, SPAN_XENOWARNING("[target] cannot mount you!"))
+		to_chat(src, SPAN_XENOWARNING("[target] cannot mount us!"))
 		return
 	visible_message(SPAN_NOTICE("[target_mounting ? "[target] starts to mount [src]..." : "[src] starts hoisting [target] onto [p_their()] back..."]"),
-	SPAN_NOTICE("[target_mounting ? "[target] starts to mount on your back..." : "You start to lift [target] onto your back..."]"))
+	SPAN_NOTICE("[target_mounting ? "[target] starts to mount on our back..." : "We start to lift [target] onto our back..."]"))
 	if(!do_after(target_mounting ? target : src, 5 SECONDS, NONE, BUSY_ICON_HOSTILE, target_mounting ? src : target))
-		visible_message(SPAN_WARNING("[target_mounting ? "[target] fails to mount on [src]" : "[src] fails to carry [target]!"]"))
+		visible_message(SPAN_WARNING("[target_mounting ? "[target] fails to mount on [src]!" : "[src] fails to carry [target]!"]"))
 		return
 	//Second check to make sure they're still valid to be carried
 	if(target.is_mob_incapacitated())

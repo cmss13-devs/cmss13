@@ -16,19 +16,19 @@
 		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] doesn't belong to our hive!"))
 		return
 	if(target_xeno.is_ventcrawling)
-		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] can't be deevolved here."))
+		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] can't be de-evolved here."))
 		return
 	if(!isturf(target_xeno.loc))
-		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] can't be deevolved here."))
+		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] can't be de-evolved here."))
 		return
 	if(target_xeno.health <= 0)
-		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] is too weak to be deevolved."))
+		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] is too weak to be de-evolved."))
 		return
 	if(length(target_xeno.caste.deevolves_to) < 1)
-		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] can't be deevolved."))
+		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] can't be de-evolved."))
 		return
 	if(target_xeno.banished)
-		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] is banished and can't be deevolved."))
+		to_chat(user_xeno, SPAN_XENOWARNING("[target_xeno] is banished and can't be de-evolved."))
 		return
 
 
@@ -41,33 +41,33 @@
 	if(!newcaste)
 		return
 	if(newcaste == XENO_CASTE_LARVA)
-		to_chat(user_xeno, SPAN_XENOWARNING("We cannot deevolve xenomorphs to larva."))
+		to_chat(user_xeno, SPAN_XENOWARNING("We cannot de-evolve xenomorphs to larva."))
 		return
 	if(user_xeno.observed_xeno != target_xeno)
 		return
 
-	var/confirm = tgui_alert(user_xeno, "Are you sure you want to deevolve [target_xeno] from [target_xeno.caste.caste_type] to [newcaste]?", "Deevolution", list("Yes", "No"))
+	var/confirm = tgui_alert(user_xeno, "Are you sure you want to de-evolve [target_xeno] from [target_xeno.caste.caste_type] to [newcaste]?", "Deevolution", list("Yes", "No"))
 	if(confirm != "Yes")
 		return
 
-	var/reason = stripped_input(user_xeno, "Provide a reason for deevolving this xenomorph, [target_xeno]")
+	var/reason = stripped_input(user_xeno, "Provide a reason for de-evolving this xenomorph, [target_xeno]")
 	if(!reason)
-		to_chat(user_xeno, SPAN_XENOWARNING("We must provide a reason for deevolving [target_xeno]."))
+		to_chat(user_xeno, SPAN_XENOWARNING("We must provide a reason for de-evolving [target_xeno]."))
 		return
 
 	if(!check_and_use_plasma_owner(plasma_cost))
 		return
 
 
-	to_chat(target_xeno, SPAN_XENOWARNING("The queen is deevolving us for the following reason: [reason]"))
+	to_chat(target_xeno, SPAN_XENOWARNING("The queen is de-evolving us for the following reason: [reason]"))
 
 	SEND_SIGNAL(target_xeno, COMSIG_XENO_DEEVOLVE)
 
 	var/mob/living/carbon/xenomorph/new_xeno = target_xeno.transmute(newcaste)
 
 	if(new_xeno)
-		message_admins("[key_name_admin(user_xeno)] has deevolved [key_name_admin(target_xeno)]. Reason: [reason]")
-		log_admin("[key_name_admin(user_xeno)] has deevolved [key_name_admin(target_xeno)]. Reason: [reason]")
+		message_admins("[key_name_admin(user_xeno)] has de-evolved [key_name_admin(target_xeno)]. Reason: [reason]")
+		log_admin("[key_name_admin(user_xeno)] has de-evolved [key_name_admin(target_xeno)]. Reason: [reason]")
 
 		if(user_xeno.hive.living_xeno_queen && user_xeno.hive.living_xeno_queen.observed_xeno == target_xeno)
 			user_xeno.hive.living_xeno_queen.overwatch(new_xeno)
@@ -543,7 +543,7 @@
 
 		var/choice = tgui_input_list(src, "Select a pylon for the buff:", "Choice", pylon_to_area_dictionary, 1 MINUTES)
 		if(!choice)
-			to_chat(src, "You must choose a pylon.")
+			to_chat(src, "We must choose a pylon.")
 			return FALSE
 
 		return hive.attempt_apply_hivebuff_admin(buffs[selection], mob, pylon_to_area_dictionary[choice])

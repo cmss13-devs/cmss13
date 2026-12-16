@@ -481,7 +481,7 @@
 			if(eggo.status == EGG_DESTROYED || eggo.status == EGG_BURST)
 				var/obj/effect/alien/weeds/weeds_on_turf = current_turf.weeds
 				if(weeds_on_turf)
-					to_chat(src, SPAN_NOTICE("You influence the [weeds_on_turf] to consume the remains of [eggo]."))
+					to_chat(src, SPAN_NOTICE("We influence the [weeds_on_turf] to consume the remains of [eggo]."))
 					playsound(weeds_on_turf, "alien_resin_break", 25)
 					qdel(eggo)
 			if(!silent)
@@ -527,7 +527,7 @@
 	if(istype(F))
 		var/turf/TU = loc
 		if(!isturf(TU) || TU.density)
-			to_chat(src, SPAN_WARNING("You decide not to drop [F] after all."))
+			to_chat(src, SPAN_WARNING("We decide not to drop [F] after all."))
 			return
 
 	. = ..()

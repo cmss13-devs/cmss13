@@ -46,14 +46,14 @@
 		if(INTENT_HARM)
 			if(attacking_xeno.claw_restrained())
 				attacking_xeno.animation_attack_on(src)
-				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] tries to strike [src]"),
+				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] tries to strike [src]!"),
 				SPAN_XENONOTICE("We try to strike [src] but fail due to our restraints!"))
 				return XENO_ATTACK_ACTION
 
 			if(attacking_xeno.can_not_harm(src, check_hive_flags=FALSE)) // We manually check hive_flags later
 				attacking_xeno.animation_attack_on(src)
-				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
-				SPAN_XENONOTICE("We nibble [src]"))
+				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
+				SPAN_XENONOTICE("We nibble [src]."))
 				return XENO_ATTACK_ACTION
 
 			if(attacking_xeno.behavior_delegate && attacking_xeno.behavior_delegate.handle_slash(src))
@@ -74,18 +74,18 @@
 				if(embryo_allied)
 					if(HAS_TRAIT(src, TRAIT_NESTED))
 						attacking_xeno.animation_attack_on(src)
-						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
+						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
 						SPAN_XENONOTICE("We nibble [src], as it has a sister inside we should not harm."))
 						return XENO_NO_DELAY_ACTION
 					if(!HAS_FLAG(attacking_xeno.hive.hive_flags, XENO_SLASH_INFECTED))
 						attacking_xeno.animation_attack_on(src)
-						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
-						SPAN_XENONOTICE("We nibble [src], as queen forbade slashing of infected hosts!"))
+						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
+						SPAN_XENONOTICE("We nibble [src], as our queen forbade slashing of infected hosts!"))
 						return XENO_ATTACK_ACTION
 				if(!HAS_FLAG(attacking_xeno.hive.hive_flags, XENO_SLASH_NORMAL))
 					attacking_xeno.animation_attack_on(src)
-					attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
-					SPAN_XENONOTICE("We nibble [src], as queen forbade slashing!"))
+					attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
+					SPAN_XENONOTICE("We nibble [src], as our queen forbade slashing!"))
 					return XENO_ATTACK_ACTION
 
 			if(!unblockable && check_shields(attacking_xeno.name, get_dir(src, attacking_xeno), custom_response = TRUE)) // Blocking check

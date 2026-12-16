@@ -88,7 +88,7 @@
 			return
 
 		if(targetXeno == src)
-			to_chat(src, SPAN_XENOWARNING("You can't watch ourself!"))
+			to_chat(src, SPAN_XENOWARNING("We can't watch ourselves!"))
 			return
 
 		if(HAS_TRAIT(src, TRAIT_HIVEMIND_INTERFERENCE))

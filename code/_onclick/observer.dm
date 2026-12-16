@@ -134,19 +134,19 @@
 		user.forceMove(get_turf(target))
 
 /obj/structure/ladder/attack_ghost(mob/user as mob)
-	var/obj/structure/ladder/ladder_dest
-	if(up && down)
-		ladder_dest = lowertext(show_radial_menu(user, src, direction_selection, require_near = FALSE))
-		if(ladder_dest == "up")
-			user.forceMove(get_turf(up))
-		if(ladder_dest == "down")
-			user.forceMove(get_turf(down))
-	else if(up)
-		user.forceMove(get_turf(up))
-	else if(down)
-		user.forceMove(get_turf(down))
+	var/turf/above = get_turf(up)
+	var/turf/below = get_turf(down)
+	var/turf/ladder_dest
+	if(above && below)
+		var/direction = lowertext(show_radial_menu(user, src, direction_selection, require_near = FALSE))
+		if(direction == "up")
+			ladder_dest = get_turf(up)
+		else if(direction == "down")
+			ladder_dest = get_turf(down)
 	else
-		return FALSE //just in case
+		ladder_dest = above || below
+	if(ladder_dest)
+		user.forceMove(ladder_dest)
 // -------------------------------------------
 // This was supposed to be used by adminghosts
 // I think it is a *terrible* idea

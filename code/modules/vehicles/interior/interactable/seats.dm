@@ -571,8 +571,9 @@
 //	M.reset_view(linked_dropship)
 
 /obj/structure/bed/chair/vehicle/midway_gunner/unbuckle(mob/user)
-	.=..()
-	linked_gunnery_console.ui_close(user)
+	. = ..()
+	if(linked_gunnery_console)
+		SStgui.close_user_uis(user, linked_gunnery_console)
 
 /obj/structure/bed/chair/vehicle/omaha_passenger/adjustable_layer
 	icon = 'icons/obj/structures/machinery/omaha/seats.dmi'

@@ -11,7 +11,7 @@
 	random_icon_states = list("mfloor1", "mfloor2", "mfloor3", "mfloor4", "mfloor5", "mfloor6", "mfloor7")
 	cleanable_type = CLEANABLE_BLOOD
 	overlay_on_initialize = FALSE
-	color = "#830303" // Color when wet.
+	color = BLOOD_COLOR_HUMAN // Color when wet.
 	var/base_icon = 'icons/effects/blood.dmi'
 	var/list/viruses
 	var/amount = 3
@@ -42,6 +42,11 @@
 			return
 		dry_start_time = world.time
 		addtimer(CALLBACK(src, PROC_REF(dry)), drying_time * (amount+1))
+
+/obj/effect/decal/cleanable/blood/cleanup_cleanable(cleaning_reagent, override)
+	. = ..()
+	if(!. && !QDELING(src))
+		qdel(src)
 
 /obj/effect/decal/cleanable/blood/Crossed(atom/movable/crossed_by)
 	..()
@@ -83,7 +88,7 @@
 	if(cleanable_turf)
 		create_overlay()
 	else
-		cleanup_cleanable()
+		cleanup_cleanable(override=TRUE)
 
 /obj/effect/decal/cleanable/blood/can_place_cleanable(obj/effect/decal/cleanable/old_cleanable)
 	. = ..()

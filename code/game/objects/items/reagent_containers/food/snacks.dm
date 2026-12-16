@@ -3103,23 +3103,23 @@
 		qdel(src)
 
 // Egg + flour = dough
-/obj/item/reagent_container/food/snacks/egg/attackby(obj/item/W, mob/living/user, list/mods)
-	if(istype(W, /obj/item/reagent_container/food/snacks/flour))
+/obj/item/reagent_container/food/snacks/egg/attackby(obj/item/object_in_question, mob/living/user, list/mods)
+	if(istype(object_in_question, /obj/item/reagent_container/food/snacks/flour))
 		new /obj/item/reagent_container/food/snacks/dough(get_turf(src))
 		to_chat(user, "You make some dough.")
-		qdel(W)
+		qdel(object_in_question)
 		qdel(src)
 		return TRUE
 
-	if(istype(W, /obj/item/toy/crayon))
-		var/obj/item/toy/crayon/C = W
-		var/clr = C.colorName
+	if(istype(object_in_question, /obj/item/toy/crayon))
+		var/obj/item/toy/crayon/snack = object_in_question
+		var/clr = snack.colorName
 
 		if(!(clr in list("blue","green","mime","orange","purple","rainbow","red","yellow")))
 			to_chat(usr, SPAN_NOTICE("The egg refuses to take on this color!"))
 			return
 
-		to_chat(usr, SPAN_NOTICE("You color [src] [clr]"))
+		to_chat(usr, SPAN_NOTICE("You color [src] [clr]."))
 		icon_state = "egg-[clr]"
 		egg_color = clr
 		return TRUE

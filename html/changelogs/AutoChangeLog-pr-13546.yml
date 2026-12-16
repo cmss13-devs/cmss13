@@ -1,4 +1,0 @@
-author: "TrollerNoob"
-delete-after: True
-changes:
-  - qol: "Action circle indicators now dynamically fill up based on how long the action takes."

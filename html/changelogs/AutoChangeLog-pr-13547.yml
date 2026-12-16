@@ -1,6 +1,0 @@
-author: "Drathek"
-delete-after: True
-changes:
-  - bugfix: "Fixed ghost action not always being granted on xeno death"
-  - bugfix: "Fixed survive queen not always being released on xeno death"
-  - bugfix: "Fixed non-queen xenos not ending observation on self death"

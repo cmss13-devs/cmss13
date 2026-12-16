@@ -412,10 +412,10 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	if(!check_state())
 		return FALSE
 	if(is_ventcrawling)
-		to_chat(src, SPAN_XENOWARNING("You can't deevolve here."))
+		to_chat(src, SPAN_XENOWARNING("We can't deevolve here."))
 		return FALSE
 	if(!isturf(loc))
-		to_chat(src, SPAN_XENOWARNING("You can't deevolve here."))
+		to_chat(src, SPAN_XENOWARNING("We can't deevolve here."))
 		return FALSE
 	if(health < maxHealth)
 		to_chat(src, SPAN_XENOWARNING("We are too weak to deevolve, we must regain our health first."))

@@ -609,7 +609,7 @@
 
 	if(shock(xeno, 70))
 		xeno.visible_message(SPAN_DANGER("ZAP! [xeno] spazzes wildly amongst a smell of burnt ozone."),
-		SPAN_DANGER("ZAP! You twitch and dance like a monkey on hyperzine!"),
+		SPAN_DANGER("ZAP! We twitch and dance like a smallhost hit with neurotoxin!"),
 		SPAN_DANGER("You hear a sharp ZAP and a smell of ozone."))
 		return XENO_NO_DELAY_ACTION //Intended apparently ?
 
@@ -628,7 +628,7 @@
 
 	if(shock(xeno, 70))
 		xeno.visible_message(SPAN_DANGER("ZAP! [xeno] spazzes wildly amongst a smell of burnt ozone."),
-		SPAN_DANGER("ZAP! You twitch and dance like a monkey on hyperzine!"),
+		SPAN_DANGER("ZAP! We twitch and dance like a smallhost hit with neurotoxin!"),
 		SPAN_DANGER("You hear a sharp ZAP and a smell of ozone."))
 
 	health -= 5
@@ -1209,12 +1209,12 @@
 	if(prob(xeno.melee_damage_upper))
 		playsound(loc, 'sound/effects/metalhit.ogg', 25, 1)
 		xeno.visible_message(SPAN_DANGER("[xeno] smashes [src] with its tail beyond recognition!"),
-		SPAN_DANGER("You enter a frenzy and smash [src] with your tail apart!"), null, 5, CHAT_TYPE_XENO_COMBAT)
+		SPAN_DANGER("We enter a frenzy and smash [src] with our tail apart!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 		malfunction()
 		tip_over()
 	else
 		xeno.visible_message(SPAN_DANGER("[xeno] slashes [src] with its tail!"),
-		SPAN_DANGER("You slash [src] with your tail!"), null, 5, CHAT_TYPE_XENO_COMBAT)
+		SPAN_DANGER("We slash [src] with our tail!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 		playsound(loc, 'sound/effects/metalhit.ogg', 25, 1)
 	xeno.tail_stab_animation(src, blunt_stab)
 	return TAILSTAB_COOLDOWN_NORMAL

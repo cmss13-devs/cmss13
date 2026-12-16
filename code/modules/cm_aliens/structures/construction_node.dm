@@ -66,10 +66,14 @@
 	update_tacmap_icon()
 
 /obj/effect/alien/resin/construction/proc/update_tacmap_icon()
-	var/template_minimap = template?.build_type::minimap_icon
+	if(!template)
+		return
+	if(!ispath(template::build_type, /obj/effect/alien/resin/special))
+		return
+	var/obj/effect/alien/resin/special/build_path = template::build_type
+	var/template_minimap = build_path::minimap_icon
 	if(!template_minimap)
 		return
-	var/obj/effect/alien/resin/special/type = build_type
 	var/image/image = image('icons/UI_icons/map_blips.dmi', null, template_minimap)
 	var/image/overlay = image( 'icons/UI_icons/map_blips.dmi',null, "construction_overlay")
 	image.overlays += overlay

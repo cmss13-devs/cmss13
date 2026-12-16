@@ -1657,8 +1657,8 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 	AddElement(/datum/element/corp_label/norcomm)
 
 /obj/item/storage/backpack/lightpack/upp/ucbp4
-	name = "\improper UCBP4 combat satchel"
-	desc = "The standard-issue Union Combat Backpack Mk 4. Its top flap opens while worn for quick access to field supplies."
+	name = "\improper UCBP4 combat backpack"
+	desc = "The standard-issue Union Combat Backpack Mk 4."
 	icon_state = "marinepack_upp"
 	item_state = "backpack"
 	item_icons = list(
@@ -1666,13 +1666,13 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/backpacks_righthand.dmi',
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/backpacks_by_faction/UPP.dmi',
 	)
+	worn_accessible = FALSE
 	max_storage_space = 21
 
 /obj/item/storage/backpack/lightpack/upp/ucbp4/medic
 	name = "\improper UCBP4-M sanitar satchel"
 	desc = "A medical variant of the Union Combat Backpack Mk 4 issued to UPP sanitars. A red cross marks the outer pocket."
 	icon_state = "marinepack_medic_upp"
-	worn_accessible = FALSE
 
 //UPP engineer welderpack
 /obj/item/storage/backpack/marine/engineerpack/upp

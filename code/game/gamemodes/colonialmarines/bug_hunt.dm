@@ -172,7 +172,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		for(var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core in location?.linked_pylons)
 			if(core.node?.is_in_range(location))
 				return 10 SECONDS
-	return xeno_respawn_delay
+	return xeno_respawn_delay - destroyed_hive_cores * 20 SECONDS
 
 /datum/game_mode/bug_hunt/check_xeno_late_join(mob/xeno_candidate, check_population = FALSE)
 	if(SSticker.current_state != GAME_STATE_PLAYING || !xeno_candidate?.client || !..() || round_finished)
@@ -205,19 +205,34 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		observer.admin_larva_protection = FALSE
 
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
+	var/last_core = hive.has_special_structure(XENO_STRUCTURE_CORE) == 1
+	var/list/castes = last_core ? XENO_T1_CASTES : list(XENO_CASTE_DRONE)
+	castes -= hive.blacklisted_castes
+	for(var/caste_name in castes)
+		var/datum/caste_datum/caste = GLOB.xeno_datum_list[caste_name]
+		if((!last_core && caste.minimum_evolve_time > ROUND_TIME) || !caste.can_play_caste(observer.client))
+			castes -= caste_name
+
+	var/const/tier_one_delay = 30 SECONDS
+	var/message = "Take control of the Queen?"
 	var/list/choices = list()
-	var/datum/caste_datum/drone_caste = GLOB.xeno_datum_list[XENO_CASTE_DRONE]
-	var/drone_available = !(XENO_CASTE_DRONE in hive.blacklisted_castes) && drone_caste.minimum_evolve_time <= ROUND_TIME && drone_caste.can_play_caste(observer.client)
-	if(drone_available && check_xeno_late_join(observer, check_population = TRUE))
+	if(length(castes) && check_xeno_late_join(observer, check_population = TRUE))
 		var/list/area_name_counts = list()
 		for(var/obj/effect/alien/resin/special/pylon/core/bug_hunt/spawn_core in hive.hive_structures[XENO_STRUCTURE_CORE])
 			if(selected_core && spawn_core != selected_core)
 				continue
 			if(!spawn_core.can_spawn_xeno())
 				continue
+			if(last_core)
+				message = "Choose a Tier 1 caste to emerge from the last hive core in [get_area_name(spawn_core)]."
+				for(var/caste_name in castes)
+					choices[caste_name] = spawn_core
+				break
 			choices[avoid_assoc_duplicate_keys(get_area_name(spawn_core), area_name_counts)] = spawn_core
 		if(!length(choices))
 			to_chat(observer, SPAN_WARNING(selected_core ? "That hive core isn't ready." : "No hive core is ready."))
+		else if(!last_core)
+			message = "Choose a hive core to emerge as a Drone. You can evolve into another Tier 1 caste after [DisplayTimeText(tier_one_delay)]."
 
 	var/reserve_slot = length(choices) > 0
 	var/mob/living/carbon/xenomorph/queen/bug_hunt/queen = hive.living_xeno_queen
@@ -226,12 +241,10 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	if(!length(choices) || !(observer in get_alien_candidates(hive, sorted = FALSE)))
 		return FALSE
 
-	var/const/tier_one_delay = 30 SECONDS
 	var/const/timeout = 10 SECONDS
 	var/expires_at = world.time + timeout
 	if(reserve_slot)
 		xeno_join_reservations[observer] = expires_at
-	var/message = reserve_slot ? "Choose a hive core to emerge as a Drone. You can evolve into another Tier 1 caste after [DisplayTimeText(tier_one_delay)]." : "Take control of the Queen?"
 	var/choice = tgui_input_list(observer, message, "Join as Xeno", choices, timeout = timeout, theme = "hive_status")
 	if(reserve_slot)
 		if(xeno_join_reservations[observer] != expires_at)
@@ -256,14 +269,20 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		return queen
 
 	var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core = target
-	if((XENO_CASTE_DRONE in hive.blacklisted_castes) || !core.claim_spawn(observer))
+	var/caste_choice = last_core ? choice : XENO_CASTE_DRONE
+	if((caste_choice in hive.blacklisted_castes) || !core.claim_spawn(observer))
 		return FALSE
-	var/mob/living/carbon/xenomorph/drone/drone = new(get_turf(core), null, hive.hivenumber, world.time + tier_one_delay)
-	if(!transfer_xeno(observer, drone))
+	var/mob/living/carbon/xenomorph/new_xeno
+	if(caste_choice == XENO_CASTE_DRONE)
+		new_xeno = new /mob/living/carbon/xenomorph/drone(get_turf(core), null, hive.hivenumber, world.time + tier_one_delay)
+	else
+		var/xeno_type = GLOB.RoleAuthority.get_caste_by_text(caste_choice)
+		new_xeno = new xeno_type(get_turf(core), null, hive.hivenumber)
+	if(!transfer_xeno(observer, new_xeno))
 		COOLDOWN_RESET(core, xeno_spawn_cooldown)
-		qdel(drone)
+		qdel(new_xeno)
 		return FALSE
-	return drone
+	return new_xeno
 
 /datum/game_mode/bug_hunt/announce()
 	to_world(SPAN_ROUNDHEADER("The current game mode is - [name]!"))

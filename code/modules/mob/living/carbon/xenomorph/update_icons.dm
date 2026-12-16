@@ -138,12 +138,44 @@
 /// Wall cling shadow overlay for xenos on the Z level above
 /obj/effect/overlay/wall_cling_shadow
 	name = "shadow"
+	icon = null
 	anchored = TRUE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	blocks_emissive = EMISSIVE_BLOCK_NONE
 	layer = ABOVE_BLOOD_LAYER
 	color = COLOR_BLACK
 	alpha = 110
+	var/mutable_appearance/carrier_shadow
+	var/mutable_appearance/haul_shadow
+	var/wall_direction
+
+/obj/effect/overlay/wall_cling_shadow/proc/show_haul(mob/living/carbon/human/victim)
+	if(haul_shadow || QDELETED(victim))
+		return
+	haul_shadow = mutable_appearance('icons/mob/humans/body_mask.dmi', "male")
+	align_haul()
+	RegisterSignal(victim, list(COMSIG_MOB_UNHAULED, COMSIG_PARENT_QDELETING), PROC_REF(clear_haul))
+
+/obj/effect/overlay/wall_cling_shadow/proc/align_haul()
+	overlays -= haul_shadow
+	var/offset = world.icon_size * 0.5 - 7
+	haul_shadow.pixel_x = offset * ((wall_direction == EAST) - (wall_direction == WEST))
+	haul_shadow.pixel_y = offset * ((wall_direction == NORTH) - (wall_direction == SOUTH))
+	var/angle = 90
+	if(wall_direction == EAST)
+		angle = 0
+	else if(wall_direction == WEST)
+		angle = 180
+	if(dir == WEST)
+		angle += 180
+	haul_shadow.transform = matrix(angle, MATRIX_ROTATE)
+	overlays += haul_shadow
+
+/obj/effect/overlay/wall_cling_shadow/proc/clear_haul(mob/living/carbon/human/victim)
+	SIGNAL_HANDLER
+	UnregisterSignal(victim, list(COMSIG_MOB_UNHAULED, COMSIG_PARENT_QDELETING))
+	overlays -= haul_shadow
+	haul_shadow = null
 
 /// Each step restarts the opacity fade
 /obj/effect/overlay/wall_cling_shadow/proc/show_movement()
@@ -152,12 +184,20 @@
 	animate(alpha = 30, time = 3 SECONDS)
 
 /obj/effect/overlay/wall_cling_shadow/proc/copy_pose(mob/living/carbon/xenomorph/xeno)
-	icon = xeno.icon
-	icon_state = xeno.icon_state
-	setDir(xeno.dir)
-	transform = xeno.transform
-	pixel_x = xeno.pixel_x
-	pixel_y = xeno.pixel_y
+	var/turned = wall_direction != xeno.wall_cling_direction
+	wall_direction = xeno.wall_cling_direction
+	if(turned || !carrier_shadow || carrier_shadow.icon != xeno.icon || carrier_shadow.icon_state != xeno.icon_state)
+		if(carrier_shadow)
+			underlays -= carrier_shadow
+		carrier_shadow = mutable_appearance(xeno.icon, xeno.icon_state)
+		carrier_shadow.transform = xeno.transform
+		carrier_shadow.pixel_x = xeno.pixel_x
+		carrier_shadow.pixel_y = xeno.pixel_y
+		underlays += carrier_shadow
+	if(turned || dir != xeno.dir)
+		setDir(xeno.dir)
+		if(haul_shadow)
+			align_haul()
 
 /mob/living/carbon/xenomorph/proc/update_wall_cling_shadow()
 	var/turf/open_space/gap = loc
@@ -174,6 +214,8 @@
 	else if(moved)
 		wall_cling_shadow.forceMove(below)
 	wall_cling_shadow.copy_pose(src)
+	if(!wall_cling_shadow.haul_shadow)
+		wall_cling_shadow.show_haul(hauled_mob?.resolve())
 	if(moved)
 		wall_cling_shadow.show_movement()
 
@@ -221,7 +263,7 @@
 			newdir = newdir & (EAST|WEST) || dir & (EAST|WEST) || EAST
 	. = ..(newdir)
 	if(!QDELETED(wall_cling_shadow))
-		wall_cling_shadow.setDir(dir)
+		wall_cling_shadow.copy_pose(src)
 
 /mob/living/carbon/xenomorph/regenerate_icons()
 	..()

@@ -299,7 +299,7 @@
 		if(!do_after(user, 3 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD, src, INTERRUPT_ALL) || reinforced)
 			return
 
-		if(!M.use(STACK_10))
+		if(!sheet.use(STACK_10))
 			to_chat(user, SPAN_WARNING("You don't have enough of [sheet] to reinforce [src]."))
 			return
 

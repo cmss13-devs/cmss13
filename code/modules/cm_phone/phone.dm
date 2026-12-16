@@ -530,28 +530,23 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 		set_raised(TRUE, user)
 
 
-/obj/item/phone/proc/set_raised(to_raise, mob/living/carbon/human/H)
-	if(!istype(H))
+/obj/item/phone/get_icon_state(mob/user_mob, slot)
+	var/state = ..()
+	if(raised && (slot == WEAR_L_HAND || slot == WEAR_R_HAND))
+		return "[state]_ear"
+	return state
+
+/obj/item/phone/proc/set_raised(to_raise, mob/living/carbon/human/user)
+	if(!istype(user) || !can_be_raised || raised == to_raise)
 		return
 
-	if(!can_be_raised)
-		return
-
-	if(!to_raise)
-		raised = FALSE
-		item_state = "rpb_phone"
-
-		var/obj/item/device/radio/R = H.get_type_in_ears(/obj/item/device/radio)
-		R?.on = TRUE
-	else
-		raised = TRUE
-		item_state = "rpb_phone_ear"
-
-		var/obj/item/device/radio/R = H.get_type_in_ears(/obj/item/device/radio)
-		R?.on = FALSE
-
-	H.update_inv_r_hand()
-	H.update_inv_l_hand()
+	raised = to_raise
+	var/obj/item/device/radio/radio = user.get_type_in_ears(/obj/item/device/radio)
+	radio?.on = !raised
+	if(user.r_hand == src)
+		user.update_inv_r_hand()
+	else if(user.l_hand == src)
+		user.update_inv_l_hand()
 
 /obj/item/phone/dropped(mob/user)
 	. = ..()

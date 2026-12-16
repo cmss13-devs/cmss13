@@ -68,11 +68,14 @@
 			hud_icon_state = "commi"
 
 	if(hud_icon_state)
-		holder.overlays += image(base_icon_file, location, "upp_background")
-		var/image/rank_icon_image = image(base_icon_file, location, "upp_[hud_icon_state]")
 		var/mob/living/carbon/human/human = location
 		if(istype(squad) && istype(human))
 			human.langchat_color = squad.chat_color
+		if(job_rank == JOB_SQUAD_MARINE && location)
+			return
+
+		holder.overlays += image(base_icon_file, location, "upp_background")
+		var/image/rank_icon_image = image(base_icon_file, location, "upp_[hud_icon_state]")
 		if(istype(squad) && !is_recon_role)
 			rank_icon_image.color = squad.equipment_color
 			var/image/squad_circle = image(base_icon_file, location, "upp_squad_circle")

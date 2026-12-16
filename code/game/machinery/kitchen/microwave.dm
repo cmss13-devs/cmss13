@@ -132,12 +132,12 @@
 			return 1
 		for (var/datum/reagent/chemical in thing.reagents.reagent_list)
 			if (!(chemical.id in acceptable_reagents))
-				to_chat(user, SPAN_DANGER("Your [thing] contains components unsuitable for cookery."))
+				to_chat(user, SPAN_DANGER("\The [thing] contains components unsuitable for cookery."))
 				return 1
 	else if(istype(thing,/obj/item/grab))
 		return 1
 	else
-		to_chat(user, SPAN_DANGER("You have no idea what you can cook with this [thing]."))
+		to_chat(user, SPAN_DANGER("You have no idea what you can cook with \the [thing]."))
 		return 1
 	src.updateUsrDialog()
 

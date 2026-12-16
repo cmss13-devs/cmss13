@@ -787,6 +787,9 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 /obj/item/storage/backpack/marine/satchel/rto/proc/check_for_ringing()
 	SIGNAL_HANDLER
 	update_icon()
+	var/mob/living/carbon/human/wearer = loc
+	if(istype(wearer) && wearer.back == src)
+		wearer.update_inv_back()
 
 /obj/item/storage/backpack/marine/satchel/rto/update_icon()
 	. = ..()
@@ -800,10 +803,8 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 
 	if(internal_transmitter.inbound_call)
 		icon_state = "[base_icon]_ring"
-		item_state = "rto_backpack_ring"
 	else
 		icon_state = base_icon
-		item_state = "rto_backpack"
 
 /obj/item/storage/backpack/marine/satchel/rto/forceMove(atom/dest)
 	. = ..()
@@ -861,20 +862,31 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 		. = ..()
 
 /obj/item/storage/backpack/marine/satchel/rto/upp_net
-	name = "\improper UPP Radio Telephone Pack"
+	name = "\improper R-559 'Bagulnik' Radio Telephone Pack"
+	icon = 'icons/obj/items/clothing/backpack/backpacks_by_faction/UPP.dmi'
+	icon_state = "upp_rto_backpack"
+	item_state = "upp_rto_backpack"
+	item_icons = list(
+		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/backpacks_lefthand.dmi',
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/backpacks_righthand.dmi',
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/backpacks_by_faction/UPP.dmi',
+	)
+	phone_category = PHONE_UPP_SOLDIER
 	networks_receive = list(FACTION_UPP)
 	networks_transmit = list(FACTION_UPP)
+
+/obj/item/storage/backpack/marine/satchel/rto/upp_net/Initialize()
+	. = ..()
+	internal_transmitter.attached_to.item_state = "upp_rpb_phone"
 
 /obj/item/storage/backpack/marine/satchel/rto/small
 	name = "\improper USCM Small Radio Telephone Pack"
 	max_storage_space = 10
 
-
 /obj/item/storage/backpack/marine/satchel/rto/small/upp_net
-	name = "\improper UPP Radio Telephone Pack"
-	networks_receive = list(FACTION_UPP)
-	networks_transmit = list(FACTION_UPP)
-	phone_category = PHONE_UPP_SOLDIER
+	parent_type = /obj/item/storage/backpack/marine/satchel/rto/upp_net
+	name = "\improper R-559-A 'Bagulnik' Small Radio Telephone Pack"
+	max_storage_space = 10
 
 /obj/item/storage/backpack/marine/satchel/rto/io
 	uniform_restricted = list(/obj/item/clothing/under/marine/officer/intel)
@@ -1018,9 +1030,8 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 	uniform_restricted = list(/obj/item/clothing/suit/storage/marine/M3S) //Need to wear Scout armor and helmet to equip this.
 	var/camo_active = FALSE
 	var/camo_alpha = 10
-	var/allow_gun_usage = FALSE
 	var/cloak_cooldown = 0
-	var/allowed_stealth_shooting = FALSE
+	var/cloaked_shooting = FALSE
 	var/fluff_item = "cloak"
 	var/camo_on_sound = 'sound/effects/cloak_scout_on.ogg'
 	var/camo_off_sound = 'sound/effects/cloak_scout_off.ogg'
@@ -1085,8 +1096,8 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 
 	H.alpha = camo_alpha
 	H.FF_hit_evade = 1000
-	if(!allowed_stealth_shooting)
-		H.allow_gun_usage = allow_gun_usage
+	if(!cloaked_shooting)
+		ADD_TRAIT(H, TRAIT_HUMAN_DISABLE_GUNS, REF(src))
 
 	var/datum/mob_hud/security/advanced/SA = GLOB.huds[MOB_HUD_SECURITY_ADVANCED]
 	SA.remove_from_hud(H)
@@ -1149,14 +1160,14 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 /obj/item/storage/backpack/marine/satchel/scout_cloak/proc/cloak_grenade_callback(mob/user)
 	SIGNAL_HANDLER
 
-	if(!allowed_stealth_shooting)
+	if(!cloaked_shooting)
 		to_chat(user, SPAN_WARNING("Your cloak prevents you from priming the grenade!"))
 		return COMPONENT_GRENADE_PRIME_CANCEL
 
 /obj/item/storage/backpack/marine/satchel/scout_cloak/proc/allow_shooting(mob/living/carbon/human/H)
-	if(camo_active && !allow_gun_usage && !allowed_stealth_shooting)
+	if(camo_active && !cloaked_shooting)
 		return
-	H.allow_gun_usage = TRUE
+	REMOVE_TRAIT(H, TRAIT_HUMAN_DISABLE_GUNS, REF(src))
 
 /datum/action/item_action/specialist/toggle_cloak
 	ability_primacy = SPEC_PRIMARY_ACTION_1
@@ -1197,8 +1208,7 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/backpacks_by_faction/WY.dmi',
 	)
 	uniform_restricted = list(/obj/item/clothing/suit/storage/marine/veteran/pmc/wy_droid/dark)
-	allow_gun_usage = TRUE
-	allowed_stealth_shooting = TRUE
+	cloaked_shooting = TRUE
 	fluff_item = "powerpack"
 	camo_on_sound = 'sound/effects/pred_cloakon.ogg'
 	camo_off_sound = 'sound/effects/pred_cloakoff.ogg'
@@ -1646,6 +1656,24 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
 
+/obj/item/storage/backpack/lightpack/upp/ucbp4
+	name = "\improper UCBP4 combat satchel"
+	desc = "The standard-issue Union Combat Backpack Mk 4. Its top flap opens while worn for quick access to field supplies."
+	icon_state = "marinepack_upp"
+	item_state = "backpack"
+	item_icons = list(
+		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/backpacks_lefthand.dmi',
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/backpacks_righthand.dmi',
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/backpacks_by_faction/UPP.dmi',
+	)
+	max_storage_space = 21
+
+/obj/item/storage/backpack/lightpack/upp/ucbp4/medic
+	name = "\improper UCBP4-M sanitar satchel"
+	desc = "A medical variant of the Union Combat Backpack Mk 4 issued to UPP sanitars. A red cross marks the outer pocket."
+	icon_state = "marinepack_medic_upp"
+	worn_accessible = FALSE
+
 //UPP engineer welderpack
 /obj/item/storage/backpack/marine/engineerpack/upp
 	name = "\improper UCP3-E technician welderpack"
@@ -1676,8 +1704,7 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 /obj/item/storage/backpack/marine/satchel/scout_cloak/upp/strong
 	name = "\improper V87 Thermal Cloak"
 	desc = "A thermo-optic camouflage cloak commonly used by UPP commando units. This advanced version can stay cloaked even while shooting."
-	allow_gun_usage = TRUE
-	allowed_stealth_shooting = TRUE
+	cloaked_shooting = TRUE
 
 /obj/item/storage/backpack/marine/satchel/scout_cloak/upp/weak
 	desc = "A thermo-optic camouflage cloak commonly used by UPP commando units. This one is less effective than normal."

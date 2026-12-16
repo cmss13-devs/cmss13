@@ -22,6 +22,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	latejoin_larva_drop = 0
 	latejoin_larva_drop_early = 0
 	xeno_respawn_delay = 60 SECONDS
+	respawn_delay = 5 MINUTES
 	role_mappings = list(
 		/datum/job/command/commander/bug_hunt = JOB_CO,
 		/datum/job/command/executive/bug_hunt = JOB_XO,

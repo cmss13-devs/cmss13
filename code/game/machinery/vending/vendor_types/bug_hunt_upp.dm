@@ -84,5 +84,5 @@
 			if(/obj/item/ammo_box/magazine/misc/mre)
 				product[1] = "Box of UPP Rations"
 				product[3] = /obj/item/ammo_box/magazine/misc/mre/upp
-	products += list(list("UPP Radio Pack", floor(scale * 2), /obj/item/storage/backpack/marine/satchel/rto/upp_net, VENDOR_ITEM_REGULAR))
+	products += list(list("R-559 'Bagulnik' Radio Telephone Pack", floor(scale * 2), /obj/item/storage/backpack/marine/satchel/rto/upp_net, VENDOR_ITEM_REGULAR))
 	return products

@@ -176,6 +176,7 @@
 	desc = "Union frontline body armor in the 6B90 pattern, fitted with greaves and a crotch guard. Its alloy plates and ballistic mesh protect the wearer, while a transmitter supports audio, video and biotelemetry feeds."
 	icon_state = "upp_armor_naval"
 	storage_slots = 4
+	armor_melee = CLOTHING_ARMOR_HIGH
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/naval/command
 	name = "\improper 6B90 Naval Infantry command armor"
@@ -183,6 +184,22 @@
 	armor_melee = CLOTHING_ARMOR_MEDIUMHIGH
 	slowdown = SLOWDOWN_ARMOR_LIGHT
 	flags_inventory = parent_type::flags_inventory|SMARTGUN_HARNESS
+
+/obj/item/clothing/suit/storage/marine/faction/UPP/recon
+	name = "\improper 6B85-02 pattern UPP armor"
+	desc = "A lightweight variant of the Vadasz armor system with a ceramic composite chest plate, wraparound soft armor and greaves. High production costs have limited its issue to UPP reconnaissance and light infantry units."
+	icon_state = "upp_armor_recon"
+	slowdown = SLOWDOWN_ARMOR_VERY_LIGHT
+	flags_inventory = NO_FLAGS
+	flags_armor_protection = BODY_FLAG_CHEST|BODY_FLAG_GROIN|BODY_FLAG_LEGS
+	armor_bullet = CLOTHING_ARMOR_MEDIUMHIGH
+	armor_energy = CLOTHING_ARMOR_MEDIUMLOW
+	armor_bomb = CLOTHING_ARMOR_MEDIUMLOW
+	armor_bio = CLOTHING_ARMOR_MEDIUM
+	armor_rad = CLOTHING_ARMOR_MEDIUM
+	armor_internaldamage = CLOTHING_ARMOR_MEDIUM
+	time_to_unequip = 1.5 SECONDS
+	time_to_equip = 1.5 SECONDS
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/support
 	name = "\improper UL6 personal armor"
@@ -201,6 +218,8 @@
 	desc = "A lightweight UPP armored vest in the 6B72-03 pattern, with soft armor, composite chest plates and greaves. Originally issued to vehicle crews and rear echelon personnel, it remains popular for its mobility."
 	icon_state = "upp_armor_naval_light"
 	storage_slots = 2
+	armor_melee = CLOTHING_ARMOR_MEDIUMHIGH
+	armor_bio = CLOTHING_ARMOR_MEDIUM
 
 /obj/item/clothing/suit/storage/marine/faction/UPP/support/synth
 	name = "\improper UL6 Synthetic personal armor"

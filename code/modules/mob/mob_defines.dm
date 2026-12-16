@@ -110,7 +110,8 @@
 	var/statistic_tracked = FALSE //So we don't repeat log the same data on death/ghost/cryo
 	var/life_time_start = 0
 	var/life_time_total = 0
-	var/timeofdeath = 0.0//Living
+	var/timeofdeath = 0.0//Living.
+	var/respawn_start
 	var/life_steps_total = 0
 	var/life_kills_total = 0
 	var/life_damage_taken_total = 0

@@ -228,9 +228,27 @@
 	var/gun_scaling = FALSE
 
 /obj/item/storage/large_holster/m39/upp
-	name = "\improper UPP SMG holster"
-	desc = "A waist holster fitted for the PPZ-49/64 and Type-19 submachine guns."
-	can_hold = list(/obj/item/weapon/gun/smg/bizon, /obj/item/weapon/gun/smg/pps43)
+	name = "\improper Type 44 launcher holster rig"
+	desc = "A rigid UPP holster with adjustable clips for an OG-74 grenade launcher, PPZ-49/64 or Type-19 submachine gun. It can be worn on the belt or attached to armor."
+	icon = 'icons/obj/items/clothing/belts/belts_by_faction/UPP.dmi'
+	icon_state = "upp_smg_holster"
+	item_icons = list(
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
+		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
+		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
+	)
+	flags_equip_slot = SLOT_WAIST|SLOT_SUIT_STORE
+	can_hold = list(
+		/obj/item/weapon/gun/smg/bizon,
+		/obj/item/weapon/gun/smg/pps43,
+		/obj/item/weapon/gun/launcher/grenade/og74,
+	)
+
+/obj/item/storage/large_holster/m39/upp/get_icon_state(mob/user_mob, slot)
+	if(slot == WEAR_L_HAND || slot == WEAR_R_HAND)
+		return "upp_belt"
+	return item_state
 
 /obj/item/storage/large_holster/m39/_item_insertion(obj/item/W, prevent_warning)
 	if(istype(W)) //Doing this before calling parent so that the gun isn't misaligned in the inventory screen.
@@ -271,7 +289,10 @@
 
 	var/mob/living/carbon/human/user = loc
 	if(istype(user))
-		user.update_inv_belt()
+		if(src == user.belt)
+			user.update_inv_belt()
+		else if(src == user.s_store)
+			user.update_inv_s_store()
 
 /obj/item/storage/large_holster/m39/full/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/smg/m39())

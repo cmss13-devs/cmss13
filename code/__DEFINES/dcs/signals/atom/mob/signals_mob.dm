@@ -199,3 +199,6 @@
 
 /// From /modules/animations/animations_library.dm and /code/modules/mob/mob.dm
 #define COMSIG_MOB_ANIMATING "mob_animating"
+
+#define COMSIG_MOB_SCREEN_SHAKE "mob_screenshake"
+	#define COMPONENT_CANCEL_SCREENSHAKE (1<<0)

@@ -238,6 +238,19 @@
 		new_human.name = origin.correct_name(new_human.name, new_human.gender)
 	if(origin_override)
 		new_human.origin = origin_override
+	if(count_participant && SSticker.mode?.respawn_delay)
+		var/datum/player_details/player = GLOB.player_details[new_human.persistent_ckey]
+		if(player && (new_human.real_name in player.played_names))
+			var/datum/origin/character_origin = GLOB.origins[new_human.origin] || GLOB.origins[ORIGIN_USCM]
+			var/spawn_name
+			do
+				spawn_name = character_origin.generate_human_name(new_human.gender)
+				if(issynth(new_human))
+					spawn_name = splittext(spawn_name, " ")[1]
+			while(spawn_name in player.played_names)
+			new_human.change_real_name(new_human, spawn_name)
+			to_chat(new_human, SPAN_NOTICE("You've already used that name this round. You're now [spawn_name]."))
+		log_played_names(new_human.persistent_ckey, new_human.real_name)
 	load_skills(new_human, mob_client) //skills are set before equipment because of skill restrictions on certain clothes.
 	load_languages(new_human, mob_client)
 	load_age(new_human, mob_client)

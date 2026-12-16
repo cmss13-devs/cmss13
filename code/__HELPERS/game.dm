@@ -387,7 +387,7 @@
 		cur_hive = GLOB.hive_datum[hive_num]
 		for(var/mob_name in cur_hive.banished_ckeys)
 			if(cur_hive.banished_ckeys[mob_name] == candidate_observer.ckey)
-				candidate_observer.larva_pool_cached_message += "\nNOTE: You are banished from the [cur_hive] and you may not rejoin unless \
+				candidate_observer.larva_pool_cached_message += "\nNOTE: You are banished from \the [cur_hive] and you may not rejoin unless \
 					the Queen re-admits you or dies. Your pool number won't update until there is a hive you aren't banished from."
 				break
 

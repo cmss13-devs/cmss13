@@ -1870,14 +1870,25 @@
 		new /obj/item/ammo_magazine/smg/m39(src)
 
 /obj/item/storage/belt/gun/m39/upp
-	name = "\improper UPP SMG holster rig"
-	desc = "A holster rig fitted for the PPZ-49/64 or Type-19 submachine gun and two spare magazines."
+	name = "\improper Type 49 SMG holster rig"
+	desc = "A Type 41 belt fitted with a holster for the PPZ-49/64 or Type-19 submachine gun and pouches for three spare magazines."
+	icon_state = "upp_smg"
+	item_state = "upp_belt"
+	icon = 'icons/obj/items/clothing/belts/belts_by_faction/UPP.dmi'
+	item_icons = list(
+		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
+		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
+	)
+	storage_slots = 4
 	can_hold = list(
 		/obj/item/weapon/gun/smg/bizon,
 		/obj/item/weapon/gun/smg/pps43,
 		/obj/item/ammo_magazine/smg/bizon,
 		/obj/item/ammo_magazine/smg/pps43,
 	)
+	holster_slots = list("1" = list("icon_x" = -9, "icon_y" = 0))
 
 /obj/item/storage/belt/gun/m39/full/extended/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/smg/m39(src))

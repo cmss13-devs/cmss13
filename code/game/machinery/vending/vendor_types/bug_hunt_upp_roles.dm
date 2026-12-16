@@ -155,6 +155,12 @@
 				previous[2] = min(previous[2], product[2])
 				continue
 			seen[key] = product
+		if(product[3] == /obj/item/clothing/suit/storage/marine/faction/UPP/heavy)
+			product[1] = "UH7 Heavy Plated Armor and Helmet"
+			product[3] = list(product[3], /obj/item/clothing/head/helmet/marine/veteran/UPP/heavy)
+		else if(product[3] == /obj/item/storage/backpack/lightpack/upp/ucbp4/medic)
+			converted += list(list("UCP3 Combat Pack", 0, /obj/item/storage/backpack/lightpack/upp, MARINE_CAN_BUY_BACKPACK, VENDOR_ITEM_RECOMMENDED))
+			product[5] = VENDOR_ITEM_REGULAR
 		converted += list(product)
 		if(product[3] == /obj/item/storage/belt/marine/upp/drum_rig)
 			converted += list(list("Type 41 QYJ-72 Ammunition Rig", 0, /obj/item/storage/belt/marine/upp/machinegunner, MARINE_CAN_BUY_BELT, VENDOR_ITEM_MANDATORY))
@@ -225,6 +231,7 @@
 		armor += list(
 			list("6B90 Naval Infantry Armor", 0, /obj/item/clothing/suit/storage/marine/faction/UPP/naval, armor_category, VENDOR_ITEM_REGULAR),
 			list("6B72-03 Light Armor", 0, /obj/item/clothing/suit/storage/marine/faction/UPP/support/naval, armor_category, VENDOR_ITEM_REGULAR),
+			list("6B85-02 Recon Armor", 0, /obj/item/clothing/suit/storage/marine/faction/UPP/recon, armor_category, VENDOR_ITEM_REGULAR),
 		)
 	helmets.Insert(1, list(list("HELMET", 0, null, null, null)))
 	remaining.Insert(insert_at, armor, helmets, headwear)
@@ -311,7 +318,7 @@
 			if(/obj/item/clothing/accessory/storage/black_vest/waistcoat)
 				products -= list(product)
 			if(/obj/item/storage/backpack/satchel/lockable)
-				products.Insert(products.Find(product) + 1, list(list("UPP Radio Telephone Pack", 0, /obj/item/storage/backpack/marine/satchel/rto/upp_net, MARINE_CAN_BUY_BACKPACK, VENDOR_ITEM_REGULAR)))
+				products.Insert(products.Find(product) + 1, list(list("R-559 'Bagulnik' Radio Telephone Pack", 0, /obj/item/storage/backpack/marine/satchel/rto/upp_net, MARINE_CAN_BUY_BACKPACK, VENDOR_ITEM_REGULAR)))
 			if(/obj/item/storage/belt/marine/upp)
 				products.Insert(products.Find(product) + 1, list(list("UPP Lifesaver Bag (Full)", 0, /obj/item/storage/belt/medical/lifesaver/upp/full, MARINE_CAN_BUY_BELT, VENDOR_ITEM_REGULAR)))
 	products += list(
@@ -326,6 +333,21 @@
 		list("UPP Naval Infantry Patch", 0, /obj/item/clothing/accessory/patch/upp/naval, null, VENDOR_ITEM_REGULAR),
 	)
 	return products
+
+/proc/bug_hunt_upp_backpack(item)
+	if(item == /obj/item/storage/backpack/satchel || item == /obj/item/storage/backpack/marine/satchel)
+		return /obj/item/storage/backpack/lightpack/upp/ucbp4
+	if(item == /obj/item/storage/backpack/marine/satchel/medic)
+		return /obj/item/storage/backpack/lightpack/upp/ucbp4/medic
+	if(ispath(item, /obj/item/storage/backpack/marine/satchel/rto/small))
+		return /obj/item/storage/backpack/marine/satchel/rto/small/upp_net
+	if(ispath(item, /obj/item/storage/backpack/marine/satchel/rto))
+		return /obj/item/storage/backpack/marine/satchel/rto/upp_net
+	if(ispath(item, /obj/item/storage/backpack/marine/engineerpack))
+		return /obj/item/storage/backpack/marine/engineerpack/upp
+	if(item == /obj/item/storage/backpack/marine || item == /obj/item/storage/backpack/mcommander)
+		return /obj/item/storage/backpack/lightpack/upp
+	return item
 
 /proc/bug_hunt_upp_role_item(item, datum/equipment_preset/preset)
 	if(islist(item))
@@ -377,16 +399,8 @@
 		return /obj/item/clothing/suit/storage/marine/faction/UPP/naval
 	if(ispath(item, /obj/item/device/radio/headset/almayer) || ispath(item, /obj/item/device/radio/headset/distress/forecon))
 		return preset.get_bug_hunt_upp_headset()
-	if(ispath(item, /obj/item/storage/backpack/marine/satchel/rto/small))
-		return /obj/item/storage/backpack/marine/satchel/rto/small/upp_net
-	if(ispath(item, /obj/item/storage/backpack/marine/satchel/rto))
-		return /obj/item/storage/backpack/marine/satchel/rto/upp_net
-	if(ispath(item, /obj/item/storage/backpack/marine/engineerpack))
-		return /obj/item/storage/backpack/marine/engineerpack/upp
-	if(ispath(item, /obj/item/storage/backpack/marine/medic))
-		return /obj/item/storage/backpack/marine/medic/upp
-	if(item == /obj/item/storage/backpack/marine || item == /obj/item/storage/backpack/mcommander)
-		return /obj/item/storage/backpack/lightpack/upp
+	if(ispath(item, /obj/item/storage/backpack))
+		return bug_hunt_upp_backpack(item)
 	if(ispath(item, /obj/item/storage/large_holster/m37))
 		return /obj/item/storage/large_holster/m37/upp
 	if(ispath(item, /obj/item/storage/large_holster/m39))
@@ -403,8 +417,6 @@
 		if(ispath(item, /obj/item/storage/belt/shotgun/full))
 			return /obj/item/storage/belt/shotgun/upp/heavyslug
 		return /obj/item/storage/belt/shotgun/upp
-	if(ispath(item, /obj/item/storage/belt/grenade))
-		return /obj/item/storage/belt/grenade/upp
 	if(ispath(item, /obj/item/storage/belt/gun/smartgunner))
 		if(role == JOB_SQUAD_SMARTGUN)
 			return /obj/item/storage/belt/gun/type47/np92/machinegunner
@@ -447,6 +459,8 @@
 		return list(/obj/item/weapon/gun/rifle/type71, /obj/item/ammo_magazine/rifle/type71, /obj/item/ammo_magazine/rifle/type71, /obj/item/ammo_magazine/rifle/type71)
 	if(item == /obj/item/storage/box/guncase/m2c)
 		return /obj/item/storage/box/guncase/t37
+	if(item == /obj/item/storage/box/guncase/m85a1)
+		return /obj/item/storage/box/guncase/og74
 	if(item == /obj/item/storage/box/guncase/vp78)
 		return list(/obj/item/weapon/gun/pistol/np92, /obj/item/ammo_magazine/pistol/np92, /obj/item/ammo_magazine/pistol/np92, /obj/item/ammo_magazine/pistol/np92)
 	if(ispath(item, /obj/item/ammo_magazine/rifle/m41aMK1/ap) || item == /obj/item/ammo_magazine/rifle/ap)

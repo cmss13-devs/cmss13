@@ -86,6 +86,7 @@
 /mob/dead/observer/Initialize(mapload, mob/body)
 	. = ..()
 
+	respawn_start = body?.get_respawn_start() || world.time
 	GLOB.observer_list += src
 
 	// Ghosts don't move, they teleport via a special case in mob code

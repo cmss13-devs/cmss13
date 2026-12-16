@@ -102,63 +102,57 @@
 	else
 		to_chat(src, "The game appears to have misplaced your mind datum, so we can't show you your notes.")
 
+/mob/proc/get_respawn_start()
+	if(stat == DEAD && isliving(src) && (!ishuman(src) || (status_flags & PERMANENTLY_DEAD)))
+		return timeofdeath
+	return respawn_start
+
+/mob/proc/get_respawn_time_left()
+	if(check_client_rights(client, R_ADMIN, show_msg = FALSE))
+		return 0
+	if(!SSticker.mode?.respawn_delay)
+		return CONFIG_GET(flag/respawn) ? 0 : null
+	var/start = get_respawn_start()
+	if(isnull(start))
+		return null
+	return max(0, start + SSticker.mode.respawn_delay - world.time)
+
+/mob/proc/can_respawn()
+	if(stat != DEAD || isnewplayer(src))
+		to_chat(src, SPAN_NOTICE("You must be dead to respawn."))
+		return FALSE
+
+	var/time_left = get_respawn_time_left()
+	if(isnull(time_left))
+		if(SSticker.mode?.respawn_delay)
+			to_chat(src, SPAN_NOTICE("Your respawn timer starts when you ghost or become permanently dead."))
+		else
+			to_chat(src, SPAN_NOTICE("Respawn is disabled."))
+		return FALSE
+	if(time_left > 0)
+		to_chat(src, SPAN_NOTICE("You can respawn in [DisplayTimeText(time_left)]."))
+		return FALSE
+	return TRUE
+
 /mob/verb/abandon_mob()
 	set name = "Respawn"
 	set category = "OOC"
 
-	var/is_admin = 0
-	if(client.admin_holder && (client.admin_holder.rights & R_ADMIN))
-		is_admin = 1
-
-	if (!CONFIG_GET(flag/respawn) && !is_admin)
-		to_chat(usr, SPAN_NOTICE("Respawn is disabled."))
-		return
-	if (stat != 2)
-		to_chat(usr, SPAN_NOTICE("<B>You must be dead to use this!</B>"))
-		return
-	if (SSticker.mode && (SSticker.mode.name == "meteor" || SSticker.mode.name == "epidemic")) //BS12 EDIT
-		to_chat(usr, SPAN_NOTICE("Respawn is disabled for this roundtype."))
-		return
-	else
-		var/deathtime = world.time - src.timeofdeath
-		var/deathtimeminutes = floor(deathtime / 600)
-		var/pluralcheck = "minute"
-		if(deathtimeminutes == 0)
-			pluralcheck = ""
-		else if(deathtimeminutes == 1)
-			pluralcheck = " [deathtimeminutes] minute and"
-		else if(deathtimeminutes > 1)
-			pluralcheck = " [deathtimeminutes] minutes and"
-		var/deathtimeseconds = round((deathtime - deathtimeminutes * 600) / 10,1)
-		to_chat(usr, "You have been dead for[pluralcheck] [deathtimeseconds] seconds.")
-
-	if(alert("Are you sure you want to respawn?",,"Yes","No") != "Yes")
+	if(!can_respawn())
 		return
 
-	log_game("[usr.name]/[usr.key] used abandon mob.")
-
-	to_chat(usr, SPAN_NOTICE("<B>Make sure to play a different character, and please roleplay correctly!</B>"))
-
-	if(!client)
-		log_game("[usr.key] AM failed due to disconnect.")
+	if(tgui_alert(src, "Are you sure you want to respawn?", "Respawn", list("Yes", "No")) != "Yes")
 		return
-	client.screen.Cut()
-	client.render_plates_shown = alist()
-	if(!client)
-		log_game("[usr.key] AM failed due to disconnect.")
+	if(!client || !can_respawn())
 		return
 
-	var/mob/new_player/M = new /mob/new_player()
-	if(!client)
-		log_game("[usr.key] AM failed due to disconnect.")
-		qdel(M)
-		return
+	log_game("[name]/[key] used abandon mob.")
 
-	M.key = key
-	if(M.client)
-		M.client.change_view(GLOB.world_view_size)
-// M.Login() //wat
-	return
+	to_chat(src, SPAN_NOTICE("<B>Make sure to play a different character, and please roleplay correctly!</B>"))
+
+	var/mob/new_player/lobby_player = new()
+	lobby_player.key = key
+	lobby_player.client?.change_view(GLOB.world_view_size)
 
 /mob/dead/observer/verb/observe()
 	set name = "Observe"

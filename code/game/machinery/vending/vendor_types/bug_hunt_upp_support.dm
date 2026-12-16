@@ -69,13 +69,22 @@
 
 /proc/bug_hunt_upp_uniforms(scale)
 	var/list/products = list()
+	var/list/ul6_armor
+	var/list/um5_armor
 	var/list/um4_helmet
 	for(var/list/product as anything in upp_squad_uniforms(scale))
 		if(product[1] == "RESTRICTED BACKPACKS")
 			continue
-		if(product[3] == /obj/item/clothing/head/helmet/marine/veteran/UPP)
-			um4_helmet = product
-			continue
+		switch(product[3])
+			if(/obj/item/clothing/suit/storage/marine/faction/UPP/support)
+				ul6_armor = product
+				continue
+			if(/obj/item/clothing/suit/storage/marine/faction/UPP)
+				um5_armor = product
+				continue
+			if(/obj/item/clothing/head/helmet/marine/veteran/UPP)
+				um4_helmet = product
+				continue
 		products += list(product)
 		switch(product[1])
 			if("HEADWEAR")
@@ -84,10 +93,8 @@
 				products += list(
 					list("6B90 Naval Infantry Armor", floor(scale * 10), /obj/item/clothing/suit/storage/marine/faction/UPP/naval, VENDOR_ITEM_REGULAR),
 					list("6B72-03 Light Armor", floor(scale * 10), /obj/item/clothing/suit/storage/marine/faction/UPP/support/naval, VENDOR_ITEM_REGULAR),
+					list("6B85-02 Recon Armor", floor(scale * 10), /obj/item/clothing/suit/storage/marine/faction/UPP/recon, VENDOR_ITEM_REGULAR),
 					list("6B82 Naval Infantry Helmet", floor(scale * 10), /obj/item/clothing/head/helmet/marine/veteran/UPP/naval, VENDOR_ITEM_REGULAR),
-					um4_helmet,
-					list("UM4-V Helmet", floor(scale * 10), /obj/item/clothing/head/helmet/marine/veteran/UPP/engi, VENDOR_ITEM_REGULAR),
-					list("UH7 Heavy Helmet", floor(scale * 10), /obj/item/clothing/head/helmet/marine/veteran/UPP/heavy, VENDOR_ITEM_REGULAR),
 				)
 		switch(product[3])
 			if(/obj/item/clothing/glasses/mgoggles/prescription)
@@ -113,19 +120,17 @@
 		list("UPP Sapper Fatigues", floor(scale * 15), /obj/item/clothing/under/marine/veteran/UPP/engi, VENDOR_ITEM_REGULAR),
 		list("UPP Medic Fatigues", floor(scale * 15), /obj/item/clothing/under/marine/veteran/UPP/medic, VENDOR_ITEM_REGULAR),
 		list("UPP Operations Boilersuit", floor(scale * 15), /obj/item/clothing/under/marine/veteran/UPP/boiler, VENDOR_ITEM_REGULAR),
+		list("SURPLUS ARMOR", -1, null, null),
+		ul6_armor,
+		um5_armor,
+		list("UM4-V Helmet", floor(scale * 10), /obj/item/clothing/head/helmet/marine/veteran/UPP/engi, VENDOR_ITEM_REGULAR),
+		um4_helmet,
 		list("PACKS AND LOAD-BEARING EQUIPMENT", -1, null, null),
-		list("Field Satchel", floor(scale * 15), /obj/item/storage/backpack/marine/satchel, VENDOR_ITEM_REGULAR),
-		list("Field Chestrig", floor(scale * 15), /obj/item/storage/backpack/marine/satchel/chestrig, VENDOR_ITEM_REGULAR),
-		list("UPP Medical Pack", floor(scale * 15), /obj/item/storage/backpack/marine/medic/upp, VENDOR_ITEM_REGULAR),
-		list("Medical Satchel", floor(scale * 15), /obj/item/storage/backpack/marine/satchel/medic, VENDOR_ITEM_REGULAR),
-		list("Technician Backpack", floor(scale * 15), /obj/item/storage/backpack/marine/tech, VENDOR_ITEM_REGULAR),
-		list("Technician Satchel", floor(scale * 15), /obj/item/storage/backpack/marine/satchel/tech, VENDOR_ITEM_REGULAR),
-		list("Technician Welder Chestrig", floor(scale * 15), /obj/item/storage/backpack/marine/engineerpack/welder_chestrig, VENDOR_ITEM_REGULAR),
-		list("Technician Welder-Satchel", floor(scale * 2), /obj/item/storage/backpack/marine/engineerpack/satchel, VENDOR_ITEM_REGULAR),
+		list("UCBP4 Combat Satchel", floor(scale * 15), /obj/item/storage/backpack/lightpack/upp/ucbp4, VENDOR_ITEM_REGULAR),
+		list("UCBP4-M Sanitar Satchel", floor(scale * 15), /obj/item/storage/backpack/lightpack/upp/ucbp4/medic, VENDOR_ITEM_REGULAR),
 		list("UPP Shotgun Scabbard", floor(scale * 5), /obj/item/storage/large_holster/m37/upp, VENDOR_ITEM_REGULAR),
-		list("UPP SMG Holster", floor(scale * 15), /obj/item/storage/large_holster/m39/upp, VENDOR_ITEM_REGULAR),
-		list("UPP SMG Holster Rig", floor(scale * 10), /obj/item/storage/belt/gun/m39/upp, VENDOR_ITEM_REGULAR),
-		list("Type 46 Grenade Rig", floor(scale * 10), /obj/item/storage/belt/grenade/upp, VENDOR_ITEM_REGULAR),
+		list("Type 44 Launcher Holster Rig", floor(scale * 15), /obj/item/storage/large_holster/m39/upp, VENDOR_ITEM_REGULAR),
+		list("Type 49 SMG Holster Rig", floor(scale * 10), /obj/item/storage/belt/gun/m39/upp, VENDOR_ITEM_REGULAR),
 		list("Knife Rig (Full)", floor(scale * 15), /obj/item/storage/belt/knifepouch, VENDOR_ITEM_REGULAR),
 		list("Leg Pouch", 1, /obj/item/clothing/accessory/storage/black_vest/leg_pouch, VENDOR_ITEM_REGULAR),
 		list("Black Leg Pouch", 1, /obj/item/clothing/accessory/storage/black_vest/black_leg_pouch, VENDOR_ITEM_REGULAR),

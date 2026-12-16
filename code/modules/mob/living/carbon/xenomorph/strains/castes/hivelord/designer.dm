@@ -626,7 +626,7 @@ XENO_ABILITY_STATS(activable_upgrade_node, datum/action/xeno_action/activable/up
 		"Construct Node (50)" = icon(/datum/action/xeno_action::icon_file, "static_constructnode"),
 		"Open Old UI" = icon(/datum/action/xeno_action::icon_file, "open_ui"),
 		"Remove Node" = icon(/datum/action/xeno_action::icon_file, "remove_node"),
-		"Thicken Resin (60)" = icon(/datum/action/xeno_action::icon_file, "upgrade_resin")
+		"Thicken Resin (60)" = icon(/datum/action/xeno_action::icon_file, "upgrade_resin"),
 	)
 
 	var/choice

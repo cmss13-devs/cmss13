@@ -5,6 +5,8 @@
 	var/list/base_actions
 	var/display_name = ""
 	var/tier = 0
+	/// This caste can push smaller mobs while advancing
+	var/bodyblock_pusher = FALSE
 	var/dead_icon = "Drone Dead"
 	var/language = LANGUAGE_XENOMORPH
 	var/melee_damage_lower = 10
@@ -103,6 +105,8 @@
 	var/can_be_revived = TRUE
 
 	var/can_vent_crawl = 1
+	/// Allows regular sized castes with a low stance to crawl like small xenos.
+	var/can_crawl_on_walk = FALSE
 
 	var/caste_luminosity = 0
 
@@ -146,6 +150,12 @@
 	var/organ_regen_time = 5 MINUTES
 
 
+/datum/caste_datum/proc/can_push_bodyblockers()
+	return tier == 3 || bodyblock_pusher
+
+/datum/caste_datum/proc/can_crawl_with_size(xeno_size)
+	return can_crawl_on_walk || (xeno_size > MOB_SIZE_SMALL && xeno_size <= MOB_SIZE_XENO_SMALL)
+
 /datum/caste_datum/can_vv_modify()
 	return FALSE
 
@@ -167,7 +177,9 @@
 	if(strain)
 		current_actions = (current_actions - strain.actions_to_remove) | strain.actions_to_add
 	current_actions = preview.action_types(current_actions)
-	var/list/destination_actions = preview.action_types(get_preview_actions())
+	var/list/destination_actions = get_preview_actions()
+	var/list/general_abilities = confirm_action ? xeno.general_ability_guide(src, initial(destination_type.mob_size), destination_actions) : xeno.general_ability_guide()
+	destination_actions = preview.action_types(destination_actions)
 
 	var/armor_change = armor_deflection - xeno.caste.armor_deflection - (strain?.armor_mod || 0)
 	var/health_change = max_health - xeno.caste.max_health - (strain?.health_mod || 0)
@@ -192,6 +204,7 @@
 		"resources" = preview.resource_changes(xeno, xeno.caste, strain, src, null),
 		"stats" = preview.stat_changes(xeno, armor_change, damage_change, health_change, show_current = !confirm_action),
 		"showCurrentStats" = !confirm_action,
+		"generalAbilities" = general_abilities,
 		"gained" = preview.abilities(xeno, confirm_action ? destination_actions - current_actions : destination_actions),
 		"lost" = preview.abilities(xeno, current_actions - destination_actions),
 	)

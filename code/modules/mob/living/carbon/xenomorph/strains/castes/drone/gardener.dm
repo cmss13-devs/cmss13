@@ -407,15 +407,7 @@ XENO_ABILITY_STATS(activable_resin_surge, datum/action/xeno_action/activable/res
 	bound_xeno.overlays -= fruit_sac_overlay_icon
 	fruit_sac_overlay_icon.overlays.Cut()
 
-	if(bound_xeno.stat == DEAD)
-		fruit_sac_overlay_icon.icon_state = "Gardener Drone Dead"
-	else if(bound_xeno.body_position == LYING_DOWN)
-		if(!HAS_TRAIT(bound_xeno, TRAIT_INCAPACITATED) && !HAS_TRAIT(bound_xeno, TRAIT_FLOORED))
-			fruit_sac_overlay_icon.icon_state = "Gardener Drone Sleeping"
-		else
-			fruit_sac_overlay_icon.icon_state = "Gardener Drone Knocked Down"
-	else
-		fruit_sac_overlay_icon.icon_state = "Gardener Drone Walking"
+	fruit_sac_overlay_icon.icon_state = bound_xeno.strain_overlay_state("Gardener Drone")
 
 	var/fruit_sac_color = initial(bound_xeno.selected_fruit.gardener_sac_color)
 

@@ -225,7 +225,7 @@
 	icon_state = "grass1"
 	is_weedable = NOT_WEEDABLE
 
-/turf/open/slippery/Enter(atom/movable/mover, atom/old_loc)
+/turf/open/slippery/check_movement_entry(atom/movable/mover, atom/old_loc, mob/living/carbon/xenomorph/body_pusher, list/bodyblock_targets)
 	. = ..()
 	if(isliving(mover))
 		return FALSE

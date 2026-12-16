@@ -1,5 +1,6 @@
 /datum/caste_datum/predalien
 	caste_type = XENO_CASTE_PREDALIEN
+	bodyblock_pusher = TRUE
 	playstyle = "Collect Trophies from kills. Close the gap with Feral Rush, slam prey with Feral Smash, and use Roar to break nearby hunter cloaks and empower allied xenomorphs."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
@@ -422,13 +423,16 @@ You must still listen to the queen.
 	if(!isliving(affected_atom))
 		return
 
+	var/list/turf/route = descending_launch_route(target_carbon, grab_range, stop_short = TRUE)
+	if(isnull(route))
+		return FALSE
 	XENO_ACTION_CHECK_USE_PLASMA(xeno)
 
 	apply_cooldown()
 
-	launch_with_dash_smoke(get_step_towards(affected_atom, xeno), grab_range, SPEED_FAST, xeno, tracking = TRUE)
+	var/descending = launch_beside_target(target_carbon, grab_range, SPEED_FAST, route)
 
-	if(xeno.Adjacent(target_carbon) && xeno.start_pulling(target_carbon, TRUE))
+	if(xeno.Adjacent(target_carbon) && xeno.start_pulling(target_carbon, TRUE, FALSE, descending))
 		playsound(target_carbon.pulledby, 'sound/voice/predalien_growl.ogg', 75, 0, status = 0) // bang and roar for dramatic effect
 		playsound(target_carbon, 'sound/effects/bang.ogg', 25, 0)
 		animate(target_carbon, pixel_y = target_carbon.pixel_y + 32, time = 4, easing = SINE_EASING)
@@ -454,7 +458,7 @@ You must still listen to the queen.
 		smashed.set_effect(0, WEAKEN)
 	return ..()
 
-/mob/living/carbon/xenomorph/predalien/start_pulling(atom/movable/movable_atom, feral_smash)
+/mob/living/carbon/xenomorph/predalien/start_pulling(atom/movable/movable_atom, feral_smash, no_msg, descending = FALSE)
 	if(!check_state())
 		return FALSE
 
@@ -477,7 +481,5 @@ You must still listen to the queen.
 			SPAN_XENOWARNING("We grab [living_mob] by the back of their leg and slam them onto the ground!")) // more flair
 			smashing = TRUE
 			living_mob.drop_held_items()
-			var/duration = get_xeno_stun_duration(living_mob, 1)
-			living_mob.KnockDown(duration)
-			living_mob.Stun(duration)
+			var/duration = apply_grab_stun(living_mob, 1, descending)
 			addtimer(VARSET_CALLBACK(src, smashing, FALSE), duration)

@@ -182,10 +182,13 @@
 		return //Big xenos are not affected.
 
 	shake_camera(living_mob, 3, 4)
-	knockback_effects(living_mob, fired_projectile)
-	slam_back(living_mob, fired_projectile)
+	slam_back(living_mob, fired_projectile, apply_knockback_effects = TRUE)
 
-/datum/ammo/proc/slam_back(mob/living/living_mob, obj/projectile/fired_projectile)
+/datum/ammo/proc/slam_back(mob/living/living_mob, obj/projectile/fired_projectile, apply_knockback_effects = FALSE)
+	SHOULD_CALL_PARENT(TRUE)
+	SEND_SIGNAL(living_mob, COMSIG_LIVING_KNOCKBACK)
+	if(apply_knockback_effects)
+		knockback_effects(living_mob, fired_projectile)
 	/// Either knockback or slam them into an obstacle.
 	var/direction = Get_Compass_Dir(fired_projectile.z ? fired_projectile : fired_projectile.firer, living_mob) //More precise than get_dir.
 	if(!direction) //Same tile.
@@ -230,7 +233,7 @@
 		return //too big to push
 
 	to_chat(target_mob, isxeno(target_mob) ? SPAN_XENODANGER("You are pushed back by the sudden impact!") : SPAN_HIGHDANGER("You are pushed back by the sudden impact!"))
-	slam_back(target_mob, fired_projectile, max_range)
+	slam_back(target_mob, fired_projectile)
 
 /datum/ammo/proc/burst(atom/target, obj/projectile/P, damage_type = BRUTE, range = 1, damage_div = 2, show_message = SHOW_MESSAGE_VISIBLE) //damage_div says how much we divide damage
 	if(!target || !P)

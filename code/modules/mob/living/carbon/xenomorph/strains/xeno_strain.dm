@@ -200,6 +200,7 @@
 			original_actions += action.type
 
 	var/datum/tgui_modal/xeno_preview/preview = new(xeno, null, name, purchasing ? list("Mutate", "Cancel") : list("Close"), 0, TRUE, GLOB.always_state)
+	var/list/general_abilities = purchasing ? preview_general_abilities(xeno, original_actions) : xeno.general_ability_guide()
 	original_actions = preview.action_types(original_actions)
 	var/list/added = preview.action_types(actions_to_add)
 	var/list/gained = added - original_actions
@@ -214,6 +215,7 @@
 		"flavor" = flavor_description,
 		"stats" = preview.stat_changes(xeno, armor_mod, damage_mod, health_mod, show_current = !purchasing),
 		"showCurrentStats" = !purchasing,
+		"generalAbilities" = general_abilities,
 		"resources" = preview.resource_changes(xeno, xeno.caste, null, xeno.caste, src),
 		"description" = description,
 		"portrait" = icon2html(get_preview_portrait(xeno), xeno, sourceonly = TRUE, non_standard_size = TRUE),
@@ -223,6 +225,10 @@
 	var/confirmed = preview.prompt(xeno) == "Mutate"
 	qdel(preview)
 	return confirmed
+
+/datum/xeno_strain/proc/preview_general_abilities(mob/living/carbon/xenomorph/xeno, list/current_actions)
+	var/list/destination_actions = (current_actions - actions_to_remove) | actions_to_add
+	return xeno.general_ability_guide(xeno.caste, xeno.mob_size, destination_actions)
 
 /datum/xeno_strain/proc/get_preview_portrait(mob/living/carbon/xenomorph/xeno)
 	var/portrait_state = "[icon_state_prefix || "Normal"] [xeno.caste_type] Running"
@@ -385,6 +391,53 @@
 
 /datum/tgui_modal/xeno_preview/ui_static_data(mob/user)
 	return details + list("name" = title, "buttons" = buttons)
+
+/// Shared controls are also useful on strains whose preview lists only changed abilities.
+/mob/living/carbon/xenomorph/proc/general_ability_guide(datum/caste_datum/guide_caste = caste, guide_size = mob_size, list/guide_actions)
+	var/list/guide = list(list(
+		"name" = "Stalk",
+		"description" = "Use the HUD or Toggle Walk Mode to switch between Hunt and Stalk. We Stalk at [XENO_WALK_SPEED_FACTOR * 100]% of our Hunt speed.",
+	))
+	if(guide_caste.can_crawl_with_size(guide_size))
+		guide += list(list(
+			"name" = "Crawl",
+			"description" = "Automatically crawl when in Stalk intent, letting us move under tables and cover. We can pass through other mobs, and they can pass through us. Bullets have a decreased chance of hitting us.",
+		))
+		guide += list(list(
+			"name" = "Wall cling",
+			"description" = "While crawling, drag our sprite onto an adjacent wall, window or frame to cling to it. Move along it to stay attached, even without any floor. Only bullets directly targeting us will hit. Passing through fire will not ignite us, but will still cause burn damage. Losing our grip forcibly adds [XENO_WALL_CLING_STUN_DURATION DECISECONDS_TO_SECONDS] seconds of stun. Resist or switch to Hunt to release without penalty.",
+		))
+		guide += list(list(
+			"name" = "Drop pounce",
+			"description" = "Falling onto a mob underneath us while wall clinging will stun them for [XENO_WALL_CLING_POUNCE_STUN_DURATION DECISECONDS_TO_SECONDS] seconds.",
+		))
+		guide += list(list(
+			"name" = "Climb between levels",
+			"description" = "On Help intent, click the wall we are clinging to. After a brief delay, climb up or down a level.",
+		))
+	var/can_haul = FALSE
+	if(isnull(guide_actions))
+		can_haul = !!get_action(src, /datum/action/xeno_action/onclick/release_haul)
+	else
+		for(var/action_path as anything in guide_actions)
+			if(ispath(action_path, /datum/action/xeno_action/onclick/release_haul))
+				can_haul = TRUE
+				break
+	if(can_haul)
+		guide += list(list(
+			"name" = "Haul a host",
+			"description" = "Ctrl-click an adjacent human to grab them. Click the grab in our hand. If we take a defensive grip, click it again. Hold still until they are restrained, then use Release to put them down.",
+		))
+		guide += list(list(
+			"name" = "Nest a host",
+			"description" = "Click and drag a grabbed infected human onto a nearby weed covered wall. It must be on hive weeds. After a delay, secure them in place against the wall.",
+		))
+	if(guide_caste.can_push_bodyblockers())
+		guide += list(list(
+			"name" = "Push past blockers",
+			"description" = "Move into a human or smaller xeno to push them forward or to the side. We move slower while pushing.",
+		))
+	return guide
 
 /// Is this xeno currently able to take a strain?
 /mob/living/carbon/xenomorph/proc/can_take_strain(reset=FALSE)

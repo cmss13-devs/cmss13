@@ -266,8 +266,24 @@ XENO_ABILITY_STATS(activable_corrosive_acid, datum/action/xeno_action/activable/
 	var/throw_speed = SPEED_FAST // Throw speed
 	var/tracks_target = TRUE // Does it track the target atom?
 
-	var/list/pounce_callbacks = null // Specific callbacks to invoke when a pounce lands on an atom of a specific type
-										// (note that if a collided atom does not match any of the key types, defaults to the appropriate X_launch_collision proc)
+	var/list/pounce_callbacks // Specific callbacks to invoke when a pounce lands on an atom of a specific type
+	/// Takeoff tile for this launch only.
+	var/turf/pounce_origin
+
+/datum/action/xeno_action/activable/pounce/proc/impact_duration(duration)
+	return xeno_impact_duration(duration, is_below_launch(pounce_origin, get_turf(owner)))
+
+/// Apply the same descent bonus to pounce collisions and grabs after a launch.
+/proc/xeno_impact_duration(duration, descending)
+	if(descending)
+		return duration * XENO_DOWNWARD_STUN_MULTIPLIER
+	return duration
+
+/mob/living/carbon/xenomorph/proc/apply_grab_stun(mob/living/target, duration, descending)
+	var/stun_duration = xeno_impact_duration(get_xeno_stun_duration(target, duration), descending)
+	target.KnockDown(stun_duration)
+	target.Stun(stun_duration)
+	return stun_duration
 
 /datum/action/xeno_action/activable/pounce/New()
 	. = ..()
@@ -477,17 +493,16 @@ XENO_ABILITY_STATS(activable_transfer_plasma, datum/action/xeno_action/activable
 /datum/action/xeno_action/onclick/xenohide/proc/post_attack()
 	var/mob/living/carbon/xenomorph/xeno = owner
 	UnregisterSignal(xeno, list(COMSIG_MOB_STATCHANGE, COMSIG_LIVING_PRE_DOAFTER))
-	if(xeno.layer == XENO_HIDING_LAYER)
-		xeno.layer = initial(xeno.layer)
+	if(xeno.xeno_hide_active)
+		xeno.xeno_hide_active = FALSE
 		button.icon_state = "template_xeno"
-		xeno.update_wounds()
-		xeno.update_layer()
+		xeno.update_xeno_hide_layer()
 	apply_cooldown(4) //2 second cooldown after attacking
 
 /datum/action/xeno_action/onclick/xenohide/give_to(mob/living/living_mob)
 	. = ..()
 	var/mob/living/carbon/xenomorph/xeno = owner
-	if(xeno.layer == XENO_HIDING_LAYER)
+	if(xeno.xeno_hide_active)
 		button.icon_state = "template_active"
 
 /datum/action/xeno_action/onclick/place_trap

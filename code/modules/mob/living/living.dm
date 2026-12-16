@@ -260,8 +260,8 @@
 		else
 			client.next_movement = world.time + (10*pulledby.grab_level) + client.move_delay
 
-/mob/living/movement_delay()
-	. = ..()
+/mob/living/movement_delay(movement_intent = m_intent)
+	. = ..(movement_intent)
 
 	if (do_bump_delay)
 		. += 10
@@ -331,6 +331,10 @@
 	if(.)
 		reset_view(destination)
 
+//restrained people act if they were on 'help' intent to prevent a person being pulled from being separated from their puller
+/mob/living/proc/can_help_swap(mob/living/other)
+	return (a_intent == INTENT_HELP || is_mob_restrained()) && (other.a_intent == INTENT_HELP || other.is_mob_restrained())
+
 /mob/living/Collide(atom/movable/moving_atom)
 	if(buckled || now_pushing)
 		return
@@ -399,9 +403,8 @@
 		//the puller can always swap with its victim if on grab intent
 		if(living_mob.pulledby == src && a_intent == INTENT_GRAB)
 			mob_swap = 1
-		//restrained people act if they were on 'help' intent to prevent a person being pulled from being separated from their puller
-		else if((living_mob.is_mob_restrained() || living_mob.a_intent == INTENT_HELP) && (is_mob_restrained() || a_intent == INTENT_HELP))
-			mob_swap = 1
+		else if(can_help_swap(living_mob))
+			mob_swap = TRUE
 		if(mob_swap)
 			//switch our position with L
 			if(loc && !loc.Adjacent(living_mob.loc))
@@ -732,6 +735,12 @@
 /mob/living/onZImpact(turf/impact_turf, height)
 	. = ..()
 	impact_turf.z_impact(src, height)
+
+/// Proper falling animation instead of the spinny spin effect
+/mob/living/animate_z_fall()
+	var/landing_pixel_z = pixel_z
+	animate(src, pixel_z = landing_pixel_z + 96, time = 0, flags = ANIMATION_PARALLEL)
+	animate(pixel_z = landing_pixel_z, time = 0.3 SECONDS)
 
 /**
  * Checks if user can mount src

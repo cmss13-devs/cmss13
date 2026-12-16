@@ -341,6 +341,21 @@
 
 // Handles whether an atom is able to enter the src turf
 /turf/Enter(atom/movable/mover, atom/oldloc)
+	var/mob/living/carbon/xenomorph/body_pusher
+	var/list/bodyblock_targets
+	if(isxeno(mover))
+		var/mob/living/carbon/xenomorph/xeno = mover
+		if(xeno.can_push_bodyblockers())
+			body_pusher = xeno
+			bodyblock_targets = list()
+	if(!check_movement_entry(mover, oldloc, body_pusher, bodyblock_targets))
+		return FALSE
+	if(length(bodyblock_targets) && !body_pusher.push_bodyblock_targets(bodyblock_targets, get_dir(oldloc, src)))
+		return FALSE
+	return TRUE
+
+/turf/proc/check_movement_entry(atom/movable/mover, atom/oldloc, mob/living/carbon/xenomorph/body_pusher, list/bodyblock_targets)
+	SHOULD_CALL_PARENT(TRUE)
 	if(QDELETED(mover))
 		return FALSE // Prevent anything deleted from moving to limit side effects
 	if(!isturf(oldloc))
@@ -423,8 +438,17 @@
 	for(var/atom/movable/obstacle as anything in src) //Then, check atoms in the target turf
 		if (!obstacle.can_block_movement)
 			continue
-		blocking_dir |= obstacle.BlockedPassDirs(mover, fdir)
+		var/blocked_dirs = obstacle.BlockedPassDirs(mover, fdir)
+		if(!blocked_dirs)
+			continue
+		// Defer the push until the destination has accepted the move.
+		if(body_pusher && body_pusher.is_bodyblock_target(obstacle))
+			bodyblock_targets += obstacle
+			continue
+		blocking_dir |= blocked_dirs
 		if ((!fd1 || blocking_dir & fd1) && (!fd2 || blocking_dir & fd2))
+			if(body_pusher && (ishuman(obstacle) || isxeno(obstacle)))
+				return FALSE
 			if(!mover.Collide(obstacle))
 				return FALSE
 
@@ -994,20 +1018,12 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	if(isxeno(victim))
 		var/mob/living/carbon/xenomorph/xeno_victim = victim
 		if(stun_modifier > 0)
-			if(xeno_victim.mob_size >= MOB_SIZE_BIG)
-				xeno_victim.KnockDown(height * 1.5 * stun_modifier)
-				xeno_victim.Stun(height * 1.5 * stun_modifier)
-				xeno_victim.Slow(height * 3.5 * stun_modifier)
-				xeno_victim.Daze(height * 2.5 * stun_modifier)
-			else
-				xeno_victim.KnockDown(height * 0.5 * stun_modifier)
-				xeno_victim.Stun(height * 0.5 * stun_modifier)
-				xeno_victim.Superslow(height * 1 * stun_modifier)
-				xeno_victim.Slow(height * 2 * stun_modifier)
-				xeno_victim.Daze(height * 1.5 * stun_modifier)
+			xeno_victim.apply_fall_effects(height * stun_modifier)
+		if(xeno_victim.wall_cling_pounce)
+			return
 
 	if(damage_modifier > 0.5)
-		playsound(loc, "slam", 50, 1)
+		playsound(src, "slam", 50, 1)
 
 /// Validate that a type of object can be deployed on this turf
 /turf/proc/validate_deployment(deployment_type)

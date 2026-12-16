@@ -81,9 +81,6 @@
 
 	var/obj/item/iff_tag/iff_tag = null
 
-	var/static/list/walking_state_cache = list()
-	var/has_walking_icon_state = FALSE
-
 	/// Timer for dodge_threshold
 	var/last_projectile_time = 0
 	/// Counts how many bullets hit xeno before dodge_threshold occurs.
@@ -99,6 +96,8 @@
 	//
 	//////////////////////////////////////////////////////////////////
 	var/datum/caste_datum/caste // Used to extract determine ALL Xeno stats.
+	/// Whether the most recent step displaced a body blocker
+	var/bodyblock_pushed = FALSE
 	var/speaking_key = "x"
 	var/speaking_noise = "alien_talk"
 	slash_verb = "slash"
@@ -357,6 +356,10 @@
 	var/xenonid_pixel_y
 	/// Stores the overlay icon for spitting/drooling when acid-based abilities are selected
 	var/acid_overlay
+	/// Base spit animation for castes with a separate crawling pose.
+	var/spit_overlay_state
+	var/mutable_appearance/spit_standing_overlay
+	var/mutable_appearance/spit_crawling_overlay
 
 	bubble_icon = "alien"
 
@@ -397,6 +400,23 @@
 	var/atom/movable/vis_obj/xeno_pack/backpack_icon_holder
 	/// If TRUE, the xeno cannot slash anything
 	var/cannot_slash = FALSE
+	/// Whether walk intent is currently providing the crawl effects.
+	var/xeno_crawling = FALSE
+	/// The wall or frame whose face we are clinging to.
+	var/atom/wall_cling_surface
+	/// Set when manually releasing from a wall
+	var/wall_cling_pounce = FALSE
+	/// Shadow silhouette on the floor directly below an exposed wall grip.
+	var/obj/effect/overlay/wall_cling_shadow/wall_cling_shadow
+	var/wall_cling_direction
+	var/turf/wall_cling_vertical_destination
+	var/wall_cling_pixel_x
+	var/wall_cling_pixel_y
+	/// Original transform and facing
+	var/matrix/wall_cling_original_transform
+	var/wall_cling_facing
+	/// Whether the Hide ability is active.
+	var/xeno_hide_active = FALSE
 	/// The world.time when the xeno was created. Carries over between strains and evolving
 	var/creation_time = 0
 
@@ -441,12 +461,6 @@
 		set_movement_intent(old_xeno.m_intent)
 		a_intent_change(old_xeno.a_intent)
 
-		//We are hiding, let's keep hiding if we can!
-		if(old_xeno.layer == XENO_HIDING_LAYER)
-			for(var/datum/action/xeno_action/onclick/xenohide/hide in actions)
-				layer = XENO_HIDING_LAYER
-				hide.button.icon_state = "template_active"
-
 		//If we're holding things drop them
 		for(var/obj/item/item in old_xeno.contents) //Drop stuff
 			old_xeno.drop_inv_item_on_ground(item)
@@ -476,6 +490,7 @@
 
 	//Fire immunity check signals
 	RegisterSignal(src, list(COMSIG_LIVING_FLAMER_CROSSED, COMSIG_LIVING_FLAMER_FLAMED), PROC_REF(flamer_crossed))
+	RegisterSignal(src, COMSIG_MOB_STATCHANGE, PROC_REF(update_crawl_on_stat))
 
 	if(caste.spit_types && length(caste.spit_types))
 		ammo = GLOB.ammo_list[caste.spit_types[1]]
@@ -518,6 +533,12 @@
 		clear_fullscreen("xeno_pain")
 
 	. = ..()
+
+	set_movement_intent(m_intent)
+	if(old_xeno?.xeno_hide_active)
+		var/datum/action/xeno_action/onclick/xenohide/hide = get_action(src, /datum/action/xeno_action/onclick/xenohide)
+		if(hide)
+			hide.use_ability()
 
 					//Set leader to the new mob
 	if(old_xeno && hive && IS_XENO_LEADER(old_xeno))
@@ -617,6 +638,45 @@
 		PF.flags_pass = PASS_MOB_IS_XENO
 		PF.flags_can_pass_all = PASS_MOB_THRU_XENO|PASS_AROUND|PASS_HIGH_OVER_ONLY
 
+/mob/living/carbon/xenomorph/BlockedPassDirs(atom/movable/mover, target_dir)
+	if(xeno_crawling && ismob(mover))
+		return NO_BLOCKED_MOVEMENT
+	return ..()
+
+/mob/living/carbon/xenomorph/proc/can_crawl_on_walk()
+	return caste.can_crawl_with_size(mob_size)
+
+/mob/living/carbon/xenomorph/set_movement_intent(new_intent)
+	. = ..()
+	if(!caste)
+		return
+	var/should_crawl = stat == CONSCIOUS && new_intent == MOVE_INTENT_WALK && can_crawl_on_walk()
+	if(should_crawl == xeno_crawling)
+		return
+	xeno_crawling = should_crawl
+	if(xeno_crawling)
+		add_temp_pass_flags(PASS_FLAGS_CRAWLER|PASS_MOB_THRU)
+	else
+		stop_wall_cling(new_intent == MOVE_INTENT_RUN && stat == CONSCIOUS && !is_mob_incapacitated() && !HAS_TRAIT(src, TRAIT_LAUNCHED))
+		remove_temp_pass_flags(PASS_FLAGS_CRAWLER|PASS_MOB_THRU)
+	update_xeno_hide_layer()
+	update_icons()
+
+/mob/living/carbon/xenomorph/proc/update_crawl_on_stat()
+	SIGNAL_HANDLER
+	set_movement_intent(m_intent)
+
+/mob/living/carbon/xenomorph/proc/update_xeno_hide_layer()
+	if(xeno_crawling || xeno_hide_active)
+		layer = XENO_HIDING_LAYER
+	else if(layer == XENO_HIDING_LAYER)
+		layer = initial(layer)
+		update_layer()
+	var/mob/living/carbon/human/hauled_human = hauled_mob?.resolve()
+	if(hauled_human)
+		hauled_human.update_haul_layer()
+	update_wounds()
+
 /mob/living/carbon/xenomorph/initialize_pain()
 	pain = new /datum/pain/xeno(src)
 
@@ -627,19 +687,20 @@
 /mob/living/carbon/xenomorph/proc/flamer_crossed(mob/living/target, datum/reagent/applied_reagent)
 	SIGNAL_HANDLER
 
+	var/protection = is_wall_clinging_here() ? COMPONENT_NO_IGNITE : NONE
 	if(applied_reagent?.fire_penetrating && !(fire_immunity & FIRE_IMMUNITY_IGNORE_PEN))
-		return
+		return protection
 
 	// Burrowed xenos also cannot be ignited
 	var/burrowed = HAS_TRAIT(src, TRAIT_ABILITY_BURROWED)
 
-	. = NONE
 	if((fire_immunity & FIRE_IMMUNITY_NO_DAMAGE) || burrowed)
-		. |= COMPONENT_NO_BURN
+		protection |= COMPONENT_NO_BURN
 	if((fire_immunity & FIRE_IMMUNITY_NO_IGNITE) || burrowed)
-		. |= COMPONENT_NO_IGNITE
+		protection |= COMPONENT_NO_IGNITE
 	if(fire_immunity & FIRE_IMMUNITY_XENO_FRENZY)
-		. |= COMPONENT_XENO_FRENZY
+		protection |= COMPONENT_XENO_FRENZY
+	return protection
 
 /mob/living/carbon/xenomorph/proc/get_reflection_chance(obj/projectile/bullet)
 	return
@@ -772,6 +833,7 @@
 		. += "It seems to have its carapace cut open."
 
 /mob/living/carbon/xenomorph/Destroy()
+	stop_wall_cling()
 	GLOB.living_xeno_list -= src
 	GLOB.xeno_mob_list -= src
 	var/mob/living/carbon/human/user = hauled_mob?.resolve()
@@ -1240,7 +1302,7 @@
 
 /mob/living/carbon/xenomorph/IgniteMob(force)
 	// Force xenos out of hiding if something tried to ignite it (like walking over fire)
-	if(layer == XENO_HIDING_LAYER)
+	if(xeno_hide_active)
 		var/datum/action/xeno_action/onclick/xenohide/hide = get_action(src, /datum/action/xeno_action/onclick/xenohide)
 		if (hide)
 			INVOKE_ASYNC(hide, TYPE_PROC_REF(/datum/action/xeno_action/onclick/xenohide, use_ability))

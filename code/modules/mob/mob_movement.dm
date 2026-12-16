@@ -91,6 +91,9 @@ CLIENT_VERB(drop_item)
 	move_delay = mob.movement_delay()
 	mob.next_delay_update = world.time + mob.next_delay_delay
 
+/client/proc/update_current_move_speed()
+	mob.cur_speed = clamp(10 / (move_delay + 0.5), MIN_SPEED, MAX_SPEED)
+
 /client/Move(n, direct)
 	var/mob/living/living_mob
 	if(isliving(mob))
@@ -194,7 +197,7 @@ CLIENT_VERB(drop_item)
 			if(!HAS_TRAIT(mob, TRAIT_NO_DIR_LOCK_SLOWDOWN))
 				move_delay += MOVE_REDUCTION_DIRECTION_LOCKED // by Geeves
 
-		mob.cur_speed = clamp(10/(move_delay + 0.5), MIN_SPEED, MAX_SPEED)
+		update_current_move_speed()
 		next_movement = world.time + MINIMAL_MOVEMENT_INTERVAL // We pre-set this now for the crawling case. If crawling do_after fails, next_movement would be set after the attempt end instead of now.
 
 		//Try to crawl first

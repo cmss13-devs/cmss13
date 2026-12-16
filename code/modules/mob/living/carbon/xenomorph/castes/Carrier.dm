@@ -1,5 +1,6 @@
 /datum/caste_datum/carrier
 	caste_type = XENO_CASTE_CARRIER
+	bodyblock_pusher = TRUE
 	playstyle = "Store eggs and live facehuggers, carry them to the front, then throw a hugger at exposed prey or hide one in a resin trap."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,

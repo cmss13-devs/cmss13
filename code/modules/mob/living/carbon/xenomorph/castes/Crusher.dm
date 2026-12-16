@@ -329,7 +329,7 @@
 		return
 
 	xeno.emote("roar")
-	target.apply_effect(2, WEAKEN)
+	target.apply_effect(impact_duration(2), WEAKEN)
 	xeno.visible_message(SPAN_XENODANGER("[xeno] overruns [target_to_check], brutally trampling them underfoot!"), SPAN_XENODANGER("We brutalize [target_to_check] as we crush them underfoot!"))
 
 	target_to_check.apply_armoured_damage(get_xeno_damage_slash(target_to_check, base_damage), ARMOR_MELEE, BRUTE)

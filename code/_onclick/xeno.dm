@@ -2,6 +2,11 @@
 	Xenomorph
 */
 
+/mob/living/carbon/xenomorph/click_adjacent(atom/targeted_atom, obj/item/used_item, mods)
+	if(wall_cling_surface && targeted_atom == wall_cling_surface && a_intent == INTENT_HELP)
+		return climb_attached_wall()
+	return ..()
+
 /mob/living/carbon/xenomorph/UnarmedAttack(atom/target, proximity, click_parameters, tile_attack = FALSE, ignores_resin = FALSE)
 	if(body_position == LYING_DOWN || HAS_TRAIT(src, TRAIT_ABILITY_BURROWED) || cannot_slash) //No attacks while laying down
 		return FALSE

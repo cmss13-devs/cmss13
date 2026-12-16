@@ -224,21 +224,6 @@
 		return
 	. = ..()
 
-/mob/living/carbon/xenomorph/Move(NewLoc, direct)
-	. = ..()
-	var/mob/user = hauled_mob?.resolve()
-	if(user)
-		user.forceMove(loc)
-
-/mob/living/carbon/xenomorph/forceMove(atom/destination)
-	. = ..()
-	var/mob/user = hauled_mob?.resolve()
-	if(user)
-		if(!isturf(destination))
-			user.forceMove(src)
-		else
-			user.forceMove(loc)
-
 /mob/living/carbon/xenomorph/relaymove(mob/user, direction)
 	. = ..()
 	if(HAS_TRAIT(user, TRAIT_HAULED))
@@ -259,7 +244,7 @@
 //Adds or removes a delay to movement based on your caste. If speed = 0 then it shouldn't do much.
 //Runners are -2, -4 is BLINDLINGLY FAST, +2 is fat-level
 /mob/living/carbon/xenomorph/movement_delay()
-	. = ..()
+	. = ..(MOVE_INTENT_RUN)
 
 	. += ability_speed_modifier
 
@@ -285,6 +270,8 @@
 	var/list/L = list("speed" = .)
 	SEND_SIGNAL(src, COMSIG_XENO_MOVEMENT_DELAY, L)
 	. = L["speed"]
+	if(m_intent == MOVE_INTENT_WALK)
+		. *= (1 / XENO_WALK_SPEED_FACTOR)
 
 	move_delay = .
 
@@ -333,13 +320,14 @@
 	visible_message(SPAN_DANGER("[src] [pounceAction.action_text] onto [carbon_mob]!"), SPAN_XENODANGER("We [pounceAction.action_text] onto [carbon_mob]!"), null, 5)
 
 	if (pounceAction.knockdown)
-		carbon_mob.KnockDown(pounceAction.knockdown_duration)
-		carbon_mob.Stun(pounceAction.knockdown_duration) // To replicate legacy behavior. Otherwise M39 Armbrace users for example can still shoot
+		var/duration = pounceAction.impact_duration(pounceAction.knockdown_duration)
+		carbon_mob.KnockDown(duration)
+		carbon_mob.Stun(duration) // To replicate legacy behavior. Otherwise M39 Armbrace users for example can still shoot
 		step_to(src, carbon_mob)
 
 	if (pounceAction.freeze_self)
 		if(pounceAction.freeze_play_sound)
-			playsound(loc, rand(0, 100) < 95 ? 'sound/voice/alien_pounce.ogg' : 'sound/voice/alien_pounce2.ogg', 25, 1)
+			play_pounce_sound()
 		ADD_TRAIT(src, TRAIT_IMMOBILIZED, TRAIT_SOURCE_ABILITY("Pounce"))
 		pounceAction.freeze_timer_id = addtimer(CALLBACK(src, PROC_REF(unfreeze_pounce)), pounceAction.freeze_time, TIMER_STOPPABLE)
 	pounceAction.additional_effects(carbon_mob)
@@ -348,6 +336,9 @@
 		carbon_mob.attack_alien(src, pounceAction.slash_bonus_damage)
 
 	REMOVE_TRAIT(src, TRAIT_LAUNCHED, LAUNCHED_TRAIT) //Reset throwing since something was hit.
+
+/mob/living/carbon/xenomorph/proc/play_pounce_sound()
+	playsound(loc, rand(0, 100) < 95 ? 'sound/voice/alien_pounce.ogg' : 'sound/voice/alien_pounce2.ogg', 25, 1)
 
 /mob/living/carbon/xenomorph/proc/unfreeze_pounce()
 	REMOVE_TRAIT(src, TRAIT_IMMOBILIZED, TRAIT_SOURCE_ABILITY("Pounce"))
@@ -380,6 +371,8 @@
 /mob/living/carbon/xenomorph/proc/pounced_turf(turf/T)
 	if(!T.density)
 		for(var/mob/living/mob in T)
+			if(mob == src)
+				continue
 			pounced_mob(mob)
 			break
 	else
@@ -433,7 +426,6 @@
 	var/mob/living/carbon/human/user = hauled_mob?.resolve()
 	to_chat(src, SPAN_XENOWARNING("[user] is dead. No more use for them now."))
 	user.handle_unhaul()
-	UnregisterSignal(user, COMSIG_MOB_DEATH)
 	UnregisterSignal(src, COMSIG_ATOM_DIR_CHANGE)
 	hauled_mob = null
 
@@ -451,7 +443,6 @@
 	log_interact(src, user, "[key_name(src)] released [key_name(user)] at [get_area_name(loc)]")
 	if(stuns)
 		user.adjust_effect(2, STUN)
-	UnregisterSignal(user, COMSIG_MOB_DEATH)
 	UnregisterSignal(src, COMSIG_ATOM_DIR_CHANGE)
 	hauled_mob = null
 

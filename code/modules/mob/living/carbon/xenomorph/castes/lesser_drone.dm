@@ -55,9 +55,9 @@
 	caste_type = XENO_CASTE_LESSER_DRONE
 	name = XENO_CASTE_LESSER_DRONE
 	desc = "An alien drone. Looks... smaller."
-	icon = 'icons/mob/xenos/castes/tier_1/drone.dmi'
-	icon_size = 48
-	icon_state = "Lesser Drone Walking"
+	icon = 'icons/mob/xenos/castes/tier_0/lesser_drone.dmi'
+	icon_size = 32
+	icon_state = "Normal Lesser Drone Running"
 	xenonid_pixel_x = -9
 	tier = 0
 	mob_flags = NOBIOSCAN

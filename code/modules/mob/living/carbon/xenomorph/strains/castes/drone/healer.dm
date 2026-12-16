@@ -168,15 +168,7 @@ XENO_ABILITY_STATS(activable_apply_salve, datum/action/xeno_action/activable/app
 	if(!salve_applied_recently)
 		return
 
-	if(bound_xeno.stat == DEAD)
-		salve_applied_icon.icon_state = "Healer Drone Dead"
-	else if(bound_xeno.body_position == LYING_DOWN)
-		if(!HAS_TRAIT(bound_xeno, TRAIT_INCAPACITATED) && !HAS_TRAIT(bound_xeno, TRAIT_FLOORED))
-			salve_applied_icon.icon_state = "Healer Drone Sleeping"
-		else
-			salve_applied_icon.icon_state = "Healer Drone Knocked Down"
-	else
-		salve_applied_icon.icon_state = "Healer Drone Walking"
+	salve_applied_icon.icon_state = bound_xeno.strain_overlay_state("Healer Drone")
 
 	bound_xeno.overlays += salve_applied_icon
 

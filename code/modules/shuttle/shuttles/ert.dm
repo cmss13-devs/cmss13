@@ -194,9 +194,9 @@
 				air.explo_proof = TRUE
 				air.unacidable = TRUE
 	if(!port_door)
-		WARNING("No port door found for [src]!")
+		WARNING("No port door found for [src]")
 	if(!starboard_door)
-		WARNING("No starboard door found for [src]!")
+		WARNING("No starboard door found for [src]")
 
 
 /obj/docking_port/mobile/emergency_response/big
@@ -228,9 +228,9 @@
 				external_doors += list(air)
 				port_door = air
 	if(!port_door)
-		WARNING("No port door found for [src]!")
+		WARNING("No port door found for [src]")
 	if(!starboard_door)
-		WARNING("No starboard door found for [src]!")
+		WARNING("No starboard door found for [src]")
 
 // ERT Alamo
 /obj/docking_port/mobile/emergency_response/ert_alamo

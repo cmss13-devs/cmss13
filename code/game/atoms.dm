@@ -711,7 +711,7 @@ Parameters are passed from New.
 	. = ..()
 	if(href_list[VV_HK_ADD_REAGENT] && check_rights(R_VAREDIT))
 		if(!reagents)
-			var/amount = input(usr, "Specify the reagent size of [src]", "Set Reagent Size", 50) as num|null
+			var/amount = input(usr, "Specify the reagent size of [src].", "Set Reagent Size", 50) as num|null
 			if(amount)
 				create_reagents(amount)
 
@@ -740,7 +740,7 @@ Parameters are passed from New.
 				var/amount = input(usr, "Choose the amount to add.", "Choose the amount.", reagents.maximum_volume) as num|null
 				if(amount)
 					reagents.add_reagent(chosen_id, amount)
-					log_admin("[key_name(usr)] has added [amount] units of [chosen_id] to [src]")
+					log_admin("[key_name(usr)] has added [amount] units of [chosen_id] to [src].")
 					message_admins(SPAN_NOTICE("[key_name(usr)] has added [amount] units of [chosen_id] to [src]."))
 
 	if(href_list[VV_HK_TRIGGER_EXPLOSION] && check_rights(R_ADMIN))

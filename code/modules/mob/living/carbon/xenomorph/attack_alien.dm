@@ -46,7 +46,7 @@
 		if(INTENT_HARM)
 			if(attacking_xeno.claw_restrained())
 				attacking_xeno.animation_attack_on(src)
-				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] tries to strike [src]"),
+				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] tries to strike [src]!"),
 				SPAN_XENONOTICE("We try to strike [src] but fail due to our restraints!"))
 				return XENO_ATTACK_ACTION
 
@@ -79,12 +79,12 @@
 						return XENO_NO_DELAY_ACTION
 					if(!HAS_FLAG(attacking_xeno.hive.hive_flags, XENO_SLASH_INFECTED))
 						attacking_xeno.animation_attack_on(src)
-						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
+						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src],"),
 						SPAN_XENONOTICE("We nibble [src], as queen forbade slashing of infected hosts!"))
 						return XENO_ATTACK_ACTION
 				if(!HAS_FLAG(attacking_xeno.hive.hive_flags, XENO_SLASH_NORMAL))
 					attacking_xeno.animation_attack_on(src)
-					attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
+					attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src],"),
 					SPAN_XENONOTICE("We nibble [src], as queen forbade slashing!"))
 					return XENO_ATTACK_ACTION
 

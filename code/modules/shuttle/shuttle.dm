@@ -281,7 +281,7 @@
 		var/sid = SSmapping.configs[GROUND_MAP].shuttles[json_key]
 		roundstart_template = SSmapping.shuttle_templates[sid]
 		if(!roundstart_template)
-			CRASH("json_key:[json_key] value \[[sid]\] resulted in a null shuttle template for [src]")
+			CRASH("json_key:[json_key] value \[[sid]\] resulted in a null shuttle template for [src].")
 	else if(roundstart_template) // passed a PATH
 		roundstart_template = SSmapping.all_shuttle_templates[roundstart_template]
 		if(!roundstart_template)
@@ -651,7 +651,7 @@
 //call the shuttle to destination S
 /obj/docking_port/mobile/proc/request(obj/docking_port/stationary/S, force)
 	if(!check_dock(S))
-		WARNING("check_dock failed on request for [src]")
+		WARNING("check_dock failed on request for [src]!")
 		return
 
 	if(mode == SHUTTLE_IGNITING && destination == S)

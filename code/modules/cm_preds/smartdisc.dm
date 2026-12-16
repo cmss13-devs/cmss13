@@ -273,6 +273,6 @@
 		if(prob(5))
 			target_mob.apply_effect(3, WEAKEN)
 			target_mob.visible_message(SPAN_DANGER("[src] viciously slashes at [target_mob]!"))
-			log_attack("[key_name(target_mob)] was knocked down by [src]")
-		log_attack("[key_name(target_mob)] was attacked by [src]")
+			log_attack("[key_name(target_mob)] was knocked down by [src].")
+		log_attack("[key_name(target_mob)] was attacked by [src].")
 		return target_mob

@@ -203,7 +203,7 @@
 			return TRUE
 
 	else
-		log_admin("Bad topic: [user] may be trying to HREF exploit [src]")
+		log_admin("Bad topic: [user] may be trying to HREF exploit [src].")
 		return
 
 /obj/structure/machinery/part_fabricator/attack_hand(mob/user)

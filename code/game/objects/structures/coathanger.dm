@@ -8,7 +8,7 @@
 
 /obj/structure/coatrack/attack_hand(mob/user as mob)
 	if(coat)
-		user.visible_message("[user] takes [coat] off \the [src].", "You take [coat] off the \the [src]")
+		user.visible_message("[user] takes [coat] off \the [src].", "You take [coat] off the \the [src].")
 		if(!user.put_in_active_hand(coat))
 			coat.forceMove(get_turf(user))
 		coat = null
@@ -20,7 +20,7 @@
 		if(istype(attacking_object,thing))
 			can_hang = 1
 	if (can_hang && !coat)
-		user.visible_message("[user] hangs [attacking_object] on \the [src].", "You hang [attacking_object] on the \the [src]")
+		user.visible_message("[user] hangs [attacking_object] on \the [src].", "You hang [attacking_object] on the \the [src].")
 		coat = attacking_object
 		user.drop_held_item(src)
 		coat.forceMove(src)

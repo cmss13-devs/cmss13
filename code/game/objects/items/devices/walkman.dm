@@ -52,7 +52,7 @@
 	if(istype(tape,/obj/item/device/cassette_tape))
 		if(tape == user.get_active_hand() && (src in user))
 			if(!tape)
-				insert_tape(W)
+				insert_tape(tape)
 				playsound(src,'sound/weapons/handcuffs.ogg',20,1)
 				to_chat(user,SPAN_INFO("You insert \the [tape] into \the [src]."))
 			else
@@ -399,7 +399,7 @@
 	else
 		flipped = TRUE
 		icon_state = "cassette_flip"
-	to_chat(user,"You flip [src]")
+	to_chat(user,"You flip [src].")
 
 /obj/item/device/cassette_tape/verb/flip()
 	set name = "Flip tape"

@@ -171,7 +171,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		var/turf/location = SSinterior.get_exterior_turf(human)
 		for(var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core in location?.linked_pylons)
 			if(core.node?.is_in_range(location))
-				return 10 SECONDS
+				return 10 SECONDS - destroyed_hive_cores * 2.5 SECONDS
 	return xeno_respawn_delay - destroyed_hive_cores * 20 SECONDS
 
 /datum/game_mode/bug_hunt/check_xeno_late_join(mob/xeno_candidate, check_population = FALSE)

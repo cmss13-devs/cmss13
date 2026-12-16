@@ -38,6 +38,7 @@ type LobbyData = {
   readied: BooleanLike;
 
   confirmation_message?: string | string[];
+  confirmation_delay?: number;
 
   survivor_replace_uscm: BooleanLike;
   human_faction?: string;
@@ -69,6 +70,7 @@ export const LobbyMenu = () => {
     upp_enabled,
     human_faction,
     confirmation_message,
+    confirmation_delay,
     preference_issues,
   } = data;
 
@@ -127,19 +129,23 @@ export const LobbyMenu = () => {
           <Stack justify="center">
             <Stack.Item>
               <Button
+                className="LobbyScreen__confirm"
+                disabled={!!confirmation_delay}
                 onClick={() => {
                   setModal(false);
                   act('confirm');
                 }}
               >
-                Confirm
+                {confirmation_delay
+                  ? `Confirm (${confirmation_delay}s)`
+                  : 'Confirm'}
               </Button>
             </Stack.Item>
           </Stack>
         </Box>
       </Section>,
     );
-  }, [confirmation_message]);
+  }, [confirmation_message, confirmation_delay]);
 
   const [hidden, setHidden] = useState<boolean>(false);
 

@@ -185,6 +185,11 @@
     }
   }
 
+  .LobbyScreen__confirm.Button--disabled {
+    cursor: default;
+    filter: grayscale(1);
+  }
+
   .Button.distinctButton.Button--color--caution,
   .Button.distinctButton.Button--color--danger {
     &,

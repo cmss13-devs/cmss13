@@ -71,6 +71,8 @@
 	.["readied"] = ready
 
 	.["confirmation_message"] = lobby_confirmation_message
+	if(lobby_confirmation_message)
+		.["confirmation_delay"] = ceil(COOLDOWN_SECONDSLEFT(src, lobby_confirmation_cooldown))
 
 	if(istype(SSticker?.mode, /datum/game_mode/bug_hunt))
 		var/datum/game_mode/bug_hunt/mode = SSticker.mode
@@ -164,6 +166,9 @@
 						"The teams will be unbalanced.",
 						"Are you sure you want to join as a marine?",
 					)
+					var/const/confirm_delay = 3 SECONDS
+					COOLDOWN_START(src, lobby_confirmation_cooldown, confirm_delay)
+					addtimer(CALLBACK(ui, TYPE_PROC_REF(/datum/tgui, send_update)), confirm_delay, TIMER_UNIQUE|TIMER_OVERRIDE)
 					execute_on_confirm = CALLBACK(late_join_ui, TYPE_PROC_REF(/datum/late_join, tgui_interact), src)
 					return TRUE
 			late_join_ui.tgui_interact(src)
@@ -262,12 +267,15 @@
 			return TRUE
 
 		if("confirm")
+			if(COOLDOWN_TIMELEFT(src, lobby_confirmation_cooldown))
+				return FALSE
 			lobby_confirmation_message = null
 			execute_on_confirm?.Invoke()
 			execute_on_confirm = null
 			return TRUE
 
 		if("unconfirm")
+			COOLDOWN_RESET(src, lobby_confirmation_cooldown)
 			lobby_confirmation_message = null
 			execute_on_confirm = null
 			return TRUE

@@ -486,22 +486,10 @@
 	projected_resin.thick = FALSE
 	qdel(get_action(src, /datum/action/xeno_action/activable/place_construction))
 
-/mob/living/carbon/xenomorph/queen/bug_hunt/can_build_resin(turf/build_turf, resin_type)
-	var/datum/game_mode/bug_hunt/mode = SSticker.mode
-	if(!istype(mode) || !SSobjectives.first_drop_complete)
+/mob/living/carbon/xenomorph/queen/bug_hunt/can_build_resin(resin_type)
+	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt) || !SSobjectives.first_drop_complete)
 		return TRUE
-	if(!(resin_type in resin_build_order))
-		return FALSE
-
-	var/const/marine_range = 6
-	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
-		if(!mode.is_platoon_survivor(human))
-			continue
-		var/turf/location = SSinterior.get_exterior_turf(human)
-		if(location?.z == build_turf.z && get_dist(location, build_turf) <= marine_range)
-			to_chat(src, SPAN_XENOWARNING("We cannot shape resin within [marine_range] tiles of a tallhost."))
-			return FALSE
-	return TRUE
+	return resin_type in resin_build_order
 
 /mob/living/carbon/xenomorph/queen/bug_hunt/Login()
 	. = ..()

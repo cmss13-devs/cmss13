@@ -140,7 +140,7 @@
 		else
 			return handle_building_node(target, resin_construct)
 
-	if(!can_build_resin(current_turf, resin_construct.type))
+	if(!can_build_resin(resin_construct.type))
 		return node_fill_override ? SECRETE_RESIN_FAIL_NODEBREAK : SECRETE_RESIN_FAIL
 
 	var/wait_time = resin_construct.build_time * caste.build_time_mult * add_build_mod
@@ -183,7 +183,7 @@
 	if(!succeeded)
 		return SECRETE_RESIN_INTERRUPT
 
-	if(!can_build_resin(current_turf, resin_construct.type))
+	if(!can_build_resin(resin_construct.type))
 		return node_fill_override ? SECRETE_RESIN_FAIL_NODEBREAK : SECRETE_RESIN_FAIL
 
 	if(maybe_convert_to_weedbound(current_turf, resin_construct, thick))
@@ -240,7 +240,7 @@
 
 	return SECRETE_RESIN_SUCCESS
 
-/mob/living/carbon/xenomorph/proc/can_build_resin(turf/build_turf, resin_type)
+/mob/living/carbon/xenomorph/proc/can_build_resin(resin_type)
 	return TRUE
 
 /mob/living/carbon/xenomorph/proc/can_build_instantly(turf/build_turf)
@@ -284,7 +284,7 @@
 	if(!check_alien_construction(get_turf(target), check_doors = TRUE))
 		return
 
-	if(!can_build_resin(current_turf, resin_construct.type))
+	if(!can_build_resin(resin_construct.type))
 		return SECRETE_RESIN_FAIL
 
 	new /obj/effect/alien/resin/building_node(get_turf(target), src, resin_construct.type)

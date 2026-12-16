@@ -105,7 +105,7 @@
 			converted += list(
 				product,
 				list("RFVS37 Smartgun System", 0, /obj/effect/essentials_set/bug_hunt_upp_rfvs37, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_MANDATORY),
-				list("QYJ-72 Specialist Kit", 0, /obj/effect/essentials_set/bug_hunt_upp_qyj, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_MANDATORY),
+				list("QYJ-72-IM Para Kit", 0, /obj/effect/essentials_set/bug_hunt_upp_qyj, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_MANDATORY),
 			)
 			continue
 		if(original == /obj/item/clothing/suit/storage/marine/smartgunner)
@@ -243,7 +243,7 @@
 /proc/bug_hunt_upp_command_gear()
 	return list(
 		list("COMMANDER'S PRIMARY (CHOOSE 1)", 0, null, null, null),
-		bug_hunt_upp_primary_kit("Type 71-K Commando Kit", /obj/item/weapon/gun/rifle/type71/carbine/commando, /obj/item/ammo_magazine/rifle/type71/ap, MARINE_CAN_BUY_SECONDARY),
+		bug_hunt_upp_primary_kit("AG80 Pulse Rifle Kit", /obj/item/weapon/gun/rifle/ag80, /obj/item/ammo_magazine/rifle/ag80/ap, MARINE_CAN_BUY_SECONDARY),
 		list("RFVS37 Command Smartgun", 0, /obj/item/storage/box/m56a2_system/upp, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_MANDATORY),
 
 		list("COMMANDER'S SIDEARM", 0, null, null, null),
@@ -253,7 +253,7 @@
 		list("Command Pouch", 0, /obj/item/storage/pouch/pistol/command, MARINE_CAN_BUY_SPECIALIZATION, VENDOR_ITEM_REGULAR),
 
 		list("PRIMARY AMMUNITION", 0, null, null, null),
-		list("Type 71 AP Magazine (10x27mm)", 20, /obj/item/ammo_magazine/rifle/type71/ap, null, VENDOR_ITEM_REGULAR),
+		list("AG80 AP Magazine (9.7x16mm)", 20, /obj/item/ammo_magazine/rifle/ag80/ap, null, VENDOR_ITEM_REGULAR),
 		list("RFVS37 Smartgun Drum", 20, /obj/item/ammo_magazine/smartgun/upp, null, VENDOR_ITEM_REGULAR),
 
 		list("SIDEARM AMMUNITION", 0, null, null, null),
@@ -450,7 +450,9 @@
 	if(item == /obj/item/storage/box/packet/phosphorus)
 		return /obj/item/storage/box/packet/phosphorus/upp
 	if(ispath(item, /obj/item/storage/box/guncase/m41aMK1AP))
-		return /obj/item/storage/box/kit/type71_commando
+		return /obj/item/storage/box/kit/ag80
+	if(item == /obj/item/ammo_magazine/rifle/m41aMK1/ap && role == JOB_XO)
+		return /obj/item/ammo_magazine/rifle/ag80/ap
 	if(item == /obj/effect/essentials_set/xo/shotgunpreset)
 		return /obj/item/storage/box/kit/type23
 	if(ispath(item, /obj/item/storage/box/guncase/m41aMK1))
@@ -507,7 +509,7 @@
 
 /obj/effect/essentials_set/bug_hunt_upp_qyj
 	spawned_gear_list = list(
-		/obj/item/weapon/gun/pkp/specialist,
+		/obj/item/weapon/gun/pkp/para,
 		/obj/item/ammo_magazine/pkp,
 		/obj/item/ammo_magazine/pkp,
 		/obj/item/ammo_magazine/pkp,

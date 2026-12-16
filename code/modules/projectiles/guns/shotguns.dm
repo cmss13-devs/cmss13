@@ -1444,6 +1444,7 @@ can cause issues with ammo types getting mixed up during the burst.
 
 /obj/item/weapon/gun/shotgun/pump/type23/Initialize(mapload, spawn_empty)
 	. = ..()
+	additional_fire_group_delay = FIRE_DELAY_TIER_9 // Keep the 1.75-second cooldown when switching shotguns.
 	RemoveElement(/datum/element/corp_label/armat)
 	AddElement(/datum/element/corp_label/norcomm)
 
@@ -1452,7 +1453,7 @@ can cause issues with ammo types getting mixed up during the burst.
 
 /obj/item/weapon/gun/shotgun/pump/type23/set_gun_config_values()
 	..()
-	set_fire_delay(FIRE_DELAY_TIER_9)
+	set_fire_delay(FIRE_DELAY_TIER_SHOTGUN_COMBAT)
 	accuracy_mult = BASE_ACCURACY_MULT
 	accuracy_mult_unwielded = BASE_ACCURACY_MULT
 	scatter = SCATTER_AMOUNT_TIER_4

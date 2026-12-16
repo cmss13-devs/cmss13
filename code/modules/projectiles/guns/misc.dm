@@ -204,17 +204,39 @@
 	attachable_allowed = list(
 		/obj/item/attachable/bipod/pkp,
 	)
+	starting_attachment_types = list(
+		/obj/item/attachable/bipod/pkp,
+	)
 	var/cover_open = FALSE //if the gun's feed-cover is open or not.
 
-/obj/item/weapon/gun/pkp/specialist
-	name = "\improper QYJ-72 specialist machine gun"
-	desc = "A QYJ-72 issued to UPP machinegunners. It hits harder and fires faster than the standard model. Its IFF is active only while the bipod is deployed. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+/obj/item/weapon/gun/pkp/para
+	name = "\improper QYJ-72-IM Para machine gun"
+	desc = "A compact QYJ-72 for UPP reconnaissance units. It trades the bipod for a shorter barrel and stock, and features toggleable IFF. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+	icon_state = "qjy72_para"
 	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
+	attachable_allowed = list()
+	starting_attachment_types = null
+	actions_types = list(/datum/action/item_action/toggle_iff)
 
-/obj/item/weapon/gun/pkp/specialist/apply_bullet_effects(obj/projectile/projectile_to_fire, mob/user, atom/target, reflex = 0, dual_wield = 0)
+/obj/item/weapon/gun/pkp/para/Initialize(mapload, spawn_empty)
 	. = ..()
-	if(HAS_TRAIT(src, TRAIT_GUN_BIPODDED))
-		GIVE_BULLET_TRAIT(projectile_to_fire, /datum/element/bullet_trait_iff)
+	item_state_slots[WEAR_BACK] = "m60"
+	item_state_slots[WEAR_J_STORE] = "m60"
+	AddComponent(/datum/component/iff_fire_prevention)
+	SEND_SIGNAL(src, COMSIG_GUN_ALT_IFF_TOGGLED, TRUE)
+
+/obj/item/weapon/gun/pkp/para/set_gun_config_values()
+	..()
+	set_fire_delay(FIRE_DELAY_TIER_SMG)
+	set_burst_amount(BURST_AMOUNT_TIER_4)
+	set_burst_delay(FIRE_DELAY_TIER_SMG)
+	accuracy_mult = BASE_ACCURACY_MULT + HIT_ACCURACY_MULT_TIER_1
+	fa_scatter_peak = FULL_AUTO_SCATTER_PEAK_TIER_4
+	fa_max_scatter = SCATTER_AMOUNT_TIER_4
+	scatter = SCATTER_AMOUNT_TIER_10
+	burst_scatter_mult = SCATTER_AMOUNT_TIER_9
+	damage_falloff_mult = 1.25
+	recoil = RECOIL_AMOUNT_TIER_5
 
 /obj/item/weapon/gun/pkp/handle_starting_attachment()
 	..()
@@ -225,12 +247,6 @@
 	harness.flags_attach_features &= ~ATTACH_REMOVABLE
 	harness.Attach(src)
 	update_attachable(harness.slot)
-
-	var/obj/item/attachable/bipod/pkp/bipod = new /obj/item/attachable/bipod/pkp(src)
-	bipod.flags_attach_features &= ~ATTACH_REMOVABLE
-	bipod.Attach(src)
-	update_attachable(bipod.slot)
-
 
 /obj/item/weapon/gun/pkp/Initialize(mapload, spawn_empty)
 	. = ..()
@@ -245,15 +261,9 @@
 /obj/item/weapon/gun/pkp/set_gun_config_values()
 	..()
 	var/deployed = HAS_TRAIT(src, TRAIT_GUN_BIPODDED)
-	var/shot_delay
-	if(flags_gun_features & GUN_SPECIALIST)
-		shot_delay = deployed ? FIRE_DELAY_TIER_12 : FIRE_DELAY_TIER_SMG
-		recoil = deployed ? RECOIL_AMOUNT_TIER_5 : RECOIL_OFF
-		damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_4
-	else
-		shot_delay = deployed ? FIRE_DELAY_TIER_SMG : FIRE_DELAY_TIER_LMG
-		// Cancel the folded bipod's recoil so point-blank fire doesn't shake the camera.
-		recoil = deployed ? RECOIL_AMOUNT_TIER_5 : -RECOIL_AMOUNT_TIER_5
+	var/shot_delay = deployed ? FIRE_DELAY_TIER_SMG : FIRE_DELAY_TIER_LMG
+	// Cancel the folded bipod's recoil so point-blank fire doesn't shake the camera.
+	recoil = deployed ? RECOIL_AMOUNT_TIER_5 : -RECOIL_AMOUNT_TIER_5
 	set_fire_delay(shot_delay)
 	set_burst_amount(BURST_AMOUNT_TIER_6)
 	set_burst_delay(shot_delay)

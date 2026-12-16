@@ -609,42 +609,4 @@
 /obj/item/weapon/gun/rifle/sniper/svd/iff
 	name = "\improper FPA-299 designated marksman rifle (IFF)"
 	desc = /obj/item/weapon/gun/rifle/sniper/svd::desc + " This model is fitted with a toggleable IFF system."
-	actions_types = list(/datum/action/item_action/toggle_iff_svd)
-	var/iff_enabled = TRUE
-
-/obj/item/weapon/gun/rifle/sniper/svd/iff/set_bullet_traits()
-	..()
-	if(iff_enabled)
-		add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
-
-/obj/item/weapon/gun/rifle/sniper/svd/iff/proc/toggle_iff(mob/user)
-	iff_enabled = !iff_enabled
-	to_chat(user, SPAN_NOTICE("[icon2html(src, user)] You [iff_enabled ? "enable" : "disable"] the IFF on [src]."))
-	playsound(loc, 'sound/machines/click.ogg', 25, TRUE)
-	if(iff_enabled)
-		add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
-	else
-		remove_bullet_trait("iff")
-	SEND_SIGNAL(src, COMSIG_GUN_ALT_IFF_TOGGLED, iff_enabled)
-
-/datum/action/item_action/toggle_iff_svd/New(Target, obj/item/holder)
-	. = ..()
-	name = "Toggle IFF"
-	button.name = name
-
-/datum/action/item_action/toggle_iff_svd/action_activate()
-	. = ..()
-	if(!ishuman(owner))
-		return
-	var/mob/living/carbon/human/user = owner
-	var/obj/item/weapon/gun/rifle/sniper/svd/iff/rifle = holder_item
-	if(user.is_mob_incapacitated() || !isturf(user.loc) || user.get_active_hand() != rifle || (rifle.flags_gun_features & GUN_BURST_FIRING))
-		return
-	rifle.toggle_iff(user)
-	update_button_icon()
-
-/datum/action/item_action/toggle_iff_svd/update_button_icon()
-	var/obj/item/weapon/gun/rifle/sniper/svd/iff/rifle = holder_item
-	action_icon_state = rifle.iff_enabled ? "iff_toggle_on" : "iff_toggle_off"
-	button.overlays.Cut()
-	button.overlays += image('icons/mob/hud/actions.dmi', button, action_icon_state)
+	actions_types = list(/datum/action/item_action/toggle_iff)

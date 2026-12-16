@@ -1670,7 +1670,7 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 	max_storage_space = 21
 
 /obj/item/storage/backpack/lightpack/upp/ucbp4/medic
-	name = "\improper UCBP4-M sanitar satchel"
+	name = "\improper UCBP4-M sanitar backpack"
 	desc = "A medical variant of the Union Combat Backpack Mk 4 issued to UPP sanitars. A red cross marks the outer pocket."
 	icon_state = "marinepack_medic_upp"
 

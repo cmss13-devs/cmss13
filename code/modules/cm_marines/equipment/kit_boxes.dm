@@ -737,14 +737,14 @@
 	new /obj/item/ammo_magazine/rifle/type71/ap(src)
 	new /obj/item/ammo_magazine/rifle/type71/ap(src)
 
-/obj/item/storage/box/kit/type71_commando
-	name = "\improper Type 71-K Commando Kit"
+/obj/item/storage/box/kit/ag80
+	name = "\improper AG80 Pulse Rifle Kit"
 	pro_case_overlay = "pursuit"
 
-/obj/item/storage/box/kit/type71_commando/fill_preset_inventory()
-	new /obj/item/weapon/gun/rifle/type71/carbine/commando(src, TRUE)
+/obj/item/storage/box/kit/ag80/fill_preset_inventory()
+	new /obj/item/weapon/gun/rifle/ag80(src, TRUE)
 	for(var/i in 1 to 4)
-		new /obj/item/ammo_magazine/rifle/type71/ap(src)
+		new /obj/item/ammo_magazine/rifle/ag80/ap(src)
 
 /obj/item/storage/box/kit/type23
 	name = "\improper Type 23 Shotgun Kit"

@@ -1322,6 +1322,8 @@ GLOBAL_LIST_INIT(cm_vending_gear_corresponding_types_list, list(
 		/obj/item/ammo_box/magazine/incen/empty = /obj/item/ammo_box/magazine/incen,
 		/obj/item/ammo_box/magazine/le/empty = /obj/item/ammo_box/magazine/le,
 
+		/obj/item/ammo_box/magazine/ag80/empty = /obj/item/ammo_box/magazine/ag80,
+		/obj/item/ammo_box/magazine/ag80/ap/empty = /obj/item/ammo_box/magazine/ag80/ap,
 		/obj/item/ammo_box/magazine/pkp/empty = /obj/item/ammo_box/magazine/pkp,
 		/obj/item/ammo_box/magazine/pkp/holo/empty = /obj/item/ammo_box/magazine/pkp/holo,
 		/obj/item/ammo_box/magazine/plastic/empty = /obj/item/ammo_box/magazine/plastic,

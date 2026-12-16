@@ -1284,6 +1284,29 @@
 /obj/item/ammo_box/magazine/m20a/empty
 	empty = TRUE
 
+/obj/item/ammo_box/magazine/ag80
+	name = "magazine box (AG80 x 8)"
+	icon_state = "base_type71"
+	flags_equip_slot = SLOT_BACK
+	overlay_ammo_type = "_type71_reg"
+	overlay_gun_type = "_ag80"
+	overlay_content = "_type71_reg"
+	magazine_type = /obj/item/ammo_magazine/rifle/ag80
+	num_of_magazines = 8
+
+/obj/item/ammo_box/magazine/ag80/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/ag80/ap
+	name = "magazine box (AG80 AP x 4)"
+	overlay_ammo_type = "_type71_ap"
+	overlay_content = "_type71_ap"
+	magazine_type = /obj/item/ammo_magazine/rifle/ag80/ap
+	num_of_magazines = 4
+
+/obj/item/ammo_box/magazine/ag80/ap/empty
+	empty = TRUE
+
 /obj/item/ammo_box/magazine/svd
 	name = "magazine box (FPA-299)"
 	icon_state = "base_m4ra"

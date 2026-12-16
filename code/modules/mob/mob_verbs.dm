@@ -125,7 +125,7 @@
 	var/time_left = get_respawn_time_left()
 	if(isnull(time_left))
 		if(SSticker.mode?.respawn_delay)
-			to_chat(src, SPAN_NOTICE("Your respawn timer starts when you ghost or become permanently dead."))
+			to_chat(src, SPAN_NOTICE("Your respawn timer starts when you become permanently dead."))
 		else
 			to_chat(src, SPAN_NOTICE("Respawn is disabled."))
 		return FALSE

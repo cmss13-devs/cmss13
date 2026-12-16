@@ -86,9 +86,12 @@
 /mob/dead/observer/Initialize(mapload, mob/body)
 	. = ..()
 
-	respawn_start = body?.get_respawn_start() || world.time
-	if(ishuman(body) && body.stat == DEAD)
-		body.respawn_start = respawn_start
+	respawn_start = body?.get_respawn_start()
+	if(isnull(respawn_start))
+		if(SSticker.mode?.respawn_delay && ishuman(body) && !QDELETED(body) && !istype(body, /mob/living/carbon/human/dummy))
+			RegisterSignal(body, list(COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED), PROC_REF(start_respawn_timer))
+		else
+			respawn_start = world.time
 
 	GLOB.observer_list += src
 
@@ -146,6 +149,11 @@
 	verbs -= /mob/verb/pickup_item
 	verbs -= /mob/verb/pull_item
 
+
+/mob/dead/observer/proc/start_respawn_timer(mob/living/carbon/human/body)
+	SIGNAL_HANDLER
+	UnregisterSignal(body, list(COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED))
+	respawn_start = body.get_respawn_start() || world.time
 
 /mob/dead/observer/proc/ghostize_appearance(mob/body)
 	appearance = body.appearance

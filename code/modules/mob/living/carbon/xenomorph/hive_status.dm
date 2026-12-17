@@ -2048,7 +2048,7 @@
 		PATHOGEN_STRUCTURE_CLUSTER = /datum/construction_template/xenomorph/pathogen_cluster,
 		PATHOGEN_STRUCTURE_RECOVERY = /datum/construction_template/xenomorph/patho_recovery,
 		PATHOGEN_STRUCTURE_SPORECASTER = /datum/construction_template/xenomorph/sporecaster,
-		PATHOGEN_STRUCTURE_FOGGER = /datum/construction_template/xenomorph/fogger
+		PATHOGEN_STRUCTURE_FOGGER = /datum/construction_template/xenomorph/fogger,
 	)
 
 	var/max_poppers = 8
@@ -2153,7 +2153,7 @@
 		list(PATHOGEN_CREATURE_BURSTER = 0, PATHOGEN_CREATURE_ARCHON = 0),
 		list(PATHOGEN_CREATURE_NEOPHYTE = 0, PATHOGEN_CREATURE_SPRINTER = 0),
 		list(PATHOGEN_CREATURE_NEOMORPH = 0, PATHOGEN_CREATURE_BLIGHT = 0),
-		list(PATHOGEN_CREATURE_CONDITOR = 0, PATHOGEN_CREATURE_BRUTE = 0, PATHOGEN_CREATURE_VENATOR = 0, PATHOGEN_CREATURE_HARBINGER = 0)
+		list(PATHOGEN_CREATURE_CONDITOR = 0, PATHOGEN_CREATURE_BRUTE = 0, PATHOGEN_CREATURE_VENATOR = 0, PATHOGEN_CREATURE_HARBINGER = 0),
 	)
 
 	for(var/mob/living/carbon/xenomorph/xeno as anything in totalXenos)

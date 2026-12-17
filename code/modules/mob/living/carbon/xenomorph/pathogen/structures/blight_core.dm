@@ -72,8 +72,8 @@
 
 	var/list/overmind_abilities_strong = list(
 		/datum/action/xeno_action/onclick/emit_pheromones/pathogen,
+	  	///datum/action/xeno_action/activable/queen_heal/pathogen_mind gets strengthened by the proc too, allowing cross-map heals
 		/datum/action/xeno_action/onclick/blight_wave/overmind,
-		// /datum/action/xeno_action/activable/queen_heal/pathogen_mind gets strengthened by the proc too, allowing cross-map heals.
 		)
 
 	protection_level = TURF_PROTECTION_OB

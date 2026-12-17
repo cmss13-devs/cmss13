@@ -369,11 +369,19 @@
 // This item can't be implanted into someone, regardless of the size of the item.
 #define TRAIT_ITEM_NOT_IMPLANTABLE "t_item_not_implantable"
 
+// You may think this is GIGAJANK but it's the LEAST JANK way to interrupt a doafter externally that I can think of.
+// Removed once the doafter proc notices. Will be removed at the start of a doafter if it's somehow already there when that proc begins.
+#define TRAIT_INTERRUPT_DOAFTER "t_interrupt_doafter"
+
 //This item is being dissolved. Used by yautja_cleaner.
 #define TRAIT_ITEM_DISSOLVING "item_dissolving"
 
 /// This item can ignite other atoms
 #define TRAIT_IGNITER "t_item_igniter"
+
+#define TRAIT_HUMAN_DISABLE_GUNS "t_human_disable_guns"
+
+#define TRAIT_XENO_CANNOT_SLASH "t_xeno_cannot_slash"
 
 //-- structure traits --
 // TABLE TRAITS
@@ -400,6 +408,8 @@ GLOBAL_LIST_INIT(mob_traits, list(
 	TRAIT_IN_TUTORIAL,
 	TRAIT_SPEC_KIT,
 	TRAIT_SPEC_VENDOR,
+	TRAIT_HUMAN_DISABLE_GUNS,
+	TRAIT_XENO_CANNOT_SLASH,
 ))
 
 /*
@@ -445,6 +455,7 @@ GLOBAL_LIST_INIT(traits_by_type, list(
 		"TRAIT_CLOAKED" = TRAIT_CLOAKED,
 		"TRAIT_SPEC_KIT" = TRAIT_SPEC_KIT,
 		"TRAIT_SPEC_VENDOR" = TRAIT_SPEC_VENDOR,
+		"TRAIT_HUMAN_DISABLE_GUNS" = TRAIT_HUMAN_DISABLE_GUNS,
 	),
 	/mob/living/carbon/xenomorph = list(
 		"TRAIT_ABILITY_NO_PLASMA_TRANSFER" = TRAIT_ABILITY_NO_PLASMA_TRANSFER,
@@ -453,6 +464,7 @@ GLOBAL_LIST_INIT(traits_by_type, list(
 		"TRAIT_CARDPLAYING_THUMBS" = TRAIT_CARDPLAYING_THUMBS,
 		"TRAIT_INTERFERENCE" = TRAIT_HIVEMIND_INTERFERENCE,
 		"TRAIT_VALKYRIE_ARMOR" = TRAIT_VALKYRIE_ARMORED,
+		"TRAIT_XENO_CANNOT_SLASH" = TRAIT_XENO_CANNOT_SLASH,
 		"TRAIT_PATHOGEN_OVERMIND" = TRAIT_PATHOGEN_OVERMIND,
 	),
 	/datum/hive_status = list(
@@ -475,7 +487,7 @@ GLOBAL_LIST_INIT(traits_by_type, list(
 		"TRAIT_HEARS_FROM_CONTENTS" = TRAIT_HEARS_FROM_CONTENTS,
 	),
 	/obj/item/clothing = list(
-		"TRAIT_CLOTHING_HOOD" = TRAIT_CLOTHING_HOOD
+		"TRAIT_CLOTHING_HOOD" = TRAIT_CLOTHING_HOOD,
 	),
 	/obj/item/weapon/gun = list(
 		"TRAIT_GUN_SILENCED" = TRAIT_GUN_SILENCED,
@@ -555,6 +567,11 @@ GLOBAL_LIST(trait_name_map)
 
 //Status trait coming from clothing.
 #define TRAIT_SOURCE_CLOTHING "t_s_clothing"
+
+// From being thralled
+#define TRAIT_SOURCE_THRALLED "t_s_thralled"
+
+#define TRAIT_SOURCE_CAMERASHAKE "t_s_camerashake"
 
 /// trait associated to being buckled
 #define BUCKLED_TRAIT "buckled" // Yes the name doesn't conform. /tg/ appears to have changed naming style inbetween

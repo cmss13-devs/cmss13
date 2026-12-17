@@ -512,7 +512,13 @@
 	dir = EAST
 	normaldoorcontrol = CONTROL_NORMAL_DOORS
 	var/obj/structure/ladder/multiz/dropship/linked_ladder
+	var/obj/structure/machinery/door_control/hatch_ladder_dummy/ground_button
 	id = ""
+
+/obj/structure/machinery/door_control/hatch_ladder/Destroy()
+	QDEL_NULL(ground_button)
+	linked_ladder = null
+	return ..()
 
 /obj/structure/machinery/door_control/hatch_ladder/omaha
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
@@ -524,6 +530,8 @@
 
 /obj/structure/machinery/door_control/hatch_ladder/attack_hand(mob/living/user)
 	add_fingerprint(user)
+	if(isxeno(user) && !isqueen(user))
+		return
 	if(!linked_ladder)
 		for(var/obj/structure/ladder/multiz/dropship/target_ladder in range(1, src.loc))
 			if(target_ladder.id == id)
@@ -532,8 +540,14 @@
 	if(is_reserved_level(z))
 		to_chat(user, SPAN_NOTICE("You almost press \the [name] button, but then reconsider killing yourself by venting atmo."))
 		return
-	else
+	if(linked_ladder)
 		use_button(user)
+
+/obj/structure/machinery/door_control/hatch_ladder/attack_alien(mob/living/carbon/xenomorph/xeno)
+	if(!isqueen(xeno))
+		return
+	attack_hand(xeno)
+	return XENO_NO_DELAY_ACTION
 
 /obj/structure/machinery/door_control/hatch_ladder/handle_door()
 	if(linked_ladder.deployed)
@@ -543,8 +557,40 @@
 
 /obj/structure/machinery/door_control/hatch_ladder/beforeShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)
 	. = ..()
-	if(linked_ladder?.deployed)
-		linked_ladder.undeploy() // forced true
+	ground_button?.moveToNullspace()
+
+/obj/structure/machinery/door_control/hatch_ladder/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
+	. = ..()
+	var/turf/turf_below = SSmapping.get_turf_below(get_turf(src))
+	if(is_reserved_level(z) || !turf_below)
+		return
+	if(!ground_button)
+		ground_button = new(turf_below)
+		ground_button.linked_control = src
+	else
+		ground_button.forceMove(turf_below)
+	ground_button.icon = icon
+	ground_button.dir = dir
+	ground_button.pixel_x = pixel_x
+	ground_button.pixel_y = pixel_y
+
+/obj/structure/machinery/door_control/hatch_ladder_dummy
+	name = "Hatch Ladder Access"
+	desc = "Deploys or retracts the cockpit access ladder."
+	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
+	icon_state = "doorctrl"
+	layer = FLY_LAYER
+	var/obj/structure/machinery/door_control/hatch_ladder/linked_control
+
+/obj/structure/machinery/door_control/hatch_ladder_dummy/Destroy()
+	linked_control = null
+	return ..()
+
+/obj/structure/machinery/door_control/hatch_ladder_dummy/attack_hand(mob/living/user)
+	return linked_control.attack_hand(user)
+
+/obj/structure/machinery/door_control/hatch_ladder_dummy/attack_alien(mob/living/carbon/xenomorph/xeno)
+	return linked_control.attack_alien(xeno)
 
 /obj/structure/machinery/door_control/side_hatch
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
@@ -631,11 +677,14 @@
 		return
 	. = ..()
 
+#define RAMP_MOVEMENT_WARNING_DELAY (2 SECONDS)
+
 /obj/structure/machinery/door_control/shuttle_ramp
 	name = "Ramp Access"
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
 	icon_state = "ramp_control"
 	id = "aft_ramp"
+	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_MARINE_SENIOR)
 	var/dropship_id
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
 	var/list/first_ramps = list()
@@ -650,19 +699,26 @@
 	var/busy = FALSE
 	var/broken = FALSE
 	var/list/ramp_timers = list()
-	var/obj/deployer/shuttle/dropship/dummy_part/rampazoid
+	var/list/transition_stairs = list()
+	var/list/ramp_hit_mobs = list()
+	var/list/ramp_warnings = list()
 	var/obj/effect/drosphip_ramp_shadow/linked_shadow
+	COOLDOWN_DECLARE(ramp_movement)
 
 /obj/structure/machinery/door_control/shuttle_ramp/Destroy()
+	for(var/timer_id in ramp_timers)
+		deltimer(timer_id)
+	QDEL_LIST(transition_stairs)
+	QDEL_LIST_ASSOC_VAL(ramp_warnings)
+	ramp_hit_mobs = null
 	linked_dropship = null
-	first_ramps = list()
-	second_ramps = list()
-	third_ramps = list()
-	fourth_ramps = list()
-	fifth_ramps = list()
-	linked_railings = list()
+	first_ramps = null
+	second_ramps = null
+	third_ramps = null
+	fourth_ramps = null
+	fifth_ramps = null
+	linked_railings = null
 	linked_single_controller = null
-	rampazoid = null
 	linked_shadow = null
 	return ..()
 
@@ -679,10 +735,7 @@
 	dropship_id = DROPSHIP_MIDWAY
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/borders_space()
-	if(is_reserved_level(src.z))
-		return TRUE
-	else
-		return FALSE
+	return is_reserved_level(z)
 
 /obj/structure/machinery/door_control/shuttle_ramp/handle_door()
 	if(is_reserved_level(src.z))
@@ -697,186 +750,216 @@
 		for(var/timer_id in ramp_timers)
 			deltimer(timer_id)
 		ramp_timers.Cut()
+		QDEL_LIST_ASSOC_VAL(ramp_warnings)
 		if(!linked_single_controller)
 			return
-	else if(linked_single_controller?.status == SHUTTLE_DOOR_LOCKED || busy)
-		return
-	if(is_reserved_level(z))
-		set_transit_ramp(FALSE)
-		return
+		COOLDOWN_RESET(src, ramp_movement)
+	else
+		if(linked_single_controller?.status == SHUTTLE_DOOR_LOCKED || busy || !COOLDOWN_FINISHED(src, ramp_movement))
+			return
+		COOLDOWN_START(src, ramp_movement, max(5 SECONDS, CEILING(rustg_sound_length('sound/machines/omaha_ramp.ogg'), 1 SECONDS)))
 	busy = TRUE
+	if(!forced)
+		warn_ramp_movement("The dropship ramp is about to retract!")
 
-	playsound(src.loc, 'sound/machines/omaha_ramp.ogg', 60, 0)
+	playsound(src, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
 	if(turf_below)
-		playsound(turf_below, 'sound/machines/omaha_ramp.ogg', 60, 0)
+		playsound(turf_below, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 
-	linked_shadow.set_icon_state(TRUE, forced)
-	for(var/obj/structure/machinery/door/poddoor/railing/railme in linked_railings)
-		railme.open()
-	raise_ramp(fifth_ramps)
-	raise_ramp(fourth_ramps)
 	if(forced)
-		raise_ramp(third_ramps)
-		raise_ramp(second_ramps)
-		raise_ramp(first_ramps, TRUE)
+		start_raising_ramp(forced = TRUE)
 	else
-		ramp_timers += addtimer(CALLBACK(src, PROC_REF(raise_ramp), third_ramps), 2.5 SECONDS, TIMER_STOPPABLE)
-		ramp_timers += addtimer(CALLBACK(src, PROC_REF(raise_ramp), second_ramps), 5 SECONDS, TIMER_STOPPABLE)
-		ramp_timers += addtimer(CALLBACK(src, PROC_REF(raise_ramp), first_ramps, TRUE), 5 SECONDS, TIMER_STOPPABLE)
+		ramp_timers += addtimer(CALLBACK(src, PROC_REF(start_raising_ramp)), RAMP_MOVEMENT_WARNING_DELAY, TIMER_STOPPABLE)
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/start_raising_ramp(forced = FALSE)
+	linked_shadow?.set_icon_state(raise = TRUE, forced = forced)
+	for(var/obj/structure/machinery/door/poddoor/railing/railing as anything in linked_railings)
+		railing.open(forced = forced)
+		if(forced)
+			railing.finish_open()
+	if(forced)
+		set_ramp_stage(0)
+	else
+		set_ramp_stage(4)
+		ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 3), 1 SECONDS, TIMER_STOPPABLE)
+		ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 0), 2 SECONDS, TIMER_STOPPABLE)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/raise_forced()
 	raise(forced = TRUE)
 
-/obj/structure/machinery/door_control/shuttle_ramp/proc/raise_things(obj/our_deployer)
-	var/turf/turf_below = SSmapping.get_turf_below(our_deployer.loc)
-	if(turf_below)
-		for(var/atom/movable/movabius in turf_below.contents)
-			movabius.forceMove(our_deployer.loc)
-
-/obj/structure/machinery/door_control/shuttle_ramp/proc/raise_ramp(list/ramp_group, finality = FALSE)
-	var/turf/open/our_turf
-	for(rampazoid in ramp_group)
-		if(!rampazoid.lowered)
+/obj/structure/machinery/door_control/shuttle_ramp/proc/move_ramp_riders(turf/origin, turf/destination)
+	for(var/atom/movable/rider as anything in origin.contents)
+		if(rider.loc != origin || (rider.anchored && !istype(rider, /obj/vehicle)))
 			continue
-		our_turf = rampazoid.loc
+		var/mob/passenger = rider
+		if(istype(passenger) && passenger.buckled)
+			continue
+		rider.forceMove(destination)
 
-		if(rampazoid.linked_deployable)
-			QDEL_NULL(rampazoid.linked_deployable)
-			rampazoid.linked_deployable = null
-		if(rampazoid.mode == "fifth")
-			var/turf/beneath = SSmapping.get_turf_below(rampazoid.loc)
-			beneath.ScrapeAway()
+/obj/structure/machinery/door_control/shuttle_ramp/proc/raise_ramp(list/ramp_group)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in ramp_group)
+		if(!ramp_part.lowered)
+			continue
+		var/turf/cabin_turf = get_turf(ramp_part)
+		var/turf/lower_turf = SSmapping.get_turf_below(cabin_turf)
+		clear_ramp_warning(ramp_part)
+		QDEL_NULL(ramp_part.linked_deployable)
+		if(ramp_part.mode == "fifth")
+			lower_turf.ScrapeAway()
 		else
-			our_turf.ScrapeAway()
-		rampazoid.lowered = FALSE
-		our_turf.update_vis_contents()
-		raise_things(rampazoid)
-	if(finality)
-		busy = FALSE
-		ramp_timers.Cut()
-		linked_single_controller.status = SHUTTLE_DOOR_LOCKED
+			cabin_turf = cabin_turf.ScrapeAway()
+			if(ramp_part.deployable2 || istype(lower_turf, /turf/open/shuttle/dropship/ramp_support))
+				move_ramp_riders(lower_turf, cabin_turf)
+			if(istype(lower_turf, /turf/open/shuttle/dropship/ramp_support))
+				lower_turf.ScrapeAway()
+		ramp_part.lowered = FALSE
+		cabin_turf.update_vis_contents()
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/lower()
-	if(linked_single_controller?.status == SHUTTLE_DOOR_UNLOCKED || busy || linked_dropship.is_hijacked)
+	if(linked_single_controller?.status == SHUTTLE_DOOR_UNLOCKED || busy || linked_dropship.is_hijacked || !COOLDOWN_FINISHED(src, ramp_movement))
 		return
-	if(is_reserved_level(z))
-		if(linked_dropship.mode == SHUTTLE_CALL && linked_dropship.paradrop_signal)
-			set_transit_ramp(TRUE)
+	if(is_reserved_level(z) && (linked_dropship.mode != SHUTTLE_CALL || !linked_dropship.paradrop_signal))
+		return
+	var/turf/controller_lower_turf = SSmapping.get_turf_below(get_turf(src))
+	if(!controller_lower_turf)
 		return
 
+	COOLDOWN_START(src, ramp_movement, max(5 SECONDS, CEILING(rustg_sound_length('sound/machines/omaha_ramp.ogg'), 1 SECONDS)))
 	busy = TRUE
+	warn_ramp_movement("The dropship ramp above you is about to lower! Move out of the way!")
 
-	playsound(src.loc, 'sound/machines/omaha_ramp.ogg', 50, 0)
-	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
-	if(turf_below)
-		playsound(turf_below, 'sound/machines/omaha_ramp.ogg', 60, 0)
+	playsound(src, 'sound/machines/omaha_ramp.ogg', vol = 50, vary = FALSE, falloff = 8)
+	playsound(controller_lower_turf, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 
-	linked_shadow.set_icon_state(FALSE)
-	for(var/obj/structure/machinery/door/poddoor/railing/railme in linked_railings)
-		railme.close()
-	lower_ramp(first_ramps)
-	lower_ramp(second_ramps)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), third_ramps), 2.5 SECONDS, TIMER_STOPPABLE)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), fourth_ramps), 5 SECONDS, TIMER_STOPPABLE)
-	ramp_timers += addtimer(CALLBACK(src, PROC_REF(lower_ramp), fifth_ramps, TRUE), 5 SECONDS, TIMER_STOPPABLE)
+	linked_shadow?.set_icon_state(raise = FALSE)
+	for(var/obj/structure/machinery/door/poddoor/railing/railing as anything in linked_railings)
+		railing.close(forced = TRUE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 3), RAMP_MOVEMENT_WARNING_DELAY, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 4), RAMP_MOVEMENT_WARNING_DELAY + 1 SECONDS, TIMER_STOPPABLE)
+	ramp_timers += addtimer(CALLBACK(src, PROC_REF(set_ramp_stage), 5), RAMP_MOVEMENT_WARNING_DELAY + 2 SECONDS, TIMER_STOPPABLE)
+	return TRUE
 
-/obj/structure/machinery/door_control/shuttle_ramp/proc/set_transit_ramp(opened)
-	playsound(loc, 'sound/machines/omaha_ramp.ogg', 50, FALSE)
-	for(var/obj/structure/machinery/door/poddoor/railing/railing in linked_railings)
-		if(opened)
-			railing.close()
-		else
-			railing.open(TRUE)
-	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp in first_ramps + second_ramps + third_ramps + fourth_ramps)
-		var/turf/ramp_turf = get_turf(ramp)
-		if(opened)
-			ramp_turf.place_on_top(linked_dropship.get_transit_path_type())
-		else if(istype(ramp_turf, /turf/open/space/transit))
-			ramp_turf.ScrapeAway()
-	linked_single_controller.status = opened ? SHUTTLE_DOOR_UNLOCKED : SHUTTLE_DOOR_LOCKED
+#undef RAMP_MOVEMENT_WARNING_DELAY
 
-/obj/structure/machinery/door_control/shuttle_ramp/proc/lower_ramp(list/ramp_group, finality = FALSE)
-	var/turf/open/our_turf
-	var/turf/turf_beneath
-	for(rampazoid in ramp_group)
-		crush_mobs(rampazoid)
-		our_turf = rampazoid.loc
-		turf_beneath = SSmapping.get_turf_below(our_turf)
+/obj/structure/machinery/door_control/shuttle_ramp/proc/warn_ramp_movement(warning_message)
+	warning_message = SPAN_HIGHDANGER(warning_message)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
+		var/turf/lower_turf = SSmapping.get_turf_below(get_turf(ramp_part))
+		if(!lower_turf)
+			continue
+		ramp_warnings[ramp_part] = new /obj/effect/warning/dropship_ramp(lower_turf)
+		for(var/mob/living/rider in lower_turf)
+			if(!rider.anchored && !rider.buckled)
+				to_chat(rider, warning_message)
 
-		if(!rampazoid.cached_icon)
-			rampazoid.cached_icon = our_turf.icon
-			rampazoid.cached_icon_state = "[our_turf.icon_state]-low"
+/obj/structure/machinery/door_control/shuttle_ramp/proc/clear_ramp_warning(obj/deployer/shuttle/dropship/dummy_part/ramp_part)
+	qdel(ramp_warnings[ramp_part])
+	ramp_warnings -= ramp_part
 
-		if(rampazoid.mode == "fifth")
+/obj/structure/machinery/door_control/shuttle_ramp/proc/set_ramp_stage(lowered_row_count)
+	QDEL_LIST(transition_stairs)
+	// The mapped rows are numbered from the tip back to the cabin.
+	var/list/ramp_rows = list(fifth_ramps, fourth_ramps, third_ramps, second_ramps, first_ramps)
+	for(var/row_index = length(ramp_rows); row_index > lowered_row_count; row_index--)
+		raise_ramp(ramp_rows[row_index])
+	for(var/row_index in 1 to lowered_row_count)
+		lower_ramp(ramp_rows[row_index])
+	if(lowered_row_count != 0 && lowered_row_count != length(ramp_rows))
+		if(lowered_row_count >= 3)
+			connect_ramp_rows(ramp_rows[lowered_row_count], ramp_rows[lowered_row_count + 1])
+		return
+	busy = FALSE
+	ramp_timers.Cut()
+	ramp_hit_mobs.Cut()
+	QDEL_LIST_ASSOC_VAL(ramp_warnings)
+	if(!lowered_row_count)
+		linked_single_controller.status = SHUTTLE_DOOR_LOCKED
+	else
+		linked_single_controller.status = broken ? SHUTTLE_DOOR_BROKEN : SHUTTLE_DOOR_UNLOCKED
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/connect_ramp_rows(list/lower_row, list/upper_row)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/lower_part as anything in lower_row)
+		var/turf/above_ramp = get_turf(lower_part)
+		var/turf/ramp_floor = SSmapping.get_turf_below(above_ramp)
+		for(var/obj/deployer/shuttle/dropship/dummy_part/upper_part as anything in upper_row)
+			var/turf/cabin_turf = get_turf(upper_part)
+			var/stair_direction = get_dir(above_ramp, cabin_turf)
+			if(!(stair_direction in GLOB.cardinals) || get_step(above_ramp, stair_direction) != cabin_turf)
+				continue
+			transition_stairs += new /obj/structure/stairs/multiz/up/dropship_ramp/transition(ramp_floor, stair_direction)
+			transition_stairs += new /obj/structure/stairs/multiz/down/dropship_ramp/transition(cabin_turf, stair_direction)
+			break
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/lower_ramp(list/ramp_group)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in ramp_group)
+		if(ramp_part.lowered)
+			continue
+		var/turf/cabin_turf = get_turf(ramp_part)
+		var/turf/lower_turf = SSmapping.get_turf_below(cabin_turf)
+		if(!lower_turf)
+			continue
+
+		if(!ramp_part.cached_icon)
+			ramp_part.cached_icon = cabin_turf.icon
+			ramp_part.cached_icon_state = "[cabin_turf.icon_state]-low"
+
+		if(ramp_part.mode == "fifth")
+			move_ramp_riders(lower_turf, cabin_turf)
 			var/list/preserved_baseturfs = list()
-			preserved_baseturfs.Add(turf_beneath.baseturfs)
-			preserved_baseturfs += turf_beneath.type
-			turf_beneath.ChangeTurf(rampazoid.deployable, preserved_baseturfs)
-			rampazoid.linked_deployable = new rampazoid.deployable2(our_turf)
-			for(var/mob/living/carbon/morbius in our_turf.contents)
-				rampazoid.loc.Entered(morbius)
+			preserved_baseturfs.Add(lower_turf.baseturfs)
+			preserved_baseturfs += lower_turf.type
+			lower_turf.ChangeTurf(ramp_part.deployable, preserved_baseturfs)
+			ramp_part.linked_deployable = new ramp_part.deployable2(cabin_turf)
 		else
-			if(rampazoid.deployable2)
-				rampazoid.linked_deployable = new rampazoid.deployable2(turf_beneath)
-			lower_things(rampazoid)
-			our_turf.place_on_top(rampazoid.deployable)
-		rampazoid.lowered = TRUE
+			if(istype(lower_turf, /turf/open/space/transit) || istype(lower_turf, /turf/open_space))
+				lower_turf = lower_turf.place_on_top(/turf/open/shuttle/dropship/ramp_support)
+				if(ramp_part.mode == "first")
+					lower_turf.icon = cabin_turf.icon
+					lower_turf.icon_state = cabin_turf.icon_state
+			if(ramp_part.deployable2)
+				for(var/mob/living/victim in lower_turf)
+					if(victim.anchored || victim.buckled || (victim in ramp_hit_mobs))
+						continue
+					ramp_hit_mobs += victim
+					to_chat(victim, SPAN_DANGER("The lowering ramp strikes you!"))
+					playsound(victim, prob(1) ? get_sfx("pipe_crash") : "bonk", vol = 75, vary = FALSE)
+					victim.apply_damage(40, BRUTE)
+					victim.KnockDown((5 SECONDS) / GLOBAL_STATUS_MULTIPLIER)
+				ramp_part.linked_deployable = new ramp_part.deployable2(lower_turf)
+			move_ramp_riders(cabin_turf, lower_turf)
+			cabin_turf.place_on_top(/turf/open_space/dropship_ramp)
+		ramp_part.lowered = TRUE
+		clear_ramp_warning(ramp_part)
 
-		if(rampazoid.linked_deployable)
-			rampazoid.linked_deployable.icon = rampazoid.cached_icon
-			rampazoid.linked_deployable.icon_state = rampazoid.cached_icon_state
-
-	if(finality)
-		busy = FALSE
-		ramp_timers.Cut()
-		if(broken)
-			linked_single_controller.status = SHUTTLE_DOOR_BROKEN
-		else
-			linked_single_controller.status = SHUTTLE_DOOR_UNLOCKED
-
-/obj/structure/machinery/door_control/shuttle_ramp/proc/lower_things(obj/our_deployer)
-	var/turf/turf_below = SSmapping.get_turf_below(our_deployer.loc)
-	if(turf_below)
-		for(var/atom/movable/movablius in rampazoid.loc.contents)
-			if(!movablius.anchored)
-				movablius.forceMove(turf_below)
-
-/obj/structure/machinery/door_control/shuttle_ramp/proc/crush_mobs(obj/our_deployer) // eh
-	var/turf/open/turf_below = SSmapping.get_turf_below(our_deployer.loc)
-	for(var/mob/living/carbon/morbius in turf_below.contents)
-		morbius.throw_random_direction(2, 3, spin = TRUE)
-		morbius.apply_effect(5, WEAKEN)
-		shake_camera(morbius, 10, 1)
-		morbius.apply_armoured_damage(40, ARMOR_MELEE, BRUTE, rand_zone())
+		if(ramp_part.linked_deployable)
+			ramp_part.linked_deployable.icon = ramp_part.cached_icon
+			ramp_part.linked_deployable.icon_state = ramp_part.cached_icon_state
 
 /obj/structure/machinery/door_control/shuttle_ramp/beforeShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
-	.=..()
+	. = ..()
 	if(!length(first_ramps))
-		for(rampazoid in linked_dropship.obj_shuttle_contents) // switch to switch and "" vars
-			switch(rampazoid.mode)
+		for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part in linked_dropship.obj_shuttle_contents)
+			switch(ramp_part.mode)
 				if("first")
-					first_ramps += rampazoid
+					first_ramps += ramp_part
 				if("second")
-					second_ramps += rampazoid
+					second_ramps += ramp_part
 				if("third")
-					third_ramps += rampazoid
+					third_ramps += ramp_part
 				if("fourth")
-					fourth_ramps += rampazoid
+					fourth_ramps += ramp_part
 				if("fifth")
-					fifth_ramps += rampazoid
+					fifth_ramps += ramp_part
 
 	if(!linked_single_controller)
-		for(var/direction in linked_dropship.door_control.door_controllers)
-			var/datum/door_controller/single/controller = linked_dropship.door_control.door_controllers[direction]
-			if(direction == src.direction)
-				linked_single_controller = controller
+		linked_single_controller = linked_dropship.door_control.door_controllers[direction]
 	if(!linked_shadow)
 		linked_shadow = locate(/obj/effect/drosphip_ramp_shadow) in linked_dropship.obj_shuttle_contents
 	if(!length(linked_railings))
-		for(var/obj/structure/machinery/door/poddoor/railing/railme in linked_dropship.obj_shuttle_contents)
-			if(dropship_id == railme.id)
-				linked_railings += railme
+		for(var/obj/structure/machinery/door/poddoor/railing/railing in linked_dropship.obj_shuttle_contents)
+			if(railing.id == dropship_id)
+				linked_railings += railing
 
 /obj/structure/machinery/door_control/shuttle_ramp/attackby(obj/item/item, mob/user)
 	if(HAS_TRAIT(item, TRAIT_TOOL_MULTITOOL))
@@ -913,16 +996,19 @@
 
 	to_chat(xeno, SPAN_WARNING("You start messing with the ramp controls!"))
 	if(do_after(xeno, 5 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
+		if(!lower())
+			to_chat(xeno, SPAN_WARNING("The ramp cannot be lowered yet."))
+			return
 		if(linked_single_controller)
 			linked_single_controller.status = SHUTTLE_DOOR_BROKEN
 			broken = TRUE
-		lower()
 
 /obj/structure/machinery/door_control/dropship_ramp_dummy
 	name = "Ramp Access"
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
 	icon_state = "ramp_control"
 	id = "aft_ramp"
+	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_MARINE_SENIOR)
 	normaldoorcontrol = CONTROL_NORMAL_DOORS
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
 	var/obj/structure/machinery/door_control/shuttle_ramp/linked_ramp_control

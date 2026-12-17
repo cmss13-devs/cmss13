@@ -204,6 +204,7 @@
 	return
 
 /datum/behavior_delegate/pathogen_base/matriarch/handle_death(mob/M)
+	playsound(loc,'sound/pathogen_creatures/pathogen_matriarch_death.ogg', 25, TRUE)
 	var/image/holder = bound_xeno.hud_list[PLASMA_HUD]
 	holder.overlays.Cut()
 

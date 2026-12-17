@@ -256,3 +256,87 @@
       ascend, this will slowly illuminate the map.
   - rscadd: If the USS Almayer self-destructs, the planet will be briefly illuminated
       during the detonation.
+2026-12-10:
+  Drathek:
+  - code_imp: Various long lists formatted differently for new long list linting
+  KCartridge:
+  - bugfix: missing sprite for headset on hats
+  - qol: allows ear option for USCM headset
+2026-12-11:
+  Mary-Marilyn:
+  - bugfix: Fixes various bugs with the new dropships.
+  - rscadd: Added the queen being able to send off the dropship on forward base.
+  - rscadd: Tweaked dropship ramp behavior to be less annoying to use
+2026-12-12:
+  Venuska1117:
+  - bugfix: Fixed replacing weed nodes causing weeds to be unbuildable on.
+  carlarcCM:
+  - qol: Fix legacy clan masks being invisible
+  - rscadd: Made ready players visible to the whole lobby
+  - rscadd: Added a window flash + alert to ready up at 60 seconds to roundstart.
+      Don't miss your spec roll!!
+  - code_imp: Made ovi timer a variable
+  - balance: Removed the cooldown on building without boost as queen
+  - balance: Having your building interrupted as queen will put building on cooldown
+      for seven or fifteen seconds
+  - rscadd: Added a button to clear built structures in the building menu
+  - soundtweak: Hive Surge uses WO Wave SFX instead of predalien roar
+  - bugfix: Fixes eggs blocking Queen's build queue
+  lilacrhododendron:
+  - balance: Toolbelt can hold two more items
+  - balance: Toolbelt can hold sentry laptops and empty sandbags
+  - balance: Engineer kit pouch can hold two more items
+  - balance: Engineer kit pouch can hold empty sandbags, folded e-tools, sentry laptops,
+      and light replacers.
+  - balance: Engineer kit pouch can now be found in the surplus uniform vendor
+2026-12-13:
+  Drathek:
+  - bugfix: Fixed some erroneous cell_explosion calls - namely with SHARP mines and
+      mini sentry flamer exploding
+  - bugfix: Fixed automata_cell on_turf_entered sometimes breaking
+  TrollerNoob:
+  - rscadd: The USCM's tactical minimap has undergone an extensive software update,
+      dynamically linking it to fire support systems. A deployed ARC or a communication
+      relay must be on for proper connection!
+  - rscadd: Added dynamic area markers on the minimap whenever an OB, Mortar or Firemission
+      is fired. Comms must be on.
+  - rscadd: Added markers for signal flares, lases and coordinates.
+  - rscadd: Radio Telephone Pack and Scout's Helmet gains the ability to see their
+      last gotten coordinate, or current active lase, on the minimap.
+  - rscadd: Radio Telephone Pack and Scout's Helmet can still see dynamic area markers
+      even if comms is down.
+  - rscadd: Dropship Weapon Console gains the ability to see all currently active
+      lases, signal flares, and the current targeting position on its minimap.
+  - rscadd: Overwatch Console gains the ability to see up to three saved coordinates
+      on the minimap, each squad specific. Coordinates must be gotten from a designator
+      to appear. A checkmark appears next to properly saved coordinates.
+  - qol: Mortar Targeting interface changed from X/Y/Z to Longitude/Latitude/Height.
+  carlarcCM:
+  - rscadd: 'To succesfully fire the BRUTE, two things are now necessary:'
+  - balance: '- You must be within 5 tiles of the target.'
+  - balance: '- You cannot shoot through mobs: The moment someone alive passes through
+      the laser, your blast is cancelled.'
+  - code_imp: Added a trait for interrupting doafters that is checked during the latter's
+      sleeping for loop.
+  rattybag:
+  - balance: rockets punch through lesser drones
+  - code_imp: rockets now gib lesser drones, traveling through them without detonating,
+      unless directly clicked
+2026-12-15:
+  Drathek:
+  - bugfix: Fixed ghost action not always being granted on xeno death
+  - bugfix: Fixed survive queen not always being released on xeno death
+  - bugfix: Fixed non-queen xenos not ending observation on self death
+  - bugfix: Fixed/tweaked a runtime with weather subsystem setup
+  - admin: Tweaked Change Weather verb to handle Xing out of the end weather prompt
+      and to not offer abstract weather types
+  Kugamo:
+  - maptweak: Added hotsauces to the various forward bases, in their messhalls.
+  TrollerNoob:
+  - qol: Action circle indicators now dynamically fill up based on how long the action
+      takes.
+  carlarcCM:
+  - bugfix: Replaced unusable scope with usable scope for the L42A in Falcon's Fury
+  - qol: As xeno, sing grab intent on a xeno healing fruit uproots it
+  - balance: Replaced non-USCM grenades that are stronger than HE Rockets from Cargo
+      Packs with normal nades.

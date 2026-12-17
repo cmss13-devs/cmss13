@@ -5466,9 +5466,9 @@
 /turf/open/floor/strata/multi_tiles/southeast,
 /area/lv759/indoors/wy_research_complex/reception)
 "anP" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/fifty,
-/turf/open/floor/plating/engineer_ship,
-/area/lv759/indoors/derelict_ship)
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
+/turf/open_space,
+/area/sky)
 "anQ" = (
 /obj/structure/pipes/standard/simple/hidden/dark{
 	dir = 4
@@ -6582,9 +6582,9 @@
 /turf/open/floor/prison/cell_stripe,
 /area/lv759/indoors/colonial_marshals/armory_firingrange)
 "aqZ" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/seventy_five,
-/turf/open/floor/plating/engineer_ship,
-/area/lv759/indoors/derelict_ship)
+/obj/docking_port/stationary/marine_dropship/multiz/lz1,
+/turf/open_space,
+/area/sky)
 "ara" = (
 /obj/structure/machinery/power/apc/no_power/west,
 /turf/open/floor/hybrisa/metal/grated,
@@ -9317,8 +9317,12 @@
 /turf/open/auto_turf/hybrisa_auto_turf/layer0,
 /area/lv759/indoors/caves/north_caves)
 "axv" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/fifty,
+/turf/open/floor/plating/engineer_ship,
+/area/lv759/indoors/derelict_ship)
+"axw" = (
 /obj/effect/landmark/structure_spawner/spore_sac_rng/seventy_five,
-/turf/open/floor/hybrisa/engineership/engineer_floor3,
+/turf/open/floor/plating/engineer_ship,
 /area/lv759/indoors/derelict_ship)
 "axx" = (
 /obj/structure/platform_decoration/metal/strata/west,
@@ -9328,6 +9332,10 @@
 	},
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/spaceport/docking_bay_1)
+"axy" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/seventy_five,
+/turf/open/floor/hybrisa/engineership/engineer_floor3,
+/area/lv759/indoors/derelict_ship)
 "axD" = (
 /obj/item/stack/sheet/metal/small_stack,
 /obj/structure/roof/hybrisa/signs/mechanicsign{
@@ -49513,10 +49521,6 @@
 /obj/effect/decal/hybrisa/road/lines1,
 /turf/open/hybrisa/street/asphalt,
 /area/lv759/outdoors/colony_streets/north_west_street)
-"guK" = (
-/obj/docking_port/stationary/marine_dropship/lz1,
-/turf/open/floor/plating/hybrisa/darkredfull2,
-/area/lv759/outdoors/landing_zone_1)
 "guL" = (
 /obj/effect/decal/hybrisa/road/road_edge{
 	icon_state = "road_edge_decal4"
@@ -106883,10 +106887,6 @@
 /obj/effect/spawner/random/tool,
 /turf/open/hybrisa/street/sidewalk/west,
 /area/lv759/outdoors/colony_streets/central_streets)
-"oXm" = (
-/obj/docking_port/stationary/marine_dropship/lz2,
-/turf/open/floor/plating,
-/area/lv759/outdoors/landing_zone_2)
 "oXt" = (
 /obj/effect/decal/medical_decals{
 	icon_state = "docstripingdir";
@@ -189684,7 +189684,7 @@ aSB
 lpO
 xxh
 kmV
-aqZ
+axw
 lBa
 bhk
 yaM
@@ -198222,7 +198222,7 @@ dfg
 oUr
 kmV
 xxh
-axv
+axy
 jKA
 lao
 ouN
@@ -198723,11 +198723,11 @@ ahS
 xIe
 aiJ
 jKA
-axv
+axy
 xxh
 xxh
 xxh
-axv
+axy
 jKA
 bhk
 hBY
@@ -210359,7 +210359,7 @@ lvi
 haS
 hLf
 aFH
-anP
+axv
 tgl
 tWu
 auT
@@ -222143,7 +222143,7 @@ clN
 clN
 clN
 clN
-oXm
+clN
 clN
 clN
 clN
@@ -222769,7 +222769,7 @@ lPC
 msR
 lPC
 lPC
-guK
+lPC
 lPC
 lPC
 msR
@@ -278844,7 +278844,7 @@ sxp
 sxp
 sxp
 sxp
-sxp
+anP
 sxp
 sxp
 sxp
@@ -279470,7 +279470,7 @@ sxp
 sxp
 sxp
 sxp
-sxp
+aqZ
 sxp
 sxp
 sxp

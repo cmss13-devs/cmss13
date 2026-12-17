@@ -215,11 +215,12 @@ SUBSYSTEM_DEF(shuttle)
 */
 
 	var/transit_path = M.get_transit_path_type()
+	var/transit_levels = M.multiz_ship ? 2 : 1
 
 	var/datum/turf_reservation/proposal = SSmapping.request_turf_block_reservation(
 		transit_width,
 		transit_height,
-		z_size = 1, //if this is changed the turf uncontain code below has to be updated to support multiple zs
+		z_size = transit_levels,
 		reservation_type = /datum/turf_reservation/transit,
 		turf_type_override = transit_path,
 	)
@@ -228,7 +229,7 @@ SUBSYSTEM_DEF(shuttle)
 		log_debug("generate_transit_dock() failed to get a block reservation from mapping system")
 		return FALSE
 
-	var/turf/bottomleft = proposal.bottom_left_turfs[1]
+	var/turf/bottomleft = proposal.bottom_left_turfs[transit_levels]
 	// Then create a transit docking port in the middle
 	var/coords = M.return_coords(0, 0, dock_dir)
 	/*  0------2
@@ -267,7 +268,7 @@ SUBSYSTEM_DEF(shuttle)
 	new_transit_dock.setDir(angle2dir(dock_angle))
 
 	// Proposals use 2 extra hidden tiles of space, from the cordons that surround them
-	transit_utilized += (proposal.width + 2) * (proposal.height + 2)
+	transit_utilized += (proposal.width + 2) * (proposal.height + 2) * proposal.z_size
 	M.assigned_transit = new_transit_dock
 	RegisterSignal(proposal, COMSIG_PARENT_QDELETING, PROC_REF(transit_space_clearing))
 
@@ -276,7 +277,7 @@ SUBSYSTEM_DEF(shuttle)
 /// Gotta manage our space brother
 /datum/controller/subsystem/shuttle/proc/transit_space_clearing(datum/turf_reservation/source)
 	SIGNAL_HANDLER
-	transit_utilized -= (source.width + 2) * (source.height + 2)
+	transit_utilized -= (source.width + 2) * (source.height + 2) * source.z_size
 
 /datum/controller/subsystem/shuttle/Recover()
 	if (istype(SSshuttle.mobile))

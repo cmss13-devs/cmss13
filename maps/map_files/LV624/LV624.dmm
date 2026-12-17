@@ -347,9 +347,11 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/east_caves)
 "abF" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/south_west_caves)
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Nexus Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
 "abG" = (
 /obj/item/clothing/head/helmet/augment{
 	desc = "Part of a strange alien mask. It loosely fits on a human, but just barely.";
@@ -1056,9 +1058,11 @@
 /turf/open/floor/wood,
 /area/lv624/ground/caves/north_central_caves)
 "aed" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
-/turf/open/floor/cult,
-/area/lv624/ground/caves/south_west_caves)
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Robotics Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
 "aee" = (
 /obj/structure/showcase/yautja/alt{
 	dir = 1
@@ -2575,7 +2579,7 @@
 /area/lv624/ground/barrens/south_eastern_barrens)
 "akf" = (
 /obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
-/turf/open/auto_turf/strata_grass/layer1,
+/turf/open/gm/dirt,
 /area/lv624/ground/caves/south_west_caves)
 "akg" = (
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
@@ -2831,6 +2835,10 @@
 /obj/structure/flora/bush/ausbushes/grassybush,
 /turf/open/gm/dirtgrassborder/grassdirt_corner/north_east,
 /area/lv624/ground/jungle/south_west_jungle)
+"alf" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/floor/cult,
+/area/lv624/ground/caves/south_west_caves)
 "alg" = (
 /obj/structure/ore_box,
 /turf/open/gm/dirt,
@@ -2844,6 +2852,10 @@
 /obj/structure/grille,
 /turf/open/floor/plating/warnplate/east,
 /area/lv624/ground/river/central_river)
+"alj" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/auto_turf/strata_grass/layer1,
+/area/lv624/ground/caves/south_west_caves)
 "alk" = (
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/floor/bot/north,
@@ -5605,12 +5617,6 @@
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/gm/coast/beachcorner/south_east,
 /area/lv624/ground/river/west_river)
-"aBo" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: Robotics Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/lv624/lazarus/landing_zones/lz2)
 "aBp" = (
 /obj/structure/prop/mech/tesla_energy_relay{
 	layer = 2.5
@@ -7689,12 +7695,6 @@
 /obj/structure/flora/jungle/vines/light_3,
 /turf/closed/wall/strata_ice/jungle,
 /area/lv624/ground/jungle/south_west_jungle)
-"aLz" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Nexus Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/lv624/lazarus/landing_zones/lz1)
 "aLF" = (
 /obj/structure/flora/bush/ausbushes/var3/fullgrass,
 /turf/open/gm/grass/grass1,
@@ -23861,14 +23861,14 @@ esp
 nBh
 nBh
 nBh
-aed
+alf
 nBh
 nBh
 eVH
 nBh
 nBh
 nBh
-aed
+alf
 nBh
 nBh
 nBh
@@ -25659,14 +25659,14 @@ ahF
 ahF
 ahF
 ahF
-abF
+akf
 ahF
 ahF
 fDT
 ahF
 ahF
 ahF
-abF
+akf
 ahF
 ahF
 ane
@@ -27220,7 +27220,7 @@ ane
 ane
 ahF
 ahF
-abF
+akf
 doe
 pIl
 eZg
@@ -27676,7 +27676,7 @@ qSS
 pIl
 dWM
 fmW
-akf
+alj
 fmW
 fmW
 sAI
@@ -29975,7 +29975,7 @@ aRg
 aKO
 aRg
 aRg
-aBo
+aRg
 aRg
 aRg
 aRg
@@ -56190,7 +56190,7 @@ ank
 ank
 ank
 ank
-aLz
+ank
 ank
 ank
 ank
@@ -69176,7 +69176,7 @@ qht
 qht
 qht
 qht
-qht
+aed
 qht
 qht
 qht
@@ -95391,7 +95391,7 @@ qht
 qht
 qht
 qht
-qht
+abF
 qht
 qht
 qht

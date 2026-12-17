@@ -158,7 +158,11 @@
 		to_chat(affected_xeno, SPAN_XENODANGER("This fruit is already being picked!"))
 		return
 
-	if(affected_xeno.a_intent != INTENT_HARM && (affected_xeno.can_not_harm(bound_xeno) || affected_xeno.hivenumber == hivenumber))
+	if(affected_xeno.a_intent == INTENT_GRAB)
+		affected_xeno.pickup_fruit(src)
+		return
+
+	else if(affected_xeno.a_intent != INTENT_HARM && (affected_xeno.can_not_harm(bound_xeno) || affected_xeno.hivenumber == hivenumber))
 		var/cant_consume = prevent_consume(affected_xeno)
 		if(cant_consume)
 			return cant_consume
@@ -177,7 +181,7 @@
 		else
 			to_chat(affected_xeno, SPAN_XENOWARNING("[name] isn't ripe yet. We need to wait a little longer."))
 
-	if(affected_xeno.a_intent == INTENT_HARM && isxeno_builder(affected_xeno) || (!affected_xeno.can_not_harm(bound_xeno) && affected_xeno.hivenumber != hivenumber))
+	else if(affected_xeno.a_intent == INTENT_HARM && isxeno_builder(affected_xeno) || (!affected_xeno.can_not_harm(bound_xeno) && affected_xeno.hivenumber != hivenumber))
 		affected_xeno.animation_attack_on(src)
 		affected_xeno.visible_message(SPAN_XENODANGER("[affected_xeno] removes [name]!"),
 		SPAN_XENODANGER("You remove [name]!"))

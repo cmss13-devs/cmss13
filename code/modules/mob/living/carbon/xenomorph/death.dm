@@ -54,73 +54,15 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 			if(!(caste.caste_type in XENO_T0_CASTES))
 				GLOB.total_dead_xenos++
 
-		if(isqueen(src))
-			var/mob/living/carbon/xenomorph/queen/XQ = src
-			playsound(loc, 'sound/voice/alien_queen_died.ogg', 75, 0)
-			if(XQ.observed_xeno)
-				XQ.overwatch(XQ.observed_xeno, TRUE)
-			if(XQ.ovipositor)
-				XQ.dismount_ovipositor(TRUE)
+		if(observed_xeno)
+			overwatch(observed_xeno, TRUE)
 
-			if(GLOB.hive_datum[hivenumber].stored_larva)
-				GLOB.hive_datum[hivenumber].stored_larva = floor(GLOB.hive_datum[hivenumber].stored_larva * 0.5) //Lose half on dead queen
+		handle_death()
 
-				var/list/players_with_xeno_pref = get_alien_candidates(GLOB.hive_datum[hivenumber])
-				if(players_with_xeno_pref && istype(GLOB.hive_datum[hivenumber].hive_location, /obj/effect/alien/resin/special/pylon/core))
-					var/turf/larva_spawn = get_turf(GLOB.hive_datum[hivenumber].hive_location)
-					var/count = 0
-					while(GLOB.hive_datum[hivenumber].stored_larva > 0 && count < length(players_with_xeno_pref)) // still some left
-						var/mob/xeno_candidate = players_with_xeno_pref[++count]
-						var/mob/living/carbon/xenomorph/larva/new_xeno = new /mob/living/carbon/xenomorph/larva(larva_spawn)
-						new_xeno.set_hive_and_update(hivenumber)
-
-						new_xeno.generate_name()
-						if(!SSticker.mode.transfer_xeno(xeno_candidate, new_xeno))
-							qdel(new_xeno)
-							break
-
-						new_xeno.visible_message(SPAN_XENODANGER("A larva suddenly burrows out of the ground!"),
-						SPAN_XENODANGER("You burrow out of the ground after feeling an immense tremor through the hive, which quickly fades into complete silence..."))
-
-						GLOB.hive_datum[hivenumber].stored_larva--
-						GLOB.hive_datum[hivenumber].hive_ui.update_burrowed_larva()
-					if(count)
-						message_alien_candidates(players_with_xeno_pref, dequeued = count)
-
-			if(hive && hive.living_xeno_queen == src)
-				notify_ghosts(header = "Queen Death", message = "The Queen has been slain!", source = src, action = NOTIFY_ORBIT)
-				SScmtv.spectate_event("Queen Death", src)
-				xeno_message(SPAN_XENOANNOUNCE("A sudden tremor ripples through the hive... the Queen has been slain! Vengeance!"), 3, hivenumber)
-				if(!hive.hive_flags_locked)
-					hive.hive_flags = initial(hive.hive_flags)
-				hive.set_living_xeno_queen(null)
-				//on the off chance there was somehow two queen alive
-				for(var/mob/living/carbon/xenomorph/queen/Q in GLOB.living_xeno_list)
-					if(!QDELETED(Q) && Q != src && Q.hivenumber == hivenumber)
-						hive.set_living_xeno_queen(Q)
-						break
-				hive.on_queen_death()
-				hive.handle_xeno_leader_pheromones()
-				if(SSticker.mode)
-					INVOKE_ASYNC(SSticker.mode, TYPE_PROC_REF(/datum/game_mode, check_queen_status), hivenumber)
-					LAZYADD(SSticker.mode.dead_queens, "<br>[!isnull(full_designation) ? full_designation : "?"] was [src] [SPAN_BOLDNOTICE("(DIED)")]")
-
-		else if(ismatriarch(src))
-			playsound(loc,'sound/pathogen_creatures/pathogen_matriarch_death.ogg', 25, TRUE)
-		else if(isaberration(src))
-			playsound(loc,"aberration_death", 25, TRUE)
-		else if(is_pathogen_creature(src))
-			playsound(loc,"pathogen_death", 25, TRUE)
-		else if(ispredalien(src))
-			playsound(loc,'sound/voice/predalien_death.ogg', 25, TRUE)
-		else if(isfacehugger(src))
-			playsound(loc, 'sound/voice/alien_facehugger_dies.ogg', 25, TRUE)
-		else
-			playsound(loc, prob(50) == 1 ? 'sound/voice/alien_death.ogg' : 'sound/voice/alien_death2.ogg', 25, 1)
-		var/area/A = get_area(src)
+		var/area/my_area = get_area(src)
 		if(hive && (hive.living_xeno_queen || hive.allow_no_queen_actions))
 			if(!HAS_TRAIT(src, TRAIT_TEMPORARILY_MUTED) && !hardcore)
-				xeno_message("Hive: [src] has <b>died</b>[A? " at [sanitize_area(A.name)]":""]! [banished ? "They were banished from the hive." : ""]", death_fontsize, hivenumber)
+				xeno_message("Hive: [src] has <b>died</b>[my_area ? " at [sanitize_area(my_area.name)]" : ""]! [banished ? "They were banished from the hive." : ""]", death_fontsize, hivenumber)
 
 	if(hive && IS_XENO_LEADER(src)) //Strip them from the Xeno leader list, if they are indexed in here
 		hive.remove_hive_leader(src)
@@ -132,7 +74,6 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 
 	if(behavior_delegate)
 		behavior_delegate.handle_death(src)
-
 
 	// Banished xeno provide a burrowed larva on death to compensate
 	if(banished && refunds_larva_if_banished)
@@ -147,37 +88,49 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 	if(hive)
 		hive.remove_xeno(src)
 		// Finding the last xeno for anti-delay.
-		if(SSticker.mode && SSticker.current_state != GAME_STATE_FINISHED)
-			if((GLOB.last_ares_callout + 2 MINUTES) > world.time)
-				return
-			if(hive.hivenumber == XENO_HIVE_NORMAL)
-				var/num_xenos = LAZYLEN(hive.totalXenos)
-				if(num_xenos == 1)
-					var/mob/living/carbon/xenomorph/xeno = LAZYACCESS(hive.totalXenos, 1)
-					GLOB.last_ares_callout = world.time
+		if(SSticker?.current_state != GAME_STATE_FINISHED && hive.hivenumber == XENO_HIVE_NORMAL)
+			var/num_xenos = LAZYLEN(hive.totalXenos)
+			if(num_xenos == 1)
+				var/mob/living/carbon/xenomorph/xeno = LAZYACCESS(hive.totalXenos, 1)
+
+				if((GLOB.last_ares_callout + 2 MINUTES) <= world.time)
 					// Tell the marines where the last one is.
+					GLOB.last_ares_callout = world.time
 					var/name = "[MAIN_AI_SYSTEM] Bioscan Status"
 					var/input = "Bioscan complete.\n\nSensors indicate one remaining unknown lifeform signature in [get_area(xeno)]."
 					log_ares_bioscan(name, input)
 					marine_announcement(input, name, 'sound/AI/bioscan.ogg', logging = ARES_LOG_NONE)
-					// Tell the xeno she is the last one, heal her and make her fight to the death
-					if(xeno.client)
-						to_chat(xeno, SPAN_XENOANNOUNCE("Your carapace rattles with RAGE. You are all that remains of the hive! Go out fighting, kill them all!"))
-						if(!TIMER_COOLDOWN_CHECK(xeno, LAST_XENO_HEAL_COOLDOWN))
-							xeno.rejuvenate()
-							TIMER_COOLDOWN_START(xeno, LAST_XENO_HEAL_COOLDOWN, 10 MINUTES)
-						if(!isqueen(xeno))
-							xeno.can_heal = FALSE
-					notify_ghosts(header = "Last Xenomorph", message = "There is only one Xenomorph left: [xeno.name].", source = xeno, action = NOTIFY_ORBIT)
-					if(istype(SSticker.mode, /datum/game_mode/survive))
-						var/datum/game_mode/survive/game_mode = SSticker.mode
-						game_mode.release_the_queen()
-				else if(num_xenos <= 4 && istype(SSticker.mode, /datum/game_mode/survive))
+
+				// Tell the xeno she is the last one, heal her and make her fight to the death
+				if(xeno.client)
+					to_chat(xeno, SPAN_XENOANNOUNCE("Your carapace rattles with RAGE. You are all that remains of the hive! Go out fighting, kill them all!"))
+					if(!TIMER_COOLDOWN_CHECK(xeno, LAST_XENO_HEAL_COOLDOWN))
+						xeno.rejuvenate()
+						TIMER_COOLDOWN_START(xeno, LAST_XENO_HEAL_COOLDOWN, 10 MINUTES)
+					if(!isqueen(xeno))
+						xeno.can_heal = FALSE
+
+				// Tell the ghosts she is the last one
+				notify_ghosts(header = "Last Xenomorph", message = "There is only one Xenomorph left: [xeno.name].", source = xeno, action = NOTIFY_ORBIT)
+
+				// Survive: Release the queen if not already done
+				if(istype(SSticker.mode, /datum/game_mode/survive))
 					var/datum/game_mode/survive/game_mode = SSticker.mode
 					game_mode.release_the_queen()
+			else if(num_xenos <= 4 && istype(SSticker.mode, /datum/game_mode/survive))
+				var/datum/game_mode/survive/game_mode = SSticker.mode
+				game_mode.release_the_queen()
 
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_XENO_DEATH, src, gibbed)
 	give_action(src, /datum/action/ghost/xeno)
+
+/// This is called midway in death if !should_block_game_interaction to handle things like caste specific sfx
+/// This should generally NOT call parent unless you want the base sfx
+/mob/living/carbon/xenomorph/proc/handle_death(cause, gibbed)
+	if(hivenumber == XENO_HIVE_PATHOGEN)
+		playsound(loc,"pathogen_death", 25, TRUE)
+	else
+		playsound(loc, pick('sound/voice/alien_death.ogg','sound/voice/alien_death2.ogg'), 25, 1)
 
 /mob/living/carbon/xenomorph/gib(datum/cause_data/cause = create_cause_data("gibbing", src))
 	var/no_remains

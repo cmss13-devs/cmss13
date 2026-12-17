@@ -43,6 +43,10 @@
 	var/automated_delay
 	var/automated_timer
 	var/datum/cas_signal/paradrop_signal
+	var/obj/structure/machinery/computer/paradrop_console
+	var/paradrop_door_timer
+	var/forward_base_lz
+	var/obj/structure/machinery/computer/shuttle/dropship/flight/forward_base_console
 	var/faction = FACTION_MARINE
 	var/list/obj_shuttle_contents = list()
 
@@ -148,6 +152,41 @@
 	var/obj/docking_port/stationary/docked_at = get_docked()
 	SSshuttle.moveShuttle(src.id, docked_at.id, TRUE)
 
+/obj/docking_port/mobile/marine_dropship/proc/lock_paradrop_target(datum/cas_signal/target_signal, obj/structure/machinery/computer/source_console, obj/structure/dropship_equipment/paradrop_system/paradrop_system)
+	paradrop_signal = target_signal
+	paradrop_console = source_console
+	paradrop_system?.on_signal_lock()
+	paradrop_door_timer = addtimer(CALLBACK(src, PROC_REF(open_paradrop_doors)), 2 SECONDS, TIMER_STOPPABLE)
+	RegisterSignal(paradrop_signal, COMSIG_PARENT_QDELETING, PROC_REF(clear_paradrop_target))
+	RegisterSignal(src, COMSIG_SHUTTLE_SETMODE, PROC_REF(clear_paradrop_target))
+
+/obj/docking_port/mobile/marine_dropship/proc/open_paradrop_doors()
+	paradrop_door_timer = null
+	if(!paradrop_signal || mode != SHUTTLE_CALL)
+		return
+	door_control.control_doors("force-unlock", "all", TRUE)
+
+/obj/docking_port/mobile/marine_dropship/proc/clear_paradrop_target()
+	SIGNAL_HANDLER
+	if(!paradrop_signal)
+		return
+	deltimer(paradrop_door_timer)
+	paradrop_door_timer = null
+	if(multiz_ship)
+		for(var/direction in door_control.door_controllers)
+			var/datum/door_controller/single/controller = door_control.door_controllers[direction]
+			controller.control_doors(controller.is_ramp ? "force-lock-launch" : "force-lock", TRUE)
+	else
+		door_control.control_doors("force-lock", "all", TRUE)
+	paradrop_console?.visible_message(SPAN_WARNING("[paradrop_console] displays an alert as it loses the paradrop target."))
+	for(var/obj/structure/dropship_equipment/paradrop_system/paradrop_system in equipments)
+		paradrop_system.visible_message(SPAN_WARNING("[paradrop_system] displays an alert as it loses the paradrop target."))
+		paradrop_system.on_signal_lost()
+	UnregisterSignal(paradrop_signal, COMSIG_PARENT_QDELETING)
+	UnregisterSignal(src, COMSIG_SHUTTLE_SETMODE)
+	paradrop_signal = null
+	paradrop_console = null
+
 /// Installed transport firemission capability.
 /obj/docking_port/mobile/marine_dropship/proc/has_transport_firemission_computer()
 	var/obj/structure/dropship_equipment/adv_comp/avionic/computer = locate() in equipments
@@ -188,11 +227,43 @@
 /obj/docking_port/mobile/marine_dropship/canMove()
 	if(SShijack.withdrawal_end_time && is_mainship_level(z) && !withdrawal_launch_override)
 		return FALSE
-	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && is_ground_level(z))
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && is_ground_level(z) && !forward_base_lz)
 		var/datum/hive_status/main_hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 		if(main_hive.see_humans_on_tacmap)
 			return FALSE
 	return ..()
+
+/obj/docking_port/mobile/marine_dropship/proc/start_forward_base_holding(obj/structure/machinery/computer/shuttle/dropship/flight/primary)
+	var/obj/docking_port/stationary/launch_dock = get_docked()
+	if(!launch_dock || !is_ground_level(z) || is_hijacked || forward_base_lz || !(mode in list(SHUTTLE_IDLE, SHUTTLE_RECHARGING)) || SSshuttle.lockdown)
+		return FALSE
+	forward_base_lz = launch_dock.id
+	forward_base_console = primary
+	automated_hangar_id = null
+	automated_lz_id = null
+	automated_delay = null
+	destination = null
+	set_mode(SHUTTLE_IGNITING)
+	on_ignition()
+	setTimer(ignitionTime)
+	return TRUE
+
+/obj/docking_port/mobile/marine_dropship/proc/return_from_forward_base_holding()
+	if(!forward_base_lz)
+		return FALSE
+	var/obj/docking_port/stationary/return_dock = SSshuttle.getDock(forward_base_lz)
+	if(!return_dock)
+		return FALSE
+	if(!is_reserved_level(z))
+		forward_base_lz = null
+		forward_base_console = null
+		set_idle()
+		return TRUE
+	if(!check_dock(return_dock, TRUE) || SSshuttle.moveShuttle(id, forward_base_lz, TRUE) != DOCKING_SUCCESS)
+		return FALSE
+	forward_base_lz = null
+	forward_base_console = null
+	return TRUE
 
 /obj/docking_port/mobile/marine_dropship/enterTransit()
 	. = ..()
@@ -453,11 +524,6 @@
 
 /obj/docking_port/stationary/marine_dropship/Destroy()
 	. = ..()
-	for(var/obj/structure/machinery/landinglight/light in landing_lights)
-		light.linked_port = null
-	if(landing_lights)
-		landing_lights.Cut()
-	landing_lights = null // We didn't make them, so lets leave them
 	for(var/obj/structure/machinery/computer/shuttle/dropship/flight/flight_console in GLOB.machines)
 		flight_console.compatible_landing_zones -= src
 
@@ -523,6 +589,22 @@
 	name = "LZ2 Landing Zone"
 	id = DROPSHIP_LZ2
 	auto_open = TRUE
+
+/obj/docking_port/stationary/marine_dropship/multiz
+	width = 17
+	height = 24
+	dwidth = 8
+	dheight = 12
+	multiz_ship = TRUE
+	auto_open = TRUE
+
+/obj/docking_port/stationary/marine_dropship/multiz/lz1
+	name = "LZ1 Landing Zone"
+	id = DROPSHIP_LZ1
+
+/obj/docking_port/stationary/marine_dropship/multiz/lz2
+	name = "LZ2 Landing Zone"
+	id = DROPSHIP_LZ2
 
 /obj/docking_port/stationary/marine_dropship/almayer_hangar_1
 	name = "Almayer Hangar bay 1"

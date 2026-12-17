@@ -105,6 +105,10 @@
 
 	AddComponent(/datum/component/footstep, 4, 25, 11, 2, "alien_footstep_medium")
 
+/mob/living/carbon/xenomorph/abberation/handle_death(cause, gibbed)
+	. = ..()
+	playsound(loc,"aberration_death", 25, TRUE)
+
 /mob/living/carbon/xenomorph/aberration/gib(datum/cause_data/cause = create_cause_data("gibbing", src))
 	death(cause, gibbed = TRUE)
 

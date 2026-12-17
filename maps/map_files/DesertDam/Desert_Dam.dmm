@@ -1762,9 +1762,9 @@
 /turf/open/floor/darkyellow2,
 /area/desert_dam/interior/dam_interior/control_room)
 "aft" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
-/turf/open/desert/rock,
-/area/desert_dam/interior/caves/west_caves)
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
+/turf/open_space,
+/area/sky)
 "afu" = (
 /obj/structure/surface/table,
 /obj/item/paper{
@@ -2505,9 +2505,9 @@
 /turf/open/floor/prison/bright_clean/southwest,
 /area/desert_dam/interior/dam_interior/break_room/upper)
 "ahJ" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
-/turf/open/desert/rock/deep/rock3,
-/area/desert_dam/interior/caves/west_caves)
+/obj/docking_port/stationary/marine_dropship/multiz/lz1,
+/turf/open_space,
+/area/sky)
 "ahK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/surface/table,
@@ -10410,6 +10410,10 @@
 /obj/structure/closet/crate/foodcart,
 /turf/open/floor/prison/blue/west,
 /area/desert_dam/building/administration/gate)
+"aGE" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
+/turf/open/desert/rock,
+/area/desert_dam/interior/caves/west_caves)
 "aGF" = (
 /obj/item/card/id/visa{
 	desc = "A United Americas entry visa. A rare commodity out here on the rim.";
@@ -14923,6 +14927,10 @@
 /obj/structure/platform/metal/kutjevo_smooth_immune/east,
 /turf/open/floor/almayer_hull,
 /area/desert_dam/building/medical/stairwell/north)
+"aUZ" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
+/turf/open/desert/rock/deep/rock3,
+/area/desert_dam/interior/caves/west_caves)
 "aVb" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -25549,10 +25557,6 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/asphalt/cement,
 /area/desert_dam/interior/dam_interior/northwestern_tunnel)
-"cbN" = (
-/obj/docking_port/stationary/marine_dropship/lz2,
-/turf/open/floor/plating,
-/area/desert_dam/exterior/landing_pad_two)
 "cbO" = (
 /obj/structure/desertdam/decals/road_edge{
 	icon_state = "road_edge_decal3"
@@ -79896,10 +79900,6 @@
 	},
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached9,
 /area/desert_dam/exterior/landing_pad_two)
-"xnl" = (
-/obj/docking_port/stationary/marine_dropship/lz1,
-/turf/open/floor/plating,
-/area/desert_dam/exterior/landing_pad_one)
 "xnr" = (
 /obj/structure/prop/hybrisa/xenobiology/small/hugger,
 /turf/open/floor/prison/darkpurple2/southwest,
@@ -94427,7 +94427,7 @@ rfS
 aZa
 acl
 acl
-aft
+aGE
 aEp
 aem
 rfS
@@ -96538,7 +96538,7 @@ acl
 acl
 acl
 acl
-aft
+aGE
 acl
 acl
 aEn
@@ -96759,7 +96759,7 @@ rfS
 rfS
 rfS
 aem
-ahJ
+aUZ
 aEy
 acl
 acl
@@ -96788,7 +96788,7 @@ acl
 acl
 acl
 aYW
-aft
+aGE
 acl
 aEp
 aem
@@ -100760,7 +100760,7 @@ rfS
 rfS
 acl
 acl
-aft
+aGE
 acl
 acl
 aEw
@@ -144861,7 +144861,7 @@ dyZ
 dyZ
 dyZ
 dyZ
-cbN
+dyZ
 dyZ
 dyZ
 dyZ
@@ -147723,7 +147723,7 @@ lpi
 lpi
 lpi
 lpi
-xnl
+lpi
 lpi
 lpi
 lpi
@@ -202192,7 +202192,7 @@ ipW
 ipW
 ipW
 ipW
-ipW
+aft
 ipW
 ipW
 ipW
@@ -205054,7 +205054,7 @@ ipW
 ipW
 ipW
 ipW
-ipW
+ahJ
 ipW
 ipW
 ipW

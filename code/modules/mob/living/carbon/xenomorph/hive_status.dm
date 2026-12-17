@@ -33,7 +33,7 @@
 	var/list/free_slots = list(
 		/datum/caste_datum/burrower = 1,
 		/datum/caste_datum/hivelord = 1,
-		/datum/caste_datum/carrier = 1
+		/datum/caste_datum/carrier = 1,
 	)
 	/// Assoc list of slots currently used by specific castes (for calculating free_slot usage)
 	var/list/used_slots = list()
@@ -92,7 +92,7 @@
 		XENO_STRUCTURE_CLUSTER = /datum/construction_template/xenomorph/cluster,
 		XENO_STRUCTURE_EGGMORPH = /datum/construction_template/xenomorph/eggmorph,
 		XENO_STRUCTURE_RECOVERY = /datum/construction_template/xenomorph/recovery,
-		XENO_STRUCTURE_PLASMA_TREE = /datum/construction_template/xenomorph/plasma_tree
+		XENO_STRUCTURE_PLASMA_TREE = /datum/construction_template/xenomorph/plasma_tree,
 	)
 
 	var/list/list/hive_structures = list() //Stringref list of structures that have been built
@@ -518,7 +518,7 @@
 		list(XENO_CASTE_LARVA = 0, XENO_CASTE_QUEEN = 0),
 		list(XENO_CASTE_DRONE = 0, XENO_CASTE_RUNNER = 0, XENO_CASTE_SENTINEL = 0, XENO_CASTE_DEFENDER = 0),
 		list(XENO_CASTE_HIVELORD = 0, XENO_CASTE_BURROWER = 0, XENO_CASTE_CARRIER = 0, XENO_CASTE_LURKER = 0, XENO_CASTE_SPITTER = 0, XENO_CASTE_WARRIOR = 0),
-		list(XENO_CASTE_BOILER = 0, XENO_CASTE_CRUSHER = 0, XENO_CASTE_PRAETORIAN = 0, XENO_CASTE_RAVAGER = 0, XENO_CASTE_DESPOILER = 0)
+		list(XENO_CASTE_BOILER = 0, XENO_CASTE_CRUSHER = 0, XENO_CASTE_PRAETORIAN = 0, XENO_CASTE_RAVAGER = 0, XENO_CASTE_DESPOILER = 0),
 	)
 
 	for(var/mob/living/carbon/xenomorph/xeno as anything in totalXenos)
@@ -554,10 +554,10 @@
 /datum/hive_status/proc/get_xeno_icons()
 	// Must match hardcoded xeno counts order.
 	var/list/xeno_icons = list(
-		list(XENO_CASTE_LARVA = "", XENO_CASTE_QUEEN = "", XENO_CASTE_PREDALIEN_LARVA = "", XENO_CASTE_HELLHOUND = "", PATHOGEN_CREATURE_BURSTER = "", PATHOGEN_CREATURE_POPPER = "", PATHOGEN_CREATURE_ABER_BURSTER = "", PATHOGEN_CREATURE_ARCHON = ""),
+		list(XENO_CASTE_LARVA = "", XENO_CASTE_QUEEN = "", XENO_CASTE_PREDALIEN_LARVA = "", XENO_CASTE_HELLHOUND = "", PATHOGEN_CREATURE_BURSTER = "", PATHOGEN_CREATURE_POPPER = "", PATHOGEN_CREATURE_ABER_BURSTER = "", PATHOGEN_CREATURE_ARCHON = "",),
 		list(XENO_CASTE_DRONE = "", XENO_CASTE_RUNNER = "", XENO_CASTE_SENTINEL = "", XENO_CASTE_DEFENDER = "", XENO_CASTE_PREDALIEN = "", PATHOGEN_CREATURE_SPRINTER = "", PATHOGEN_CREATURE_NEOPHYTE = "", PATHOGEN_CREATURE_ABERRATION = ""),
 		list(XENO_CASTE_HIVELORD = "", XENO_CASTE_BURROWER = "", XENO_CASTE_CARRIER = "", XENO_CASTE_LURKER = "", XENO_CASTE_SPITTER = "", XENO_CASTE_WARRIOR = "", PATHOGEN_CREATURE_NEOMORPH = "", PATHOGEN_CREATURE_BLIGHT = ""),
-		list(XENO_CASTE_BOILER = "", XENO_CASTE_CRUSHER = "", XENO_CASTE_PRAETORIAN = "", XENO_CASTE_RAVAGER = "", XENO_CASTE_DESPOILER = "", PATHOGEN_CREATURE_CONDITOR = "", PATHOGEN_CREATURE_BRUTE = "", PATHOGEN_CREATURE_VENATOR = "", PATHOGEN_CREATURE_HARBINGER = "")
+		list(XENO_CASTE_BOILER = "", XENO_CASTE_CRUSHER = "", XENO_CASTE_PRAETORIAN = "", XENO_CASTE_RAVAGER = "", XENO_CASTE_DESPOILER = "", PATHOGEN_CREATURE_CONDITOR = "", PATHOGEN_CREATURE_BRUTE = "", PATHOGEN_CREATURE_VENATOR = "", PATHOGEN_CREATURE_HARBINGER = ""),
 	)
 
 	for(var/caste in GLOB.xeno_datum_list)
@@ -1704,7 +1704,7 @@
 	addtimer(CALLBACK(src, PROC_REF(handle_defectors), faction), 11 SECONDS)
 
 /datum/hive_status/corrupted/proc/give_defection_choice(mob/living/carbon/xenomorph/xeno, faction)
-	if(tgui_alert(xeno, "Our Queen has broken the alliance with the [faction]. The device inside our carapace begins to suppress our connection with the Hive. Do we remove it and follow the Queen?", "Alliance broken!", list("Obey the Queen", "Obey the talls"), 10 SECONDS) == "Obey the talls")
+	if(tgui_alert(xeno, "Our Queen has broken the alliance with \the [faction]. The device inside our carapace begins to suppress our connection with the Hive. Do we remove it and follow the Queen?", "Alliance broken!", list("Obey the Queen", "Obey the talls"), 10 SECONDS) == "Obey the talls")
 		if(!xeno.iff_tag)
 			to_chat(xeno, SPAN_XENOWARNING("It's too late now. The device is gone and our service to the Queen continues."))
 			return
@@ -1883,6 +1883,8 @@
 			if(is_forward_base)
 				var/turf/human_turf = get_turf(cur_human)
 				if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
+					continue
+				if(SSticker.mode.is_holding(cur_human))
 					continue
 			else if(!survive_mode)
 				if(!is_mainship_level(cur_human.z)) // This doesn't detect lockers or vans

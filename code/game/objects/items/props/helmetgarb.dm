@@ -527,6 +527,7 @@
 	name = "\improper M5 integrated gasmask"
 	desc = "The USCM had its funding pulled for these when it became apparent that not every deployed enlisted was wearing a helmet 24/7; much to the bafflement of UA High Command."
 	icon_state = "gasmask"
+	var/filter_durability = 10
 	item_icons = list(
 		WEAR_AS_GARB = 'icons/mob/humans/onmob/clothing/helmet_garb/visors.dmi',
 	)
@@ -542,6 +543,7 @@
 
 	helmet_item.flags_inventory |= BLOCKGASEFFECT
 	helmet_item.flags_inv_hide |= HIDEFACE
+	helmet_item.filter_durability = filter_durability
 
 /obj/item/prop/helmetgarb/helmet_gasmask/on_exit_storage(obj/item/storage/internal/helmet_internal_inventory)
 	..()
@@ -554,6 +556,7 @@
 
 	helmet_item.flags_inventory &= ~(BLOCKGASEFFECT)
 	helmet_item.flags_inv_hide &= ~(HIDEFACE)
+	filter_durability = helmet_item.filter_durability
 
 /obj/item/prop/helmetgarb/trimmed_wire
 	name = "trimmed barbed wire"

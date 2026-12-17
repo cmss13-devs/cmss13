@@ -299,21 +299,23 @@
 
 	inhaling = TRUE
 
-	var/obj/item/mask = human_passer.wear_mask
-	var/obj/item/helmet = human_passer.head
+	var/obj/item/clothing/mask/mask = human_passer.wear_mask
+	var/obj/item/clothing/head/helmet = human_passer.head
 	if(mask && !forced)
 		if(mask.flags_inventory & SPOREPROOF)
 			inhaling = FALSE
 			return FALSE
-		if(prob(80) && (mask.flags_inventory & BLOCKGASEFFECT))
+		if((mask.flags_inventory & BLOCKGASEFFECT) && mask.filter_durability > 0)
 			inhaling = FALSE
+			mask.reduce_filter_durability(1, human_passer)
 			return FALSE
 	if(helmet && !forced)
 		if(helmet.flags_inventory & SPOREPROOF)
 			inhaling = FALSE
 			return FALSE
-		if(prob(80) && (helmet.flags_inventory & BLOCKGASEFFECT))
+		if((helmet.flags_inventory & BLOCKGASEFFECT) && helmet.filter_durability > 0)
 			inhaling = FALSE
+			helmet.reduce_filter_durability(1, human_passer)
 			return FALSE
 
 	var/embryos = 0

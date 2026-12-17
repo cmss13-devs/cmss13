@@ -422,6 +422,7 @@
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/masks_righthand.dmi',
 	)
 	var/anti_hug = 0
+	var/filter_durability = 0 //for pathogen spore infection
 
 /obj/item/clothing/mask/update_clothing_icon()
 	if (ismob(src.loc))
@@ -490,6 +491,13 @@
 			to_chat(C, SPAN_NOTICE("You don't have a[breathes=="oxygen" ? "n oxygen" : addtext(" ",breathes)] tank."))
 	return TRUE
 
+/obj/item/clothing/mask/proc/reduce_filter_durability(amount, wearer = null)
+	filter_durability -= amount
+	if(filter_durability <= 0)
+		filter_durability = 0
+
+		if(!isnull(wearer))
+			to_chat(wearer, SPAN_BOLDWARNING("The filter on your mask has stopped working!"))
 
 //some gas masks modify the air that you breathe in.
 /obj/item/clothing/mask/proc/filter_air(list/air_info)

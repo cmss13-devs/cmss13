@@ -28,7 +28,8 @@
 	armor_internaldamage = CLOTHING_ARMOR_NONE
 	siemens_coefficient = 0.9
 	vision_impair = VISION_IMPAIR_NONE
-	var/gas_filter_strength = 1 //For gas mask filters
+	filter_durability = 10
+	var/gas_filter_strength = 1 //For gas mask filters, unrelated to filter_durability (which is for pathogen spores only)
 	var/list/filtered_gases = list("phoron", "sleeping_agent", "carbon_dioxide")
 
 /obj/item/clothing/mask/gas/kutjevo

@@ -72,8 +72,8 @@
 	set desc = "Force-toggle a pathogen round for the round type."
 	set category = "Server.Round"
 
-	if(GLOB.master_mode != "Distress Signal")
-		to_chat(usr, SPAN_WARNING("You cannot toggle Pathogen round when the mode is not distress."))
+	if(GLOB.master_mode != GAMEMODE_DISTRESS_SIGNAL && GLOB.master_mode != GAMEMODE_FORWARD_BASE)
+		to_chat(usr, SPAN_WARNING("You cannot toggle Pathogen round when the mode is not distress or forward base."))
 		return FALSE
 	if(SSticker.current_state > GAME_STATE_PREGAME)
 		to_chat(usr, SPAN_WARNING("You cannot toggle Pathogen when the round has already started."))

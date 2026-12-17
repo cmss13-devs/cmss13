@@ -76,7 +76,7 @@
 
 	if(!name)
 		name = ""
-	mugshot_name.maptext = "<span class='langchat' style=font-size:6px;text-align:center>[name]</span>"
+	mugshot_name.maptext = "<span class='langchat' style='font-size:6px; color: [COLOR_HUD_BLUE]; text-align:center;'>[name]</span>"
 
 	holding_movable.overlays += mugshot_name
 

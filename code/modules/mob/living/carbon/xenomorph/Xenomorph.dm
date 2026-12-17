@@ -44,7 +44,23 @@
 	hand = 1 //Make right hand active by default. 0 is left hand, mob defines it as null normally
 	see_in_dark = 12
 	see_invisible = SEE_INVISIBLE_LIVING
-	hud_possible = list(HEALTH_HUD_XENO, PLASMA_HUD, SPECIAL_HUD, PHEROMONE_HUD, QUEEN_OVERWATCH_HUD, ARMOR_HUD_XENO, XENO_STATUS_HUD, XENO_BANISHED_HUD, XENO_HOSTILE_ACID, XENO_HOSTILE_SLOW, XENO_HOSTILE_TAG, XENO_HOSTILE_TAG_SPREAD, XENO_HOSTILE_FREEZE, HUNTER_HUD, NEW_PLAYER_HUD)
+	hud_possible = list(
+		HEALTH_HUD_XENO,
+		PLASMA_HUD,
+		SPECIAL_HUD,
+		PHEROMONE_HUD,
+		QUEEN_OVERWATCH_HUD,
+		ARMOR_HUD_XENO,
+		XENO_STATUS_HUD,
+		XENO_BANISHED_HUD,
+		XENO_HOSTILE_ACID,
+		XENO_HOSTILE_SLOW,
+		XENO_HOSTILE_TAG,
+		XENO_HOSTILE_TAG_SPREAD,
+		XENO_HOSTILE_FREEZE,
+		HUNTER_HUD,
+		NEW_PLAYER_HUD,
+		)
 	unacidable = TRUE
 	rebounds = TRUE
 	faction = FACTION_XENOMORPH
@@ -379,8 +395,6 @@
 
 	var/atom/movable/vis_obj/wound_icon_holder
 	var/atom/movable/vis_obj/xeno_pack/backpack_icon_holder
-	/// If TRUE, the xeno cannot slash anything
-	var/cannot_slash = FALSE
 	/// The world.time when the xeno was created. Carries over between strains and evolving
 	var/creation_time = 0
 

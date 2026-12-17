@@ -2482,17 +2482,6 @@
 /obj/effect/landmark/start/marine/medic/bravo,
 /turf/open/floor/almayer/plate,
 /area/forward_base/lv624/preps/corpsman/cryo)
-"hx" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	id = "lv624-fb-hangar";
-	name = "LZ2: Forward Base Landing Pad";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
-	},
-/turf/open/floor/plating,
-/area/forward_base/lv624/landing_zones/lz2)
 "hy" = (
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/gm/river,
@@ -2717,6 +2706,13 @@
 	},
 /obj/structure/disposalpipe/up/almayer{
 	dir = 4
+	},
+/obj/item/reagent_container/food/condiment/hotsauce/sriracha,
+/obj/item/reagent_container/food/condiment/hotsauce/tabasco{
+	pixel_x = 10
+	},
+/obj/item/reagent_container/food/condiment/hotsauce/franks/macho{
+	pixel_x = -10
 	},
 /turf/open/floor/almayer/green/west,
 /area/forward_base/lv624/living/cafeteria)
@@ -8608,6 +8604,13 @@
 /obj/structure/flora/jungle/vines/heavy,
 /turf/closed/wall/almayer/outer/internal,
 /area/forward_base/lv624/brig)
+"xp" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	id = "lv624-fb-hangar";
+	name = "LZ2: Forward Base Landing Pad"
+	},
+/turf/open_space,
+/area/template_noop)
 "xq" = (
 /obj/structure/flora/grass/tallgrass/jungle/corner{
 	dir = 10
@@ -23409,7 +23412,7 @@ pV
 pV
 pV
 pV
-hx
+pV
 pV
 pV
 pV
@@ -62610,7 +62613,7 @@ aa
 aa
 aa
 aa
-aa
+xp
 aa
 aa
 aa

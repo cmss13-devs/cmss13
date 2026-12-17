@@ -69,7 +69,10 @@
 #define TOGGLE_WIELD_ASSIST (1<<22)
 ///Toggles the visibility of moving mouths
 #define TOGGLE_MOVING_MOUTHS (1<<23)
+/// Toggle alt screenshake (Daze, slow, inability to shoot, slash, or use abilities)
+#define TOGGLE_ALT_SCREENSHAKE (1<<24)
 
+// oh no!!!!!!
 // NOTE: Don't add flags past 1<<23, it'll break things due to BYOND limitations.
 //=================================================
 

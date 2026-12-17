@@ -203,7 +203,6 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 			if(!is_mainship_level(mob_receiver.z))
 				if(SSradio.faction_coms_clarity[human_owner] < 100)
 					mob_text = stars(text, SSradio.faction_coms_clarity[human_owner])
-			mob_text = "<span style='text-shadow: 0 0 8px #cfcfcf;'>[mob_text]</span>"
-			mob_receiver.play_screen_text("<span class='langchat' style=font-size:24pt;text-align:left valign='top'><u>[uppertext(announcement_title)]:</u></span><br>" + mob_text, new /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot(null, null, owner), override_color)
+			mob_text = "<span style='color: [COLOR_HUD_BLUE]; font-size:12pt;text-shadow: 0 0 2px [COLOR_HUD_BLUE]; font-family: \"Grand9K Pixel\", monospace;'>[mob_text]</span>"
+			mob_receiver.play_screen_text("<span class='langchat' style='color: [COLOR_HUD_BLUE]; font-size:12pt; text-align:left; text-shadow: 0 0 4px [COLOR_HUD_BLUE]; font-family: \"VCR OSD Mono\";'><u>[uppertext(announcement_title)]:</u></span><br>" + mob_text, new /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot(null, null, owner), override_color)
 	notify_ghosts(header = "HUD Message", message = "[human_owner] has given a HUD announcement", source = human_owner, action = NOTIFY_HUMAN_HUD_ORDER, announcement_title = text, portrait_owner = human_owner, override_color_portrait = override_color)
-

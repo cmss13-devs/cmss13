@@ -105,7 +105,7 @@
 	else
 		mugshot.appearance = mugshottee.appearance
 	mugshot.pixel_x = image_to_play_offset_x + 17
-	mugshot.pixel_y = image_to_play_offset_y //scale shittery meant this didn't line up exactly without the 2
+	mugshot.pixel_y = image_to_play_offset_y + 1 //scale shittery meant this didn't line up exactly without the 2
 	mugshot.layer = layer+0.1
 	mugshot.plane = plane
 	var/matrix/matrix_copy = new
@@ -153,7 +153,7 @@
 		else
 			nametouse = "UNKNOWN"
 		user_name = trim(mugshottee.comm_title + " " + nametouse)
-	mugshot_name.maptext = "<span class='langchat' style=font-size:6px;text-align:center>[user_name]</span>"
+	mugshot_name.maptext = "<span class='langchat' style='font-size:6px; color: [COLOR_HUD_BLUE]; text-align:center;'>[user_name]</span>"
 
 	holding_movable.overlays += mugshot_name
 

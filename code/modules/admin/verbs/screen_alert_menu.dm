@@ -56,6 +56,7 @@
 	var/text = tgui_input_text(src, "Enter the body text for the screen alert.", title = "Announcement Body", multiline = TRUE, encode = FALSE)
 	if(!text)
 		return
+	text = "<span style='color: [COLOR_HUD_BLUE]; font-size:12pt;text-shadow: 0 0 2px [COLOR_HUD_BLUE]; font-family: \"Grand9K Pixel\", monospace;'>[text]</span>"
 	if(alert_type == "Portrait")
 		name = tgui_input_text(src, "Enter the name to be put inside the portrait.", title = "Name")
 	var/title = tgui_input_text(src, "Enter the title of the screen alert. Leave blank for the default title.", title = "Announcement Title")
@@ -70,8 +71,8 @@
 	alert_receivers += GLOB.observer_list
 	for(var/mob/mob_receiver in alert_receivers)
 		if(alert_type == "Standard")
-			mob_receiver.play_screen_text("<span class='langchat' style=font-size:16pt;text-align:center valign='top'><u>[uppertext(title)]</u></span><br>" + text, /atom/movable/screen/text/screen_text/command_order)
+			mob_receiver.play_screen_text("<span class='langchat' style='color: [COLOR_HUD_BLUE]; font-size:12pt; text-align:left; text-shadow: 0 0 4px [COLOR_HUD_BLUE]; font-family: \"VCR OSD Mono\";'><u>[uppertext(title)]:</u></span><br>" + text, /atom/movable/screen/text/screen_text/command_order)
 		else
-			mob_receiver.play_screen_text("<span class='langchat' style=font-size:24pt;text-align:left valign='top'><u>[uppertext(title)]</u></span><br>" + text, new /atom/movable/screen/text/screen_text/potrait(null, null, name, icon_choice, icon_choice_state))
+			mob_receiver.play_screen_text("<span class='langchat' style='color: [COLOR_HUD_BLUE]; font-size:12pt; text-align:left; text-shadow: 0 0 4px [COLOR_HUD_BLUE]; font-family: \"VCR OSD Mono\";'><u>[uppertext(title)]:</u></span><br>" + text, new /atom/movable/screen/text/screen_text/potrait(null, null, name, icon_choice, icon_choice_state))
 	message_admins("[key_name_admin(src)] has made an admin screen alert.")
 	log_admin("[key_name_admin(src)] made an admin screen alert: [text]")

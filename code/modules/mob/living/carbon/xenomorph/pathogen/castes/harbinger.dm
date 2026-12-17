@@ -283,7 +283,7 @@
 		to_chat(stabbing_xeno, SPAN_XENOWARNING("We must be above ground to do this."))
 		return
 
-	if(!stabbing_xeno.check_state() || stabbing_xeno.cannot_slash)
+	if(!stabbing_xeno.check_state())
 		return FALSE
 
 	if(!action_cooldown_check())

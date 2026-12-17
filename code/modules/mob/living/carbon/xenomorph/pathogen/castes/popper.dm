@@ -503,7 +503,7 @@
 		to_chat(patho_owner, SPAN_XENOWARNING("We must be above ground to do this."))
 		return
 
-	if(!patho_owner.check_state() || patho_owner.cannot_slash)
+	if(!patho_owner.check_state())
 		return FALSE
 
 	if(!action_cooldown_check())

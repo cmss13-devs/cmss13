@@ -16,6 +16,19 @@
 	evasion = XENO_EVASION_LOW
 	speed = XENO_SPEED_TIER_5
 
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
+		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
+		/datum/action/xeno_action/onclick/release_haul/pathogen,
+		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/activable/tail_stab/pathogen/tier3,
+		/datum/action/xeno_action/activable/pounce/charge, // Macro 1
+		/datum/action/xeno_action/activable/prae_impale/venator, //Macro 2
+		/datum/action/xeno_action/activable/cyclone, // Macro 3
+		/datum/action/xeno_action/activable/mycotoxin, // Macro 4
+		/datum/action/xeno_action/onclick/pathogen_paralyze, //Macro 5
+	)
+
 	attack_delay = 0
 
 	available_strains = list()
@@ -27,6 +40,8 @@
 
 	heal_resting = 1.4
 	is_intelligent = TRUE
+
+	organ_type = /obj/item/organ/xeno/pathogen/harbinger
 
 	minimap_icon = "harbinger"
 	evolution_allowed = FALSE
@@ -43,19 +58,6 @@
 	pixel_x = -16
 	old_x = -16
 	tier = 3
-	organ_value = 8000
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
-		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
-		/datum/action/xeno_action/onclick/release_haul/pathogen,
-		/datum/action/xeno_action/watch_xeno/pathogen,
-		/datum/action/xeno_action/activable/tail_stab/pathogen/tier3,
-		/datum/action/xeno_action/activable/pounce/charge, // Macro 1
-		/datum/action/xeno_action/activable/prae_impale/venator, //Macro 2
-		/datum/action/xeno_action/activable/cyclone, // Macro 3
-		/datum/action/xeno_action/activable/mycotoxin, // Macro 4
-		/datum/action/xeno_action/onclick/pathogen_paralyze, //Macro 5
-	)
 	claw_type = CLAW_TYPE_VERY_SHARP
 
 	tackle_min = 2
@@ -81,7 +83,12 @@
 	bubble_icon = "pathogenroyal"
 	fire_immunity = FIRE_VULNERABILITY
 
+/obj/item/organ/xeno/pathogen/harbinger
+	icon_state = "m_heart_t3"
+	item_state = "m_heart_t3"
+	research_value = 8000
 
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_TACHYCARDIA
 
 /datum/behavior_delegate/pathogen_base/harbinger
 	name = "Base Harbinger Behavior Delegate"

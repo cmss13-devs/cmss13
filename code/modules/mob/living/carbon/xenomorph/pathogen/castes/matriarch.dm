@@ -13,35 +13,6 @@
 	evasion = XENO_EVASION_LOW
 	speed = XENO_SPEED_TIER_1
 
-	attack_delay = 0
-
-	available_strains = list()
-	behavior_delegate_type = /datum/behavior_delegate/pathogen_base/matriarch
-
-	deevolves_to = list()
-	caste_desc = "Fury and death..."
-	evolves_to = list()
-	can_be_revived = FALSE
-
-	fire_vulnerability_mult = FIRE_MULTIPLIER_LOW
-	heal_resting = 1.4
-	is_intelligent = TRUE
-
-	minimap_icon = "matriarch"
-	evolution_allowed = FALSE
-	royal_caste = TRUE
-
-/mob/living/carbon/xenomorph/matriarch
-	caste_type = PATHOGEN_CREATURE_MATRIARCH
-	name = PATHOGEN_CREATURE_MATRIARCH
-	desc = "Nothing will survive..."
-	icon_size = 64
-	icon_state = "Matriarch Walking"
-	plasma_types = list()
-	pixel_x = -29
-	old_x = -29
-	tier = 4
-	organ_value = 50000
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
 		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
@@ -58,6 +29,37 @@
 		/datum/action/xeno_action/onclick/pathogen_paralyze, //Macro 5
 		/datum/action/xeno_action/onclick/blight_wave, // Screech Macro
 	)
+
+	attack_delay = 0
+
+	available_strains = list()
+	behavior_delegate_type = /datum/behavior_delegate/pathogen_base/matriarch
+
+	deevolves_to = list()
+	caste_desc = "Fury and death..."
+	evolves_to = list()
+	can_be_revived = FALSE
+
+	fire_vulnerability_mult = FIRE_MULTIPLIER_LOW
+	heal_resting = 1.4
+	is_intelligent = TRUE
+
+	organ_type = /obj/item/organ/xeno/pathogen/matriarch
+
+	minimap_icon = "matriarch"
+	evolution_allowed = FALSE
+	royal_caste = TRUE
+
+/mob/living/carbon/xenomorph/matriarch
+	caste_type = PATHOGEN_CREATURE_MATRIARCH
+	name = PATHOGEN_CREATURE_MATRIARCH
+	desc = "Nothing will survive..."
+	icon_size = 64
+	icon_state = "Matriarch Walking"
+	plasma_types = list()
+	pixel_x = -29
+	old_x = -29
+	tier = 4
 	claw_type = CLAW_TYPE_VERY_SHARP
 
 	tackle_min = 2
@@ -86,6 +88,13 @@
 	counts_for_slots = FALSE
 	aura_strength = 5
 	langchat_height = 64
+
+/obj/item/organ/xeno/pathogen/matriarch
+	icon_state = "m_heart_t4"
+	item_state = "m_heart_t4"
+	research_value = 50000
+
+	xeno_organ_flags = XENO_ORGAN_ROYAL|XENO_ORGAN_HARDENED|XENO_ORGAN_TACHYCARDIA|XENO_ORGAN_ACID|XENO_ORGAN_SUPPORT
 
 /mob/living/carbon/xenomorph/matriarch/Initialize()
 	. = ..()

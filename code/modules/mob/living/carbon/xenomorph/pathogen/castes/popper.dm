@@ -13,6 +13,17 @@
 	evasion = XENO_EVASION_LOW
 	speed = XENO_SPEED_TIER_7
 
+	base_actions = list(
+		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
+		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/onclick/emit_pheromones/pathogen,
+		/datum/action/xeno_action/onclick/plant_weeds/pathogen/macro_one, //first macro
+		/datum/action/xeno_action/onclick/choose_resin/pathogen, //second macro
+		/datum/action/xeno_action/activable/secrete_resin/pathogen, //third macro
+		/datum/action/xeno_action/onclick/place_spore_sac/fatal, // fourth macro
+		/datum/action/xeno_action/activable/direct_spore_infect,
+	)
+
 	attack_delay = 2
 
 	available_strains = list()
@@ -24,6 +35,8 @@
 
 	heal_resting = 1
 	max_build_dist = 1
+
+	organ_type = null
 
 	minimap_icon = "popper"
 
@@ -41,17 +54,6 @@
 	tier = 0
 	base_pixel_x = 0
 	base_pixel_y = -20
-	organ_value = 0
-	base_actions = list(
-		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
-		/datum/action/xeno_action/watch_xeno/pathogen,
-		/datum/action/xeno_action/onclick/emit_pheromones/pathogen,
-		/datum/action/xeno_action/onclick/plant_weeds/pathogen/macro_one, //first macro
-		/datum/action/xeno_action/onclick/choose_resin/pathogen, //second macro
-		/datum/action/xeno_action/activable/secrete_resin/pathogen, //third macro
-		/datum/action/xeno_action/onclick/place_spore_sac/fatal, // fourth macro
-		/datum/action/xeno_action/activable/direct_spore_infect,
-	)
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)

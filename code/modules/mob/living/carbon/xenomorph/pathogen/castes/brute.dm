@@ -13,6 +13,18 @@
 	evasion = XENO_EVASION_NONE
 	speed = XENO_SPEED_TIER_4
 
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
+		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
+		/datum/action/xeno_action/onclick/release_haul/pathogen,
+		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/onclick/emit_pheromones/pathogen,
+		/datum/action/xeno_action/activable/tail_stab/pathogen/tier3/brute,
+		/datum/action/xeno_action/onclick/crusher_stomp/pathogen_brute, // Macro 1
+		/datum/action/xeno_action/activable/oppressor_punch/pathogen, // Macro 2
+		/datum/action/xeno_action/onclick/crusher_shield/pathogen, // Macro 3
+	)
+
 	attack_delay = 0
 
 	available_strains = list()
@@ -23,6 +35,8 @@
 	evolves_to = list()
 
 	heal_resting = 1.2
+
+	organ_type = /obj/item/organ/xeno/pathogen/brute
 
 	minimap_icon = "brute"
 	evolution_allowed = FALSE
@@ -39,18 +53,6 @@
 	pixel_x = -16
 	old_x = -16
 	tier = 3
-	organ_value = 8000
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
-		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
-		/datum/action/xeno_action/onclick/release_haul/pathogen,
-		/datum/action/xeno_action/watch_xeno/pathogen,
-		/datum/action/xeno_action/onclick/emit_pheromones/pathogen,
-		/datum/action/xeno_action/activable/tail_stab/pathogen/tier3/brute,
-		/datum/action/xeno_action/onclick/crusher_stomp/pathogen_brute, // Macro 1
-		/datum/action/xeno_action/activable/oppressor_punch/pathogen, // Macro 2
-		/datum/action/xeno_action/onclick/crusher_shield/pathogen, // Macro 3
-	)
 	claw_type = CLAW_TYPE_VERY_SHARP
 
 	tackle_min = 2
@@ -76,6 +78,13 @@
 	bubble_icon = "pathogenroyal"
 	fire_immunity = FIRE_VULNERABILITY
 	aura_strength = 3
+
+/obj/item/organ/xeno/pathogen/brute
+	icon_state = "m_heart_t3"
+	item_state = "m_heart_t3"
+	research_value = 8000
+
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_HARDENED|XENO_ORGAN_SUPPORT
 
 /mob/living/carbon/xenomorph/brute/Initialize()
 	. = ..()

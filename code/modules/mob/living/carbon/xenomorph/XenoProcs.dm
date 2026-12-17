@@ -621,10 +621,10 @@
 
 /// Called when pulling something to either upgrade the grab or restrain the pulled mob
 /mob/living/carbon/xenomorph/proc/pull_power(obj/item/grab/grab_obj)
-	var/mob/living/carbon/pulled = pulling
+	var/mob/living/carbon/xenomorph/pulled = pulling
 	if(!istype(pulled))
 		return
-	if((xeno.caste_type == PATHOGEN_CREATURE_BURSTER) || (xeno.caste_type == PATHOGEN_CREATURE_POPPER))
+	if((pulled.caste_type == PATHOGEN_CREATURE_BURSTER) || (pulled.caste_type == PATHOGEN_CREATURE_POPPER))
 		return FALSE
 	if(isxeno(pulled) || issynth(pulled))
 		to_chat(src, SPAN_WARNING("That wouldn't serve a purpose."))

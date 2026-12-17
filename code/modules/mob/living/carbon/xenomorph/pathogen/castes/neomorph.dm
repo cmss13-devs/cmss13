@@ -13,6 +13,22 @@
 	evasion = XENO_EVASION_MEDIUM
 	speed = XENO_SPEED_TIER_8
 
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
+		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
+		/datum/action/xeno_action/onclick/release_haul/pathogen,
+		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/onclick/build_tunnel/pathogen,
+		/datum/action/xeno_action/activable/tail_stab/pathogen,
+		/datum/action/xeno_action/activable/place_pathogen_structure/not_primary,
+		/datum/action/xeno_action/onclick/plant_weeds/pathogen/macro_one, // Macro 1
+		/datum/action/xeno_action/activable/pounce/runner/pathogen/neomorph, // Macro 2
+		/datum/action/xeno_action/onclick/choose_resin/pathogen/not_primary,
+		/datum/action/xeno_action/activable/secrete_resin/pathogen, // Macro 3 // Shared macro with Conditor
+		/datum/action/xeno_action/activable/headbite/neomorph, // Macro 4
+		/datum/action/xeno_action/onclick/pathogen_paralyze, //Macro 5
+	)
+
 	attack_delay = 1.5
 
 	available_strains = list()
@@ -25,6 +41,8 @@
 	heal_resting = 1
 	max_build_dist = 1
 	minimum_evolve_time = 10 MINUTES
+
+	organ_type = /obj/item/organ/xeno/pathogen/neomorph
 
 	minimap_icon = "neomorph"
 
@@ -42,22 +60,6 @@
 	pixel_x = -12
 	old_x = -12
 	tier = 2
-	organ_value = 5000
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
-		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
-		/datum/action/xeno_action/onclick/release_haul/pathogen,
-		/datum/action/xeno_action/watch_xeno/pathogen,
-		/datum/action/xeno_action/onclick/build_tunnel/pathogen,
-		/datum/action/xeno_action/activable/tail_stab/pathogen,
-		/datum/action/xeno_action/activable/place_pathogen_structure/not_primary,
-		/datum/action/xeno_action/onclick/plant_weeds/pathogen/macro_one, // Macro 1
-		/datum/action/xeno_action/activable/pounce/runner/pathogen/neomorph, // Macro 2
-		/datum/action/xeno_action/onclick/choose_resin/pathogen/not_primary,
-		/datum/action/xeno_action/activable/secrete_resin/pathogen, // Macro 3 // Shared macro with Conditor
-		/datum/action/xeno_action/activable/headbite/neomorph, // Macro 4
-		/datum/action/xeno_action/onclick/pathogen_paralyze, //Macro 5
-	)
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
@@ -85,6 +87,13 @@
 	acid_blood_damage = 0
 	bubble_icon = "pathogen"
 	fire_immunity = FIRE_VULNERABILITY
+
+/obj/item/organ/xeno/pathogen/neomorph
+	icon_state = "m_heart_t2"
+	item_state = "m_heart_t2"
+	research_value = 5000
+
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_SUPPORT
 
 /datum/behavior_delegate/pathogen_base/neomorph
 	name = "Base Neomorph Behavior Delegate"

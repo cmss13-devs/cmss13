@@ -82,10 +82,7 @@
 		stored_sporeclouds = min(max_sporeclouds, stored_sporeclouds + 1)
 
 /obj/effect/alien/resin/special/sporecaster/proc/check_cloud_target()
-	if(!range_bounds)
-		range_bounds = SQUARE(x, y, SPORECASTER_RANGE)
-
-	var/list/targets = SSquadtree.players_in_range(range_bounds, z, QTREE_SCAN_MOBS | QTREE_FILTER_LIVING)
+	var/list/targets = SSmapgrids.get_movables_in_region(z, x - SPORECASTER_RANGE, x + SPORECASTER_RANGE, y - SPORECASTER_RANGE, y + SPORECASTER_RANGE) // this quadtrees replacement kinda sucks
 	if(isnull(targets) || !length(targets))
 		return
 

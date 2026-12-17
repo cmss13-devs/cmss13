@@ -14,6 +14,15 @@
 	speed = XENO_SPEED_TIER_10
 	attack_delay = -4
 
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
+		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
+		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/activable/tail_stab/pathogen,
+		/datum/action/xeno_action/onclick/xenohide/pathogen,
+		/datum/action/xeno_action/activable/pounce/runner/pathogen, // Macro 1
+	)
+
 	available_strains = list()
 	behavior_delegate_type = /datum/behavior_delegate/pathogen_base/bloodburster
 	evolves_to = list(PATHOGEN_CREATURE_SPRINTER, PATHOGEN_CREATURE_NEOPHYTE)
@@ -26,6 +35,8 @@
 	tacklestrength_max = 4
 
 	heal_resting = 1.2
+
+	organ_type = /obj/item/organ/xeno/pathogen/bloodburster
 
 	minimap_icon = "bloodburster"
 
@@ -50,18 +61,9 @@
 	base_pixel_y = -20
 	pull_speed = -0.5
 	viewsize = 9
-	organ_value = 2000
 
 	mob_size = MOB_SIZE_XENO_VERY_SMALL
 
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
-		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
-		/datum/action/xeno_action/watch_xeno/pathogen,
-		/datum/action/xeno_action/activable/tail_stab/pathogen,
-		/datum/action/xeno_action/onclick/xenohide/pathogen,
-		/datum/action/xeno_action/activable/pounce/runner/pathogen, // Macro 1
-	)
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
@@ -86,6 +88,13 @@
 	age = XENO_NO_AGE
 	var/bloody_state = LARVA_STATE_BLOODY
 	var/burrowable = TRUE //Can it be safely burrowed if it has no player?
+
+/obj/item/organ/xeno/pathogen/bloodburster
+	icon_state = "m_heart_t0"
+	item_state = "m_heart_t0"
+	research_value = 2000
+
+	xeno_organ_flags = XENO_ORGAN_WEAK|XENO_ORGAN_TACHYCARDIA
 
 /mob/living/carbon/xenomorph/bloodburster/Life()
 	// Check if no longer bloody or mature

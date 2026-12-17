@@ -2049,7 +2049,6 @@
 		PATHOGEN_STRUCTURE_FOGGER = /datum/construction_template/xenomorph/fogger
 	)
 
-	tacmap_requires_queen_ovi = FALSE
 	var/max_poppers = 8
 	var/matriarch_enabled = FALSE
 	/// Ckey of the player who rolled Queen, so they don't need admin approval.
@@ -2192,7 +2191,7 @@
 
 	return TRUE
 
-/datum/hive_status/pathogen/get_available_hivebuffs()
+/datum/hive_status/pathogen/get_available_hivebuffs(admin)
 	var/list/potential_hivebuffs = subtypesof(/datum/hivebuff)
 
 	// First check if we any pylons which are capable of supporting hivebuffs

@@ -13,6 +13,19 @@
 	evasion = XENO_EVASION_LOW
 	speed = XENO_SPEED_TIER_5
 
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
+		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
+		/datum/action/xeno_action/onclick/release_haul/pathogen,
+		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/activable/tail_stab/pathogen/tier3,
+		/datum/action/xeno_action/activable/venator_abduct, // Macro 1
+		/datum/action/xeno_action/onclick/empower/venator, //Macro 2
+		/datum/action/xeno_action/activable/venator_savage, // Macro 3
+		/datum/action/xeno_action/activable/prae_impale/venator, // Macro 4
+		/datum/action/xeno_action/onclick/pathogen_paralyze, //Macro 5
+	)
+
 	attack_delay = -1
 
 	available_strains = list()
@@ -24,6 +37,8 @@
 
 	heal_resting = 1.4
 	is_intelligent = TRUE
+
+	organ_type = /obj/item/organ/xeno/pathogen/venator
 
 	minimap_icon = "venator"
 	evolution_allowed = FALSE
@@ -40,19 +55,6 @@
 	pixel_x = -8
 	old_x = -8
 	tier = 3
-	organ_value = 8000
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
-		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
-		/datum/action/xeno_action/onclick/release_haul/pathogen,
-		/datum/action/xeno_action/watch_xeno/pathogen,
-		/datum/action/xeno_action/activable/tail_stab/pathogen/tier3,
-		/datum/action/xeno_action/activable/venator_abduct, // Macro 1
-		/datum/action/xeno_action/onclick/empower/venator, //Macro 2
-		/datum/action/xeno_action/activable/venator_savage, // Macro 3
-		/datum/action/xeno_action/activable/prae_impale/venator, // Macro 4
-		/datum/action/xeno_action/onclick/pathogen_paralyze, //Macro 5
-	)
 	claw_type = CLAW_TYPE_VERY_SHARP
 
 	tackle_min = 2
@@ -77,6 +79,13 @@
 	acid_blood_damage = 0
 	bubble_icon = "pathogenroyal"
 	fire_immunity = FIRE_VULNERABILITY
+
+/obj/item/organ/xeno/pathogen/venator
+	icon_state = "m_heart_t3"
+	item_state = "m_heart_t3"
+	research_value = 8000
+
+	xeno_organ_flags = XENO_ORGAN_ROYAL|XENO_ORGAN_TACHYCARDIA
 
 /datum/action/xeno_action/activable/tail_stab/pathogen/tier3
 	name = "Spike Lash"
@@ -206,7 +215,7 @@
 
 		turflist += turf
 		facing = get_dir(turf, atom)
-		telegraph_atom_list += new /obj/effect/xenomorph/xeno_telegraph/abduct_hook(turf, windup)
+		telegraph_atom_list += new /obj/effect/xenomorph/xeno_telegraph/attack/brown/abduct_hook(turf, windup)
 
 	if(!length(turflist))
 		to_chat(abduct_user, SPAN_XENOWARNING("We don't have any room to do our abduction!"))

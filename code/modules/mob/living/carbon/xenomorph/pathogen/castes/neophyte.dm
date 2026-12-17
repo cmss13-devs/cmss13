@@ -13,6 +13,18 @@
 	evasion = XENO_EVASION_MEDIUM
 	speed = XENO_SPEED_NEOPHYTE
 
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
+		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
+		/datum/action/xeno_action/onclick/release_haul/pathogen,
+		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/activable/tail_stab/pathogen,
+		/datum/action/xeno_action/activable/place_pathogen_structure/not_primary,
+		/datum/action/xeno_action/onclick/plant_weeds/pathogen/macro_one, // Macro 1
+		/datum/action/xeno_action/onclick/choose_resin/pathogen/not_primary,
+		/datum/action/xeno_action/activable/secrete_resin/pathogen, // Macro 3 // Shared macro with Conditor
+	)
+
 	attack_delay = 1.5
 
 	available_strains = list()
@@ -25,6 +37,8 @@
 
 	heal_resting = 1
 	max_build_dist = 1
+
+	organ_type = /obj/item/organ/xeno/pathogen/neophyte
 
 	minimap_icon = "neophyte"
 
@@ -42,18 +56,6 @@
 	pixel_x = -12
 	old_x = -12
 	tier = 2
-	organ_value = 5000
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
-		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
-		/datum/action/xeno_action/onclick/release_haul/pathogen,
-		/datum/action/xeno_action/watch_xeno/pathogen,
-		/datum/action/xeno_action/activable/tail_stab/pathogen,
-		/datum/action/xeno_action/activable/place_pathogen_structure/not_primary,
-		/datum/action/xeno_action/onclick/plant_weeds/pathogen/macro_one, // Macro 1
-		/datum/action/xeno_action/onclick/choose_resin/pathogen/not_primary,
-		/datum/action/xeno_action/activable/secrete_resin/pathogen, // Macro 3 // Shared macro with Conditor
-	)
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
@@ -81,6 +83,13 @@
 	acid_blood_damage = 0
 	bubble_icon = "pathogen"
 	fire_immunity = FIRE_VULNERABILITY
+
+/obj/item/organ/xeno/pathogen/neophyte
+	icon_state = "m_heart_t2"
+	item_state = "m_heart_t2"
+	research_value = 5000
+
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_SUPPORT
 
 /datum/behavior_delegate/pathogen_base/neomorph/neophyte
 	name = "Base Neophyte Behavior Delegate"

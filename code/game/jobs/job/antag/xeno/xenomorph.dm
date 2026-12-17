@@ -25,9 +25,9 @@
 	var/mob/living/carbon/human/character = .
 
 	if(GLOB.pathogen_round)
-		transform_to_xeno(H, XENO_HIVE_PATHOGEN)
+		transform_to_xeno(character, XENO_HIVE_PATHOGEN)
 	else
-		transform_to_xeno(H, XENO_HIVE_NORMAL)
+		transform_to_xeno(character, XENO_HIVE_NORMAL)
 
 /datum/job/antag/xenos/proc/transform_to_xeno(mob/living/carbon/human/human_to_transform, hive_index)
 	var/datum/mind/new_xeno = human_to_transform.mind

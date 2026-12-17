@@ -14,6 +14,20 @@
 	speed = XENO_SPEED_RUNNER
 	attack_delay = -3
 
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
+		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
+		/datum/action/xeno_action/onclick/release_haul/pathogen,
+		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/activable/tail_stab/pathogen,
+		/datum/action/xeno_action/onclick/xenohide/pathogen,
+		/datum/action/xeno_action/activable/pounce/runner/pathogen, // Macro 1
+		/datum/action/xeno_action/activable/runner_skillshot/sprinter, // Macro 2
+		/datum/action/xeno_action/onclick/toggle_long_range/runner/sprinter, // Macro 3
+		//, // Macro 4
+		//, // Macro 5
+	)
+
 	available_strains = list()
 	behavior_delegate_type = /datum/behavior_delegate/pathogen_base/sprinter
 	evolves_to = list(PATHOGEN_CREATURE_BLIGHT)
@@ -27,6 +41,8 @@
 
 	heal_resting = 1.4
 	minimum_evolve_time = 5 MINUTES
+
+	organ_type = /obj/item/organ/xeno/pathogen/sprinter
 
 	minimap_icon = "sprinter"
 
@@ -46,23 +62,9 @@
 	base_pixel_y = -20
 	pull_speed = -0.5
 	viewsize = 9
-	organ_value = 3000
 
 	mob_size = MOB_SIZE_XENO_SMALL
 
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
-		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
-		/datum/action/xeno_action/onclick/release_haul/pathogen,
-		/datum/action/xeno_action/watch_xeno/pathogen,
-		/datum/action/xeno_action/activable/tail_stab/pathogen,
-		/datum/action/xeno_action/onclick/xenohide/pathogen,
-		/datum/action/xeno_action/activable/pounce/runner/pathogen, // Macro 1
-		/datum/action/xeno_action/activable/runner_skillshot/sprinter, // Macro 2
-		/datum/action/xeno_action/onclick/toggle_long_range/runner/sprinter, // Macro 3
-		//, // Macro 4
-		//, // Macro 5
-	)
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
@@ -84,6 +86,13 @@
 	acid_blood_damage = 0
 	bubble_icon = "pathogen"
 	fire_immunity = FIRE_VULNERABILITY
+
+/obj/item/organ/xeno/pathogen/sprinter
+	icon_state = "m_heart_t1"
+	item_state = "m_heart_t1"
+	research_value = 3000
+
+	xeno_organ_flags = XENO_ORGAN_WEAK|XENO_ORGAN_TACHYCARDIA
 
 /mob/living/carbon/xenomorph/sprinter/initialize_pass_flags(datum/pass_flags_container/pass_flags_container)
 	..()

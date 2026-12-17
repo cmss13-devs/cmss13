@@ -159,6 +159,7 @@
 		Burst(TRUE)
 
 /obj/effect/pathogen/spore_sac/Crossed(atom/movable/crosser)
+	. = ..()
 	HasProximity(crosser)
 
 /obj/effect/pathogen/spore_sac/HasProximity(atom/movable/crosser)
@@ -208,6 +209,7 @@
 	linked_sac = source_sac
 
 /obj/effect/spore_sac_trigger/Crossed(atom/movable/crosser)
+	. = ..()
 	if(!linked_sac) //something went very wrong.
 		qdel(src)
 	else if(linked_sac && (get_dist(src, linked_sac) != 1 || !isturf(linked_sac.loc))) //something went wrong
@@ -258,6 +260,7 @@
 	linked_cloud = source_cloud
 
 /obj/effect/spore_cloud_trigger/Crossed(atom/movable/crosser)
+	. = ..()
 	if(!linked_cloud) //something went very wrong.
 		qdel(src)
 	else if(linked_cloud && (get_dist(src, linked_cloud) != 1 || !isturf(linked_cloud.loc))) //something went wrong
@@ -274,6 +277,7 @@
 			return TRUE
 
 /obj/effect/pathogen/spore_cloud/Crossed(atom/movable/crosser)
+	. = ..()
 	if(!ishuman(crosser) || manually_injecting)
 		return FALSE
 	var/mob/living/carbon/human/human_passer = crosser

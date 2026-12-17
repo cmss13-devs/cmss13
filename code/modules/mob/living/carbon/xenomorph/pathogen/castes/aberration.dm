@@ -15,31 +15,6 @@
 
 	attack_delay = -2
 
-	available_strains = list()
-	behavior_delegate_type = /datum/behavior_delegate/pathogen_base/aberration
-
-	deevolves_to = list()
-	evolves_to = list()
-
-	fire_vulnerability_mult = FIRE_MULTIPLIER_LOW
-	heal_resting = 1.6
-	is_intelligent = TRUE
-
-	minimap_icon = "aberration"
-	evolution_allowed = FALSE
-	royal_caste = TRUE
-
-/mob/living/carbon/xenomorph/aberration
-	caste_type = PATHOGEN_CREATURE_ABERRATION
-	name = PATHOGEN_CREATURE_ABERRATION
-	desc = "If you believe in a god, now would be a good time for prayer..."
-	icon_size = 64
-	icon_state = "Aberration Walking"
-	plasma_types = list()
-	pixel_x = -16
-	old_x = -16
-	tier = 1
-	organ_value = 30000
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
 		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
@@ -52,6 +27,32 @@
 		/datum/action/xeno_action/activable/feralfrenzy, //Macro 4
 		/datum/action/xeno_action/onclick/toggle_gut_targeting, //Macro 5
 	)
+
+	available_strains = list()
+	behavior_delegate_type = /datum/behavior_delegate/pathogen_base/aberration
+
+	deevolves_to = list()
+	evolves_to = list()
+
+	fire_vulnerability_mult = FIRE_MULTIPLIER_LOW
+	heal_resting = 1.6
+	is_intelligent = TRUE
+
+	organ_type = /obj/item/organ/xeno/pathogen/aberration
+
+	minimap_icon = "aberration"
+	evolution_allowed = FALSE
+	royal_caste = TRUE
+
+/mob/living/carbon/xenomorph/aberration
+	caste_type = PATHOGEN_CREATURE_ABERRATION
+	name = PATHOGEN_CREATURE_ABERRATION
+	icon_size = 64
+	icon_state = "Aberration Walking"
+	plasma_types = list()
+	pixel_x = -16
+	old_x = -16
+	tier = 1
 	claw_type = CLAW_TYPE_VERY_SHARP
 
 	tackle_min = 2
@@ -80,6 +81,13 @@
 
 	/// If the pred alert/player notif should happen when the Aberration spawns
 	var/should_announce_spawn = TRUE
+
+/obj/item/organ/xeno/pathogen/aberration
+	icon_state = "m_heart_t3"
+	item_state = "m_heart_t3"
+	research_value = 30000
+
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_TACHYCARDIA|XENO_ORGAN_HARDENED
 
 /mob/living/carbon/xenomorph/aberration/noannounce /// To not alert preds
 	AUTOWIKI_SKIP(TRUE)

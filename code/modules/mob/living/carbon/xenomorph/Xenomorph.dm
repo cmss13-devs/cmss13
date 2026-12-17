@@ -400,17 +400,6 @@
 
 	damage_state_prefix = caste_type
 
-	//putting the organ in for research
-	if(organ_value != 0)
-		var/obj/item/organ/xeno/organ //give
-		if(hivenumber == XENO_HIVE_PATHOGEN)
-			organ = new /obj/item/organ/xeno/pathogen()
-		else
-			organ = new()
-		organ.forceMove(src)
-		organ.research_value = organ_value
-		organ.caste_origin = caste_type
-		organ.icon_state = get_organ_icon()
 
 	set_languages(list(LANGUAGE_XENOMORPH, LANGUAGE_HIVEMIND)) // The hive may alter this list
 
@@ -1233,11 +1222,6 @@
 
 	visible_message(SPAN_DANGER("[src] has successfully extinguished themselves!"),
 		SPAN_NOTICE("We extinguish ourselves."), null, 5)
-
-/mob/living/carbon/xenomorph/proc/get_organ_icon()
-	if(hivenumber == XENO_HIVE_PATHOGEN)
-		return "m_heart_t[tier]"
-	return "heart_t[tier]"
 
 /mob/living/carbon/xenomorph/resist_restraints()
 	if(!legcuffed)

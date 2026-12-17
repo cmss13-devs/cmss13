@@ -2,6 +2,16 @@
 	caste_type = PATHOGEN_CREATURE_BLIGHT
 	tier = 2
 
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
+		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
+		/datum/action/xeno_action/onclick/release_haul/pathogen,
+		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/activable/tail_stab/pathogen,
+		/datum/action/xeno_action/activable/pounce/lurker/pathogen, // Macro 1
+		/datum/action/xeno_action/onclick/lurker_invisibility/blight, // Macro 2
+	)
+
 	melee_damage_lower = XENO_DAMAGE_TIER_4
 	melee_damage_upper = XENO_DAMAGE_TIER_4
 	melee_vehicle_damage = XENO_DAMAGE_TIER_4
@@ -25,6 +35,8 @@
 	heal_resting = 1.2
 	minimum_evolve_time = 10 MINUTES
 
+	organ_type = /obj/item/organ/xeno/pathogen/blight
+
 	minimap_icon = "blight"
 
 /mob/living/carbon/xenomorph/blight
@@ -37,16 +49,6 @@
 	pixel_x = -12
 	old_x = -12
 	tier = 2
-	organ_value = 5000
-	base_actions = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
-		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
-		/datum/action/xeno_action/onclick/release_haul/pathogen,
-		/datum/action/xeno_action/watch_xeno/pathogen,
-		/datum/action/xeno_action/activable/tail_stab/pathogen,
-		/datum/action/xeno_action/activable/pounce/lurker/pathogen, // Macro 1
-		/datum/action/xeno_action/onclick/lurker_invisibility/blight, // Macro 2
-	)
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
@@ -71,6 +73,13 @@
 	acid_blood_damage = 0
 	bubble_icon = "pathogen"
 	fire_immunity = FIRE_VULNERABILITY
+
+/obj/item/organ/xeno/pathogen/blight
+	icon_state = "m_heart_t2"
+	item_state = "m_heart_t2"
+	research_value = 5000
+
+	xeno_organ_flags = XENO_ORGAN_STRONG|XENO_ORGAN_TACHYCARDIA|XENO_ORGAN_SUPPORT
 
 /datum/behavior_delegate/pathogen_base/blight
 	name = "Base Blight Behavior Delegate"
@@ -101,7 +110,6 @@
 		lurker_pounce_action.freeze_self = TRUE
 	ADD_TRAIT(bound_xeno, TRAIT_CLOAKED, TRAIT_SOURCE_ABILITY("cloak"))
 	RegisterSignal(bound_xeno, COMSIG_MOB_EFFECT_CLOAK_CANCEL, PROC_REF(decloak_handler))
-	bound_xeno.stealth = TRUE
 	invis_start_time = world.time
 
 /// Implementation for disabling invisibility.
@@ -110,7 +118,6 @@
 	if(lurker_pounce_action)
 		lurker_pounce_action.knockdown = FALSE // pounce no longer knocks down
 		lurker_pounce_action.freeze_self = FALSE
-	bound_xeno.stealth = FALSE
 	REMOVE_TRAIT(bound_xeno, TRAIT_CLOAKED, TRAIT_SOURCE_ABILITY("cloak"))
 	UnregisterSignal(bound_xeno, COMSIG_MOB_EFFECT_CLOAK_CANCEL)
 	invis_start_time = -1
@@ -150,7 +157,7 @@
 	if(!ishuman(movable_atom))
 		return
 
-	if(!bound_xeno || !bound_xeno.stealth)
+	if(!bound_xeno)
 		return
 
 	var/datum/action/xeno_action/onclick/lurker_invisibility/lurker_invisibility_action = get_action(bound_xeno, /datum/action/xeno_action/onclick/lurker_invisibility)
@@ -175,7 +182,7 @@
 
 	if(!istype(xeno))
 		return
-	if(owner.alpha == initial(owner.alpha) && !xeno.stealth)
+	if(owner.alpha == initial(owner.alpha))
 		return
 
 	if(invis_timer_id != TIMER_ID_NULL)

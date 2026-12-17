@@ -25,36 +25,6 @@
 	weed_level = WEED_LEVEL_STANDARD
 	can_be_revived = FALSE
 
-	available_strains = list()
-	behavior_delegate_type = /datum/behavior_delegate/pathogen_base/archon
-	deevolves_to = list()
-	evolves_to = list()
-
-	tackle_min = 2
-	tackle_max = 6
-	tackle_chance = 55
-
-	aura_strength = 4
-	tacklestrength_min = 5
-	tacklestrength_max = 6
-
-	minimum_xeno_playtime = 9 HOURS
-	minimum_evolve_time = 0
-
-	minimap_icon = "archon"
-	royal_caste = TRUE
-
-/mob/living/carbon/xenomorph/archon
-	caste_type = PATHOGEN_CREATURE_ARCHON
-	name = PATHOGEN_CREATURE_ARCHON
-	desc = "Nothing will survive..."
-	icon_size = 64
-	icon_state = "Archon Walking"
-	plasma_types = list()
-	pixel_x = -16
-	old_x = -16
-	tier = 0
-	organ_value = 50000
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough/pathogen,
 		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
@@ -73,6 +43,38 @@
 		/datum/action/xeno_action/activable/secrete_resin/pathogen/archon, // Macro 4
 		/datum/action/xeno_action/onclick/pathogen_paralyze, //Macro 5
 	)
+
+	available_strains = list()
+	behavior_delegate_type = /datum/behavior_delegate/pathogen_base/archon
+	deevolves_to = list()
+	evolves_to = list()
+
+	tackle_min = 2
+	tackle_max = 6
+	tackle_chance = 55
+
+	aura_strength = 4
+	tacklestrength_min = 5
+	tacklestrength_max = 6
+
+	minimum_xeno_playtime = 9 HOURS
+	minimum_evolve_time = 0
+
+	organ_type = /obj/item/organ/xeno/pathogen/archon
+
+	minimap_icon = "archon"
+	royal_caste = TRUE
+
+/mob/living/carbon/xenomorph/archon
+	caste_type = PATHOGEN_CREATURE_ARCHON
+	name = PATHOGEN_CREATURE_ARCHON
+	desc = "Nothing will survive..."
+	icon_size = 64
+	icon_state = "Archon Walking"
+	plasma_types = list()
+	pixel_x = -16
+	old_x = -16
+	tier = 0
 	claw_type = CLAW_TYPE_VERY_SHARP
 
 	icon_xeno = 'icons/mob/pathogen/archon.dmi'
@@ -97,6 +99,13 @@
 	//counts_for_slots = FALSE
 	aura_strength = 5
 	langchat_height = 64
+
+/obj/item/organ/xeno/pathogen/archon
+	icon_state = "m_heart_t4"
+	item_state = "m_heart_t4"
+	research_value = 50000
+
+	xeno_organ_flags = XENO_ORGAN_ROYAL|XENO_ORGAN_HARDENED|XENO_ORGAN_TACHYCARDIA|XENO_ORGAN_ACID|XENO_ORGAN_SUPPORT
 
 /mob/living/carbon/xenomorph/archon/Initialize()
 	. = ..()

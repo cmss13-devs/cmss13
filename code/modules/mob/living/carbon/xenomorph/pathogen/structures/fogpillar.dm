@@ -26,11 +26,7 @@
 
 
 /obj/effect/alien/resin/special/fogger/Destroy()
-	for(var/cloud in fog_clouds)
-		qdel(cloud)
-	fog_clouds.Cut()
-
-	SSminimaps.remove_marker(src)
+	QDEL_NULL_LIST(fog_clouds)
 	. = ..()
 
 /obj/effect/alien/resin/special/fogger/proc/spawn_fog_clouds()

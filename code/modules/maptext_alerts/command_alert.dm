@@ -24,7 +24,7 @@
 
 /datum/action/innate/message_squad/can_use_action()
 	. = ..()
-	return TRUE // /REMOVE USED FOR TESTING
+
 	if(!.)
 		return
 

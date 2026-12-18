@@ -1752,17 +1752,85 @@
 
 /obj/item/storage/pouch/sling
 	name = "sling pouch"
-	desc = "Keeps a single item tethered to a strap, allowing for easy retrieval."
+	desc = "Keeps a single item tethered to a strap, allowing for easy retrieval, provided it fits."
 	storage_slots = 1
 	max_w_class = SIZE_MEDIUM
 	icon_state = "sling"
-	can_hold = list(/obj/item/device, /obj/item/tool)
-	bypass_w_limit = list(/obj/item/tool/shovel/etool)
+	can_hold = list(/obj/item/device, /obj/item/tool, /obj/item/toy/plush)
+	bypass_w_limit = list(/obj/item/tool/shovel/etool, /obj/item/weapon/baton, /obj/item/attachable/bayonet, /obj/item/weapon/throwing_knife) // amuse me with this
 	storage_flags = STORAGE_FLAGS_POUCH|STORAGE_USING_DRAWING_METHOD
 	allow_drop_retrieval = TRUE
 	sling_range = 2
 	retrieval_name = "sling"
 	tether_icon = "rope"
+
+// segrains legacy sling pouches, mostly, DO NOT toggle drop retrieval here
+/obj/item/storage/pouch/magnetic
+	name = "magnetic harness pouch"
+	desc = "Keeps a single item bound to a magnetic retention system that snaps back into the pouch when dropped, while also retaining room for two more items, provided it fits anyhow."
+	storage_slots = 3
+	max_w_class = SIZE_MEDIUM
+	icon_state = "magnetic_pouch"
+	bypass_w_limit = list(/obj/item/device, /obj/item/tool, /obj/item/tool/shovel/etool, /obj/item/weapon/baton, /obj/item/attachable/bayonet, /obj/item/weapon/throwing_knife)
+	storage_flags = STORAGE_FLAGS_POUCH|STORAGE_USING_DRAWING_METHOD
+	retrieval_name = "magnetic mount"
+
+/obj/item/storage/pouch/magnetic/Destroy()
+	unsling()
+	return ..()
+
+/obj/item/storage/pouch/magnetic/get_examine_text(mob/user)
+	. = ..()
+	if(slung_item && slung_item.loc != src)
+		. += SPAN_HELPFUL("\The [slung_item] is attached to the [retrieval_name].")
+		. += SPAN_NOTICE("You can use the [name] in-hand to safely detach [slung_item].")
+
+	else if(!slung_item)
+		. += SPAN_HELPFUL("You can insert an item into the [name] to use its [retrieval_name].")
+
+/obj/item/storage/pouch/magnetic/_item_insertion(obj/item/object, prevent_warning = FALSE, mob/user)
+	if(!slung_item)
+		slung_item = object
+		slung_item.AddElement(/datum/element/drop_retrieval/pouch_sling, src)
+		if(!prevent_warning && user)
+			to_chat(user, SPAN_HELPFUL("You attach the [object] to the [retrieval_name]."))
+	..()
+
+/obj/item/storage/pouch/magnetic/attack_self(mob/user)
+	if(slung_item)
+		to_chat(user, SPAN_NOTICE("You retract the [retrieval_name] from [slung_item]."))
+		unsling()
+		return
+	return ..()
+
+/obj/item/storage/pouch/magnetic/unsling(forced = FALSE, cut = FALSE)
+	if(!slung_item)
+		return
+	slung_item.RemoveElement(/datum/element/drop_retrieval/pouch_sling, src)
+	slung_item = null
+	if(!QDELETED(src))
+		update_icon()
+
+/obj/item/storage/pouch/magnetic/update_icon()
+	overlays.Cut()
+	var/has_slung = slung_item && slung_item.loc == src
+	var/other_items = length(contents) - (has_slung ? 1 : 0)
+
+	if(other_items && !(content_watchers && flap))
+		if(other_items <= (storage_slots - 1) * 0.5)
+			overlays += "+[icon_state]_half"
+		else
+			overlays += "+[icon_state]_full"
+
+	if(has_slung)
+		overlays += "+[icon_state]_sling"
+
+/obj/item/storage/pouch/magnetic/handle_retrieval(mob/living/carbon/human/user)
+	if(slung_item && slung_item.loc == src)
+		return
+	addtimer(CALLBACK(src, PROC_REF(attempt_retrieval), user), 0.3 SECONDS, TIMER_UNIQUE|TIMER_NO_HASH_WAIT)
+
+// legacy slinging end
 
 /obj/item/storage/pouch/cassette
 	name = "cassette pouch"

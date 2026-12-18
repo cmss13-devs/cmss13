@@ -53,6 +53,25 @@
 /datum/element/drop_retrieval/gun/dropped(obj/item/weapon/gun/G, mob/user)
 	G.handle_retrieval(user, retrieval_slot)
 
+/datum/element/drop_retrieval/pouch_sling
+	compatible_types = list(/obj/item/device, /obj/item/tool)
+	var/obj/item/storage/pouch/magnetic/container
+
+/datum/element/drop_retrieval/pouch_sling/Attach(datum/target, obj/item/storage/pouch/magnetic/new_container)
+	. = ..()
+	if(.)
+		return
+	container = new_container
+
+/datum/element/drop_retrieval/pouch_sling/Detach(datum/source, force)
+	if(container && container.slung_item == source)
+		container.slung_item = null
+	container = null
+	return ..()
+
+/datum/element/drop_retrieval/pouch_sling/dropped(obj/item/object, mob/user)
+	container.handle_retrieval(user)
+
 //-------------------------------------------------------
 
 // STORAGE - SPECIFIC RETRIEVAL START

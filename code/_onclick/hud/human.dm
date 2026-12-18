@@ -192,10 +192,10 @@
 
 	if(hud_version != HUD_STYLE_NOHUD)
 		if(H.r_hand)
-			H.r_hand.screen_loc = ui_datum.hud_slot_offset(H.r_hand, ui_datum.ui_item_lhand)
+			H.r_hand.screen_loc = ui_datum.hud_slot_offset(H.r_hand, ui_datum.ui_item_rhand)
 			screenmob.client.add_to_screen(H.r_hand)
 		if(H.l_hand)
-			H.l_hand.screen_loc = ui_datum.hud_slot_offset(H.l_hand, ui_datum.ui_item_rhand)
+			H.l_hand.screen_loc = ui_datum.hud_slot_offset(H.l_hand, ui_datum.ui_item_lhand)
 			screenmob.client.add_to_screen(H.l_hand)
 	else
 		if(H.r_hand)

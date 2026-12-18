@@ -370,11 +370,11 @@
 						return BODY_ZONE_L_HAND
 			if(42 to 58) //Chest and arms to shoulders
 				switch(icon_x)
-					if(38 to 46)
+					if(14 to 22)
 						return BODY_ZONE_R_ARM
 					if(23 to 37)
 						return BODY_ZONE_CHEST
-					if(14 to 22)
+					if(38 to 46)
 						return BODY_ZONE_L_ARM
 			if(59 to 71) //Head, but we need to check for eye or mouth
 				if(icon_x in 24 to 36)

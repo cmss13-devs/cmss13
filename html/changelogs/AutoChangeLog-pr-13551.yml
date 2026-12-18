@@ -1,0 +1,14 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - bugfix: "Fixed various places where minimap markers would assume xeno faction"
+  - bugfix: "Fixed sensor towers revealing xenos on all Zs rather than just groundside"
+  - bugfix: "Made Z and movement handling a bit more robust to movement on a Z without a minimap (namely when being deleted)"
+  - bugfix: "Fixed various issues with sensor towers/ARC/Command APC that could potentially leave xenos icons"
+  - bugfix: "Fixed toggling leader status hiding xenos from marines"
+  - bugfix: "Fixed sensor tower dist checking for xenos in tunnels/pipes"
+  - bugfix: "Fixed some spammy minimap marker updates for sentries, headsets, recovery nodes, and plasma trees"
+  - bugfix: "Fixed xenos not getting a minimap marker back if they're somehow revived (jelly or admin)"
+  - bugfix: "Fixed forsaken handling not updating minimap markers"
+  - balance: "ARC/Command APC can now detect xenos shipside (minus some areas with a flag - for now this is underdeck, and maintenance tunnels - much of middeck is still valid)"
+  - rscdel: "Removed some dead minimap code"

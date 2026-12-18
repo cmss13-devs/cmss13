@@ -34,7 +34,7 @@
 		isQueen = TRUE
 
 	if(!X.hive.living_xeno_queen && !X.hive.allow_no_queen_actions)
-		to_chat(X, SPAN_WARNING("There is no Queen. We are alone."))
+		to_chat(X, SPAN_WARNING("There is no Queen. You are alone."))
 		return
 
 	// We are already overwatching something
@@ -89,7 +89,7 @@
 			return
 
 		if(!hive.living_xeno_queen && !hive.allow_no_queen_actions)
-			to_chat(src, SPAN_WARNING("There is no Queen. We are alone."))
+			to_chat(src, SPAN_WARNING("There is no Queen. You are alone."))
 			return
 
 		if(targetXeno == src)
@@ -97,7 +97,7 @@
 			return
 
 		if(HAS_TRAIT(src, TRAIT_HIVEMIND_INTERFERENCE))
-			to_chat(src, SPAN_XENOWARNING("Our psychic connection is cut off!"))
+			to_chat(src, SPAN_XENOWARNING("Your psychic connection is cut off!"))
 			return
 
 		if(HAS_TRAIT(targetXeno, TRAIT_HIVEMIND_INTERFERENCE))

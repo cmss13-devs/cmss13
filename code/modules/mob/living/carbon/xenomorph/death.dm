@@ -103,7 +103,7 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 
 				// Tell the xeno she is the last one, heal her and make her fight to the death
 				if(xeno.client)
-					to_chat(xeno, SPAN_XENOANNOUNCE("Your carapace rattles with RAGE. You are all that remains of the hive! Go out fighting, kill them all!"))
+					to_chat(xeno, SPAN_XENOANNOUNCE("Our carapace rattles with RAGE. We are all that remains of the hive! Go out fighting, kill them all!"))
 					if(!TIMER_COOLDOWN_CHECK(xeno, LAST_XENO_HEAL_COOLDOWN))
 						xeno.rejuvenate()
 						TIMER_COOLDOWN_START(xeno, LAST_XENO_HEAL_COOLDOWN, 10 MINUTES)

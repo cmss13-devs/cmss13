@@ -8,13 +8,16 @@
 
 /obj/effect/alien/resin/special/plasma_tree/Initialize(mapload, hive_ref)
 	. = ..()
-	update_minimap_icon()
 	RegisterSignal(SSdcs, COMSIG_GLOB_BOOST_XENOMORPH_WALLS, PROC_REF(enable_boost))
 	RegisterSignal(SSdcs, COMSIG_GLOB_STOP_BOOST_XENOMORPH_WALLS, PROC_REF(disable_boost))
 
 /obj/effect/alien/resin/special/plasma_tree/proc/update_minimap_icon()
 	SSminimaps.remove_marker(src)
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/UI_icons/map_blips.dmi', null, "recovery_node"))
+
+/obj/effect/alien/resin/special/plasma_tree/set_hive_data(atom/focused_atom, hivenumber)
+	. = ..()
+	update_minimap_icon()
 
 /obj/effect/alien/resin/special/plasma_tree/get_examine_text(mob/user)
 	. = ..()
@@ -33,16 +36,12 @@
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/mob/pathogen/neo_blips.dmi', null, "recovery_node"))
 
 /obj/effect/alien/resin/special/plasma_tree/process()
-	update_minimap_icon()
-
-
 	if(boosted_structure)
 		replenish_amount = 200 // Increase plasma replenish by a bit
 		if(health <= maxhealth)
 			health += 25 // Regenerate health by 25
 	else
 		replenish_amount = 75
-
 
 	if(!COOLDOWN_FINISHED(src, last_replenish))
 		return
@@ -68,6 +67,7 @@
 	picked_candidate.flick_heal_overlay(2 SECONDS, "#0e6faf")
 	picked_candidate.gain_plasma(replenish_amount)
 
+
 //Recovery Node - Heals xenomorphs around it
 
 /obj/effect/alien/resin/special/recovery
@@ -80,7 +80,6 @@
 
 /obj/effect/alien/resin/special/recovery/Initialize(mapload, hive_ref)
 	. = ..()
-	update_minimap_icon()
 	RegisterSignal(SSdcs, COMSIG_GLOB_BOOST_XENOMORPH_WALLS, PROC_REF(enable_boost))
 	RegisterSignal(SSdcs, COMSIG_GLOB_STOP_BOOST_XENOMORPH_WALLS, PROC_REF(disable_boost))
 
@@ -88,9 +87,9 @@
 	SSminimaps.remove_marker(src)
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/UI_icons/map_blips.dmi', null, "recovery_node"))
 
-/obj/effect/alien/resin/special/recovery/Destroy()
+/obj/effect/alien/resin/special/recovery/set_hive_data(atom/focused_atom, hivenumber)
 	. = ..()
-	SSminimaps.remove_marker(src)
+	update_minimap_icon()
 
 /obj/effect/alien/resin/special/recovery/get_examine_text(mob/user)
 	. = ..()
@@ -108,8 +107,6 @@
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/mob/pathogen/neo_blips.dmi', null, "recovery_node"))
 
 /obj/effect/alien/resin/special/recovery/process()
-	update_minimap_icon()
-
 	if(boosted_structure)
 		heal_amount = 100 // increase heal amount by abit, needs tweaking probably
 		if(health <= maxhealth)
@@ -130,8 +127,6 @@
 		heal_candidates += xeno_in_range
 
 	COOLDOWN_START(src, last_heal, 3 SECONDS)
-
-
 
 	if(!length(heal_candidates))
 		return

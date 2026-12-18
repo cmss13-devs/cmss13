@@ -45,11 +45,11 @@
 			break
 
 		if(!has_node || override_partial_weeds)
-			to_chat(X, SPAN_WARNING("You can't do that here without design nodes."))
+			to_chat(X, SPAN_WARNING("We can't do that here without design nodes."))
 			return UNBUILDABLE_TURF
 
 		if(!check_for_wall_or_door())
-			to_chat(X, SPAN_WARNING("This terrain is unsuitable for other resin secretions, only walls and doors can be built on this node."))
+			to_chat(X, SPAN_WARNING("This terrain is unsuitable for other resin secretions; only walls and doors can be built on this node."))
 			return UNBUILDABLE_TURF
 
 	var/area/AR = get_area(T)
@@ -61,12 +61,12 @@
 		return UNBUILDABLE_TURF
 
 	if(!(AR.resin_construction_allowed)) //disable resin walls not weed, in special circumstances EG. Stairs and Dropship turfs
-		to_chat(X, SPAN_WARNING("You sense this is not a suitable area for expanding the hive."))
+		to_chat(X, SPAN_WARNING("We sense this is not a suitable area for expanding the hive."))
 		return UNBUILDABLE_TURF
 
 	var/obj/effect/alien/weeds/alien_weeds = locate() in T
 	if(!alien_weeds)
-		to_chat(X, SPAN_WARNING("You can only shape on weeds. Find some resin before you start building!"))
+		to_chat(X, SPAN_WARNING("We can only shape on weeds, so we must find resin before we can start building."))
 		return UNBUILDABLE_TURF
 
 	if(alien_weeds?.block_structures >= BLOCK_ALL_STRUCTURES)
@@ -75,11 +75,11 @@
 
 	var/obj/vehicle/V = locate() in T
 	if(V)
-		to_chat(X, SPAN_WARNING("You cannot build under \the [V]!"))
+		to_chat(X, SPAN_WARNING("We cannot build under \the [V]!"))
 		return UNBUILDABLE_TURF
 
 	if(alien_weeds.linked_hive.hivenumber != X.hivenumber)
-		to_chat(X, SPAN_WARNING("These weeds do not belong to your hive!"))
+		to_chat(X, SPAN_WARNING("These weeds do not belong to our hive!"))
 		return UNBUILDABLE_TURF
 
 	if(istype(T, /turf/closed/wall)) // Can't build in walls with no density

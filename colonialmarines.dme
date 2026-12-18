@@ -1270,6 +1270,7 @@
 #include "code\game\objects\items\cpr_dummy.dm"
 #include "code\game\objects\items\cprbot_item.dm"
 #include "code\game\objects\items\disks.dm"
+#include "code\game\objects\items\filter.dm"
 #include "code\game\objects\items\fulton.dm"
 #include "code\game\objects\items\gift_wrappaper.dm"
 #include "code\game\objects\items\handcuffs.dm"

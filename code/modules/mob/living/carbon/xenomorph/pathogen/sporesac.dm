@@ -313,10 +313,12 @@
 		if(helmet.flags_inventory & SPOREPROOF)
 			inhaling = FALSE
 			return FALSE
-		if((helmet.flags_inventory & BLOCKGASEFFECT) && helmet.filter_durability > 0)
-			inhaling = FALSE
-			helmet.reduce_filter_durability(1, human_passer)
-			return FALSE
+		if((helmet.flags_inventory & BLOCKGASEFFECT))
+			if(!isnull(helmet.attached_mask))
+				if(helmet.attached_mask.filter_durability > 0)
+					inhaling = FALSE
+					helmet.attached_mask.reduce_filter_durability(1, human_passer)
+					return FALSE
 
 	var/embryos = 0
 	for(var/obj/item/alien_embryo/embryo in human_passer) // already got one, stops doubling up

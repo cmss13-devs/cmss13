@@ -11,12 +11,13 @@
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/hats_righthand.dmi',
 	)
 	var/anti_hug = 0
-	var/filter_durability = 0 //for pathogen spore infection, should be set by garb
+	var/obj/item/prop/helmetgarb/helmet_gasmask/attached_mask = null //for pathogen
 	/// List of images for overlays recreated every update_icon()
 	var/list/helmet_overlays
 
 /obj/item/clothing/head/Destroy()
 	helmet_overlays = null
+	QDEL_NULL(attached_mask)
 	return ..()
 
 /obj/item/clothing/head/update_clothing_icon()
@@ -26,22 +27,6 @@
 
 /obj/item/clothing/head/proc/has_garb_overlay()
 	return FALSE
-
-/obj/item/clothing/head/proc/reduce_filter_durability(amount, wearer = null)
-	if(!(flags_inventory & BLOCKGASEFFECT))
-		filter_durability = 0 //don't have one noob
-		return
-	filter_durability -= amount
-	switch(filter_durability)
-		if(2)
-			to_chat(wearer, SPAN_BOLDWARNING("It's getting to harder to breathe, I think something is clogging up the filter"))
-		if(1)
-			to_chat(wearer, SPAN_BOLDWARNING("I can barely breathe anymore, there's some kind of fungus eating away at my filter"))
-		if(0)
-			filter_durability = 0
-
-			if(!isnull(wearer))
-				to_chat(wearer, SPAN_HIGHDANGER("The filter on your mask has stopped working!"))
 
 /obj/item/clothing/head/cmbandana
 	name = "bandana"

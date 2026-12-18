@@ -5,7 +5,7 @@
 	icon = 'icons/obj/items/hunter/pred_bracers.dmi'
 	icon_state = "bracer"
 	item_icons = list(
-		WEAR_HANDS = 'icons/mob/humans/onmob/hunter/pred_bracers.dmi'
+		WEAR_HANDS = 'icons/mob/humans/onmob/hunter/pred_bracers.dmi',
 	)
 
 	siemens_coefficient = 0
@@ -246,6 +246,8 @@
 	if(!ishuman(owner))
 		return
 
+	SSminimaps.remove_marker(owner)
+
 	var/mob/living/carbon/human/human_owner = owner
 	var/image/underlay = image('icons/ui_icons/map_blips.dmi', null, minimap_icon)
 	var/overlay_icon_state
@@ -256,9 +258,7 @@
 			overlay_icon_state = "defibbable"
 		var/image/overlay = image('icons/ui_icons/map_blips.dmi', null, overlay_icon_state)
 		underlay.overlays += overlay
-		SSminimaps.add_marker(owner, MINIMAP_FLAG_YAUTJA, underlay)
-	else
-		SSminimaps.add_marker(owner, MINIMAP_FLAG_YAUTJA, underlay)
+	SSminimaps.add_marker(owner, MINIMAP_FLAG_YAUTJA, underlay)
 
 /obj/item/clothing/gloves/yautja/hunter
 	name = "clan bracers"
@@ -305,7 +305,16 @@
 	var/smartdisc_enabled = TRUE
 
 	///A list of all intrinsic bracer actions
-	var/list/bracer_actions = list(/datum/action/predator_action/bracer/wristblade, /datum/action/predator_action/bracer/caster, /datum/action/predator_action/bracer/cloak, /datum/action/predator_action/bracer/thwei, /datum/action/predator_action/bracer/capsule, /datum/action/predator_action/bracer/translator, /datum/action/predator_action/bracer/self_destruct, /datum/action/predator_action/bracer/smartdisc)
+	var/list/bracer_actions = list(
+		/datum/action/predator_action/bracer/wristblade,
+		/datum/action/predator_action/bracer/caster,
+		/datum/action/predator_action/bracer/cloak,
+		/datum/action/predator_action/bracer/thwei,
+		/datum/action/predator_action/bracer/capsule,
+		/datum/action/predator_action/bracer/translator,
+		/datum/action/predator_action/bracer/self_destruct,
+		/datum/action/predator_action/bracer/smartdisc,
+		)
 
 	/// A list of networks the bracer is listening to for messages.
 	var/list/received_networks = list(YAUTJA_NET_HUNTING)

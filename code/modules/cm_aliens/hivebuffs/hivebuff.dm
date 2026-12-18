@@ -281,7 +281,7 @@
 /datum/hivebuff/proc/_check_danger()
 	return get_groundside_marine_weight_ratio() >= XENO_BOON_REQUIRED_DANGER
 
-/// Gets the ratio of role weight of marines groundside / total
+/// Gets the ratio of role weight of marines groundside / total (0 if none at all)
 /proc/get_groundside_marine_weight_ratio()
 	var/groundside_weight = 0
 	var/total_marine_weight = 0
@@ -300,6 +300,9 @@
 		if(is_ground_level(turf?.z))
 			groundside_weight += job.role_weight
 		total_marine_weight += job.role_weight
+
+	if(total_marine_weight <= 0)
+		return 0 // No marines at all - what a sad day
 
 	return groundside_weight / total_marine_weight
 
@@ -435,7 +438,7 @@
 	..()
 	var/channel = get_free_channel()
 	for(var/client/player as anything in GLOB.clients)
-		playsound_client(player, 'sound/voice/predalien_roar.ogg', vol = 75, channel = channel)
+		playsound_client(player, 'sound/voice/xenos_roaring.ogg', vol = 80, channel = channel)
 	marine_announcement("Mar-- KRRSH --this is Cam-- ... What the fuck am I picking up on my signals console? Massive spike from your pos-- KZZZT --all frequencies at once! Base, do you co-- ... What the fuck is down th--", "BRIGADIER GENERAL CAMERON - CHINOOK 91 GSO STATION", 'sound/AI/commandreport.ogg')
 
 /datum/hivebuff/extra_larva

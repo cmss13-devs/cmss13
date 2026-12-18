@@ -16,11 +16,13 @@ type Data = {
     id: string;
   }[];
   selected_resin: string | null;
+  nodes: number | null;
+  structures: number | null;
 };
 
 export const ChooseResin = (props) => {
   const { act, data } = useBackend<Data>();
-  const { constructions, selected_resin } = data;
+  const { constructions, selected_resin, nodes, structures } = data;
 
   const [compact, setCompact] = useState(false);
 
@@ -30,28 +32,55 @@ export const ChooseResin = (props) => {
   return (
     <Window
       width={350}
-      height={15 + constructions.length * heightScale}
+      height={20 + constructions.length * heightScale}
       theme="hive_status"
     >
       <Window.Content>
         <Section
           title="Structures"
           buttons={
-            <Button
-              color="transparent"
-              tooltip="Compact Mode"
-              tooltipPosition="left"
-              selected={compact}
-              onClick={() => {
-                setCompact(!compact);
-                act('refresh_ui');
-              }}
-              icon="compress-arrows-alt"
-            />
+            <>
+              <Button
+                color="transparent"
+                tooltip="Compact Mode"
+                tooltipPosition="left"
+                selected={compact}
+                onClick={() => {
+                  setCompact(!compact);
+                  act('refresh_ui');
+                }}
+                icon="compress-arrows-alt"
+              />
+              <Button
+                color="transparent"
+                tooltip="Clear Structures"
+                tooltipPosition="left"
+                selected={structures}
+                onClick={() => {
+                  act('clear_structures');
+                }}
+                icon="rotate-left"
+              />
+            </>
           }
           scrollable
           fill
         >
+          <Section
+            title={`Nodes: ${nodes}`}
+            fitted
+            buttons={
+              <Button
+                color="transparent"
+                tooltip="Clear All Nodes"
+                tooltipPosition="left"
+                selected={nodes}
+                onClick={() => act('clear_nodes')}
+                icon="eject"
+                mb
+              />
+            }
+          />
           <Tabs vertical fluid fill>
             {constructions.map((val, index) => (
               <Tabs.Tab

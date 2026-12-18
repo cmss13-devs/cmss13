@@ -346,6 +346,12 @@
 /obj/effect/landmark/ert_spawns/groundside_xeno,
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/east_caves)
+"abF" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Nexus Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
 "abG" = (
 /obj/item/clothing/head/helmet/augment{
 	desc = "Part of a strange alien mask. It loosely fits on a human, but just barely.";
@@ -1051,6 +1057,12 @@
 /obj/item/weapon/gun/shotgun/pump/dual_tube/cmb,
 /turf/open/floor/wood,
 /area/lv624/ground/caves/north_central_caves)
+"aed" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Robotics Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
 "aee" = (
 /obj/structure/showcase/yautja/alt{
 	dir = 1
@@ -5593,12 +5605,6 @@
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/gm/coast/beachcorner/south_east,
 /area/lv624/ground/river/west_river)
-"aBo" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: Robotics Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/lv624/lazarus/landing_zones/lz2)
 "aBp" = (
 /obj/structure/prop/mech/tesla_energy_relay{
 	layer = 2.5
@@ -7677,12 +7683,6 @@
 /obj/structure/flora/jungle/vines/light_3,
 /turf/closed/wall/strata_ice/jungle,
 /area/lv624/ground/jungle/south_west_jungle)
-"aLz" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Nexus Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/lv624/lazarus/landing_zones/lz1)
 "aLF" = (
 /obj/structure/flora/bush/ausbushes/var3/fullgrass,
 /turf/open/gm/grass/grass1,
@@ -29963,7 +29963,7 @@ aRg
 aKO
 aRg
 aRg
-aBo
+aRg
 aRg
 aRg
 aRg
@@ -56178,7 +56178,7 @@ ank
 ank
 ank
 ank
-aLz
+ank
 ank
 ank
 ank
@@ -69164,7 +69164,7 @@ qht
 qht
 qht
 qht
-qht
+aed
 qht
 qht
 qht
@@ -95379,7 +95379,7 @@ qht
 qht
 qht
 qht
-qht
+abF
 qht
 qht
 qht

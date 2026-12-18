@@ -65,7 +65,7 @@
 				return SECRETE_RESIN_FAIL
 
 			if (wall.hivenumber != hivenumber)
-				to_chat(src, SPAN_XENOWARNING("[wall] doesn't belong to your hive!"))
+				to_chat(src, SPAN_XENOWARNING("[wall] doesn't belong to our hive!"))
 				return SECRETE_RESIN_FAIL
 
 			if(wall.type == /turf/closed/wall/resin)
@@ -82,7 +82,7 @@
 		else if(istype(target, /obj/structure/mineral_door/resin))
 			var/obj/structure/mineral_door/resin/door = target
 			if (door.hivenumber != hivenumber)
-				to_chat(src, SPAN_XENOWARNING("[door] doesn't belong to your hive!"))
+				to_chat(src, SPAN_XENOWARNING("[door] doesn't belong to our hive!"))
 				return SECRETE_RESIN_FAIL
 
 			for(var/datum/effects/xeno_structure_reinforcement/sf in door.effects_list)
@@ -238,6 +238,8 @@
 	for(var/obj/effect/alien/resin/building_node/found_node in get_turf(target))
 		if(found_node && found_node.planter == src)
 			to_chat(src, SPAN_WARNING("We clear the psychic mark from that location."))
+			LAZYREMOVE(src.current_building_nodes, found_node)
+			SEND_SIGNAL(src, COMSIG_XENO_BUILDING_NODE_CLEARED)
 			qdel(found_node)
 			return SECRETE_RESIN_FAIL
 
@@ -264,6 +266,9 @@
 		return
 
 	new /obj/effect/alien/resin/building_node(get_turf(target), src, resin_construct.type)
+
+	SEND_SIGNAL(src, COMSIG_XENO_CREATE_BUILDING_NODE)
+
 	return SECRETE_RESIN_NODE
 
 /obj/effect/alien/resin/building_node
@@ -332,6 +337,7 @@
 	return ..()
 
 /obj/effect/alien/resin/building_node/proc/on_weed_removal()
+	SEND_SIGNAL(planter, COMSIG_XENO_BUILDING_NODE_DESTROYED)
 	qdel(src)
 
 /obj/effect/alien/resin/building_node/proc/clear_fill_spots()

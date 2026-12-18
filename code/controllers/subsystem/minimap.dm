@@ -1382,15 +1382,25 @@ SUBSYSTEM_DEF(minimaps)
 	// Is a queen on ovi required for live tacmap?
 	var/should_be_live = FALSE
 	if((xeno.hive.tacmap_live_requires_queen_ovi == TRUE))
-		// On ovi
-		if(xeno.hive?.living_xeno_queen?.ovipositor)
-			should_be_live = TRUE // Queen is on ovipositor, all xenos get live
-
-		// Not on ovi
-		else if(isqueen(xeno))
-			should_be_live = TRUE // Queens always get live
+		if(xeno.hive.hivenumber == XENO_HIVE_PATHOGEN)
+			if(!isnull(xeno.hive.hive_location))
+				var/obj/effect/alien/resin/special/pylon/pathogen_core/hive_core = xeno.hive.hive_location
+				if(hive_core.overwatching == TRUE)
+					should_be_live = TRUE
+				else
+					should_be_live = FALSE
+			else
+				should_be_live = FALSE
 		else
-			should_be_live = FALSE
+			// On ovi
+			if(xeno.hive?.living_xeno_queen?.ovipositor)
+				should_be_live = TRUE // Queen is on ovipositor, all xenos get live
+
+			// Not on ovi
+			else if(isqueen(xeno))
+				should_be_live = TRUE // Queens always get live
+			else
+				should_be_live = FALSE
 
 	// A queen on ovi is not required for live tacmap.
 	else should_be_live = TRUE
@@ -2294,6 +2304,8 @@ SUBSYSTEM_DEF(minimaps)
 			return MINIMAP_FLAG_YAUTJA_BADBLOOD
 		if(XENO_HIVE_HUNTED)
 			return MINIMAP_FLAG_XENO_HUNTED
+		if(XENO_HIVE_PATHOGEN)
+			return MINIMAP_FLAG_XENO_PATHOGEN
 	return 0
 
 /// Returns the highest world.time for all minimap_flags passed

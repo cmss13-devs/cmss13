@@ -77,6 +77,10 @@
 	},
 /turf/open/floor/asteroidwarning/east,
 /area/bigredv2/outside/space_port)
+"aau" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/floor/freezerfloor,
+/area/bigredv2/outside/virology)
 "aav" = (
 /obj/structure/machinery/landinglight/delaytwo{
 	dir = 8
@@ -6172,6 +6176,10 @@
 /obj/item/ashtray/bronze,
 /turf/open/floor,
 /area/bigredv2/outside/dorms)
+"axb" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
+/turf/open/floor/freezerfloor,
+/area/bigredv2/outside/virology)
 "axd" = (
 /obj/structure/bed/chair{
 	dir = 8
@@ -45952,7 +45960,7 @@ aHZ
 aFv
 aFv
 aoD
-aNi
+axb
 aNi
 aNi
 aNi
@@ -46169,7 +46177,7 @@ aNi
 aOt
 aNj
 aNi
-aNi
+axb
 arT
 aNc
 aNc
@@ -46389,16 +46397,16 @@ aNc
 aNc
 asl
 aWS
-aNi
+aau
 asl
 aYC
-aNi
+aau
 asl
 swJ
-aNi
+aau
 asl
 aYC
-aNi
+aau
 aoD
 aao
 aao
@@ -46593,7 +46601,7 @@ aFv
 aoD
 aNi
 aNi
-aNi
+axb
 aOt
 aNj
 arT

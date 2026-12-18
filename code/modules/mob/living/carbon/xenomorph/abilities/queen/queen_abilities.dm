@@ -26,6 +26,7 @@
 	ability_primacy = XENO_PRIMARY_ACTION_1
 	action_type = XENO_ACTION_CLICK
 	xeno_cooldown = 8 SECONDS
+	var/cross_map_heal = FALSE
 	cooldown_message = "If we have the stores, we can heal one of our children again."
 
 /datum/action/xeno_action/onclick/screech

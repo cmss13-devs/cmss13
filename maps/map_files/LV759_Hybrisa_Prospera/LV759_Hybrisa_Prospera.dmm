@@ -9316,6 +9316,14 @@
 	},
 /turf/open/auto_turf/hybrisa_auto_turf/layer0,
 /area/lv759/indoors/caves/north_caves)
+"axv" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/fifty,
+/turf/open/floor/plating/engineer_ship,
+/area/lv759/indoors/derelict_ship)
+"axw" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/seventy_five,
+/turf/open/floor/plating/engineer_ship,
+/area/lv759/indoors/derelict_ship)
 "axx" = (
 /obj/structure/platform_decoration/metal/strata/west,
 /obj/effect/decal/warning_stripes{
@@ -9324,6 +9332,10 @@
 	},
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/spaceport/docking_bay_1)
+"axy" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/seventy_five,
+/turf/open/floor/hybrisa/engineership/engineer_floor3,
+/area/lv759/indoors/derelict_ship)
 "axD" = (
 /obj/item/stack/sheet/metal/small_stack,
 /obj/structure/roof/hybrisa/signs/mechanicsign{
@@ -108863,6 +108875,7 @@
 	layer = 3.01;
 	pixel_x = -11
 	},
+/obj/effect/landmark/structure_spawner/spore_sac_rng/fifty,
 /turf/open/floor/plating/engineer_ship,
 /area/lv759/indoors/derelict_ship)
 "pno" = (
@@ -189671,7 +189684,7 @@ aSB
 lpO
 xxh
 kmV
-jKA
+axw
 lBa
 bhk
 yaM
@@ -198209,7 +198222,7 @@ dfg
 oUr
 kmV
 xxh
-kmV
+axy
 jKA
 lao
 ouN
@@ -198710,11 +198723,11 @@ ahS
 xIe
 aiJ
 jKA
-kmV
+axy
 xxh
 xxh
 xxh
-kmV
+axy
 jKA
 bhk
 hBY
@@ -210346,7 +210359,7 @@ lvi
 haS
 hLf
 aFH
-jKA
+axv
 tgl
 tWu
 auT

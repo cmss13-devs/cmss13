@@ -63,3 +63,6 @@
 		apply()
 	qdel(src)
 	return FALSE
+
+/obj/effect/landmark/structure_spawner/setup/proc/set_pathogen_spawns()
+	return

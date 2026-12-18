@@ -92,3 +92,22 @@
 	containertype = /obj/structure/closet/crate/supply
 	containername = "parachute crate"
 	group = "Gear"
+
+/datum/supply_packs/fulton
+	name = "gas mask filters (x10)"
+	contains = list(
+		/obj/item/filter,
+		/obj/item/filter,
+		/obj/item/filter,
+		/obj/item/filter,
+		/obj/item/filter,
+		/obj/item/filter,
+		/obj/item/filter,
+		/obj/item/filter,
+		/obj/item/filter,
+		/obj/item/filter,
+	)
+	cost = 40
+	containertype = /obj/structure/closet/crate/supply
+	containername = "gas mask filter crate"
+	group = "Gear"

@@ -111,3 +111,7 @@
 #define COMSIG_XENO_BUILDING_NODE_DESTROYED "xeno_building_node_destroyed"
 // Manually cleared
 #define COMSIG_XENO_BUILDING_NODE_CLEARED "xeno_building_node_cleared"
+
+#define COMSIG_XENOMORPH_CORE_RETURN "xenomorph_core_return"
+#define COMSIG_XENOMORPH_HIVEMIND_CHANGE_FORM "xenomorph_hivemind_change_form"
+#define COMSIG_XENOMORPH_HIVEMIND_TELEPORT "xeno_hivemind_teleport"

@@ -100,6 +100,10 @@ XENO_ABILITY_STATS(onclick_crusher_shield, datum/action/xeno_action/onclick/crus
 		XENO_STAT_DURATION(explosion_immunity_dur, "Explosion immunity"),
 	)
 
+/datum/action/xeno_action/onclick/crusher_shield/pathogen
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
 /datum/action/xeno_action/activable/fling/charger
 	ability_description = "Ram a target with your head to knock it away."
 	name = "Headbutt"

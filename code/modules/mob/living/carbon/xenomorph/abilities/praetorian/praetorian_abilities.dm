@@ -176,6 +176,10 @@ XENO_ABILITY_STATS(activable_oppressor_punch, datum/action/xeno_action/activable
 		XENO_STAT_BRUTE(base_damage, "Base brute damage"),
 	)
 
+/datum/action/xeno_action/activable/oppressor_punch/pathogen
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
 // This one is more tightly coupled than I'd like, but oh well
 // unused
 /*datum/action/xeno_action/onclick/crush

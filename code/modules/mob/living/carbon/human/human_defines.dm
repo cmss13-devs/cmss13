@@ -164,8 +164,10 @@
 		FACTION_HUD,
 		HOLOCARD_HUD,
 		NEW_PLAYER_HUD,
+		STATUS_HUD_MYCO,
 		)
 
+	var/embedded_flag //To check if we've need to roll for damage on movement while an item is imbedded in us.
 	var/melee_allowed = TRUE
 	var/throw_allowed = TRUE
 	var/has_used_pamphlet = FALSE //Has this person used a pamphlet?

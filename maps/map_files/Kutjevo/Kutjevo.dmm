@@ -2431,6 +2431,14 @@
 	},
 /turf/open_space,
 /area/sky)
+"ajF" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/auto_turf/sand/layer0,
+/area/kutjevo/exterior/spring)
+"ajG" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/auto_turf/sand/layer1,
+/area/kutjevo/exterior/spring)
 "akH" = (
 /obj/item/weapon/gun/rifle/mar40/carbine,
 /turf/open/floor/kutjevo/multi_tiles,
@@ -46124,7 +46132,7 @@ dxF
 skx
 uzJ
 skx
-skx
+ajG
 iNI
 iNI
 fdH
@@ -46799,7 +46807,7 @@ eVR
 mct
 hET
 ewl
-iNI
+ajF
 skx
 oQb
 kgx
@@ -47457,8 +47465,8 @@ dxF
 dxF
 vhC
 uzJ
-skx
-iNI
+ajG
+ajF
 xuN
 ebv
 mNv
@@ -47798,7 +47806,7 @@ iNI
 iNI
 iNI
 iNI
-iNI
+ajF
 iNI
 skx
 uzJ

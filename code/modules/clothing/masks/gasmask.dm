@@ -28,8 +28,29 @@
 	armor_internaldamage = CLOTHING_ARMOR_NONE
 	siemens_coefficient = 0.9
 	vision_impair = VISION_IMPAIR_NONE
-	var/gas_filter_strength = 1 //For gas mask filters
+	filter_durability = 6
+	var/gas_filter_strength = 1 //For gas mask filters, unrelated to filter_durability (which is for pathogen spores only)
 	var/list/filtered_gases = list("phoron", "sleeping_agent", "carbon_dioxide")
+
+/obj/item/clothing/mask/gas/get_examine_text()
+	. = ..()
+	if(filter_durability > 2)
+		. += SPAN_INFO("The filter has [filter_durability] more uses.")
+	else if(filter_durability > 0)
+		if(filter_durability == 2)
+			. += SPAN_DANGER("The filter has [filter_durability] more uses.")
+		else if(filter_durability == 1)
+			. += SPAN_DANGER("The filter has [filter_durability] more use.")
+	else if(filter_durability == 0)
+		. += SPAN_BOLDWARNING("The filter has no more uses!")
+
+/obj/item/clothing/mask/gas/attackby(obj/item/used as obj, mob/user as mob)
+	if(istype(used, /obj/item/filter))
+		to_chat(user, SPAN_INFO("You replace the filter on [src]"))
+		filter_durability = 6
+		qdel(used)
+		return
+	return ..()
 
 /obj/item/clothing/mask/gas/kutjevo
 	name = "kutjevo respirator"

@@ -57,6 +57,10 @@
 	action_icon_state = "resting"
 	action_type = XENO_ACTION_CLICK
 
+/datum/action/xeno_action/onclick/xeno_resting/pathogen
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
 /datum/action/xeno_action/onclick/xeno_resting/can_use_action()
 	var/mob/living/carbon/xenomorph/X = owner
 	if(X && !X.buckled && !X.is_mob_incapacitated())
@@ -83,6 +87,11 @@
 	if(X && !X.buckled && !X.is_mob_incapacitated())
 		return TRUE
 
+/datum/action/xeno_action/onclick/shift_spits/conditor
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+	ability_primacy = XENO_PRIMARY_ACTION_4
+
 // release_haul
 /datum/action/xeno_action/onclick/release_haul
 	ability_description = "Release the creature you are hauling."
@@ -91,6 +100,10 @@
 	plasma_cost = 0
 	macro_path = /datum/action/xeno_action/verb/verb_release_haul
 	action_type = XENO_ACTION_CLICK
+
+/datum/action/xeno_action/onclick/release_haul/pathogen
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
 
 // Choose Resin
 /datum/action/xeno_action/onclick/choose_resin
@@ -106,6 +119,17 @@
 
 /datum/action/xeno_action/onclick/choose_resin/queen_macro //so it doesn't screw other macros up
 	ability_primacy = XENO_PRIMARY_ACTION_4 //it's important that hivelord and drone have the same macros because their playstyle is similar, but it's not as important for queen since her playstyle is very different
+
+/datum/action/xeno_action/onclick/choose_resin/pathogen
+	name = "Choose Mycelium Structure"
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
+/datum/action/xeno_action/onclick/choose_resin/pathogen/not_primary
+	ability_primacy = XENO_NOT_PRIMARY_ACTION
+
+/datum/action/xeno_action/onclick/choose_resin/pathogen/overmind_macro //so it doesn't screw other macros up
+	ability_primacy = XENO_PRIMARY_ACTION_4
 
 // Secrete Resin
 /datum/action/xeno_action/activable/secrete_resin
@@ -145,6 +169,21 @@
 	ability_description = "Build a thick resin structure or reinforce existing resin."
 	name = "Secrete Thick Resin"
 	thick = TRUE
+
+/datum/action/xeno_action/activable/secrete_resin/pathogen
+	name = "Shape Mycelium"
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
+/datum/action/xeno_action/activable/secrete_resin/pathogen/archon
+	ability_primacy = XENO_PRIMARY_ACTION_4
+
+/datum/action/xeno_action/activable/secrete_resin/pathogen/thick
+	name = "Shape Thick Mycelium"
+	thick = TRUE
+
+/datum/action/xeno_action/activable/secrete_resin/pathogen/overmind_macro
+	ability_primacy = XENO_PRIMARY_ACTION_5
 
 //resin marker
 /datum/action/xeno_action/activable/info_marker
@@ -230,6 +269,11 @@ XENO_ABILITY_STATS(activable_corrosive_acid, datum/action/xeno_action/activable/
 	if(X && !X.buckled && !X.is_mob_incapacitated() && (!X.current_aura || X.plasma_stored >= plasma_cost))
 		return TRUE
 
+/datum/action/xeno_action/onclick/emit_pheromones/pathogen
+	name = "Emit Pheremone Spores (30)"
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
 // Pounce
 // Subtype this to customize behavior, or do it at runtime
 /datum/action/xeno_action/activable/pounce
@@ -283,7 +327,7 @@ XENO_ABILITY_STATS(activable_corrosive_acid, datum/action/xeno_action/activable/
 /**
  * Any additional effects to apply to the target
  * is called if and only if we actually hit a human target
- */
+*/
 /datum/action/xeno_action/activable/pounce/proc/additional_effects(mob/living/L)
 	return
 
@@ -461,6 +505,10 @@ XENO_ABILITY_STATS(activable_transfer_plasma, datum/action/xeno_action/activable
 	action_type = XENO_ACTION_CLICK
 	listen_signal = COMSIG_KB_XENO_HIDE
 
+/datum/action/xeno_action/onclick/xenohide/pathogen
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
 /datum/action/xeno_action/onclick/xenohide/can_use_action()
 	var/mob/living/carbon/xenomorph/xeno = owner
 	if(!xeno)
@@ -543,6 +591,11 @@ XENO_ABILITY_STATS(queen_spit, datum/action/xeno_action/activable/xeno_spit/quee
 		XENO_STAT_VALUE("Neurotoxin range", /datum/ammo/xeno/toxin/queen::max_range, null, " tiles."),
 	)
 
+/datum/action/xeno_action/activable/xeno_spit/conditor
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+	ability_primacy = XENO_PRIMARY_ACTION_2
+
 /datum/action/xeno_action/activable/tail_stab
 	ability_stats_type = /datum/xeno_ability_stats/activable_tail_stab
 	ability_description = "Thrust your tail at a nearby enemy for a melee strike."
@@ -563,6 +616,10 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 		XENO_STAT_TILES(stab_range, "Range"),
 		XENO_STAT_VALUE("Melee damage multiplier", XENO_ABILITY_VALUE(ability, damage_multiplier), "brute", "x."),
 	)
+
+/datum/action/xeno_action/activable/tail_stab/pathogen
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
 
 /datum/action/xeno_action/onclick/evolve
 	name = "Evolve"
@@ -631,6 +688,10 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 	action_icon_state = "xenohide"
 	xeno_cooldown = 5 SECONDS
 	ability_primacy = XENO_BECOME_SEETHROUGH
+
+/datum/action/xeno_action/onclick/toggle_seethrough/pathogen
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
 
 /datum/action/xeno_action/onclick/toggle_seethrough/use_ability(atom/target)
 	var/datum/component/seethrough_mob/seethroughComp = owner.GetComponent(/datum/component/seethrough_mob)
@@ -926,3 +987,61 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 		hive.hive_flags |= XENO_UNNESTING_RESTRICTED
 
 	TIMER_COOLDOWN_START(src, COOLDOWN_TOGGLE_UNNESTING, 30 SECONDS)
+
+/mob/living/carbon/xenomorph/proc/xeno_gut(atom/target)
+	if(!iscarbon(target))
+		return FALSE
+	if(HAS_TRAIT(target, TRAIT_HAULED))
+		to_chat(src, SPAN_XENOWARNING("[target] needs to be released first."))
+		return FALSE
+	var/mob/living/carbon/victim = target
+
+	if(get_dist(src, victim) > 1)
+		return FALSE
+
+	if(!check_state())
+		return FALSE
+
+	if(issynth(victim))
+		var/obj/limb/head/synthhead = victim.get_limb("head")
+		if(synthhead.status & LIMB_DESTROYED)
+			return FALSE
+
+	if(isxeno(victim))
+		var/mob/living/carbon/xenomorph/xeno = victim
+		if(hivenumber == xeno.hivenumber)
+			to_chat(src, SPAN_WARNING("You can't bring yourself to harm a fellow sister to this magnitude."))
+			return FALSE
+
+	var/turf/cur_loc = victim.loc
+	if(!istype(cur_loc))
+		return FALSE
+
+	if(action_busy)
+		return FALSE
+
+	if(!check_plasma(200))
+		return FALSE
+
+	visible_message(SPAN_XENOWARNING("[src] begins slowly lifting [victim] into the air."),
+	SPAN_XENOWARNING("You begin focusing your anger as you slowly lift [victim] into the air."))
+	if(do_after(src, 80, INTERRUPT_ALL, BUSY_ICON_HOSTILE, victim))
+		if(!victim)
+			return FALSE
+		if(victim.loc != cur_loc)
+			return FALSE
+		if(!check_plasma(200))
+			return FALSE
+
+		use_plasma(200)
+
+		visible_message(SPAN_XENODANGER("[src] viciously smashes and wrenches [victim] apart!"),
+		SPAN_XENODANGER("You suddenly unleash pure anger on [victim], instantly wrenching \him apart!"))
+		emote("roar")
+
+		attack_log += text("\[[time_stamp()]\] <font color='red'>gibbed [key_name(victim)]</font>")
+		victim.attack_log += text("\[[time_stamp()]\] <font color='orange'>was gibbed by [key_name(src)]</font>")
+		victim.gib(create_cause_data("Queen gutting", src)) //Splut
+
+		stop_pulling()
+		return TRUE

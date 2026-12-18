@@ -218,6 +218,10 @@ XENO_ABILITY_STATS(activable_rav_spikes, datum/action/xeno_action/activable/rav_
 		XENO_STAT_NUMBER(shard_cost, "Shard cost"),
 	) + projectile_stats(ammo)
 
+/datum/action/xeno_action/activable/rav_spikes/matriarch
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
 /datum/action/xeno_action/onclick/spike_shed
 	ability_stats_type = /datum/xeno_ability_stats/onclick_spike_shed
 	ability_description = "Burst shards in all directions and gain speed. Shard generation pauses afterward."
@@ -241,5 +245,9 @@ XENO_ABILITY_STATS(onclick_spike_shed, datum/action/xeno_action/onclick/spike_sh
 		XENO_STAT_NUMBER(shard_cost, "Shard cost"),
 		XENO_STAT_NUMBER(shrapnel_amount, "Fragments"),
 	) + projectile_stats(ammo)
+
+/datum/action/xeno_action/onclick/spike_shed/matriarch
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
 
 #undef EVISCERATE_DAMAGE_LEVELS

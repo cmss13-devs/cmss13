@@ -143,6 +143,7 @@
 /mob/living/carbon/xenomorph/archon/death(cause, gibbed)
 	UnregisterSignal(src, COMSIG_MOVABLE_PRE_MOVE)
 	hive.xeno_queen_timer = world.time + ARCHON_DEATH_DELAY
+	return ..()
 
 /mob/living/carbon/xenomorph/archon/gib(datum/cause_data/cause = create_cause_data("gibbing", src))
 	death(cause, 1)

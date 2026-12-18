@@ -321,7 +321,6 @@
 
 		for(var/mob/living/carbon/xenomorph/X in xenos_tracking) //no floating references :0)
 			X.stop_tracking_resin_mark(TRUE)
-	SSminimaps.remove_marker(src)
 	return ..()
 
 /obj/effect/alien/resin/marker/proc/update_minimap_icon()

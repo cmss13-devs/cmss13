@@ -213,7 +213,7 @@
 	playsound(src, 'sound/effects/binoctarget.ogg', 35)
 	show_coords(user)
 	while(coord)
-		if(!do_after(user, 30, INTERRUPT_ALL, BUSY_ICON_GENERIC))
+		if(!do_after(user, 30, INTERRUPT_ALL, NO_BUSY_ICON))
 			QDEL_NULL(coord)
 			break
 
@@ -376,7 +376,7 @@
 		show_coords(user)
 		playsound(src, 'sound/effects/binoctarget.ogg', 35)
 		while(coord)
-			if(!do_after(user, 30, INTERRUPT_ALL, BUSY_ICON_GENERIC))
+			if(!do_after(user, 30, INTERRUPT_ALL, NO_BUSY_ICON))
 				QDEL_NULL(coord)
 				break
 	else
@@ -392,7 +392,7 @@
 
 		playsound(src, 'sound/effects/binoctarget.ogg', 35)
 		while(laser)
-			if(!do_after(user, 30, INTERRUPT_ALL, BUSY_ICON_GENERIC))
+			if(!do_after(user, 30, INTERRUPT_ALL, NO_BUSY_ICON))
 				QDEL_NULL(laser)
 				SEND_SIGNAL(src, COMSIG_DESIGNATOR_LASE_OFF)
 				break

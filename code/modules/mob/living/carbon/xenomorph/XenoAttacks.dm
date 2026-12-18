@@ -161,7 +161,7 @@
 				return XENO_NO_DELAY_ACTION
 
 			if(stat == DEAD)
-				to_chat(xeno, SPAN_WARNING("[src] is dead, why would you want to touch it?"))
+				to_chat(xeno, SPAN_WARNING("[src] is dead, why would we want to touch it?"))
 				return XENO_NO_DELAY_ACTION
 
 			if(xeno.can_not_harm(src))
@@ -253,7 +253,7 @@
 		SPAN_NOTICE("We raise our head for a headbutt from [target]."), null, 4)
 	flags_emote |= EMOTING_HEADBUTT
 	if(do_after(src, 50, INTERRUPT_ALL|INTERRUPT_EMOTE, EMOTE_ICON_HEADBUTT) && flags_emote & EMOTING_HEADBUTT)
-		to_chat(src, SPAN_NOTICE("You were left hanging!"))
+		to_chat(src, SPAN_NOTICE("We were left hanging!"))
 	flags_emote &= ~EMOTING_HEADBUTT
 
 /mob/living/carbon/xenomorph/proc/attempt_tailswipe(mob/living/carbon/xenomorph/target)
@@ -281,5 +281,5 @@
 		SPAN_NOTICE("We raise our tail out for a tail swipe from [target]."), null, 4)
 	flags_emote |= EMOTING_TAIL_SWIPE
 	if(do_after(src, 50, INTERRUPT_ALL|INTERRUPT_EMOTE, EMOTE_ICON_TAILSWIPE) && flags_emote & EMOTING_TAIL_SWIPE)
-		to_chat(src, SPAN_NOTICE("You were left hanging!"))
+		to_chat(src, SPAN_NOTICE("We were left hanging!"))
 	flags_emote &= ~EMOTING_TAIL_SWIPE

@@ -2974,6 +2974,9 @@
 	pixel_x = 10;
 	pixel_y = 3
 	},
+/obj/item/reagent_container/food/condiment/hotsauce/sriracha{
+	pixel_x = -7
+	},
 /turf/open/floor/almayer/green,
 /area/forward_base/chances/living/mess_hall)
 "hm" = (
@@ -4282,6 +4285,10 @@
 /obj/structure/surface/table/reinforced/prison,
 /obj/item/reagent_container/food/drinks/coffeecup{
 	pixel_x = 6
+	},
+/obj/item/reagent_container/food/condiment/hotsauce/franks/macho{
+	pixel_x = -7;
+	pixel_y = 16
 	},
 /turf/open/floor/almayer,
 /area/forward_base/chances/living/mess_hall)

@@ -288,6 +288,7 @@ CLIENT_VERB(toggle_prefs) // Toggle whether anything will happen when you click 
 		"<a href='byond://?src=\ref[src];action=proccall;procpath=/client/proc/toggle_auto_holotag'>Toggle Auto Holotags</a><br>",
 		"<a href='byond://?src=\ref[src];action=proccall;procpath=/client/proc/toggle_middle_mouse_swap_hands'>Toggle Middle Mouse Swapping Hands</a><br>",
 		"<a href='byond://?src=\ref[src];action=proccall;procpath=/client/proc/toggle_vend_item_to_hand'>Toggle Vendors Vending to Hands</a><br>",
+		"<a href='byond://?src=\ref[src];action=proccall;procpath=/client/proc/toggle_alt_screenshake'>Toggle Alternate Screenshake</a><br>",
 		"<a href='byond://?src=\ref[src];action=proccall;procpath=/client/proc/switch_item_animations'>Toggle Item Animations</a><br>",
 		"<a href='byond://?src=\ref[src];action=proccall;procpath=/client/proc/toggle_admin_sound_types'>Toggle Admin Sound Types</a><br>",
 		"<a href='byond://?src=\ref[src];action=proccall;procpath=/client/proc/set_eye_blur_type'>Set Eye Blur Type</a><br>",
@@ -467,6 +468,14 @@ CLIENT_VERB(toggle_prefs) // Toggle whether anything will happen when you click 
 		to_chat(src, SPAN_BOLDNOTICE("Most vendors will now automatically vend directly into your hands."))
 	else
 		to_chat(src, SPAN_BOLDNOTICE("Vendors will no longer vend into your hands."))
+	prefs.save_preferences()
+
+/client/proc/toggle_alt_screenshake()
+	prefs.toggle_prefs ^= TOGGLE_ALT_SCREENSHAKE
+	if(prefs.toggle_prefs & TOGGLE_ALT_SCREENSHAKE)
+		to_chat(src, SPAN_BOLDNOTICE("Screenshake is now replaced with a temporary daze and inability to shoot, slash, or use abilities."))
+	else
+		to_chat(src, SPAN_BOLDNOTICE("Screenshake is now the same as normal."))
 	prefs.save_preferences()
 
 /client/proc/switch_item_animations() //Switches tg-style item animations on, not-on-same-tile, and off

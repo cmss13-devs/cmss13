@@ -972,8 +972,8 @@
 		return
 	if(ishuman(user))
 		var/mob/living/carbon/human/human = user
-		if(!human.allow_gun_usage)
-			to_chat(user, SPAN_WARNING("You aren't allowed to use firearms!"))
+		if(HAS_TRAIT(human, TRAIT_HUMAN_DISABLE_GUNS))
+			to_chat(user, SPAN_WARNING("You can't use this!"))
 			return
 		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))
 			to_chat(human, SPAN_WARNING("You will not break the ceasefire by doing that!"))

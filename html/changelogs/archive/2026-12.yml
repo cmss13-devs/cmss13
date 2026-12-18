@@ -289,3 +289,67 @@
   - balance: Engineer kit pouch can hold empty sandbags, folded e-tools, sentry laptops,
       and light replacers.
   - balance: Engineer kit pouch can now be found in the surplus uniform vendor
+2026-12-13:
+  Drathek:
+  - bugfix: Fixed some erroneous cell_explosion calls - namely with SHARP mines and
+      mini sentry flamer exploding
+  - bugfix: Fixed automata_cell on_turf_entered sometimes breaking
+  TrollerNoob:
+  - rscadd: The USCM's tactical minimap has undergone an extensive software update,
+      dynamically linking it to fire support systems. A deployed ARC or a communication
+      relay must be on for proper connection!
+  - rscadd: Added dynamic area markers on the minimap whenever an OB, Mortar or Firemission
+      is fired. Comms must be on.
+  - rscadd: Added markers for signal flares, lases and coordinates.
+  - rscadd: Radio Telephone Pack and Scout's Helmet gains the ability to see their
+      last gotten coordinate, or current active lase, on the minimap.
+  - rscadd: Radio Telephone Pack and Scout's Helmet can still see dynamic area markers
+      even if comms is down.
+  - rscadd: Dropship Weapon Console gains the ability to see all currently active
+      lases, signal flares, and the current targeting position on its minimap.
+  - rscadd: Overwatch Console gains the ability to see up to three saved coordinates
+      on the minimap, each squad specific. Coordinates must be gotten from a designator
+      to appear. A checkmark appears next to properly saved coordinates.
+  - qol: Mortar Targeting interface changed from X/Y/Z to Longitude/Latitude/Height.
+  carlarcCM:
+  - rscadd: 'To succesfully fire the BRUTE, two things are now necessary:'
+  - balance: '- You must be within 5 tiles of the target.'
+  - balance: '- You cannot shoot through mobs: The moment someone alive passes through
+      the laser, your blast is cancelled.'
+  - code_imp: Added a trait for interrupting doafters that is checked during the latter's
+      sleeping for loop.
+  rattybag:
+  - balance: rockets punch through lesser drones
+  - code_imp: rockets now gib lesser drones, traveling through them without detonating,
+      unless directly clicked
+2026-12-15:
+  Drathek:
+  - bugfix: Fixed ghost action not always being granted on xeno death
+  - bugfix: Fixed survive queen not always being released on xeno death
+  - bugfix: Fixed non-queen xenos not ending observation on self death
+  - bugfix: Fixed/tweaked a runtime with weather subsystem setup
+  - admin: Tweaked Change Weather verb to handle Xing out of the end weather prompt
+      and to not offer abstract weather types
+  Kugamo:
+  - maptweak: Added hotsauces to the various forward bases, in their messhalls.
+  TrollerNoob:
+  - qol: Action circle indicators now dynamically fill up based on how long the action
+      takes.
+  carlarcCM:
+  - bugfix: Replaced unusable scope with usable scope for the L42A in Falcon's Fury
+  - qol: As xeno, sing grab intent on a xeno healing fruit uproots it
+  - balance: Replaced non-USCM grenades that are stronger than HE Rockets from Cargo
+      Packs with normal nades.
+2026-12-17:
+  Puckaboo2:
+  - spellcheck: Banishes more 'this/that/a/an the apple' occurrences.
+  - bugfix: The Queen's Give Plasma ability no longer has the same cooldown text as
+      the Heal ability.
+  '[rinoglaz](https://github.com/rinoglaz)':
+  - qol: Smartgun ammo switching alerts are now color-coded.  Red for standard rounds
+      and green for armor-piercing rounds.
+  carlarcCM:
+  - rscadd: Adds an alternate screen shake preference, which replaces the shaking
+      with a slowdown, blindness, and your abilities/slashes/guns being disabled
+  - code_imp: Refactored how an inability to slash and inability to shoot guns are
+      handled

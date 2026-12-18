@@ -46,14 +46,14 @@
 		if(INTENT_HARM)
 			if(attacking_xeno.claw_restrained())
 				attacking_xeno.animation_attack_on(src)
-				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] tries to strike [src]"),
+				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] tries to strike [src]!"),
 				SPAN_XENONOTICE("We try to strike [src] but fail due to our restraints!"))
 				return XENO_ATTACK_ACTION
 
 			if(attacking_xeno.can_not_harm(src, check_hive_flags=FALSE)) // We manually check hive_flags later
 				attacking_xeno.animation_attack_on(src)
-				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
-				SPAN_XENONOTICE("We nibble [src]"))
+				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
+				SPAN_XENONOTICE("We nibble [src]."))
 				return XENO_ATTACK_ACTION
 
 			if(attacking_xeno.behavior_delegate && attacking_xeno.behavior_delegate.handle_slash(src))
@@ -74,18 +74,18 @@
 				if(embryo_allied)
 					if(HAS_TRAIT(src, TRAIT_NESTED))
 						attacking_xeno.animation_attack_on(src)
-						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
+						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
 						SPAN_XENONOTICE("We nibble [src], as it has a sister inside we should not harm."))
 						return XENO_NO_DELAY_ACTION
 					if(!HAS_FLAG(attacking_xeno.hive.hive_flags, XENO_SLASH_INFECTED))
 						attacking_xeno.animation_attack_on(src)
-						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
-						SPAN_XENONOTICE("We nibble [src], as queen forbade slashing of infected hosts!"))
+						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
+						SPAN_XENONOTICE("We nibble [src], as our queen forbade slashing of infected hosts!"))
 						return XENO_ATTACK_ACTION
 				if(!HAS_FLAG(attacking_xeno.hive.hive_flags, XENO_SLASH_NORMAL))
 					attacking_xeno.animation_attack_on(src)
-					attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
-					SPAN_XENONOTICE("We nibble [src], as queen forbade slashing!"))
+					attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
+					SPAN_XENONOTICE("We nibble [src], as our queen forbade slashing!"))
 					return XENO_ATTACK_ACTION
 
 			if(!unblockable && check_shields(attacking_xeno.name, get_dir(src, attacking_xeno), custom_response = TRUE)) // Blocking check
@@ -613,7 +613,7 @@
 
 	if(shock(xeno, 70))
 		xeno.visible_message(SPAN_DANGER("ZAP! [xeno] spazzes wildly amongst a smell of burnt ozone."),
-		SPAN_DANGER("ZAP! You twitch and dance like a monkey on hyperzine!"),
+		SPAN_DANGER("ZAP! We twitch and dance like a smallhost hit with neurotoxin!"),
 		SPAN_DANGER("You hear a sharp ZAP and a smell of ozone."))
 		return XENO_NO_DELAY_ACTION //Intended apparently ?
 
@@ -632,7 +632,7 @@
 
 	if(shock(xeno, 70))
 		xeno.visible_message(SPAN_DANGER("ZAP! [xeno] spazzes wildly amongst a smell of burnt ozone."),
-		SPAN_DANGER("ZAP! You twitch and dance like a monkey on hyperzine!"),
+		SPAN_DANGER("ZAP! We twitch and dance like a smallhost hit with neurotoxin!"),
 		SPAN_DANGER("You hear a sharp ZAP and a smell of ozone."))
 
 	health -= 5
@@ -1213,12 +1213,12 @@
 	if(prob(xeno.melee_damage_upper))
 		playsound(loc, 'sound/effects/metalhit.ogg', 25, 1)
 		xeno.visible_message(SPAN_DANGER("[xeno] smashes [src] with its tail beyond recognition!"),
-		SPAN_DANGER("You enter a frenzy and smash [src] with your tail apart!"), null, 5, CHAT_TYPE_XENO_COMBAT)
+		SPAN_DANGER("We enter a frenzy and smash [src] with our tail apart!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 		malfunction()
 		tip_over()
 	else
 		xeno.visible_message(SPAN_DANGER("[xeno] slashes [src] with its tail!"),
-		SPAN_DANGER("You slash [src] with your tail!"), null, 5, CHAT_TYPE_XENO_COMBAT)
+		SPAN_DANGER("We slash [src] with our tail!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 		playsound(loc, 'sound/effects/metalhit.ogg', 25, 1)
 	xeno.tail_stab_animation(src, blunt_stab)
 	return TAILSTAB_COOLDOWN_NORMAL

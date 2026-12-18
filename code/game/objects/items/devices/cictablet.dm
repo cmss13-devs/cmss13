@@ -20,6 +20,7 @@
 	///flags that we want to be shown when you interact with this table
 	var/minimap_flag = MINIMAP_FLAG_USCM
 	var/datum/component/tacmap/tacmap
+	actions_types = list(/datum/action/item_action/message_squad)
 
 	COOLDOWN_DECLARE(announcement_cooldown)
 	COOLDOWN_DECLARE(distress_cooldown)

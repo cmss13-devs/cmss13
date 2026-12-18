@@ -14,20 +14,12 @@
 	ground_offset_y = 6
 	/// is it currently on fire and about to explode?
 	var/burning = FALSE
-<<<<<<< HEAD
-<<<<<<< HEAD
+	/// is this shell capable of piercing non-hivecore roofs?
 	var/ceiling_penetrating = FALSE
-=======
-=======
->>>>>>> 95d98bbe8d61651eec484ff9acff37db654c460d
 	/// owned by the shell so its warning area is cleared on deletion
 	var/datum/fire_support_warning/tacmap_warning
 	var/tacmap_label = "MORTAR UNKNOWN"
 	var/tacmap_radius = 0
-<<<<<<< HEAD
->>>>>>> 01bd8b8b4bc6544aa4110914c8483e7842a0395d
-=======
->>>>>>> 95d98bbe8d61651eec484ff9acff37db654c460d
 
 
 /obj/item/mortar_shell/Destroy()

@@ -409,7 +409,7 @@
 		))
 		guide += list(list(
 			"name" = "Drop pounce",
-			"description" = "Falling onto a mob underneath us while wall clinging will stun them for [XENO_WALL_CLING_POUNCE_STUN_DURATION DECISECONDS_TO_SECONDS] seconds.",
+			"description" = "Falling onto a mob underneath us while wall clinging will stun them for [guide_caste.drop_pounce_stun_duration DECISECONDS_TO_SECONDS] seconds.",
 		))
 		guide += list(list(
 			"name" = "Climb between levels",

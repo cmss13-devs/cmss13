@@ -310,9 +310,9 @@
 	wall_cling_pounce = FALSE
 	if(victim && loc == impact_turf && victim.loc == impact_turf)
 		new /obj/effect/overlay/temp/xeno_dash_smoke(impact_turf)
-		play_pounce_sound()
+		play_pounce_sound(caste.drop_pounce_sound)
 		visible_message(SPAN_DANGER("[src] pounces onto [victim] from above!"), SPAN_XENODANGER("We pounce onto [victim] from above!"))
-		var/duration = XENO_WALL_CLING_POUNCE_STUN_DURATION / GLOBAL_STATUS_MULTIPLIER
+		var/duration = caste.drop_pounce_stun_duration / GLOBAL_STATUS_MULTIPLIER
 		victim.KnockDown(duration)
 		victim.Stun(duration)
 		Root(XENO_WALL_CLING_POUNCE_ROOT_DURATION / GLOBAL_STATUS_MULTIPLIER)

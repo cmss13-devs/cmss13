@@ -1,5 +1,7 @@
 /datum/caste_datum/lesser_drone
 	caste_type = XENO_CASTE_LESSER_DRONE
+	drop_pounce_stun_duration = XENO_WALL_CLING_POUNCE_SHORT_STUN_DURATION
+	drop_pounce_sound = 'sound/voice/alien_pounce2.ogg'
 	playstyle = "Support the hive by building resin, moving eggs and spreading weeds near existing hive nodes. Straying away from weeds will damage you over time, but resting will stop that damage. This fragile builder cannot evolve."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,

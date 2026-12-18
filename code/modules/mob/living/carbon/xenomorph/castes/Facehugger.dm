@@ -1,6 +1,8 @@
 /datum/caste_datum/facehugger
 	caste_type = XENO_CASTE_FACEHUGGER
 	can_crawl_on_walk = TRUE
+	drop_pounce_stun_duration = XENO_WALL_CLING_POUNCE_SHORT_STUN_DURATION
+	drop_pounce_sound = 'sound/voice/alien_roar_larva2.ogg'
 	playstyle = "Infect hosts to grow the hive. Leap from close range to latch on, or climb onto a host who is lying down or nested. If the host bursts, you may be offered the larva if the host's player chooses not to take control of it. You lose health off weeds, so use cover and keep trips short."
 	can_tackle = FALSE
 	base_actions = list(

@@ -107,6 +107,10 @@
 	var/can_vent_crawl = 1
 	/// Allows regular sized castes with a low stance to crawl like small xenos.
 	var/can_crawl_on_walk = FALSE
+	/// Stun and knockdown inflicted when dropping from a wall onto a human.
+	var/drop_pounce_stun_duration = XENO_WALL_CLING_POUNCE_STUN_DURATION
+	/// Leave unset to use the regular pounce sounds.
+	var/drop_pounce_sound
 
 	var/caste_luminosity = 0
 

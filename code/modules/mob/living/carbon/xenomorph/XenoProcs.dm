@@ -337,8 +337,10 @@
 
 	REMOVE_TRAIT(src, TRAIT_LAUNCHED, LAUNCHED_TRAIT) //Reset throwing since something was hit.
 
-/mob/living/carbon/xenomorph/proc/play_pounce_sound()
-	playsound(loc, rand(0, 100) < 95 ? 'sound/voice/alien_pounce.ogg' : 'sound/voice/alien_pounce2.ogg', 25, 1)
+/mob/living/carbon/xenomorph/proc/play_pounce_sound(pounce_sound)
+	if(!pounce_sound)
+		pounce_sound = rand(0, 100) < 95 ? 'sound/voice/alien_pounce.ogg' : 'sound/voice/alien_pounce2.ogg'
+	playsound(loc, pounce_sound, 25, TRUE)
 
 /mob/living/carbon/xenomorph/proc/unfreeze_pounce()
 	REMOVE_TRAIT(src, TRAIT_IMMOBILIZED, TRAIT_SOURCE_ABILITY("Pounce"))

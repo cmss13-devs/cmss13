@@ -493,11 +493,16 @@
 
 /obj/item/clothing/mask/proc/reduce_filter_durability(amount, wearer = null)
 	filter_durability -= amount
-	if(filter_durability <= 0)
-		filter_durability = 0
+	switch(filter_durability)
+		if(2)
+			to_chat(wearer, SPAN_BOLDWARNING("It's getting to harder to breathe, I think something is clogging up the filter"))
+		if(1)
+			to_chat(wearer, SPAN_BOLDWARNING("I can barely breathe anymore, there's some kind of fungus eating away at my filter"))
+		if(0)
+			filter_durability = 0
 
-		if(!isnull(wearer))
-			to_chat(wearer, SPAN_BOLDWARNING("The filter on your mask has stopped working!"))
+			if(!isnull(wearer))
+				to_chat(wearer, SPAN_HIGHDANGER("The filter on your mask has stopped working!"))
 
 //some gas masks modify the air that you breathe in.
 /obj/item/clothing/mask/proc/filter_air(list/air_info)

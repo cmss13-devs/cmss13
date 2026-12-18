@@ -619,17 +619,18 @@
 /// Adds a minimap marker for this xeno using the provided flags.
 /// If flags is 0, it will use get_minimap_flag_for_faction for this xeno
 /mob/living/carbon/xenomorph/proc/add_minimap_marker(flags)
+	if(QDELETED(src) || stat == DEAD)
+		return
 	if(!flags)
 		flags = get_minimap_flag_for_faction(hivenumber)
 
+	SSminimaps.remove_marker(src)
 	var/image/background = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_background)
 	var/image/xeno = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_icon)
 	background.overlays += xeno
 	if(IS_XENO_LEADER(src))
 		var/image/overlay = image('icons/ui_icons/map_blips.dmi', null, "xenoleader")
 		background.overlays += overlay
-		SSminimaps.add_marker(src, flags, background)
-		return
 	SSminimaps.add_marker(src, flags, background)
 
 /mob/living/carbon/xenomorph/initialize_pass_flags(datum/pass_flags_container/PF)

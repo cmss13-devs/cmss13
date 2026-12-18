@@ -76,6 +76,8 @@
 	if(. && buckled_mob && !handle_buckled_mob_movement(loc,direct)) //movement fails if buckled mob's move fails.
 		. = FALSE
 	if (.)
+		if(loc == NewLoc && oldloc?.z && z && oldloc.z != z)
+			onTransitZ(oldloc.z, z)
 		Moved(oldloc, direct)
 
 /// Called when `crossed_by` enters the atom's turf (via native Move() or doMove() if allowed).

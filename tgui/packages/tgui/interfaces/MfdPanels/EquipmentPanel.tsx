@@ -12,6 +12,32 @@ const equipment_xs = [
 const equipment_ys = [
   120, 100, 100, 120, 100, 100, 260, 300, 340, 320, 320, 220,
 ];
+const equipment_text_xs = [
+  100, 120, 360, 380, 180, 320, 250, 250, 250, 100, 400, 250,
+];
+const equipment_text_ys = [
+  120, 60, 60, 120, 20, 20, 240, 280, 320, 320, 320, 190,
+];
+
+const M90_NOSE_MOUNT_POINT = 21;
+
+const getEquipmentPosition = (mountPoint: number) => {
+  if (mountPoint === M90_NOSE_MOUNT_POINT) {
+    return { x: 240, y: 40, textX: 250, textY: 6 };
+  }
+
+  const index = mountPoint - 1;
+  if (index < 0 || index >= equipment_xs.length) {
+    return;
+  }
+
+  return {
+    x: equipment_xs[index],
+    y: equipment_ys[index],
+    textX: equipment_text_xs[index],
+    textY: equipment_text_ys[index],
+  };
+};
 
 // Color mapping function
 const getThemeColor = (color?: 'green' | 'yellow' | 'blue') => {
@@ -73,13 +99,6 @@ const DrawEquipmentBox = (props: {
   );
 };
 
-const equipment_text_xs = [
-  100, 120, 360, 380, 180, 320, 250, 250, 250, 100, 400, 250,
-];
-const equipment_text_ys = [
-  120, 60, 60, 120, 20, 20, 240, 280, 320, 320, 320, 190,
-];
-
 const DrawWeaponText = (props: {
   readonly x: number;
   readonly y: number;
@@ -113,6 +132,11 @@ const DrawWeaponText = (props: {
 const DrawWeaponEquipment = (
   props: DropshipEquipment & { readonly color?: 'green' | 'yellow' | 'blue' },
 ) => {
+  const position = getEquipmentPosition(props.mount_point);
+  if (!position) {
+    return null;
+  }
+
   // Color coding for ammo status
   let ammoText: string;
   let ammoColor: string | undefined;
@@ -150,14 +174,14 @@ const DrawWeaponEquipment = (
     <>
       <DrawWeapon
         key={props.mount_point}
-        x={equipment_xs[props.mount_point - 1]}
-        y={equipment_ys[props.mount_point - 1]}
+        x={position.x}
+        y={position.y}
         damaged={props.damaged}
         color={props.color}
       />
       <DrawWeaponText
-        x={equipment_text_xs[props.mount_point - 1]}
-        y={equipment_text_ys[props.mount_point - 1]}
+        x={position.textX}
+        y={position.textY}
         desc={props.shorthand}
         sub_desc={ammoText}
         sub_desc_color={ammoColor}
@@ -170,17 +194,22 @@ const DrawWeaponEquipment = (
 const DrawMiscEquipment = (
   props: DropshipEquipment & { readonly color?: 'green' | 'yellow' | 'blue' },
 ) => {
+  const position = getEquipmentPosition(props.mount_point);
+  if (!position) {
+    return null;
+  }
+
   return (
     <>
       <DrawEquipmentBox
         key={props.mount_point}
-        x={equipment_xs[props.mount_point - 1]}
-        y={equipment_ys[props.mount_point - 1]}
+        x={position.x}
+        y={position.y}
         color={props.color}
       />
       <DrawWeaponText
-        x={equipment_text_xs[props.mount_point - 1]}
-        y={equipment_text_ys[props.mount_point - 1]}
+        x={position.textX}
+        y={position.textY}
         desc={props.shorthand ?? props.name}
         color={props.color}
       />

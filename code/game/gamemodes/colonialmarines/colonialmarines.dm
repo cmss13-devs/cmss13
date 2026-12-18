@@ -192,13 +192,16 @@
 
 	// Assumption: Shuttle origin is its center
 	// Assumption: dwidth is atleast 2 and dheight is atleast 4 otherwise there will be overlap
-	var/list/options = list()
+	var/list/turf/options = list()
 	var/list/structures_to_break = list(/obj/structure/barricade, /obj/structure/surface/table, /obj/structure/bed)
 	var/bottom = marine_dropship.y - marine_dropship.dheight - 2
 	var/top = marine_dropship.y + marine_dropship.dheight + 2
 	var/left = marine_dropship.x - marine_dropship.dwidth - 2
 	var/right = marine_dropship.x + marine_dropship.dwidth + 2
 	var/z = marine_dropship.z
+	if(marine_dropship.multiz_ship)
+		var/turf/landing_surface = SSmapping.get_turf_below(get_turf(marine_dropship))
+		z = landing_surface.z
 
 	var/dropship_type = marine_dropship.type
 
@@ -206,8 +209,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_BOTTOM_LEFT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_BOTTOM_LEFT]
 	else
-		options += get_valid_sentry_turfs(left, bottom, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(left, bottom + 2, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(left, bottom, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(left, bottom + 2, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 	// Bottom right
@@ -215,8 +218,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_BOTTOM_RIGHT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_BOTTOM_RIGHT]
 	else
-		options += get_valid_sentry_turfs(right-4, bottom, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(right-1, bottom + 2, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(right-4, bottom, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(right-1, bottom + 2, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 	// Top left
@@ -224,8 +227,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_TOP_LEFT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_TOP_LEFT]
 	else
-		options += get_valid_sentry_turfs(left, top-1, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(left, top-7, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(left, top-1, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(left, top-7, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 	// Top right
@@ -233,8 +236,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_TOP_RIGHT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_TOP_RIGHT]
 	else
-		options += get_valid_sentry_turfs(right-4, top-1, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(right-1, top-7, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(right-4, top-1, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(right-1, top-7, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 ///Returns a list of non-dense turfs using the given block arguments ignoring the provided structure types
@@ -935,7 +938,7 @@
 	var/list/counted_humans = list(
 		"Squad Marines" = list(),
 		"Auxiliary Marines" = list(),
-		"Non-Standard Humans" = list()
+		"Non-Standard Humans" = list(),
 	)
 
 	//organize our jobs in a readable and standard way

@@ -2244,7 +2244,7 @@
 	gear_preset_whitelist = list(
 		"[JOB_CO][WHITELIST_NORMAL]" = /datum/equipment_preset/upp/officer/major/co,
 		"[JOB_CO][WHITELIST_COUNCIL]" = /datum/equipment_preset/upp/officer/flag/podpolkovnik/co,
-		"[JOB_CO][WHITELIST_LEADER]" = /datum/equipment_preset/upp/officer/flag/polkovnik/co
+		"[JOB_CO][WHITELIST_LEADER]" = /datum/equipment_preset/upp/officer/flag/polkovnik/co,
 	)
 
 /datum/job/antag/upp/officer/major
@@ -3044,7 +3044,7 @@
 
 /datum/equipment_preset/synth/upp/combat/load_skills(mob/living/carbon/human/new_human)
 	. = ..()
-	new_human.allow_gun_usage = TRUE
+	REMOVE_TRAIT(new_human, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES)
 
 /datum/equipment_preset/synth/upp/combat/dressed/load_gear(mob/living/carbon/human/new_human)
 	//back

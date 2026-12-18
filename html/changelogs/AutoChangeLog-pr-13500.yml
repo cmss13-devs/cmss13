@@ -1,0 +1,6 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - bugfix: "Fixed a place where ndatabase would fail to set the query status in the case of failure"
+  - server: "ndatabase will now scream at you via runtimes if its failing rather than silently in a hidden list"
+  - admin: "SSentity_manager now has more MC stat information"

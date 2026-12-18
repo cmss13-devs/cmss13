@@ -1754,7 +1754,7 @@
 	storage_slots = 1
 	max_w_class = SIZE_MEDIUM
 	icon_state = "sling"
-	can_hold = list(/obj/item/device, /obj/item/tool, /obj/item/toy/plush)
+	can_hold = list(/obj/item/device, /obj/item/tool, /obj/item/toy/plush, /obj/item/weapon/baton, /obj/item/attachable/bayonet, /obj/item/weapon/throwing_knife)
 	bypass_w_limit = list(/obj/item/tool/shovel/etool, /obj/item/weapon/baton, /obj/item/attachable/bayonet, /obj/item/weapon/throwing_knife) // amuse me with this
 	storage_flags = STORAGE_FLAGS_POUCH|STORAGE_USING_DRAWING_METHOD
 	allow_drop_retrieval = TRUE

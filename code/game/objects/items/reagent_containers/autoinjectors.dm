@@ -120,18 +120,18 @@
 				if(refill_identifier)
 					switch(refill_identifier)
 						if(1)
-							refill_text += "any Wey-Med Plus, Wey-Med Resupply Stations, or with an MS-11 Smart Tank."
+							refill_text += "any Wey-Med Plus and any Wey-Med Resupply Station"
 						if(2)
-							refill_text += "any Wey-Med Plus, Wey-Med Resupply Stations, and most Wall-Meds"
+							refill_text += "any Wey-Med Plus, any Wey-Med Resupply Station, and most Wall-Meds"
 						if(3)
-							refill_text += "any Wey-Med Plus, Wey-Med Resupply Stations, and any Wall-Med"
-				. += SPAN_HELPFUL("It is empty but it can be refilled with an MS-11 Smart Tanks. It's also refillable at [refill_text].")
+							refill_text += "any Wey-Med Plus, any Wey-Med Resupply Station, and any Wall-Med"
+				. += SPAN_HELPFUL("It is empty but it is refillable at [refill_text]. It is also compatible with smart tanks.")
 
 	if(skilllock > SKILL_MEDICAL_DEFAULT)
 		if(skillcheck(user, SKILL_MEDICAL, skilllock))
-			. += SPAN_HELPFUL("It has a lock similar to pill bottles but you know how to unlock it.")
+			. += SPAN_HELPFUL("It has a lock similar to those on pill bottles but you know how to unlock it.")
 		else
-			. += SPAN_WARNING("It has a lock similar to pill bottles but you do not have enough training in Medicine to know how to unlock it.")
+			. += SPAN_WARNING("It has a lock similar to those on pill bottles but you do not have enough training in Medicine to know how to unlock it.")
 	else
 		. += SPAN_HELPFUL("It doesn't have a lock on it. Anyone can use it.")
 
@@ -776,9 +776,9 @@
 
 	if(skilllock > SKILL_MEDICAL_DEFAULT)
 		if(skillcheck(user, SKILL_MEDICAL, skilllock))
-			. += SPAN_HELPFUL("It has a lock similar to pill bottles but you know how to unlock it.")
+			. += SPAN_HELPFUL("It has a lock similar to those on pill bottles but you know how to unlock it.")
 		else
-			. += SPAN_WARNING("It has a lock similar to pill bottles but you do not have enough training in Medicine to know how to unlock it.")
+			. += SPAN_WARNING("It has a lock similar to those on pill bottles but you do not have enough training in Medicine to know how to unlock it.")
 	else
 		. += SPAN_HELPFUL("It doesn't have a lock on it. Anyone can use it.")
 

@@ -259,21 +259,20 @@
 	var/icon_x = text2num(LAZYACCESS(modifiers, ICON_X))
 	var/icon_y = text2num(LAZYACCESS(modifiers, ICON_Y))
 	var/choice = get_zone_at(icon_x, icon_y, usr)
+	var/choice_idx = choice ? "[isxeno(usr) ? "x" : "m"][choice]" : null
 
-	if(hovering == choice)
+	if(hovering == choice_idx)
 		return
 	vis_contents -= hover_overlays_cache[hovering]
-	hovering = choice
+	hovering = choice_idx
 
 	// Don't need to account for turf cause we're on the hud babyyy
-	var/obj/effect/overlay/zone_sel/overlay_object = hover_overlays_cache[choice]
+	var/obj/effect/overlay/zone_sel/overlay_object = hover_overlays_cache[choice_idx]
 	if(!overlay_object)
 		overlay_object = new
+		overlay_object.icon = icon
 		overlay_object.icon_state = "[choice]"
-		if(isxeno(usr))
-			overlay_object.icon = 'icons/mob/hud/cm_hud/cm_hud_zone_sel_xeno.dmi'
-			overlay_icon ='icons/mob/hud/cm_hud/cm_hud_zone_sel_xeno.dmi'
-		hover_overlays_cache[choice] = overlay_object
+		hover_overlays_cache[choice_idx] = overlay_object
 	vis_contents += overlay_object
 
 /atom/movable/screen/zone_sel/proc/set_selected_zone(choice, mob/user, should_log = TRUE)
@@ -286,8 +285,8 @@
 /atom/movable/screen/zone_sel/update_icon(mob/user)
 	// if(!hud?.mymob)
 	// 	return
-	user.hud_used.zone_sel?.overlays.Cut()
-	user.hud_used.zone_sel.overlays += mutable_appearance(overlay_icon, "[user.zone_selected]")
+	overlays.Cut()
+	overlays += mutable_appearance(icon, "[user.zone_selected]")
 
 /atom/movable/screen/zone_sel/MouseExited(location, control, params)
 	if(!isobserver(usr) && hovering)

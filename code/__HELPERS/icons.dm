@@ -845,7 +845,7 @@ world
 		icon_state = icon_state,
 		dir = SOUTH,
 		frame = 1,
-		transform = transforms
+		transform = transforms,
 	)
 	var/extern_result = rustg_iconforge_generate_headless("tmp/forged.png", json_encode(list("sprite" = sprite_object)), TRUE)
 

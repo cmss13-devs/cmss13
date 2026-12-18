@@ -367,7 +367,7 @@
 		return FALSE
 
 	if(target == src)
-		to_chat(src, SPAN_WARNING("We can't transfer plasma to ourself!"))
+		to_chat(src, SPAN_WARNING("We can't transfer plasma to ourselves!"))
 		return FALSE
 
 	return TRUE

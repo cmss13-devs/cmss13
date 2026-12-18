@@ -1,4 +1,0 @@
-author: "[rinoglaz](https://github.com/rinoglaz)"
-delete-after: True
-changes:
-  - qol: "Smartgun ammo switching alerts are now color-coded.  Red for standard rounds and green for armor-piercing rounds."

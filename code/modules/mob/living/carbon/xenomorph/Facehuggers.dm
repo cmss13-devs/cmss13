@@ -125,13 +125,13 @@
 /obj/item/clothing/mask/facehugger/attack_alien(mob/living/carbon/xenomorph/user)
 	if(user.hivenumber != hivenumber)
 		user.animation_attack_on(src)
-		user.visible_message(SPAN_XENOWARNING("[user] crushes \the [src]."), SPAN_XENOWARNING("You crush \the [src]."))
+		user.visible_message(SPAN_XENOWARNING("[user] crushes \the [src]!"), SPAN_XENOWARNING("We crush \the [src]!"))
 		die()
 		return XENO_ATTACK_ACTION
 
 	if(user.caste.can_hold_facehuggers)
 		if(user.on_fire)
-			to_chat(user, SPAN_WARNING("Touching \the [src] while you're on fire would burn it!"))
+			to_chat(user, SPAN_WARNING("Touching \the [src] while we're on fire would burn it!"))
 		else
 			// TODO: Refactor how pickups work so you do not need to go through attack_hand
 			attack_hand(user)//Not a carrier, or already full? Just pick it up.

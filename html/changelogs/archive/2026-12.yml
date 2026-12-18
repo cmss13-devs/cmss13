@@ -340,3 +340,16 @@
   - qol: As xeno, sing grab intent on a xeno healing fruit uproots it
   - balance: Replaced non-USCM grenades that are stronger than HE Rockets from Cargo
       Packs with normal nades.
+2026-12-17:
+  Puckaboo2:
+  - spellcheck: Banishes more 'this/that/a/an the apple' occurrences.
+  - bugfix: The Queen's Give Plasma ability no longer has the same cooldown text as
+      the Heal ability.
+  '[rinoglaz](https://github.com/rinoglaz)':
+  - qol: Smartgun ammo switching alerts are now color-coded.  Red for standard rounds
+      and green for armor-piercing rounds.
+  carlarcCM:
+  - rscadd: Adds an alternate screen shake preference, which replaces the shaking
+      with a slowdown, blindness, and your abilities/slashes/guns being disabled
+  - code_imp: Refactored how an inability to slash and inability to shoot guns are
+      handled

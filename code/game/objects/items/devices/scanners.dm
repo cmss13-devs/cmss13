@@ -295,7 +295,7 @@ K9 SCANNER
 			var/one_percent = O.reagents.total_volume / 100
 			for (var/datum/reagent/R in O.reagents.reagent_list)
 				if(prob(reliability))
-					dat += "\n \t \blue [R.volume]u [R.name][details ? ": [R.volume / one_percent]%" : ""]"
+					dat += "\n \t \blue [R.name][details ? ": [R.volume] units, [R.volume / one_percent]% total volume" : ""]"
 					recent_fail = 0
 				else if(recent_fail)
 					crit_fail = 1
@@ -304,7 +304,7 @@ K9 SCANNER
 				else
 					recent_fail = 1
 		if(dat)
-			to_chat(user, SPAN_NOTICE("Chemicals found: [dat]"))
+			to_chat(user, SPAN_NOTICE("Chemicals found in [O.reagents.total_volume]u solution: [dat]"))
 		else
 			to_chat(user, SPAN_NOTICE("No active chemical agents found in [O]."))
 	else

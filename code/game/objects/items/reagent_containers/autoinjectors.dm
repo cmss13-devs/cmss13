@@ -34,8 +34,6 @@
 	///If TRUE, you can see a little bit of text underneath its icon while holding it.
 	var/display_maptext = FALSE
 	var/maptext_label
-	//has this recently been scanned by a reagent scanner
-
 	maptext_height = 16
 	maptext_width = 24
 	maptext_x = 4
@@ -686,19 +684,27 @@
 	desc = "You know what they say, don't jab yourself with suspicious syringes."
 	maptext_label = "???"
 
-/obj/item/reagent_container/hypospray/autoinjector/ultrazine/liaison/get_autoinjector_info_text(mob/user, max_uses)
+/obj/item/reagent_container/hypospray/autoinjector/ultrazine/liaison/get_autoinjector_examine_text(mob/user, max_uses)
 	. = list()
 
 	if(reagents && reagents.reagent_list)
-		. += SPAN_WARNING("It has no label! You have no idea of what and how much it injects per dose!")
+		. += SPAN_WARNING("It has no label! A reagent scanner can tell you what chemical is inside, but not how much the stimpack doses each injection. Better take it to research.")
 	else
-		. += SPAN_WARNING("It is spent and it cannot be refilled.")
+		. += SPAN_WARNING("It is spent and you do not know how to refill it.")
 
-/obj/item/reagent_container/hypospray/autoinjector/ultrazine/liaison/get_autoinjector_medic_knowledge(mob/user, max_uses)
-	. = list()
+/obj/item/reagent_container/hypospray/autoinjector/ultrazine/liaison/update_icon()
+	. = ..()
+	icon_state = uses_left ? "stimpack" : "stimpack0"
+	if((isstorage(loc) || ismob(loc)) && display_maptext)
+		maptext = SPAN_LANGCHAT("[maptext_label]")
+	else
+		maptext = ""
 
-	if(skillcheck(user, SKILL_MEDICAL, SKILL_MEDICAL_TRAINED))
-		. += SPAN_WARNING("You can't dose what you don't know!")
+	if(uses_left && autoinjector_type)
+		var/image/filling = image('icons/obj/items/syringe.dmi', src, "[autoinjector_type]_[uses_left]")
+		filling.color = "#FAFAFA"
+		overlays += filling
+		return
 
 /obj/item/reagent_container/hypospray/autoinjector/yautja
 	name = "unusual crystal"
@@ -721,7 +727,7 @@
 	if(reagents && reagents.reagent_list)
 		if(uses_left > 0)
 			if(HAS_TRAIT(user, TRAIT_YAUTJA_TECH))
-				. += SPAN_NOTICE("It injects its entire payload of [injectVOL]u a special life-giving essence your kind calls 'Thwei.'")
+				. += SPAN_NOTICE("It injects its entire payload of [volume]u a special life-giving essence your kind calls 'Thwei.'")
 				. += SPAN_HELPFUL("You instinctively know to avoid overdose you must not inject this more than once.")
 	else
 		if(HAS_TRAIT(user, TRAIT_YAUTJA_TECH))
@@ -751,6 +757,7 @@
 		var/image/filling = image('icons/obj/items/hunter/pred_gear.dmi', src, "[autoinjector_type]_[uses_left]")
 		overlays += filling
 		return
+
 
 //CUSTOM AUTOINJECTORS
 /obj/item/reagent_container/hypospray/autoinjector/research

@@ -44,6 +44,7 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 	health = 450
 	tcomms_machine = TRUE
 	freq_listening = DEPT_FREQS
+	tacmap_icon = null // We explicitly do not want the handling from machinery parent
 
 /obj/structure/machinery/telecomms/relay/preset/tower/Initialize()
 	GLOB.all_static_telecomms_towers += src

@@ -40,30 +40,20 @@
 /obj/vehicle/multitile/apc/command/Destroy()
 	GLOB.command_apc_list -= src
 	STOP_PROCESSING(SSslowobj, src)
+	remove_xenos_on_sensors(minimap_added)
+	minimap_added = null
 	return ..()
 
+/obj/vehicle/multitile/apc/command/update_minimap_icon(modules_broken)
+	. = ..()
+	if(modules_broken)
+		remove_xenos_on_sensors(minimap_added)
+
 /obj/vehicle/multitile/apc/command/process()
-	var/turf/apc_turf = get_turf(src)
-	if(health == 0 || !visible_in_tacmap || !is_ground_level(apc_turf.z))
+	if(health <= 0 || !visible_in_tacmap)
 		return
 
-	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
-		var/turf/xeno_turf = get_turf(current_xeno)
-		if(!is_ground_level(xeno_turf.z))
-			continue
-
-		if(get_dist(src, current_xeno) <= sensor_radius)
-			if(WEAKREF(current_xeno) in minimap_added)
-				continue
-
-			SSminimaps.remove_marker(current_xeno)
-			current_xeno.add_minimap_marker(MINIMAP_FLAG_USCM|get_minimap_flag_for_faction(current_xeno.hivenumber))
-			minimap_added += WEAKREF(current_xeno)
-		else
-			if(WEAKREF(current_xeno) in minimap_added)
-				SSminimaps.remove_marker(current_xeno)
-				current_xeno.add_minimap_marker()
-				minimap_added -= WEAKREF(current_xeno)
+	update_xenos_on_sensors_within(minimap_added, sensor_radius)
 
 /obj/vehicle/multitile/apc/command/load_role_reserved_slots()
 	var/datum/role_reserved_slots/RRS = new

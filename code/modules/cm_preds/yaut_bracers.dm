@@ -246,6 +246,8 @@
 	if(!ishuman(owner))
 		return
 
+	SSminimaps.remove_marker(owner)
+
 	var/mob/living/carbon/human/human_owner = owner
 	var/image/underlay = image('icons/ui_icons/map_blips.dmi', null, minimap_icon)
 	var/overlay_icon_state
@@ -256,9 +258,7 @@
 			overlay_icon_state = "defibbable"
 		var/image/overlay = image('icons/ui_icons/map_blips.dmi', null, overlay_icon_state)
 		underlay.overlays += overlay
-		SSminimaps.add_marker(owner, MINIMAP_FLAG_YAUTJA, underlay)
-	else
-		SSminimaps.add_marker(owner, MINIMAP_FLAG_YAUTJA, underlay)
+	SSminimaps.add_marker(owner, MINIMAP_FLAG_YAUTJA, underlay)
 
 /obj/item/clothing/gloves/yautja/hunter
 	name = "clan bracers"

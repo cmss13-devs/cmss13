@@ -831,12 +831,9 @@
 	if(!applicable_nest.buckle_mob(host_to_nest, src))
 		qdel(applicable_nest)
 
+/// Update the minimap marker for this xeno (e.g. changing leader status)
 /mob/living/carbon/xenomorph/proc/update_minimap_icon()
-	if(istype(caste, /datum/caste_datum/queen))
-		return
-
-	SSminimaps.remove_marker(src)
-	add_minimap_marker()
+	add_minimap_marker(last_minimap_flags)
 
 /mob/living/carbon/xenomorph/lying_angle_on_lying_down(new_lying_angle)
 	return // Do not rotate xenos around on the floor, their sprite is already top-down'ish

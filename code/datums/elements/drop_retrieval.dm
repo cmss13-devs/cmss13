@@ -54,7 +54,7 @@
 	G.handle_retrieval(user, retrieval_slot)
 
 /datum/element/drop_retrieval/pouch_sling
-	compatible_types = list(/obj/item/device, /obj/item/tool)
+	compatible_types = list(/obj/item)
 	var/obj/item/storage/pouch/magnetic/container
 
 /datum/element/drop_retrieval/pouch_sling/Attach(datum/target, obj/item/storage/pouch/magnetic/new_container)

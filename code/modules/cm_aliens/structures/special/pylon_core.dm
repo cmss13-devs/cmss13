@@ -225,6 +225,7 @@
 	light_range = 4
 	cover_range = WEED_RANGE_CORE
 	node_type = /obj/effect/alien/weeds/node/pylon/core
+	minimap_icon = "core"
 	var/hardcore = FALSE
 	var/next_attacked_message = 5 SECONDS
 	var/last_attacked_message = 0
@@ -255,10 +256,6 @@
 
 	if(hive_ref)
 		hive_ref.set_hive_location(src, linked_hive.hivenumber)
-
-/obj/effect/alien/resin/special/pylon/core/proc/update_minimap_icon()
-	SSminimaps.remove_marker(src)
-	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/ui_icons/map_blips.dmi', null, "core"))
 
 /obj/effect/alien/resin/special/pylon/core/process()
 	. = ..()

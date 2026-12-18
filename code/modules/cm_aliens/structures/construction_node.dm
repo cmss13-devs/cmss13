@@ -21,6 +21,7 @@
 	if (linked_hive?.color)
 		color = linked_hive.color
 
+
 /obj/effect/alien/resin/construction/Destroy()
 	if(template && linked_hive && (template.plasma_stored < template.plasma_required))
 		linked_hive.remove_construction(src)
@@ -32,11 +33,11 @@
 	..()
 	overlays.Cut()
 	if(template)
-		var/image/I = template.get_structure_image()
-		I.alpha = 122
-		I.pixel_x = template.pixel_x
-		I.pixel_y = template.pixel_y
-		overlays += I
+		var/image/image = template.get_structure_image()
+		image.alpha = 122
+		image.pixel_x = template.pixel_x
+		image.pixel_y = template.pixel_y
+		overlays += image
 
 /obj/effect/alien/resin/construction/get_examine_text(mob/user)
 	. = ..()
@@ -62,3 +63,21 @@
 	template.hive_ref = linked_hive
 	template.on_template_creation()
 	update_icon()
+	update_tacmap_icon()
+
+/obj/effect/alien/resin/construction/proc/update_tacmap_icon()
+	if(!template)
+		return
+	if(!ispath(template::build_type, /obj/effect/alien/resin/special))
+		return
+	var/obj/effect/alien/resin/special/build_path = template::build_type
+	var/template_minimap = build_path::minimap_icon
+	if(!template_minimap)
+		return
+	var/image/image = image('icons/UI_icons/map_blips.dmi', null, template_minimap)
+	var/image/overlay = image( 'icons/UI_icons/map_blips.dmi',null, "construction_overlay")
+	image.overlays += overlay
+
+	SSminimaps.remove_marker(src)
+	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image)
+

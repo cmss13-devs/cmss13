@@ -15,6 +15,7 @@
 	health = 1200
 	block_range = 0
 
+	minimap_icon = "cluster"
 	var/node_type = /obj/effect/alien/weeds/node/pylon/cluster
 	var/obj/effect/alien/weeds/node/node
 
@@ -45,10 +46,6 @@
 		. += "[SPAN_NOTICE("Cluster require at least [SPAN_BOLDNOTICE("2 nested")] hosts nearby or [SPAN_BOLDNOTICE("2 bursted")] hosts for CAS protection.")]"
 		. += "[SPAN_NOTICE("How many required hosts has bursted: [SPAN_BOLDNOTICE("[weakrefs_of_bursted.len]/2")].")]"
 		. += "[SPAN_NOTICE("Cluster Anti-CAS protection? [SPAN_BOLDNOTICE("[(protection_level == TURF_PROTECTION_CAS) ? "YES" : "NO"]")].")]"
-
-/obj/effect/alien/resin/special/cluster/proc/update_minimap_icon()
-	SSminimaps.remove_marker(src)
-	SSminimaps.add_marker(src, MINIMAP_FLAG_XENO, image('icons/ui_icons/map_blips.dmi', null, "cluster"))
 
 /obj/effect/alien/resin/special/cluster/Destroy()
 	if(node)

@@ -115,6 +115,7 @@
 		xeno_message(SPAN_XENOANNOUNCE("A new Archon has risen to lead the Confluence! Rejoice!"),3,hivenumber)
 		notify_ghosts(header = "New Archon", message = "A new Archon has risen.", source = src, action = NOTIFY_ORBIT)
 	playsound(loc, 'sound/pathogen_creatures/announce_screech.ogg', 75, 0)
+	hive.set_living_xeno_queen(src)
 	set_resin_build_order(GLOB.resin_build_order_pathogen_base)
 	for(var/datum/action/xeno_action/action in actions)
 		// Also update the choose_resin icon since it resets
@@ -143,6 +144,7 @@
 /mob/living/carbon/xenomorph/archon/death(cause, gibbed)
 	UnregisterSignal(src, COMSIG_MOVABLE_PRE_MOVE)
 	hive.xeno_queen_timer = world.time + ARCHON_DEATH_DELAY
+	hive.set_living_xeno_queen(null)
 	return ..()
 
 /mob/living/carbon/xenomorph/archon/gib(datum/cause_data/cause = create_cause_data("gibbing", src))

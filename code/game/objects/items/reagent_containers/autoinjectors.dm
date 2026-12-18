@@ -23,13 +23,14 @@
 	skilllock = SKILL_MEDICAL_DEFAULT
 	//an identifier for where an autoinjector can be refilled. If 1, it's only refillable at Wey-Meds. If 2, it includes most wall meds. If 3, it includes all wall meds.
 	var/refill_identifier = 1
-
 	///How many uses are left in this autoinjector?
 	var/uses_left = 3
-	///If TRUE, this autoinjector has more than one reagent in it.
+	///If TRUE, this autoinjector has more than one reagent in it. Too complicated for smart tanks.
 	var/mixed_chem = FALSE
-	///If TRUE, this autoinjector can't be refilled at all.
+	///If TRUE, this autoinjector can't be refilled by any means.
 	var/cannot_refill = FALSE
+	///If TRUE, it SHOULD be refillable, but its refill valve broke.
+	var/broken_valve = TRUE
 	///If TRUE, you can see a little bit of text underneath its icon while holding it.
 	var/display_maptext = FALSE
 	var/maptext_label
@@ -106,12 +107,15 @@
 				. += SPAN_NOTICE("It injects its entire payload and its label says each dose contains [reagent_list_text].")
 			else
 				. += SPAN_NOTICE("It has [uses_left]/[max_uses] injections left and its label says each dose contains [reagent_list_text].")
-			if(cannot_refill)
+			if(broken_valve)
+				. += SPAN_WARNING("Its refill valve is irreparably broken. It cannot be refilled after it is spent.")
+			else if(cannot_refill)
 				. += SPAN_WARNING("It has small label that says: 'Not refillable.'")
 		else
-			if(cannot_refill)
-				. += SPAN_WARNING("It has small label that says: 'Not refillable.'")
-				. += SPAN_WARNING("It is spent.")
+			if(broken_valve)
+				. += SPAN_WARNING("It is spent and its refill valve is irreparably broken.")
+			else if(cannot_refill)
+				. += SPAN_WARNING("It is spent and it has small label that says: 'Not refillable.'")
 			else
 				if(refill_identifier)
 					switch(refill_identifier)
@@ -202,6 +206,11 @@
 	desc = "An autoinjector that injects a general-use medicine for slowly treating the four types of damage."
 	maptext_label = "Tc"
 
+/obj/item/reagent_container/hypospray/autoinjector/standard/tricordrazine/random_amount
+	name = "roughed up tricordrazine autoinjector"
+	desc = "An autoinjector that injects a general-use medicine for slowly treating the four types of damage. It has seen better days..."
+	broken_valve = TRUE
+
 /obj/item/reagent_container/hypospray/autoinjector/standard/tricordrazine/random_amount/Initialize()
 	. = ..()
 	var/amount = rand(1, 6)
@@ -241,6 +250,11 @@
 	desc = "An autoinjector that injects a weak but effective painkiller for trauma."
 	maptext_label = "Tr"
 
+/obj/item/reagent_container/hypospray/autoinjector/standard/tramadol/random_amount
+	name = "roughed up tramadol autoinjector"
+	desc = "An autoinjector that injects a weak but effective painkiller for trauma. It has seen better days..."
+	broken_valve = TRUE
+
 /obj/item/reagent_container/hypospray/autoinjector/standard/tramadol/random_amount/Initialize()
 	. = ..()
 	var/amount = rand(1, 6)
@@ -273,6 +287,11 @@
 	desc = "An autoinjector that injects a common burn-salving medicine."
 	maptext_label = "Kl"
 
+/obj/item/reagent_container/hypospray/autoinjector/standard/kelotane/random_amount
+	name = "roughed up kelotane autoinjector"
+	desc = "An autoinjector that injects a common burn-salving medicine. It has seen better days..."
+	broken_valve = TRUE
+
 /obj/item/reagent_container/hypospray/autoinjector/standard/kelotane/random_amount/Initialize()
 	. = ..()
 	var/amount = rand(1, 6)
@@ -296,6 +315,12 @@
 	chemname = "bicaridine"
 	desc = "An autoinjector that injects a common brute-mending medicine."
 	maptext_label = "Bi"
+
+/obj/item/reagent_container/hypospray/autoinjector/standard/bicaridine/random_amount
+	name = "roughed up bicaridine autoinjector"
+	desc = "An autoinjector that injects a common brute-mending medicine. It has seen better days..."
+	broken_valve = TRUE
+
 
 /obj/item/reagent_container/hypospray/autoinjector/standard/bicaridine/random_amount/Initialize()
 	. = ..()

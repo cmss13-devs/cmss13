@@ -346,12 +346,13 @@
 	var/refusal_message = "[src] cannot identify the refill ID on [container] and refuses to refill it!"
 
 	if(istype(container, /obj/item/reagent_container))
-		var/path = "[container.type]"
-		if(copytext(path, length(path) - length("random_amount") + 1) == "random_amount")
-			to_chat(user, SPAN_WARNING("[refusal_message]"))
-			return FALSE
+		if(istype(container, /obj/item/reagent_container/hypospray/autoinjector))
+			var/obj/item/reagent_container/hypospray/autoinjector/autoinjector = container
+			if(autoinjector.broken_valve)
+				to_chat(user, SPAN_WARNING("[src] identifies the refill ID on [container], but its refill valve is broken, so it refuses to refill it!"))
+				return FALSE
 		if(!(is_type_in_list(container, chem_refill)))
-			to_chat(user, SPAN_WARNING("[refusal_message]"))
+			to_chat(user, SPAN_WARNING("[src] cannot identify the refill ID on [container] and refuses to refill it!"))
 			return FALSE
 
 	if(chem_refill_volume < missing_reagents)

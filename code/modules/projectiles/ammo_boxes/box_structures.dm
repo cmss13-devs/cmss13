@@ -125,56 +125,56 @@
 	else
 		to_chat(user, SPAN_NOTICE("\The [src] is empty."))
 
-/obj/structure/magazine_box/attackby(obj/item/needs_filled, mob/living/user)
+/obj/structure/magazine_box/attackby(obj/item/thingie_doo, mob/living/user)
 	if(burning)
 		to_chat(user, SPAN_DANGER("It's on fire and might explode!"))
 		return
 	if(!item_box.handfuls)
-		if(istypestrict(needs_filled,item_box.magazine_type))
-			if(istype(needs_filled, /obj/item/storage/box/m94))
-				var/obj/item/storage/box/m94/flare_pack = needs_filled
+		if(istypestrict(thingie_doo,item_box.magazine_type))
+			if(istype(thingie_doo, /obj/item/storage/box/m94))
+				var/obj/item/storage/box/m94/flare_pack = thingie_doo
 				if(length(flare_pack.contents) < flare_pack.max_storage_space)
-					to_chat(user, SPAN_WARNING("[needs_filled] is not full."))
+					to_chat(user, SPAN_WARNING("[thingie_doo] is not full."))
 					return
 				var/flare_type
-				if(istype(needs_filled, /obj/item/storage/box/m94/signal))
+				if(istype(thingie_doo, /obj/item/storage/box/m94/signal))
 					flare_type = /obj/item/device/flashlight/flare/signal
 				else
 					flare_type = /obj/item/device/flashlight/flare
 				for(var/obj/item/device/flashlight/flare/flare_thing in flare_pack.contents)
 					if(flare_thing.fuel < 1)
-						to_chat(user, SPAN_WARNING("Some flares in [needs_filled] are used."))
+						to_chat(user, SPAN_WARNING("Some flares in [thingie_doo] are used."))
 						return
 					if(flare_thing.type != flare_type)
-						to_chat(user, SPAN_WARNING("Some flares in [needs_filled] are not of the correct type."))
+						to_chat(user, SPAN_WARNING("Some flares in [thingie_doo] are not of the correct type."))
 						return
-			else if(istype(needs_filled, /obj/item/storage/box/mre))
-				var/obj/item/storage/box/mre/mre_pack = needs_filled
+			else if(istype(thingie_doo, /obj/item/storage/box/mre))
+				var/obj/item/storage/box/mre/mre_pack = thingie_doo
 				if(mre_pack.isopened)
-					to_chat(user, SPAN_WARNING("[needs_filled] was already opened and isn't suitable for storing in [src]."))
+					to_chat(user, SPAN_WARNING("[thingie_doo] was already opened and isn't suitable for storing in [src]."))
 					return
-			else if(istype(needs_filled, /obj/item/cell/high))
-				var/obj/item/cell/high/cell = needs_filled
+			else if(istype(thingie_doo, /obj/item/cell/high))
+				var/obj/item/cell/high/cell = thingie_doo
 				if(cell.charge != cell.maxcharge)
-					to_chat(user, SPAN_WARNING("[needs_filled] needs to be fully charged before it can be stored in [src]."))
+					to_chat(user, SPAN_WARNING("[thingie_doo] needs to be fully charged before it can be stored in [src]."))
 					return
 			if(length(item_box.contents) < item_box.num_of_magazines)
-				user.drop_inv_item_to_loc(needs_filled, item_box)
-				to_chat(user, SPAN_NOTICE("You put \a [needs_filled] into [src]."))
+				user.drop_inv_item_to_loc(thingie_doo, item_box)
+				to_chat(user, SPAN_NOTICE("You put \a [thingie_doo] into [src]."))
 				update_icon()
 			else
 				to_chat(user, SPAN_WARNING("[src] is full."))
 		else
 			to_chat(user, SPAN_WARNING("You don't want to mix different magazines in one box."))
 	else
-		if(istype(needs_filled, /obj/item/ammo_magazine/shotgun) || istype(needs_filled, /obj/item/ammo_magazine/lever_action) )
-			var/obj/item/ammo_magazine/magazine = needs_filled
+		if(istype(thingie_doo, /obj/item/ammo_magazine/shotgun) || istype(thingie_doo, /obj/item/ammo_magazine/lever_action) )
+			var/obj/item/ammo_magazine/magazine = thingie_doo
 			var/obj/item/ammo_magazine/AM = locate(/obj/item/ammo_magazine) in item_box.contents
-			if(!needs_filled || !needs_filled)
+			if(!thingie_doo || !thingie_doo)
 				return
 			if(magazine.default_ammo == AM.default_ammo)
 				if(magazine.current_rounds <= 0)
-					to_chat(user, SPAN_WARNING("[needs_filled] is empty."))
+					to_chat(user, SPAN_WARNING("[thingie_doo] is empty."))
 					return
 				if(AM.current_rounds >= AM.max_rounds)
 					to_chat(user, SPAN_WARNING("[src] is full."))
@@ -188,13 +188,13 @@
 					magazine.current_rounds -= S
 					to_chat(user, SPAN_NOTICE("You transfer [magazine.description_ammo] from [magazine] into [src]."))
 					update_icon()
-					needs_filled.update_icon()
+					thingie_doo.update_icon()
 			else
 				to_chat(user, SPAN_WARNING("Wrong type of [magazine.description_ammo]."))
 
-		if(istype(needs_filled, /obj/item/ammo_magazine/handful))
+		if(istype(thingie_doo, /obj/item/ammo_magazine/handful))
 			var/obj/item/ammo_magazine/AM = locate(/obj/item/ammo_magazine) in item_box.contents
-			AM.attackby(needs_filled, user, 1)
+			AM.attackby(thingie_doo, user, 1)
 			update_icon()
 
 //---------------------FIRE HANDLING PROCS

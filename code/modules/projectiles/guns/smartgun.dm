@@ -102,7 +102,7 @@
 	var/image/autoshot_image
 
 	/// the harness thats currently connected via tethering
-	var/obj/item/clothing/suit/storage/marine/smartgunner/connected_harness
+	var/obj/item/clothing/suit/storage/connected_harness
 
 /obj/item/weapon/gun/smartgun/Initialize(mapload, ...)
 	ammo_primary_def = GLOB.ammo_list[ammo_primary_def] //Gun initialize calls replace_ammo() so we need to set these first.
@@ -172,7 +172,7 @@
 	var/adjacent = user && Adjacent(user)
 
 	if(has_cover)
-		dat += SPAN_ORANGE("The [src] has a feed cover, alt-click it to open the feed cover and allow for reloading.")
+		dat += SPAN_ORANGE("[src] has a feed cover, alt-click it to open the feed cover and allow for reloading.<br>")
 
 	if(current_mag)
 		if(adjacent)
@@ -276,8 +276,17 @@
 	if(!connected_harness)
 		return FALSE
 
-	RemoveElement(/datum/element/drop_retrieval/smartgun, auto_retrieval_slot, connected_harness, connected_harness.armature_icon, connected_harness.armature_range)
-	connected_harness.connected_gun = null
+	// pretty much a fall back to accomodate non-SG suits, that said, armatures will be added eventually™ and this'll be defunct - nihi
+	var/armature_icon = "wire_rope"
+	var/armature_range = 2
+
+	if(istype(connected_harness, /obj/item/clothing/suit/storage/marine/smartgunner))
+		var/obj/item/clothing/suit/storage/marine/smartgunner/sg_harness = connected_harness
+		armature_icon = sg_harness.armature_icon
+		armature_range = sg_harness.armature_range
+		sg_harness.connected_gun = null
+
+	RemoveElement(/datum/element/drop_retrieval/smartgun, auto_retrieval_slot, connected_harness, armature_icon, armature_range)
 	connected_harness = null
 	return TRUE
 
@@ -291,16 +300,23 @@
 	. = ..()
 	if(slot == WEAR_J_STORE && ishuman(user))
 		var/mob/living/carbon/human/gunner = user
-		var/obj/item/clothing/suit/storage/marine/smartgunner/harness = gunner.wear_suit
+		var/obj/item/clothing/suit/storage/harness = gunner.wear_suit
 
 		if(connected_harness == harness)
 			return
 
-		if(requires_harness && istype(harness) && (harness.flags_inventory & SMARTGUN_HARNESS)) // might as well check the flag too, makes sense really
-			AddElement(/datum/element/drop_retrieval/smartgun, auto_retrieval_slot, harness, harness.armature_icon, harness.armature_range)
+		// ditto ^^
+		if(requires_harness && harness && (harness.flags_inventory & SMARTGUN_HARNESS))
+			var/armature_icon = "wire_rope"
+			var/armature_range = 2
+			if(istype(harness, /obj/item/clothing/suit/storage/marine/smartgunner))
+				var/obj/item/clothing/suit/storage/marine/smartgunner/sg_harness = harness
+				armature_icon = sg_harness.armature_icon
+				armature_range = sg_harness.armature_range
+				sg_harness.connected_gun = src
 
+			AddElement(/datum/element/drop_retrieval/smartgun, auto_retrieval_slot, harness, armature_icon, armature_range)
 			connected_harness = harness
-			connected_harness.connected_gun = src
 
 			to_chat(gunner, SPAN_NOTICE("You connect [src] to [connected_harness] via the gyroscopic armature."))
 			balloon_alert(gunner, "armature connected")
@@ -851,14 +867,16 @@
 
 /obj/item/weapon/gun/smartgun/co/get_examine_text()
 	. = ..()
-	var/paygrade = linked_human.get_paygrade()
+
 	if(linked_human)
+		var/paygrade = linked_human.get_paygrade()
 		if(is_locked)
-			. += SPAN_NOTICE("It is registered to [paygrade].[linked_human].")
+			. += SPAN_NOTICE("It is registered to [paygrade][linked_human].")
 		else
-			. += SPAN_NOTICE("It is registered to [paygrade].[linked_human], but has its fire restrictions unlocked.")
+			. += SPAN_NOTICE("It is registered to [paygrade][linked_human], but has its fire restrictions unlocked.")
 	else
 		. += SPAN_NOTICE("It's unregistered. Pick it up to register yourself as its owner.")
+
 	if(!iff_enabled)
 		. += SPAN_WARNING("Its IFF restrictions are disabled.")
 

@@ -186,7 +186,6 @@
 
 		if(isarchon(attacking_xeno))
 			if(allowed_to_overmind(attacking_xeno))
-				var/datum/hive_status/pathogen/confluence = linked_hive
 				if(tgui_alert(attacking_xeno, "Do you seek to become the Mycelial Overmind?", "Become Overmind?", list("Yes", "No"), 5 SECONDS) == "Yes")
 					if(do_after(attacking_xeno, 5 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD))
 						make_overmind(attacking_xeno)

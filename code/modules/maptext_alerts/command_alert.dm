@@ -18,11 +18,12 @@
 	fade_out_delay = 3 SECONDS
 	style_open = "<span class='langchat' style=font-size:20pt;text-align:center valign='top'>"
 
-/datum/action/innate/message_squad
+/datum/action/item_action/message_squad
 	name = "Send HUD Announcement"
 	action_icon_state = "screen_order_marine"
+	cooldown = 10 SECONDS
 
-/datum/action/innate/message_squad/can_use_action()
+/datum/action/item_action/message_squad/can_use_action()
 	. = ..()
 
 	if(!.)
@@ -45,13 +46,13 @@
 		to_chat(owner, SPAN_WARNING("You need to have access to an overwatch console, telephone bag or tablet device!"))
 		return FALSE
 
-/datum/action/innate/message_squad/New(Target, override_icon_state)
+/datum/action/item_action/message_squad/New(Target, override_icon_state)
 	. = ..()
-	INVOKE_NEXT_TICK(src, TYPE_PROC_REF(/datum/action/innate/message_squad, update_button_icon))
+	INVOKE_NEXT_TICK(src, TYPE_PROC_REF(/datum/action/item_action/message_squad, update_button_icon))
 
 
 GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_XO, JOB_CO, JOB_XO, JOB_UPP_KPT_OFFICER, JOB_UPP_CO_OFFICER, JOB_UPP_MAY_OFFICER, JOB_UPP_LTKOL_OFFICER))
-/datum/action/innate/message_squad/update_button_icon()
+/datum/action/item_action/message_squad/update_button_icon()
 	. = ..()
 	button.overlays.Cut()
 	button.overlays += image(icon_file, button, action_icon_state)
@@ -106,13 +107,13 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 	return rgb(red, green, blue)
 
 
-/datum/action/innate/message_squad/action_activate()
+/datum/action/item_action/message_squad/action_activate()
 	. = ..()
 	if(!can_use_action())
 		return
 	var/mob/living/carbon/human/human_owner = owner
 	update_button_icon()
-	var/override_color
+	var/override_color = COLOR_HUD_BLUE
 	var/list/alert_receivers = list()
 	var/sound_alert	= 'sound/effects/radiostatic.ogg'
 	var/announcement_title
@@ -127,6 +128,7 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 				if(alerted.assigned_fireteam == human_owner.assigned_fireteam)
 					alert_receivers += alerted
 			announcement_title = "[human_owner.assigned_fireteam] Announcement"
+			override_color = human_owner.assigned_squad.chat_color
 		else
 			alert_receivers = human_owner.assigned_squad.marines_list
 			announcement_title = "Squad [human_owner.assigned_squad.name] Announcement"
@@ -134,14 +136,14 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 		sound_alert = 'sound/misc/notice2.ogg'
 	else
 		check_again_for_cmd_headset = TRUE
-		var/command_channel_found = FALSE
-		for(var/obj/item/device/radio/headset/headset_check in owner.contents)
+		//var/command_channel_found = FALSE
+		/*for(var/obj/item/device/radio/headset/headset_check in owner.contents)
 			for(var/channel in headset_check.channels)
 				if(findtext(channel, "command")) //it works
 					command_channel_found = TRUE
 		if(!command_channel_found)
 			to_chat(owner, SPAN_WARNING("You need to have a radio headset with the command frequency."))
-			return
+			return*/
 		for(var/datum/squad/marine/overwatched_squad in GLOB.RoleAuthority.squads)
 			if(overwatched_squad.overwatch_officer == human_owner)
 				squads_being_overwatched_by_me.Add(overwatched_squad.name)
@@ -178,20 +180,24 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 				return
 		sound_alert = 'sound/effects/sos-morse-code.ogg'
 		announcement_title = "[human_owner.job]'s Announcement"
-	var/text = tgui_input_text(human_owner, "HUD Message", "Send message to [choice ? choice : squads_being_overwatched_by_me[0]]",  max_length = MAX_COMMAND_MESSAGE_LEN, multiline = TRUE)
+	var/text
+	if(length(squads_being_overwatched_by_me))
+		text = tgui_input_text(human_owner, "HUD Message", "Send message to [choice ? choice : squads_being_overwatched_by_me[0]]",  max_length = MAX_COMMAND_MESSAGE_LEN, multiline = TRUE)
+	else
+		text = tgui_input_text(human_owner, "HUD Message", "Send message to [human_owner.assigned_fireteam]",  max_length = MAX_COMMAND_MESSAGE_LEN, multiline = TRUE)
 	if(!text)
 		return
 	if(!can_use_action())
 		return //dead or timer or whatever
 	if(check_again_for_cmd_headset)
-		var/command_channel_found = FALSE
+		/*var/command_channel_found = FALSE
 		for(var/obj/item/device/radio/headset/headset_check in list(human_owner.wear_l_ear, human_owner.wear_r_ear))
 			for(var/channel in headset_check.channels)
 				if(findtext(channel, "command")) //it works
 					command_channel_found = TRUE
 		if(!command_channel_found)
 			to_chat(owner, SPAN_WARNING("You need to have a radio headset with the command frequency"))
-			return
+			return*/
 	log_game("[key_name(human_owner)] has broadcasted the hud message [text] at [AREACOORD(human_owner)]")
 	enter_cooldown(COOLDOWN_HUD_LENGTH)
 	alert_receivers += GLOB.observer_list
@@ -204,6 +210,6 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 			if(!is_mainship_level(mob_receiver.z))
 				if(SSradio.faction_coms_clarity[human_owner] < 100)
 					mob_text = stars(text, SSradio.faction_coms_clarity[human_owner.faction])
-			mob_text = "<span style='color: [COLOR_HUD_BLUE]; font-size:12pt;text-shadow: 0 0 2px [COLOR_HUD_BLUE]; font-family: \"Grand9K Pixel\", monospace;'>[mob_text]</span>"
-			mob_receiver.play_screen_text("<span class='langchat' style='color: [COLOR_HUD_BLUE]; font-size:12pt; text-align:left; text-shadow: 0 0 4px [COLOR_HUD_BLUE]; font-family: \"VCR OSD Mono\";'><u>[uppertext(announcement_title)]:</u></span><br>" + mob_text, new /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot(null, null, owner), override_color)
+			mob_text = "<span style='color: [override_color]; font-size:12pt;text-shadow: 0 0 1px [override_color]; font-family: \"Grand9K Pixel\", monospace;'>[mob_text]</span>"
+			mob_receiver.play_screen_text("<span class='langchat' style='color: [override_color]; font-size:12pt; text-align:left; text-shadow: 0 0 2px [override_color]; font-family: \"VCR OSD Mono\";'><u>[uppertext(announcement_title)]:</u></span><br>" + mob_text, new /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot(null, null, owner), override_color)
 	notify_ghosts(header = "HUD Message", message = "[human_owner] has given a HUD announcement", source = human_owner, action = NOTIFY_HUMAN_HUD_ORDER, announcement_title = text, portrait_owner = human_owner, override_color_portrait = override_color)

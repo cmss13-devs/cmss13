@@ -152,7 +152,7 @@
 			nametouse = copytext(cleaned_realname, 1, MAX_NON_COMMTITLE_LEN+1)
 		else
 			nametouse = "UNKNOWN"
-		user_name = trim(mugshottee.comm_title + " " + nametouse)
+		user_name = trim(mugshottee.get_paygrade(1)  + " " + nametouse)
 	mugshot_name.maptext = "<span class='langchat' style='font-size:6px; color: [COLOR_HUD_BLUE]; text-align:center;'>[user_name]</span>"
 
 	holding_movable.overlays += mugshot_name

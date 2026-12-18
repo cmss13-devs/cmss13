@@ -295,7 +295,7 @@ K9 SCANNER
 			var/one_percent = O.reagents.total_volume / 100
 			for (var/datum/reagent/R in O.reagents.reagent_list)
 				if(prob(reliability))
-					dat += "\n \t \blue [R.name][details ? ": [R.volume / one_percent]%" : ""]"
+					dat += "\n \t \blue [R.volume]u [R.name][details ? ": [R.volume / one_percent]%" : ""]"
 					recent_fail = 0
 				else if(recent_fail)
 					crit_fail = 1

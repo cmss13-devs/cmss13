@@ -343,7 +343,6 @@
 /// Will return TRUE if reagents were deducted or no reagents were needed
 /obj/structure/machinery/cm_vending/sorted/medical/proc/try_deduct_chem(obj/item/reagent_container/container, mob/user)
 	var/missing_reagents = container.reagents.maximum_volume - container.reagents.total_volume
-	var/refusal_message = "[src] cannot identify the refill ID on [container] and refuses to refill it!"
 
 	if(istype(container, /obj/item/reagent_container))
 		if(istype(container, /obj/item/reagent_container/hypospray/autoinjector))

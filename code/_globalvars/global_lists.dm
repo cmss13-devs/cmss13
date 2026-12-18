@@ -546,12 +546,13 @@ GLOBAL_LIST_INIT(sidearm_ammo, list(
 /proc/setup_all_huds()
 	return list(
 		HUD_MIDNIGHT = new /datum/custom_hud(),
-		HUD_ALIEN = new /datum/custom_hud/alien()
+		HUD_ALIEN = new /datum/custom_hud/alien(),
+		HUD_GHOST = new /datum/custom_hud/ghost()
 	)
 
 /proc/setup_human_huds()
 	var/list/human_huds = list()
-	for(var/type in GLOB.custom_huds_list - list(HUD_ALIEN))
+	for(var/type in GLOB.custom_huds_list - list(HUD_ALIEN) - list(HUD_GHOST))
 		human_huds += type
 	return human_huds
 

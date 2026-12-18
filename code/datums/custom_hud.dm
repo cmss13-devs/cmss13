@@ -106,3 +106,11 @@
 	var/ui_alien_rest = "hud:1:-4,7:22"
 	var/ui_alien_health_doll = "hud:2:-7,11:21"
 	var/ui_alien_evo_display = "hud:2:-7,10:41"
+
+/datum/custom_hud/ghost
+	ui_style_icon = 'icons/mob/hud/alien_standard.dmi'
+	var/ui_ghost_orbit = "hud:1:-21,11:-4"
+	var/ui_ghost_return_to_body = "hud:1:12,10:12"
+	var/ui_ghost_fax_machine = "hud:1,1"
+	var/ui_ghost_moveupdown = "hud:3:43,11:-5"
+	var/ui_ghost_hud_prefs = "hud:3:-6,3:4"

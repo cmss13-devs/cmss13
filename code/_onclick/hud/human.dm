@@ -331,6 +331,13 @@
 	transfusion_icon.icon_state = "status_0"
 	infodisplay += transfusion_icon
 
+/datum/hud/human/draw_backhud(datum/custom_hud/ui_datum)
+	. = ..()
+	backhud = new /atom/movable/screen/backhud/marine()
+	// backhud.icon = 'icons/mob/hud/cm_hud/cmhud_marine_background.dmi'
+	backhud.screen_loc = ui_datum.ui_backhud
+	infodisplay += backhud
+
 /mob/living/carbon/human/create_hud()
 	if(client && client.prefs && !hud_used)
 		var/ui_datum = GLOB.custom_huds_list[client.prefs.UI_style]

@@ -475,7 +475,7 @@
 			if(eggo.status == EGG_DESTROYED || eggo.status == EGG_BURST)
 				var/obj/effect/alien/weeds/weeds_on_turf = current_turf.weeds
 				if(weeds_on_turf)
-					to_chat(src, SPAN_NOTICE("You influence the [weeds_on_turf] to consume the remains of [eggo]."))
+					to_chat(src, SPAN_NOTICE("We influence the [weeds_on_turf] to consume the remains of [eggo]."))
 					playsound(weeds_on_turf, "alien_resin_break", 25)
 					qdel(eggo)
 			if(!silent)
@@ -521,7 +521,7 @@
 	if(istype(F))
 		var/turf/TU = loc
 		if(!isturf(TU) || TU.density)
-			to_chat(src, SPAN_WARNING("You decide not to drop [F] after all."))
+			to_chat(src, SPAN_WARNING("We decide not to drop [F] after all."))
 			return
 
 	. = ..()
@@ -825,11 +825,9 @@
 	if(!applicable_nest.buckle_mob(host_to_nest, src))
 		qdel(applicable_nest)
 
+/// Update the minimap marker for this xeno (e.g. changing leader status)
 /mob/living/carbon/xenomorph/proc/update_minimap_icon()
-	if(istype(caste, /datum/caste_datum/queen))
-		return
-
-	add_minimap_marker()
+	add_minimap_marker(last_minimap_flags)
 
 /mob/living/carbon/xenomorph/lying_angle_on_lying_down(new_lying_angle)
 	return // Do not rotate xenos around on the floor, their sprite is already top-down'ish

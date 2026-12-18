@@ -340,3 +340,41 @@
   - qol: As xeno, sing grab intent on a xeno healing fruit uproots it
   - balance: Replaced non-USCM grenades that are stronger than HE Rockets from Cargo
       Packs with normal nades.
+2026-12-17:
+  Puckaboo2:
+  - spellcheck: Banishes more 'this/that/a/an the apple' occurrences.
+  - bugfix: The Queen's Give Plasma ability no longer has the same cooldown text as
+      the Heal ability.
+  '[rinoglaz](https://github.com/rinoglaz)':
+  - qol: Smartgun ammo switching alerts are now color-coded.  Red for standard rounds
+      and green for armor-piercing rounds.
+  carlarcCM:
+  - rscadd: Adds an alternate screen shake preference, which replaces the shaking
+      with a slowdown, blindness, and your abilities/slashes/guns being disabled
+  - code_imp: Refactored how an inability to slash and inability to shoot guns are
+      handled
+2026-12-18:
+  BadaBoomie:
+  - rscadd: Dropship Crew Chiefs are now trained in construction.
+  Drathek:
+  - bugfix: Fixed various places where minimap markers would assume xeno faction
+  - bugfix: Fixed sensor towers revealing xenos on all Zs rather than just groundside
+  - bugfix: Made Z and movement handling a bit more robust to movement on a Z without
+      a minimap (namely when being deleted)
+  - bugfix: Fixed various issues with sensor towers/ARC/Command APC that could potentially
+      leave xenos icons
+  - bugfix: Fixed toggling leader status hiding xenos from marines
+  - bugfix: Fixed sensor tower dist checking for xenos in tunnels/pipes
+  - bugfix: Fixed some spammy minimap marker updates for sentries, headsets, recovery
+      nodes, and plasma trees
+  - bugfix: Fixed xenos not getting a minimap marker back if they're somehow revived
+      (jelly or admin)
+  - bugfix: Fixed forsaken handling not updating minimap markers
+  - balance: ARC/Command APC can now detect xenos shipside (minus some areas with
+      a flag - for now this is underdeck, and maintenance tunnels - much of middeck
+      is still valid)
+  - rscdel: Removed some dead minimap code
+  Puckaboo2:
+  - spellcheck: Adds a few missing periods and corrects grammar here and there.
+  - spellcheck: First person plural should be the default for most interactions as
+      a xenomorph.

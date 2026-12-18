@@ -65,7 +65,7 @@
 				return SECRETE_RESIN_FAIL
 
 			if (wall.hivenumber != hivenumber)
-				to_chat(src, SPAN_XENOWARNING("[wall] doesn't belong to your hive!"))
+				to_chat(src, SPAN_XENOWARNING("[wall] doesn't belong to our hive!"))
 				return SECRETE_RESIN_FAIL
 
 			if(wall.type == /turf/closed/wall/resin)
@@ -82,7 +82,7 @@
 		else if(istype(target, /obj/structure/mineral_door/resin))
 			var/obj/structure/mineral_door/resin/door = target
 			if (door.hivenumber != hivenumber)
-				to_chat(src, SPAN_XENOWARNING("[door] doesn't belong to your hive!"))
+				to_chat(src, SPAN_XENOWARNING("[door] doesn't belong to our hive!"))
 				return SECRETE_RESIN_FAIL
 
 			for(var/datum/effects/xeno_structure_reinforcement/sf in door.effects_list)

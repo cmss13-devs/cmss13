@@ -1,6 +1,8 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "a" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/closet/firecloset,
 /turf/open/floor/corsat/red/east,
 /area/corsat/gamma/airlock/control)
@@ -55,7 +57,9 @@
 /turf/open/floor/corsat/marked,
 /area/corsat/gamma/airlock/control)
 "n" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/machinery/disposal,
 /turf/open/floor/corsat/yellow/east,
 /area/corsat/gamma/airlock/control)

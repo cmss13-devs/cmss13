@@ -8,7 +8,7 @@
 "ab" = (
 /obj/item/weapon/gun/rifle/m41a,
 /obj/effect/decal/cleanable/blood,
-/obj/item/ammo_casing/shell{
+/obj/effect/decal/cleanable/ammo_casing/shell{
 	icon_state = "cartridge_3_1"
 	},
 /turf/open/floor/shiva/snow_mat/east,
@@ -153,7 +153,7 @@
 /turf/open/floor/shiva/redfull,
 /area/template_noop)
 "aW" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/reagent_dispensers/tank/fuel/oxygentank,
 /turf/open/floor/shiva/red/east,
 /area/template_noop)
@@ -230,7 +230,9 @@
 /turf/closed/wall/r_wall,
 /area/template_noop)
 "dC" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/machinery/chem_dispenser,
 /turf/open/floor/shiva/multi_tiles,
 /area/template_noop)
@@ -280,7 +282,9 @@
 /turf/closed/wall,
 /area/template_noop)
 "fz" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/multi_tiles,
 /area/template_noop)
 "fY" = (
@@ -338,7 +342,9 @@
 	dir = 4
 	},
 /obj/structure/closet/secure_closet/personal/patient,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/barricade/handrail/wire{
 	dir = 4
 	},
@@ -368,7 +374,9 @@
 /area/template_noop)
 "jh" = (
 /obj/structure/bed/chair,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/floor3,
 /area/template_noop)
 "jr" = (
@@ -516,7 +524,9 @@
 /area/template_noop)
 "og" = (
 /obj/structure/filingcabinet,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/redfull,
 /area/template_noop)
 "oj" = (
@@ -682,7 +692,9 @@
 /turf/open/floor/shiva/red,
 /area/template_noop)
 "ui" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/wred/east,
 /area/template_noop)
 "us" = (
@@ -705,7 +717,9 @@
 /turf/open/floor/shiva/red/north,
 /area/template_noop)
 "vb" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/flora/pottedplant/random,
 /turf/open/floor/shiva/red,
 /area/template_noop)
@@ -721,7 +735,7 @@
 /turf/open/floor/shiva/redfull,
 /area/template_noop)
 "vn" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/bed/roller/hospital_empty/bigrollerempty3,
 /turf/open/floor/shiva/floor3,
 /area/template_noop)
@@ -729,7 +743,9 @@
 /turf/open/floor/shiva/red/west,
 /area/template_noop)
 "vw" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_22";
 	pixel_y = 8
@@ -836,7 +852,9 @@
 /turf/open/floor/shiva/wred,
 /area/template_noop)
 "zj" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/pipes/vents/pump{
 	dir = 4
 	},
@@ -920,7 +938,9 @@
 /turf/open/floor/shiva/multi_tiles/southeast,
 /area/template_noop)
 "Cl" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/machinery/disposal,
 /obj/structure/disposalpipe/trunk{
 	dir = 4
@@ -959,7 +979,7 @@
 /turf/open/floor/shiva/redfull,
 /area/template_noop)
 "DC" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/bed/roller/hospital_empty/bigrollerempty3,
 /turf/open/floor/shiva/multi_tiles/west,
 /area/template_noop)
@@ -1030,11 +1050,13 @@
 /obj/structure/closet/secure_closet/medical3{
 	req_access_txt = "100"
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/wred/southeast,
 /area/template_noop)
 "Gx" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
@@ -1138,7 +1160,7 @@
 /obj/structure/surface/rack,
 /obj/item/storage/pouch/sling,
 /obj/effect/landmark/objective_landmark/science,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/floor3,
 /area/template_noop)
 "Jf" = (
@@ -1195,7 +1217,7 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/shiva/multi_tiles/southeast,
 /area/template_noop)
 "Lu" = (
@@ -1285,7 +1307,9 @@
 /turf/open/floor/shiva/multi_tiles,
 /area/template_noop)
 "Og" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/surface/table/reinforced/prison,
 /obj/item/folder/black{
 	pixel_x = -7;
@@ -1304,7 +1328,9 @@
 /turf/open/floor/shiva/floor3,
 /area/template_noop)
 "Ok" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/landmark/objective_landmark/close,
 /obj/structure/surface/rack,
 /turf/open/floor/shiva/wred/southwest,
@@ -1346,7 +1372,9 @@
 	dir = 4
 	},
 /obj/structure/closet/secure_closet/personal/patient,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/barricade/handrail/wire{
 	dir = 8;
 	layer = 2.991
@@ -1403,7 +1431,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/blood,
-/obj/item/ammo_casing/shell{
+/obj/effect/decal/cleanable/ammo_casing/shell{
 	icon_state = "cartridge_1_1"
 	},
 /turf/open/floor/shiva/redfull,
@@ -1512,7 +1540,9 @@
 /turf/open/floor/shiva/wredfull,
 /area/template_noop)
 "Wi" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/landmark/corpsespawner/colonist/burst,
 /obj/item/trash/used_stasis_bag,
 /turf/open/floor/shiva/redfull/west,
@@ -1549,7 +1579,9 @@
 /turf/open/floor/shiva/redfull,
 /area/template_noop)
 "Xh" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/redfull,
 /area/template_noop)
 "Xk" = (

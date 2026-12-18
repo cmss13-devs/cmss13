@@ -32,7 +32,8 @@
 /obj/structure/machinery/computer/cameras{
 	dir = 8
 	},
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /turf/open/floor/prison/redfull,
@@ -405,7 +406,7 @@
 /turf/closed/wall/r_wall/prison,
 /area/fiorina/station/security)
 "pp" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison,
 /area/fiorina/station/security)
 "pE" = (
@@ -453,7 +454,8 @@
 /obj/structure/machinery/recharger{
 	pixel_y = 4
 	},
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /turf/open/floor/prison/redfull,
@@ -464,7 +466,8 @@
 	icon_state = "pottedplant_29";
 	pixel_y = 10
 	},
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /turf/open/floor/prison,
@@ -916,7 +919,7 @@
 /turf/open/floor/prison/cell_stripe/west,
 /area/fiorina/lz/near_lzII)
 "JR" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/redfull,
 /area/fiorina/station/security)
 "Kb" = (
@@ -1136,7 +1139,8 @@
 /turf/open/floor/prison/redfull,
 /area/fiorina/station/security)
 "Wc" = (
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /turf/open/floor/prison,
@@ -1199,7 +1203,8 @@
 	pixel_x = -2;
 	pixel_y = 11
 	},
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /turf/open/floor/prison/redfull,

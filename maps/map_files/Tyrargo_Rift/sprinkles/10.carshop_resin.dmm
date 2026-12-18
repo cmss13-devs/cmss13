@@ -141,7 +141,7 @@
 /obj/effect/decal/hybrisa/bloodtrail{
 	dir = 4
 	},
-/obj/structure/machinery/light/fixture/base{
+/obj/structure/machinery/light{
 	light_color = "#A7DBB6"
 	},
 /turf/open/floor/hybrisa/tile/tilelightbeige,
@@ -352,7 +352,8 @@
 	icon_state = "trash_14";
 	pixel_y = 15
 	},
-/obj/structure/machinery/light/fixture/base/east{
+/obj/structure/machinery/light{
+	dir = 4;
 	light_color = "#A7DBB6"
 	},
 /turf/open/floor/prison/floor_plate,
@@ -365,7 +366,7 @@
 /obj/structure/barricade/wooden{
 	dir = 8
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/hybrisa/tile/tilelightbeige,
 /area/tyrargo/indoors/admin/ground)
 "pR" = (
@@ -396,8 +397,8 @@
 /area/tyrargo/outdoors/colony_streets/north)
 "qu" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/asphalt/cement,
 /area/tyrargo/outdoors/colony_streets/north)
 "qw" = (
@@ -467,7 +468,8 @@
 /area/tyrargo/indoors/admin/ground)
 "rT" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/machinery/light/fixture/base/north{
+/obj/structure/machinery/light{
+	dir = 1;
 	light_color = "#A7DBB6"
 	},
 /turf/open/floor/hybrisa/tile/tilelightbeige,
@@ -512,7 +514,7 @@
 /area/tyrargo/outdoors/colony_streets/north)
 "tm" = (
 /obj/structure/machinery/cm_vending/sorted/tech/tool_storage,
-/obj/structure/machinery/light/fixture/base{
+/obj/structure/machinery/light{
 	light_color = "#A7DBB6"
 	},
 /turf/open/floor/prison/floor_plate,
@@ -590,7 +592,7 @@
 /area/tyrargo/indoors/gararge/ground)
 "wz" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/hybrisa/tile/tilelightbeige,
 /area/tyrargo/indoors/admin/ground)
 "wE" = (
@@ -603,7 +605,7 @@
 /obj/effect/decal/hybrisa/bloodtrail{
 	dir = 4
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/ammo_magazine/rifle/ar10,
 /turf/open/floor/hybrisa/tile/tilelightbeige,
 /area/tyrargo/indoors/admin/ground)
@@ -748,7 +750,7 @@
 /turf/open/asphalt,
 /area/tyrargo/outdoors/colony_streets/north)
 "BS" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/asphalt/cement,
 /area/tyrargo/outdoors/colony_exterior/north)
 "Cd" = (
@@ -961,7 +963,8 @@
 /area/tyrargo/outdoors/colony_streets/north)
 "IY" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/machinery/light/fixture/base/east{
+/obj/structure/machinery/light{
+	dir = 4;
 	light_color = "#A7DBB6"
 	},
 /turf/open/floor/prison/floor_plate,
@@ -988,7 +991,7 @@
 /turf/open/floor/strata/orange_edge/west,
 /area/tyrargo/indoors/admin/ground)
 "JT" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/marked,
 /area/tyrargo/indoors/admin/ground)
 "Kh" = (
@@ -1073,7 +1076,8 @@
 /area/tyrargo/indoors/gararge/ground)
 "MP" = (
 /obj/structure/machinery/cm_vending/sorted/tech/comp_storage,
-/obj/structure/machinery/light/fixture/base/north{
+/obj/structure/machinery/light{
+	dir = 1;
 	light_color = "#A7DBB6"
 	},
 /turf/open/floor/prison/floor_plate,
@@ -1084,7 +1088,7 @@
 /area/tyrargo/outdoors/colony_exterior/north)
 "Nw" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/weapon/gun/rifle/ar10{
 	pixel_y = -3;
 	pixel_x = -1
@@ -1138,8 +1142,8 @@
 /turf/open/asphalt,
 /area/tyrargo/outdoors/colony_streets/north)
 "PX" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/asphalt/cement/cement4,
 /area/tyrargo/outdoors/colony_streets/north)
 "Qg" = (
@@ -1150,7 +1154,7 @@
 /turf/open/asphalt,
 /area/tyrargo/indoors/gararge/ground)
 "Qq" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
 /turf/open/floor/hybrisa/tile/tilelightbeige,
 /area/tyrargo/indoors/admin/ground)
@@ -1398,7 +1402,7 @@
 /area/tyrargo/outdoors/colony_streets/north)
 "Zd" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/asphalt/cement,
 /area/tyrargo/outdoors/colony_streets/north)
 "Zo" = (

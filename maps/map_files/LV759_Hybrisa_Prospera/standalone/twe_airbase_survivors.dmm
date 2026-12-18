@@ -29,7 +29,7 @@
 	pixel_x = -8;
 	pixel_y = 11
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/darkred2/southeast,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "ad" = (
@@ -109,7 +109,9 @@
 /obj/structure/barricade/handrail/strata{
 	dir = 1
 	},
-/obj/structure/machinery/light/fixture/blue/north,
+/obj/structure/machinery/light/blue{
+	dir = 1
+	},
 /turf/open/floor/hybrisa/metal/grated/east,
 /area/lv759/outdoors/colony_streets/central_streets)
 "at" = (
@@ -153,14 +155,14 @@
 /obj/structure/barricade/sandbags/wired{
 	dir = 8
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/shard,
 /obj/item/shard,
 /turf/open/floor/prison/red/west,
 /area/lv759/indoors/twe_souter_outpost/reception)
 "aM" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood,
 /obj/effect/decal/cleanable/blood/gibs/limb,
@@ -241,7 +243,9 @@
 /obj/structure/machinery/mech_bay_recharge_port{
 	name = "Power Port"
 	},
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/almayer/orangefull,
 /area/lv759/indoors/twe_souter_outpost/maint)
 "bD" = (
@@ -257,7 +261,8 @@
 /obj/structure/prop/hybrisa/misc/redmeter{
 	pixel_y = 32
 	},
-/obj/structure/machinery/light/blub/base/west{
+/obj/structure/machinery/light/small{
+	dir = 8;
 	pixel_y = -15
 	},
 /turf/open/floor/plating/plating_catwalk/prison,
@@ -273,7 +278,9 @@
 /turf/open/floor/almayer/black/west,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "bG" = (
-/obj/structure/machinery/light/fixture/blue/north,
+/obj/structure/machinery/light/blue{
+	dir = 1
+	},
 /obj/structure/barricade/handrail/hybrisa/road/plastic/blue{
 	dir = 1
 	},
@@ -292,7 +299,9 @@
 /turf/open/floor/almayer,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "bP" = (
-/obj/structure/machinery/light/dropship/green/east,
+/obj/structure/machinery/light/dropship/green{
+	dir = 4
+	},
 /turf/closed/shuttle/dropship_twe{
 	icon_state = "8,7"
 	},
@@ -412,7 +421,7 @@
 /turf/open/hybrisa/street/sidewalk/east,
 /area/lv759/outdoors/colony_streets/north_west_street)
 "cV" = (
-/obj/structure/machinery/light/blub/base{
+/obj/structure/machinery/light/small{
 	pixel_x = -16
 	},
 /obj/item/book/codebook/twe{
@@ -439,9 +448,9 @@
 /turf/open/floor/plating,
 /area/lv759/indoors/twe_souter_outpost/twe_gunship)
 "cZ" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/barricade/sandbags/wired{
 	dir = 4;
 	pixel_y = 1
@@ -487,7 +496,9 @@
 /turf/open/floor/almayer,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "dn" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/effect/decal/strata_decals/grime/grime4{
 	dir = 4;
 	pixel_y = 8
@@ -637,7 +648,7 @@
 	pixel_x = 16;
 	pixel_y = 9
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/xeno,
 /obj/structure/barricade/deployable{
 	damage_state = 2;
@@ -677,7 +688,7 @@
 	pixel_x = -10;
 	pixel_y = 13
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/tool/stamp{
 	pixel_x = -7;
 	pixel_y = 7
@@ -761,13 +772,15 @@
 /obj/structure/barricade/deployable{
 	dir = 8
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/twe_souter_outpost)
 "eT" = (
-/obj/structure/machinery/light/dropship/blue/east,
+/obj/structure/machinery/light/dropship/blue{
+	dir = 4
+	},
 /turf/closed/shuttle/dropship_twe/transparent{
 	icon_state = "5,14"
 	},
@@ -837,9 +850,9 @@
 	},
 /area/lv759/indoors/twe_souter_outpost/twe_gunship)
 "ft" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/hybrisa/street/sidewalk/south,
 /area/lv759/outdoors/colony_streets/north_west_street)
@@ -883,7 +896,8 @@
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "fK" = (
-/obj/structure/machinery/light/blub/base/west{
+/obj/structure/machinery/light/small{
+	dir = 8;
 	pixel_y = 6
 	},
 /obj/structure/bed/hybrisa/prisonbed{
@@ -951,10 +965,10 @@
 /obj/structure/barricade/sandbags/wired{
 	dir = 8
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/cement2,
 /area/lv759/outdoors/colony_streets/north_west_street)
 "gj" = (
@@ -1095,7 +1109,7 @@
 /turf/open/floor/prison/blue,
 /area/lv759/indoors/twe_souter_outpost/flight)
 "hp" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/largecrate/random/mini/ammo{
 	pixel_x = 8;
 	pixel_y = -3
@@ -1253,7 +1267,7 @@
 	pixel_y = 9;
 	pixel_x = 5
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/prison/blue/southeast,
 /area/lv759/indoors/twe_souter_outpost/flight)
 "iq" = (
@@ -1376,7 +1390,7 @@
 /obj/effect/decal/strata_decals/grime/grime4{
 	icon_state = "grime3"
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/strata/multi_tiles/southeast,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "ki" = (
@@ -1455,9 +1469,9 @@
 /obj/structure/barricade/sandbags/wired{
 	dir = 8
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/shard,
 /turf/open/floor/prison/red/west,
 /area/lv759/indoors/twe_souter_outpost/reception)
@@ -1482,7 +1496,9 @@
 /obj/structure/shuttle/part/dropship_twe/transparent{
 	icon_state = "2,0"
 	},
-/obj/structure/machinery/light/dropship/blue/east,
+/obj/structure/machinery/light/dropship/blue{
+	dir = 4
+	},
 /turf/open/floor/plating,
 /area/lv759/indoors/twe_souter_outpost/twe_gunship)
 "kY" = (
@@ -1512,7 +1528,9 @@
 	dir = 4;
 	pixel_y = 8
 	},
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/hybrisa/tile/tilewhite,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "li" = (
@@ -1633,7 +1651,9 @@
 	pixel_x = -1;
 	pixel_y = 5
 	},
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/prison/red/west,
 /area/lv759/indoors/twe_souter_outpost/reception)
 "lW" = (
@@ -1650,7 +1670,8 @@
 /turf/open/floor/plating,
 /area/lv759/indoors/twe_souter_outpost/hangar)
 "mb" = (
-/obj/structure/machinery/light/fixture/base/west{
+/obj/structure/machinery/light{
+	dir = 8;
 	pixel_y = 17
 	},
 /obj/effect/hybrisa/misc/fake/wire/blue{
@@ -1666,7 +1687,9 @@
 /turf/open/hybrisa/street/sidewalk/south,
 /area/lv759/outdoors/colony_streets/north_west_street)
 "me" = (
-/obj/structure/machinery/light/dropship/red/west,
+/obj/structure/machinery/light/dropship/red{
+	dir = 8
+	},
 /turf/closed/shuttle/dropship_twe{
 	icon_state = "0,7"
 	},
@@ -1675,7 +1698,7 @@
 /obj/structure/barricade/deployable{
 	dir = 8
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/shard,
 /obj/item/shard,
 /turf/open/floor/strata/multi_tiles/west,
@@ -1788,7 +1811,9 @@
 /turf/open/floor/prison/darkred2,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "mL" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/hybrisa/misc/fake/wire/blue{
 	pixel_x = -6
 	},
@@ -1857,8 +1882,8 @@
 /turf/closed/wall/hybrisa/marhsalls/reinforced,
 /area/lv759/indoors/twe_souter_outpost/hangar)
 "nd" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/shard,
 /turf/open/hybrisa/street/sidewalk/east,
 /area/lv759/outdoors/colony_streets/north_west_street)
@@ -2004,7 +2029,7 @@
 	dir = 8;
 	pixel_y = 4
 	},
-/obj/structure/machinery/light/blub/base{
+/obj/structure/machinery/light/small{
 	pixel_x = -16
 	},
 /obj/effect/decal/strata_decals/grime/grime4{
@@ -2033,7 +2058,8 @@
 /turf/open/floor/plating,
 /area/lv759/indoors/twe_souter_outpost/hangar)
 "nO" = (
-/obj/structure/machinery/light/blub/base/west{
+/obj/structure/machinery/light/small{
+	dir = 8;
 	pixel_y = -15
 	},
 /obj/effect/decal/hybrisa/dirt_2,
@@ -2069,7 +2095,8 @@
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "nX" = (
-/obj/structure/machinery/light/fixture/base/east{
+/obj/structure/machinery/light{
+	dir = 4;
 	pixel_y = -14
 	},
 /obj/structure/pipes/standard/simple/hidden/dark,
@@ -2095,7 +2122,7 @@
 /turf/open/floor/plating,
 /area/lv759/indoors/twe_souter_outpost/twe_gunship)
 "oh" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/item/trash/cigbutt{
 	pixel_x = -10;
 	pixel_y = 13
@@ -2154,9 +2181,9 @@
 /turf/open/floor/prison/floor_plate/southwest,
 /area/lv759/indoors/twe_souter_outpost/flight)
 "ou" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/sheet/metal,
@@ -2208,7 +2235,7 @@
 /obj/structure/bed/chair/comfy/black{
 	dir = 1
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/hybrisa/metal/bluemetal1/north,
 /area/lv759/indoors/twe_souter_outpost)
 "pK" = (
@@ -2216,8 +2243,8 @@
 	dir = 5
 	},
 /obj/effect/decal/cleanable/blood/xeno,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/strata/multi_tiles/southeast,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "pY" = (
@@ -2250,7 +2277,9 @@
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "qe" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/decal/cleanable/liquid_fuel,
 /obj/structure/pipes/standard/simple/hidden/dark,
 /turf/open/floor/plating/plating_catwalk,
@@ -2324,7 +2353,9 @@
 /obj/effect/hybrisa/misc/fake/wire/red{
 	dir = 4
 	},
-/obj/structure/machinery/light/fixture/blue/north,
+/obj/structure/machinery/light/blue{
+	dir = 1
+	},
 /turf/open/floor/plating/plating_catwalk/prison,
 /area/lv759/outdoors/colony_streets/central_streets)
 "rg" = (
@@ -2510,7 +2541,9 @@
 /turf/open/floor/prison/blue/north,
 /area/lv759/indoors/twe_souter_outpost/flight)
 "tH" = (
-/obj/structure/machinery/light/dropship/blue/west,
+/obj/structure/machinery/light/dropship/blue{
+	dir = 8
+	},
 /turf/closed/shuttle/dropship_twe/transparent{
 	icon_state = "3,14"
 	},
@@ -2619,7 +2652,7 @@
 /obj/effect/decal/warning_stripes{
 	icon_state = "E"
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "uS" = (
@@ -2721,7 +2754,8 @@
 /turf/open/floor/plating,
 /area/lv759/indoors/twe_souter_outpost/hangar)
 "wk" = (
-/obj/structure/machinery/light/blub/base/west{
+/obj/structure/machinery/light/small{
+	dir = 8;
 	pixel_y = 6
 	},
 /obj/effect/decal/strata_decals/grime/grime4{
@@ -2748,10 +2782,10 @@
 	pixel_y = 9
 	},
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalkfull,
 /area/lv759/outdoors/colony_streets/north_west_street)
 "wL" = (
@@ -2794,8 +2828,8 @@
 	pixel_x = -8;
 	pixel_y = 12
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood,
 /turf/open/hybrisa/street/sidewalk/east,
 /area/lv759/outdoors/colony_streets/north_west_street)
@@ -2804,10 +2838,10 @@
 	pixel_x = 16;
 	pixel_y = 9
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/device/m56d_post,
 /obj/structure/barricade/deployable{
 	damage_state = 2;
@@ -2977,7 +3011,9 @@
 /obj/structure/bed/chair/comfy/black{
 	dir = 4
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/prison/darkred2/east,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "zU" = (
@@ -2997,8 +3033,12 @@
 /turf/open/floor/prison/floor_plate/southwest,
 /area/lv759/outdoors/colony_streets/north_west_street)
 "zY" = (
-/obj/structure/machinery/light/dropship/blue/west,
-/obj/structure/machinery/light/dropship/blue/east,
+/obj/structure/machinery/light/dropship/blue{
+	dir = 8
+	},
+/obj/structure/machinery/light/dropship/blue{
+	dir = 4
+	},
 /turf/closed/shuttle/dropship_twe{
 	icon_state = "4,8"
 	},
@@ -3117,7 +3157,9 @@
 /turf/open/floor/hybrisa/metal/grated,
 /area/lv759/outdoors/colony_streets/central_streets)
 "Bf" = (
-/obj/structure/machinery/light/fixture/blue/north,
+/obj/structure/machinery/light/blue{
+	dir = 1
+	},
 /turf/open/floor/hybrisa/metal/grated/east,
 /area/lv759/outdoors/colony_streets/central_streets)
 "Bj" = (
@@ -3171,9 +3213,9 @@
 	pixel_y = 22;
 	pixel_x = 2
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/darkred2/northwest,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "BY" = (
@@ -3213,7 +3255,7 @@
 	pixel_x = -10;
 	pixel_y = -2
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/strata/multi_tiles/southeast,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "CS" = (
@@ -3229,7 +3271,7 @@
 	dir = 4
 	},
 /obj/structure/platform/metal/stair_cut/hybrisa_metal_right,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "CY" = (
@@ -3241,9 +3283,9 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/rods,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalk/west,
 /area/lv759/outdoors/colony_streets/north_west_street)
 "Dg" = (
@@ -3300,7 +3342,7 @@
 /turf/open/floor/plating/plating_catwalk/prison,
 /area/lv759/indoors/twe_souter_outpost/hangar)
 "Dw" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/structure/surface/table/reinforced/prison{
 	color = "#848484"
 	},
@@ -3386,10 +3428,10 @@
 	pixel_x = 1;
 	pixel_y = 8
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood,
 /turf/open/hybrisa/street/sidewalk/west,
@@ -3426,7 +3468,7 @@
 /turf/open/floor/plating/plating_catwalk/prison,
 /area/lv759/outdoors/colony_streets/north_west_street)
 "Ey" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/cargo_container/hybrisa/containersextended/blueright,
 /turf/open/floor/almayer/cargo,
 /area/lv759/indoors/twe_souter_outpost/hangar)
@@ -3473,7 +3515,9 @@
 	pixel_x = 7;
 	pixel_y = 31
 	},
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/plating_catwalk/prison,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "Fu" = (
@@ -3657,7 +3701,7 @@
 /turf/open/floor/prison/darkred2/east,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "Hc" = (
-/obj/structure/machinery/light/blub/base{
+/obj/structure/machinery/light/small{
 	pixel_x = 16
 	},
 /obj/structure/disposalpipe/segment,
@@ -3677,7 +3721,8 @@
 /turf/open/floor/plating/plating_catwalk/prison,
 /area/lv759/indoors/twe_souter_outpost/hangar)
 "Hh" = (
-/obj/structure/machinery/light/blub/base/east{
+/obj/structure/machinery/light/small{
+	dir = 4;
 	pixel_y = 6
 	},
 /obj/structure/bed/hybrisa/bunkbed2,
@@ -3775,7 +3820,9 @@
 /turf/open/floor/hybrisa/metal/bluemetal1/north,
 /area/lv759/indoors/twe_souter_outpost)
 "HX" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/effect/hybrisa/misc/fake/wire/red,
 /obj/effect/hybrisa/misc/fake/wire/blue{
 	pixel_x = -6
@@ -3791,14 +3838,14 @@
 	pixel_x = -8;
 	pixel_y = 12
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison/red/east,
 /area/lv759/indoors/twe_souter_outpost/reception)
 "Ij" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/landmark/survivor_spawner/twe/iasf/paratrooper,
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/twe_souter_outpost)
@@ -4079,7 +4126,7 @@
 /turf/open/floor/prison/darkred2,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "Lh" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/structure/surface/rack{
 	color = "#848484"
 	},
@@ -4165,13 +4212,13 @@
 	pixel_x = 16;
 	pixel_y = 9
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood,
 /obj/item/device/m56d_gun,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/hybrisa/street/sidewalkfull,
 /area/lv759/outdoors/colony_streets/north_west_street)
 "MX" = (
@@ -4414,10 +4461,10 @@
 /obj/effect/decal/strata_decals/grime/grime4{
 	dir = 8
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/barricade/sandbags/wired{
 	dir = 8;
 	pixel_y = 1
@@ -4453,14 +4500,16 @@
 	pixel_x = 7;
 	pixel_y = 16
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/strata/multi_tiles/southeast,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "Rc" = (
 /obj/structure/shuttle/part/dropship_twe/transparent{
 	icon_state = "6,0"
 	},
-/obj/structure/machinery/light/dropship/blue/west,
+/obj/structure/machinery/light/dropship/blue{
+	dir = 8
+	},
 /turf/open/floor/plating,
 /area/lv759/indoors/twe_souter_outpost/twe_gunship)
 "Rj" = (
@@ -4685,10 +4734,10 @@
 /obj/structure/pipes/standard/manifold/hidden/dark{
 	dir = 4
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/strata/multi_tiles/southeast,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "Ul" = (
@@ -4772,8 +4821,8 @@
 /turf/open/floor/prison,
 /area/lv759/indoors/twe_souter_outpost/flight)
 "Vj" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/ammo_magazine/rifle/rmc_f90,
 /obj/structure/bed/stool{
 	pixel_x = -6;
@@ -4798,7 +4847,8 @@
 /turf/open/floor/prison/darkred2,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "Vr" = (
-/obj/structure/machinery/light/fixture/base/west{
+/obj/structure/machinery/light{
+	dir = 8;
 	pixel_y = 17
 	},
 /obj/effect/hybrisa/misc/fake/wire/blue{
@@ -4829,7 +4879,9 @@
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/twe_souter_outpost/hallway)
 "VD" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/pipes/standard/simple/hidden/dark,
 /turf/open/floor/plating/plating_catwalk,
 /area/lv759/indoors/twe_souter_outpost/hangar)
@@ -4841,8 +4893,8 @@
 	dir = 8;
 	pixel_y = 4
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/machinery/power/apc/power/south,
 /turf/open/floor/hybrisa/metal/bluemetal1/north,
 /area/lv759/indoors/twe_souter_outpost)
@@ -4956,8 +5008,8 @@
 	dir = 8;
 	pixel_y = -4
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/landmark/survivor_spawner/twe/iasf/paratrooper,
 /obj/item/shard,
 /obj/item/shard,
@@ -5005,7 +5057,7 @@
 /turf/open/floor/strata/multi_tiles/west,
 /area/lv759/indoors/twe_souter_outpost)
 "Xi" = (
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/item/stack/rods,
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/blood,
@@ -5158,8 +5210,8 @@
 /obj/structure/pipes/standard/simple/hidden/dark{
 	dir = 6
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/prison,
 /area/lv759/indoors/twe_souter_outpost/reception)
 "Zm" = (

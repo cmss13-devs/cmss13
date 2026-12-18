@@ -89,7 +89,8 @@
 /turf/open/floor/carpet,
 /area/template_noop)
 "S" = (
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /obj/structure/machinery/power/apc/power/west,
@@ -105,7 +106,8 @@
 /turf/open/floor/plating,
 /area/template_noop)
 "U" = (
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /obj/structure/surface/table/woodentable/fancy,

@@ -190,7 +190,8 @@
 /turf/open/floor/prison/darkpurple2,
 /area/template_noop)
 "DV" = (
-/obj/structure/machinery/light/double/blue/east{
+/obj/structure/machinery/light/double/blue{
+	dir = 4;
 	pixel_x = 10;
 	pixel_y = -3
 	},
@@ -233,7 +234,8 @@
 /turf/open/floor/prison/floor_plate,
 /area/template_noop)
 "Mn" = (
-/obj/structure/machinery/light/double/blue/west{
+/obj/structure/machinery/light/double/blue{
+	dir = 8;
 	pixel_x = -10;
 	pixel_y = 13
 	},
@@ -287,7 +289,8 @@
 /turf/open/floor/prison,
 /area/template_noop)
 "QB" = (
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /obj/item/device/flashlight/lamp/tripod,
@@ -340,7 +343,8 @@
 /turf/open/floor/prison/darkpurplefull2,
 /area/template_noop)
 "Vc" = (
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /turf/open/floor/prison/darkpurplefull2,
@@ -384,7 +388,8 @@
 /turf/open/floor/prison,
 /area/template_noop)
 "Zj" = (
-/obj/structure/machinery/light/double/blue/east{
+/obj/structure/machinery/light/double/blue{
+	dir = 4;
 	pixel_x = 10;
 	pixel_y = 13
 	},

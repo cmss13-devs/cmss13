@@ -15,7 +15,8 @@
 /turf/open/floor/prison/sterile_white/southwest,
 /area/template_noop)
 "bl" = (
-/obj/structure/machinery/light/double/blue/east{
+/obj/structure/machinery/light/double/blue{
+	dir = 4;
 	pixel_x = 10;
 	pixel_y = 13
 	},
@@ -174,7 +175,8 @@
 /area/template_noop)
 "of" = (
 /obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/light/double/blue/east{
+/obj/structure/machinery/light/double/blue{
+	dir = 4;
 	pixel_x = 10;
 	pixel_y = -3
 	},
@@ -185,7 +187,8 @@
 /turf/open/floor/prison/whitegreen/southeast,
 /area/template_noop)
 "oy" = (
-/obj/structure/machinery/light/double/blue/east{
+/obj/structure/machinery/light/double/blue{
+	dir = 4;
 	pixel_x = 10;
 	pixel_y = -3
 	},
@@ -377,7 +380,7 @@
 /turf/open/floor/prison/whitegreen/northwest,
 /area/template_noop)
 "Hw" = (
-/obj/item/ammo_casing{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_1"
 	},
 /turf/open/floor/prison/whitegreenfull/southwest,
@@ -449,7 +452,8 @@
 /turf/open/floor/prison/whitegreencorner/east,
 /area/template_noop)
 "Mi" = (
-/obj/structure/machinery/light/double/blue/west{
+/obj/structure/machinery/light/double/blue{
+	dir = 8;
 	pixel_x = -10;
 	pixel_y = 13
 	},
@@ -457,7 +461,8 @@
 /turf/open/floor/prison/whitegreen/southwest,
 /area/template_noop)
 "NV" = (
-/obj/structure/machinery/light/double/blue/east{
+/obj/structure/machinery/light/double/blue{
+	dir = 4;
 	pixel_x = 10;
 	pixel_y = -3
 	},

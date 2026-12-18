@@ -60,14 +60,16 @@
 /turf/open/floor/plating,
 /area/desert_dam/building/church)
 "gK" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/dark,
 /area/desert_dam/building/church)
 "gT" = (
 /turf/template_noop,
 /area/template_noop)
 "hV" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/cult,
 /area/desert_dam/building/church)
 "iq" = (
@@ -88,7 +90,7 @@
 /turf/open/floor/cult,
 /area/desert_dam/building/church)
 "ld" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/bed/sofa/pews/flipped,
 /turf/open/floor/chapel/west,
@@ -105,7 +107,9 @@
 /turf/open/floor/chapel/east,
 /area/desert_dam/building/church)
 "si" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/bed/sofa/pews/flipped{
 	dir = 1
 	},
@@ -134,7 +138,9 @@
 /turf/open/floor/chapel/east,
 /area/desert_dam/building/church)
 "uh" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/item/prop/helmetgarb/spent_buckshot,
 /turf/open/floor/cult,
 /area/desert_dam/building/church)
@@ -151,7 +157,7 @@
 /turf/open/floor/cult,
 /area/desert_dam/building/church)
 "wB" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/bed/sofa/pews/flipped,
 /turf/open/floor/chapel,
 /area/desert_dam/building/church)
@@ -160,7 +166,9 @@
 /turf/open/floor/cult,
 /area/desert_dam/building/church)
 "yA" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/bed/sofa/pews/flipped{
 	dir = 1
 	},
@@ -177,7 +185,9 @@
 /turf/open/floor/carpet13_5/west,
 /area/desert_dam/building/church)
 "AM" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/dark,
 /area/desert_dam/building/church)
 "CY" = (
@@ -210,7 +220,9 @@
 /turf/open/floor/cult,
 /area/desert_dam/building/church)
 "Ij" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/surface/table/woodentable,
 /turf/open/floor/cult,
 /area/desert_dam/building/church)
@@ -277,7 +289,7 @@
 /turf/open/floor/chapel/east,
 /area/desert_dam/building/church)
 "Xj" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/cult,
 /area/desert_dam/building/church)
 "Xp" = (

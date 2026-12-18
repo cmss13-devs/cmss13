@@ -42,7 +42,9 @@
 /turf/closed/wall/r_wall/bunker,
 /area/tyrargo/underground/bunker/north)
 "k" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/corsat/box,
 /area/tyrargo/underground/bunker/north)
 "q" = (
@@ -76,7 +78,7 @@
 "w" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/auto_turf/hybrisa_auto_turf/layer2,
 /area/tyrargo/underground/bunker/north)
 "x" = (
@@ -95,7 +97,9 @@
 /turf/open/auto_turf/hybrisa_auto_turf/layer2,
 /area/tyrargo/underground/bunker/north)
 "C" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/corsat/bluecorner/north,
 /area/tyrargo/underground/bunker/north)
 "E" = (
@@ -112,18 +116,18 @@
 /area/tyrargo/underground/bunker/north)
 "G" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/auto_turf/hybrisa_auto_turf/layer2,
 /area/tyrargo/underground/bunker/north)
 "H" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/corsat/box,
 /area/tyrargo/underground/bunker/north)
 "I" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/squares,
 /area/tyrargo/underground/bunker/north)
 "J" = (
@@ -133,8 +137,8 @@
 /area/tyrargo/underground/bunker/north)
 "K" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/redcorner/east,
 /area/tyrargo/underground/bunker/north)
 "L" = (
@@ -162,7 +166,9 @@
 /turf/open/auto_turf/hybrisa_auto_turf/layer2,
 /area/tyrargo/underground/bunker/north)
 "R" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/structure/prop/hybrisa/boulders/wide_boulderdark/wide_boulder1,
 /turf/open/auto_turf/hybrisa_auto_turf/layer2,
 /area/tyrargo/underground/bunker/north)
@@ -233,8 +239,8 @@
 /area/tyrargo/underground/bunker/north)
 "Z" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/red,
 /area/tyrargo/underground/bunker/north)
 

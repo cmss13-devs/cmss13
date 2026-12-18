@@ -14,8 +14,8 @@
 "aY" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /obj/effect/decal/cleanable/blood/drip,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/shiva,
 /area/template_noop)
 "bw" = (
@@ -31,7 +31,9 @@
 /area/template_noop)
 "dN" = (
 /obj/structure/machinery/cm_vending/sorted/tech/tool_storage,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/yellow/north,
 /area/template_noop)
 "ea" = (
@@ -199,8 +201,8 @@
 	dir = 4
 	},
 /obj/effect/spawner/random/gun/pistol,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating,
 /area/template_noop)
 "nL" = (
@@ -246,9 +248,9 @@
 	pixel_y = -5;
 	dir = 8
 	},
-/obj/item/ammo_casing/shell,
-/obj/item/ammo_casing/shell,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/shiva,
 /area/template_noop)
 "rC" = (
@@ -274,7 +276,9 @@
 /area/template_noop)
 "tP" = (
 /obj/structure/surface/table,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/item/storage/firstaid,
 /turf/open/floor/shiva/yellow/north,
 /area/template_noop)
@@ -296,7 +300,7 @@
 /turf/open/floor/shiva/multi_tiles,
 /area/template_noop)
 "uH" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/shiva,
 /area/template_noop)
 "uR" = (
@@ -371,7 +375,9 @@
 /area/template_noop)
 "zQ" = (
 /obj/structure/machinery/cm_vending/sorted/tech/comp_storage,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/blue/north,
 /area/template_noop)
 "Ah" = (
@@ -381,8 +387,8 @@
 "AG" = (
 /obj/structure/disposalpipe/segment,
 /obj/effect/landmark/objective_landmark/far,
-/obj/item/ammo_casing/cartridge,
-/obj/item/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/shiva,
 /area/template_noop)
 "Bi" = (
@@ -454,12 +460,12 @@
 	pixel_x = -9;
 	pixel_y = 13
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/blue,
 /area/template_noop)
 "GU" = (
 /obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/item/circuitboard/computer/powermonitor,
 /obj/item/stack/cable_coil/cut{
 	pixel_y = 12
@@ -508,7 +514,9 @@
 	pixel_x = -3;
 	pixel_y = 7
 	},
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/blue/north,
 /area/template_noop)
 "KI" = (
@@ -528,7 +536,7 @@
 /obj/structure/barricade/sandbags/wired{
 	pixel_y = -5
 	},
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/shiva/yellow,
 /area/template_noop)
 "Lo" = (

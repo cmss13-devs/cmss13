@@ -7,7 +7,8 @@
 /turf/open/floor/plating,
 /area/shiva/interior/colony/research_hab)
 "c" = (
-/obj/structure/machinery/light/double/base/north{
+/obj/structure/machinery/light/double{
+	dir = 1;
 	pixel_y = 9
 	},
 /turf/open/floor/plating,
@@ -36,7 +37,8 @@
 /turf/open/floor/plating,
 /area/shiva/interior/colony/research_hab)
 "f" = (
-/obj/structure/machinery/light/double/base/west{
+/obj/structure/machinery/light/double{
+	dir = 8;
 	pixel_y = 9
 	},
 /obj/structure/closet/crate/construction,
@@ -69,7 +71,8 @@
 /area/shiva/interior/colony/research_hab)
 "k" = (
 /obj/structure/surface/rack,
-/obj/structure/machinery/light/double/base/east{
+/obj/structure/machinery/light/double{
+	dir = 4;
 	pixel_y = 9
 	},
 /obj/item/tool/pickaxe,
@@ -124,7 +127,8 @@
 /turf/open/floor/plating,
 /area/shiva/interior/colony/research_hab)
 "t" = (
-/obj/structure/machinery/light/double/base/north{
+/obj/structure/machinery/light/double{
+	dir = 1;
 	pixel_y = 9
 	},
 /obj/structure/closet/secure_closet/freezer/fridge,

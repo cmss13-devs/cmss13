@@ -82,7 +82,9 @@
 /area/shuttle/drop2/sulaco)
 "fQ" = (
 /obj/structure/shuttle/part/dropship2/left_inner_wing_connector,
-/obj/structure/machinery/light/dropship/blue/east,
+/obj/structure/machinery/light/dropship/blue{
+	dir = 4
+	},
 /turf/template_noop,
 /area/shuttle/drop2/sulaco)
 "gD" = (
@@ -134,7 +136,9 @@
 /area/shuttle/drop2/sulaco)
 "iI" = (
 /obj/structure/shuttle/part/dropship2/right_inner_wing_connector,
-/obj/structure/machinery/light/dropship/blue/west,
+/obj/structure/machinery/light/dropship/blue{
+	dir = 8
+	},
 /turf/template_noop,
 /area/shuttle/drop2/sulaco)
 "jc" = (
@@ -157,7 +161,9 @@
 /area/shuttle/drop2/sulaco)
 "kP" = (
 /obj/structure/shuttle/part/dropship2/transparent/middle_right_wing,
-/obj/structure/machinery/light/dropship/green/east,
+/obj/structure/machinery/light/dropship/green{
+	dir = 4
+	},
 /turf/template_noop,
 /area/shuttle/drop2/sulaco)
 "kT" = (
@@ -228,7 +234,9 @@
 /area/shuttle/drop2/sulaco)
 "os" = (
 /obj/structure/shuttle/part/dropship2/transparent/middle_left_wing,
-/obj/structure/machinery/light/dropship/red/west,
+/obj/structure/machinery/light/dropship/red{
+	dir = 8
+	},
 /turf/template_noop,
 /area/shuttle/drop2/sulaco)
 "oS" = (
@@ -250,6 +258,7 @@
 /turf/open/shuttle/dropship/light_grey_bottom_right,
 /area/shuttle/drop2/sulaco)
 "rc" = (
+/obj/effect/attach_point/computer/dropship2,
 /obj/item/device/radio/intercom/normandy{
 	pixel_y = 24
 	},

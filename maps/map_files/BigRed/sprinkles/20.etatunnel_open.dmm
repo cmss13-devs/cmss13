@@ -35,7 +35,9 @@
 /turf/open/mars_cave/mars_cave_15,
 /area/bigredv2/outside/lz2_south_cas)
 "fK" = (
-/obj/structure/machinery/light/double/base/north,
+/obj/structure/machinery/light/double{
+	dir = 1
+	},
 /turf/open/mars_cave/mars_cave_7,
 /area/bigredv2/outside/lz2_south_cas)
 "fQ" = (
@@ -76,7 +78,9 @@
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/outside/lz2_south_cas)
 "ki" = (
-/obj/structure/machinery/light/double/base/east,
+/obj/structure/machinery/light/double{
+	dir = 4
+	},
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "kq" = (
@@ -131,7 +135,7 @@
 "sJ" = (
 /obj/item/clothing/suit/storage/CMB,
 /obj/structure/closet/secure_closet/marshal,
-/obj/structure/machinery/light/double/base,
+/obj/structure/machinery/light/double,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "sV" = (
@@ -274,7 +278,7 @@
 /turf/closed/wall/wood,
 /area/bigredv2/outside/lz2_south_cas)
 "JW" = (
-/obj/structure/machinery/light/double/base,
+/obj/structure/machinery/light/double,
 /turf/open/mars_cave/mars_cave_5,
 /area/bigredv2/outside/lz2_south_cas)
 "KI" = (

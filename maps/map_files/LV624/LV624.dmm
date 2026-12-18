@@ -120,12 +120,6 @@
 "aaC" = (
 /turf/open/gm/coast/beachcorner2/south_west,
 /area/lv624/ground/caves/north_central_caves)
-"aaD" = (
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_wall,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_wall,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/north_east_caves)
 "aaE" = (
 /obj/structure/flora/jungle/plantbot1,
 /turf/open/gm/grass/grass1,
@@ -346,12 +340,6 @@
 /obj/effect/landmark/ert_spawns/groundside_xeno,
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/east_caves)
-"abF" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_nest,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_nest,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/central_caves)
 "abG" = (
 /obj/item/clothing/head/helmet/augment{
 	desc = "Part of a strange alien mask. It loosely fits on a human, but just barely.";
@@ -963,7 +951,9 @@
 	amount = 5
 	},
 /obj/item/stack/sheet/mineral/platinum,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/vault2/west,
 /area/lv624/ground/barrens/north_east_barrens/ceiling)
 "adO" = (
@@ -1055,12 +1045,6 @@
 /obj/item/weapon/gun/shotgun/pump/dual_tube/cmb,
 /turf/open/floor/wood,
 /area/lv624/ground/caves/north_central_caves)
-"aed" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_nest,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_nest,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/south_east_caves)
 "aee" = (
 /obj/structure/showcase/yautja/alt{
 	dir = 1
@@ -1362,7 +1346,7 @@
 /turf/open/floor/plating/asteroidwarning/east,
 /area/lv624/lazarus/landing_zones/lz2)
 "afk" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/central_barrens)
 "afl" = (
@@ -1404,7 +1388,7 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/colony/west_tcomms_road)
 "afu" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/structure/machinery/colony_floodlight,
 /turf/open/floor/plating/warnplate/northwest,
 /area/lv624/ground/barrens/central_barrens)
@@ -1420,7 +1404,7 @@
 	dir = 1;
 	flipped = 1
 	},
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating/warnplate/north,
 /area/lv624/ground/barrens/central_barrens)
 "afx" = (
@@ -1488,9 +1472,9 @@
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "afL" = (
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "afM" = (
@@ -1498,7 +1482,7 @@
 /turf/open/gm/dirtgrassborder/west,
 /area/lv624/lazarus/landing_zones/lz2)
 "afN" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "afO" = (
@@ -1543,8 +1527,8 @@
 /turf/open/floor/plating/warnplate/west,
 /area/lv624/ground/barrens/central_barrens)
 "afX" = (
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "afY" = (
@@ -1613,7 +1597,7 @@
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "agk" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/effect/landmark/crap_item,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
@@ -1715,13 +1699,13 @@
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "agF" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/structure/machinery/colony_floodlight,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "agG" = (
 /obj/structure/surface/table,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/item/weapon/gun/pistol/holdout,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
@@ -1766,7 +1750,7 @@
 /turf/open/gm/dirtgrassborder/north,
 /area/lv624/ground/colony/south_medbay_road)
 "agQ" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating/warnplate/west,
 /area/lv624/ground/barrens/central_barrens)
 "agR" = (
@@ -1775,12 +1759,12 @@
 	flipped = 1
 	},
 /obj/item/ammo_magazine/pistol,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "agS" = (
 /obj/effect/decal/remains/human,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "agT" = (
@@ -1799,8 +1783,8 @@
 /area/lv624/ground/barrens/central_barrens)
 "agU" = (
 /obj/effect/decal/remains/human,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "agV" = (
@@ -1812,7 +1796,7 @@
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "agW" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating/warnplate/east,
 /area/lv624/ground/barrens/central_barrens)
 "agX" = (
@@ -1849,9 +1833,15 @@
 "ahf" = (
 /turf/open/gm/dirt,
 /area/lv624/ground/jungle/north_jungle)
+"ahg" = (
+/obj/effect/landmark/nightmare{
+	insert_tag = "forward-base"
+	},
+/turf/closed/cordon,
+/area/space)
 "ahh" = (
 /obj/effect/decal/cleanable/blood,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "ahi" = (
@@ -1862,11 +1852,15 @@
 /obj/item/attachable/suppressor,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
+"ahj" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/jungle/south_central_jungle)
 "ahk" = (
 /obj/structure/surface/table/reinforced{
 	flipped = 1
 	},
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/effect/landmark/good_item,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
@@ -1875,7 +1869,7 @@
 	flipped = 1
 	},
 /obj/effect/decal/remains/human,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
 "ahm" = (
@@ -1884,19 +1878,47 @@
 	},
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
+"ahn" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/jungle/south_east_jungle)
+"aho" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/jungle/south_west_jungle)
+"ahp" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/colony/south_nexus_road)
+"ahq" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/greengrid,
+/area/lv624/lazarus/secure_storage)
 "ahr" = (
 /obj/effect/landmark/yautja_teleport,
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/south_eastern_barrens)
 "ahs" = (
 /obj/effect/decal/remains/human,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/effect/landmark/good_item,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
+"aht" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/whiteyellowfull/east,
+/area/lv624/ground/jungle/south_west_jungle/ceiling)
+"ahu" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/dark,
+/area/lv624/lazarus/engineering)
 "ahv" = (
 /turf/closed/wall/rock/brown,
 /area/lv624/ground/caves/sand_temple)
+"ahw" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/greengrid,
+/area/lv624/lazarus/secure_storage)
 "ahx" = (
 /obj/structure/inflatable,
 /turf/open/gm/dirt,
@@ -1909,17 +1931,41 @@
 /obj/structure/inflatable/door,
 /turf/open/floor/redyellowfull,
 /area/lv624/ground/barrens/west_barrens/ceiling)
+"ahA" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/greengrid,
+/area/lv624/lazarus/secure_storage)
 "ahB" = (
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
 /turf/open/floor/sandstone/runed,
 /area/lv624/ground/barrens/south_eastern_barrens)
+"ahC" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/greengrid,
+/area/lv624/lazarus/secure_storage)
+"ahD" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/colony/west_tcomms_road)
+"ahE" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/platingdmg1,
+/area/lv624/lazarus/secure_storage)
 "ahF" = (
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/south_west_caves)
+"ahG" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/dark,
+/area/lv624/lazarus/comms)
 "ahH" = (
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/south_west_caves)
+"ahI" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/greengrid,
+/area/lv624/lazarus/secure_storage)
 "ahJ" = (
 /obj/structure/girder,
 /turf/open/floor/redyellowfull,
@@ -1947,6 +1993,10 @@
 /obj/effect/decal/remains/human,
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/containers)
+"ahP" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/brown/northwest,
+/area/lv624/lazarus/comms)
 "ahQ" = (
 /obj/structure/surface/table/reinforced{
 	flipped = 1
@@ -1957,13 +2007,18 @@
 /turf/open/floor/plating/warnplate,
 /area/lv624/ground/barrens/central_barrens)
 "ahS" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /turf/open/floor/plating/warnplate,
 /area/lv624/ground/barrens/central_barrens)
 "ahT" = (
 /obj/structure/machinery/colony_floodlight,
 /turf/open/floor/plating/warnplate/southeast,
 /area/lv624/ground/barrens/central_barrens)
+"ahU" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/brown/northwest,
+/area/lv624/lazarus/comms)
 "ahV" = (
 /obj/effect/landmark/crap_item,
 /turf/open/gm/dirt,
@@ -1972,6 +2027,35 @@
 /obj/item/tool/shovel,
 /turf/open/floor/redyellowfull,
 /area/lv624/ground/barrens/west_barrens/ceiling)
+"ahX" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/plating/asteroidfloor/north,
+/area/lv624/lazarus/corporate_dome)
+"ahY" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/white,
+/area/lv624/lazarus/corporate_dome)
+"ahZ" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/white,
+/area/lv624/lazarus/corporate_dome)
+"aia" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/cult,
+/area/lv624/lazarus/armory)
+"aib" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/redfull/northwest,
+/area/lv624/lazarus/security)
+"aic" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/red/northwest,
+/area/lv624/lazarus/security)
+"aid" = (
+/obj/effect/decal/cleanable/vomit,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/white,
+/area/lv624/lazarus/main_hall)
 "aie" = (
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
 /turf/open/floor/redyellowfull,
@@ -1980,11 +2064,19 @@
 /obj/effect/landmark/crap_item,
 /turf/open/floor/redyellowfull,
 /area/lv624/ground/barrens/west_barrens/ceiling)
+"aig" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/cult,
+/area/lv624/lazarus/armory)
 "aih" = (
 /obj/structure/largecrate/random,
 /obj/item/tool/crowbar/red,
 /turf/open/floor/plating/warnplate/northwest,
 /area/lv624/ground/barrens/east_barrens/ceiling)
+"aii" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/bot/north,
+/area/lv624/lazarus/landing_zones/lz1)
 "aij" = (
 /obj/structure/filingcabinet,
 /obj/effect/landmark/objective_landmark/close,
@@ -1997,6 +2089,10 @@
 /obj/item/weapon/gun/pistol/holdout,
 /turf/open/floor/plating/warnplate/north,
 /area/lv624/ground/barrens/east_barrens/ceiling)
+"ail" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/whiteyellowfull/east,
+/area/lv624/lazarus/main_hall)
 "aim" = (
 /obj/structure/surface/table,
 /obj/item/device/flashlight/lamp,
@@ -2026,6 +2122,19 @@
 /obj/effect/spawner/random/tech_supply,
 /turf/open/floor/plating/warnplate/northeast,
 /area/lv624/ground/barrens/east_barrens/ceiling)
+"air" = (
+/obj/effect/decal/cleanable/blood/drip,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/white,
+/area/lv624/lazarus/corporate_dome)
+"ais" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/jungle/west_jungle)
+"ait" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/plating,
+/area/lv624/lazarus/chapel)
 "aiu" = (
 /obj/effect/landmark/corpsespawner/miner,
 /turf/open/floor/redyellowfull,
@@ -2063,12 +2172,20 @@
 /obj/effect/spawner/random/tech_supply,
 /turf/open/floor/plating/warnplate/north,
 /area/lv624/ground/barrens/east_barrens/ceiling)
+"aiC" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/plating,
+/area/lv624/lazarus/chapel)
 "aiD" = (
 /obj/structure/sink{
 	pixel_y = 30
 	},
 /turf/open/floor/plating/warnplate/north,
 /area/lv624/ground/barrens/east_barrens/ceiling)
+"aiE" = (
+/obj/effect/landmark/static_comms/net_survivor,
+/turf/open/floor/chapel/west,
+/area/lv624/lazarus/chapel)
 "aiF" = (
 /obj/item/weapon/butterfly/switchblade,
 /turf/open/floor/plating,
@@ -2092,6 +2209,10 @@
 /obj/effect/spawner/random/toolbox,
 /turf/open/floor/plating/warnplate/east,
 /area/lv624/ground/barrens/east_barrens/ceiling)
+"aiK" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/loadingarea/north,
+/area/lv624/lazarus/quartstorage)
 "aiL" = (
 /obj/structure/machinery/door/airlock/almayer/secure/colony{
 	name = "Water Filtration Plant";
@@ -2102,6 +2223,10 @@
 "aiM" = (
 /turf/open/floor/plating/warnplate/southwest,
 /area/lv624/ground/barrens/east_barrens/ceiling)
+"aiN" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/plating,
+/area/lv624/lazarus/chapel)
 "aiO" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4;
@@ -2147,10 +2272,30 @@
 "aiV" = (
 /turf/open/floor/plating/warnplate/southeast,
 /area/lv624/ground/barrens/east_barrens/ceiling)
+"aiW" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/whiteyellowfull/east,
+/area/lv624/lazarus/quart)
+"aiX" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/whiteyellowfull/east,
+/area/lv624/lazarus/quart)
+"aiY" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/jungle/east_jungle)
+"aiZ" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/vault2,
+/area/lv624/lazarus/robotics)
 "aja" = (
 /obj/effect/decal/cleanable/blood/splatter,
 /turf/open/gm/dirtgrassborder/grassdirt_corner2/south_east,
 /area/lv624/ground/jungle/west_jungle)
+"ajb" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/bluecorner,
+/area/lv624/lazarus/sleep_male)
 "ajc" = (
 /obj/structure/blocker/forcefield/multitile_vehicles,
 /obj/effect/landmark/structure_spawner/xvx_hive/xeno_wall,
@@ -2162,6 +2307,14 @@
 /obj/item/tool/pickaxe,
 /turf/open/floor/vault2/west,
 /area/lv624/ground/barrens/north_east_barrens/ceiling)
+"aje" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/purple/northwest,
+/area/lv624/lazarus/sleep_female)
+"ajf" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/vault,
+/area/lv624/lazarus/quartstorage)
 "ajg" = (
 /obj/structure/flora/bush/ausbushes,
 /turf/open/gm/coast/south,
@@ -2187,6 +2340,31 @@
 	},
 /turf/open/floor/whiteyellowfull/east,
 /area/lv624/ground/caves/sand_temple)
+"ajj" = (
+/obj/structure/surface/rack,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/vault,
+/area/lv624/lazarus/quartstorage)
+"ajk" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/vault,
+/area/lv624/lazarus/quartstorage)
+"ajl" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/vault2/west,
+/area/lv624/lazarus/robotics)
+"ajm" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/whitepurple/northeast,
+/area/lv624/lazarus/research)
+"ajn" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/plating/platebot,
+/area/lv624/lazarus/robotics)
+"ajo" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/plating/platebot,
+/area/lv624/lazarus/robotics)
 "ajp" = (
 /obj/structure/flora/bush/ausbushes/var3/ppflowers,
 /turf/open/gm/dirt,
@@ -2230,11 +2408,28 @@
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/floor/plating/warnplate/northwest,
 /area/lv624/ground/river/central_river)
+"ajy" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/whitepurplecorner/east,
+/area/lv624/lazarus/fitness)
+"ajz" = (
+/obj/effect/landmark/static_comms/net_survivor,
+/turf/open/floor/whitepurplecorner/east,
+/area/lv624/lazarus/fitness)
 "ajA" = (
 /obj/structure/fence,
 /obj/structure/flora/jungle/vines/heavy,
 /turf/open/gm/grass/grass1,
 /area/lv624/lazarus/landing_zones/lz1)
+"ajB" = (
+/obj/structure/machinery/light,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/whitepurple/northeast,
+/area/lv624/lazarus/research)
+"ajC" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/white,
+/area/lv624/lazarus/research)
 "ajD" = (
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/floor/plating/warnplate/northeast,
@@ -2267,6 +2462,10 @@
 /obj/structure/grille,
 /turf/open/floor/plating/warnplate/west,
 /area/lv624/ground/river/central_river)
+"ajK" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/white,
+/area/lv624/lazarus/research)
 "ajL" = (
 /obj/structure/grille,
 /turf/open/floor/plating/warnplate/east,
@@ -2276,6 +2475,22 @@
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/floor/plating/asteroidwarning/north,
 /area/lv624/ground/river/central_river)
+"ajN" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/whitepurplecorner/east,
+/area/lv624/lazarus/fitness)
+"ajO" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/jungle/north_west_jungle)
+"ajP" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/plating/platebotc,
+/area/lv624/lazarus/quartstorage/outdoors)
+"ajQ" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/plating/platebotc,
+/area/lv624/lazarus/quartstorage/outdoors)
 "ajR" = (
 /obj/effect/decal/mecha_wreckage/ripley{
 	anchored = 1;
@@ -2336,6 +2551,22 @@
 	},
 /turf/open/floor/plating/warnplate/east,
 /area/lv624/ground/river/east_river)
+"akd" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/vault,
+/area/lv624/lazarus/quartstorage)
+"ake" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/whitepurple/northeast,
+/area/lv624/lazarus/research)
+"akf" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/white,
+/area/lv624/lazarus/medbay)
+"akg" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/river/east_river)
 "akh" = (
 /obj/item/trash/candy,
 /obj/structure/machinery/door_control{
@@ -2349,12 +2580,21 @@
 	},
 /turf/open/floor/wood,
 /area/lv624/lazarus/hop)
+"aki" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/green/northwest,
+/area/lv624/lazarus/hydroponics)
 "akj" = (
 /obj/structure/flora/jungle/vines/light_3,
 /turf/open/gm/grass/grass1,
 /area/lv624/lazarus/landing_zones/lz1)
+"akk" = (
+/obj/effect/landmark/static_comms/net_survivor,
+/turf/open/floor/green/northwest,
+/area/lv624/lazarus/hydroponics)
 "akl" = (
 /obj/item/device/analyzer,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/west_barrens)
 "akm" = (
@@ -2382,6 +2622,10 @@
 /obj/structure/flora/bush/ausbushes/palebush,
 /turf/open/gm/river,
 /area/lv624/ground/river/central_river)
+"aks" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor,
+/area/lv624/lazarus/hydroponics)
 "akt" = (
 /obj/structure/disposalpipe/junction,
 /obj/structure/grille,
@@ -2405,12 +2649,24 @@
 /obj/structure/flora/bush/ausbushes/genericbush,
 /turf/open/gm/river,
 /area/lv624/ground/river/east_river)
+"akx" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/green/northwest,
+/area/lv624/lazarus/hydroponics)
 "aky" = (
 /turf/open/gm/grass/grass1,
 /area/lv624/lazarus/landing_zones/lz1)
+"akz" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/gm/grass/grass1,
+/area/lv624/ground/jungle/north_jungle)
 "akA" = (
 /obj/structure/grille,
 /turf/open/floor/plating/warnplate/west,
+/area/lv624/ground/river/west_river)
+"akB" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
 /area/lv624/ground/river/west_river)
 "akC" = (
 /obj/structure/grille,
@@ -2426,12 +2682,32 @@
 /obj/structure/grille,
 /turf/open/floor/plating/warnplate/east,
 /area/lv624/ground/river/east_river)
+"akF" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/south_eastern_jungle_barrens)
+"akG" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/river/central_river)
+"akH" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/west_barrens)
+"akI" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/west_barrens)
 "akJ" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
 /turf/open/gm/river,
 /area/lv624/ground/river/central_river)
+"akK" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/west_barrens)
 "akL" = (
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
 /turf/open/gm/dirt,
@@ -2451,6 +2727,11 @@
 /obj/structure/flora/bush/ausbushes/var3/brflowers,
 /turf/open/gm/river,
 /area/lv624/ground/river/central_river)
+"akO" = (
+/obj/item/tool/shovel,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/west_barrens)
 "akP" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/grille{
@@ -2468,6 +2749,10 @@
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/gm/coast/beachcorner/north_west,
 /area/lv624/ground/river/central_river)
+"akS" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/central_barrens)
 "akT" = (
 /obj/structure/disposalpipe/junction,
 /obj/structure/grille,
@@ -2491,6 +2776,10 @@
 /obj/structure/flora/bush/ausbushes/reedbush,
 /turf/open/gm/coast/beachcorner2/south_west,
 /area/lv624/ground/river/central_river)
+"akX" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/east_barrens)
 "akY" = (
 /turf/open/gm/coast/beachcorner2/north_west,
 /area/lv624/ground/jungle/west_jungle)
@@ -2525,23 +2814,79 @@
 /obj/structure/flora/bush/ausbushes/grassybush,
 /turf/open/gm/dirtgrassborder/grassdirt_corner/north_east,
 /area/lv624/ground/jungle/south_west_jungle)
+"alf" = (
+/obj/structure/ore_box,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/west_barrens)
 "alg" = (
 /obj/structure/ore_box,
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/west_barrens)
+"alh" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/south_eastern_barrens)
 "ali" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/grille,
 /turf/open/floor/plating/warnplate/east,
 /area/lv624/ground/river/central_river)
+"alj" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/south_eastern_barrens)
+"alk" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/south_eastern_barrens)
+"all" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/caves/sand_temple)
+"alm" = (
+/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/south_eastern_barrens)
+"aln" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/east_barrens)
 "alo" = (
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/gm/coast/beachcorner2/north_east,
 /area/lv624/ground/river/central_river)
+"alp" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/caves/sand_temple)
+"alq" = (
+/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/west_barrens)
+"alr" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/east_barrens)
 "als" = (
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/gm/coast/west,
 /area/lv624/ground/river/east_river)
+"alt" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/floor,
+/area/lv624/ground/barrens/east_barrens)
+"alu" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/central_barrens)
+"alv" = (
+/obj/effect/decal/remains/xeno,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/central_barrens)
 "alw" = (
 /obj/structure/flora/jungle/alienplant1,
 /turf/open/gm/river,
@@ -2550,6 +2895,10 @@
 /obj/effect/landmark/crap_item,
 /turf/open/gm/river,
 /area/lv624/ground/river/east_river)
+"aly" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/central_barrens)
 "alz" = (
 /obj/structure/flora/bush/ausbushes/var3/fernybush,
 /turf/open/gm/river,
@@ -2558,6 +2907,11 @@
 /obj/structure/flora/bush/ausbushes/reedbush,
 /turf/open/gm/river,
 /area/lv624/ground/river/east_river)
+"alB" = (
+/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/central_barrens)
 "alC" = (
 /turf/open/gm/coast/west,
 /area/lv624/ground/river/west_river)
@@ -2577,6 +2931,22 @@
 /obj/structure/flora/bush/ausbushes/var3/brflowers,
 /turf/open/gm/coast/east,
 /area/lv624/ground/river/central_river)
+"alG" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/floor,
+/area/lv624/ground/barrens/containers)
+"alH" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/containers)
+"alI" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/sandstone/runed,
+/area/lv624/ground/caves/sand_temple)
+"alJ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor,
+/area/lv624/ground/barrens/containers)
 "alK" = (
 /obj/structure/disposalpipe/broken{
 	dir = 1
@@ -2608,6 +2978,10 @@
 /obj/structure/flora/jungle/vines/light_2,
 /turf/closed/wall/strata_ice/jungle,
 /area/lv624/ground/barrens/south_eastern_jungle_barrens)
+"alQ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/bot/north,
+/area/lv624/ground/barrens/containers)
 "alR" = (
 /obj/structure/disposalpipe/junction,
 /obj/structure/grille{
@@ -2636,6 +3010,10 @@
 	},
 /turf/open/gm/dirt,
 /area/lv624/ground/river/central_river)
+"alV" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/lv624/ground/barrens/north_east_barrens)
 "alW" = (
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/gm/coast/south,
@@ -2656,6 +3034,22 @@
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/floor/plating/warnplate/southwest,
 /area/lv624/ground/river/central_river)
+"amb" = (
+/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
+/turf/closed/wall/rock/brown,
+/area/lv624/ground/caves/east_caves)
+"amc" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Nexus Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
+"amd" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Robotics Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
 "amf" = (
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/floor/plating/warnplate/southeast,
@@ -2832,7 +3226,9 @@
 /turf/closed/wall/r_wall,
 /area/lv624/lazarus/hydroponics)
 "anJ" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/whiteyellowcorner/west,
 /area/lv624/lazarus/corporate_dome)
 "anM" = (
@@ -2895,7 +3291,9 @@
 	pixel_y = 3
 	},
 /obj/item/clothing/mask/surgical,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/item/storage/belt/medical/full,
 /obj/effect/landmark/objective_landmark/close,
 /turf/open/floor/whiteblue/north,
@@ -2907,7 +3305,9 @@
 /turf/open/floor/whiteblue/north,
 /area/lv624/lazarus/medbay)
 "aow" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/whiteblue/northeast,
 /area/lv624/lazarus/medbay)
 "aox" = (
@@ -2930,7 +3330,9 @@
 "aoB" = (
 /obj/structure/surface/table,
 /obj/effect/landmark/crap_item,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/item/reagent_container/glass/watertank,
 /turf/open/floor/green/northwest,
 /area/lv624/lazarus/hydroponics)
@@ -3037,7 +3439,9 @@
 /turf/open/floor/whiteblue/north,
 /area/lv624/lazarus/medbay)
 "apC" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/whiteblue/north,
 /area/lv624/lazarus/medbay)
 "apH" = (
@@ -3122,7 +3526,9 @@
 /area/lv624/ground/caves/north_central_caves)
 "aqA" = (
 /obj/structure/closet/wardrobe,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/landmark/objective_landmark/science,
 /turf/open/floor/whiteblue/west,
 /area/lv624/lazarus/medbay)
@@ -3189,7 +3595,7 @@
 /area/lv624/ground/river/west_river)
 "arf" = (
 /obj/structure/machinery/cm_vending/sorted/medical/blood,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/whiteblue,
 /area/lv624/lazarus/medbay)
 "arg" = (
@@ -3232,13 +3638,13 @@
 /obj/item/tool/minihoe{
 	pixel_y = -2
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/green/northwest,
 /area/lv624/lazarus/hydroponics)
 "art" = (
 /obj/structure/surface/table,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/item/reagent_container/glass/fertilizer,
 /turf/open/floor/green/northwest,
 /area/lv624/lazarus/hydroponics)
@@ -3559,7 +3965,9 @@
 /turf/open/floor/dark,
 /area/lv624/lazarus/quartstorage)
 "atG" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/vault,
 /area/lv624/lazarus/quartstorage)
 "atH" = (
@@ -3628,7 +4036,9 @@
 /turf/closed/wall,
 /area/lv624/lazarus/research)
 "atT" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/item/prop/alien/hugger,
 /turf/open/floor/whitepurple/northeast,
 /area/lv624/lazarus/research)
@@ -3782,7 +4192,9 @@
 /turf/open/floor/barber/west,
 /area/lv624/lazarus/fitness)
 "auG" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/barber/west,
 /area/lv624/lazarus/fitness)
 "auH" = (
@@ -3833,7 +4245,7 @@
 /turf/open/floor/whitepurple/northeast,
 /area/lv624/lazarus/research)
 "auX" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/whitepurple/northeast,
 /area/lv624/lazarus/research)
 "auY" = (
@@ -3953,7 +4365,9 @@
 /turf/open/floor/whitepurple/northeast,
 /area/lv624/lazarus/research)
 "avE" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/surface/table,
 /turf/open/floor/white,
 /area/lv624/lazarus/research)
@@ -4207,7 +4621,9 @@
 /area/lv624/lazarus/research)
 "awI" = (
 /obj/effect/decal/remains/human,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/research)
 "awK" = (
@@ -4281,7 +4697,9 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/ground/jungle/west_jungle)
 "awW" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/vault,
 /area/lv624/lazarus/quartstorage)
 "awY" = (
@@ -4300,7 +4718,9 @@
 /turf/open/floor/dark,
 /area/lv624/lazarus/quartstorage)
 "axb" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/dark,
 /area/lv624/lazarus/quartstorage)
 "axe" = (
@@ -4348,6 +4768,7 @@
 /turf/open/floor/warnwhite/north,
 /area/lv624/lazarus/fitness)
 "axv" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/warnwhite/northeast,
 /area/lv624/lazarus/fitness)
 "axw" = (
@@ -4361,7 +4782,9 @@
 /area/lv624/ground/jungle/west_jungle)
 "axz" = (
 /obj/structure/closet/athletic_mixed,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/effect/landmark/objective_landmark/close,
 /turf/open/floor/whitepurplecorner/east,
 /area/lv624/lazarus/fitness)
@@ -4393,7 +4816,9 @@
 	pixel_y = 16
 	},
 /obj/effect/landmark/monkey_spawn,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/freezerfloor,
 /area/lv624/lazarus/research)
 "axH" = (
@@ -4401,11 +4826,15 @@
 /turf/open/floor/whitepurple/northeast,
 /area/lv624/lazarus/research)
 "axI" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/whitepurple/northeast,
 /area/lv624/lazarus/research)
 "axJ" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/transmitter/colony_net{
 	phone_category = "Lazarus Landing";
 	phone_id = "Research Dome";
@@ -4482,11 +4911,15 @@
 /obj/structure/machinery/bioprinter{
 	stored_metal = 1000
 	},
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/platebot,
 /area/lv624/lazarus/robotics)
 "ayk" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/vault2,
 /area/lv624/lazarus/robotics)
 "aym" = (
@@ -4495,7 +4928,9 @@
 /area/lv624/lazarus/robotics)
 "ayn" = (
 /obj/structure/dispenser/oxygen,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/platebot,
 /area/lv624/lazarus/robotics)
 "ayp" = (
@@ -4504,6 +4939,7 @@
 /area/lv624/lazarus/research)
 "ayq" = (
 /obj/effect/decal/remains/human,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/freezerfloor,
 /area/lv624/lazarus/research)
 "ayr" = (
@@ -4561,7 +4997,7 @@
 /turf/open/floor/vault,
 /area/lv624/lazarus/quartstorage)
 "ayE" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/vault,
 /area/lv624/lazarus/quartstorage)
 "ayF" = (
@@ -4685,7 +5121,9 @@
 /turf/open/floor/vault2,
 /area/lv624/lazarus/robotics)
 "azd" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/machinery/cm_vending/sorted/tech/comp_storage,
 /turf/open/floor/vault2,
 /area/lv624/lazarus/robotics)
@@ -4724,7 +5162,7 @@
 /obj/structure/holohoop{
 	dir = 1
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/warnwhite,
 /area/lv624/lazarus/fitness)
 "azl" = (
@@ -4736,7 +5174,7 @@
 /area/lv624/lazarus/fitness)
 "azn" = (
 /obj/structure/surface/rack,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
 /turf/open/floor/whitepurplecorner/east,
 /area/lv624/lazarus/fitness)
@@ -4861,7 +5299,7 @@
 /obj/item/tool/surgery/scalpel{
 	pixel_y = 12
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
 /turf/open/floor/whitepurple/northeast,
 /area/lv624/lazarus/research)
@@ -4907,7 +5345,7 @@
 /turf/open/floor/plating/warnplate/west,
 /area/lv624/lazarus/robotics)
 "aAi" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/vault2,
 /area/lv624/lazarus/robotics)
 "aAj" = (
@@ -4956,7 +5394,9 @@
 /area/lv624/ground/jungle/west_jungle)
 "aAv" = (
 /obj/effect/decal/cleanable/blood,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/effect/landmark/good_item,
 /turf/open/floor/bluecorner,
 /area/lv624/lazarus/sleep_male)
@@ -4976,22 +5416,30 @@
 /obj/item/weapon/baseballbat,
 /obj/item/clothing/head/beret/jan,
 /obj/item/stack/medical/splint,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/bluecorner,
 /area/lv624/lazarus/sleep_male)
 "aAy" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aAz" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aAA" = (
 /obj/structure/closet,
 /obj/item/clothing/shoes/laceup,
 /obj/item/stack/medical/advanced/ointment,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/purple/northwest,
 /area/lv624/lazarus/sleep_female)
 "aAB" = (
@@ -5004,7 +5452,9 @@
 	desc = "For prime comfort.";
 	name = "fancy bed"
 	},
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/purple/northwest,
 /area/lv624/lazarus/sleep_female)
 "aAD" = (
@@ -5031,7 +5481,9 @@
 /turf/open/floor/bluecorner,
 /area/lv624/lazarus/sleep_male)
 "aAR" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/surface/table,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
 /obj/structure/machinery/power/apc/no_power/north,
@@ -5153,12 +5605,6 @@
 /obj/effect/landmark/lv624/fog_blocker,
 /turf/open/gm/coast/beachcorner/south_east,
 /area/lv624/ground/river/west_river)
-"aBo" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: Robotics Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/lv624/lazarus/landing_zones/lz2)
 "aBp" = (
 /obj/structure/prop/mech/tesla_energy_relay{
 	layer = 2.5
@@ -5173,7 +5619,9 @@
 	layer = 2;
 	pixel_y = -10
 	},
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/platebot,
 /area/lv624/lazarus/robotics)
 "aBr" = (
@@ -5183,12 +5631,16 @@
 /turf/open/floor/vault2/west,
 /area/lv624/lazarus/robotics)
 "aBs" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/vault2,
 /area/lv624/lazarus/robotics)
 "aBt" = (
 /obj/structure/computerframe,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/platebot,
 /area/lv624/lazarus/robotics)
 "aBv" = (
@@ -5308,7 +5760,9 @@
 /area/lv624/lazarus/sleep_male)
 "aBU" = (
 /obj/effect/decal/cleanable/blood,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/bluecorner,
 /area/lv624/lazarus/sleep_male)
 "aBV" = (
@@ -5350,7 +5804,9 @@
 /turf/open/floor/purple/northwest,
 /area/lv624/lazarus/sleep_female)
 "aCd" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/purple/northwest,
 /area/lv624/lazarus/sleep_female)
 "aCh" = (
@@ -5617,7 +6073,7 @@
 "aDq" = (
 /obj/structure/bed,
 /obj/item/bedsheet/blue,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/bluecorner,
 /area/lv624/lazarus/sleep_male)
 "aDr" = (
@@ -5628,7 +6084,7 @@
 /area/lv624/lazarus/robotics)
 "aDs" = (
 /obj/structure/bed/roller,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/bluecorner,
 /area/lv624/lazarus/sleep_male)
 "aDt" = (
@@ -5659,7 +6115,7 @@
 /area/lv624/lazarus/toilet)
 "aDz" = (
 /obj/structure/bed,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/purple/northwest,
 /area/lv624/lazarus/sleep_female)
 "aDB" = (
@@ -5725,14 +6181,18 @@
 /turf/open/floor/plating/asteroidwarning/southwest,
 /area/lv624/lazarus/landing_zones/lz2)
 "aDW" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/surface/table,
 /obj/item/trash/cheesie,
 /obj/effect/landmark/crap_item,
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aDX" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/surface/table,
 /obj/item/reagent_container/food/snacks/cheeseburger,
 /obj/effect/landmark/crap_item,
@@ -5811,7 +6271,9 @@
 /turf/open/floor/plating,
 /area/lv624/lazarus/landing_zones/lz2)
 "aEA" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/machinery/power/apc/no_power/west,
 /turf/open/floor/freezerfloor,
 /area/lv624/lazarus/toilet)
@@ -5836,7 +6298,9 @@
 	dir = 8
 	},
 /obj/effect/decal/cleanable/blood/splatter,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/freezerfloor,
 /area/lv624/lazarus/toilet)
 "aEG" = (
@@ -5891,7 +6355,9 @@
 /area/lv624/lazarus/main_hall)
 "aEU" = (
 /obj/structure/largecrate/random,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/pipes/standard/simple/hidden/cyan{
 	dir = 6
 	},
@@ -5940,12 +6406,16 @@
 /obj/structure/pipes/vents/pump{
 	dir = 8
 	},
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/whiteyellowfull/east,
 /area/lv624/lazarus/quart)
 "aFb" = (
 /obj/structure/largecrate/random,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/loadingarea/east,
 /area/lv624/lazarus/quartstorage)
 "aFh" = (
@@ -6066,7 +6536,9 @@
 /area/lv624/lazarus/quart)
 "aFD" = (
 /obj/structure/surface/rack,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/spawner/random/toolbox,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
 /turf/open/floor/whiteyellowfull/east,
@@ -6219,7 +6691,9 @@
 /turf/open/floor/freezerfloor,
 /area/lv624/lazarus/toilet)
 "aGp" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/landmark/good_item,
 /turf/open/floor/whiteyellowfull/east,
 /area/lv624/lazarus/quart)
@@ -6378,7 +6852,9 @@
 /turf/open/floor/freezerfloor,
 /area/lv624/lazarus/toilet)
 "aHc" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/structure/surface/table,
 /obj/structure/prop/mech/hydralic_clamp,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
@@ -6390,7 +6866,9 @@
 /area/lv624/lazarus/main_hall)
 "aHf" = (
 /obj/structure/flora/pottedplant,
-/obj/structure/machinery/light/wide/base/north,
+/obj/structure/machinery/light/spot{
+	dir = 1
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aHg" = (
@@ -6428,7 +6906,9 @@
 /area/lv624/lazarus/quart)
 "aHo" = (
 /obj/structure/machinery/vending/coffee,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aHp" = (
@@ -6527,7 +7007,9 @@
 /turf/open/floor/warning/west,
 /area/lv624/lazarus/landing_zones/lz2)
 "aIc" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aId" = (
@@ -6539,7 +7021,9 @@
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aIg" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/item/device/radio/intercom{
 	freerange = 1;
 	frequency = 1469;
@@ -7068,12 +7552,12 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/lazarus/yggdrasil)
 "aKJ" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/effect/landmark/crap_item,
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aKK" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/structure/bed/chair{
 	dir = 4
 	},
@@ -7199,12 +7683,6 @@
 /obj/structure/flora/jungle/vines/light_3,
 /turf/closed/wall/strata_ice/jungle,
 /area/lv624/ground/jungle/south_west_jungle)
-"aLz" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Nexus Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/lv624/lazarus/landing_zones/lz1)
 "aLF" = (
 /obj/structure/flora/bush/ausbushes/var3/fullgrass,
 /turf/open/gm/grass/grass1,
@@ -7277,7 +7755,9 @@
 	pixel_x = 7;
 	pixel_y = 2
 	},
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/item/device/radio/intercom{
 	freerange = 1;
 	frequency = 1469;
@@ -7316,7 +7796,7 @@
 /area/lv624/lazarus/main_hall)
 "aMf" = (
 /obj/structure/flora/pottedplant,
-/obj/structure/machinery/light/wide/base,
+/obj/structure/machinery/light/spot,
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aMg" = (
@@ -7333,7 +7813,9 @@
 /area/lv624/lazarus/main_hall)
 "aMj" = (
 /obj/structure/device/broken_piano,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/bar,
 /area/lv624/lazarus/canteen)
 "aMk" = (
@@ -7351,7 +7833,9 @@
 /area/lv624/lazarus/canteen)
 "aMn" = (
 /obj/structure/machinery/vending/cola,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aMo" = (
@@ -7441,7 +7925,9 @@
 /turf/open/floor/cult,
 /area/lv624/lazarus/armory)
 "aMY" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/surface/rack,
 /obj/item/weapon/gun/pistol/highpower,
 /obj/item/ammo_magazine/pistol/highpower,
@@ -7453,7 +7939,10 @@
 /turf/open/floor/cult,
 /area/lv624/lazarus/armory)
 "aNb" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/red/northeast,
 /area/lv624/lazarus/security)
 "aNc" = (
@@ -7576,10 +8065,12 @@
 /turf/open/floor/redfull/northwest,
 /area/lv624/lazarus/security)
 "aNQ" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
 /turf/open/floor/red/southwest,
 /area/lv624/lazarus/security)
 "aNR" = (
 /obj/structure/machinery/power/apc/no_power/north,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/red,
 /area/lv624/lazarus/security)
 "aNS" = (
@@ -7644,7 +8135,9 @@
 /turf/open/gm/dirtgrassborder/grassdirt_corner2/south_east,
 /area/lv624/ground/jungle/north_jungle)
 "aOc" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/bar,
 /area/lv624/lazarus/canteen)
 "aOd" = (
@@ -7654,7 +8147,7 @@
 "aOo" = (
 /obj/structure/surface/table,
 /obj/item/clothing/glasses/sunglasses/big,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
 /turf/open/floor/purple/northwest,
 /area/lv624/lazarus/sleep_female)
@@ -7684,6 +8177,7 @@
 /area/lv624/ground/jungle/east_central_jungle)
 "aOy" = (
 /obj/structure/machinery/power/apc/no_power/west,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/cult,
 /area/lv624/lazarus/armory)
 "aOA" = (
@@ -7737,6 +8231,7 @@
 /area/lv624/lazarus/security)
 "aOJ" = (
 /obj/structure/bed/chair/office/light,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
 /turf/open/floor/redfull/northwest,
 /area/lv624/lazarus/security)
 "aOK" = (
@@ -7852,7 +8347,8 @@
 /turf/open/floor/redcorner/east,
 /area/lv624/lazarus/security)
 "aPr" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/red/north,
 /area/lv624/lazarus/security)
 "aPs" = (
@@ -7924,13 +8420,17 @@
 /turf/open/floor/bar,
 /area/lv624/lazarus/canteen)
 "aPE" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/bar,
 /area/lv624/lazarus/canteen)
 "aPH" = (
 /obj/structure/surface/table/woodentable/fancy,
 /obj/item/storage/bible,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/effect/landmark/good_item,
 /turf/open/floor,
 /area/lv624/lazarus/chapel)
@@ -8000,7 +8500,9 @@
 /turf/open/gm/dirtgrassborder/west,
 /area/lv624/ground/jungle/east_central_jungle)
 "aPZ" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/structure/surface/table,
 /obj/item/trash/plate,
 /turf/open/floor/white,
@@ -8024,12 +8526,16 @@
 /turf/open/floor/barber/west,
 /area/lv624/lazarus/kitchen)
 "aQe" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/structure/machinery/vending/coffee,
 /turf/open/floor/barber/west,
 /area/lv624/lazarus/kitchen)
 "aQf" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/bar,
 /area/lv624/lazarus/canteen)
 "aQg" = (
@@ -8092,7 +8598,9 @@
 /turf/open/floor/grimy,
 /area/lv624/lazarus/captain)
 "aQE" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/item/device/radio/intercom{
 	freerange = 1;
 	frequency = 1469;
@@ -8140,7 +8648,9 @@
 /turf/open/floor/wood,
 /area/lv624/lazarus/hop)
 "aQK" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/item/device/radio/intercom{
 	freerange = 1;
 	frequency = 1469;
@@ -8211,14 +8721,16 @@
 /turf/open/floor/chapel/west,
 /area/lv624/lazarus/chapel)
 "aRi" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/machinery/cm_vending/sorted/tech/electronics_storage,
 /turf/open/floor/brown/northwest,
 /area/lv624/lazarus/comms)
 "aRj" = (
 /obj/structure/surface/rack,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/effect/spawner/random/technology_scanner,
 /turf/open/floor/whiteyellowfull/east,
 /area/lv624/lazarus/quart)
@@ -8328,19 +8840,25 @@
 /turf/open/gm/grass/grass2,
 /area/lv624/ground/jungle/south_west_jungle)
 "aRP" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "aRR" = (
 /obj/structure/surface/table,
 /obj/item/clothing/head/chefhat,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/item/tool/kitchen/rollingpin,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
 /turf/open/floor/freezerfloor,
 /area/lv624/lazarus/kitchen)
 "aRU" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/freezerfloor,
 /area/lv624/lazarus/kitchen)
 "aRV" = (
@@ -8348,7 +8866,9 @@
 /turf/open/gm/grass/grass2,
 /area/lv624/ground/jungle/north_jungle)
 "aRX" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/structure/pipes/vents/pump{
 	dir = 1
 	},
@@ -8498,7 +9018,9 @@
 /turf/open/floor/bar,
 /area/lv624/lazarus/canteen)
 "aSI" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/brown/northwest,
 /area/lv624/lazarus/comms)
@@ -8606,6 +9128,7 @@
 /turf/open/floor/brown/northwest,
 /area/lv624/lazarus/comms)
 "aTk" = (
+/obj/effect/landmark/static_comms/net_survivor,
 /obj/effect/landmark/static_comms/net_one,
 /turf/open/floor/podhatchfloor,
 /area/lv624/lazarus/comms)
@@ -8651,7 +9174,7 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/north_east_barrens)
 "aTB" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/wood,
 /area/lv624/lazarus/hop)
 "aTC" = (
@@ -8670,7 +9193,9 @@
 /obj/structure/bed/chair{
 	dir = 4
 	},
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/bar,
 /area/lv624/lazarus/canteen)
 "aTF" = (
@@ -8694,7 +9219,9 @@
 /turf/open/floor/brown/northwest,
 /area/lv624/lazarus/comms)
 "aTI" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/brown/northwest,
 /area/lv624/lazarus/comms)
 "aTJ" = (
@@ -8776,7 +9303,9 @@
 /area/lv624/lazarus/main_hall)
 "aUb" = (
 /obj/structure/kitchenspike,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/freezerfloor,
 /area/lv624/lazarus/kitchen)
 "aUc" = (
@@ -8843,7 +9372,7 @@
 /turf/open/floor/plating,
 /area/lv624/lazarus/yggdrasil)
 "aUu" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/bed/stool,
 /obj/effect/decal/warning_stripes{
 	icon_state = "N";
@@ -8952,7 +9481,9 @@
 /area/lv624/lazarus/secure_storage)
 "aUS" = (
 /obj/structure/largecrate/random,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/greengrid,
 /area/lv624/lazarus/secure_storage)
 "aVa" = (
@@ -8960,7 +9491,7 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/ground/jungle/south_west_jungle)
 "aVb" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/brown/northwest,
 /area/lv624/lazarus/comms)
@@ -9015,7 +9546,9 @@
 /turf/open/floor/grimy,
 /area/lv624/lazarus/hop)
 "aVq" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/grimy,
 /area/lv624/lazarus/hop)
 "aVr" = (
@@ -9078,7 +9611,9 @@
 /turf/open/floor/dark,
 /area/lv624/lazarus/engineering)
 "aVH" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/foamed_metal,
 /turf/open/floor/dark,
 /area/lv624/lazarus/engineering)
@@ -9306,7 +9841,7 @@
 /obj/structure/surface/table/reinforced/prison,
 /obj/item/device/radio,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/dark,
 /area/lv624/lazarus/engineering)
 "aWI" = (
@@ -9359,7 +9894,9 @@
 /obj/structure/safe{
 	spawnkey = 0
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/item/cell/high,
 /obj/effect/landmark/objective_landmark/close,
 /turf/open/floor/greengrid,
@@ -9389,7 +9926,9 @@
 	icon_state = "W";
 	pixel_x = -1
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/decal/cleanable/dirt,
 /obj/item/stack/rods,
 /turf/open/floor/brown/northwest,
@@ -9488,7 +10027,9 @@
 /turf/open/floor/dark,
 /area/lv624/lazarus/engineering)
 "aXu" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/reagent_dispensers/tank/fuel,
 /obj/effect/spawner/random/tool,
 /turf/open/floor/dark,
@@ -9512,6 +10053,7 @@
 /area/lv624/ground/jungle/south_west_jungle/ceiling)
 "aXA" = (
 /obj/structure/flora/bush/ausbushes/ywflowers,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/floor/whiteyellowfull/east,
 /area/lv624/ground/jungle/south_west_jungle/ceiling)
 "aXB" = (
@@ -9573,7 +10115,9 @@
 /turf/open/floor/dark,
 /area/lv624/lazarus/engineering)
 "aXK" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/dark,
 /area/lv624/lazarus/engineering)
@@ -9650,7 +10194,7 @@
 /area/lv624/lazarus/engineering)
 "aYf" = (
 /obj/structure/largecrate/random,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/greengrid,
 /area/lv624/lazarus/secure_storage)
 "aYh" = (
@@ -9770,7 +10314,9 @@
 "aYM" = (
 /obj/structure/surface/table/woodentable/fancy,
 /obj/structure/machinery/computer/med_data/laptop,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/grimy,
 /area/lv624/lazarus/hop)
 "aYN" = (
@@ -9865,7 +10411,7 @@
 /area/lv624/lazarus/engineering)
 "aZg" = (
 /obj/structure/surface/table/woodentable/fancy,
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/structure/machinery/computer/objective{
 	dir = 1
 	},
@@ -9934,7 +10480,9 @@
 /area/lv624/lazarus/security)
 "aZx" = (
 /obj/structure/closet/toolcloset,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/dark,
 /area/lv624/lazarus/engineering)
@@ -9945,14 +10493,18 @@
 /turf/open/floor/dark,
 /area/lv624/lazarus/engineering)
 "aZz" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/structure/filingcabinet,
 /obj/effect/landmark/objective_landmark/close,
 /turf/open/floor/redcorner/north,
 /area/lv624/lazarus/security)
 "aZA" = (
 /obj/structure/filingcabinet,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/wood/wood_broken4,
 /area/lv624/lazarus/hop)
 "aZB" = (
@@ -10188,12 +10740,6 @@
 "bfe" = (
 /turf/open/gm/dirtgrassborder/grassdirt_corner2/south_east,
 /area/lv624/ground/jungle/north_east_jungle)
-"bfY" = (
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_wall,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_wall,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/east_caves)
 "bgL" = (
 /obj/structure/fence,
 /turf/open/gm/dirtgrassborder/west,
@@ -10502,11 +11048,6 @@
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_door,
 /turf/open/auto_turf/strata_grass/layer1,
 /area/lv624/ground/caves/south_west_caves)
-"bLs" = (
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_membrane,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_membrane,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/south_east_caves)
 "bLD" = (
 /turf/closed/wall/r_wall/unmeltable,
 /area/sky)
@@ -10625,7 +11166,9 @@
 /turf/open/floor/carpet/bcarpet07,
 /area/lv624/ground/caves/north_central_caves)
 "bUU" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/dark,
 /area/lv624/lazarus/corporate_dome)
 "bXd" = (
@@ -10725,7 +11268,9 @@
 /obj/structure/bed/chair{
 	dir = 8
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/whiteblue/northeast,
 /area/lv624/lazarus/corporate_dome)
 "cgC" = (
@@ -10972,13 +11517,13 @@
 	current_rounds = 0;
 	pixel_y = -13
 	},
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_10_1"
 	},
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/bullet{
 	icon_state = "casing_9_1"
 	},
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_6_1"
 	},
 /turf/open/gm/dirt,
@@ -11030,7 +11575,9 @@
 /area/lv624/ground/caves/south_central_caves)
 "cJw" = (
 /obj/structure/closet/secure_closet/engineering_personal,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/effect/landmark/objective_landmark/close,
 /turf/open/floor/plating/asteroidfloor/north,
 /area/lv624/lazarus/corporate_dome)
@@ -11060,7 +11607,9 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/north_west_caves)
 "cNE" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/decal/cleanable/dirt,
 /obj/item/shard,
 /turf/open/floor/brown/northwest,
@@ -11349,7 +11898,9 @@
 /area/lv624/ground/jungle/south_west_jungle)
 "dvX" = (
 /obj/structure/bookcase/manuals/medical,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/whiteyellow/southeast,
 /area/lv624/lazarus/corporate_dome)
 "dwt" = (
@@ -11660,7 +12211,7 @@
 /area/lv624/ground/jungle/south_east_jungle)
 "dZH" = (
 /obj/structure/filingcabinet,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/whiteblue,
 /area/lv624/lazarus/medbay)
 "dZY" = (
@@ -11797,7 +12348,9 @@
 /area/lv624/ground/caves/sand_temple)
 "elm" = (
 /obj/structure/machinery/vending/hydroseeds,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/green/northwest,
 /area/lv624/lazarus/hydroponics)
 "elp" = (
@@ -11841,7 +12394,9 @@
 	dir = 4
 	},
 /obj/structure/window/reinforced,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/whiteblue/northwest,
 /area/lv624/lazarus/corporate_dome)
 "eqs" = (
@@ -11882,7 +12437,9 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/south_west_caves)
 "euU" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/brown/northwest,
 /area/lv624/lazarus/comms)
@@ -11929,7 +12486,9 @@
 /area/lv624/ground/jungle/south_west_jungle)
 "eBN" = (
 /obj/structure/closet/crate/hydroponics/prespawned,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/green/northwest,
 /area/lv624/lazarus/hydroponics)
 "eCx" = (
@@ -12106,13 +12665,6 @@
 /obj/item/reagent_container/food/snacks/grown/mushroom/amanita,
 /turf/open/auto_turf/strata_grass/layer1,
 /area/lv624/ground/caves/south_west_caves)
-"eZC" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_nest,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_nest,
-/obj/effect/landmark/corpsespawner/colonist/random/burst,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/east_caves)
 "eZD" = (
 /obj/structure/barricade/metal{
 	health = 250
@@ -12154,7 +12706,9 @@
 /turf/open/floor/plating/warnplate/southeast,
 /area/lv624/lazarus/engineering)
 "fem" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/dark,
 /area/lv624/lazarus/quartstorage)
 "ffb" = (
@@ -12290,7 +12844,9 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/north_east_caves)
 "fsu" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/bed/chair{
 	dir = 1
 	},
@@ -12583,11 +13139,6 @@
 /obj/structure/flora/jungle/alienplant1,
 /turf/open/gm/coast/east,
 /area/lv624/ground/river/east_river)
-"fYl" = (
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_membrane,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/south_central_caves)
 "fYG" = (
 /obj/structure/flora/bush/ausbushes/var3/ppflowers,
 /turf/open/auto_turf/strata_grass/layer1,
@@ -12847,10 +13398,11 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/north_east_caves)
 "gzo" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/gm/dirt/desert3,
 /area/lv624/ground/barrens/east_barrens)
 "gzD" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/dark,
 /area/lv624/lazarus/quartstorage)
 "gzH" = (
@@ -12892,9 +13444,10 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/ground/jungle/north_east_jungle)
 "gFg" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/bullet{
 	icon_state = "casing_9_1"
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/white,
 /area/lv624/lazarus/corporate_dome)
 "gFk" = (
@@ -13919,7 +14472,9 @@
 /area/lv624/ground/jungle/south_west_jungle)
 "iPR" = (
 /obj/item/stack/medical/ointment,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/whiteblue/north,
 /area/lv624/lazarus/medbay)
 "iRb" = (
@@ -14060,7 +14615,6 @@
 /area/lv624/ground/colony/south_nexus_road)
 "jhj" = (
 /obj/effect/landmark/structure_spawner/xvx_hive/xeno_nest,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_nest,
 /obj/effect/decal/grass_overlay/grass1/inner,
 /turf/open/gm/dirt,
@@ -14342,7 +14896,9 @@
 /obj/structure/lattice{
 	layer = 2.9
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/machinery/power/power_generator/reactor/colony,
 /turf/open/floor/plating/warnplate/west,
 /area/lv624/lazarus/engineering)
@@ -14401,7 +14957,7 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/colony/north_nexus_road)
 "jRC" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/bullet{
 	icon_state = "casing_1_1"
 	},
 /obj/item/ammo_magazine/smg/mp5,
@@ -14680,7 +15236,9 @@
 "kzd" = (
 /obj/structure/surface/table,
 /obj/effect/landmark/crap_item,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/landmark/objective_landmark/close,
 /turf/open/floor/green/northwest,
 /area/lv624/lazarus/hydroponics)
@@ -14790,7 +15348,9 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/north_west_caves)
 "kKL" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/effect/decal/warning_stripes{
 	icon_state = "E";
 	pixel_x = 1
@@ -15179,7 +15739,7 @@
 /obj/structure/bed/chair/wheelchair{
 	dir = 4
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/greengrid,
 /area/lv624/lazarus/corporate_dome)
 "lGo" = (
@@ -15320,7 +15880,9 @@
 /area/lv624/ground/jungle/north_east_jungle)
 "lSt" = (
 /obj/structure/surface/rack,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/item/clothing/shoes/dress,
 /turf/open/floor/whiteblue/northwest,
 /area/lv624/lazarus/corporate_dome)
@@ -15466,7 +16028,7 @@
 /turf/open/auto_turf/strata_grass/layer1,
 /area/lv624/ground/caves/east_caves)
 "mft" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/stairs/perspective{
 	dir = 9;
 	icon_state = "p_stair_full"
@@ -15515,6 +16077,7 @@
 /turf/open/floor/white,
 /area/lv624/lazarus/medbay)
 "mjm" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/gm/dirt/desert3,
 /area/lv624/ground/river/east_river)
 "mjB" = (
@@ -15696,7 +16259,9 @@
 	dir = 4
 	},
 /obj/structure/showcase,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/whiteblue/southwest,
 /area/lv624/lazarus/corporate_dome)
 "mEo" = (
@@ -15956,6 +16521,7 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/colony/west_tcomms_road)
 "njO" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
 /turf/open/floor/asteroidwarning/northeast,
 /area/lv624/ground/colony/telecomm/cargo)
 "nkg" = (
@@ -16160,7 +16726,6 @@
 /area/lv624/lazarus/hydroponics)
 "nHq" = (
 /obj/effect/landmark/structure_spawner/xvx_hive/xeno_nest,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_nest,
 /obj/effect/landmark/corpsespawner/miner,
 /turf/open/gm/dirt,
@@ -16183,7 +16748,9 @@
 /area/lv624/lazarus/landing_zones/lz2)
 "nIs" = (
 /obj/structure/machinery/vending/snack,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/whiteblue/southwest,
 /area/lv624/lazarus/corporate_dome)
 "nIA" = (
@@ -16339,7 +16906,7 @@
 /area/lv624/lazarus/crashed_ship_containers)
 "nUI" = (
 /obj/item/weapon/gun/smg/mp5,
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_3_1"
 	},
 /obj/effect/decal/cleanable/blood/drip,
@@ -16662,13 +17229,13 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/east_caves)
 "oEc" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_6_1"
 	},
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_3_1"
 	},
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_10_1"
 	},
 /turf/open/gm/dirt,
@@ -16749,7 +17316,9 @@
 	},
 /obj/item/coin/diamond,
 /obj/item/m_gift,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/item/clothing/head/helmet/marine/veteran/pmc,
 /obj/item/clothing/under/marine/veteran/pmc,
 /obj/item/storage/fancy/cigar,
@@ -16978,6 +17547,7 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/lazarus/landing_zones/lz1)
 "pim" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/floor,
 /area/lv624/ground/barrens/east_barrens)
 "pjk" = (
@@ -17125,7 +17695,9 @@
 /area/lv624/ground/jungle/west_central_jungle)
 "pzt" = (
 /obj/structure/surface/table,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/transmitter/colony_net/rotary{
 	phone_category = "Lazarus Landing";
 	phone_id = "Medbay"
@@ -17317,7 +17889,7 @@
 /turf/open/gm/dirtgrassborder/grassdirt_corner/south_west,
 /area/lv624/ground/jungle/north_west_jungle)
 "pOK" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/cartridge,
 /obj/effect/landmark/objective_landmark/close,
 /turf/open/floor/plating,
 /area/lv624/ground/barrens/central_barrens)
@@ -17470,7 +18042,7 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/ground/colony/west_nexus_road)
 "qeb" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_6_1"
 	},
 /obj/item/ammo_magazine/smg/mp5,
@@ -17918,7 +18490,9 @@
 	pixel_y = 6
 	},
 /obj/item/storage/toolbox/electrical,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/whiteblue/east,
 /area/lv624/lazarus/corporate_dome)
 "rdZ" = (
@@ -17973,7 +18547,9 @@
 /turf/open/floor/brown/northwest,
 /area/lv624/lazarus/comms)
 "rmg" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/foamed_metal,
 /turf/open/floor/dark,
@@ -18074,6 +18650,7 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/colony/west_tcomms_road)
 "rxV" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/gm/dirtgrassborder/desert_dug,
 /area/lv624/ground/barrens/south_eastern_barrens)
 "ryp" = (
@@ -18249,7 +18826,9 @@
 /turf/open/floor/white,
 /area/lv624/lazarus/corporate_dome)
 "rNq" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/dark,
 /area/lv624/lazarus/corporate_dome)
 "rON" = (
@@ -18257,12 +18836,6 @@
 /obj/structure/flora/jungle/vines/heavy,
 /turf/open/gm/grass/grass1,
 /area/lv624/ground/jungle/east_jungle)
-"rPK" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_nest,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_nest,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/east_caves)
 "rQf" = (
 /obj/structure/closet/crate,
 /obj/item/stack/sheet/metal{
@@ -18438,6 +19011,7 @@
 	dir = 1;
 	icon_state = "p_stair_full"
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
 /turf/open/floor/plating/warnplate/southeast,
 /area/lv624/lazarus/engineering)
 "slW" = (
@@ -18457,7 +19031,7 @@
 /turf/open/auto_turf/strata_grass/layer1,
 /area/lv624/ground/caves/south_west_caves)
 "sne" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_10_1"
 	},
 /turf/open/floor/white,
@@ -18602,7 +19176,9 @@
 /area/lv624/ground/caves/south_west_caves)
 "sBg" = (
 /obj/structure/machinery/vending/cigarette/wy,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/whiteblue/southeast,
 /area/lv624/lazarus/corporate_dome)
 "sBC" = (
@@ -18869,7 +19445,9 @@
 /obj/structure/lattice{
 	layer = 2.9
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/machinery/power/power_generator/reactor/colony,
 /turf/open/floor/plating/warnplate/east,
 /area/lv624/lazarus/engineering)
@@ -18936,13 +19514,13 @@
 /turf/open/gm/dirtgrassborder/grassdirt_corner/south_west,
 /area/lv624/ground/barrens/south_eastern_barrens)
 "tka" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/bullet{
 	icon_state = "casing_9_1"
 	},
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_6_1"
 	},
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_9_1"
 	},
 /turf/open/gm/dirt,
@@ -19451,10 +20029,10 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/ground/jungle/central_jungle)
 "ukh" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_6_1"
 	},
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/bullet{
 	icon_state = "casing_9_1"
 	},
 /turf/open/gm/dirt,
@@ -19562,7 +20140,7 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/central_barrens)
 "uta" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/stairs/perspective{
 	dir = 8;
 	icon_state = "p_stair_full"
@@ -19663,7 +20241,9 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/ground/jungle/north_east_jungle)
 "uEL" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/surface/rack,
 /obj/item/weapon/gun/shotgun/pump/dual_tube/cmb{
 	pixel_y = 3
@@ -19711,12 +20291,6 @@
 	dir = 9
 	},
 /turf/open/gm/dirt,
-/area/lv624/ground/caves/central_caves)
-"uMz" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_door,
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_door,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_door,
-/turf/open/auto_turf/strata_grass/layer1,
 /area/lv624/ground/caves/central_caves)
 "uMD" = (
 /obj/structure/flora/jungle/vines/light_3,
@@ -19913,7 +20487,7 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/west_caves)
 "veo" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_3_1"
 	},
 /turf/open/floor/white,
@@ -19997,7 +20571,7 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/ground/jungle/central_jungle)
 "vno" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_9_1"
 	},
 /turf/open/floor/white,
@@ -20034,7 +20608,9 @@
 /area/lv624/lazarus/crashed_ship_containers)
 "vvE" = (
 /obj/structure/machinery/vending/cola,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/whiteblue/northwest,
 /area/lv624/lazarus/corporate_dome)
 "vxa" = (
@@ -20157,7 +20733,7 @@
 /turf/open/gm/dirt/desert0,
 /area/lv624/ground/river/east_river)
 "vIY" = (
-/obj/item/ammo_casing/bullet{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	icon_state = "cartridge_9_1"
 	},
 /turf/open/floor/whiteyellow,
@@ -20261,7 +20837,7 @@
 /area/lv624/ground/caves/south_east_caves)
 "vRe" = (
 /obj/structure/surface/table,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/item/tool/wrench,
 /obj/item/tool/weldingtool,
 /obj/effect/landmark/item_pool_spawner/survivor_ammo/buckshot,
@@ -20456,12 +21032,6 @@
 /obj/structure/flora/bush/ausbushes/var3/fullgrass,
 /turf/open/gm/dirtgrassborder/east,
 /area/lv624/ground/barrens/south_eastern_jungle_barrens)
-"wlh" = (
-/obj/effect/landmark/structure_spawner/xvx_hive/xeno_nest,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_nest,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/west_caves)
 "wlo" = (
 /obj/structure/flora/jungle/vines/light_3,
 /obj/structure/flora/bush/ausbushes/genericbush,
@@ -20683,7 +21253,9 @@
 	dir = 8
 	},
 /obj/structure/showcase,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/whiteblue,
 /area/lv624/lazarus/corporate_dome)
 "wPN" = (
@@ -20799,7 +21371,9 @@
 	dir = 8
 	},
 /obj/structure/window/reinforced,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/whiteblue/northeast,
 /area/lv624/lazarus/corporate_dome)
 "wWS" = (
@@ -20876,7 +21450,9 @@
 /turf/open/gm/grass/grass1,
 /area/lv624/ground/jungle/north_jungle)
 "xeq" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/bed/chair{
 	dir = 1
 	},
@@ -21585,7 +22161,7 @@ aac
 aac
 aac
 aac
-aac
+ahg
 "}
 (2,1,1) = {"
 aac
@@ -22878,7 +23454,7 @@ aAl
 aAl
 aAl
 aAl
-aAl
+ais
 aAl
 aAl
 ase
@@ -23098,7 +23674,7 @@ aAl
 avf
 aAl
 aAl
-aAl
+ais
 aAl
 aAl
 aAl
@@ -23114,7 +23690,7 @@ aEe
 aAl
 aAl
 aAl
-aAl
+ais
 aAl
 ase
 atu
@@ -23144,7 +23720,7 @@ aId
 aVS
 aWm
 aWO
-aWO
+aht
 qBW
 aXQ
 aVS
@@ -23329,7 +23905,7 @@ avf
 avf
 aAl
 aAl
-aAl
+ais
 aAl
 aAl
 kQY
@@ -23343,7 +23919,7 @@ aAl
 aAl
 aAl
 aAl
-aAl
+ais
 aAl
 aqS
 aro
@@ -23767,7 +24343,7 @@ aud
 fQL
 aBn
 aAl
-aAl
+ais
 aAl
 aAl
 aAl
@@ -23998,7 +24574,7 @@ avf
 aAl
 aAl
 aAl
-aAl
+ais
 kQY
 knd
 knd
@@ -24559,7 +25135,7 @@ mdQ
 mdQ
 mdQ
 xZE
-wlh
+oAV
 oAV
 sMx
 tOS
@@ -24567,7 +25143,7 @@ gwP
 gwP
 sMx
 oAV
-wlh
+oAV
 xZE
 mdQ
 mdQ
@@ -24666,7 +25242,7 @@ bBu
 knd
 knd
 axw
-aAl
+ais
 aAl
 aAl
 aAl
@@ -24784,13 +25360,13 @@ mdQ
 mdQ
 xZE
 oAV
-gwP
+tOS
 aca
 gwP
 gwP
 gwP
 aca
-gwP
+tOS
 oAV
 xZE
 mdQ
@@ -25232,13 +25808,13 @@ mdQ
 mdQ
 xZE
 oAV
-gwP
+tOS
 aca
 gwP
 gwP
 gwP
 aca
-gwP
+tOS
 oAV
 xZE
 mdQ
@@ -25455,7 +26031,7 @@ mdQ
 mdQ
 mdQ
 xZE
-wlh
+oAV
 oAV
 sMx
 tOS
@@ -25463,7 +26039,7 @@ gwP
 gwP
 sMx
 oAV
-wlh
+oAV
 xZE
 mdQ
 mdQ
@@ -26005,7 +26581,7 @@ bGb
 auP
 aAl
 aAl
-aAl
+ais
 aAl
 aAl
 aAl
@@ -26233,7 +26809,7 @@ aAl
 aAl
 aAl
 aAl
-aAl
+ais
 aiS
 aAl
 aAl
@@ -26957,7 +27533,7 @@ aXh
 aXh
 xdO
 xTT
-xTT
+aho
 exf
 aKb
 aKb
@@ -27130,8 +27706,8 @@ wFx
 avo
 aFQ
 xTM
-aAl
-aAl
+ais
+ais
 aAp
 aAp
 nmO
@@ -28019,7 +28595,7 @@ aud
 aud
 avy
 jRJ
-oTJ
+ajO
 oTJ
 uiW
 sqs
@@ -28517,9 +29093,9 @@ aTf
 aTf
 aUj
 aVV
+ahq
 aUQ
-aUQ
-aUQ
+ahw
 aUQ
 aXU
 aTf
@@ -28738,10 +29314,10 @@ aXh
 aXh
 aTf
 aTf
-aUQ
+ahI
 aUQ
 iml
-aUQ
+ahC
 aZt
 aUQ
 vUO
@@ -29141,10 +29717,10 @@ auP
 vOD
 jRJ
 oTJ
-oTJ
+ajO
 oTJ
 asH
-oTJ
+ajO
 oTJ
 oTJ
 aAp
@@ -29186,14 +29762,14 @@ aXh
 aTf
 aTf
 aUj
-aUQ
+ahq
 aUQ
 aZL
-aUQ
+ahA
 gte
 aUQ
 ygp
-aUQ
+ahq
 aUQ
 aYs
 aTf
@@ -29387,7 +29963,7 @@ aRg
 aKO
 aRg
 aRg
-aBo
+aRg
 aRg
 aRg
 aRg
@@ -29411,11 +29987,11 @@ aTf
 aTf
 aUj
 aUQ
-aUQ
+ahw
 aVY
 aUQ
 aWU
-aUQ
+ahq
 aXD
 aUQ
 aUQ
@@ -29639,7 +30215,7 @@ aUQ
 aVZ
 qEz
 ygp
-aUQ
+ahA
 aXE
 vTT
 aUQ
@@ -29810,7 +30386,7 @@ aud
 aud
 amG
 auP
-oTJ
+ajO
 tlE
 aWq
 woF
@@ -29863,7 +30439,7 @@ aZL
 aWa
 xRc
 aWW
-aUQ
+ahC
 aXF
 weB
 aUQ
@@ -30534,7 +31110,7 @@ aTf
 aTf
 aTf
 mkn
-xLT
+ahE
 xvj
 cfA
 kSN
@@ -31207,7 +31783,7 @@ efp
 ntL
 eUI
 qIO
-qIO
+ahD
 jaw
 uXV
 hen
@@ -31878,7 +32454,7 @@ efp
 efp
 afz
 xOL
-qIO
+ahD
 jaw
 uSq
 kxI
@@ -32507,7 +33083,7 @@ hIq
 psh
 nuW
 ado
-axe
+ajn
 aCZ
 ayg
 avH
@@ -32540,7 +33116,7 @@ kWH
 vdy
 fau
 fau
-fau
+ahX
 xgE
 efp
 efp
@@ -32691,9 +33267,9 @@ ane
 xwr
 xwr
 xwr
-xwr
-xwr
-xwr
+akH
+akH
+akH
 xwr
 oyx
 oyx
@@ -32773,7 +33349,7 @@ efp
 snr
 mmu
 ntL
-qIO
+ahD
 qIO
 qIO
 afq
@@ -32916,8 +33492,8 @@ xwr
 xwr
 xwr
 xwr
-xwr
-xwr
+akH
+akH
 xwr
 oyx
 oyx
@@ -32960,7 +33536,7 @@ axe
 ayj
 avH
 ayY
-axi
+ajl
 aAi
 avH
 aBq
@@ -32999,7 +33575,7 @@ bgL
 qeY
 qIO
 qIO
-qIO
+ahD
 afq
 kxI
 rCV
@@ -33140,7 +33716,7 @@ xwr
 xwr
 alg
 xwr
-xwr
+akI
 lTZ
 xwr
 iNB
@@ -33159,7 +33735,7 @@ aud
 aud
 auP
 oTJ
-oTJ
+ajO
 teS
 psh
 bnE
@@ -33216,7 +33792,7 @@ hhv
 cmP
 xgE
 qIO
-qIO
+ahD
 qIO
 qIO
 qIO
@@ -33364,7 +33940,7 @@ xwr
 xwr
 xwr
 xwr
-xwr
+akI
 xwr
 xwr
 oyx
@@ -33435,7 +34011,7 @@ xCF
 sbt
 sne
 yiw
-gnx
+ahZ
 tWw
 eZD
 yiw
@@ -33586,9 +34162,9 @@ xwr
 xwr
 xwr
 xwr
+akK
 xwr
-xwr
-xwr
+akI
 jTP
 xwr
 oyx
@@ -33649,8 +34225,8 @@ aDv
 aDv
 gnx
 gnx
-tWw
-gnx
+air
+ahY
 gnx
 gnx
 jRC
@@ -33660,7 +34236,7 @@ fHi
 gnx
 gnx
 gnx
-gnx
+ahY
 gcZ
 gnx
 qIO
@@ -33669,7 +34245,7 @@ njC
 qIO
 qIO
 qIO
-qIO
+ahD
 qIO
 qIO
 afq
@@ -33812,7 +34388,7 @@ xwr
 jTP
 xwr
 akl
-xwr
+akH
 xwr
 xwr
 oyx
@@ -33852,7 +34428,7 @@ psh
 ado
 awE
 axj
-axj
+aiZ
 axj
 ayG
 eot
@@ -33860,7 +34436,7 @@ axi
 axj
 axj
 aBs
-axj
+aiZ
 aCm
 aCL
 ado
@@ -33879,7 +34455,7 @@ sBg
 xgE
 wWK
 sIi
-gnx
+ahZ
 gnx
 wOv
 xgE
@@ -34035,8 +34611,8 @@ ahx
 xwr
 xwr
 xwr
-xwr
-xwr
+akH
+akH
 xwr
 xwr
 oyx
@@ -34054,7 +34630,7 @@ aud
 aud
 aud
 auP
-oTJ
+ajO
 oTJ
 teS
 psh
@@ -34114,7 +34690,7 @@ xgE
 cvk
 yjh
 qIO
-qIO
+ahD
 njC
 qIO
 qIO
@@ -34260,7 +34836,7 @@ xwr
 xwr
 xwr
 xwr
-xwr
+akI
 xwr
 xwr
 oyx
@@ -34484,7 +35060,7 @@ xwr
 xwr
 xwr
 alg
-xwr
+akI
 xwr
 xwr
 oyx
@@ -34523,13 +35099,13 @@ tLe
 psh
 tLQ
 ado
-axe
+ajo
 aLs
 axe
 ayF
 axj
 axi
-axj
+aiZ
 ayF
 axe
 cgK
@@ -34551,7 +35127,7 @@ nrb
 qeb
 tLS
 jzm
-gnx
+ahY
 veo
 gnx
 wSY
@@ -34704,11 +35280,11 @@ rcY
 ahL
 hZW
 ahy
-xwr
-lTZ
-xwr
-xwr
-xwr
+akH
+akO
+akI
+akI
+akH
 xwr
 xwr
 oyx
@@ -34788,7 +35364,7 @@ afz
 qIO
 qIO
 qIO
-qIO
+ahD
 qIO
 uSq
 kxI
@@ -34904,7 +35480,7 @@ eGD
 eGD
 eGD
 eGD
-eGD
+acq
 eGD
 eGD
 eGD
@@ -34928,7 +35504,7 @@ aif
 ahL
 ahJ
 ahx
-xwr
+akH
 xwr
 xwr
 xwr
@@ -34950,7 +35526,7 @@ aud
 aud
 aud
 auP
-oTJ
+ajO
 teS
 kzv
 psh
@@ -34995,7 +35571,7 @@ xEt
 xgE
 dLd
 uGM
-gnx
+ahY
 joz
 cBG
 xgE
@@ -35128,7 +35704,7 @@ eGD
 eGD
 eGD
 hzR
-fYl
+hzR
 eGD
 eGD
 eGD
@@ -35152,7 +35728,7 @@ ahy
 ahy
 ahx
 ahx
-xwr
+akH
 xwr
 ajR
 jTP
@@ -35375,8 +35951,8 @@ xwr
 xwr
 xwr
 xwr
-alg
-xwr
+alf
+akH
 xwr
 xwr
 xwr
@@ -35594,13 +36170,13 @@ xwr
 xwr
 xwr
 xwr
+akH
 xwr
 xwr
 xwr
-xwr
-xwr
-xwr
-xwr
+akH
+akH
+akH
 xwr
 xwr
 xwr
@@ -35682,7 +36258,7 @@ wMk
 rXW
 afz
 qIO
-qIO
+ahD
 qIO
 ctS
 aft
@@ -35809,6 +36385,7 @@ ady
 ady
 xwr
 xwr
+akK
 xwr
 xwr
 xwr
@@ -35816,14 +36393,13 @@ xwr
 xwr
 xwr
 xwr
+akH
+akH
+akH
 xwr
 xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
+akH
+akH
 xwr
 xwr
 xwr
@@ -35893,7 +36469,7 @@ xgE
 pRe
 cOz
 ybQ
-gnx
+ahZ
 bnz
 tWw
 gnx
@@ -36030,24 +36606,24 @@ ady
 abS
 abS
 ady
+akH
 xwr
 xwr
 xwr
 xwr
 xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
+akH
+akI
+akI
+akI
+akI
+akH
+akH
+akH
+akI
+akI
+akH
+akH
 jTP
 xwr
 xwr
@@ -36253,14 +36829,14 @@ abS
 abS
 abS
 abS
-xwr
-jTP
-xwr
-xwr
-xwr
+akH
+akH
+akH
 xwr
 xwr
 xwr
+akH
+akH
 xwr
 xwr
 xwr
@@ -36476,15 +37052,15 @@ abS
 abS
 abS
 abS
-xwr
-xwr
-xwr
-xwr
-xwr
-xwr
-jTP
-xwr
-xwr
+akH
+akH
+akH
+akH
+akI
+akI
+alq
+akH
+akH
 xwr
 xwr
 xwr
@@ -36510,7 +37086,7 @@ aud
 aud
 aul
 aBn
-nsk
+akB
 asr
 xzD
 cfN
@@ -36708,7 +37284,7 @@ xwr
 xwr
 xwr
 xwr
-xwr
+akH
 xwr
 jTP
 xwr
@@ -37403,7 +37979,7 @@ hWZ
 lju
 alT
 oTt
-dVH
+akG
 aOb
 cfN
 vqT
@@ -37429,7 +38005,7 @@ oBi
 bnE
 atn
 atP
-aum
+ake
 azS
 atU
 avD
@@ -37544,7 +38120,7 @@ acf
 acf
 acf
 izh
-abF
+abc
 abc
 izh
 abl
@@ -37769,7 +38345,7 @@ acf
 acf
 izh
 abc
-abl
+abv
 abw
 abl
 abl
@@ -37880,8 +38456,8 @@ atR
 aup
 aII
 atU
-aum
-atp
+ajm
+ajC
 aum
 atU
 axG
@@ -38217,7 +38793,7 @@ acf
 acf
 izh
 abc
-abl
+abv
 dGQ
 abl
 abl
@@ -38329,7 +38905,7 @@ aum
 auV
 atU
 avE
-atp
+ajK
 awr
 atU
 axH
@@ -38440,7 +39016,7 @@ acf
 acf
 acf
 izh
-abF
+abc
 abc
 izh
 abl
@@ -38589,7 +39165,7 @@ byY
 aUl
 aPT
 aRi
-aTi
+ahU
 aQn
 aQn
 aTg
@@ -38605,7 +39181,7 @@ kxI
 kxI
 awQ
 qtj
-qtj
+ahj
 xVN
 tsa
 tsa
@@ -38760,7 +39336,7 @@ pgf
 pwq
 aoI
 gXu
-pwq
+akf
 aoI
 pwq
 pwq
@@ -38773,7 +39349,7 @@ udP
 asU
 atq
 atT
-aum
+ajm
 auW
 atU
 avF
@@ -38781,7 +39357,7 @@ atp
 awI
 atU
 axI
-aum
+ajm
 aum
 azh
 asU
@@ -38822,7 +39398,7 @@ aZK
 qNz
 kvv
 kvv
-kvv
+ahG
 aZh
 aPT
 kxI
@@ -38889,7 +39465,7 @@ acf
 acf
 izh
 abc
-abl
+abv
 dGQ
 abv
 abl
@@ -38961,7 +39537,7 @@ wVk
 wVk
 wVk
 wVk
-wVk
+akS
 wVk
 wVk
 wVk
@@ -39039,7 +39615,7 @@ aPT
 aSJ
 aTk
 aXe
-aQn
+ahP
 aQn
 aQn
 aQn
@@ -39054,7 +39630,7 @@ kxI
 kxI
 ayU
 qtj
-qtj
+ahj
 tsa
 tsa
 aac
@@ -39112,7 +39688,7 @@ acf
 acf
 acf
 izh
-abF
+abc
 abc
 izh
 abl
@@ -39213,7 +39789,7 @@ pwq
 cYi
 aov
 pwq
-pwq
+akf
 pwq
 gXu
 udP
@@ -39225,7 +39801,7 @@ aum
 auX
 asT
 aum
-atp
+ajC
 aum
 asT
 axJ
@@ -39263,7 +39839,7 @@ aPt
 aWd
 aSJ
 aZG
-aQn
+ahP
 aQn
 aQn
 aQn
@@ -39416,7 +39992,7 @@ ako
 ajT
 rit
 dVH
-dVH
+akG
 wqy
 dVH
 hJW
@@ -39428,7 +40004,7 @@ tyG
 tyG
 anS
 aox
-pwq
+akf
 pwq
 eqP
 anF
@@ -39452,7 +40028,7 @@ aum
 awp
 awK
 avq
-aum
+ajm
 ays
 ayM
 asU
@@ -39898,7 +40474,7 @@ atO
 asT
 avJ
 awr
-auX
+ajB
 asT
 atO
 atO
@@ -40089,7 +40665,7 @@ sqj
 sqj
 sqj
 rit
-dVH
+akG
 hJW
 nVC
 aOS
@@ -40105,7 +40681,7 @@ aoK
 bGV
 anF
 apC
-pwq
+akf
 pwq
 aoI
 hZg
@@ -40752,7 +41328,7 @@ wVk
 wvP
 wVk
 wVk
-wVk
+akS
 ajr
 sqj
 sqj
@@ -40976,7 +41552,7 @@ afk
 csM
 wVk
 wVk
-wVk
+akS
 ajE
 akn
 alo
@@ -41434,7 +42010,7 @@ lju
 hwR
 hwR
 oTt
-dVH
+akG
 hJW
 grl
 evT
@@ -41448,7 +42024,7 @@ tyG
 dvf
 tyG
 anT
-fdl
+aks
 fdl
 anT
 jHN
@@ -41913,7 +42489,7 @@ ayL
 atX
 atX
 atX
-atX
+ajN
 atX
 axv
 axQ
@@ -41960,7 +42536,7 @@ aVF
 iiO
 uXT
 oas
-aTM
+ahu
 aTM
 aZf
 aSL
@@ -42297,7 +42873,7 @@ abS
 abS
 abS
 abS
-wVk
+alu
 wVk
 wVk
 wVk
@@ -42344,7 +42920,7 @@ aoz
 aoA
 aoA
 aoA
-aoA
+akx
 aoA
 aoA
 eBN
@@ -42363,7 +42939,7 @@ avv
 aEn
 auF
 awS
-atX
+ajy
 atX
 atX
 atX
@@ -42521,9 +43097,9 @@ abS
 abS
 abS
 abS
-wVk
-wVk
-wVk
+alu
+alu
+alu
 wVk
 wVk
 afy
@@ -42550,7 +43126,7 @@ alo
 sqj
 kft
 rit
-dVH
+akG
 kyc
 alF
 hwR
@@ -42569,7 +43145,7 @@ aoA
 rkq
 aoO
 aoA
-aoA
+aki
 aoA
 aoA
 aoA
@@ -42587,7 +43163,7 @@ auE
 auE
 auF
 atX
-atX
+ajz
 atX
 ayy
 atX
@@ -42625,7 +43201,7 @@ kvo
 mNO
 fFN
 aTM
-aTM
+ahu
 fAs
 aSX
 aVH
@@ -42746,8 +43322,8 @@ abS
 abS
 abS
 wVk
-wVk
-wVk
+alu
+alu
 wvP
 wVk
 wVk
@@ -42971,7 +43547,7 @@ abS
 wVk
 wVk
 wVk
-csM
+alB
 wVk
 wVk
 wVk
@@ -42991,7 +43567,7 @@ wVk
 wVk
 wVk
 wVk
-wVk
+akS
 wVk
 wVk
 ajr
@@ -43002,7 +43578,7 @@ sqj
 sqj
 sqj
 rit
-dVH
+akG
 hJW
 amB
 tyG
@@ -43152,7 +43728,7 @@ acf
 acf
 uxU
 ryp
-uMz
+ryp
 ryp
 acf
 acf
@@ -43193,14 +43769,14 @@ abS
 wVk
 wVk
 wVk
+akS
 wVk
-wVk
-wVk
-wVk
-wVk
-wVk
-wvP
-wVk
+aly
+aly
+aly
+aly
+alv
+alu
 afk
 afk
 wVk
@@ -43241,7 +43817,7 @@ aoA
 aoA
 aoA
 aoA
-aoA
+akk
 aoA
 rkq
 aoA
@@ -43423,8 +43999,8 @@ wVk
 wVk
 wVk
 wVk
-csM
-wvP
+alu
+alv
 wVk
 afk
 wVk
@@ -43457,7 +44033,7 @@ tyG
 tyG
 qJx
 tyG
-tyG
+akz
 aoA
 aoA
 aoA
@@ -43647,8 +44223,8 @@ aet
 aet
 wVk
 wVk
-wVk
-wVk
+alu
+alu
 wVk
 wVk
 wVk
@@ -43674,7 +44250,7 @@ sqj
 sqj
 ajH
 alW
-dVH
+akG
 hJW
 amB
 tyG
@@ -43749,7 +44325,7 @@ bbN
 oUy
 afs
 yle
-yle
+ahp
 fXr
 afm
 gzd
@@ -43869,10 +44445,10 @@ aeN
 qjf
 qjf
 qjf
+akS
 wVk
 wVk
-wVk
-wVk
+aly
 wVk
 wVk
 wVk
@@ -44096,7 +44672,7 @@ aex
 aex
 aex
 wVk
-wVk
+aly
 wVk
 wVk
 csM
@@ -44105,7 +44681,7 @@ kHB
 kHB
 kHB
 wVk
-wVk
+akS
 jaa
 wVk
 wVk
@@ -44186,7 +44762,7 @@ aLk
 aMY
 aMZ
 aOy
-aMZ
+aia
 aLk
 aQx
 aQx
@@ -44311,7 +44887,7 @@ pDt
 aem
 qjf
 aex
-qjf
+alJ
 qjf
 qjf
 qjf
@@ -44320,7 +44896,7 @@ qjf
 qjf
 aex
 wVk
-wVk
+aly
 wVk
 wVk
 wVk
@@ -44407,8 +44983,8 @@ azt
 azt
 aLk
 aLS
-aMZ
-aMZ
+aig
+aia
 snI
 aPo
 aLk
@@ -44425,7 +45001,7 @@ yle
 yle
 yle
 yle
-yle
+ahp
 yle
 afm
 kxI
@@ -44541,10 +45117,10 @@ qjf
 qjf
 aff
 qjf
-qjf
+alJ
 aex
 wVk
-csM
+alB
 lQC
 lQC
 muz
@@ -44768,9 +45344,9 @@ qjf
 qjf
 aex
 qjf
-lQC
-lQC
-lQC
+aln
+aln
+aln
 xVb
 nqv
 syx
@@ -44873,7 +45449,7 @@ afp
 afp
 jgJ
 yle
-yle
+ahp
 yle
 afm
 kxI
@@ -44992,9 +45568,9 @@ qjf
 qjf
 aex
 qjf
-lQC
-lQC
-lQC
+aln
+aln
+aln
 xVb
 nqv
 nqv
@@ -45209,16 +45785,16 @@ qjf
 aex
 qjf
 qjf
-xNK
+alH
 xNK
 xNK
 qjf
-qjf
+alJ
 aex
 qjf
 qjf
-lQC
-lQC
+aln
+aln
 fpn
 uSy
 nnL
@@ -45304,7 +45880,7 @@ azt
 aLl
 aLZ
 aNc
-aNc
+aic
 aOD
 aNc
 aLl
@@ -45442,7 +46018,7 @@ pcz
 qjf
 qjf
 lQC
-lQC
+alr
 qIw
 xVb
 pcd
@@ -45546,7 +46122,7 @@ oUy
 afs
 yle
 yle
-yle
+ahp
 mko
 kxI
 iUm
@@ -45666,7 +46242,7 @@ aex
 qjf
 qjf
 lQC
-lQC
+alr
 lQC
 xVb
 jLv
@@ -45890,7 +46466,7 @@ aet
 aet
 aet
 aet
-lQC
+alr
 lQC
 fpn
 uSy
@@ -45976,8 +46552,8 @@ azt
 aKQ
 aMb
 aNe
-aNe
-aNe
+aib
+aib
 aPr
 aLl
 aQH
@@ -46099,10 +46675,10 @@ adM
 adR
 oeN
 pDt
-pDt
+alV
 aem
 qjf
-aex
+alQ
 qjf
 qjf
 qjf
@@ -46111,10 +46687,10 @@ qjf
 qjf
 qjf
 aex
+alJ
 qjf
 qjf
-qjf
-lQC
+alr
 tMB
 lQC
 fpn
@@ -46188,7 +46764,7 @@ azP
 aOF
 aFo
 aFo
-aFo
+ait
 aFo
 aFo
 aHH
@@ -46338,7 +46914,7 @@ aex
 qjf
 qjf
 qjf
-lQC
+aln
 lQC
 lQC
 lQC
@@ -46362,7 +46938,7 @@ sqj
 rit
 dVH
 dVH
-dVH
+akG
 oRH
 guY
 dmZ
@@ -46411,8 +46987,8 @@ azP
 azP
 aPH
 aFo
-aFo
-aFo
+aiN
+aiC
 aFo
 aFo
 aHI
@@ -46563,7 +47139,7 @@ qjf
 afZ
 qjf
 pim
-lQC
+aln
 lQC
 lQC
 lQC
@@ -46577,7 +47153,7 @@ lQC
 lQC
 lQC
 lQC
-lQC
+akX
 lQC
 ajr
 sqj
@@ -46628,7 +47204,7 @@ azN
 aAw
 aAW
 acI
-aAU
+ajb
 aCu
 aCU
 aDs
@@ -46636,7 +47212,7 @@ azP
 aEK
 aFp
 aFS
-aFp
+aiE
 aGs
 aGs
 aGs
@@ -46665,7 +47241,7 @@ aSB
 oUy
 afs
 yle
-yle
+ahp
 yle
 afm
 kxI
@@ -46786,8 +47362,8 @@ jvl
 qjf
 aga
 qjf
-lQC
-lQC
+aln
+aln
 lQC
 lQC
 lQC
@@ -46807,7 +47383,7 @@ ajr
 sqj
 rit
 dVH
-dVH
+akG
 dVH
 dVH
 dVH
@@ -47010,7 +47586,7 @@ kzE
 qjf
 agb
 qjf
-lQC
+aln
 lQC
 lQC
 lQC
@@ -47234,14 +47810,14 @@ aex
 qjf
 xNK
 qjf
+alr
 lQC
 lQC
 lQC
 lQC
 lQC
 lQC
-lQC
-lQC
+akX
 lQC
 lQC
 bZX
@@ -47446,19 +48022,19 @@ pDt
 pDt
 aen
 xNK
+alH
 xNK
-xNK
 qjf
 qjf
 qjf
 qjf
 qjf
-qjf
+alJ
 aex
 qjf
 qjf
 qjf
-pim
+alt
 lQC
 lQC
 nIA
@@ -47682,9 +48258,9 @@ afd
 afd
 afd
 kPL
+alr
 lQC
-lQC
-lQC
+akX
 lQC
 lQC
 lQC
@@ -48010,7 +48586,7 @@ aWM
 yle
 yle
 yle
-yle
+ahp
 mko
 kxI
 kxI
@@ -48128,8 +48704,8 @@ qjf
 qjf
 aex
 afR
-qjf
-lQC
+alG
+aln
 agr
 agz
 agL
@@ -48151,7 +48727,7 @@ sTX
 lju
 hwR
 oTt
-dVH
+akG
 oRH
 cpY
 cpY
@@ -48344,16 +48920,16 @@ aen
 xNK
 xNK
 aeH
-qjf
+alJ
 aeQ
 qjf
 qjf
 qjf
 qjf
-aex
+alQ
 qjf
-qjf
-lQC
+alG
+aln
 lQC
 lQC
 lQC
@@ -48440,7 +49016,7 @@ aJf
 azt
 aHg
 azt
-aBB
+aid
 azt
 azt
 azt
@@ -48577,9 +49153,9 @@ aex
 aex
 qjf
 qjf
-lQC
-lQC
-lQC
+aln
+aln
+aln
 lQC
 lQC
 tMB
@@ -48598,7 +49174,7 @@ sqj
 sqj
 rit
 ogZ
-dVH
+akG
 amr
 amD
 gFm
@@ -48802,8 +49378,8 @@ qjf
 qjf
 qjf
 lQC
-lQC
-lQC
+aln
+aln
 lQC
 lQC
 lQC
@@ -49026,7 +49602,7 @@ afd
 afd
 agc
 lQC
-lQC
+aln
 hHR
 lQC
 lQC
@@ -49034,7 +49610,7 @@ lQC
 lQC
 lQC
 lQC
-lQC
+akX
 bZX
 aik
 aiG
@@ -49106,7 +49682,7 @@ aHi
 aHJ
 azt
 aJa
-aJa
+ail
 abu
 azt
 aLn
@@ -49243,7 +49819,7 @@ xNK
 xNK
 aeE
 xNK
-xNK
+alH
 xNK
 xNK
 xNK
@@ -49472,9 +50048,9 @@ xNK
 xNK
 bfc
 xNK
-xNK
+alH
 lQC
-lQC
+aln
 hHR
 hHR
 hHR
@@ -49698,7 +50274,7 @@ xNK
 xNK
 xNK
 lQC
-lQC
+alr
 lQC
 hHR
 hHR
@@ -49922,7 +50498,7 @@ xNK
 ahv
 ahv
 lQC
-lQC
+alr
 tMB
 lQC
 hHR
@@ -49988,14 +50564,14 @@ azw
 azw
 aBd
 aBE
-aBC
+aje
 aCB
 aDa
 aDz
 aDY
 aEV
 aFy
-aFv
+aiW
 eYh
 aFv
 aRj
@@ -50146,7 +50722,7 @@ ahv
 ahv
 ahv
 ahv
-lQC
+aln
 lQC
 lQC
 lQC
@@ -50254,7 +50830,7 @@ wpw
 gUq
 opS
 opS
-opS
+ahn
 lBw
 lBw
 aac
@@ -50372,7 +50948,7 @@ ahv
 ahv
 ahv
 lQC
-lQC
+akX
 lQC
 lQC
 lQC
@@ -50443,7 +51019,7 @@ aDB
 aEb
 aEV
 aFB
-aFv
+aiX
 aGu
 aFv
 aHm
@@ -50667,7 +51243,7 @@ aOo
 aDY
 aEZ
 aFC
-aFv
+aiW
 aHl
 aFv
 aHn
@@ -51271,11 +51847,11 @@ ahv
 ahv
 ahv
 ahv
-xch
-xch
-xch
-xch
-xch
+alj
+alk
+alk
+alj
+alj
 xch
 xch
 xch
@@ -51498,10 +52074,10 @@ xch
 xch
 xch
 xch
+alj
+alj
 xch
-rGZ
-xch
-xch
+alh
 xch
 xch
 ajx
@@ -51553,7 +52129,7 @@ abY
 atH
 ati
 ati
-wWs
+ajj
 ati
 ruB
 ati
@@ -51564,7 +52140,7 @@ aEf
 aEg
 aEg
 aEg
-aGx
+aiK
 aGP
 azt
 azt
@@ -51721,9 +52297,9 @@ agX
 xch
 xch
 xch
+rGZ
 xch
-xch
-xch
+alk
 xch
 xch
 xch
@@ -51947,7 +52523,7 @@ xch
 xch
 oGr
 abz
-xch
+alk
 xch
 xch
 xch
@@ -52000,7 +52576,7 @@ asN
 ayC
 ati
 ati
-ati
+ajk
 wWs
 ati
 aBG
@@ -52163,15 +52739,15 @@ qeW
 btX
 cag
 agX
+alp
 agX
 agX
-agX
 xch
 xch
 xch
 xch
 xch
-xch
+alk
 xch
 xch
 xch
@@ -52390,12 +52966,12 @@ agX
 agX
 ahv
 ahv
-xch
+alj
 xch
 xch
 ffC
-xch
-xch
+alj
+alj
 oGr
 ukE
 oGr
@@ -52438,9 +53014,9 @@ ask
 ask
 ask
 auI
+ajQ
 ask
-ask
-ask
+ajP
 ask
 ask
 ask
@@ -52613,13 +53189,13 @@ agX
 agX
 agX
 ahv
-agX
-xch
-xch
-xch
-xch
-xch
-xch
+all
+alj
+alk
+alk
+alk
+alj
+alj
 xch
 xch
 rGZ
@@ -52676,7 +53252,7 @@ ati
 aAD
 ati
 aBI
-ati
+ajf
 aCF
 ati
 ati
@@ -52775,7 +53351,7 @@ acg
 acg
 acg
 nzw
-bfY
+nzw
 acg
 acg
 aaN
@@ -52838,7 +53414,7 @@ agX
 agX
 ahv
 ahv
-xch
+alj
 xch
 xch
 xch
@@ -52899,7 +53475,7 @@ aub
 ati
 aAE
 ati
-wWs
+ajj
 ati
 wWs
 ati
@@ -53058,7 +53634,7 @@ poE
 agX
 agX
 agX
-agX
+alp
 agX
 agX
 ahv
@@ -53139,7 +53715,7 @@ vBQ
 aGz
 aHM
 aGz
-aHM
+aii
 aGz
 lZl
 aMq
@@ -53184,8 +53760,8 @@ pZb
 pZb
 pZb
 pZb
-aaD
-aag
+aab
+aai
 aag
 aag
 aag
@@ -53292,7 +53868,7 @@ xch
 xch
 xch
 xch
-xch
+alh
 xch
 xch
 dtZ
@@ -53346,7 +53922,7 @@ ati
 ati
 ati
 diZ
-ati
+ajk
 aBG
 ati
 pZM
@@ -53952,7 +54528,7 @@ ksB
 uMD
 agX
 boe
-boe
+alI
 boe
 agX
 kqL
@@ -54400,7 +54976,7 @@ wUz
 bkP
 boe
 boe
-agX
+alp
 agX
 hUD
 iLM
@@ -54624,7 +55200,7 @@ cJY
 dDa
 boe
 agX
-agX
+alp
 boe
 agX
 agX
@@ -54676,9 +55252,9 @@ eGx
 axa
 axa
 ave
-ati
+akd
 qXo
-ati
+akd
 wQj
 axa
 axa
@@ -55082,7 +55658,7 @@ ahv
 sxn
 fhJ
 gPN
-xch
+alh
 xch
 xch
 xch
@@ -55346,7 +55922,7 @@ asP
 axa
 ati
 ati
-ati
+ajk
 avg
 ati
 avT
@@ -55602,7 +56178,7 @@ ank
 ank
 ank
 ank
-aLz
+ank
 ank
 ank
 ank
@@ -55745,7 +56321,7 @@ ahv
 fqS
 agX
 agX
-agX
+alp
 ahv
 ahv
 ahv
@@ -55796,7 +56372,7 @@ uEL
 dql
 bTw
 bqf
-ati
+ajf
 vHe
 atE
 ave
@@ -56197,7 +56773,7 @@ agX
 agX
 ahv
 ahv
-xch
+alj
 fgS
 fgS
 fgS
@@ -56245,7 +56821,7 @@ axa
 axa
 axa
 ati
-ati
+ajk
 ati
 axa
 axa
@@ -56420,14 +56996,14 @@ agX
 pDK
 agX
 agX
-rGZ
+alm
 xch
 xch
 fgS
 xch
 xch
 xch
-xch
+alh
 bEq
 bNn
 uve
@@ -56641,10 +57217,10 @@ nLf
 rac
 agX
 agX
+alp
 agX
 agX
-agX
-xch
+alk
 xch
 xch
 xch
@@ -56868,7 +57444,7 @@ agX
 agX
 agX
 agX
-xch
+alk
 xch
 xch
 rGZ
@@ -57092,8 +57668,8 @@ agX
 agX
 ahv
 ahv
-xch
-xch
+alj
+alj
 xch
 xch
 xch
@@ -57111,7 +57687,7 @@ vty
 vty
 iJs
 hba
-hba
+akF
 nWe
 hba
 ePp
@@ -57510,7 +58086,7 @@ whU
 whU
 whU
 whU
-aed
+fIt
 fIt
 wEO
 akL
@@ -57565,7 +58141,7 @@ dKg
 syc
 hba
 izv
-hba
+akF
 hba
 ajw
 ajI
@@ -57587,12 +58163,12 @@ fED
 dLY
 cCr
 oUa
+aiY
 oUa
 oUa
 oUa
 oUa
-oUa
-oUa
+aiY
 upV
 oUa
 njO
@@ -57735,7 +58311,7 @@ whU
 whU
 jMS
 fIt
-fTM
+akL
 jMS
 fTM
 fTM
@@ -57822,7 +58398,7 @@ oUa
 ciz
 oUa
 oUa
-oUa
+aiY
 oUa
 apu
 apu
@@ -58379,7 +58955,7 @@ mHk
 egU
 acg
 nzw
-bfY
+nzw
 nzw
 nzw
 xSA
@@ -58409,13 +58985,13 @@ jMS
 fIt
 fTM
 wEO
-fTM
+akL
 fTM
 fTM
 wEO
 fTM
 agm
-bLs
+agm
 ahv
 rac
 cAZ
@@ -58489,7 +59065,7 @@ oUa
 oUa
 oUa
 oUa
-oUa
+aiY
 oUa
 oUa
 oUa
@@ -58609,7 +59185,7 @@ umb
 acg
 umb
 iyr
-eZC
+upQ
 uBR
 pUm
 vVC
@@ -58709,6 +59285,7 @@ dLY
 cCr
 oUa
 oUa
+aiY
 oUa
 oUa
 oUa
@@ -58717,8 +59294,7 @@ oUa
 oUa
 oUa
 oUa
-oUa
-oUa
+aiY
 oUa
 btS
 jik
@@ -58763,7 +59339,7 @@ wpw
 wpw
 gUq
 oov
-opS
+ahn
 eTQ
 lBw
 lBw
@@ -58828,11 +59404,11 @@ bvj
 mHk
 bEj
 jAo
-acg
+aaN
 gkC
 acg
 gkC
-acg
+aaN
 jAo
 uBR
 vVC
@@ -58857,7 +59433,7 @@ whU
 whU
 jMS
 jMS
-aed
+fIt
 fIt
 jMS
 diW
@@ -58938,7 +59514,7 @@ oUa
 oUa
 oUa
 oUa
-oUa
+aiY
 oUa
 oUa
 oUa
@@ -59276,11 +59852,11 @@ bvj
 bvj
 qPY
 rwx
-acg
+aaN
 gkC
 acg
 gkC
-acg
+aaN
 dfJ
 uBR
 pUm
@@ -59371,7 +59947,7 @@ tZa
 ogM
 vIt
 ogM
-ogM
+akg
 mqJ
 btS
 dLY
@@ -59505,7 +60081,7 @@ umb
 acg
 umb
 fAD
-rPK
+jAo
 uBR
 pUm
 pUm
@@ -59816,7 +60392,7 @@ ogM
 ogM
 ogM
 ogM
-ogM
+akg
 ogM
 ygn
 app
@@ -59848,7 +60424,7 @@ kNm
 dLY
 jik
 oUa
-oUa
+aiY
 mbN
 rGW
 jik
@@ -59940,7 +60516,7 @@ pZb
 pZb
 pUm
 pUm
-pUm
+amb
 pUm
 pUm
 pUm
@@ -68588,7 +69164,7 @@ qht
 qht
 qht
 qht
-qht
+amd
 qht
 qht
 qht
@@ -94803,7 +95379,7 @@ qht
 qht
 qht
 qht
-qht
+amc
 qht
 qht
 qht

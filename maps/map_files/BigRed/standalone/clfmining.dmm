@@ -22,7 +22,9 @@
 /area/bigredv2/caves/mining)
 "ad" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/item/shard,
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
@@ -49,10 +51,10 @@
 "ai" = (
 /obj/effect/decal/cleanable/blood,
 /obj/item/ammo_magazine/rifle/mar40,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
 "aj" = (
@@ -61,7 +63,7 @@
 /area/bigredv2/caves/mining)
 "ak" = (
 /obj/effect/decal/cleanable/blood/gibs/xeno,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_cave_3,
 /area/bigredv2/caves/mining)
 "al" = (
@@ -84,7 +86,7 @@
 /area/bigredv2/caves/mining)
 "ap" = (
 /obj/structure/largecrate/random/barrel/white,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "aq" = (
@@ -94,51 +96,51 @@
 /turf/open/mars_cave/mars_cave_13,
 /area/bigredv2/caves/mining)
 "ar" = (
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "as" = (
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "at" = (
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "au" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "av" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "aw" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/caves/mining)
 "ax" = (
 /obj/item/ammo_magazine/rifle/mar40,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
 "ay" = (
 /obj/item/weapon/gun/rifle/mar40/carbine,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_cave_13,
 /area/bigredv2/caves/mining)
 "az" = (
@@ -165,40 +167,40 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "aB" = (
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_cave_16,
 /area/bigredv2/caves/mining)
 "aC" = (
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
 "aD" = (
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_cave_17,
 /area/bigredv2/caves/mining)
 "aE" = (
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_cave_13,
 /area/bigredv2/caves/mining)
 "aF" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "aG" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "aH" = (
@@ -209,16 +211,16 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "aI" = (
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave,
 /area/bigredv2/caves/mining)
 "aJ" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg2/west,
 /area/bigredv2/caves/mining)
 "aK" = (
@@ -342,7 +344,9 @@
 /obj/structure/closet/crate,
 /obj/item/explosive/grenade/high_explosive/frag,
 /obj/item/explosive/grenade/high_explosive/frag,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "cJ" = (
@@ -518,7 +522,9 @@
 /turf/open/mars_cave/mars_cave_15,
 /area/bigredv2/caves/mining)
 "hE" = (
-/obj/structure/machinery/light/double/base/north,
+/obj/structure/machinery/light/double{
+	dir = 1
+	},
 /obj/item/paper/bigred/final,
 /turf/open/floor/plating,
 /area/bigredv2/caves/mining)
@@ -560,12 +566,14 @@
 /area/bigredv2/caves/mining)
 "hY" = (
 /obj/effect/spawner/random/attachment,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "il" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "in" = (
@@ -634,7 +642,9 @@
 /area/bigredv2/caves/mining)
 "jU" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/closet/crate,
 /obj/item/weapon/gun/rifle/nsg23/no_lock,
 /obj/item/ammo_magazine/rifle/nsg23,
@@ -645,7 +655,9 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "kd" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/reagent_dispensers/tank/fuel/gas,
 /turf/open/floor/plating,
 /area/bigredv2/caves/mining)
@@ -857,7 +869,9 @@
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/caves/mining)
 "mF" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/caves/mining)
 "mG" = (
@@ -897,8 +911,8 @@
 /area/bigredv2/caves/mining)
 "nk" = (
 /obj/item/weapon/broken_bottle,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "no" = (
@@ -947,7 +961,9 @@
 /area/bigredv2/caves/mining)
 "om" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/barricade/metal/wired{
 	dir = 8
 	},
@@ -1130,8 +1146,8 @@
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
 "rB" = (
-/obj/structure/machinery/light/blub/base,
-/obj/item/ammo_casing,
+/obj/structure/machinery/light/small,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
 "rD" = (
@@ -1169,7 +1185,7 @@
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
 "rS" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "rU" = (
@@ -1184,7 +1200,7 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/landmark/corpsespawner/clf,
 /obj/effect/decal/cleanable/blood,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating,
 /area/bigredv2/caves/mining)
 "sj" = (
@@ -1205,12 +1221,16 @@
 /obj/item/ammo_magazine/pistol/m1911,
 /obj/item/ammo_magazine/pistol/m1911,
 /obj/item/ammo_magazine/pistol/m1911,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/item/ammo_magazine/pistol/m1911,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "sx" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/landmark/item_pool_spawner/survivor_ammo,
 /turf/open/floor/plating,
 /area/bigredv2/caves/mining)
@@ -1235,8 +1255,8 @@
 "tp" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "tw" = (
@@ -1253,7 +1273,9 @@
 	pixel_y = -3
 	},
 /obj/item/ammo_magazine/smg/bizon,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "tJ" = (
@@ -1390,7 +1412,9 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "wH" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/cable,
 /obj/structure/surface/table/reinforced/prison,
 /obj/structure/machinery/computer/general_air_control/large_tank_control,
@@ -1488,14 +1512,18 @@
 /area/bigredv2/caves/mining)
 "yt" = (
 /obj/item/paper/bigred/walls,
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/structure/barricade/sandbags/wired{
 	icon_state = "sandbag_2"
 	},
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "yB" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/item/stack/cable_coil/cut{
 	pixel_x = 6;
 	pixel_y = 4
@@ -1547,7 +1575,9 @@
 /obj/effect/decal/warning_stripes{
 	icon_state = "N"
 	},
-/obj/structure/machinery/light/double/base/north,
+/obj/structure/machinery/light/double{
+	dir = 1
+	},
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/caves/mining)
 "zd" = (
@@ -1645,7 +1675,7 @@
 "AW" = (
 /obj/structure/closet/boxinggloves,
 /obj/effect/decal/cleanable/dirt,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "Be" = (
@@ -1655,15 +1685,15 @@
 	pixel_y = 17
 	},
 /obj/item/ammo_magazine/smg/fp9000,
-/obj/item/ammo_casing,
-/obj/item/ammo_casing,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "Bo" = (
 /obj/structure/surface/table,
 /obj/effect/decal/cleanable/dirt,
 /obj/item/weapon/gun/pistol/holdout,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "Bq" = (
@@ -1782,7 +1812,9 @@
 /turf/open/mars_cave/mars_cave_16,
 /area/bigredv2/caves/mining)
 "CM" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/largecrate/supply/supplies/water,
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
@@ -2078,7 +2110,9 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "GQ" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/structure/prop/invuln/minecart_tracks{
 	desc = "A heavy duty power cable for high voltage applications";
 	dir = 1;
@@ -2205,11 +2239,13 @@
 /turf/open/floor/plating,
 /area/bigredv2/caves/mining)
 "IZ" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
 "Ja" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/mars_cave/mars_cave_20,
 /area/bigredv2/caves/mining)
 "Jb" = (
@@ -2252,7 +2288,9 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "JW" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/computer3frame/wallcomp,
 /obj/structure/cable{
 	icon_state = "11-2"
@@ -2275,7 +2313,7 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "Km" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/mars_cave/mars_cave_3,
 /area/bigredv2/caves/mining)
 "Ks" = (
@@ -2347,7 +2385,9 @@
 /turf/open/floor/plating,
 /area/bigredv2/caves/mining)
 "LF" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/machinery/firealarm{
 	dir = 1
 	},
@@ -2452,7 +2492,9 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "MT" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/surface/rack,
 /obj/item/hardpoint/locomotion/van_wheels,
 /turf/open/floor/plating/platingdmg3/west,
@@ -2672,7 +2714,9 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "PZ" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/mars_cave/mars_dirt_7,
 /area/bigredv2/caves/mining)
 "Qb" = (
@@ -2684,7 +2728,9 @@
 /area/bigredv2/caves/mining)
 "Qj" = (
 /obj/item/ore/gold,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "Qy" = (
@@ -2772,7 +2818,9 @@
 /turf/open/mars_cave/mars_cave_15,
 /area/bigredv2/caves/mining)
 "RH" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/prop/invuln/minecart_tracks/bumper{
 	dir = 4
 	},
@@ -2780,7 +2828,9 @@
 /turf/open/floor/plating/platingdmg3/west,
 /area/bigredv2/caves/mining)
 "RP" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/mars_cave/mars_dirt_4,
 /area/bigredv2/caves/mining)
 "Sa" = (
@@ -3109,7 +3159,9 @@
 /turf/open/mars_cave/mars_cave_14,
 /area/bigredv2/caves/mining)
 "XO" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/mars_cave/mars_cave_2,
 /area/bigredv2/caves/mining)
 "XQ" = (
@@ -3189,7 +3241,9 @@
 /area/bigredv2/caves/mining)
 "Zb" = (
 /obj/item/tool/pickaxe/drill,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/surface/table/reinforced/prison,
 /obj/item/reagent_container/food/snacks/cheeseburger{
 	pixel_y = 22

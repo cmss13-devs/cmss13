@@ -1,7 +1,7 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "a" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/red,
 /area/tyrargo/underground/bunker/south)
 "c" = (
@@ -54,8 +54,8 @@
 /area/tyrargo/underground/bunker/south)
 "l" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/plate,
 /area/tyrargo/underground/bunker/south)
 "o" = (
@@ -66,26 +66,30 @@
 /area/tyrargo/underground/bunker/south)
 "s" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/squares,
 /area/tyrargo/underground/bunker/south)
 "t" = (
 /turf/closed/wall/r_wall/bunker,
 /area/tyrargo/underground/bunker/south)
 "v" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/structure/prop/hybrisa/boulders/wide_boulderdark/wide_boulder1,
 /turf/open/auto_turf/hybrisa_auto_turf/layer2,
 /area/tyrargo/underground/bunker/south)
 "w" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/corsat/box,
 /area/tyrargo/underground/bunker/south)
 "x" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/plate,
 /area/tyrargo/underground/bunker/south)
 "y" = (
@@ -100,9 +104,9 @@
 /area/tyrargo/underground/bunker/south)
 "B" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/plate,
 /area/tyrargo/underground/bunker/south)
 "E" = (
@@ -117,7 +121,7 @@
 /turf/open/auto_turf/hybrisa_auto_turf/layer2,
 /area/tyrargo/underground/bunker/south)
 "G" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/corsat/plate,
 /area/tyrargo/underground/bunker/south)
 "H" = (
@@ -131,7 +135,9 @@
 /turf/open/floor/corsat/box,
 /area/tyrargo/underground/bunker/south)
 "L" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/corsat/box,
 /area/tyrargo/underground/bunker/south)
 "M" = (
@@ -151,7 +157,7 @@
 /area/tyrargo/underground/bunker/south)
 "Q" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/redcorner,
 /area/tyrargo/underground/bunker/south)
 "R" = (
@@ -178,9 +184,9 @@
 /area/tyrargo/underground/bunker/south)
 "Y" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/corsat/redcorner/east,
 /area/tyrargo/underground/bunker/south)
 

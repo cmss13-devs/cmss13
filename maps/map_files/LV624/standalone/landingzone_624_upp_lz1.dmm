@@ -18,7 +18,9 @@
 /turf/open/floor/warning/west,
 /area/lv624/lazarus/landing_zones/lz1)
 "cD" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/vault,
 /area/lv624/lazarus/quartstorage)
 "cZ" = (
@@ -85,7 +87,9 @@
 /turf/open/floor/bot/north,
 /area/lv624/lazarus/quartstorage)
 "gU" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/vault,
 /area/lv624/lazarus/quartstorage)
 "hb" = (
@@ -99,7 +103,9 @@
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "hs" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "iy" = (
@@ -204,7 +210,9 @@
 /area/lv624/lazarus/quartstorage)
 "ok" = (
 /obj/structure/machinery/vending/coffee,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/white,
 /area/lv624/lazarus/main_hall)
 "om" = (
@@ -569,7 +577,7 @@
 /turf/open/floor/warning/northeast,
 /area/lv624/lazarus/landing_zones/lz1)
 "Fn" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/vault,
 /area/lv624/lazarus/quartstorage)
 "Fw" = (
@@ -698,7 +706,9 @@
 /area/lv624/lazarus/quartstorage)
 "Pw" = (
 /obj/structure/largecrate/random,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/loadingarea/east,
 /area/lv624/lazarus/quartstorage)
 "Qt" = (

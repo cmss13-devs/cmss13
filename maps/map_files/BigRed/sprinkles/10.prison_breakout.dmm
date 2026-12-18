@@ -61,11 +61,15 @@
 /area/bigredv2/outside/marshal_office)
 "ax" = (
 /obj/structure/surface/table,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/white,
 /area/bigredv2/outside/marshal_office)
 "ay" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/freezerfloor,
 /area/bigredv2/outside/marshal_office)
 "az" = (
@@ -150,7 +154,7 @@
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "bh" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/redcorner,
 /area/bigredv2/outside/marshal_office)
 "bi" = (
@@ -288,7 +292,9 @@
 /turf/open/floor/bcircuit,
 /area/bigredv2/outside/marshal_office)
 "bY" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/decal/warning_stripes{
 	icon_state = "E";
 	pixel_x = 1
@@ -321,7 +327,7 @@
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "ci" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "cj" = (
@@ -343,14 +349,14 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/landmark/corpsespawner/prison_security,
 /obj/effect/decal/cleanable/blood,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/item/weapon/gun/shotgun/pump/dual_tube/cmb,
 /turf/open/floor/redcorner/west,
 /area/bigredv2/outside/marshal_office)
 "cm" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/redcorner,
 /area/bigredv2/outside/marshal_office)
 "cn" = (
@@ -367,7 +373,7 @@
 /turf/open/floor/asteroidwarning/north,
 /area/bigredv2/outside/n)
 "cr" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/redcorner/west,
 /area/bigredv2/outside/marshal_office)
 "cs" = (
@@ -385,7 +391,9 @@
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "cy" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "cz" = (
@@ -538,7 +546,9 @@
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "dg" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/redfull/northwest,
 /area/bigredv2/outside/marshal_office)
 "dh" = (
@@ -606,7 +616,7 @@
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "gL" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/barricade/wooden{
 	dir = 4
 	},
@@ -672,12 +682,14 @@
 /turf/open/floor/delivery,
 /area/bigredv2/outside/marshal_office)
 "jn" = (
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "jo" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/item/weapon/baton/cattleprod{
 	pixel_x = 11;
 	pixel_y = -7
@@ -700,7 +712,9 @@
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "kG" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/white,
 /area/bigredv2/outside/marshal_office)
 "lU" = (
@@ -825,7 +839,7 @@
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "sy" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "sR" = (
@@ -914,7 +928,7 @@
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "wL" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/bcircuit,
 /area/bigredv2/outside/marshal_office)
 "xk" = (
@@ -941,7 +955,7 @@
 /turf/open/floor/delivery,
 /area/bigredv2/outside/marshal_office)
 "yY" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/item/storage/box/mre/wy{
 	pixel_y = 10
 	},
@@ -949,7 +963,7 @@
 /area/bigredv2/outside/marshal_office)
 "za" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/effect/decal/cleanable/blood/gibs/body,
 /obj/effect/decal/cleanable/blood,
 /obj/effect/decal/cleanable/blood/drip,
@@ -1098,12 +1112,14 @@
 /area/bigredv2/outside/marshal_office)
 "Io" = (
 /obj/structure/closet/l3closet/security,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/effect/landmark/objective_landmark/science,
 /turf/open/floor/vault2/west,
 /area/bigredv2/outside/marshal_office)
 "IR" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/effect/decal/cleanable/blood/gibs/body,
 /obj/effect/decal/cleanable/blood,
 /obj/item/shard,
@@ -1138,7 +1154,7 @@
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "Ml" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/effect/decal/cleanable/blood/gibs/body,
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/dark,
@@ -1200,7 +1216,7 @@
 /area/bigredv2/outside/marshal_office)
 "NQ" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/redcorner,
 /area/bigredv2/outside/marshal_office)
 "Ow" = (
@@ -1235,7 +1251,7 @@
 /turf/open/floor/redcorner/east,
 /area/bigredv2/outside/marshal_office)
 "Ro" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/effect/landmark/corpsespawner/prisoner,
 /obj/item/weapon/gun/shotgun/pump/dual_tube/cmb{
 	pixel_x = -8
@@ -1287,7 +1303,7 @@
 /turf/open/floor/delivery,
 /area/bigredv2/outside/marshal_office)
 "UU" = (
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/item/storage/box/mre/wy{
 	pixel_x = 10
 	},
@@ -1302,7 +1318,9 @@
 /turf/open/floor/white,
 /area/bigredv2/outside/marshal_office)
 "VX" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/bed,
 /turf/open/floor/whitegreen/east,
 /area/bigredv2/outside/marshal_office)
@@ -1313,14 +1331,16 @@
 /area/bigredv2/outside/marshal_office)
 "Ww" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/item/ammo_casing/shell,
+/obj/effect/decal/cleanable/ammo_casing/shell,
 /obj/effect/decal/cleanable/blood/drip,
 /obj/item/shard,
 /turf/open/floor/dark,
 /area/bigredv2/outside/marshal_office)
 "YT" = (
 /obj/structure/surface/rack,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/item/ammo_magazine/revolver/cmb{
 	pixel_y = -7;
 	pixel_x = -7

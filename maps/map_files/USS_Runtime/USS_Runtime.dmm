@@ -1,4 +1,8 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/effect/landmark/survivor_spawner,
+/turf/open/floor/almayer/plating,
+/area/event)
 "bk" = (
 /obj/structure/surface/table/almayer,
 /obj/structure/closet/secure_closet/surgical{
@@ -16,7 +20,9 @@
 	pixel_y = 9;
 	pixel_x = 2
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/almayer/dark_sterile,
 /area/event/dynamic)
 "cI" = (
@@ -28,7 +34,9 @@
 	req_access = null;
 	req_one_access = null
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/almayer/dark_sterile,
 /area/event/dynamic)
 "ev" = (
@@ -52,7 +60,9 @@
 /turf/open/floor/almayer/plating,
 /area/event)
 "hG" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/plating/bare_catwalk,
 /area/event/dynamic)
 "hU" = (
@@ -88,7 +98,7 @@
 /turf/open/floor/almayer/plating,
 /area/event)
 "kr" = (
-/obj/structure/machinery/light/fixture/base{
+/obj/structure/machinery/light{
 	unacidable = 1;
 	unslashable = 1
 	},
@@ -165,7 +175,9 @@
 	},
 /area/event)
 "rG" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/plating/bare_catwalk,
 /area/event/dynamic)
 "sH" = (
@@ -282,7 +294,8 @@
 /obj/structure/stairs/multiz/down{
 	dir = 1
 	},
-/obj/structure/machinery/light/fixture/base/east{
+/obj/structure/machinery/light{
+	dir = 4;
 	invisibility = 101
 	},
 /turf/open/floor/plating/bare_catwalk,
@@ -422,7 +435,9 @@
 /turf/open/floor/almayer/plating,
 /area/event)
 "Zj" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/plating/bare_catwalk,
 /area/event/dynamic)
 "Zv" = (
@@ -553,7 +568,7 @@ br
 ev
 Lc
 ju
-AN
+aa
 AN
 AN
 AN

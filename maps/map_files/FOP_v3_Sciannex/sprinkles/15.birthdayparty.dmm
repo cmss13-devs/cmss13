@@ -36,7 +36,8 @@
 /turf/open/floor/prison/floor_plate,
 /area/template_noop)
 "o" = (
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /obj/structure/barricade/wooden{
@@ -64,7 +65,8 @@
 /turf/open/floor/prison/floor_plate,
 /area/template_noop)
 "B" = (
-/obj/structure/machinery/light/double/blue/north{
+/obj/structure/machinery/light/double/blue{
+	dir = 1;
 	pixel_y = 21
 	},
 /turf/open/floor/prison/floor_plate,

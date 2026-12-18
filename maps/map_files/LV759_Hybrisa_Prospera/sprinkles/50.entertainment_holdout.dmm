@@ -1,7 +1,7 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "ac" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/pipes/vents/pump_hybrisa,
 /obj/structure/sink{
 	dir = 4;
@@ -28,7 +28,9 @@
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/landmark/monkey_spawn,
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/effect/decal/strata_decals/grime/grime3{
 	icon_state = "grime4"
 	},
@@ -104,14 +106,14 @@
 "dy" = (
 /obj/effect/decal/hybrisa/dirt,
 /obj/structure/disposalpipe/segment,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/plating/plating_catwalk/prison,
 /area/template_noop)
 "dF" = (
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/strata_decals/grime/grime3,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/drip{
 	icon_state = "2"
 	},
@@ -313,13 +315,13 @@
 /area/template_noop)
 "md" = (
 /obj/structure/disposalpipe/segment,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/plating/plating_catwalk/prison,
 /area/template_noop)
 "ok" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/cable/white{
 	color = "#007740";
 	icon_state = "1-4";
@@ -576,7 +578,9 @@
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/landmark/monkey_spawn,
 /obj/effect/decal/strata_decals/grime/grime4,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/hybrisa/tile/tilewhite,
 /area/template_noop)
 "ys" = (
@@ -663,7 +667,7 @@
 /obj/effect/decal/strata_decals/grime/grime4{
 	dir = 8
 	},
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/structure/pipes/standard/simple/hidden/dark{
 	dir = 9
 	},
@@ -677,7 +681,9 @@
 	},
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/landmark/monkey_spawn,
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/hybrisa/tile/tilewhite,
 /area/template_noop)
 "Et" = (
@@ -713,7 +719,9 @@
 	},
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/landmark/monkey_spawn,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/effect/decal/strata_decals/grime/grime3{
 	dir = 8
 	},
@@ -761,15 +769,15 @@
 /obj/effect/decal/cleanable/blood/drip{
 	icon_state = "2"
 	},
-/obj/item/ammo_casing/bullet,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /turf/open/floor/hybrisa/tile/tilebeige,
 /area/template_noop)
 "IU" = (
 /obj/effect/decal/strata_decals/grime/grime4{
 	dir = 4
 	},
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/structure/pipes/standard/simple/hidden/dark{
 	dir = 9
 	},
@@ -787,7 +795,9 @@
 	pixel_x = 1;
 	pixel_y = -1
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/hybrisa/tile/tilebeige,
 /area/template_noop)
 "Jp" = (
@@ -891,7 +901,7 @@
 /area/template_noop)
 "ON" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/drip{
 	icon_state = "3"
 	},
@@ -923,7 +933,7 @@
 /obj/effect/decal/hybrisa/dirt,
 /obj/effect/decal/strata_decals/grime/grime4,
 /obj/effect/decal/cleanable/blood/xeno,
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/structure/pipes/standard/simple/hidden/dark{
 	dir = 5
 	},
@@ -959,7 +969,9 @@
 	pixel_x = -4;
 	pixel_y = 23
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/pipes/standard/simple/hidden/dark{
 	dir = 5
 	},
@@ -968,7 +980,7 @@
 /area/template_noop)
 "SG" = (
 /obj/effect/decal/hybrisa/dirt,
-/obj/item/ammo_casing/bullet,
+/obj/effect/decal/cleanable/ammo_casing/bullet,
 /obj/effect/decal/cleanable/blood/drip{
 	pixel_x = 10;
 	pixel_y = 21
@@ -998,7 +1010,9 @@
 	pixel_y = 4;
 	pixel_x = -5
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/hybrisa/tile/tilebeige,
 /area/template_noop)
 "Td" = (
@@ -1046,7 +1060,9 @@
 	name = "Storm Shutters";
 	pixel_x = 27
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/hybrisa/tile/tilebeige,
 /area/template_noop)
 "XV" = (

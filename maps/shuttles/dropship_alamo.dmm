@@ -116,7 +116,9 @@
 /area/shuttle/drop1/sulaco)
 "jz" = (
 /obj/structure/shuttle/part/dropship1/transparent/middle_right_wing,
-/obj/structure/machinery/light/dropship/green/east,
+/obj/structure/machinery/light/dropship/green{
+	dir = 4
+	},
 /turf/template_noop,
 /area/shuttle/drop1/sulaco)
 "mb" = (
@@ -155,7 +157,9 @@
 /area/shuttle/drop1/sulaco)
 "oW" = (
 /obj/structure/shuttle/part/dropship1/transparent/middle_left_wing,
-/obj/structure/machinery/light/dropship/red/west,
+/obj/structure/machinery/light/dropship/red{
+	dir = 8
+	},
 /turf/template_noop,
 /area/shuttle/drop1/sulaco)
 "po" = (
@@ -419,7 +423,9 @@
 /area/shuttle/drop1/sulaco)
 "Me" = (
 /obj/structure/shuttle/part/dropship1/left_inner_wing_connector,
-/obj/structure/machinery/light/dropship/blue/east,
+/obj/structure/machinery/light/dropship/blue{
+	dir = 4
+	},
 /turf/template_noop,
 /area/shuttle/drop1/sulaco)
 "MP" = (
@@ -448,6 +454,7 @@
 	},
 /area/shuttle/drop1/sulaco)
 "OU" = (
+/obj/effect/attach_point/computer/dropship1,
 /obj/item/device/radio/intercom/alamo{
 	pixel_y = 24
 	},
@@ -494,7 +501,9 @@
 /area/shuttle/drop1/sulaco)
 "Ta" = (
 /obj/structure/shuttle/part/dropship1/right_inner_wing_connector,
-/obj/structure/machinery/light/dropship/blue/west,
+/obj/structure/machinery/light/dropship/blue{
+	dir = 8
+	},
 /turf/template_noop,
 /area/shuttle/drop1/sulaco)
 "Te" = (

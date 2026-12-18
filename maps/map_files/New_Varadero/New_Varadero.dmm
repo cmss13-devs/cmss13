@@ -349,6 +349,7 @@
 /turf/open/floor/shiva/yellowfull/west,
 /area/varadero/interior/comms1)
 "abk" = (
+/obj/effect/landmark/static_comms/net_survivor,
 /obj/effect/landmark/static_comms/net_one,
 /turf/open/floor/platebot,
 /area/varadero/interior/comms1)
@@ -380,6 +381,10 @@
 "abs" = (
 /turf/open_space,
 /area/sky/level4)
+"abt" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/central)
 "abu" = (
 /obj/item/stack/sheet/wood,
 /obj/item/shard{
@@ -401,6 +406,56 @@
 /obj/structure/machinery/cryopod/joe/weyland/alt,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/north)
+"aby" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/central)
+"abz" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/grass/grass1/weedable,
+/area/varadero/interior_protected/caves/central)
+"abA" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/swcaves)
+"abB" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/swcaves)
+"abC" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior_protected/maintenance/south)
+"abD" = (
+/obj/item/device/flashlight/lamp/tripod,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/swcaves)
+"abE" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/central)
+"abF" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/gm/grass/grass1/weedable,
+/area/varadero/interior_protected/caves/central)
+"abG" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/grass/grass1/weedable,
+/area/varadero/interior_protected/caves/central)
+"abH" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/maintenance/south)
+"abI" = (
+/obj/structure/prop/rock/brown,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/central)
+"abJ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior_protected/maintenance/south)
 "abK" = (
 /obj/structure/barricade/handrail/wire{
 	dir = 4
@@ -411,15 +466,470 @@
 /obj/item/device/flashlight/lamp/tripod,
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/caves/swcaves)
+"abM" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/maintenance/south)
+"abN" = (
+/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior_protected/maintenance/south)
+"abO" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/interior_protected/caves/swcaves)
+"abP" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/gm/dirt,
+/area/varadero/interior_protected/caves/swcaves)
+"abQ" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves)
+"abR" = (
+/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/central)
+"abS" = (
+/obj/structure/prop/rock/brown,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/central)
+"abT" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior_protected/maintenance/south)
+"abU" = (
+/obj/structure/flora/bush/ausbushes/var3/fullgrass,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/central)
+"abV" = (
+/obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/grass/grass1/weedable,
+/area/varadero/interior_protected/caves/central)
+"abW" = (
+/obj/structure/blocker/forcefield/multitile_vehicles,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/grass/grass1/weedable,
+/area/varadero/interior_protected/caves/central)
+"abX" = (
+/obj/structure/flora/bush/ausbushes/var3/fernybush,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/central)
+"abY" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior/caves/east)
+"abZ" = (
+/obj/structure/prop/rock/brown,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior/caves/east)
+"aca" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/decal/cleanable/blood/oil/streak,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior_protected/maintenance/south)
+"acb" = (
+/obj/structure/blocker/forcefield/multitile_vehicles,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior_protected/maintenance/south)
+"acc" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/digsite)
+"acd" = (
+/obj/structure/closet,
+/turf/open/floor/shiva/greenfull/west,
+/area/varadero/interior/hall_SE)
+"ace" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/gm/dirt,
+/area/varadero/interior_protected/caves/digsite)
+"acf" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/digsite)
+"acg" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/interior/caves/east)
+"ach" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/exterior/monsoon)
+"aci" = (
+/obj/structure/prop/invuln/overhead_pipe{
+	dir = 4;
+	pixel_x = 12;
+	pixel_y = 13
+	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior_protected/maintenance/south)
+"acj" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/interior_protected/caves)
+"ack" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves/swcaves)
+"acl" = (
+/obj/structure/prop/rock/brown,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior_protected/caves)
+"acm" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior_protected/maintenance/south)
+"acn" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/shiva/snow_mat,
+/area/varadero/interior/security)
+"aco" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior_protected/caves)
+"acp" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/security)
+"acq" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/security)
+"acr" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/maintenance/security/south)
+"acs" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/maintenance/security/south)
+"act" = (
+/obj/structure/pipes/standard/manifold/hidden/green{
+	dir = 1
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/security)
+"acu" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/exterior/monsoon)
+"acv" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/shiva,
+/area/varadero/interior/disposals)
+"acw" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/security)
+"acx" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/shiva/yellow/north,
+/area/varadero/interior/hall_SE)
+"acy" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/security)
+"acz" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/caves/east)
+"acA" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/hall_NW)
+"acB" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/hall_SE)
+"acC" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/hall_SE)
+"acD" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/hall_NW)
+"acE" = (
+/obj/structure/pipes/vents/pump{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/security)
+"acF" = (
+/obj/effect/landmark/lv624/fog_blocker{
+	time_to_dispel = 25000
+	},
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/exterior/monsoon)
+"acG" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/caves/north_research)
+"acH" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/research)
+"acI" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/exterior/monsoon)
+"acJ" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/structure/disposalpipe/segment,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/hall_SE)
+"acK" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior/caves/north_research)
+"acL" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/shiva/red/west,
+/area/varadero/interior/security)
+"acM" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/shiva/red/west,
+/area/varadero/interior/security)
+"acN" = (
+/obj/effect/landmark/static_comms/net_survivor,
+/turf/open/floor/shiva/blue,
+/area/varadero/interior/administration)
 "acO" = (
 /obj/structure/surface/table/reinforced/prison,
 /obj/item/storage/box/beakers,
 /obj/item/reagent_container/glass/beaker/bluespace,
 /turf/open/floor/shiva/multi_tiles/southeast,
 /area/varadero/interior/medical)
+"acP" = (
+/obj/item/tool/warning_cone,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/exterior/monsoon)
+"acQ" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/structure/disposalpipe/junction,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/hall_SE)
+"acR" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/security)
+"acS" = (
+/obj/structure/pipes/standard/manifold/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/security)
+"acT" = (
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/maintenance/security/south)
+"acU" = (
+/obj/effect/overlay/palmtree_r,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/exterior/monsoon)
+"acV" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/maintenance)
+"acW" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/administration)
+"acX" = (
+/obj/structure/pipes/vents/pump,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
+/turf/open/floor/carpet,
+/area/varadero/interior/security)
+"acY" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
+/turf/open/floor/wood,
+/area/varadero/interior/security)
+"acZ" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/wood,
+/area/varadero/interior/security)
+"ada" = (
+/obj/structure/flora/bush/ausbushes/var3/sparsegrass{
+	icon_state = "sparsegrass_3"
+	},
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/exterior/monsoon)
+"adb" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/shiva/wred,
+/area/varadero/interior/medical)
+"adc" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/maintenance/security/north)
+"add" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/maintenance)
+"ade" = (
+/obj/structure/flora/bush/ausbushes/var3/fullgrass,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior/caves/east)
+"adf" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior/maintenance)
+"adg" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/hall_NW)
+"adh" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt/desert1,
+/area/varadero/exterior/monsoon)
+"adi" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/medical)
+"adj" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/maintenance)
+"adk" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/special_gear,
+/turf/open/floor/wood,
+/area/varadero/interior/court)
+"adl" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/structure/disposalpipe/segment,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/hall_N)
+"adm" = (
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/medical)
+"adn" = (
+/obj/effect/landmark/static_comms/net_survivor,
+/turf/open/auto_turf/sand_white/layer1,
+/area/varadero/interior/caves/north_research)
+"ado" = (
+/obj/structure/closet,
+/turf/open/floor/shiva/yellow,
+/area/varadero/interior/electrical)
+"adp" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/comms2)
+"adq" = (
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/structure/pipes/standard/simple/hidden/green{
+	dir = 4
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/hall_N)
+"adr" = (
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
+/turf/open/gm/dirt,
+/area/varadero/exterior/eastbeach)
+"ads" = (
+/obj/effect/landmark/static_comms/net_survivor,
+/turf/open/floor/carpet,
+/area/varadero/interior/library)
+"adt" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/cargo)
+"adu" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/hall_N)
+"adv" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/exterior/comms4)
 "adw" = (
 /turf/closed/wall/r_wall,
 /area/varadero/interior/cargo)
+"adx" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/maintenance/north)
+"ady" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/shiva/floor3,
+/area/varadero/interior/cargo)
+"adz" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/shiva/yellow/west,
+/area/varadero/interior/cargo)
+"adA" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/shiva/multi_tiles,
+/area/varadero/interior/cargo)
+"adB" = (
+/obj/structure/platform/metal/kutjevo_smooth{
+	climb_delay = 1
+	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/exterior/comms4)
 "adC" = (
 /obj/item/clipboard{
 	pixel_x = 4;
@@ -427,6 +937,39 @@
 	},
 /turf/open/floor/carpet,
 /area/varadero/interior/research)
+"adD" = (
+/obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/shiva/north,
+/area/varadero/interior/cargo)
+"adE" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/shiva/north,
+/area/varadero/interior/cargo)
+"adF" = (
+/obj/structure/closet,
+/turf/open/floor/plating/icefloor/asteroidplating,
+/area/varadero/interior/maintenance/north)
+"adG" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/freezerfloor,
+/area/varadero/interior/cargo)
+"adH" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
+/turf/open/floor/asteroidfloor/north,
+/area/varadero/interior/cargo)
+"adI" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Pontoon Dock"
+	},
+/turf/open_space,
+/area/sky)
+"adJ" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Palm Airfield"
+	},
+/turf/open_space,
+/area/sky)
 "adR" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/shiva/multi_tiles/north,
@@ -452,13 +995,15 @@
 	},
 /area/varadero/interior/hall_N)
 "afi" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/closet/l3closet/scientist,
 /obj/effect/landmark/objective_landmark/medium,
 /turf/open/floor/shiva/purplefull/west,
 /area/varadero/interior/research)
 "afx" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/prop/invuln/lattice_prop{
 	icon_state = "lattice8";
 	pixel_x = 16;
@@ -618,7 +1163,9 @@
 	icon_state = "chestdrawer";
 	pixel_x = 8
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/landmark/objective_landmark/medium,
 /turf/open/floor/wood,
 /area/varadero/interior/bunks)
@@ -672,7 +1219,9 @@
 /area/varadero/interior/hall_N)
 "anx" = (
 /obj/structure/girder/displaced,
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "anA" = (
@@ -718,11 +1267,15 @@
 /area/varadero/interior/security)
 "apY" = (
 /obj/structure/reagent_dispensers/tank/fuel,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/hall_SE)
 "aqb" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/snow_mat/east,
 /area/varadero/interior/security)
 "aqh" = (
@@ -750,7 +1303,9 @@
 /turf/open/gm/coast/beachcorner/south_east,
 /area/varadero/exterior/pontoon_beach)
 "aqw" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "aqO" = (
@@ -965,14 +1520,10 @@
 	},
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/exterior/pool)
-"aAX" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: Palm Airfield"
-	},
-/turf/open/gm/dirt,
-/area/varadero/exterior/lz2_near)
 "aAY" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "aBp" = (
@@ -1063,7 +1614,9 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/cargo)
 "aDF" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/shiva/yellow/west,
 /area/varadero/interior/cargo)
 "aDQ" = (
@@ -1201,7 +1754,9 @@
 /area/varadero/interior/chapel)
 "aGX" = (
 /obj/structure/closet/firecloset/full,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/machinery/alarm{
 	dir = 4;
 	pixel_x = -24
@@ -1344,7 +1899,9 @@
 /area/varadero/interior/medical)
 "aMN" = (
 /obj/effect/landmark/structure_spawner/setup/distress/xeno_weed_node,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/effect/landmark/xeno_spawn,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/maintenance/south)
@@ -1559,7 +2116,9 @@
 /turf/open/floor/plating/icefloor/warnplate/north,
 /area/varadero/interior/maintenance/north)
 "aVt" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/structure/bookcase{
 	density = 0;
 	icon_state = "book-3"
@@ -1573,7 +2132,9 @@
 	pixel_x = -3;
 	pixel_y = 7
 	},
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/blue/north,
 /area/varadero/interior/technical_storage)
 "aVQ" = (
@@ -1604,7 +2165,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/pontoon_beach)
 "aXm" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "aXn" = (
@@ -1661,7 +2224,7 @@
 	layer = 3.5;
 	pixel_y = 13
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/multi_tiles/west,
 /area/varadero/interior/medical)
 "aZv" = (
@@ -1682,7 +2245,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/maintenance/south)
 "bag" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/effect/landmark/monkey_spawn,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/research)
@@ -1706,6 +2271,7 @@
 /obj/structure/closet/crate/secure,
 /obj/effect/landmark/objective_landmark/close,
 /obj/item/trash/wy_chips_pepper,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/cargo)
 "bbt" = (
@@ -1772,6 +2338,7 @@
 /obj/structure/barricade/wooden{
 	dir = 8
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "bdH" = (
@@ -1799,7 +2366,9 @@
 	icon_state = "chestdrawer";
 	pixel_x = -8
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/decal/strata_decals/grime/grime3{
 	dir = 4
 	},
@@ -1823,7 +2392,9 @@
 /turf/open/gm/coast/beachcorner/north_east,
 /area/varadero/exterior/lz2_near)
 "beM" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/filingcabinet/security,
 /obj/effect/landmark/objective_landmark/far,
 /turf/open/floor/shiva/red/east,
@@ -2199,7 +2770,7 @@
 /turf/open/floor/shiva/multi_tiles,
 /area/varadero/interior/hall_SE)
 "buH" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/greenfull/west,
 /area/varadero/interior/hall_SE)
 "bvE" = (
@@ -2280,7 +2851,7 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/research)
 "bzf" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/shiva/snow_mat/north,
 /area/varadero/interior/maintenance)
 "bzn" = (
@@ -2379,7 +2950,9 @@
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/exterior/lz2_near)
 "bDC" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/north)
 "bEj" = (
@@ -2412,7 +2985,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/caves/digsite)
 "bFV" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/structure/surface/rack,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/cargo)
@@ -2570,7 +3145,9 @@
 /obj/structure/platform/metal/kutjevo_smooth/north{
 	climb_delay = 1
 	},
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/largecrate/random,
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/interior/cargo)
@@ -2768,7 +3345,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/caves/central)
 "bVq" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/redfull,
 /area/varadero/interior/medical)
 "bVu" = (
@@ -2834,7 +3413,7 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior/maintenance)
 "bZg" = (
@@ -3000,7 +3579,9 @@
 /area/varadero/exterior/farocean)
 "cgb" = (
 /obj/structure/machinery/cm_vending/sorted/tech/tool_storage,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/yellow/north,
 /area/varadero/interior/technical_storage)
 "cgj" = (
@@ -3196,7 +3777,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/lz1_near)
 "cmL" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/north)
 "cmU" = (
@@ -3291,7 +3874,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/lz1_near)
 "cqB" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/pipes/vents/pump{
 	dir = 4
 	},
@@ -3382,7 +3967,9 @@
 	pixel_x = 16;
 	pixel_y = -8
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/green/west,
 /area/varadero/interior/mess)
 "cvX" = (
@@ -3469,11 +4056,13 @@
 /area/varadero/exterior/lz2_near)
 "cyP" = (
 /obj/structure/pipes/standard/simple/hidden/green,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "cyT" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/structure/prop/invuln/lattice_prop{
 	icon_state = "lattice1";
 	pixel_x = -16;
@@ -3526,7 +4115,9 @@
 /turf/open/slippery/hull/dir/southwest,
 /area/sky)
 "cDc" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/maintenance/south)
 "cDm" = (
@@ -3600,7 +4191,9 @@
 /turf/open/floor/shiva/green,
 /area/varadero/interior/mess)
 "cGx" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/machinery/r_n_d/protolathe,
 /turf/open/floor/shiva/purple/west,
 /area/varadero/interior/research)
@@ -3635,7 +4228,9 @@
 /area/varadero/interior/records)
 "cHf" = (
 /obj/structure/filingcabinet,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/shiva/red/west,
 /area/varadero/interior/security)
 "cHl" = (
@@ -3744,7 +4339,9 @@
 	dir = 4;
 	icon_state = "chair"
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/greenfull/west,
 /area/varadero/interior/hall_SE)
 "cLX" = (
@@ -3822,7 +4419,9 @@
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/exterior/pontoon_beach)
 "cNF" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/hall_SE)
 "cNJ" = (
@@ -3901,7 +4500,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/lz1_near)
 "cRZ" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/comms2)
 "cSa" = (
@@ -3941,7 +4542,9 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/morgue)
 "cTr" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
@@ -4006,7 +4609,9 @@
 	pixel_x = 12;
 	pixel_y = 13
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/prop/invuln/pipe_water,
 /turf/open/floor/shiva/snow_mat/west,
 /area/varadero/interior/maintenance)
@@ -4078,7 +4683,9 @@
 /turf/closed/wall/r_wall/unmeltable,
 /area/varadero/interior/oob)
 "cZZ" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "dad" = (
@@ -4201,7 +4808,9 @@
 	dir = 8;
 	pixel_x = 24
 	},
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/shiva/north,
 /area/varadero/interior/morgue)
 "dgq" = (
@@ -4292,7 +4901,9 @@
 	pixel_x = -3;
 	pixel_y = -1
 	},
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/machinery/alarm{
 	pixel_y = 24
 	},
@@ -4427,6 +5038,7 @@
 /area/varadero/interior/security)
 "dnW" = (
 /obj/structure/pipes/standard/manifold/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/shiva/wredfull,
 /area/varadero/interior/medical)
 "doa" = (
@@ -4626,7 +5238,9 @@
 /turf/open/gm/dirt,
 /area/varadero/interior/caves/north_research)
 "dxV" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /obj/structure/barricade/wooden,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/north)
@@ -4737,7 +5351,9 @@
 /area/varadero/interior_protected/caves)
 "dGR" = (
 /obj/structure/toilet,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/white,
 /area/varadero/interior/toilets)
@@ -4793,7 +5409,9 @@
 /area/varadero/interior/electrical)
 "dIK" = (
 /obj/structure/largecrate/random,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/maintenance/south)
 "dJX" = (
@@ -4835,7 +5453,9 @@
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/interior/beach_bar)
 "dLn" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "dLA" = (
@@ -4899,7 +5519,9 @@
 /turf/open/floor/shiva/multi_tiles,
 /area/varadero/interior/electrical)
 "dNW" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/surface/table/reinforced/prison,
 /obj/item/folder/black{
 	pixel_x = -7;
@@ -4968,7 +5590,9 @@
 /turf/open/gm/dirt,
 /area/varadero/interior/maintenance/north)
 "dQe" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/greenfull/west,
 /area/varadero/interior/hall_N)
 "dQl" = (
@@ -5007,7 +5631,9 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/bunks)
 "dSA" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/structure/bookcase{
 	density = 0;
 	icon_state = "book-5"
@@ -5071,7 +5697,9 @@
 /obj/structure/machinery/faxmachine{
 	pixel_y = 3
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/wood,
 /area/varadero/interior/administration)
 "dWP" = (
@@ -5135,7 +5763,9 @@
 /turf/open/floor/shiva/purplefull/west,
 /area/varadero/interior/research)
 "dYy" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/redfull/west,
 /area/varadero/interior/hall_SE)
 "dYM" = (
@@ -5151,7 +5781,7 @@
 /turf/open/gm/river/ocean/deep_ocean,
 /area/varadero/exterior/comms4)
 "dYX" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/carpet,
 /area/varadero/interior/library)
 "dZn" = (
@@ -5214,7 +5844,9 @@
 /area/varadero/exterior/lz2_near)
 "ecb" = (
 /obj/structure/machinery/cm_vending/sorted/tech/comp_storage,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/blue/north,
 /area/varadero/interior/technical_storage)
 "ecX" = (
@@ -5290,7 +5922,9 @@
 /turf/open/floor/plating,
 /area/varadero/interior/hall_N)
 "egH" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/bookcase{
 	density = 0;
 	icon_state = "book-3"
@@ -5508,13 +6142,16 @@
 /turf/open/floor/shiva/purplefull/west,
 /area/varadero/interior/research)
 "eqn" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/white,
 /area/varadero/interior/toilets)
 "eqB" = (
 /obj/structure/bed/chair{
 	dir = 8
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/security)
 "eqT" = (
@@ -5573,7 +6210,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/caves)
 "esO" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/wood,
 /area/varadero/interior/library)
 "etf" = (
@@ -5625,7 +6264,7 @@
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/exterior/lz1_near)
 "euM" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/green/north,
 /area/varadero/interior/hall_N)
 "evV" = (
@@ -5881,7 +6520,9 @@
 /area/varadero/interior/comms3)
 "eGd" = (
 /obj/structure/machinery/power/power_generator/reactor/colony,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/electrical)
 "eGq" = (
@@ -5947,7 +6588,9 @@
 /turf/open/floor/shiva/wred/east,
 /area/varadero/interior/medical)
 "eJD" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "eJI" = (
@@ -6087,7 +6730,9 @@
 /turf/open/floor/carpet,
 /area/varadero/interior/chapel)
 "ePB" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/green,
 /area/varadero/interior/hall_N)
 "eQm" = (
@@ -6238,6 +6883,7 @@
 	dir = 4;
 	icon_state = "pipe-c"
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/shiva/multi_tiles,
 /area/varadero/interior/hall_SE)
 "eVW" = (
@@ -6332,7 +6978,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/caves/swcaves)
 "faP" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_22";
 	pixel_y = 8
@@ -6506,7 +7154,9 @@
 /area/varadero/interior/laundry)
 "ffk" = (
 /obj/structure/bed/chair,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/medical)
 "ffx" = (
@@ -6688,7 +7338,9 @@
 /turf/open/floor/shiva/blue,
 /area/varadero/interior/hall_SE)
 "fkF" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "fkM" = (
@@ -6840,7 +7492,9 @@
 /area/varadero/interior/records)
 "fqs" = (
 /obj/structure/pipes/standard/simple/hidden/green,
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance)
 "fqu" = (
@@ -6866,7 +7520,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 8
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/red,
 /area/varadero/interior/security)
 "frQ" = (
@@ -6950,14 +7604,18 @@
 /area/varadero/interior/hall_SE)
 "fvV" = (
 /obj/structure/largecrate/random/barrel/green,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/exterior/eastbeach)
 "fwo" = (
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/exterior/lz1_near)
 "fwt" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/structure/bed/chair/office/dark{
 	dir = 1;
 	pixel_x = -5;
@@ -7011,7 +7669,7 @@
 	dir = 4
 	},
 /obj/effect/decal/cleanable/blood,
-/obj/item/ammo_casing/shell{
+/obj/effect/decal/cleanable/ammo_casing/shell{
 	icon_state = "cartridge_1_1"
 	},
 /turf/open/floor/shiva/redfull,
@@ -7089,11 +7747,15 @@
 /area/varadero/interior_protected/caves/digsite)
 "fCB" = (
 /obj/structure/machinery/constructable_frame,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/yellow/north,
 /area/varadero/interior/electrical)
 "fDB" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/yellow/east,
 /area/varadero/interior/cargo)
 "fDH" = (
@@ -7130,7 +7792,9 @@
 "fER" = (
 /obj/structure/disposalpipe/segment,
 /obj/structure/pipes/standard/simple/hidden/green,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/red/east,
 /area/varadero/interior/security)
 "fEZ" = (
@@ -7272,7 +7936,9 @@
 	pixel_x = -16;
 	pixel_y = 24
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/green/east,
 /area/varadero/interior/hall_SE)
 "fJw" = (
@@ -7486,7 +8152,7 @@
 /turf/open/floor/shiva/multi_tiles,
 /area/varadero/interior/maintenance/north)
 "fUs" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/gm/grass/grass1/weedable,
 /area/varadero/interior/caves/north_research)
 "fUC" = (
@@ -7515,7 +8181,9 @@
 /turf/open/floor/shiva/purple/southeast,
 /area/varadero/interior/research)
 "fUZ" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/yellow/northwest,
 /area/varadero/interior/disposals)
 "fVo" = (
@@ -7554,7 +8222,9 @@
 /turf/open/floor/shiva/purple/southeast,
 /area/varadero/interior/research)
 "fWr" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/purple/east,
 /area/varadero/interior/hall_NW)
 "fWz" = (
@@ -7628,6 +8298,7 @@
 /turf/open/floor/shiva/yellowfull/west,
 /area/varadero/interior/disposals)
 "fYQ" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/shiva/snow_mat/west,
 /area/varadero/interior/medical)
 "fZe" = (
@@ -7661,6 +8332,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/shiva/greenfull/west,
 /area/varadero/interior/medical)
 "fZP" = (
@@ -7866,7 +8538,9 @@
 /obj/structure/platform/metal/kutjevo_smooth/north{
 	climb_delay = 1
 	},
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/interior/cargo)
 "giN" = (
@@ -8149,7 +8823,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/exterior/lz1_near)
 "gvE" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/green/west,
 /area/varadero/interior/hall_SE)
 "gvF" = (
@@ -8189,7 +8865,7 @@
 /obj/structure/surface/rack,
 /obj/item/storage/pouch/sling,
 /obj/effect/landmark/objective_landmark/science,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/medical)
 "gxa" = (
@@ -8255,7 +8931,9 @@
 	pixel_x = 5;
 	pixel_y = 8
 	},
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/item/clothing/mask/cigarette/ucigarette{
 	pixel_x = -5;
 	pixel_y = 2
@@ -8285,7 +8963,9 @@
 /obj/structure/bed/chair{
 	dir = 4
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/yellow/west,
 /area/varadero/interior/cargo)
 "gAK" = (
@@ -8347,11 +9027,13 @@
 /turf/open/gm/grass/grass1/weedable,
 /area/varadero/interior_protected/caves/central)
 "gCi" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/blue,
 /area/varadero/interior/hall_SE)
 "gCH" = (
-/obj/item/ammo_casing{
+/obj/effect/decal/cleanable/ammo_casing/bullet{
 	dir = 6;
 	icon_state = "casing_5"
 	},
@@ -8375,7 +9057,7 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/pontoon_beach)
 "gEy" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/item/tool/wirecutters/clippers,
 /turf/open/floor/shiva/purple/southwest,
 /area/varadero/interior/research)
@@ -8448,7 +9130,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/caves/digsite)
 "gHH" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/greenfull/west,
 /area/varadero/interior/hall_SE)
 "gHJ" = (
@@ -8501,7 +9185,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/oob)
 "gKn" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/decal/warning_stripes/asteroid{
 	icon_state = "warning_s"
 	},
@@ -8518,7 +9204,9 @@
 /turf/open/slippery/hull/dir/northeast,
 /area/sky)
 "gLo" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/maintenance/south)
 "gLw" = (
@@ -8616,7 +9304,7 @@
 	dir = 8
 	},
 /obj/effect/decal/cleanable/blood/drip,
-/obj/item/ammo_casing/shell{
+/obj/effect/decal/cleanable/ammo_casing/shell{
 	icon_state = "cartridge_3_1"
 	},
 /turf/open/floor/shiva/wredfull,
@@ -8658,11 +9346,13 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance)
 "gSC" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance)
 "gSE" = (
@@ -8753,7 +9443,9 @@
 /turf/open/floor/shiva/yellowfull/west,
 /area/varadero/interior/electrical)
 "gXO" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/yellow/east,
 /area/varadero/interior/comms3)
 "gYg" = (
@@ -8814,6 +9506,7 @@
 /obj/structure/pipes/vents/pump{
 	dir = 4
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/shiva/wred,
 /area/varadero/interior/medical)
 "haR" = (
@@ -8977,7 +9670,9 @@
 /turf/open/floor/shiva/multi_tiles,
 /area/varadero/interior/records)
 "hic" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/yellow/north,
 /area/varadero/interior/cargo)
 "hij" = (
@@ -9069,7 +9764,7 @@
 /turf/open/gm/dirt/desert_dug,
 /area/varadero/exterior/lz2_near)
 "hmm" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/surface/table,
 /obj/item/device/cassette_tape/pop2{
 	pixel_x = 5;
@@ -9201,7 +9896,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "htU" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/filingcabinet{
 	density = 0;
 	icon_state = "chestdrawer";
@@ -9216,7 +9913,9 @@
 /turf/open/floor/wood,
 /area/varadero/interior/records)
 "huf" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/exterior/comms4)
 "hus" = (
@@ -9241,7 +9940,9 @@
 /turf/closed/wall/r_wall/unmeltable,
 /area/varadero/interior/oob)
 "hvh" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/machinery/disposal,
 /obj/structure/disposalpipe/trunk{
 	dir = 4
@@ -9259,7 +9960,9 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior/maintenance/security/north)
 "hwE" = (
@@ -9358,11 +10061,6 @@
 /obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/comms2)
-"hzj" = (
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_door,
-/obj/effect/landmark/structure_spawner/setup/distress/xeno_door,
-/turf/open/auto_turf/sand_white/layer1,
-/area/varadero/interior/maintenance/security/south)
 "hzm" = (
 /turf/open/floor/shiva/red/east,
 /area/varadero/interior/security)
@@ -9668,7 +10366,7 @@
 /turf/open/gm/coast/beachcorner/north_east,
 /area/varadero/exterior/eastbeach)
 "hMV" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/red/east,
 /area/varadero/interior/medical)
 "hNb" = (
@@ -9999,7 +10697,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/pontoon_beach)
 "iby" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/machinery/chem_dispenser,
 /turf/open/floor/shiva/multi_tiles,
 /area/varadero/interior/medical)
@@ -10084,7 +10784,7 @@
 /turf/open/floor/wood,
 /area/varadero/interior/security)
 "iet" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/wood,
 /area/varadero/interior/library)
 "ieu" = (
@@ -10332,7 +11032,9 @@
 "iqv" = (
 /obj/structure/surface/rack,
 /obj/effect/spawner/random/tool,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/cargo)
 "iqW" = (
@@ -10466,7 +11168,9 @@
 	icon_state = "chestdrawer";
 	pixel_x = 8
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/item/reagent_container/food/drinks/bottle/sake{
 	layer = 3.1;
 	pixel_x = -5;
@@ -10630,7 +11334,9 @@
 /obj/structure/platform/metal/kutjevo_smooth/east{
 	climb_delay = 1
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/interior/cargo)
 "iCy" = (
@@ -10667,7 +11373,9 @@
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/machinery/cm_vending/sorted/boozeomat,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/wood,
 /area/varadero/interior/beach_bar)
 "iEO" = (
@@ -10904,7 +11612,7 @@
 /turf/open/floor/shiva/red/west,
 /area/varadero/interior/security)
 "iNA" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "iNE" = (
@@ -11108,7 +11816,9 @@
 	icon_state = "chestdrawer";
 	pixel_x = -8
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/item/storage/pill_bottle/bicaridine/skillless{
 	pixel_x = 6
 	},
@@ -11138,7 +11848,9 @@
 /area/varadero/interior/oob)
 "iUx" = (
 /obj/structure/machinery/constructable_frame,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/yellow/west,
 /area/varadero/interior/cargo)
 "iUH" = (
@@ -11163,7 +11875,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/lz1_near)
 "iVi" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/surface/rack,
 /obj/item/tool/wrench,
 /turf/open/floor/plating/icefloor/asteroidplating,
@@ -11200,7 +11914,7 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/monsoon)
 "iWE" = (
-/obj/item/ammo_casing/shell{
+/obj/effect/decal/cleanable/ammo_casing/shell{
 	icon_state = "cartridge_10"
 	},
 /obj/effect/landmark/corpsespawner/miner,
@@ -11233,7 +11947,9 @@
 /turf/open/floor/prison/chapel_carpet/doubleside/north,
 /area/varadero/interior/chapel)
 "iYb" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/largecrate/random/mini/med{
 	pixel_x = -10;
 	pixel_y = 15
@@ -11361,7 +12077,9 @@
 /area/varadero/interior_protected/caves/central)
 "jdn" = (
 /obj/structure/surface/rack,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "jek" = (
@@ -11428,6 +12146,7 @@
 /area/varadero/interior/security)
 "jhv" = (
 /obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/shiva/snow_mat/east,
 /area/varadero/interior/security)
 "jhK" = (
@@ -11559,7 +12278,7 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/purple/north,
 /area/varadero/interior/research)
 "jnA" = (
@@ -11693,7 +12412,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/eastbeach)
 "jsO" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/machinery/vending/cola,
 /turf/open/floor/shiva/green/east,
 /area/varadero/interior/hall_SE)
@@ -11773,7 +12494,9 @@
 /area/varadero/interior/records)
 "jvx" = (
 /obj/structure/platform_decoration/metal/kutjevo/north,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/exterior/comms4)
 "jvF" = (
@@ -11846,7 +12569,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/caves)
 "jBl" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/barricade/handrail/wire{
 	layer = 3.1
 	},
@@ -11953,7 +12678,9 @@
 	pixel_x = 16;
 	pixel_y = 24
 	},
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/gm/dirt,
 /area/varadero/exterior/eastbeach)
 "jEZ" = (
@@ -12028,7 +12755,7 @@
 /turf/open/floor/carpet,
 /area/varadero/interior/hall_SE)
 "jHI" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/barricade/handrail/wire{
 	dir = 8;
 	layer = 2.991
@@ -12070,7 +12797,7 @@
 	pixel_x = -9;
 	pixel_y = 13
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/blue,
 /area/varadero/interior/technical_storage)
 "jIK" = (
@@ -12177,7 +12904,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/eastbeach)
 "jNE" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/exterior/eastbeach)
 "jNS" = (
@@ -12263,7 +12992,7 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "jQB" = (
@@ -12429,7 +13158,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/caves/swcaves)
 "jZw" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/structure/pipes/vents/pump,
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_22";
@@ -12442,7 +13173,9 @@
 /turf/open/floor/carpet,
 /area/varadero/interior/chapel)
 "jZF" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/structure/bed/chair/office/dark{
 	dir = 4
 	},
@@ -12558,7 +13291,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/exterior/monsoon)
 "kdV" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/warnplate,
 /area/varadero/interior/maintenance/north)
 "keb" = (
@@ -12712,7 +13447,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "kmb" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/prop/invuln/lattice_prop{
 	icon_state = "lattice4";
 	pixel_x = -16;
@@ -12750,7 +13487,7 @@
 /turf/open/floor/plating/bare_catwalk,
 /area/varadero/exterior/pontoon_beach)
 "knP" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/research)
 "kof" = (
@@ -12774,7 +13511,9 @@
 /turf/open/floor/wood,
 /area/varadero/interior/research)
 "kpN" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "kpS" = (
@@ -12826,7 +13565,9 @@
 /turf/open/floor/shiva/red,
 /area/varadero/interior/security)
 "ksf" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/bed/chair/comfy/beige{
 	dir = 8
 	},
@@ -13116,7 +13857,9 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/medical)
 "kDH" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/multi_tiles,
 /area/varadero/interior/medical)
 "kDJ" = (
@@ -13175,6 +13918,7 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/shiva/red/east,
 /area/varadero/interior/medical)
 "kGq" = (
@@ -13221,7 +13965,9 @@
 	icon_state = "chestdrawer";
 	pixel_x = -8
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/wood,
 /area/varadero/interior/bunks)
 "kIz" = (
@@ -13312,7 +14058,9 @@
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/exterior/lz1_near)
 "kME" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/exterior/lz1_near)
 "kMN" = (
@@ -13322,10 +14070,13 @@
 	pixel_x = -32;
 	pixel_y = 32
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/shiva/redcorners/north,
 /area/varadero/interior/security)
 "kMU" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/red,
 /area/varadero/interior/medical)
 "kNa" = (
@@ -13347,11 +14098,15 @@
 /turf/open/floor/white,
 /area/varadero/interior/laundry)
 "kNN" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/research)
 "kOS" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/reagent_dispensers/tank/fuel,
 /turf/open/floor/shiva/yellow/west,
 /area/varadero/interior/electrical)
@@ -13459,7 +14214,7 @@
 /turf/open/floor/shiva/wred,
 /area/varadero/interior/medical)
 "kTI" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/white,
 /area/varadero/interior/security)
 "kUj" = (
@@ -13514,7 +14269,7 @@
 /turf/open/floor/shiva/blue,
 /area/varadero/interior/administration)
 "kYn" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/closet/secure_closet/personal,
 /turf/open/floor/shiva/red,
 /area/varadero/interior/security)
@@ -13713,7 +14468,9 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/bunks)
 "lgP" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/green/east,
 /area/varadero/interior/hall_N)
 "lhm" = (
@@ -13891,7 +14648,7 @@
 /turf/open/floor/white,
 /area/varadero/interior/laundry)
 "lpJ" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/bcircuit,
 /area/varadero/interior/maintenance/north)
 "lqa" = (
@@ -14280,7 +15037,7 @@
 /obj/structure/bed/chair{
 	dir = 1
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/green,
 /area/varadero/interior/hall_SE)
 "lIb" = (
@@ -14331,7 +15088,9 @@
 /turf/open/floor/carpet,
 /area/varadero/interior/administration)
 "lJo" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/landmark/objective_landmark/close,
 /obj/structure/surface/rack,
 /turf/open/floor/shiva/wred/southwest,
@@ -14366,6 +15125,7 @@
 	dir = 4
 	},
 /obj/structure/pipes/standard/manifold/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/medical)
 "lLq" = (
@@ -14457,7 +15217,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "lNX" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/green/west,
 /area/varadero/interior/hall_N)
 "lOc" = (
@@ -14521,11 +15283,13 @@
 	pixel_x = 2;
 	pixel_y = 7
 	},
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/shiva/north,
 /area/varadero/interior/morgue)
 "lRz" = (
-/obj/item/ammo_casing{
+/obj/effect/decal/cleanable/ammo_casing/bullet{
 	icon_state = "casing_7_1"
 	},
 /turf/open/floor/carpet,
@@ -14544,7 +15308,9 @@
 /turf/open/floor/interior/plastic/alt,
 /area/varadero/interior/laundry)
 "lTb" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/green/southeast,
 /area/varadero/interior/court)
 "lTg" = (
@@ -14564,7 +15330,9 @@
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/exterior/pontoon_beach)
 "lUe" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance)
 "lUT" = (
@@ -14639,12 +15407,13 @@
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/structure/prop/invuln/lattice_prop{
 	icon_state = "lattice3";
 	pixel_x = 16;
 	pixel_y = 24
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/construction_supplies,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/research)
 "lWJ" = (
@@ -14731,7 +15500,7 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/exterior/lz1_near)
 "lZU" = (
-/obj/item/ammo_casing/shell{
+/obj/effect/decal/cleanable/ammo_casing/shell{
 	dir = 10;
 	icon_state = "bshell_"
 	},
@@ -14763,7 +15532,9 @@
 	dir = 8;
 	icon_state = "chair_alt"
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/blue/east,
 /area/varadero/interior/administration)
 "mbu" = (
@@ -14802,7 +15573,7 @@
 /turf/open/gm/dirt/desert1,
 /area/varadero/exterior/eastbeach)
 "mcr" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/exterior/lz1_near)
 "mcs" = (
@@ -14963,7 +15734,9 @@
 "mkc" = (
 /obj/structure/surface/table/reinforced/prison,
 /obj/structure/machinery/cell_charger,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/effect/landmark/objective_landmark/science,
 /turf/open/floor/shiva/purple/north,
 /area/varadero/interior/research)
@@ -15139,7 +15912,7 @@
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/exterior/lz1_near)
 "mpL" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior/maintenance/north)
 "mqe" = (
@@ -15258,6 +16031,7 @@
 	dir = 4
 	},
 /obj/effect/landmark/corpsespawner/security,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/security)
 "mvi" = (
@@ -15294,7 +16068,7 @@
 /area/varadero/interior/records)
 "mwH" = (
 /obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/item/circuitboard/computer/powermonitor,
 /obj/item/stack/cable_coil/cut{
 	pixel_y = 12
@@ -15410,7 +16184,9 @@
 /area/varadero/interior/cargo)
 "mAm" = (
 /obj/structure/filingcabinet,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/yellow/east,
 /area/varadero/interior/cargo)
 "mAB" = (
@@ -15461,7 +16237,7 @@
 	dir = 8;
 	icon_state = "pipe-c"
 	},
-/obj/item/ammo_casing{
+/obj/effect/decal/cleanable/ammo_casing/bullet{
 	icon_state = "casing_10_1"
 	},
 /turf/open/floor/carpet,
@@ -15503,7 +16279,7 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/exterior/eastbeach)
 "mEs" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/exterior/eastbeach)
 "mEA" = (
@@ -15629,7 +16405,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/pontoon_beach)
 "mNm" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/machinery/colony_floodlight,
 /turf/open/floor/shiva/yellow/north,
 /area/varadero/interior/electrical)
@@ -15640,7 +16418,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/maintenance/south)
 "mOx" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/shiva/bluefull/west,
 /area/varadero/interior/maintenance)
 "mOG" = (
@@ -15772,11 +16552,15 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/lz1_near)
 "mTD" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/wood,
 /area/varadero/interior/hall_SE)
 "mUv" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /obj/structure/lattice,
 /turf/open/gm/dirt,
 /area/varadero/exterior/lz2_near)
@@ -15812,7 +16596,9 @@
 /turf/open/floor/shiva/yellow/west,
 /area/varadero/interior/hall_NW)
 "mVN" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/redfull/west,
 /area/varadero/interior/medical)
 "mVS" = (
@@ -15836,7 +16622,9 @@
 /turf/open/shuttle/elevator,
 /area/varadero/interior/records)
 "mXs" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/blue/east,
 /area/varadero/interior/administration)
 "mXx" = (
@@ -15935,7 +16723,7 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/maintenance/south)
 "ncg" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_22"
 	},
@@ -16024,7 +16812,9 @@
 /area/varadero/interior/hall_N)
 "nfk" = (
 /obj/effect/decal/cleanable/blood/oil,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance)
 "nfv" = (
@@ -16655,7 +17445,9 @@
 /turf/open/floor/shiva/redfull,
 /area/varadero/interior/security)
 "nNz" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/effect/decal/cleanable/blood,
 /turf/open/floor/wood,
 /area/varadero/interior/hall_SE)
@@ -16758,7 +17550,9 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/cargo)
 "nPR" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/largecrate/random/barrel/green,
 /turf/open/floor/shiva/yellow/east,
 /area/varadero/interior/cargo)
@@ -16768,7 +17562,9 @@
 /turf/open/floor/plating,
 /area/varadero/interior/cargo)
 "nQH" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/purple/east,
 /area/varadero/interior/research)
 "nRk" = (
@@ -16944,7 +17740,7 @@
 /turf/open/floor/shiva/purple/east,
 /area/varadero/interior/research)
 "nYy" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/shiva/snow_mat/west,
 /area/varadero/interior/maintenance)
 "nYL" = (
@@ -17024,6 +17820,7 @@
 /turf/open/floor/wood,
 /area/varadero/interior/maintenance/north)
 "oaR" = (
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/wood/wood_broken6,
 /area/varadero/interior/security)
 "obm" = (
@@ -17463,7 +18260,7 @@
 /turf/open/gm/coast/beachcorner2/south_east,
 /area/varadero/exterior/farocean)
 "owk" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /obj/item/storage/toolbox/mechanical{
 	pixel_x = 1;
 	pixel_y = 7
@@ -17608,7 +18405,7 @@
 /obj/structure/toilet{
 	dir = 1
 	},
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/white,
 /area/varadero/interior/toilets)
 "oAC" = (
@@ -17660,7 +18457,9 @@
 /turf/open/floor/shiva/yellowfull/west,
 /area/varadero/interior/cargo)
 "oBG" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/machinery/storm_siren{
 	pixel_y = 5
 	},
@@ -17857,7 +18656,9 @@
 "oKi" = (
 /obj/structure/surface/table/reinforced,
 /obj/effect/landmark/objective_landmark/medium,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/wood,
 /area/varadero/interior/beach_bar)
 "oKo" = (
@@ -17895,7 +18696,9 @@
 /area/varadero/interior_protected/vessel)
 "oKN" = (
 /obj/item/weapon/gun/shotgun/pump,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/red/west,
 /area/varadero/interior/hall_N)
 "oLa" = (
@@ -17909,7 +18712,9 @@
 /turf/closed/wall,
 /area/varadero/interior/cargo)
 "oLW" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/north)
 "oMa" = (
@@ -18025,7 +18830,9 @@
 	icon_state = "hr_kutjevo";
 	name = "support struts"
 	},
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/interior/beach_bar)
 "oTs" = (
@@ -18162,12 +18969,6 @@
 /obj/structure/machinery/vending/snack,
 /turf/open/floor/shiva/red/north,
 /area/varadero/interior/security)
-"oXw" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Pontoon Dock"
-	},
-/turf/open/floor/plating/icefloor,
-/area/varadero/exterior/lz1_near)
 "oXC" = (
 /obj/structure/surface/table,
 /obj/structure/prop/server_equipment/laptop/on{
@@ -18503,7 +19304,9 @@
 /turf/open/floor/wood,
 /area/varadero/interior/court)
 "pkG" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/cargo)
 "pkT" = (
@@ -18587,7 +19390,7 @@
 /turf/open/floor/shiva/multi_tiles,
 /area/varadero/interior/research)
 "pnL" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_22";
 	pixel_y = 8
@@ -18647,6 +19450,7 @@
 /obj/structure/pipes/vents/pump{
 	dir = 4
 	},
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/security)
 "ppU" = (
@@ -18819,7 +19623,9 @@
 /obj/structure/largecrate/random/mini/ammo{
 	pixel_y = 4
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/machinery/cm_vending/sorted/medical/wall_med/limited{
 	pixel_x = -28
 	},
@@ -19186,7 +19992,9 @@
 /area/varadero/interior_protected/caves)
 "pLp" = (
 /obj/effect/decal/cleanable/blood/drip,
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/exterior/lz1_near)
 "pLF" = (
@@ -19200,7 +20008,9 @@
 	dir = 4;
 	pixel_x = -24
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/red/east,
 /area/varadero/interior/administration)
 "pMe" = (
@@ -19227,7 +20037,7 @@
 	pixel_y = 13
 	},
 /obj/item/toy/plush/farwa,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/medical)
 "pMG" = (
@@ -19295,7 +20105,7 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/laundry)
 "pPl" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/asteroidwarning,
 /area/varadero/interior/cargo)
 "pPE" = (
@@ -19382,13 +20192,17 @@
 /turf/open/floor/interior/plastic,
 /area/varadero/interior_protected/caves/makeshift_tent)
 "pSu" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/surface/rack,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "pSD" = (
 /obj/structure/bed/chair,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/hall_NW)
 "pSK" = (
@@ -19406,7 +20220,9 @@
 /turf/open/shuttle/red,
 /area/varadero/interior_protected/vessel)
 "pTg" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/effect/decal/cleanable/blood/gibs,
 /turf/open/floor/wood,
 /area/varadero/interior/maintenance/north)
@@ -19484,7 +20300,9 @@
 /turf/open/floor/shiva/green/southwest,
 /area/varadero/interior/hall_SE)
 "pXL" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/machinery/vending/snack,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/hall_N)
@@ -19940,7 +20758,9 @@
 /turf/open/gm/coast/beachcorner/north_west,
 /area/varadero/exterior/monsoon)
 "qps" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/machinery/alarm{
 	pixel_y = 24
 	},
@@ -19991,7 +20811,9 @@
 /area/sky)
 "qsh" = (
 /obj/structure/closet/secure_closet/security,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/machinery/firealarm{
 	dir = 4;
 	pixel_x = 24
@@ -20151,7 +20973,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/hall_N)
 "qyk" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/surface/table/woodentable,
 /obj/item/ashtray/plastic,
 /obj/item/trash/cigbutt/ucigbutt{
@@ -20244,7 +21068,9 @@
 /turf/open/floor/plating,
 /area/varadero/interior/maintenance/north)
 "qAr" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/snow_mat/east,
 /area/varadero/interior/security)
 "qAy" = (
@@ -20534,7 +21360,7 @@
 /turf/open/shuttle/red,
 /area/varadero/interior_protected/vessel)
 "qMl" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/hall_N)
 "qMr" = (
@@ -20635,7 +21461,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior/maintenance/north)
 "qPk" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/red/northwest,
 /area/varadero/interior/security)
 "qPs" = (
@@ -20753,7 +21581,9 @@
 	icon_state = "pottedplant_22";
 	pixel_y = 8
 	},
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/records)
 "qTE" = (
@@ -21123,7 +21953,9 @@
 /obj/structure/platform/metal/kutjevo_smooth/east{
 	climb_delay = 1
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/surface/rack,
 /obj/item/tool/pickaxe/drill{
 	pixel_y = 4
@@ -21146,7 +21978,9 @@
 /turf/open/floor/shiva/purplefull/west,
 /area/varadero/interior/research)
 "rjH" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
 	},
@@ -21165,7 +21999,9 @@
 /turf/open/floor/wood,
 /area/varadero/interior/beach_bar)
 "rjZ" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/item/ammo_magazine/revolver/cmb,
 /turf/open/floor/shiva/purple,
 /area/varadero/interior/research)
@@ -21313,7 +22149,7 @@
 "rpH" = (
 /obj/structure/surface/table/reinforced/prison,
 /obj/item/storage/box/lights,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/yellow,
 /area/varadero/interior/electrical)
 "rpI" = (
@@ -21329,7 +22165,7 @@
 /turf/open/floor/shiva/blue/north,
 /area/varadero/interior/maintenance)
 "rpT" = (
-/obj/item/ammo_casing/shell{
+/obj/effect/decal/cleanable/ammo_casing/shell{
 	icon_state = "shell_9_1"
 	},
 /turf/open/floor/wood,
@@ -21511,7 +22347,7 @@
 /obj/structure/window/reinforced/tinted{
 	dir = 8
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/redfull/west,
 /area/varadero/interior/security)
 "rwP" = (
@@ -21689,7 +22525,7 @@
 /obj/structure/bed/chair/comfy/orange{
 	dir = 8
 	},
-/obj/item/ammo_casing/shell{
+/obj/effect/decal/cleanable/ammo_casing/shell{
 	icon_state = "cartridge_3_1"
 	},
 /obj/structure/blocker/forcefield/multitile_vehicles,
@@ -21956,7 +22792,9 @@
 "rQe" = (
 /obj/structure/surface/rack,
 /obj/effect/spawner/random/tool,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/machinery/storm_siren{
 	pixel_y = 5
 	},
@@ -22411,7 +23249,9 @@
 /area/varadero/interior/caves/north_research)
 "sfM" = (
 /obj/structure/barricade/handrail/wire,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/yellow/west,
 /area/varadero/interior/cargo)
 "sgk" = (
@@ -22437,7 +23277,9 @@
 	dir = 4
 	},
 /obj/structure/closet/secure_closet/personal/patient,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/barricade/handrail/wire{
 	dir = 8;
 	layer = 2.991
@@ -22454,7 +23296,7 @@
 /turf/closed/wall/r_wall,
 /area/varadero/interior/medical)
 "shG" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/bed/chair{
 	dir = 1
 	},
@@ -22483,7 +23325,9 @@
 /turf/open/floor/carpet,
 /area/varadero/interior/library)
 "sic" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_22";
 	pixel_y = 8
@@ -22531,7 +23375,9 @@
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/exterior/pontoon_beach)
 "sjD" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/yellow,
 /area/varadero/interior/hall_SE)
 "sjR" = (
@@ -22644,7 +23490,9 @@
 /area/varadero/interior/court)
 "sre" = (
 /obj/structure/filingcabinet,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/records)
 "srg" = (
@@ -22747,6 +23595,7 @@
 /obj/structure/barricade/handrail/wire{
 	dir = 4
 	},
+/obj/structure/closet,
 /turf/open/floor/shiva/yellow/north,
 /area/varadero/interior/cargo)
 "suE" = (
@@ -22831,7 +23680,7 @@
 /area/varadero/interior_protected/maintenance/south)
 "swM" = (
 /obj/structure/machinery/power/power_generator/reactor/colony,
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/electrical)
 "swV" = (
@@ -22872,7 +23721,9 @@
 	pixel_y = 5
 	},
 /obj/item/ammo_magazine/pistol/mod88,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/item/ammo_magazine/pistol{
 	pixel_x = -4
 	},
@@ -23017,7 +23868,7 @@
 /turf/open/floor/shiva/yellow/northeast,
 /area/varadero/interior/cargo)
 "sDf" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/yellow,
 /area/varadero/interior/cargo)
 "sDj" = (
@@ -23055,7 +23906,9 @@
 	icon_state = "pointybush_3";
 	pixel_y = 11
 	},
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/research)
 "sDH" = (
@@ -23075,7 +23928,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "sDZ" = (
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/shiva/yellow/east,
 /area/varadero/interior/cargo)
 "sFc" = (
@@ -23307,7 +24162,9 @@
 /turf/open/gm/river/ocean/deep_ocean,
 /area/varadero/exterior/comms4)
 "sNT" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/reagent_dispensers/tank/fuel,
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/interior/maintenance/north)
@@ -23348,7 +24205,9 @@
 	icon_state = "chestdrawer";
 	pixel_x = 8
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/item/storage/pill_bottle/inaprovaline/skillless{
 	pixel_x = -5
 	},
@@ -23426,7 +24285,7 @@
 /turf/open/floor/shiva/yellow/southwest,
 /area/varadero/interior/disposals)
 "sTT" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/closet/toolcloset,
 /turf/open/floor/asteroidfloor/north,
 /area/varadero/exterior/lz1_near)
@@ -23520,7 +24379,9 @@
 /area/varadero/interior/hall_N)
 "tbQ" = (
 /obj/structure/reagent_dispensers/water_cooler,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/blue/north,
 /area/varadero/interior/administration)
 "tcq" = (
@@ -23773,6 +24634,7 @@
 /area/varadero/interior/administration)
 "tlc" = (
 /obj/item/clothing/head/helmet,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/firearms,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "tlq" = (
@@ -23998,7 +24860,7 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/exterior/lz2_near)
 "tuV" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/plating,
 /area/varadero/interior/disposals)
 "tuZ" = (
@@ -24057,14 +24919,18 @@
 	dir = 4
 	},
 /obj/structure/closet/secure_closet/personal/patient,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/barricade/handrail/wire{
 	dir = 4
 	},
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/medical)
 "tzp" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/hall_NW)
 "tzw" = (
@@ -24230,7 +25096,7 @@
 /turf/open/floor/shiva/redfull/west,
 /area/varadero/interior/medical)
 "tKr" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/bed/chair/office/dark{
 	dir = 4
 	},
@@ -24308,7 +25174,9 @@
 	icon_state = "chestdrawer";
 	pixel_x = -8
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/effect/decal/strata_decals/grime/grime3{
 	dir = 4
 	},
@@ -24386,7 +25254,7 @@
 /area/varadero/interior/medical)
 "tQI" = (
 /obj/structure/pipes/standard/simple/hidden/green,
-/obj/item/ammo_casing{
+/obj/effect/decal/cleanable/ammo_casing/cartridge{
 	dir = 8;
 	icon_state = "cartridge_2"
 	},
@@ -24535,7 +25403,9 @@
 	dir = 8
 	},
 /obj/structure/machinery/disposal,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/yellowfull/west,
 /area/varadero/interior/laundry)
 "tXv" = (
@@ -24669,7 +25539,9 @@
 /obj/structure/machinery/firealarm{
 	pixel_y = 24
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/yellowfull/west,
 /area/varadero/interior/cargo)
 "ucv" = (
@@ -24685,6 +25557,7 @@
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/exterior/monsoon)
 "udb" = (
+/obj/effect/landmark/static_comms/net_survivor,
 /obj/effect/landmark/static_comms/net_two,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/north)
@@ -24787,7 +25660,7 @@
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/exterior/farocean)
 "uhD" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/redfull/west,
 /area/varadero/interior/hall_SE)
 "uhV" = (
@@ -24939,6 +25812,7 @@
 /area/varadero/interior/caves/east)
 "uoO" = (
 /obj/structure/pipes/vents/pump,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/security)
 "upb" = (
@@ -25054,7 +25928,9 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/morgue)
 "uul" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/filingcabinet{
 	density = 0;
 	icon_state = "chestdrawer";
@@ -25192,7 +26068,7 @@
 /turf/open/floor/shiva/yellow/north,
 /area/varadero/interior/disposals)
 "uzg" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/hall_SE)
 "uzr" = (
@@ -25451,7 +26327,7 @@
 /turf/open/floor/shiva/yellow/southwest,
 /area/varadero/interior/technical_storage)
 "uMQ" = (
-/obj/item/ammo_casing/shell{
+/obj/effect/decal/cleanable/ammo_casing/shell{
 	icon_state = "cartridge_1_1"
 	},
 /obj/effect/decal/cleanable/blood,
@@ -25502,7 +26378,9 @@
 	pixel_x = -14;
 	pixel_y = 13
 	},
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/snow_mat,
 /area/varadero/interior/maintenance)
 "uOL" = (
@@ -25667,11 +26545,15 @@
 /obj/structure/barricade/wooden{
 	dir = 4
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/wood/wood_broken,
 /area/varadero/interior/beach_bar)
 "uVV" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/green/east,
 /area/varadero/interior/hall_NW)
 "uVY" = (
@@ -25728,7 +26610,7 @@
 /turf/closed/wall,
 /area/varadero/interior/toilets)
 "uXX" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/green,
 /area/varadero/interior/mess)
 "uXZ" = (
@@ -25756,7 +26638,9 @@
 /turf/open/floor/wood,
 /area/varadero/interior/hall_SE)
 "uZa" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/structure/machinery/fuelcell_recycler/full,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/electrical)
@@ -25776,7 +26660,9 @@
 /turf/open/floor/shiva/yellowfull/west,
 /area/varadero/interior/cargo)
 "vaj" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/south)
 "vap" = (
@@ -25855,7 +26741,9 @@
 "vco" = (
 /obj/item/paper_bin,
 /obj/item/tool/pen/blue,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/wood,
 /area/varadero/interior/security)
 "vct" = (
@@ -25960,7 +26848,7 @@
 "vfH" = (
 /obj/structure/surface/table,
 /obj/item/bodybag,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/red/north,
 /area/varadero/interior/morgue)
 "vgu" = (
@@ -25980,7 +26868,9 @@
 /turf/open/floor/shiva,
 /area/varadero/interior/technical_storage)
 "vhb" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/pipes/vents/pump{
 	dir = 4
 	},
@@ -26024,7 +26914,7 @@
 	pixel_x = -14;
 	pixel_y = 14
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/wood,
 /area/varadero/interior/maintenance/north)
 "vio" = (
@@ -26079,7 +26969,9 @@
 /area/varadero/exterior/lz1_near)
 "vjA" = (
 /obj/structure/reagent_dispensers/beerkeg/alt,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/freezerfloor,
 /area/varadero/interior/cargo)
 "vke" = (
@@ -26153,7 +27045,9 @@
 /area/varadero/interior/electrical)
 "vnN" = (
 /obj/structure/morgue,
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/shiva/red/east,
 /area/varadero/interior/morgue)
 "vnU" = (
@@ -26240,6 +27134,7 @@
 /area/varadero/interior/maintenance/north)
 "vrh" = (
 /obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/shiva/multi_tiles,
 /area/varadero/interior/medical)
 "vrj" = (
@@ -26282,7 +27177,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/exterior/pontoon_beach)
 "vsJ" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/wred/east,
 /area/varadero/interior/medical)
 "vsP" = (
@@ -26372,13 +27269,17 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/caves/digsite)
 "vxM" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/closet/radiation,
 /obj/structure/barricade/handrail/wire,
 /turf/open/floor/shiva/yellow,
 /area/varadero/interior/cargo)
 "vyp" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/gm/dirt,
 /area/varadero/exterior/eastbeach)
 "vyI" = (
@@ -26432,7 +27333,7 @@
 /turf/open/floor/white,
 /area/varadero/interior/toilets)
 "vAg" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/red,
 /area/varadero/interior/security)
 "vAt" = (
@@ -26559,7 +27460,9 @@
 /area/varadero/interior/hall_NW)
 "vDr" = (
 /obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/maintenance/south)
 "vDw" = (
@@ -26589,6 +27492,7 @@
 /obj/item/restraint/handcuffs/zip,
 /obj/item/tool/surgery/surgicaldrill,
 /obj/item/storage/firstaid/adv,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/ammo_supplies,
 /turf/open/floor/shiva/red/southeast,
 /area/varadero/interior/security)
 "vEg" = (
@@ -26803,7 +27707,9 @@
 /turf/open/floor/wood,
 /area/varadero/interior/research)
 "vNY" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/machinery/vending/cola,
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/hall_N)
@@ -26855,7 +27761,9 @@
 /obj/structure/closet/secure_closet/personal,
 /obj/item/attachable/magnetic_harness,
 /obj/item/storage/large_holster/m37/full,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/wood,
 /area/varadero/interior/security)
 "vPj" = (
@@ -26864,7 +27772,7 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/mess)
 "vPK" = (
-/obj/item/ammo_casing{
+/obj/effect/decal/cleanable/ammo_casing/bullet{
 	icon_state = "casing_8"
 	},
 /turf/open/floor/wood,
@@ -26879,11 +27787,15 @@
 /turf/open/floor/wood,
 /area/varadero/interior/chapel)
 "vQe" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior/caves/north_research)
 "vQz" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/carpet,
 /area/varadero/interior/chapel)
 "vQL" = (
@@ -27046,6 +27958,7 @@
 "vXG" = (
 /obj/structure/closet/crate/construction,
 /obj/item/grown/log,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/gm/dirt/desert2,
 /area/varadero/exterior/monsoon)
 "vXW" = (
@@ -27139,7 +28052,9 @@
 /area/varadero/interior/hall_SE)
 "vZv" = (
 /obj/structure/toilet,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/white,
 /area/varadero/interior/toilets)
 "vZz" = (
@@ -27481,7 +28396,9 @@
 /turf/open/shuttle/elevator/grating,
 /area/varadero/interior/records)
 "wmC" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/green/east,
 /area/varadero/interior/hall_SE)
 "wmL" = (
@@ -27569,7 +28486,9 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/records)
 "wox" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_22";
 	pixel_y = 8
@@ -27778,7 +28697,9 @@
 /area/varadero/interior/medical)
 "wwq" = (
 /obj/structure/catwalk,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/filtration/flacculation_arm{
 	density = 0;
 	layer = 2.1
@@ -27831,7 +28752,9 @@
 /obj/structure/barricade/wooden{
 	dir = 8
 	},
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/security/north)
 "wAx" = (
@@ -27904,7 +28827,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/blue,
 /area/varadero/interior/administration)
 "wEn" = (
@@ -27927,7 +28850,9 @@
 /area/varadero/interior/morgue)
 "wEU" = (
 /obj/structure/pipes/standard/simple/hidden/green,
-/obj/structure/machinery/light/blub/base/east,
+/obj/structure/machinery/light/small{
+	dir = 4
+	},
 /turf/open/floor/shiva/snow_mat,
 /area/varadero/interior/maintenance)
 "wFt" = (
@@ -27979,7 +28904,9 @@
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/maintenance/south)
 "wGV" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/security)
 "wHk" = (
@@ -28166,7 +29093,7 @@
 /turf/open/floor/shiva/wred,
 /area/varadero/interior/medical)
 "wRB" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_22"
 	},
@@ -28214,6 +29141,7 @@
 /area/varadero/interior_protected/caves)
 "wUr" = (
 /obj/effect/decal/cleanable/blood,
+/obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/caves)
 "wUF" = (
@@ -28242,11 +29170,14 @@
 	pixel_y = 4
 	},
 /obj/effect/landmark/objective_landmark/science,
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/shiva/north,
 /area/varadero/interior/morgue)
 "wVD" = (
 /obj/structure/pipes/standard/simple/hidden/green,
+/obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/shiva/redfull/west,
 /area/varadero/interior/medical)
 "wVE" = (
@@ -28492,7 +29423,9 @@
 /turf/open/gm/dirt,
 /area/varadero/exterior/comms4)
 "xhs" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/shiva/red/west,
 /area/varadero/interior/security)
 "xhx" = (
@@ -28561,7 +29494,9 @@
 "xlb" = (
 /obj/structure/machinery/disposal,
 /obj/structure/disposalpipe/trunk,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/green/north,
 /area/varadero/interior/hall_SE)
 "xlv" = (
@@ -28690,7 +29625,9 @@
 	dir = 8;
 	pixel_x = 24
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/yellow/east,
 /area/varadero/interior/cargo)
 "xrA" = (
@@ -28763,7 +29700,7 @@
 /turf/open/shuttle/red,
 /area/varadero/interior_protected/vessel)
 "xvj" = (
-/obj/structure/machinery/light/blub/base,
+/obj/structure/machinery/light/small,
 /turf/open/floor/shiva/snow_mat,
 /area/varadero/interior/maintenance)
 "xvF" = (
@@ -28796,7 +29733,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/research)
 "xwY" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/item/tool/wet_sign,
 /turf/open/floor/white,
 /area/varadero/interior/toilets)
@@ -28968,7 +29907,7 @@
 /obj/structure/closet/secure_closet/medical3{
 	req_access_txt = "100"
 	},
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/shiva/wred/southeast,
 /area/varadero/interior/medical)
 "xCM" = (
@@ -29012,7 +29951,7 @@
 /area/varadero/exterior/pontoon_beach)
 "xEc" = (
 /obj/effect/decal/cleanable/blood/oil,
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "xEl" = (
@@ -29060,7 +29999,9 @@
 /area/varadero/interior/mess)
 "xFZ" = (
 /obj/structure/filingcabinet,
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/shiva/redfull,
 /area/varadero/interior/medical)
 "xGp" = (
@@ -29103,7 +30044,9 @@
 /area/varadero/exterior/lz1_near)
 "xJx" = (
 /obj/structure/machinery/photocopier,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/shiva/blue/north,
 /area/varadero/interior/administration)
 "xJH" = (
@@ -29115,7 +30058,9 @@
 /obj/item/storage/wallet/random{
 	pixel_y = 3
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance/north)
 "xKq" = (
@@ -29148,7 +30093,9 @@
 /turf/open/floor/wood,
 /area/varadero/interior/court)
 "xKC" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/flora/pottedplant{
 	icon_state = "pottedplant_22";
 	pixel_y = 8
@@ -29157,7 +30104,9 @@
 /area/varadero/interior/medical)
 "xKL" = (
 /obj/structure/surface/rack,
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/item/ammo_magazine/pistol/vp78,
 /obj/item/ammo_magazine/pistol/vp78{
 	pixel_x = -3;
@@ -29237,7 +30186,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/oob)
 "xNY" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior/maintenance)
 "xOo" = (
@@ -29250,7 +30201,9 @@
 /turf/open/floor/shiva/floor3,
 /area/varadero/interior/cargo)
 "xOz" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /obj/structure/sink{
 	pixel_y = 15
 	},
@@ -29264,7 +30217,9 @@
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/exterior/lz1_near)
 "xPj" = (
-/obj/structure/machinery/light/fixture/base/west,
+/obj/structure/machinery/light{
+	dir = 8
+	},
 /turf/open/floor/shiva/blue/west,
 /area/varadero/interior/administration)
 "xPx" = (
@@ -29277,7 +30232,7 @@
 /turf/open/floor/shiva/north,
 /area/varadero/interior/research)
 "xPV" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /obj/structure/closet/emcloset,
 /turf/open/floor/shiva/yellow,
 /area/varadero/interior/electrical)
@@ -29427,7 +30382,9 @@
 /turf/open/floor/shiva/red/north,
 /area/varadero/interior/security)
 "xWL" = (
-/obj/structure/machinery/light/blub/base/west,
+/obj/structure/machinery/light/small{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/exterior/eastbeach)
 "xWU" = (
@@ -29490,7 +30447,9 @@
 /turf/open/gm/river/shallow_ocean_shallow_ocean,
 /area/varadero/exterior/pontoon_beach)
 "xZv" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /obj/structure/surface/rack,
 /turf/open/floor/plating/icefloor/asteroidplating,
 /area/varadero/interior_protected/maintenance/south)
@@ -29628,7 +30587,9 @@
 /turf/open/floor/shiva/green/west,
 /area/varadero/interior/hall_N)
 "yeJ" = (
-/obj/structure/machinery/light/blub/base/north,
+/obj/structure/machinery/light/small{
+	dir = 1
+	},
 /turf/open/gm/dirt,
 /area/varadero/interior/maintenance/north)
 "yeR" = (
@@ -29740,7 +30701,9 @@
 	icon_state = "chestdrawer";
 	pixel_x = 8
 	},
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /obj/item/newspaper{
 	pixel_x = 8;
 	pixel_y = 8
@@ -30700,7 +31663,7 @@ xCn
 xCn
 xCn
 xCn
-xCn
+acK
 xCn
 xCn
 xCn
@@ -30878,7 +31841,7 @@ xCn
 xCn
 tSQ
 xCn
-xCn
+acK
 xCn
 xCn
 xCn
@@ -30901,7 +31864,7 @@ pGs
 pGs
 geo
 geo
-jQa
+ack
 pGs
 pGs
 pGs
@@ -31051,12 +32014,12 @@ oPQ
 xCn
 xCn
 xCn
-xCn
+acK
 xCn
 qRi
 oPQ
 xCn
-xCn
+acK
 xCn
 xCn
 xCn
@@ -31070,10 +32033,10 @@ xCn
 oVt
 xCn
 xCn
-oPQ
+acG
 xCn
 cBI
-jQa
+abB
 rgz
 rgz
 jQa
@@ -31083,8 +32046,8 @@ pGs
 jQa
 jQa
 jQa
-jQa
-jQa
+ack
+ack
 pGs
 pGs
 gxQ
@@ -31247,7 +32210,7 @@ xCn
 xCn
 xCn
 xCn
-xCn
+acK
 xCn
 xCn
 xCn
@@ -31267,7 +32230,7 @@ jQa
 jQa
 jQa
 jQa
-jQa
+abA
 jQa
 jQa
 jQa
@@ -31410,7 +32373,7 @@ oPQ
 xCn
 xCn
 xCn
-xCn
+acK
 xCn
 xCn
 xCn
@@ -31442,14 +32405,14 @@ hdh
 jQa
 jQa
 qwE
-jQa
+abB
 gxQ
 jQa
 jQa
 jQa
 jQa
 jQa
-jQa
+abA
 jQa
 jQa
 jQa
@@ -31465,7 +32428,7 @@ geo
 jQa
 jQa
 jQa
-jQa
+abB
 jQa
 jQa
 pGs
@@ -31581,7 +32544,7 @@ xCn
 xCn
 xCn
 xCn
-xCn
+acK
 oPQ
 oPQ
 oPQ
@@ -31589,7 +32552,7 @@ xCn
 xCn
 oVt
 xCn
-xCn
+acK
 oPQ
 xCn
 xCn
@@ -31630,8 +32593,8 @@ jQa
 jQa
 geo
 geo
-jQa
-jQa
+abB
+abA
 jQa
 geo
 jQa
@@ -31759,14 +32722,14 @@ pGs
 pGs
 pGs
 pGs
-xCn
+acK
 xCn
 xCn
 xbc
 xCn
 oPQ
 oPQ
-oPQ
+acG
 xCn
 xCn
 xCn
@@ -31810,14 +32773,14 @@ jQa
 jQa
 jQa
 jQa
+abB
 jQa
 jQa
-jQa
-jQa
+abA
 jQa
 geo
 jQa
-jQa
+abB
 jYZ
 jQa
 geo
@@ -31986,6 +32949,7 @@ pGc
 geo
 jQa
 jQa
+abB
 jQa
 jQa
 jQa
@@ -31994,8 +32958,7 @@ jQa
 jQa
 jQa
 jQa
-jQa
-jQa
+abA
 jQa
 geo
 jQa
@@ -32177,8 +33140,8 @@ jQa
 jQa
 gxQ
 pGs
-jQa
-jQa
+ack
+ack
 jQa
 jQa
 jQa
@@ -32356,7 +33319,7 @@ neq
 vYW
 vYW
 vYW
-vYW
+abQ
 hto
 pGs
 pGs
@@ -32551,7 +33514,7 @@ abL
 jQa
 geo
 geo
-jQa
+abB
 jQa
 jQa
 jQa
@@ -32746,7 +33709,7 @@ jQa
 jQa
 jQa
 geo
-jQa
+abB
 jQa
 jQa
 pGs
@@ -33630,7 +34593,7 @@ vYW
 ixl
 hto
 vYW
-uQa
+aco
 uQa
 vYW
 vYW
@@ -33754,7 +34717,7 @@ pxC
 ifB
 ifB
 ifB
-ifB
+adv
 efw
 efw
 qMY
@@ -33815,7 +34778,7 @@ uQa
 uQa
 uQa
 vYW
-hto
+acl
 vYW
 vYW
 vYW
@@ -34284,7 +35247,7 @@ tER
 sNy
 sNy
 rUo
-iwx
+adB
 dYM
 wLq
 sNy
@@ -34475,7 +35438,7 @@ sNy
 sNy
 sNy
 qJp
-iwx
+adB
 leB
 pGs
 rCN
@@ -34567,7 +35530,7 @@ pGs
 pGs
 pGs
 jQa
-jQa
+abB
 jQa
 jQa
 jQa
@@ -34731,7 +35694,7 @@ pGs
 pGs
 neq
 vYW
-vYW
+abQ
 vYW
 vYW
 vYW
@@ -34749,7 +35712,7 @@ pGs
 pGs
 jQa
 jQa
-jQa
+abB
 jQa
 jQa
 jQa
@@ -35119,7 +36082,7 @@ jQa
 jQa
 jQa
 jQa
-jQa
+abB
 geo
 pGs
 pGs
@@ -35264,7 +36227,7 @@ pGs
 pGs
 pGs
 vYW
-neq
+acj
 vYW
 uQa
 uQa
@@ -35301,7 +36264,7 @@ geo
 jQa
 jQa
 jQa
-geo
+abO
 jQa
 jQa
 pGs
@@ -35408,7 +36371,7 @@ oPQ
 xCn
 xCn
 xCn
-xCn
+adn
 pGs
 pGs
 uHY
@@ -35438,7 +36401,7 @@ pGs
 fay
 sDM
 iCy
-iCy
+acH
 dlv
 fay
 pGs
@@ -35561,8 +36524,8 @@ bRo
 ykc
 kVp
 tjS
-tjS
-tjS
+adz
+adz
 tjS
 tjS
 iUx
@@ -35570,7 +36533,7 @@ gXh
 uXZ
 kVp
 aDF
-tjS
+adz
 tjS
 tjS
 aDF
@@ -35643,7 +36606,7 @@ pGs
 pGs
 vYW
 vYW
-vYW
+abQ
 vYW
 vYW
 pGs
@@ -35736,7 +36699,7 @@ pPl
 ykc
 dro
 eBL
-eBL
+adG
 eBL
 aBp
 pfR
@@ -35852,7 +36815,7 @@ jQa
 jQa
 jQa
 jQa
-jQa
+abB
 jYZ
 jQa
 jQa
@@ -35933,7 +36896,7 @@ wGl
 dpZ
 sou
 myo
-sGY
+adA
 sGY
 sGY
 sGY
@@ -36166,7 +37129,7 @@ oPQ
 bCi
 sDM
 wAx
-iCy
+acH
 dlv
 rNm
 tDo
@@ -36366,7 +37329,7 @@ uQa
 alL
 vYW
 cmr
-vYW
+abQ
 vYW
 vYW
 neq
@@ -36375,7 +37338,7 @@ vYW
 vYW
 vYW
 vYW
-vYW
+abQ
 vYW
 vYW
 hto
@@ -36459,7 +37422,7 @@ huF
 coP
 lMB
 vUZ
-lMB
+adH
 wjB
 eVn
 isK
@@ -36481,7 +37444,7 @@ ykc
 iZx
 xVC
 wGl
-oke
+ady
 fgS
 wGl
 ykc
@@ -36530,7 +37493,7 @@ pGs
 fay
 rjZ
 iCy
-iCy
+acH
 dlv
 fay
 pGs
@@ -36538,7 +37501,7 @@ luZ
 vYW
 neq
 vYW
-vYW
+abQ
 uQa
 vYW
 vYW
@@ -36667,7 +37630,7 @@ saC
 saC
 sDZ
 ykc
-lSg
+adt
 gKw
 vLt
 miU
@@ -36828,13 +37791,13 @@ wjB
 sGY
 enU
 enU
-sGY
+adA
 oJB
 dFd
 oJB
 oJB
 oJB
-oJB
+adE
 sfs
 sGY
 sGY
@@ -37203,7 +38166,7 @@ gwB
 bMk
 bMk
 bMk
-bMk
+adD
 cKZ
 msx
 xCU
@@ -37270,7 +38233,7 @@ tSR
 tDo
 vYW
 vYW
-vYW
+abQ
 vYW
 jAI
 uQa
@@ -37289,7 +38252,7 @@ vYW
 vYW
 uQa
 uQa
-vYW
+abQ
 vYW
 vYW
 vYW
@@ -37474,7 +38437,7 @@ vYW
 vYW
 vYW
 vYW
-vYW
+abQ
 vYW
 vYW
 vYW
@@ -37623,7 +38586,7 @@ kuX
 kuX
 kuX
 kuX
-ddY
+acD
 kuX
 kuX
 kuX
@@ -37665,7 +38628,7 @@ jQa
 jQa
 jQa
 jQa
-jQa
+abA
 jQa
 jQa
 jQa
@@ -37776,7 +38739,7 @@ oZw
 kzJ
 oZw
 kzJ
-oZw
+adl
 lVP
 lVP
 lVP
@@ -37808,7 +38771,7 @@ lVP
 hCZ
 lVP
 fHs
-kuX
+acA
 uOL
 kGM
 oEU
@@ -37840,14 +38803,14 @@ vYW
 vYW
 uQa
 uQa
+abQ
 vYW
-vYW
 jQa
 jQa
 jQa
 jQa
 jQa
-jQa
+abA
 vct
 rgz
 jQa
@@ -37941,7 +38904,7 @@ wIm
 xqP
 uXZ
 qKb
-oMs
+adu
 uww
 hvO
 tPz
@@ -37963,7 +38926,7 @@ kuX
 kuX
 kuX
 kuX
-kuX
+adg
 kuX
 kuX
 kuX
@@ -38028,8 +38991,8 @@ jQa
 rgz
 rgz
 rgz
-jQa
-jQa
+abB
+abA
 jQa
 abL
 jQa
@@ -38206,12 +39169,12 @@ uQa
 uQa
 vYW
 vYW
-jQa
+abB
 rgz
 rgz
 jQa
 jQa
-jQa
+abA
 jQa
 jQa
 jQa
@@ -38393,7 +39356,7 @@ jQa
 jQa
 jQa
 jQa
-jQa
+abA
 jQa
 jQa
 pGs
@@ -38503,7 +39466,7 @@ rHv
 nxW
 wlQ
 saq
-rsM
+adm
 maN
 faq
 qNI
@@ -38543,9 +39506,9 @@ pGs
 pGs
 neq
 vYW
+abQ
 vYW
-vYW
-vYW
+abQ
 neq
 neq
 vYW
@@ -38575,8 +39538,8 @@ jQa
 jQa
 jQa
 pGs
-geo
-geo
+abP
+abP
 pGs
 pGs
 pGs
@@ -38731,7 +39694,7 @@ vYW
 vYW
 vYW
 vYW
-neq
+acj
 vYW
 vYW
 vYW
@@ -39024,7 +39987,7 @@ weG
 leU
 pIe
 hyr
-hyr
+adx
 weG
 hyr
 omj
@@ -39051,10 +40014,10 @@ vsP
 cAX
 kDF
 nZd
+adi
 maN
 maN
-maN
-maN
+adi
 maN
 maN
 qcN
@@ -39081,8 +40044,8 @@ pjH
 nqN
 ykw
 pRP
-sJZ
-tEJ
+acC
+acB
 cNu
 upO
 gUP
@@ -39132,7 +40095,7 @@ pGs
 jQa
 jQa
 jQa
-jQa
+abB
 jQa
 jQa
 pGs
@@ -39478,7 +40441,7 @@ vYW
 vYW
 vYW
 vYW
-vYW
+abQ
 vYW
 pGs
 pGs
@@ -39745,9 +40708,9 @@ lFl
 lFl
 lFl
 huF
+adF
 hyr
-hyr
-hyr
+adx
 weG
 hyr
 hyr
@@ -39772,7 +40735,7 @@ eul
 bLB
 xWY
 hvO
-bih
+adq
 rHv
 nxW
 qDv
@@ -39790,10 +40753,10 @@ spd
 lBf
 nxW
 nkd
-wRu
+adb
 nxW
 qqA
-aQc
+acV
 qqA
 ykw
 ibP
@@ -39827,7 +40790,7 @@ vYW
 neq
 vYW
 vYW
-vYW
+abQ
 vYW
 vYW
 vYW
@@ -39993,7 +40956,7 @@ ykw
 pRX
 uXw
 sIU
-cNu
+acx
 gTC
 tIT
 fUZ
@@ -40005,7 +40968,7 @@ fuS
 oAE
 vYW
 vYW
-vYW
+abQ
 vYW
 vYW
 neq
@@ -40208,7 +41171,7 @@ hto
 vYW
 vYW
 vYW
-vYW
+abQ
 vYW
 pGs
 pGs
@@ -40302,7 +41265,7 @@ bgE
 erK
 qAp
 bgE
-hyr
+adx
 qtr
 weG
 gnm
@@ -40407,7 +41370,7 @@ pGs
 jQa
 jQa
 jQa
-jQa
+abB
 jQa
 jQa
 fjg
@@ -40543,7 +41506,7 @@ pRP
 kyG
 wTM
 dgP
-bRi
+acv
 mBG
 lvV
 nVn
@@ -40924,7 +41887,7 @@ ksX
 ksX
 ksX
 kcE
-cto
+abC
 ksX
 cDc
 cto
@@ -41120,7 +42083,7 @@ mCF
 mCF
 mCF
 mCF
-mCF
+aby
 mCF
 mCF
 mCF
@@ -41245,7 +42208,7 @@ qcN
 qBn
 qqA
 eBf
-kIK
+add
 kIK
 kIK
 ueP
@@ -41277,7 +42240,7 @@ jFg
 tTN
 gTC
 kQb
-mUP
+acm
 mUP
 mUP
 mUP
@@ -41397,7 +42360,7 @@ qAp
 pJp
 omj
 weG
-hyr
+adx
 hyr
 epQ
 cpA
@@ -41464,7 +42427,7 @@ fuj
 cto
 ghs
 cto
-nuv
+aci
 cto
 nuv
 cto
@@ -41655,7 +42618,7 @@ ksX
 ksX
 ksX
 mSu
-iaM
+acb
 hbi
 ksX
 mCF
@@ -41680,9 +42643,9 @@ hoC
 pGs
 pGs
 pGs
-jQa
-jQa
-jQa
+abA
+abA
+abA
 pGs
 pGs
 pGs
@@ -41802,7 +42765,7 @@ oTJ
 qvo
 pWm
 bNC
-ugW
+acN
 xgG
 qvo
 qvo
@@ -41856,7 +42819,7 @@ mCF
 aOg
 aOg
 aBK
-mCF
+aby
 mCF
 mCF
 pGs
@@ -42033,8 +42996,8 @@ mCF
 mCF
 mCF
 mCF
-mCF
-mCF
+aby
+aby
 mCF
 mCF
 mCF
@@ -42334,7 +43297,7 @@ sgy
 peA
 qVl
 qcN
-yil
+adf
 qqA
 aQc
 qvo
@@ -42405,7 +43368,7 @@ iDn
 xEG
 mCF
 mCF
-mCF
+aby
 mCF
 jQa
 jQa
@@ -42566,11 +43529,11 @@ iFb
 owM
 xxk
 cto
-etv
+abT
 cto
 cto
 vTe
-cto
+abC
 cto
 cto
 cto
@@ -42587,10 +43550,10 @@ pOa
 iDn
 mCF
 mCF
-mCF
+aby
 mCF
 jQa
-abL
+abD
 jQa
 jQa
 jQa
@@ -42645,7 +43608,7 @@ bZU
 bZU
 bZU
 bZU
-oXw
+bZU
 bZU
 bZU
 bZU
@@ -42756,7 +43719,7 @@ cto
 cto
 xxk
 cto
-cto
+abC
 vTe
 sgl
 cto
@@ -42866,7 +43829,7 @@ pXL
 oMs
 xWY
 hvO
-bih
+adq
 rHv
 nnw
 jCE
@@ -42887,7 +43850,7 @@ xgG
 xJx
 oiM
 rzM
-rzM
+acW
 kaY
 jDO
 uEz
@@ -43058,7 +44021,7 @@ wdh
 lEM
 rNo
 qcN
-maN
+adi
 rsM
 gwW
 qcN
@@ -43602,7 +44565,7 @@ xNY
 qqA
 qqA
 aQc
-qqA
+adj
 kWZ
 rVZ
 aQc
@@ -43657,7 +44620,7 @@ mCF
 mCF
 mnL
 cto
-cto
+abC
 etv
 cto
 ksX
@@ -43673,15 +44636,15 @@ pGs
 pGs
 pGs
 ksX
-cto
-fLu
-cto
+abJ
+abN
+abJ
 ksX
-aOg
-aOg
-mCF
-mCF
-mCF
+abG
+abG
+abt
+abt
+abE
 pGs
 pGs
 pGs
@@ -43846,8 +44809,8 @@ xxk
 mCF
 pGs
 pGs
-hoC
-hoC
+abS
+abS
 mCF
 wBc
 hoC
@@ -43863,7 +44826,7 @@ hoC
 mCF
 aOg
 wBc
-mCF
+abE
 pGs
 pGs
 pGs
@@ -44028,8 +44991,8 @@ xxk
 mCF
 aOg
 aOg
-mCF
-aOg
+abE
+abF
 aOg
 aOg
 mCF
@@ -44037,8 +45000,8 @@ mCF
 pGs
 pGs
 ksX
-cto
-cto
+abC
+abC
 cto
 ksX
 hoC
@@ -44204,17 +45167,17 @@ pGs
 owM
 cto
 cto
-etv
+abT
 xxk
 xxk
-mCF
+aby
 aOg
 aOg
 dda
-gCh
+abF
 hiE
 mCF
-aOg
+abz
 aOg
 pGs
 pGs
@@ -44393,7 +45356,7 @@ mCF
 aOg
 xGV
 gCh
-gCh
+abF
 mCF
 mCF
 aOg
@@ -44408,7 +45371,7 @@ ksX
 pGs
 mCF
 mCF
-mCF
+aby
 mCF
 gsm
 pGs
@@ -44575,7 +45538,7 @@ mCF
 mCF
 aOg
 hiE
-aOg
+abG
 aOg
 aOg
 mCF
@@ -44755,11 +45718,11 @@ tcX
 ksX
 vOo
 aOg
-qZR
+abV
 aOg
+abG
 aOg
-aOg
-aOg
+abz
 mCF
 aOg
 aOg
@@ -44939,7 +45902,7 @@ mCF
 aOg
 aOg
 mCF
-hoC
+abI
 mCF
 mCF
 mCF
@@ -45139,7 +46102,7 @@ aOg
 mCF
 mCF
 mCF
-mCF
+aby
 pGs
 pGs
 pGs
@@ -45659,14 +46622,14 @@ mCF
 mCF
 owM
 mxB
-cto
+abC
 etv
 cto
 ksX
 pGs
 mCF
 mCF
-mCF
+abt
 mCF
 mCF
 mCF
@@ -45848,7 +46811,7 @@ ksX
 pGs
 mCF
 mCF
-mCF
+abt
 mCF
 mCF
 mCF
@@ -46028,19 +46991,19 @@ etv
 cto
 ksX
 mCF
+aby
+mCF
+abt
 mCF
 mCF
-mCF
-mCF
-mCF
-mCF
+aby
 mCF
 hoC
 pGs
 ksX
 kgC
 qYd
-cto
+abC
 cto
 cto
 cto
@@ -46135,7 +47098,7 @@ djh
 jzZ
 jzZ
 gyw
-jzZ
+ads
 jzZ
 jzZ
 sia
@@ -46212,8 +47175,8 @@ cba
 mCF
 mCF
 jdm
-mCF
-mCF
+abE
+abE
 mCF
 mCF
 aOg
@@ -46393,10 +47356,10 @@ xxk
 ksX
 aOg
 mCF
-mCF
-aOg
-aOg
-mCF
+abE
+abF
+abF
+abE
 mCF
 aOg
 aOg
@@ -46570,7 +47533,7 @@ aOg
 iHE
 xxk
 cto
-etv
+abT
 cto
 xxk
 mCF
@@ -46578,7 +47541,7 @@ mCF
 aOg
 xGV
 aOg
-mCF
+abt
 mCF
 mCF
 aOg
@@ -46695,7 +47658,7 @@ cMf
 khb
 urd
 ara
-ara
+adk
 iGm
 nZk
 hPD
@@ -46760,9 +47723,9 @@ aOg
 phA
 aOg
 aOg
-wBc
+abR
 mCF
-mCF
+aby
 aOg
 aOg
 pGs
@@ -46778,7 +47741,7 @@ hoC
 pGs
 pGs
 mCF
-mCF
+aby
 aOg
 mCF
 pGs
@@ -46942,7 +47905,7 @@ aOg
 aOg
 mCF
 mCF
-mCF
+abt
 mCF
 mCF
 mCF
@@ -47121,12 +48084,12 @@ iaM
 eEd
 mCF
 mCF
+aby
 mCF
 mCF
+abI
 mCF
-hoC
-mCF
-mCF
+aby
 mCF
 mCF
 mCF
@@ -47480,14 +48443,14 @@ cto
 cto
 cto
 cto
-etv
+abT
 mxB
 ksX
 pGs
 pGs
 mCF
 mCF
-mCF
+abt
 mCF
 aOg
 aOg
@@ -47496,7 +48459,7 @@ mCF
 mCF
 ksX
 cto
-cto
+abC
 cto
 ksX
 mCF
@@ -47507,7 +48470,7 @@ mCF
 aOg
 xGV
 aOg
-aOg
+abz
 mCF
 pGs
 pGs
@@ -47662,14 +48625,14 @@ oeO
 cto
 ubJ
 cto
-eJS
+aca
 owk
 ksX
 pGs
 pGs
 mCF
 mCF
-mCF
+abt
 mCF
 aOg
 aOg
@@ -47851,7 +48814,7 @@ pGs
 pGs
 pGs
 mCF
-mCF
+abt
 mCF
 mCF
 aOg
@@ -48038,7 +49001,7 @@ hoC
 mCF
 aOg
 phA
-aOg
+abz
 mCF
 ksX
 cto
@@ -48048,7 +49011,7 @@ ksX
 mCF
 mCF
 mCF
-mCF
+aby
 mCF
 mCF
 hoC
@@ -48227,7 +49190,7 @@ cto
 cto
 cto
 xEG
-mCF
+aby
 aOg
 aOg
 mCF
@@ -48390,7 +49353,7 @@ tEJ
 gbG
 upL
 fky
-etv
+abT
 cto
 ksX
 pGs
@@ -48405,7 +49368,7 @@ aOg
 mCF
 hoC
 pGs
-cto
+abC
 cto
 cto
 iDn
@@ -48420,7 +49383,7 @@ pGs
 mCF
 mCF
 mCF
-mCF
+aby
 pGs
 mCF
 mCF
@@ -48535,10 +49498,10 @@ oGc
 oGc
 kyr
 eVU
-sOj
+acQ
 oGc
 oGc
-oGc
+acJ
 bNi
 lEc
 tSg
@@ -48952,19 +49915,19 @@ jdm
 mCF
 cba
 xxk
-xxk
+abH
 cto
 ksX
 mCF
 aOg
 aOg
-mCF
+aby
 mCF
 pGs
 pGs
 hoC
 mCF
-mCF
+aby
 mCF
 xGV
 aOg
@@ -49090,7 +50053,7 @@ qDw
 wVf
 mMd
 gUX
-eVy
+acr
 qYw
 lBn
 lBn
@@ -49137,7 +50100,7 @@ cto
 cto
 cto
 xxk
-mCF
+aby
 aOg
 rWN
 mCF
@@ -49261,12 +50224,12 @@ vqY
 oaR
 xvF
 gwG
-pJn
+acR
 krP
 xvF
 gwG
 xOo
-xOo
+acp
 xOo
 nHA
 xvF
@@ -49303,7 +50266,7 @@ xZv
 mPT
 cto
 cto
-cto
+abC
 cto
 cto
 toU
@@ -49321,19 +50284,19 @@ cto
 rgg
 mCF
 mCF
-aOg
-mCF
-mCF
+abF
+abt
+abt
 pGs
 pGs
 pGs
+abt
+abt
 mCF
-mCF
-mCF
 aOg
 aOg
 aOg
-aOg
+abz
 aBK
 mCF
 pGs
@@ -49455,7 +50418,7 @@ wVf
 pSu
 gUX
 eVy
-eVy
+acs
 eVy
 eVy
 xTD
@@ -49479,7 +50442,7 @@ uMu
 uLY
 pEE
 tEJ
-uLY
+acd
 bkM
 pKs
 bkM
@@ -49503,14 +50466,14 @@ cto
 ksX
 hoC
 mCF
-mCF
+abt
 aOg
 mCF
 mCF
 hoC
 mCF
 mCF
-mCF
+abt
 mCF
 mCF
 mCF
@@ -49619,13 +50582,13 @@ fEZ
 pGs
 wVf
 swj
+acZ
 idw
-idw
-eRD
+acX
 gyX
 eTb
 mnc
-xMq
+acS
 krP
 wVf
 wVf
@@ -49644,7 +50607,7 @@ orx
 aOh
 cNK
 tUA
-eVy
+acr
 eVy
 gUX
 pYn
@@ -49685,14 +50648,14 @@ qEG
 ksX
 pGs
 hoC
+abt
 mCF
 mCF
 mCF
 mCF
 mCF
 mCF
-mCF
-mCF
+abt
 hoC
 mCF
 mCF
@@ -49802,7 +50765,7 @@ pGs
 wVf
 unw
 idw
-idw
+acY
 idw
 idw
 wVf
@@ -49811,8 +50774,8 @@ xMq
 fqY
 wVf
 qPk
-uFJ
-xOo
+acL
+acp
 uFJ
 eMD
 wVf
@@ -49852,7 +50815,7 @@ tXF
 uhD
 bkM
 rmr
-etv
+abT
 cto
 iFb
 pGs
@@ -49877,10 +50840,10 @@ mCF
 pGs
 pGs
 pGs
-mCF
-mCF
-mCF
-mCF
+abt
+abt
+abt
+abt
 pGs
 pGs
 pGs
@@ -50008,7 +50971,7 @@ xMq
 vnU
 xvF
 gUX
-eVy
+acs
 tlc
 ygy
 qTL
@@ -50171,7 +51134,7 @@ wVf
 wVf
 wVf
 hJl
-pJn
+acy
 krP
 xvF
 gwG
@@ -50225,9 +51188,9 @@ iFb
 iFb
 iFb
 ksX
-cto
-cto
-xxk
+abJ
+abJ
+abM
 ksX
 ksX
 ksX
@@ -50398,7 +51361,7 @@ ncX
 bkM
 bkM
 xag
-etv
+abT
 cto
 iaM
 cto
@@ -50585,16 +51548,16 @@ vTe
 iaM
 mxB
 cto
-cto
+abC
 xxk
 wNz
 xxk
 cto
+abC
 cto
 cto
 cto
-cto
-xxk
+abH
 xxk
 xxk
 cto
@@ -50717,7 +51680,7 @@ dos
 idw
 wVf
 ivX
-pJn
+acR
 krP
 wVf
 wVf
@@ -50779,8 +51742,8 @@ cto
 cto
 fLu
 cto
-cto
-cto
+abC
+abC
 cto
 ksX
 hoC
@@ -50903,23 +51866,23 @@ xMq
 oVr
 uFJ
 uFJ
-uFJ
+acM
 xOo
 uFJ
 rsL
 uFJ
 kMN
-ppw
+acE
 irj
 rsL
 diW
 pJn
-xOo
+acp
 rwh
 wVf
 vLU
 pJn
-xOo
+acp
 wku
 cKC
 xOo
@@ -51101,7 +52064,7 @@ hoG
 xvF
 vLU
 eye
-xOo
+acq
 wku
 xOo
 qEa
@@ -51258,7 +52221,7 @@ gWu
 xvF
 etE
 swi
-idw
+acY
 izy
 hJw
 wVf
@@ -51459,7 +52422,7 @@ uFJ
 eHB
 wVf
 dQr
-pJn
+acy
 bPL
 tUd
 wVf
@@ -51636,7 +52599,7 @@ pGs
 pGs
 wVf
 jtI
-xOo
+acp
 uoO
 mnc
 kCT
@@ -51864,7 +52827,7 @@ mCF
 aOg
 aOg
 mCF
-mCF
+aby
 mCF
 mCF
 aOg
@@ -51873,7 +52836,7 @@ mCF
 iDn
 xxk
 sgl
-cto
+abC
 cto
 cto
 cto
@@ -52152,7 +53115,7 @@ leO
 rKL
 mSf
 kCA
-rsB
+ado
 wOO
 thp
 thp
@@ -52172,7 +53135,7 @@ jqw
 kbQ
 pGs
 ouy
-dLn
+acT
 oZv
 cNK
 cNK
@@ -52196,7 +53159,7 @@ aFM
 wVf
 wVf
 pRy
-vpV
+acn
 mIG
 xvF
 eVy
@@ -52538,7 +53501,7 @@ ofC
 nZP
 eVy
 gUX
-eVy
+acr
 eVy
 eJD
 jsg
@@ -52734,10 +53697,10 @@ wVf
 wVf
 xOo
 xOo
-jVK
+act
 mnc
 mnc
-mnc
+acw
 xMq
 kYn
 wVf
@@ -52910,7 +53873,7 @@ pGs
 pGs
 wVf
 sBN
-xOo
+acp
 xOo
 xOo
 aRL
@@ -52920,7 +53883,7 @@ vrO
 vAg
 wVf
 gwG
-jVK
+act
 iPI
 fLn
 jhv
@@ -52952,7 +53915,7 @@ cto
 cto
 kmI
 mCF
-mCF
+aby
 mCF
 hoC
 pGs
@@ -52962,7 +53925,7 @@ mCF
 mCF
 jdm
 mCF
-mCF
+aby
 mCF
 mCF
 mCF
@@ -53643,7 +54606,7 @@ kbQ
 qIF
 sgk
 kbQ
-tVj
+acz
 kbQ
 pGs
 aaW
@@ -53687,22 +54650,22 @@ mCF
 mCF
 mCF
 mCF
-mCF
-mCF
-aOg
-pGs
-pGs
-pGs
-pGs
-pGs
-pGs
-pGs
-pGs
-pGs
-pGs
+aby
 mCF
 aOg
+pGs
+pGs
+pGs
+pGs
+pGs
+pGs
+pGs
+pGs
+pGs
+pGs
 mCF
+aOg
+aby
 mCF
 pGs
 pGs
@@ -54064,10 +55027,10 @@ pGs
 pGs
 pGs
 pGs
-mCF
-mCF
-mCF
-mCF
+abt
+abt
+abt
+abt
 pGs
 pGs
 pGs
@@ -54227,14 +55190,14 @@ xxk
 hBA
 mCF
 mCF
-mCF
-mCF
+aby
+aby
 mCF
 mCF
 hoC
 mCF
 mCF
-mCF
+aby
 mCF
 pGs
 pGs
@@ -54590,7 +55553,7 @@ aOg
 pGs
 hoC
 mCF
-mCF
+aby
 mCF
 mCF
 mCF
@@ -54723,7 +55686,7 @@ ouy
 eVy
 gUX
 eVy
-hzj
+uTv
 iyv
 tTU
 jqw
@@ -54778,11 +55741,11 @@ mCF
 pGs
 pGs
 pGs
-hoC
-mCF
-mCF
-mCF
-mCF
+abI
+abt
+abt
+abt
+abt
 pGs
 pGs
 gsm
@@ -54791,7 +55754,7 @@ aOg
 mCF
 mCF
 mCF
-mCF
+aby
 mCF
 mCF
 hoC
@@ -54936,10 +55899,10 @@ ouy
 pGs
 qIF
 kbQ
-qIF
+acg
 ofC
 kbQ
-kbQ
+abY
 kbQ
 kbQ
 kbQ
@@ -55126,11 +56089,11 @@ kbQ
 kbQ
 kbQ
 kbQ
-kbQ
+abY
 mCF
 wOR
 mCF
-jdm
+abU
 mCF
 mCF
 aOg
@@ -55144,7 +56107,7 @@ pGs
 bUZ
 mCF
 mCF
-mCF
+aby
 mCF
 mCF
 aOg
@@ -55239,13 +56202,13 @@ cFw
 cFw
 jks
 jks
-cFw
+adr
 nwq
 gjm
 uti
 sPD
 hdV
-pDW
+adp
 pDW
 pDW
 eVH
@@ -55315,11 +56278,11 @@ mCF
 mCF
 pGs
 pGs
-mCF
-mCF
-mCF
-mCF
-aOg
+abt
+abt
+abt
+abt
+abG
 pGs
 pGs
 pGs
@@ -55436,13 +56399,13 @@ axs
 iQS
 iQS
 mnC
-mnC
-mnC
+adc
+adc
 mnC
 mnC
 gWu
 gWu
-mnC
+adc
 mnC
 mnC
 eer
@@ -55481,20 +56444,20 @@ wlW
 kbQ
 kbQ
 kbQ
+abY
 kbQ
 kbQ
 kbQ
-kbQ
 pGs
 pGs
 pGs
 pGs
 pGs
-jqw
-mCF
-iHE
-aOg
-hoC
+abZ
+abE
+abW
+abG
+abI
 pGs
 pGs
 mCF
@@ -55514,7 +56477,7 @@ mCF
 mCF
 mCF
 mCF
-mCF
+aby
 mCF
 mCF
 mCF
@@ -55673,7 +56636,7 @@ pGs
 pGs
 pGs
 pGs
-bUZ
+abX
 iHE
 aOg
 mCF
@@ -55828,7 +56791,7 @@ kbQ
 kbQ
 tVj
 kbQ
-kbQ
+abY
 liq
 kbQ
 sgk
@@ -55844,7 +56807,7 @@ kbQ
 kbQ
 kbQ
 kbQ
-kbQ
+abY
 kbQ
 jqw
 pGs
@@ -55862,7 +56825,7 @@ lVQ
 aOg
 mCF
 mCF
-mCF
+aby
 mCF
 mCF
 mCF
@@ -55987,20 +56950,20 @@ huF
 huF
 jqw
 kbQ
-ofC
+ade
 kbQ
 qIF
 qIF
 kbQ
 kbQ
 kbQ
-qIF
+acg
 kbQ
 qIF
 kbQ
 kbQ
 qfu
-kbQ
+abY
 kbQ
 qIF
 kbQ
@@ -56022,7 +56985,7 @@ kbQ
 sgk
 kbQ
 kbQ
-kbQ
+abY
 qIF
 kbQ
 kbQ
@@ -56107,7 +57070,7 @@ wlB
 wlB
 wlB
 wlB
-aAX
+wlB
 wlB
 wlB
 wlB
@@ -56150,7 +57113,7 @@ cFw
 cFw
 cFw
 bGU
-bGU
+acu
 bGU
 bGU
 pGs
@@ -56159,7 +57122,7 @@ xke
 rvD
 bGU
 rvD
-rvD
+ach
 bGU
 rvD
 nJx
@@ -56169,11 +57132,11 @@ pGs
 pGs
 pGs
 kbQ
-kbQ
+abY
 tTU
 kbQ
 sgk
-kbQ
+abY
 kbQ
 kbQ
 kbQ
@@ -56187,7 +57150,7 @@ sgk
 kbQ
 kbQ
 qfu
-qIF
+acg
 kbQ
 kbQ
 kbQ
@@ -56195,7 +57158,7 @@ qIF
 kbQ
 kbQ
 kbQ
-kbQ
+abY
 kbQ
 kbQ
 kbQ
@@ -56222,7 +57185,7 @@ pGs
 pGs
 pGs
 mCF
-mCF
+aby
 mCF
 mCF
 mCF
@@ -56365,7 +57328,7 @@ qAg
 kbQ
 sfj
 kbQ
-kbQ
+abY
 kbQ
 dDn
 kbQ
@@ -56389,7 +57352,7 @@ kbQ
 kbQ
 kbQ
 kbQ
-kbQ
+abY
 kbQ
 kbQ
 pGs
@@ -56411,7 +57374,7 @@ mCF
 mCF
 mCF
 mCF
-mCF
+aby
 mCF
 mCF
 mCF
@@ -56509,7 +57472,7 @@ cFw
 agn
 tPK
 udp
-cFw
+adr
 bGU
 bGU
 pmM
@@ -56745,7 +57708,7 @@ qIF
 kbQ
 kbQ
 sfj
-kbQ
+abY
 kbQ
 kbQ
 kbQ
@@ -56880,24 +57843,24 @@ bGU
 trI
 bGU
 bLV
-bGU
+acu
 elP
 bGU
 rvD
 bGU
-bGU
+acu
 bGU
 bGU
 bGU
 rvD
 pYK
-bGU
+acu
 bGU
 bGU
 bGU
 bGU
 elP
-rvD
+ach
 bGU
 bGU
 pGs
@@ -56932,7 +57895,7 @@ kbQ
 qIF
 sgk
 kbQ
-kbQ
+abY
 kbQ
 kbQ
 jqw
@@ -57262,7 +58225,7 @@ bGU
 bGU
 bGU
 bGU
-rvD
+ach
 bGU
 rvD
 rvD
@@ -57433,7 +58396,7 @@ pGs
 rvD
 bGU
 bGU
-rvD
+ach
 bGU
 bGU
 bGU
@@ -57441,7 +58404,7 @@ bGU
 pGs
 bGU
 bGU
-bGU
+acu
 bGU
 bGU
 bGU
@@ -57449,7 +58412,7 @@ bGU
 bGU
 bLV
 bGU
-erQ
+acU
 bGU
 rvD
 rvD
@@ -57636,7 +58599,7 @@ bGU
 bGU
 kyD
 uFq
-qZJ
+acP
 bGU
 kyD
 vNB
@@ -57790,7 +58753,7 @@ dRs
 dRs
 qvS
 kyp
-bGU
+acu
 bGU
 bGU
 bGU
@@ -57811,7 +58774,7 @@ bGU
 bGU
 bGU
 bGU
-bGU
+acu
 bGU
 bGU
 bGU
@@ -57823,7 +58786,7 @@ bGU
 bGU
 huE
 bGU
-kyD
+acI
 bGU
 bGU
 kyD
@@ -57976,20 +58939,20 @@ bGU
 rvD
 bGU
 bGU
-bGU
+acu
 bGU
 bGU
 bGU
 pGs
 pGs
 bGU
-pYK
+adh
 bLV
 bGU
 bGU
 eKL
 bjC
-rvD
+ach
 bGU
 bGU
 bGU
@@ -58010,7 +58973,7 @@ kyD
 bGU
 huE
 pYI
-bGU
+acu
 bGU
 bGU
 huE
@@ -58160,7 +59123,7 @@ gPi
 jTR
 bGU
 bGU
-rvD
+ach
 bGU
 bGU
 bGU
@@ -58198,7 +59161,7 @@ kyD
 huE
 huE
 bGU
-bGU
+acu
 kyD
 bGU
 orr
@@ -58365,13 +59328,13 @@ bLV
 pYK
 bGU
 bGU
-bGU
+acu
 tZl
 pGs
 feH
 bGU
 pZS
-pYI
+acF
 bGU
 kyD
 bGU
@@ -58534,7 +59497,7 @@ bGU
 pGs
 pGs
 bGU
-bGU
+acu
 bGU
 bGU
 bGU
@@ -58542,7 +59505,7 @@ rvD
 bGU
 bGU
 bGU
-bGU
+acu
 bGU
 vNB
 prl
@@ -58578,7 +59541,7 @@ iFQ
 bsf
 hre
 bsf
-hre
+ace
 bsf
 hre
 bsf
@@ -58719,7 +59682,7 @@ bGU
 rvD
 bGU
 rvD
-trI
+ada
 bGU
 bGU
 bGU
@@ -58742,7 +59705,7 @@ gPi
 jTR
 bGU
 huE
-bGU
+acu
 pYI
 pGs
 pGs
@@ -58760,7 +59723,7 @@ iFQ
 bsf
 puq
 hre
-bsf
+acf
 bsf
 bsf
 puq
@@ -58934,7 +59897,7 @@ bLV
 bGU
 bGU
 bLV
-rvD
+ach
 bGU
 bGU
 rvD
@@ -58942,9 +59905,9 @@ fBV
 hre
 hre
 hre
-hre
+ace
 bsf
-bsf
+acc
 oWx
 oWx
 pDX
@@ -59121,10 +60084,10 @@ bGU
 rvD
 bGU
 iFQ
-bsf
+acc
 hre
 bsf
-bsf
+acf
 bsf
 bsf
 oXo
@@ -59301,12 +60264,12 @@ cYw
 bGU
 bGU
 rvD
-rvD
+ach
 iFQ
 hre
 bsf
 bsf
-hre
+ace
 bsf
 bsf
 bsf
@@ -82686,7 +83649,7 @@ tem
 tem
 tem
 tem
-tem
+adI
 tem
 tem
 tem
@@ -96148,7 +97111,7 @@ tem
 tem
 tem
 tem
-tem
+adJ
 tem
 tem
 tem

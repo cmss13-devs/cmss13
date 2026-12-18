@@ -32,7 +32,9 @@
 	},
 /obj/item/clothing/mask/gas/swat,
 /obj/item/clothing/mask/gas/swat,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/prison/darkred2/northwest,
 /area/desert_dam/building/security/armory)
 "i" = (
@@ -104,7 +106,9 @@
 /area/desert_dam/building/security/armory)
 "u" = (
 /obj/structure/closet/l3closet/security,
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /obj/effect/landmark/objective_landmark/science,
 /turf/open/floor/prison/floor_marked,
 /area/desert_dam/building/security/armory)
@@ -154,7 +158,7 @@
 /turf/open/floor/prison/darkredfull2,
 /area/desert_dam/building/security/armory)
 "K" = (
-/obj/structure/machinery/light/fixture/base,
+/obj/structure/machinery/light,
 /turf/open/floor/prison/darkred2,
 /area/desert_dam/building/security/armory)
 "L" = (
@@ -197,7 +201,9 @@
 /turf/open/floor/prison,
 /area/desert_dam/building/security/armory)
 "V" = (
-/obj/structure/machinery/light/fixture/base/north,
+/obj/structure/machinery/light{
+	dir = 1
+	},
 /turf/open/floor/prison/darkred2/north,
 /area/desert_dam/building/security/armory)
 "W" = (

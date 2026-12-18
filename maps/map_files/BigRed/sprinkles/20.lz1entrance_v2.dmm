@@ -24,7 +24,9 @@
 /turf/open/floor/plating,
 /area/bigredv2/outside/space_port)
 "aj" = (
-/obj/structure/machinery/light/fixture/base/east,
+/obj/structure/machinery/light{
+	dir = 4
+	},
 /turf/closed/wall/solaris/reinforced,
 /area/bigredv2/outside/space_port)
 "aP" = (

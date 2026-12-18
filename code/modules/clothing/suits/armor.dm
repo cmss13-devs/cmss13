@@ -25,7 +25,7 @@
 /obj/item/clothing/suit/armor/mob_can_equip(mob/living/carbon/human/M, slot, disable_warning = 0)
 	. = ..()
 	if (.)
-		if(issynth(M) && M.allow_gun_usage == FALSE)
+		if(issynth(M) && HAS_TRAIT_FROM(M, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES))
 			M.visible_message(SPAN_DANGER("Your programming prevents you from wearing this!"))
 			return 0
 
@@ -306,7 +306,7 @@
 	icon_state = "legionary_armor"
 	item_state = "legionary_armor"
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/misc_ert.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/misc_ert.dmi',
 	)
 	flags_armor_protection = BODY_FLAG_CHEST|BODY_FLAG_GROIN
 	armor_melee = CLOTHING_ARMOR_HIGH

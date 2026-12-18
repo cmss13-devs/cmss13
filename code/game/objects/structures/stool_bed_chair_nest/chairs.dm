@@ -649,11 +649,23 @@
 	if(world.time < next_camera_offset_time)
 		return
 
-	var/obj/structure/machinery/computer/dropship_weapons/weapon_console = user.interactee
-	if(!istype(weapon_console))
+	var/obj/structure/machinery/computer/dropship_weapons/weapon_console
+	for(var/datum/tgui/ui as anything in user.tgui_open_uis)
+		var/obj/structure/machinery/computer/dropship_weapons/open_console = ui.src_object
+		if(!istype(open_console) || QDELETED(open_console) || ui.closing)
+			continue
+		if(open_console.ui_status(user, ui.state) != UI_INTERACTIVE)
+			continue
+		if(open_console == user.interactee)
+			weapon_console = open_console
+			break
+		if(!weapon_console)
+			weapon_console = open_console
+
+	if(!weapon_console)
 		return
 
-	if(!weapon_console.offset_firemission_camera(direction))
+	if(!weapon_console.offset_firemission_camera(direction, user))
 		return
 	next_camera_offset_time = world.time + 0.1 SECONDS
 	return TRUE
@@ -845,7 +857,7 @@
 	icon = 'icons/obj/structures/props/furniture/chairs.dmi'
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items/furniture_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/furniture_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/furniture_righthand.dmi',
 	)
 	icon_state = "folding_chair"
 	item_state = "folding_chair"

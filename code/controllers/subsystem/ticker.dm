@@ -45,6 +45,7 @@ SUBSYSTEM_DEF(ticker)
 
 	///If we have already done tip of the round.
 	var/tipped
+	var/ready_alert
 
 	var/totalPlayers = 0 //used for pregame stats on statpanel
 	var/totalPlayersReady = 0 //used for pregame stats on statpanel
@@ -96,6 +97,15 @@ SUBSYSTEM_DEF(ticker)
 
 			time_left -= wait
 
+			if(time_left <= 60 SECONDS && !ready_alert)
+				for(var/i in GLOB.new_player_list)
+					var/mob/new_player/player = i
+					if(player.ready != TRUE)
+						to_chat(player, SPAN_BOLDANNOUNCE("Don't forget to ready up to increase the chance of rolling your favorite roles!"))
+						if(player.client)
+							window_flash(player.client)
+				ready_alert = TRUE
+
 			if(time_left <= 40 SECONDS && !tipped)
 				send_tip_of_the_round()
 				tipped = TRUE
@@ -110,6 +120,8 @@ SUBSYSTEM_DEF(ticker)
 			if(!roundend_check_paused && mode.check_finished(force_ending) || force_ending)
 				current_state = GAME_STATE_FINISHED
 				GLOB.ooc_allowed = TRUE
+				if(force_ending && (SSticker.mode.round_finished in list(MODE_INFESTATION_M_MAJOR, MODE_INFESTATION_M_MINOR))) //unforced endings call it themselves
+					GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNRISE) //the new sun
 				mode.declare_completion(force_ending)
 				REDIS_PUBLISH("byond.round", "type" = "round-complete", "round_name" = GLOB.round_statistics.round_name, "round_finished" = mode.round_finished)
 				flash_clients()
@@ -282,6 +294,8 @@ SUBSYSTEM_DEF(ticker)
 
 	GLOB.supply_controller.start_processing()
 	GLOB.supply_controller_upp.start_processing()
+	if(SSticker.mode.flags_round_type && MODE_SUNSET)
+		GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNSET)
 
 	for(var/i in GLOB.closet_list) //Set up special equipment for lockers and vendors, depending on gamemode
 		var/obj/structure/closet/C = i

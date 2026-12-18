@@ -1,0 +1,4 @@
+author: "antlersss"
+delete-after: True
+changes:
+  - code_imp: "icon2base64 now uses external rust-g calls instead of slow native /savefile calls."

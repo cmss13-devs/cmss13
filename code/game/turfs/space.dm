@@ -78,3 +78,11 @@
 	if(isnewplayer(A))
 		return
 	inertial_drift(A)
+
+/turf/open/space/Exited(atom/movable/exiting_movable, atom/new_loc)
+	. = ..()
+	if(istype(new_loc, /turf/open/space))
+		return
+	var/mob/exiting_mob = exiting_movable
+	if(istype(exiting_mob))
+		exiting_mob.make_floating(FALSE)

@@ -107,7 +107,8 @@
 	// Clean up per client objects
 	var/list/user_objects = interactees[user]
 	if(user_objects)
-		user.client.remove_from_screen(user_objects["map"])
+		var/atom/movable/screen/minimap/user_map = user_objects["map"]
+		user_map?.hide_from(user.client)
 		user.client.remove_from_screen(user_objects["drawing_tools"])
 		user.client.remove_from_screen(user_objects["close_button"])
 		for(var/atom/movable/screen/tool as anything in user_objects["drawing_tools"])
@@ -120,9 +121,7 @@
 		ceiling_action?.hide_from(user)
 
 		// Clean up drawing tool references and mark CIC minimap inactive
-		var/atom/movable/screen/minimap/user_map = user_objects["map"]
 		user_map?.active_draw_tool = null
-		user_map?.is_cic_minimap = FALSE
 
 	interactees -= user
 	user.client.mouse_pointer_icon = null
@@ -138,14 +137,15 @@
 		return FALSE
 
 	// Get ceiling respective minimap
-	RegisterSignal(user.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
-	var/atom/movable/screen/minimap/user_map = SSminimaps.fetch_minimap_object(targetted_zlevel, minimap_flag, live=TRUE, popup=FALSE, drawing=drawing, ceiling=ceiling)
+	var/atom/movable/screen/minimap/user_map = SSminimaps.fetch_minimap_object(targetted_zlevel, minimap_flag, live=TRUE, popup=FALSE, drawing=drawing, ceiling=ceiling, coordinate_console=get_coordinate_console(), cic_drawings_visible=drawing)
+	if(!user_map)
+		return FALSE
+	RegisterSignal(user.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
 	var/atom/movable/screen/exit_map/user_close_button = new(null, src)
 
 	// Apply drawing overlays to minimap
 	if(drawing)
-		user_map.is_cic_minimap = TRUE
 		user_map.update_drawing_overlay(show_cic_drawings = TRUE)
 
 	var/list/atom/movable/screen/user_drawing_tools = list()
@@ -154,7 +154,7 @@
 
 	user.client.add_to_screen(user_drawing_tools)
 	user.client.add_to_screen(user_close_button)
-	user.client.add_to_screen(user_map)
+	user_map.show_to(user.client)
 
 	// Give ceiling protection toggle action when CIC tactical map opens
 	var/datum/action/minimap_ceiling/ceiling_action = locate() in user.actions
@@ -172,7 +172,10 @@
 
 	// Set up map_holder for tgui_interact
 	user.client.clear_map(map_holder?.map?.assigned_map)
-	map_holder = new(null, targetted_zlevel, minimap_flag, drawing=drawing)
+	if(map_holder?.map?.target != targetted_zlevel)
+		QDEL_NULL(map_holder)
+		map_holder = new(null, targetted_zlevel, minimap_flag, drawing=drawing, coordinate_console=get_coordinate_console())
+		map_holder.map.update_drawing_overlay(show_cic_drawings = FALSE)
 	QDEL_NULL(ceiling_layer)
 	var/matrix/transform = matrix()
 	transform.Translate(-32, 64) // Don't know why we're needing to do this
@@ -217,6 +220,10 @@
 		return
 
 	user.client.register_map_obj(map_holder.map)
+	map_holder.map.popout_viewers |= user.client
+	map_holder.map.track_personal_markers(user.client)
+	map_holder.map.update_fire_support_warnings()
+
 	user.client.register_map_obj(ceiling_layer)
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
 	ceiling_layer.set_enabled(ceiling)
@@ -247,6 +254,8 @@
 	if(!user.client)
 		return
 
+	map_holder.map.popout_viewers -= user.client
+	map_holder.map.release_personal_markers(user.client)
 	user.client.clear_map(map_holder?.map?.assigned_map)
 	user.client.using_popout_tacmap = FALSE
 
@@ -257,13 +266,14 @@ GLOBAL_LIST_INIT(tacmap_holders, list())
 	var/atom/movable/screen/minimap/map
 	var/owns_map = FALSE
 
-/datum/tacmap_holder/New(loc, zlevel, flags, popup=TRUE, drawing, client/for_client, uncached=FALSE)
+/datum/tacmap_holder/New(loc, zlevel, flags, popup=TRUE, drawing, client/for_client, uncached=FALSE, obj/structure/machinery/computer/overwatch/coordinate_console)
 	map_ref = "tacmap_[REF(src)]_map"
-	map = SSminimaps.fetch_minimap_object(zlevel, flags, live=TRUE, popup=popup, drawing=drawing, for_client=for_client, uncached=uncached)
+	map = SSminimaps.fetch_minimap_object(zlevel, flags, live=TRUE, popup=popup, drawing=drawing, for_client=for_client, uncached=uncached, coordinate_console=coordinate_console)
 	owns_map = !!for_client || uncached
 
 	if(!map)
 		return
+	map.track_popout_viewers = TRUE
 
 	map.screen_loc = "[map_ref]:1,1"
 	map.assigned_map = map_ref
@@ -278,3 +288,11 @@ GLOBAL_LIST_INIT(tacmap_holders, list())
 	else
 		map = null
 	return ..()
+
+/// Coordinate source supplied by specialized console components
+/datum/component/tacmap/proc/get_coordinate_console()
+	return null
+
+/// Separate cache entries for each of the squads in the OW console's minimap
+/datum/component/tacmap/overwatch/get_coordinate_console()
+	return parent

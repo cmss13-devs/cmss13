@@ -120,7 +120,7 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 
 	var/list/squads_being_overwatched_by_me = list()
 	var/choice
-	var/check_again_for_cmd_headset
+	var/check_again_for_cmd_headset = FALSE
 	if(human_owner.assigned_squad)
 		if(human_owner.assigned_fireteam)
 			var/list/current_squad = human_owner.assigned_squad.marines_list
@@ -128,22 +128,20 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 				if(alerted.assigned_fireteam == human_owner.assigned_fireteam)
 					alert_receivers += alerted
 			announcement_title = "[human_owner.assigned_fireteam] Announcement"
-			override_color = human_owner.assigned_squad.chat_color
 		else
 			alert_receivers = human_owner.assigned_squad.marines_list
 			announcement_title = "Squad [human_owner.assigned_squad.name] Announcement"
-			override_color = human_owner.assigned_squad.chat_color
 		sound_alert = 'sound/misc/notice2.ogg'
 	else
 		check_again_for_cmd_headset = TRUE
-		//var/command_channel_found = FALSE
-		/*for(var/obj/item/device/radio/headset/headset_check in owner.contents)
+		var/command_channel_found = FALSE
+		for(var/obj/item/device/radio/headset/headset_check in owner.contents)
 			for(var/channel in headset_check.channels)
 				if(findtext(channel, "command")) //it works
 					command_channel_found = TRUE
 		if(!command_channel_found)
 			to_chat(owner, SPAN_WARNING("You need to have a radio headset with the command frequency."))
-			return*/
+			return
 		for(var/datum/squad/marine/overwatched_squad in GLOB.RoleAuthority.squads)
 			if(overwatched_squad.overwatch_officer == human_owner)
 				squads_being_overwatched_by_me.Add(overwatched_squad.name)
@@ -170,12 +168,10 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 						for(var/datum/squad/marine/alerted_squad as anything in GLOB.RoleAuthority.squads)
 							if(alerted_squad.name in squads_being_overwatched_by_me)
 								alert_receivers += alerted_squad.marines_list
-								override_color = mix_color_from_overwatched_squads(human_owner)
 					for(var/datum/squad/marine/alerted_squad as anything in GLOB.RoleAuthority.squads)
 						if(choice == alerted_squad.name)
 							alert_receivers += alerted_squad.marines_list
 							alert_receivers += human_owner
-							override_color = alerted_squad.chat_color
 			else
 				return
 		sound_alert = 'sound/effects/sos-morse-code.ogg'
@@ -190,14 +186,14 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 	if(!can_use_action())
 		return //dead or timer or whatever
 	if(check_again_for_cmd_headset)
-		/*var/command_channel_found = FALSE
+		var/command_channel_found = FALSE
 		for(var/obj/item/device/radio/headset/headset_check in list(human_owner.wear_l_ear, human_owner.wear_r_ear))
 			for(var/channel in headset_check.channels)
 				if(findtext(channel, "command")) //it works
 					command_channel_found = TRUE
 		if(!command_channel_found)
 			to_chat(owner, SPAN_WARNING("You need to have a radio headset with the command frequency"))
-			return*/
+			return
 	log_game("[key_name(human_owner)] has broadcasted the hud message [text] at [AREACOORD(human_owner)]")
 	enter_cooldown(COOLDOWN_HUD_LENGTH)
 	alert_receivers += GLOB.observer_list

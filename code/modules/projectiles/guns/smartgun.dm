@@ -50,7 +50,9 @@
 		/datum/action/item_action/smartgun/toggle_frontline_mode,
 		/datum/action/item_action/smartgun/toggle_motion_detector,
 	)
-	attachable_allowed = list()
+	attachable_allowed = list(
+		/obj/item/attachable/flashlight,
+	)
 
 	var/obj/item/smartgun_battery/battery = null
 	/// Whether the smartgun drains the battery (Ignored if requires_battery is false)

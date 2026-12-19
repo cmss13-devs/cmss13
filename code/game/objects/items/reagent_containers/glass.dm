@@ -359,24 +359,27 @@
 		//how much to subtract from the tank to refill the autoinjector
 		var/amount = (autoinjector.reagents.maximum_volume - autoinjector.reagents.total_volume)
 		if(autoinjector.reagents.total_volume >= autoinjector.reagents.maximum_volume) //Autoinjector is full!
-			to_chat(user, SPAN_NOTICE("[autoinjector] is full."))
+			to_chat(user, SPAN_NOTICE("[src]'s small LED blinks red and its robotic synthesizer says, 'Refill failed. Reason: [autoinjector] is full."))
 			return FALSE
 		if(!is_type_in_list(autoinjector, chem_refill))
 			if(istype(autoinjector, /obj/item/reagent_container/hypospray/autoinjector/research)) //Autoinjector says, "Where's my pouch?"
-				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow valve compatibility test on [autoinjector]'s pressurized reagent canister receiver valve failed.'"))
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s pressurized reagent canister receiver valve.'"))
 				return FALSE
 			else if(is_type_in_list(autoinjector, stimpacks)) //Wait a minute...
-				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow valve compatibility test on [autoinjector]'s stimpack receiver valve failed.'"))
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s stimpack receiver valve.'"))
 				return FALSE
 			else if(istype(autoinjector, /obj/item/reagent_container/hypospray/autoinjector/yautja)) //No error message. It's a crystal, right? It totally doesn't have medicine in it.
 				return FALSE
 			else if(autoinjector.cannot_refill)
-				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow valve cannot detect a refill valve on [autoinjector].'"))
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: [autoinjector] was not manufactured with a receiver valve."))
 				return FALSE
 			else
-				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 Smartflow valve compatibility test on [autoinjector]'s custom receiver valve failed.'"))
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s custom receiver valve.'"))
 				return FALSE
 		else
+			if(autoinjector.broken)
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: [autoinjector] has a defective or damaged receiver valve.'"))
+				return FALSE
 			if(!reagents.has_reagent(autoinjector.chemname, amount)) // Not enough reagents in the tank to refill the autoinjector.
 				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'Refill failed. [amount]u [autoinjector.chemname] is required to completely refill [autoinjector] or a partial refill may underdose the next patient.'"))
 				return FALSE
@@ -387,6 +390,7 @@
 				autoinjector.update_icon()
 				playsound(src.loc, 'sound/effects/refill.ogg', 25, 1, 3)
 				to_chat(user, SPAN_INFO("You successfully refill [autoinjector] with [src]!"))
+				to_chat(user, SPAN_HELPFUL("[src]'s small LED blinks green and its robotic synthesizer says, 'Refill completed.'"))
 				return TRUE
 
 /obj/item/reagent_container/glass/minitank/update_icon()

@@ -373,8 +373,6 @@
 	toggles_admin = savefile.tree["toggles_admin"]
 	UI_style = savefile.tree["UI_style"]
 	tgui_say = savefile.tree["tgui_say"]
-	UI_style_color = savefile.tree["UI_style_color"]
-	UI_style_alpha = savefile.tree["UI_style_alpha"]
 	item_animation_pref_level = savefile.tree["item_animation_pref_level"]
 	pain_overlay_pref_level = savefile.tree["pain_overlay_pref_level"]
 	flash_overlay_pref = savefile.tree["flash_overlay_pref"]

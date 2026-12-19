@@ -976,7 +976,6 @@ SUBSYSTEM_DEF(minimaps)
 
 ///Get the current x and y shift and mover of the minimap
 /atom/movable/screen/minimap_locator/proc/link_locator(action_map, atom/movable/mover)
-	SIGNAL_HANDLER
 	if(action_map)
 		current_map = action_map
 	if(mover)
@@ -1186,8 +1185,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(new_track != owner)
 		locator_override = new_track
 		RegisterSignal(new_track, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum/action/minimap, clear_locator_override))
-		if(owner.loc == new_track)
-			RegisterSignal(new_track, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/datum/action/minimap, on_exit_check))
+		RegisterSignal(owner, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/datum/action/minimap, on_exit_check))
 
 	RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
 	var/turf/old_turf = get_turf(tracking)
@@ -1202,14 +1200,14 @@ SUBSYSTEM_DEF(minimaps)
 ///checks if we should clear override if the owner exits this atom
 /datum/action/minimap/proc/on_exit_check(atom/movable/source, oldloc, direction, Forced)
 	SIGNAL_HANDLER
-	if(source.loc != oldloc)
-		clear_locator_override()
+	clear_locator_override()
 
 ///CLears the locator override in case the override target is deleted
 /datum/action/minimap/proc/clear_locator_override()
 	SIGNAL_HANDLER
 	if(!locator_override)
 		return
+	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED)
 	UnregisterSignal(locator_override, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
 	if(!QDELETED(owner))
 		RegisterSignal(owner, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))

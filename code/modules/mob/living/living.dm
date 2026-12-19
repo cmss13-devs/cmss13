@@ -667,10 +667,9 @@
 			is_bleeding = TRUE
 			break
 		if(is_bleeding)
-			AddElement(/datum/element/blood_trail, get_blood_color())
+			AddComponent(/datum/component/blood_trail, get_blood_color())
 		on_lying_down()
 	else // From lying down to standing up.
-		RemoveElement(/datum/element/blood_trail, get_blood_color())
 		on_standing_up()
 
 /// Proc to append behavior related to lying down.

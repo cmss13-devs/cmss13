@@ -2,6 +2,7 @@
 /obj/effect/decal/cleanable/blood/tracks
 	icon = 'icons/effects/fluidtracks.dmi'
 	icon_state = ""
+	amount = 0
 	random_icon_states = null
 	randomized = FALSE
 	var/coming_state="blood1"
@@ -24,12 +25,9 @@
 
 /obj/effect/decal/cleanable/blood/tracks/proc/add_tracks(direction, tcolor, out)
 	var/image/image = image(icon = icon, icon_state = out ? going_state : coming_state, dir = direction)
-
-	var/mutable_appearance/MA = new(image)
-	MA.color = tcolor
-	MA.layer = layer
-	MA.appearance_flags |= RESET_COLOR
-	image.appearance = MA
+	image.color = tcolor
+	image.layer = layer
+	image.appearance_flags |= RESET_COLOR
 
 	switch(direction)
 		if(NORTH, SOUTH)

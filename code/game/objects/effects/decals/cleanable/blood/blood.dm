@@ -86,17 +86,11 @@
 
 	crossing_carbon.add_blood(color, BLOOD_FEET)
 
-	if(GLOB.perf_flags & PERF_TOGGLE_NOBLOODPRINTS)
-		return
-
 	var/dry_time_left = 0
 	if(drying_time)
 		dry_time_left = max(0, drying_time - (world.time - dry_start_time))
 
-	if(!crossing_carbon.bloody_footsteps)
-		crossing_carbon.AddElement(/datum/element/bloody_feet, dry_time_left, amount, color)
-	else
-		SEND_SIGNAL(crossing_carbon, COMSIG_HUMAN_BLOOD_CROSSED, amount, color, dry_time_left)
+	crossing_carbon.AddComponent(/datum/component/bloody_feet, dry_time_left, amount, color)
 
 /obj/effect/decal/cleanable/blood/proc/dry()
 	amount = 0

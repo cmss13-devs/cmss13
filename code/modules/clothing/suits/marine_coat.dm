@@ -100,6 +100,7 @@
 	desc = "A service jacket typically worn by officers of the USCM. It has shards of light Kevlar to help protect against stabbing weapons and bullets."
 	has_buttons = TRUE
 	icon_state = "coat_officer"
+	flags_atom = NO_GAMEMODE_SKIN
 
 /obj/item/clothing/suit/storage/jacket/marine/service/green
 	icon = 'icons/obj/items/clothing/suits/suits_by_map/desert.dmi'

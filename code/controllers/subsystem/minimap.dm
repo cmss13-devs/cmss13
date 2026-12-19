@@ -488,22 +488,16 @@ SUBSYSTEM_DEF(minimaps)
 	if(!hud_flags || !blip)
 		CRASH("Invalid marker added to subsystem")
 
-	// Legacy behavior: track mobs one level in
 	var/turf/target_turf = get_turf(target)
-	var/z = target.z
-	if(ismob(target) && !z && target.loc)
-		z = target.loc.z
-	if(!z)
+	if(!target_turf)
 		return
-	z = "[z]"
-
-	var/datum/hud_displays/minimap = minimaps_by_z[z]
+	var/datum/hud_displays/minimap = minimaps_by_z["[target_turf.z]"]
 
 	if(!initialized || !minimap) //the minimap doesn't exist yet, z level was probably loaded after init
-		for(var/datum/callback/callback as anything in LAZYACCESS(earlyadds, z))
+		for(var/datum/callback/callback as anything in LAZYACCESS(earlyadds, "[target_turf.z]"))
 			if(callback.arguments[1] == target)
 				return
-		LAZYADDASSOCLIST(earlyadds, z, CALLBACK(src, PROC_REF(add_marker), target, hud_flags, blip, image_x, image_y, is_label))
+		LAZYADDASSOCLIST(earlyadds, "[target_turf.z]", CALLBACK(src, PROC_REF(add_marker), target, hud_flags, blip, image_x, image_y, is_label))
 		RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(remove_earlyadd), override = TRUE) //Override required for late z-level loading to prevent hard dels where an atom is initiated during z load, but is qdel'd before it finishes
 		return
 
@@ -528,13 +522,11 @@ SUBSYSTEM_DEF(minimaps)
 /datum/controller/subsystem/minimaps/proc/remove_earlyadd(atom/source)
 	SIGNAL_HANDLER
 	remove_marker(source)
-	var/actual_z = source.z
-	if(ismob(source) && source.loc && !isturf(source.loc))
-		actual_z = source.loc.z
-	for(var/datum/callback/callback in LAZYACCESS(earlyadds, "[actual_z]"))
+	var/turf/source_turf = get_turf(source)
+	for(var/datum/callback/callback in LAZYACCESS(earlyadds, "[source_turf.z]"))
 		if(callback.arguments[1] != source)
 			continue
-		earlyadds["[actual_z]"] -= callback
+		earlyadds["[source_turf.z]"] -= callback
 		UnregisterSignal(source, COMSIG_PARENT_QDELETING)
 		return
 
@@ -1138,8 +1130,9 @@ SUBSYSTEM_DEF(minimaps)
 			if(tool_references)
 				owner.client.remove_from_screen(tool_references)
 				QDEL_NULL_LIST(tool_references)
+			var/turf/owner_turf = get_turf(owner)
 			for(var/path in tool_paths)
-				LAZYADD(tool_references, new path(null, owner.z, minimap_flags, map, null))
+				LAZYADD(tool_references, new path(null, owner_turf.z, minimap_flags, map, null))
 			owner.client.add_to_screen(tool_references)
 			map.show_to(owner.client)
 			owner.client.add_to_screen(locator)
@@ -1201,7 +1194,8 @@ SUBSYSTEM_DEF(minimaps)
 	else
 		UnregisterSignal(tracking, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
 
-	if(QDELETED(new_track))
+	var/turf/new_turf = get_turf(new_track)
+	if(!new_turf || QDELETED(new_track))
 		return
 
 	if(new_track != owner)
@@ -1212,8 +1206,8 @@ SUBSYSTEM_DEF(minimaps)
 
 	RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
 	var/turf/old_turf = get_turf(tracking)
-	if(old_turf?.z != new_track.z)
-		on_owner_z_change(new_track, old_turf?.z, new_track.z)
+	if(old_turf?.z != new_turf.z)
+		on_owner_z_change(new_track, old_turf?.z, new_turf.z)
 
 	if(minimap_displayed)
 		locator.RegisterSignal(new_track, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
@@ -1235,8 +1229,9 @@ SUBSYSTEM_DEF(minimaps)
 	if(!QDELETED(owner))
 		RegisterSignal(owner, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
 		var/turf/owner_turf = get_turf(owner)
-		if(owner_turf.z != locator_override.z)
-			on_owner_z_change(owner, locator_override.z, owner_turf.z)
+		var/turf/locator_turf = get_turf(locator_override)
+		if(owner_turf.z != locator_turf.z)
+			on_owner_z_change(owner, locator_turf.z, owner_turf.z)
 	if(minimap_displayed)
 		locator.RegisterSignal(owner, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
 		locator.link_locator(map, owner)
@@ -1285,20 +1280,22 @@ SUBSYSTEM_DEF(minimaps)
 		if(!map)
 			return FALSE
 		return TRUE
+
 	// Try to trigger z-level loading if it doesn't exist
-	if(!SSminimaps.minimaps_by_z["[tracking.z]"])
-		if(tracking.z <= 0 || !SSmapping.z_list || tracking.z > length(SSmapping.z_list))
+	var/turf/tracking_turf = get_turf(tracking)
+	if(!SSminimaps.minimaps_by_z["[tracking_turf.z]"])
+		if(!tracking_turf || !SSmapping.z_list || tracking_turf.z > length(SSmapping.z_list))
 			return FALSE
-		var/datum/space_level/z_level = SSmapping.z_list[tracking.z]
+		var/datum/space_level/z_level = SSmapping.z_list[tracking_turf.z]
 		if(z_level)
 			SSminimaps.load_new_z(null, z_level)
-	if(!SSminimaps.minimaps_by_z["[tracking.z]"])
+	if(!SSminimaps.minimaps_by_z["[tracking_turf.z]"])
 		return FALSE
 	// Only require hud_image for ground levels
-	if(!SSminimaps.minimaps_by_z["[tracking.z]"].hud_image && (is_ground_level(tracking.z) || SSmapping.level_trait(tracking.z, ZTRAIT_AWAY)))
+	if(!SSminimaps.minimaps_by_z["[tracking_turf.z]"].hud_image && (is_ground_level(tracking_turf.z) || SSmapping.level_trait(tracking_turf.z, ZTRAIT_AWAY)))
 		return FALSE
-	map = SSminimaps.fetch_minimap_object(tracking.z, minimap_flags, live=live, popup=FALSE, drawing=drawing)
-	if(!map)  // Handle null return from fetch_minimap_object
+	change_map(SSminimaps.fetch_minimap_object(tracking_turf.z, minimap_flags, live=live, popup=FALSE, drawing=drawing))
+	if(!map) // Handle null return from fetch_minimap_object
 		return FALSE
 	return TRUE
 
@@ -2179,10 +2176,12 @@ SUBSYSTEM_DEF(minimaps)
 	var/ground_zs = SSmapping.levels_by_trait(ZTRAIT_GROUND)
 	var/ship_zs = SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
+	var/turf/user_turf = get_turf(user)
+
 	var/atom/movable/screen/minimap/new_linked_map
 	if(SSmapping.level_has_any_trait(linked_map.target, list(ZTRAIT_GROUND)))
-		if(SSmapping.level_has_any_trait(user.z, list(ZTRAIT_MARINE_MAIN_SHIP)))
-			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+		if(SSmapping.level_has_any_trait(user_turf?.z, list(ZTRAIT_MARINE_MAIN_SHIP)))
+			new_linked_map = SSminimaps.fetch_minimap_object(user_turf.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.add_to_screen(map.locator)
 		else if(length(ship_zs))
@@ -2192,8 +2191,8 @@ SUBSYSTEM_DEF(minimaps)
 		else
 			return
 	else
-		if(SSmapping.level_has_any_trait(user.z, list(ZTRAIT_GROUND)))
-			new_linked_map = SSminimaps.fetch_minimap_object(user.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+		if(SSmapping.level_has_any_trait(user_turf?.z, list(ZTRAIT_GROUND)))
+			new_linked_map = SSminimaps.fetch_minimap_object(user_turf.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.add_to_screen(map.locator)
 		else if(length(ground_zs))

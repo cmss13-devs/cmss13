@@ -191,6 +191,9 @@
 
 
 /obj/effect/decal/cleanable/blood/gibs/proc/streak(list/directions)
+	if(QDELETED(src))
+		return
+
 	var/direction = pick(directions)
 	var/total_steps = pick(1, 200; 2, 150; 3, 50; 4)
 	addtimer(CALLBACK(src, PROC_REF(do_streak_step), direction, total_steps, 0), 0.3 SECONDS, TIMER_DELETE_ME)
@@ -202,7 +205,7 @@
 	if(current_step > 0)
 		leave_streak_effect()
 
-	if(step_to(src, get_step(src, direction), 0))
+	if(step_to(src, get_step(src, direction), 0) || QDELETED(src))
 		return
 
 	if(current_step + 1 < total_steps)

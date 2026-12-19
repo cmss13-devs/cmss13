@@ -34,7 +34,7 @@
 	if(!isturf(target_turf) || HAS_TRAIT(target_turf, TRAIT_TURF_CLEANS))
 		return
 
-	if(HAS_TRAIT(target, TRAIT_HAULED) || HAS_TRAIT(target, TRAIT_CARRIED) || HAS_TRAIT_FROM(target, TRAIT_IMMOBILIZED, BUCKLED_TRAIT))
+	if(target.buckled || HAS_TRAIT(target, TRAIT_HAULED) || HAS_TRAIT(target, TRAIT_CARRIED))
 		return
 
 	add_tracks(target, old_loc, direction)

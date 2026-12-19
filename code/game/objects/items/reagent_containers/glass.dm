@@ -417,12 +417,12 @@
 		return
 
 	if(reagents.total_volume <= 0)
-		to_chat(usr, SPAN_NOTICE("[src]'s buzzes and its robotic synthesizer says, 'Emergency flush protocol failed to initiate. Reason: empty tank.'"))
+		to_chat(usr, SPAN_NOTICE("[src] buzzes and its robotic synthesizer says, 'Emergency flush protocol failed to initiate. Reason: empty tank.'"))
 		return
 
 	to_chat(usr, SPAN_WARNING("As you hold down the emergency flush button, [src]'s robotic synthesizer says, 'Emergency flush protocol initiated. Please wait three seconds...'")
 
-	if(!do_after(user, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+	if(!do_after(usr, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
 		to_chat(usr, SPAN_WARNING("You get distracted and release the emergency flush bitton too early. [src] buzzes, then its robotic synthesizer says, 'Emergency flush protocol aborted.'"))
 		return
 
@@ -844,7 +844,7 @@
 
 /obj/item/reagent_container/glass/rag/attack(atom/target, mob/user)
 	if(ismob(target) && target.reagents && reagents.total_volume)
-		user.visible_message(SPAN_DANGER("[target] has been smothered with [src] by [user]!"), SPAN_DANGER("You smother [target] with [src]!"), "You hear some struggling and muffled cries of surprise!")
+		user.visible_message(SPAN_DANGER("[user] smothers [target] with [src]!"), SPAN_DANGER("You smother [target] with [src]!"), "You hear some struggling and muffled cries of surprise!")
 		src.reagents.reaction(target, TOUCH)
 		spawn(5) src.reagents.clear_reagents()
 		return

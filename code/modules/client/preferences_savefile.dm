@@ -252,8 +252,8 @@
 		updated_from = savefile_version
 
 	if(savefile_version < 39)
-		if(isnull(savefile.tree["toggle_prefs_extra"]))
-			savefile.tree["toggle_prefs_extra"] = 0   // or whatever initial value you want
+		if(isnull(savefile.tree["toggle_prefs_two"]))
+			savefile.tree["toggle_prefs_two"] = TOGGLE_MOVING_MOUTHS
 
 	if(updated_from)
 		if(!owner.performed_post_login)
@@ -437,8 +437,6 @@
 	predator_mandible_ul = savefile.tree["pred_mandible_ul"]
 	predator_mandible_lr = savefile.tree["pred_mandible_lr"]
 	predator_mandible_ll = savefile.tree["pred_mandible_ll"]
-
-	show_mouths = savefile.tree["show_mouths"]
 
 	commander_status = savefile.tree["commander_status"]
 	commander_sidearm = savefile.tree["co_sidearm"]
@@ -663,8 +661,6 @@
 
 	chem_presets = sanitize_islist(chem_presets, list())
 
-	show_mouths = sanitize_integer(show_mouths, FALSE, TRUE, TRUE)
-
 	if(!observer_huds)
 		observer_huds = list("Medical HUD" = FALSE, "Security HUD" = FALSE, "Squad HUD" = FALSE, "Xeno Status HUD" = FALSE, "Hunter HUD"= FALSE, HUD_MENTOR_SIGHT = FALSE)
 
@@ -814,8 +810,6 @@
 	savefile.tree["chem_presets"] = chem_presets
 
 	savefile.tree["custom_keybinds"] = custom_keybinds
-
-	savefile.tree["show_mouths"] = show_mouths
 
 	if(write)
 		savefile.save()

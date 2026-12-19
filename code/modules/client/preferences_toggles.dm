@@ -423,10 +423,10 @@ CLIENT_VERB(toggle_prefs) // Toggle whether anything will happen when you click 
 
 /// Toggles whether moving mouths are visible or not
 /client/proc/toggle_moving_mouths()
-	prefs.show_mouths = !prefs.show_mouths
+	prefs.toggle_prefs_two ^= TOGGLE_MOVING_MOUTHS
 	prefs.save_preferences()
-	execute_moving_mouth_setting(prefs.show_mouths)
-	to_chat(src, SPAN_BOLDNOTICE("You [prefs.show_mouths ? "WILL" : "WILL NOT"] see moving mouths from now on."))
+	execute_moving_mouth_setting(prefs.toggle_prefs_two & TOGGLE_MOVING_MOUTHS)
+	to_chat(src, SPAN_BOLDNOTICE("You [(prefs.toggle_prefs_two & TOGGLE_MOVING_MOUTHS) ? "WILL" : "WILL NOT"] see moving mouths from now on."))
 
 ///Toggle whether dual-wielding fires both guns at once or swaps between them.
 /client/proc/toggle_dualwield()

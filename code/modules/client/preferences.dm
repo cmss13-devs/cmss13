@@ -70,7 +70,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 	var/ooccolor
 	var/be_special = BE_ALIEN|BE_KING // Special role selection
 	var/toggle_prefs = TOGGLE_DIRECTIONAL_ATTACK|TOGGLE_COMBAT_CLICKDRAG_OVERRIDE|TOGGLE_MEMBER_PUBLIC|TOGGLE_AMBIENT_OCCLUSION|TOGGLE_VEND_ITEM_TO_HAND|TOGGLE_LEADERSHIP_SPOKEN_ORDERS|TOGGLE_COCKING_TO_HAND|TOGGLE_WIELD_ASSIST // flags in #define/mode.dm
-	var/toggle_prefs_two
+	var/toggle_prefs_two = TOGGLE_MOVING_MOUTHS
 	var/xeno_ability_click_mode = XENO_ABILITY_CLICK_MIDDLE
 	var/auto_fit_viewport = FALSE
 	var/adaptive_zoom = 0
@@ -277,8 +277,6 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 	var/stylesheet = "Modern"
 
 	var/lang_chat_disabled = FALSE
-
-	var/show_mouths = TRUE
 
 	var/show_permission_errors = TRUE
 
@@ -679,7 +677,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 			dat += "<b>Button To Activate Xenomorph Abilities:</b> <a href='byond://?_src_=prefs;preference=mouse_button_activation;task=input'><b>[xeno_ability_mouse_pref_to_string(xeno_ability_click_mode)]</b></a><br>"
 			dat += "<b>Xeno Cooldown Messages:</b> <a href='byond://?_src_=prefs;preference=show_cooldown_messages'><b>[(show_cooldown_messages) ? "Show" : "Hide"]</b></a><br>"
 			dat += "<b>Toggle CMTV Opt-Out:</b> <a href='byond://?_src_=prefs;preference=CMTV_toggle_optout'><b>[CMTV_toggle_optout? "Enabled" : "Disabled"]</b></a><br>"
-			dat += "<b>Talking Mouths:</b> <a href='byond://?_src_=prefs;preference=show_mouths'><b>[show_mouths ? "Shown" : "Hidden"]</b></a><br>"
+			dat += "<b>Talking Mouths:</b> <a href='byond://?_src_=prefs;preference=show_mouths'><b>[(toggle_prefs_two & TOGGLE_MOVING_MOUTHS) ? "Shown" : "Hidden"]</b></a><br>"
 			dat += "<a href='byond://?src=\ref[src];action=proccall;procpath=/client/proc/receive_random_tip'>Read Random Tip of the Round</a><br>"
 			if(CONFIG_GET(flag/allow_Metadata))
 				dat += "<b>OOC Notes:</b> <a href='byond://?_src_=prefs;preference=metadata;task=input'> Edit </a>"
@@ -2006,9 +2004,9 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 					lang_chat_disabled = !lang_chat_disabled
 
 				if("show_mouths")
-					show_mouths = !show_mouths
+					toggle_prefs_two ^= TOGGLE_MOVING_MOUTHS
 					if(user.client)
-						user.client.execute_moving_mouth_setting(show_mouths)
+						user.client.execute_moving_mouth_setting(toggle_prefs_two & TOGGLE_MOVING_MOUTHS)
 
 				if("fflogcolor")
 					var/ff_log_color_new = tgui_color_picker(user, "Choose your FF log color!", ff_log_color, "#00FF00")

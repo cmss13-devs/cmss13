@@ -49,7 +49,7 @@
 	//updating atom HUD
 	refresh_huds()
 
-	if(client?.prefs && !client.prefs.show_mouths)
+	if(client?.prefs && !(client.prefs.toggle_prefs_two & TOGGLE_MOVING_MOUTHS))
 		client.execute_moving_mouth_setting(FALSE)
 
 	if(isnewplayer(src))

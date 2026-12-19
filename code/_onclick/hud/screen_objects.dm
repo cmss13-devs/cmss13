@@ -69,10 +69,10 @@
 	inv_item.remove_outline()
 
 /atom/movable/proc/remove_outline()
-	usr.client.images -= usr.client.outlined_item[src]
-	usr.client.outlined_item -= src
+	usr.client.images -= usr.client.outlined_item
+	usr.client.outlined_item = null
 
-/client/var/list/image/outlined_item = list()
+/client/var/image/outlined_item
 
 /atom/movable/proc/apply_outline(color)
 	// if(anchored || !usr.client.prefs.outline_enabled)
@@ -83,10 +83,10 @@
 		return
 	if(!color)
 		color = COLOR_HUD_BLUE
-	if(usr.client.outlined_item[src])
+	if(usr.client.outlined_item == src)
 		return
 
-	if(usr.client.outlined_item.len)
+	if(usr.client.outlined_item)
 		remove_outline()
 
 	var/image/IMG = image(null, src, layer = layer, pixel_x = -pixel_x, pixel_y = -pixel_y, pixel_z = -pixel_z)
@@ -95,7 +95,7 @@
 
 	IMG.filters += filter(type = "outline", size = 1, color = color)
 	usr.client.images |= IMG
-	usr.client.outlined_item[src] = IMG
+	usr.client.outlined_item = IMG
 
 /atom/movable/screen/inventory/update_icon()
 	if(!icon_empty)

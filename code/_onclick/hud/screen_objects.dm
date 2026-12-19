@@ -259,21 +259,20 @@
 	var/icon_x = text2num(LAZYACCESS(modifiers, ICON_X))
 	var/icon_y = text2num(LAZYACCESS(modifiers, ICON_Y))
 	var/choice = get_zone_at(icon_x, icon_y, usr)
+	var/choice_idx = choice ? "[isxeno(usr) ? "x" : "m"][choice]" : null
 
-	if(hovering == choice)
+	if(hovering == choice_idx)
 		return
 	vis_contents -= hover_overlays_cache[hovering]
-	hovering = choice
+	hovering = choice_idx
 
 	// Don't need to account for turf cause we're on the hud babyyy
-	var/obj/effect/overlay/zone_sel/overlay_object = hover_overlays_cache[choice]
+	var/obj/effect/overlay/zone_sel/overlay_object = hover_overlays_cache[choice_idx]
 	if(!overlay_object)
 		overlay_object = new
+		overlay_object.icon = icon
 		overlay_object.icon_state = "[choice]"
-		if(isxeno(usr))
-			overlay_object.icon = 'icons/mob/hud/cm_hud/cm_hud_zone_sel_xeno.dmi'
-			overlay_icon ='icons/mob/hud/cm_hud/cm_hud_zone_sel_xeno.dmi'
-		hover_overlays_cache[choice] = overlay_object
+		hover_overlays_cache[choice_idx] = overlay_object
 	vis_contents += overlay_object
 
 /atom/movable/screen/zone_sel/proc/set_selected_zone(choice, mob/user, should_log = TRUE)
@@ -286,8 +285,8 @@
 /atom/movable/screen/zone_sel/update_icon(mob/user)
 	// if(!hud?.mymob)
 	// 	return
-	user.hud_used.zone_sel?.overlays.Cut()
-	user.hud_used.zone_sel.overlays += mutable_appearance(overlay_icon, "[user.zone_selected]")
+	overlays.Cut()
+	overlays += mutable_appearance(icon, "[user.zone_selected]")
 
 /atom/movable/screen/zone_sel/MouseExited(location, control, params)
 	if(!isobserver(usr) && hovering)
@@ -370,11 +369,11 @@
 						return BODY_ZONE_L_HAND
 			if(42 to 58) //Chest and arms to shoulders
 				switch(icon_x)
-					if(38 to 46)
+					if(14 to 22)
 						return BODY_ZONE_R_ARM
 					if(23 to 37)
 						return BODY_ZONE_CHEST
-					if(14 to 22)
+					if(38 to 46)
 						return BODY_ZONE_L_ARM
 			if(59 to 71) //Head, but we need to check for eye or mouth
 				if(icon_x in 24 to 36)

@@ -445,12 +445,10 @@
 	screen_border.icon = 'icons/mob/hud/cm_hud/cm_hud_border.dmi'
 	screen_border.screen_loc = ui_datum.ui_screen_border
 	infodisplay += screen_border
+	return TRUE
 
-/datum/hud/proc/draw_backhud(datum/custom_hud/alien/ui_alien_datum)
-	backhud = new /atom/movable/screen/backhud/marine()
-	backhud.icon = 'icons/mob/hud/cm_hud/cmhud_marine_background.dmi'
-	backhud.screen_loc = ui_datum.ui_backhud
-	infodisplay += backhud
+/datum/hud/proc/draw_backhud(datum/custom_hud/ui_datum)
+	return TRUE
 
 // Re-render all alerts - also called in /datum/hud/show_hud() because it's needed there
 /datum/hud/proc/reorganize_alerts(mob/viewmob)

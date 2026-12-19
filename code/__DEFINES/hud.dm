@@ -1,5 +1,6 @@
 #define HUD_MIDNIGHT "midnight"
 #define HUD_ALIEN "alien"
+#define HUD_GHOST "ghost"
 
 // Consider these images/atoms as part of the UI/HUD (apart of the appearance_flags)
 /// Used for progress bars and chat messages

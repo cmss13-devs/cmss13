@@ -192,10 +192,10 @@
 
 	if(hud_version != HUD_STYLE_NOHUD)
 		if(H.r_hand)
-			H.r_hand.screen_loc = ui_datum.hud_slot_offset(H.r_hand, ui_datum.ui_item_lhand)
+			H.r_hand.screen_loc = ui_datum.hud_slot_offset(H.r_hand, ui_datum.ui_item_rhand)
 			screenmob.client.add_to_screen(H.r_hand)
 		if(H.l_hand)
-			H.l_hand.screen_loc = ui_datum.hud_slot_offset(H.l_hand, ui_datum.ui_item_rhand)
+			H.l_hand.screen_loc = ui_datum.hud_slot_offset(H.l_hand, ui_datum.ui_item_lhand)
 			screenmob.client.add_to_screen(H.l_hand)
 	else
 		if(H.r_hand)
@@ -330,6 +330,13 @@
 	transfusion_icon.icon = ui_datum.ui_style_icon
 	transfusion_icon.icon_state = "status_0"
 	infodisplay += transfusion_icon
+
+/datum/hud/human/draw_backhud(datum/custom_hud/ui_datum)
+	. = ..()
+	backhud = new /atom/movable/screen/backhud/marine()
+	// backhud.icon = 'icons/mob/hud/cm_hud/cmhud_marine_background.dmi'
+	backhud.screen_loc = ui_datum.ui_backhud
+	infodisplay += backhud
 
 /mob/living/carbon/human/create_hud()
 	if(client && client.prefs && !hud_used)

@@ -2,7 +2,14 @@
 	icon = 'icons/mob/hud/cm_hud/cm_hud_ghost_objects.dmi'
 
 /atom/movable/screen/ghost/MouseEntered()
+	. = ..()
 	flick(icon_state + "_anim", src)
+	apply_outline()
+
+
+/atom/movable/screen/ghost/MouseExited(location, control, params)
+	. = ..()
+	remove_outline()
 
 /atom/movable/screen/attack_ghost(mob/dead/observer/user)
 	Click()
@@ -31,28 +38,34 @@
 	var/client/client = usr.client
 	client.toggle_ghost_hud()
 
-/atom/movable/screen/move_up
+/atom/movable/screen/ghost/move_up
 	icon = 'icons/mob/hud/cm_hud/cm_hud_ghost_objects.dmi'
 	icon_state = "z_level_up"
 
-/atom/movable/screen/move_up/Click()
+/atom/movable/screen/ghost/move_up/Click()
 	var/mob/dead/observer/ghost = usr
 
 	ghost.teleport_z_up()
 	return
 
-/atom/movable/screen/move_down
+/atom/movable/screen/ghost/move_down
 	icon = 'icons/mob/hud/cm_hud/cm_hud_ghost_objects.dmi'
 	icon_state = "z_level_down"
 
-/atom/movable/screen/move_down/Click()
+/atom/movable/screen/ghost/move_down/Click()
 	var/mob/dead/observer/ghost = usr
 
 	ghost.teleport_z_down()
 	return
 
+/datum/hud/ghost
+	var/datum/custom_hud/ghost/ghost_ui_datum
+
 /datum/hud/ghost/New(mob/owner)
 	. = ..()
+	ui_datum = GLOB.custom_huds_list[HUD_GHOST]
+	ghost_ui_datum = ui_datum
+
 	var/atom/movable/screen/using
 
 	// using = new /atom/movable/screen/backhud/ghost()
@@ -60,7 +73,7 @@
 	// static_inventory += backhud
 
 	using = new /atom/movable/screen/ghost/follow_ghosts()
-	using.screen_loc = ui_ghost_slot2
+	using.screen_loc = ghost_ui_datum.ui_ghost_orbit
 	static_inventory += using
 
 	// using = new /atom/movable/screen/ghost/follow_human()
@@ -68,21 +81,33 @@
 	// static_inventory += using
 
 	using = new /atom/movable/screen/ghost/reenter_corpse()
-	using.screen_loc = ui_ghost_slot3
+	using.screen_loc = ghost_ui_datum.ui_ghost_return_to_body
 	static_inventory += using
 
 	using = new /atom/movable/screen/ghost/toggle_huds()
-	using.screen_loc = ui_ghost_slot4
+	using.screen_loc = ghost_ui_datum.ui_ghost_hud_prefs
 	static_inventory += using
 
 	// Using the same slot because they are two parts of the same slot
-	using = new /atom/movable/screen/move_up()
-	using.screen_loc = ui_ghost_slot5
+	using = new /atom/movable/screen/ghost/move_up()
+	using.screen_loc = ghost_ui_datum.ui_ghost_moveupdown
 	static_inventory += using
 
-	using = new /atom/movable/screen/move_down()
-	using.screen_loc = ui_ghost_slot5
+	using = new /atom/movable/screen/ghost/move_down()
+	using.screen_loc = ghost_ui_datum.ui_ghost_moveupdown
 	static_inventory += using
+
+	draw_backhud(ui_datum)
+	draw_screen_border(ui_datum)
+
+
+/datum/hud/ghost/draw_backhud(datum/custom_hud/ui_datum)
+	. = ..()
+	backhud = new /atom/movable/screen/backhud/ghost()
+	// backhud.icon = 'icons/mob/hud/cm_hud/cmhud_marine_background.dmi'
+	backhud.screen_loc = ui_datum.ui_backhud
+	infodisplay += backhud
+
 
 /datum/hud/ghost/show_hud(version = 0, mob/viewmob)
 	// don't show this HUD if observing; show the HUD of the observee

@@ -6,6 +6,7 @@
 	var/ui_lhand = "hud:2:44,7:28"
 	var/ui_item_lhand = "hud:2:48,7:32"
 	var/ui_item_rhand = "hud:1:49,7:32"
+	var/ui_item_middle = "hud:2:24,7:34"
 
 	//Inventory
 	var/ui_shoes = "hud:1:64,7:-128"
@@ -105,3 +106,11 @@
 	var/ui_alien_rest = "hud:1:-4,7:22"
 	var/ui_alien_health_doll = "hud:2:-7,11:21"
 	var/ui_alien_evo_display = "hud:2:-7,10:41"
+
+/datum/custom_hud/ghost
+	ui_style_icon = 'icons/mob/hud/alien_standard.dmi'
+	var/ui_ghost_orbit = "hud:1:-21,11:-4"
+	var/ui_ghost_return_to_body = "hud:1:12,10:12"
+	var/ui_ghost_fax_machine = "hud:1,1"
+	var/ui_ghost_moveupdown = "hud:3:43,11:-5"
+	var/ui_ghost_hud_prefs = "hud:3:-6,3:4"

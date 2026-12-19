@@ -3,7 +3,6 @@
 	playstyle = "Lower your crest to gain armor and resist knockback while moving slowly. Fortify to hold ground, then leave the stance to headbutt targets away or sweep enemies off your flanks."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab/slam,

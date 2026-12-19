@@ -3,7 +3,6 @@
 	playstyle = "Build neurotoxin on 1 target with spit and Toxic Slash. Draining Bite turns stacks into a longer knockdown, while Catalytic Shock Tailstab spends them for burn damage and can boost your speed and armor."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab/sentinel,

@@ -3,7 +3,6 @@
 	playstyle = "Support the hive by building resin, moving eggs and spreading weeds near existing hive nodes. Straying away from weeds will damage you over time, but resting will stop that damage. This fragile builder cannot evolve."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab,

@@ -99,7 +99,8 @@
 	holding_movable.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/mutable_appearance/mugshot = mutable_appearance()
 	if(!mugshottee)
-		return
+		//debug_log("Mob based HUD portrait alert was called without a mob.")
+		mugshot.appearance = image('icons/mob/mob.dmi', "spook")
 	else
 		mugshot.appearance = mugshottee.appearance
 	mugshot.pixel_x = image_to_play_offset_x + 17
@@ -116,8 +117,8 @@
 
 	mugshot.overlays += alphafilter
 	mugshot.filters += filter(arglist(alpha_mask_filter(0, 0, null, "*mugshots")))
-
-	holding_movable.overlays += mugshot
+	if(mugshottee)
+		holding_movable.overlays += mugshot
 
 	var/image/static_overlay = image('icons/UI_Icons/screen_alert_images.dmi', icon_state = image_to_play+"_static", pixel_y = image_to_play_offset_y, pixel_x = image_to_play_offset_x)
 	static_overlay.appearance_flags = APPEARANCE_UI
@@ -136,7 +137,7 @@
 	var/user_name = "UNKNOWN"
 	if(mugshottee)
 		var/cleaned_realname = mugshottee.real_name
-		//var/firstname = copytext(cleaned_realname, 1, findtext(cleaned_realname, " "))
+		var/firstname = copytext(cleaned_realname, 1, findtext(cleaned_realname, " "))
 		var/lastname = trim(copytext(cleaned_realname, findtext(cleaned_realname, " ")))
 		var/nametouse = lastname
 		/*if(length(lastname) >= 1 && length(lastname) <= MAX_NON_COMMTITLE_LEN)
@@ -149,8 +150,7 @@
 				cleaned_realname = replacetext(cleaned_realname, regex(@"CS-.-"), "")
 			nametouse = copytext(cleaned_realname, 1, MAX_NON_COMMTITLE_LEN+1)
 		else
-			nametouse = "UNKNOWN"
-			*/
+			nametouse = "UNKNOWN"*/
 		user_name = trim(mugshottee.get_paygrade(1)  + " " + nametouse)
 	mugshot_name.maptext = "<span class='langchat' style='font-size:6px; color: [COLOR_HUD_BLUE]; text-align:center;'>[user_name]</span>"
 

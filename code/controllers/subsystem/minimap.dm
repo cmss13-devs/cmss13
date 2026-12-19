@@ -566,30 +566,28 @@ SUBSYSTEM_DEF(minimaps)
 		old_z_map.images_raw["[flag]"] -= blip
 
 /**
- * Simple proc, updates overlay position on the map when a atom moves
+ * Updates overlay position on the map when a atom moves, even when inside another atom (1 depth)
  */
 /image/proc/minimap_on_move(atom/movable/source, oldloc)
 	SIGNAL_HANDLER
+
+	if(oldloc && !isturf(oldloc))
+		UnregisterSignal(oldloc, COMSIG_MOVABLE_MOVED)
+
 	if(source.z)
+		// Typical handling
 		var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[source.z]"]
 		pixel_x = MINIMAP_PIXEL_FROM_WORLD(source.x) + minimap.x_offset
 		pixel_y = MINIMAP_PIXEL_FROM_WORLD(source.y) + minimap.y_offset
 		return
 
+	// Inside some other atom handling
 	var/atom/movable/movable_loc = source.loc
-	source.override_minimap_tracking()
+	RegisterSignal(movable_loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
 	var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[movable_loc.z]"]
 	if(minimap)
 		pixel_x = MINIMAP_PIXEL_FROM_WORLD(movable_loc.x) + minimap.x_offset
 		pixel_y = MINIMAP_PIXEL_FROM_WORLD(movable_loc.y) + minimap.y_offset
-
-	UnregisterSignal(source, COMSIG_MOVABLE_MOVED)
-
-///Used to handle minimap tracking inside other movables
-/atom/movable/proc/override_minimap_tracking()
-	var/image/blip = SSminimaps.images_by_source[src]
-	blip.RegisterSignal(loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
-
 
 /**
  * Removes an atom and it's blip from the subsystem

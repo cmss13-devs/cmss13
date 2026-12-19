@@ -7639,6 +7639,10 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/almayer/living/offices/cryo)
+"asQ" = (
+/obj/docking_port/stationary/marine_dropship/almayer_hangar_midway,
+/turf/solid_open_space,
+/area/almayer/middeck/hanger)
 "asR" = (
 /obj/structure/surface/table/reinforced/almayer_B,
 /obj/structure/machinery/computer/shuttle/dropship/flight/remote_control{
@@ -8242,6 +8246,10 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/almayer/maint/upper/u_m_p)
+"auQ" = (
+/obj/docking_port/stationary/marine_dropship/almayer_hangar_omaha,
+/turf/solid_open_space,
+/area/almayer/middeck/hanger)
 "auR" = (
 /obj/structure/largecrate/random/mini/wooden{
 	pixel_y = -5;
@@ -34342,10 +34350,6 @@
 "bFI" = (
 /turf/open/floor/almayer/test_floor5,
 /area/almayer/engineering/lower/workshop/hangar)
-"bFJ" = (
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_2,
-/turf/open/floor/plating,
-/area/almayer/hallways/hangar)
 "bFK" = (
 /obj/effect/decal/cleanable/blood/oil,
 /turf/open/floor/almayer/plating_striped/northeast,
@@ -34390,10 +34394,6 @@
 	},
 /turf/open/floor/plating/plating_catwalk,
 /area/almayer/engineering/lower/workshop/hangar)
-"bFR" = (
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_1,
-/turf/open/floor/plating,
-/area/almayer/hallways/hangar)
 "bFS" = (
 /turf/closed/wall/almayer/reinforced/temphull,
 /area/almayer/middeck/maintenance/sp)
@@ -99548,7 +99548,7 @@
 	dir = 8;
 	name = "Remote dropship navigation computer";
 	pixel_y = 12;
-	shuttleId = "dropship_alamo"
+	shuttleId = "dropship_omaha"
 	},
 /turf/open/floor/almayer/no_build/plate,
 /area/almayer/living/offices/flight)
@@ -142079,7 +142079,7 @@ baI
 baI
 baI
 baI
-bFJ
+baI
 baI
 baI
 baI
@@ -144345,7 +144345,7 @@ baI
 baI
 baI
 baI
-bFR
+baI
 baI
 baI
 baI
@@ -172980,7 +172980,7 @@ bcf
 bcf
 bcf
 bcf
-bcf
+asQ
 bcf
 bcf
 bcf
@@ -175246,7 +175246,7 @@ bcf
 bcf
 bcf
 bcf
-bcf
+auQ
 bcf
 bcf
 bcf

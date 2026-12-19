@@ -1,5 +1,5 @@
 #define SAVEFILE_VERSION_MIN 8
-#define SAVEFILE_VERSION_MAX 38
+#define SAVEFILE_VERSION_MAX 39
 
 //handles converting savefiles to new formats
 //MAKE SURE YOU KEEP THIS UP TO DATE!
@@ -251,6 +251,10 @@
 	if(savefile_version == 37) // Players currently on version 37 that previously converted to json on a version < 37 could have lost data
 		updated_from = savefile_version
 
+	if(savefile_version < 39)
+		if(isnull(savefile.tree["toggle_prefs_extra"]))
+			savefile.tree["toggle_prefs_extra"] = 0   // or whatever initial value you want
+
 	if(updated_from)
 		if(!owner.performed_post_login)
 			RegisterSignal(owner, COMSIG_CLIENT_LOGGED_IN, PROC_REF(handle_logged_in))
@@ -363,6 +367,7 @@
 	toggles_sound = savefile.tree["toggles_sound"]
 	volume_preferences = savefile.tree["volume_preferences"]
 	toggle_prefs = savefile.tree["toggle_prefs"]
+	toggle_prefs_two = savefile.tree["toggle_prefs_two"]
 	xeno_ability_click_mode = savefile.tree["xeno_ability_click_mode"]
 	dual_wield_pref = savefile.tree["dual_wield_pref"]
 	toggles_flashing = savefile.tree["toggles_flashing"]
@@ -559,6 +564,7 @@
 	toggles_langchat = sanitize_integer(toggles_langchat, 0, SHORT_REAL_LIMIT, initial(toggles_langchat))
 	toggles_sound = sanitize_integer(toggles_sound, 0, SHORT_REAL_LIMIT, initial(toggles_sound))
 	toggle_prefs = sanitize_integer(toggle_prefs, 0, SHORT_REAL_LIMIT, initial(toggle_prefs))
+	toggle_prefs_two = sanitize_integer(toggle_prefs_two, 0, SHORT_REAL_LIMIT, initial(toggle_prefs_two))
 	xeno_ability_click_mode = sanitize_integer(xeno_ability_click_mode, 1, XENO_ABILITY_CLICK_MAX, initial(xeno_ability_click_mode))
 	dual_wield_pref = sanitize_integer(dual_wield_pref, 0, 2, initial(dual_wield_pref))
 	toggles_flashing= sanitize_integer(toggles_flashing, 0, SHORT_REAL_LIMIT, initial(toggles_flashing))
@@ -699,6 +705,7 @@
 	savefile.tree["toggles_sound"] = toggles_sound
 	savefile.tree["volume_preferences"] = volume_preferences
 	savefile.tree["toggle_prefs"] = toggle_prefs
+	savefile.tree["toggle_prefs_two"] = toggle_prefs_two
 	savefile.tree["xeno_ability_click_mode"] = xeno_ability_click_mode
 	savefile.tree["dual_wield_pref"] = dual_wield_pref
 	savefile.tree["toggles_flashing"] = toggles_flashing

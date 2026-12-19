@@ -3,8 +3,9 @@
 */
 
 /mob/living/carbon/xenomorph/click_adjacent(atom/targeted_atom, obj/item/used_item, mods)
-	if(wall_cling_surface && targeted_atom == wall_cling_surface && a_intent == INTENT_HELP)
-		return climb_attached_wall()
+	if(wall_cling_surface && a_intent == INTENT_HELP)
+		if(targeted_atom == wall_cling_surface || (istype(targeted_atom, /obj/effect/alien/weeds) && targeted_atom.loc == wall_cling_tile))
+			return climb_attached_wall()
 	return ..()
 
 /mob/living/carbon/xenomorph/UnarmedAttack(atom/target, proximity, click_parameters, tile_attack = FALSE, ignores_resin = FALSE)

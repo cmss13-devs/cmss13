@@ -3,7 +3,7 @@
 	if(wall_cling_surface)
 		if(IS_DIAGONAL_DIR(get_dir(src, NewLoc)))
 			return FALSE
-		if(NewLoc == get_turf(wall_cling_surface))
+		if(NewLoc == wall_cling_tile)
 			NewLoc = wall_cling_corner_destination()
 			if(!NewLoc)
 				return FALSE
@@ -143,7 +143,25 @@
 			continue
 		if(window.is_full_window() || (direction_to_surface && window.dir == REVERSE_DIR(direction_to_surface)))
 			return window
+	for(var/obj/structure/machinery/door/door in surface_turf)
+		if(!door.anchored || !door.density || QDELETED(door))
+			continue
+		if(!(door.flags_atom & ON_BORDER) || (direction_to_surface && door.dir == REVERSE_DIR(direction_to_surface)))
+			return door
+	for(var/obj/structure/mineral_door/door in surface_turf)
+		if(door.anchored && door.density && !QDELETED(door))
+			return door
 	return null
+
+/// A two tile airlock can be gripped anywhere along its closed face.
+/mob/living/carbon/xenomorph/proc/get_cling_tile(atom/surface)
+	if(istype(surface, /obj/structure/machinery/door))
+		var/obj/structure/machinery/door/door = surface
+		if(door.width > 1)
+			for(var/turf/tile as anything in door.locs)
+				if(get_dist(src, tile) == 1 && (get_dir(src, tile) in GLOB.cardinals))
+					return tile
+	return get_turf(surface)
 
 /// Prefer this direction of travel when there is support on both sides
 /mob/living/carbon/xenomorph/proc/wall_cling_sides()
@@ -154,7 +172,7 @@
 
 /// Moving into a wall automatically clings to its other side
 /mob/living/carbon/xenomorph/proc/wall_cling_corner_destination()
-	var/turf/support = get_turf(wall_cling_surface)
+	var/turf/support = wall_cling_tile
 	if(!get_wall_cling_surface(support))
 		return null
 	for(var/side_dir in wall_cling_sides())
@@ -169,15 +187,15 @@
 
 /// Derive the starting tile from the support wall
 /mob/living/carbon/xenomorph/proc/next_wall_cling_surface(turf/destination)
-	var/support_dir = get_dir(destination, wall_cling_surface)
-	if(destination.z == wall_cling_surface.z && get_dist(destination, wall_cling_surface) == 1 && (support_dir in GLOB.cardinals))
-		return get_wall_cling_surface(get_turf(wall_cling_surface), support_dir)
+	var/support_dir = get_dir(destination, wall_cling_tile)
+	if(destination.z == wall_cling_tile.z && get_dist(destination, wall_cling_tile) == 1 && (support_dir in GLOB.cardinals))
+		return get_wall_cling_surface(wall_cling_tile, support_dir)
 	var/atom/straight = get_wall_cling_surface(get_step(destination, wall_cling_direction), wall_cling_direction)
 	if(straight)
 		return straight
 
 	var/away = REVERSE_DIR(wall_cling_direction)
-	var/turf/origin = get_step(wall_cling_surface, away)
+	var/turf/origin = get_step(wall_cling_tile, away)
 	if(destination != get_step(origin, away))
 		return null
 
@@ -206,7 +224,7 @@
 /mob/living/carbon/xenomorph/proc/start_wall_cling(atom/surface)
 	if(!xeno_crawling || is_mob_incapacitated() || buckled || HAS_TRAIT(src, TRAIT_LAUNCHED) || !isturf(loc))
 		return FALSE
-	var/turf/surface_turf = get_turf(surface)
+	var/turf/surface_turf = get_cling_tile(surface)
 	var/direction_to_surface = get_dir(src, surface_turf)
 	if(!surface_turf || surface_turf.z != z || get_dist(src, surface_turf) != 1 || !(direction_to_surface in GLOB.cardinals))
 		return FALSE
@@ -223,19 +241,33 @@
 	return TRUE
 
 /mob/living/carbon/xenomorph/proc/set_wall_cling_surface(atom/new_surface, facing)
-	var/next_direction = get_dir(src, new_surface)
+	wall_cling_tile = get_cling_tile(new_surface)
+	var/next_direction = get_dir(src, wall_cling_tile)
 	if(next_direction != wall_cling_direction)
 		wall_cling_direction = next_direction
 		apply_wall_cling_pose(facing)
 	update_wall_cling_shadow()
 	if(wall_cling_surface == new_surface)
 		return
-	if(wall_cling_surface)
-		UnregisterSignal(wall_cling_surface, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED))
+	clear_wall_cling_surface()
 	wall_cling_surface = new_surface
 	RegisterSignal(new_surface, COMSIG_PARENT_QDELETING, PROC_REF(wall_cling_interrupted))
 	if(ismovable(new_surface))
 		RegisterSignal(new_surface, COMSIG_MOVABLE_MOVED, PROC_REF(wall_cling_interrupted))
+	if(istype(new_surface, /obj/structure/machinery/door) || istype(new_surface, /obj/structure/mineral_door))
+		RegisterSignal(new_surface, COMSIG_DOOR_OPEN, PROC_REF(wall_cling_door_opened))
+
+/mob/living/carbon/xenomorph/proc/clear_wall_cling_surface()
+	if(wall_cling_surface)
+		UnregisterSignal(wall_cling_surface, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED, COMSIG_DOOR_OPEN))
+		wall_cling_surface = null
+
+/mob/living/carbon/xenomorph/proc/wall_cling_door_opened(obj/structure/door)
+	SIGNAL_HANDLER
+	if(door != wall_cling_surface)
+		return
+	stop_wall_cling()
+	apply_wall_cling_interruption(XENO_DOOR_OPEN_STUN_DURATION)
 
 /mob/living/carbon/xenomorph/proc/wall_cling_interrupted()
 	SIGNAL_HANDLER
@@ -249,11 +281,11 @@
 		return
 	apply_wall_cling_interruption()
 
-/mob/living/carbon/xenomorph/proc/apply_wall_cling_interruption()
+/mob/living/carbon/xenomorph/proc/apply_wall_cling_interruption(duration = XENO_WALL_CLING_STUN_DURATION)
 	if(stat == DEAD)
 		return
-	AdjustKnockDown(XENO_WALL_CLING_STUN_DURATION / GetKnockDownDuration(1))
-	AdjustStun(XENO_WALL_CLING_STUN_DURATION / GetStunDuration(1))
+	AdjustKnockDown(duration / GetKnockDownDuration(1))
+	AdjustStun(duration / GetStunDuration(1))
 
 /// Manually releasing a wall cling pounces people that are landed on
 /mob/living/carbon/xenomorph/proc/voluntarily_release_wall_cling()
@@ -263,9 +295,9 @@
 /mob/living/carbon/xenomorph/proc/stop_wall_cling(voluntary = FALSE)
 	if(!wall_cling_surface)
 		return
-	UnregisterSignal(wall_cling_surface, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED))
+	clear_wall_cling_surface()
 	UnregisterSignal(src, list(COMSIG_MOB_RESISTED, COMSIG_LIVING_KNOCKBACK, SIGNAL_ADDTRAIT(TRAIT_LAUNCHED)))
-	wall_cling_surface = null
+	wall_cling_tile = null
 	QDEL_NULL(wall_cling_shadow)
 	wall_cling_direction = NONE
 	wall_cling_vertical_destination = null
@@ -278,14 +310,17 @@
 		wall_cling_facing = NONE
 	if(istype(loc, /turf/open_space))
 		var/turf/open_space/space = loc
-		wall_cling_pounce = voluntary
+		voluntary_wall_drop = voluntary
 		space.check_fall(src)
-		wall_cling_pounce = FALSE
+		voluntary_wall_drop = FALSE
 
 /// A successful drop pounce keeps the landing slowdown but avoids the daze
-/mob/living/carbon/xenomorph/proc/apply_fall_effects(severity)
+/mob/living/carbon/xenomorph/proc/apply_fall_effects(height, stun_modifier)
 	var/large = mob_size >= MOB_SIZE_BIG
-	if(!wall_cling_pounce)
+	var/stepped_off = move_intentionally && a_intent == INTENT_HARM && !HAS_TRAIT(src, TRAIT_LAUNCHED)
+	var/controlled_drop = !large && height == 1 && (voluntary_wall_drop || stepped_off)
+	var/severity = height * stun_modifier
+	if(!wall_cling_pounce && !controlled_drop)
 		var/duration = severity * (large ? 1.5 : 0.5)
 		KnockDown(duration)
 		Stun(duration)
@@ -300,7 +335,7 @@
 	if(hauled_human && hauled_human.loc == impact_turf)
 		hauled_human.animate_z_fall()
 	var/mob/living/carbon/human/victim
-	if(wall_cling_pounce && loc == impact_turf)
+	if(voluntary_wall_drop && loc == impact_turf)
 		for(var/mob/living/carbon/human/candidate in impact_turf)
 			if(istype(candidate.species, /datum/species/human) && candidate.stat != DEAD && !HAS_TRAIT(candidate, TRAIT_HAULED))
 				victim = candidate

@@ -407,7 +407,10 @@
 	var/xeno_crawling = FALSE
 	/// The wall or frame whose face we are clinging to.
 	var/atom/wall_cling_surface
+	/// The specific tile supporting us, which can differ from a wide door's origin.
+	var/turf/wall_cling_tile
 	/// Set when manually releasing from a wall
+	var/voluntary_wall_drop = FALSE
 	var/wall_cling_pounce = FALSE
 	/// Shadow silhouette on the floor directly below an exposed wall grip.
 	var/obj/effect/overlay/wall_cling_shadow/wall_cling_shadow

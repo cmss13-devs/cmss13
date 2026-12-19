@@ -1018,7 +1018,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	if(isxeno(victim))
 		var/mob/living/carbon/xenomorph/xeno_victim = victim
 		if(stun_modifier > 0)
-			xeno_victim.apply_fall_effects(height * stun_modifier)
+			xeno_victim.apply_fall_effects(height, stun_modifier)
 		if(xeno_victim.wall_cling_pounce)
 			return
 

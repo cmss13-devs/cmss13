@@ -8,79 +8,20 @@
 /obj/structure/machinery/door/poddoor/shutters/opened
 	density = FALSE
 
-/obj/structure/machinery/door/poddoor/shutters/update_icon()
-	if(density)
-		icon_state = "[base_icon_state]1"
-	else
-		icon_state = "[base_icon_state]0"
-	return
-
-/obj/structure/machinery/door/poddoor/shutters/attackby(obj/item/C as obj, mob/user as mob)
-	add_fingerprint(user)
-	if(!C.pry_capable)
-		return
-	if(density && (stat & NOPOWER) && !operating && !unacidable)
-		operating = DOOR_OPERATING_OPENING
-		spawn(-1)
-			flick("[base_icon_state]c0", src)
-			icon_state = "[base_icon_state]0"
-			sleep(15)
-			density = FALSE
-			set_opacity(0)
-			operating = DOOR_OPERATING_IDLE
-			return
-	return
-
-/obj/structure/machinery/door/poddoor/shutters/open(forced = FALSE)
-	if(operating) //doors can still open when emag-disabled
-		return FALSE
-
-	operating = DOOR_OPERATING_OPENING
-	flick("[base_icon_state]c0", src)
-	icon_state = "[base_icon_state]0"
-	playsound(loc, 'sound/machines/blastdoor.ogg', 25)
-
-	addtimer(CALLBACK(src, PROC_REF(finish_open)), openspeed, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
-	return TRUE
+/obj/structure/machinery/door/poddoor/shutters/start_opening(manual)
+	if(!manual)
+		playsound(loc, 'sound/machines/blastdoor.ogg', 25)
 
 /obj/structure/machinery/door/poddoor/shutters/finish_open()
-	if(operating != DOOR_OPERATING_OPENING)
+	if(operating != DOOR_OPERATING_OPENING || QDELETED(src))
 		return
-	if(QDELETED(src))
-		return // Specifically checked because of the possiible addtimer
+	set_opacity(FALSE)
+	return ..(15 SECONDS)
 
-	density = FALSE
-	layer = open_layer
-	set_opacity(0)
-
-	operating = DOOR_OPERATING_IDLE
-	if(autoclose)
-		addtimer(CALLBACK(src, PROC_REF(autoclose)), 15 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
-
-	SEND_SIGNAL(src, COMSIG_DOOR_OPEN)
-
-/obj/structure/machinery/door/poddoor/shutters/close(forced = FALSE)
-	if(operating)
-		return FALSE
-
-	operating = DOOR_OPERATING_CLOSING
-	flick("[base_icon_state]c1", src)
-	icon_state = "[base_icon_state]1"
-	layer = closed_layer
-	density = TRUE
+/obj/structure/machinery/door/poddoor/shutters/start_closing()
 	if(visible)
-		set_opacity(1)
+		set_opacity(TRUE)
 	playsound(loc, 'sound/machines/blastdoor.ogg', 25)
-
-	addtimer(CALLBACK(src, PROC_REF(finish_close)), openspeed, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
-	return TRUE
-
-/obj/structure/machinery/door/poddoor/shutters/finish_close()
-	if(operating != DOOR_OPERATING_CLOSING)
-		return
-
-	operating = DOOR_OPERATING_IDLE
-	SEND_SIGNAL(src, COMSIG_DOOR_CLOSE)
 
 /obj/structure/machinery/door/poddoor/shutters/almayer
 	icon = 'icons/obj/structures/doors/blastdoors_shutters.dmi'
@@ -126,6 +67,14 @@
 	breakable = FALSE
 	explo_proof = TRUE
 
+/obj/structure/machinery/door/poddoor/yautja/proc/on_open_signal(datum/source)
+	SIGNAL_HANDLER
+	open()
+
+/obj/structure/machinery/door/poddoor/yautja/proc/on_close_signal(datum/source)
+	SIGNAL_HANDLER
+	close()
+
 /obj/structure/machinery/door/poddoor/yautja/hunting_grounds
 	name = "Preserve Shutter"
 	id = "Yautja Preserve"
@@ -137,15 +86,15 @@
 
 /obj/structure/machinery/door/poddoor/yautja/hunting_grounds/Initialize()
 	. = ..()
-	RegisterSignal(SSdcs, COMSIG_GLOB_YAUTJA_PRESERVE_OPENED, PROC_REF(open))
-	RegisterSignal(SSdcs, COMSIG_GLOB_YAUTJA_PRESERVE_CLOSED, PROC_REF(close))
+	RegisterSignal(SSdcs, COMSIG_GLOB_YAUTJA_PRESERVE_OPENED, PROC_REF(on_open_signal))
+	RegisterSignal(SSdcs, COMSIG_GLOB_YAUTJA_PRESERVE_CLOSED, PROC_REF(on_close_signal))
 
 /obj/structure/machinery/door/poddoor/yautja/armory
 	name = "Armory Shutter"
 
 /obj/structure/machinery/door/poddoor/yautja/armory/Initialize()
 	. = ..()
-	RegisterSignal(SSdcs, COMSIG_GLOB_YAUTJA_ARMORY_OPENED, PROC_REF(open))
+	RegisterSignal(SSdcs, COMSIG_GLOB_YAUTJA_ARMORY_OPENED, PROC_REF(on_open_signal))
 
 /obj/structure/machinery/door/poddoor/shutters/almayer/containment
 	unacidable = TRUE

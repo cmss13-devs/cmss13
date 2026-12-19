@@ -40,8 +40,6 @@ SUBSYSTEM_DEF(minimaps)
 	var/list/update_targets = list()
 	///Nonassoc list of updaters we want to have their overlays reapplied
 	var/list/datum/minimap_updater/update_targets_unsorted = list()
-	///Assoc list of removal callbacks to invoke to remove images from the raw lists
-	var/list/datum/callback/removal_cbs = list()
 	///list of holders for data relating to tracked zlevel and tracked atum
 	var/list/datum/minimap_updater/updaters_by_datum = list()
 	///assoc list of hash = image of images drawn by players
@@ -76,7 +74,7 @@ SUBSYSTEM_DEF(minimaps)
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/minimaps/stat_entry(msg)
-	msg = "Upd:[length(update_targets_unsorted)] Mark:[length(removal_cbs)]"
+	msg = "Upd:[length(update_targets_unsorted)] Mark:[length(images_by_source)]"
 	return ..()
 
 /datum/controller/subsystem/minimaps/Recover()
@@ -84,7 +82,6 @@ SUBSYSTEM_DEF(minimaps)
 	images_by_source = SSminimaps.images_by_source
 	update_targets = SSminimaps.update_targets
 	update_targets_unsorted = SSminimaps.update_targets_unsorted
-	removal_cbs = SSminimaps.removal_cbs
 	updaters_by_datum = SSminimaps.updaters_by_datum
 	drawn_images = SSminimaps.drawn_images
 	fire_support_warnings = SSminimaps.fire_support_warnings
@@ -525,7 +522,6 @@ SUBSYSTEM_DEF(minimaps)
 	if(ismovableatom(target))
 		RegisterSignal(target, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
 		blip.RegisterSignal(target, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
-	removal_cbs[target] = CALLBACK(src, PROC_REF(removeimage), blip, target, hud_flags)
 	RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(remove_marker), override = TRUE) //override for atoms that were on a late loaded z-level, overrides the remove_earlyadd above
 
 ///Removes the object from the earlyadds list, in case it was qdel'd before the z-level was fully loaded
@@ -541,23 +537,6 @@ SUBSYSTEM_DEF(minimaps)
 		earlyadds["[actual_z]"] -= callback
 		UnregisterSignal(source, COMSIG_PARENT_QDELETING)
 		return
-
-/**
- * removes an image from raw tracked lists, invoked by callback
- */
-/datum/controller/subsystem/minimaps/proc/removeimage(image/blip, atom/target, hud_flags)
-	var/turf/target_turf = get_turf(target)
-	for(var/flag in bitfield2list(hud_flags))
-		minimaps_by_z["[target_turf.z]"].images_raw["[flag]"] -= blip
-		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]"])
-			if(updater.ztarget == target_turf.z)
-				updater.raw_blips -= blip
-		minimaps_by_z["[target_turf.z]"].images_raw["[flag]label"] -= blip
-		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]label"])
-			if(updater.ztarget == target_turf.z)
-				updater.raw_blips -= blip
-	blip.UnregisterSignal(target, COMSIG_MOVABLE_MOVED)
-	removal_cbs -= target
 
 /**
  * Called on zlevel change of a blip-atom so we can update the image lists as needed
@@ -625,17 +604,26 @@ SUBSYSTEM_DEF(minimaps)
  */
 /datum/controller/subsystem/minimaps/proc/remove_marker(atom/source)
 	SIGNAL_HANDLER
-	if(!removal_cbs[source]) //already removed
+	var/image/blip = images_by_source[source]
+	if(!blip) //already removed
+		// ASSUMPTION: Never could a null blip be added for a source
 		return
 	UnregisterSignal(source, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_Z_CHANGED))
+	blip.UnregisterSignal(source, COMSIG_MOVABLE_MOVED)
 	var/turf/source_turf = get_turf(source)
 	var/datum/hud_displays/minimap = minimaps_by_z["[source_turf.z]"]
 	for(var/flag in GLOB.all_minimap_flags)
 		minimap.images_assoc["[flag]"] -= source
 		minimap.images_assoc["[flag]label"] -= source
+		minimap.images_raw["[flag]"] -= blip
+		minimap.images_raw["[flag]label"] -= blip
+		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]"])
+			if(updater.ztarget == source_turf.z)
+				updater.raw_blips -= blip
+		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]label"])
+			if(updater.ztarget == source_turf.z)
+				updater.raw_blips -= blip
 	images_by_source -= source
-	removal_cbs[source].Invoke()
-	removal_cbs -= source
 
 /// Checks if the source has a marker already set
 /datum/controller/subsystem/minimaps/proc/has_marker(atom/source)

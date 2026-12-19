@@ -140,8 +140,8 @@
 		var/cleaned_realname = mugshottee.real_name
 		var/firstname = copytext(cleaned_realname, 1, findtext(cleaned_realname, " "))
 		var/lastname = trim(copytext(cleaned_realname, findtext(cleaned_realname, " ")))
-		var/nametouse
-		if(length(lastname) >= 1 && length(lastname) <= MAX_NON_COMMTITLE_LEN)
+		var/nametouse = lastname
+		/*if(length(lastname) >= 1 && length(lastname) <= MAX_NON_COMMTITLE_LEN)
 			nametouse = lastname
 		else if(length(firstname) >= 1 && length(firstname) <= MAX_NON_COMMTITLE_LEN)
 			nametouse = firstname
@@ -152,6 +152,7 @@
 			nametouse = copytext(cleaned_realname, 1, MAX_NON_COMMTITLE_LEN+1)
 		else
 			nametouse = "UNKNOWN"
+			*/
 		user_name = trim(mugshottee.get_paygrade(1)  + " " + nametouse)
 	mugshot_name.maptext = "<span class='langchat' style='font-size:6px; color: [COLOR_HUD_BLUE]; text-align:center;'>[user_name]</span>"
 

@@ -578,6 +578,9 @@ SUBSYSTEM_DEF(minimaps)
 
 	// Assumption: Never would a label be attached to a moveable atom
 	for(var/flag in GLOB.all_minimap_flags)
+		if(!old_z_map?.images_assoc["[flag]"][source])
+			continue
+
 		// todo maybe make update_targets also sort by zlevel?
 		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]"])
 			if(updater.ztarget == oldz)
@@ -588,9 +591,8 @@ SUBSYSTEM_DEF(minimaps)
 		if(new_z_map)
 			new_z_map.images_assoc["[flag]"][source] = blip
 			new_z_map.images_raw["[flag]"] += blip
-		if(old_z_map)
-			old_z_map.images_assoc["[flag]"] -= source
-			old_z_map.images_raw["[flag]"] -= blip
+		old_z_map.images_assoc["[flag]"] -= source
+		old_z_map.images_raw["[flag]"] -= blip
 
 /**
  * Simple proc, updates overlay position on the map when a atom moves

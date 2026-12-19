@@ -1988,6 +1988,10 @@ SUBSYSTEM_DEF(minimaps)
 	icon_state = initial(icon_state)
 
 /atom/movable/screen/minimap_tool/update/clicked(mob/user, list/mods)
+	if(!is_ground_level(zlevel))
+		to_chat(user, SPAN_WARNING("Submitting a tacmap here is not possible!")) // Mostly just Z selectors in interfaces need to know what are relevant Zs
+		return
+
 	var/time_left = get_cooldown_for_minimap_flag(minimap_flag) - world.time
 	if(time_left > 0)
 		to_chat(user, SPAN_WARNING("Wait another [DisplayTimeText(time_left)] before sending another update."))
@@ -2003,6 +2007,8 @@ SUBSYSTEM_DEF(minimaps)
 	announce(user)
 
 /atom/movable/screen/minimap_tool/update/proc/announce(mob/user)
+	ASSERT(is_ground_level(zlevel), "Submitting a tacmap on a non-ground z is not currently implemented!") // Mostly just Z selectors in interfaces need to know what are relevant Zs
+
 	var/flags = linked_map.minimap_flags
 	var/live = linked_map.live
 	var/drawing = linked_map.drawing
@@ -2029,7 +2035,6 @@ SUBSYSTEM_DEF(minimaps)
 				faction_clients += client
 
 	// Figure out the lowest Z
-	ASSERT(is_ground_level(zlevel), "Submitting a tacmap on a non-ground z is not currently implemented!") // Mostly just Z selectors in interfaces need to know what are relevant Zs
 	var/current_z = zlevel
 	while(SSmapping.same_z_map(current_z, current_z - 1))
 		current_z--

@@ -65,6 +65,10 @@
 	icon_xeno = 'icons/mob/xenos/castes/tier_0/larva.dmi'
 	icon_xenonid = 'icons/mob/xenonids/castes/tier_0/larva.dmi'
 
+/mob/living/carbon/xenomorph/larva/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_NO_STRAY, TRAIT_SOURCE_INHERENT) // Click on sprite to attack creature
+
 /mob/living/carbon/xenomorph/larva/Life()
 	// Check if no longer bloody or mature
 	if(larva_state == LARVA_STATE_BLOODY && evolution_stored >= evolution_threshold / 2)

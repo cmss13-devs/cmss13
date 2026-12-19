@@ -263,6 +263,7 @@
 			hive.hive_ui.update_burrowed_larva()
 
 	start_bursting(new_xeno, picked)
+
 /obj/item/alien_embryo/proc/start_bursting(mob/living/carbon/xenomorph/larva/new_xeno, mob/picked)
 	new_xeno.update_icons()
 	new_xeno.cause_unbearable_pain(affected_mob) //the embryo is now a larva!! its so painful, ow!
@@ -300,6 +301,7 @@
 		notify_ghosts(header = "Burst Imminent", message = "A <b>[new_xeno.hive.prefix]Larva</b> is about to chestburst out of <b>[affected_mob]</b>[area_text]!", source = affected_mob)
 
 	stage = 7 // Begin the autoburst countdown
+
 /mob/living/carbon/xenomorph/proc/cause_unbearable_pain(mob/living/carbon/victim)
 	return
 
@@ -335,7 +337,6 @@
 		return
 	if(ishuman(victim) || isyautja(victim))
 		victim.emote("burstscream")
-	sleep(25) //Sound delay
 	victim.update_burst()
 	sleep(10) //Sprite delay
 	if(!victim || !victim.loc)
@@ -351,7 +352,6 @@
 
 	for(var/mob/living/carbon/xenomorph/larva/larva_embryo in victim)
 		var/datum/hive_status/hive = GLOB.hive_datum[larva_embryo.hivenumber]
-		larva_embryo.grant_spawn_protection(1 SECONDS)
 		larva_embryo.forceMove(get_turf(victim)) //moved to the turf directly so we don't get stuck inside a cryopod or another mob container.
 		SEND_SIGNAL(larva_embryo, COMSIG_MOVABLE_Z_CHANGED, 0, (get_turf(victim)).z)
 		SEND_SIGNAL(larva_embryo, COMSIG_XENO_BURSTED)

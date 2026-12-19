@@ -1120,7 +1120,7 @@ SUBSYSTEM_DEF(minimaps)
 	else
 		if(owner.client)
 			owner.client.remove_from_screen(locator)
-			map.hide_from(owner.client)
+			map?.hide_from(owner.client)
 			owner.client.remove_from_screen(tool_references)
 			QDEL_NULL_LIST(tool_references)
 			UnregisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED)
@@ -1143,28 +1143,27 @@ SUBSYSTEM_DEF(minimaps)
 
 	return FALSE
 
-/// Call this to alter the map so screen can be hidden/shown to owner, locator updated, etc.alist
+/// Call this to alter the map so screen can be hidden/shown to owner, locator updated, etc.
 /// Returns TRUE if a change occured
 /datum/action/minimap/proc/change_map(atom/movable/screen/minimap/new_linked_map)
 	if(map == new_linked_map)
 		return FALSE
 	. = TRUE
 
-	if(minimap_displayed && owner.client)
-		map?.hide_from(owner.client)
+	if(minimap_displayed)
+		if(!new_linked_map)
+			toggle_minimap(FALSE)
+		else if(owner.client)
+			map?.hide_from(owner.client)
 
 	map = new_linked_map
 
-	if(minimap_displayed)
-		if(!map)
-			toggle_minimap(FALSE)
-			return
-		if(owner.client)
-			map.show_to(owner.client)
-			locator.link_locator(map, owner)
-			locator.update(locator_override || owner)
-			for(var/atom/movable/screen/minimap_tool/tool in owner.client.screen)
-				tool.linked_map = map
+	if(map && minimap_displayed && owner.client)
+		map.show_to(owner.client)
+		locator.link_locator(map, owner)
+		locator.update(locator_override || owner)
+		for(var/atom/movable/screen/minimap_tool/tool in owner.client.screen)
+			tool.linked_map = map
 
 ///Overrides the minimap locator to a given atom
 /datum/action/minimap/proc/override_locator(atom/movable/to_track)

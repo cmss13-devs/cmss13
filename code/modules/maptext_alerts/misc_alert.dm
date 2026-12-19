@@ -94,6 +94,8 @@
 
 /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot/Initialize(mapload, datum/hud/hud_owner, mob/living/mugshottee)
 	. = ..()
+	if(!mugshottee)
+		return
 	var/atom/movable/holding_movable = new
 	holding_movable.appearance_flags = APPEARANCE_UI|KEEP_TOGETHER
 	holding_movable.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
@@ -137,7 +139,7 @@
 	var/user_name = "UNKNOWN"
 	if(mugshottee)
 		var/cleaned_realname = mugshottee.real_name
-		var/firstname = copytext(cleaned_realname, 1, findtext(cleaned_realname, " "))
+		//var/firstname = copytext(cleaned_realname, 1, findtext(cleaned_realname, " "))
 		var/lastname = trim(copytext(cleaned_realname, findtext(cleaned_realname, " ")))
 		var/nametouse = lastname
 		/*if(length(lastname) >= 1 && length(lastname) <= MAX_NON_COMMTITLE_LEN)

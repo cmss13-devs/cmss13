@@ -84,13 +84,17 @@
 	if(crossing_carbon.stat != CONSCIOUS)
 		return
 
-	crossing_carbon.add_blood(color, BLOOD_FEET)
+	var/blood_color = get_blood_color()
+	crossing_carbon.add_blood(blood_color, BLOOD_FEET)
 
 	var/dry_time_left = 0
 	if(drying_time)
 		dry_time_left = max(0, drying_time - (world.time - dry_start_time))
 
-	crossing_carbon.AddComponent(/datum/component/bloody_feet, dry_time_left, amount, color)
+	crossing_carbon.AddComponent(/datum/component/bloody_feet, dry_time_left, amount, blood_color)
+
+/obj/effect/decal/cleanable/blood/proc/get_blood_color()
+	return color
 
 /obj/effect/decal/cleanable/blood/proc/dry()
 	amount = 0
@@ -188,16 +192,28 @@
 
 /obj/effect/decal/cleanable/blood/gibs/proc/streak(list/directions)
 	var/direction = pick(directions)
-	for (var/i = 0, i < pick(1, 200; 2, 150; 3, 50; 4), i++)
-		sleep(3)
-		if (i > 0)
-			var/obj/effect/decal/cleanable/blood/b = new /obj/effect/decal/cleanable/blood/splatter(src.loc)
-			b.color = src.color
-			b.update_icon()
-			for(var/datum/disease/D in src.viruses)
-				var/datum/disease/ND = D.Copy(1)
-				LAZYADD(b.viruses, ND)
-				ND.holder = b
+	var/total_steps = pick(1, 200; 2, 150; 3, 50; 4)
+	addtimer(CALLBACK(src, PROC_REF(do_streak_step), direction, total_steps, 0), 0.3 SECONDS, TIMER_DELETE_ME)
 
-		if (step_to(src, get_step(src, direction), 0))
-			break
+/obj/effect/decal/cleanable/blood/gibs/proc/do_streak_step(direction, total_steps, current_step)
+	if(QDELETED(src))
+		return
+
+	if(current_step > 0)
+		leave_streak_effect()
+
+	if(step_to(src, get_step(src, direction), 0))
+		return
+
+	if(current_step + 1 < total_steps)
+		addtimer(CALLBACK(src, PROC_REF(do_streak_step), direction, total_steps, current_step + 1), 0.3 SECONDS, TIMER_DELETE_ME)
+
+/obj/effect/decal/cleanable/blood/gibs/proc/leave_streak_effect()
+	var/obj/effect/decal/cleanable/blood/splatter = new /obj/effect/decal/cleanable/blood/splatter(loc)
+	splatter.color = get_blood_color()
+	splatter.update_icon()
+
+	for(var/datum/disease/bloodborne in viruses)
+		var/datum/disease/ashen_blood = bloodborne.Copy(1)
+		LAZYADD(splatter.viruses, ashen_blood)
+		ashen_blood.holder = splatter

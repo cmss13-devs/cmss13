@@ -13,10 +13,13 @@
 	desc = "Gnarly..."
 	icon_state = "xgib1"
 	random_icon_states = list("xgib1", "xgib2", "xgib3", "xgib4", "xgib5", "xgib6")
-	color = BLOOD_COLOR_XENO
+	color = COLOR_WHITE
 
 /obj/effect/decal/cleanable/blood/gibs/xeno/update_icon()
-	color = "#FFFFFF"
+	return
+
+/obj/effect/decal/cleanable/blood/gibs/xeno/get_blood_color()
+	return BLOOD_COLOR_XENO
 
 /obj/effect/decal/cleanable/blood/gibs/xeno/up
 	random_icon_states = list("xgib1", "xgib2", "xgib3", "xgib4", "xgib5", "xgib6", "xgibup1", "xgibup1", "xgibup1")

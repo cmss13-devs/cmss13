@@ -281,10 +281,16 @@
 		to_chat_spaced(H, html = entrydisplay)
 
 /datum/job/proc/generate_entry_conditions(mob/living/M, whitelist_status)
-	if (istype(M) && M.client)
-		M.client.soundOutput.update_ambience()
+	if(!istype(M))
+		return
 
-	return //Anything special that should happen to the mob upon entering the world.
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) && SSticker.mode.role_mappings[type])
+		var/datum/player_details/player = GLOB.player_details[M.persistent_ckey]
+		if(player)
+			player.human_spawns++
+
+	if(M.client)
+		M.client.soundOutput.update_ambience()
 
 //This lets you scale max jobs at runtime
 //All you have to do is rewrite the inheritance

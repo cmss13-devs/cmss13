@@ -395,6 +395,8 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 			return TRUE
 
 /datum/authority/branch/role/proc/check_role_entry(mob/new_player/M, datum/job/J, latejoin=FALSE, faction, ignore_positions=FALSE)
+	if(latejoin && M.has_used_human_respawn() && SSticker.mode.role_mappings[J.type])
+		return FALSE
 	if(J.is_banned(M))
 		return FALSE
 	if(!J.can_play_role(M.client))

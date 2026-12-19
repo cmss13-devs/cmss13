@@ -107,6 +107,10 @@
 		return timeofdeath
 	return respawn_start
 
+/mob/proc/has_used_human_respawn()
+	var/datum/player_details/player = GLOB.player_details[persistent_ckey]
+	return player?.human_spawns > 1
+
 /mob/proc/get_respawn_time_left()
 	if(check_client_rights(client, R_ADMIN, show_msg = FALSE))
 		return 0
@@ -120,6 +124,9 @@
 /mob/proc/can_respawn()
 	if(stat != DEAD || isnewplayer(src))
 		to_chat(src, SPAN_NOTICE("You must be dead to respawn."))
+		return FALSE
+	if(has_used_human_respawn())
+		to_chat(src, SPAN_NOTICE("You've already used your one human respawn this round."))
 		return FALSE
 
 	var/time_left = get_respawn_time_left()

@@ -3,7 +3,6 @@
 	playstyle = "Each slash cuts 3 seconds from Charge's cooldown. Use Empower in a crowd to enhance Charge and Scissor Cut."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab,
@@ -219,7 +218,7 @@
 
 		xeno.visible_message(SPAN_XENODANGER("[xeno] starts empowering!"), SPAN_XENODANGER("We start empowering ourselves!"))
 		ADD_TRAIT(xeno, TRAIT_ABILITY_PRE_EMPOWER, TRAIT_SOURCE_ABILITY("pre_empower"))
-		button.icon_state = "template_active"
+		button.icon_state = "template_xeno_active"
 		get_initial_shield()
 		addtimer(CALLBACK(src, PROC_REF(timeout)), time_until_timeout)
 		apply_cooldown()

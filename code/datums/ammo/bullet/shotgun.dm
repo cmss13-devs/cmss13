@@ -6,6 +6,8 @@
 
 /datum/ammo/bullet/shotgun
 	headshot_state = HEADSHOT_OVERLAY_HEAVY
+	hud_state_empty = "shotgun_empty"
+	hud_state = "shotgun_buckshot"
 	handful_type = /obj/item/ammo_magazine/handful/shotgun
 	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell // safe to assume that most shotguns will have a casing
 
@@ -17,7 +19,7 @@
 /datum/ammo/bullet/shotgun/slug
 	name = "shotgun slug"
 	handful_state = "slug_shell"
-
+	hud_state = "shotgun_slug"
 	accurate_range = 8
 	max_range = 8
 	damage = 70
@@ -63,6 +65,7 @@
 	headshot_state = HEADSHOT_OVERLAY_LIGHT //It's not meant to kill people... but if you put it in your mouth, it will.
 	handful_state = "beanbag_slug"
 	icon_state = "beanbag"
+	hud_state = "shotgun_beanbag"
 	flags_ammo_behavior = AMMO_BALLISTIC|AMMO_IGNORE_RESIST
 	sound_override = 'sound/weapons/gun_shotgun_riot.ogg'
 
@@ -115,6 +118,7 @@
 /datum/ammo/bullet/shotgun/incendiary
 	name = "incendiary slug"
 	handful_state = "incendiary_slug"
+	hud_state = "shotgun_fire_slug"
 	damage_type = BURN
 	flags_ammo_behavior = AMMO_BALLISTIC
 
@@ -146,6 +150,7 @@
 	name = "flechette shell"
 	icon_state = "flechette"
 	handful_state = "flechette_shell"
+	hud_state = "shotgun_flechette"
 	bonus_projectiles_type = /datum/ammo/bullet/shotgun/flechette_spread
 
 	accuracy_var_low = PROJECTILE_VARIANCE_TIER_6
@@ -185,6 +190,7 @@
 	name = "buckshot shell"
 	icon_state = "buckshot"
 	handful_state = "buckshot_shell"
+	hud_state = "shotgun_buckshot"
 	multiple_handful_name = TRUE
 	bonus_projectiles_type = /datum/ammo/bullet/shotgun/spread
 
@@ -289,6 +295,7 @@
 /datum/ammo/bullet/shotgun/heavy/buckshot/dragonsbreath
 	name = "dragon's breath shell"
 	handful_state = "heavy_dragonsbreath"
+	hud_state = "shotgun_fire_buck"
 	multiple_handful_name = TRUE
 	damage_type = BURN
 	damage = 60
@@ -314,7 +321,7 @@
 /datum/ammo/bullet/shotgun/heavy/slug
 	name = "heavy shotgun slug"
 	handful_state = "heavy_slug"
-
+	hud_state = "shotgun_slug"
 	accurate_range = 7
 	max_range = 8
 	damage = 90 //ouch.
@@ -343,6 +350,7 @@
 /datum/ammo/bullet/shotgun/heavy/beanbag
 	name = "heavy beanbag slug"
 	icon_state = "beanbag"
+	hud_state = "shotgun_beanbag"
 	headshot_state = HEADSHOT_OVERLAY_MEDIUM
 	handful_state = "heavy_beanbag"
 	flags_ammo_behavior = AMMO_BALLISTIC|AMMO_IGNORE_RESIST
@@ -366,6 +374,7 @@
 /datum/ammo/bullet/shotgun/heavy/flechette
 	name = "heavy flechette shell"
 	icon_state = "flechette"
+	hud_state = "shotgun_flechette"
 	handful_state = "heavy_flechette"
 	multiple_handful_name = TRUE
 	bonus_projectiles_type = /datum/ammo/bullet/shotgun/heavy/flechette_spread
@@ -409,6 +418,7 @@
 /datum/ammo/bullet/shotgun/light/breaching
 	name = "light breaching shell"
 	icon_state = "flechette"
+	hud_state = "shotgun_breach"
 	handful_state = "breaching_shell"
 	multiple_handful_name = TRUE
 	bonus_projectiles_type = /datum/ammo/bullet/shotgun/light/breaching/spread
@@ -432,6 +442,7 @@
 /datum/ammo/bullet/shotgun/light/rubber
 	name = "rubber buckshot shell"
 	icon_state = "buckshot"
+	hud_state = "shotgun_beanbag"
 	handful_state = "rubbershot_shell"
 	multiple_handful_name = TRUE
 	bonus_projectiles_type = /datum/ammo/bullet/shotgun/light/rubber/spread

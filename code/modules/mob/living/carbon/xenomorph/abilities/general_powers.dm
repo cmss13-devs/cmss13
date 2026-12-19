@@ -609,9 +609,12 @@
 /datum/action/xeno_action/proc/is_below_launch(turf/origin, turf/landing)
 	if(!origin || !landing)
 		return FALSE
-	var/datum/turf_reservation/reservation = SSmapping.used_turfs[origin]
+	// Loaded template maps can place several floors side by side on the same Z level
+	var/datum/turf_reservation/reservation = SSmapping.get_reservation_from_turf(origin)
 	if(reservation)
-		return reservation.is_below(landing, origin)
+		return reservation == SSmapping.get_reservation_from_turf(landing) && reservation.is_below(landing, origin)
+	if(origin.z == landing.z)
+		return FALSE
 	for(var/level in 1 to world.maxz)
 		origin = SSmapping.get_turf_below(origin)
 		if(!origin)
@@ -644,21 +647,21 @@
 	var/list/turf/route = list()
 	var/descended = 0
 	for(var/turf/column as anything in get_line(origin, projected))
-		var/turf/step = column
+		var/turf/route_tile = column
 		for(var/i in 1 to descended)
-			step = SSmapping.get_turf_below(step)
-		if(!step)
+			route_tile = SSmapping.get_turf_below(route_tile)
+		if(!route_tile)
 			return null
-		if(step != origin)
-			route += step
-		while(descended < levels && istype(step, /turf/open_space))
-			step = SSmapping.get_turf_below(step)
-			if(!step || step.density)
+		if(route_tile != origin)
+			route += route_tile
+		while(descended < levels && istype(route_tile, /turf/open_space))
+			route_tile = SSmapping.get_turf_below(route_tile)
+			if(!route_tile || route_tile.density)
 				return null
-			for(var/obj/obstacle in step)
+			for(var/obj/obstacle in route_tile)
 				if(obstacle.density && !(obstacle.flags_atom & ON_BORDER))
 					return null
-			route += step
+			route += route_tile
 			descended++
 	if(descended != levels || route[length(route)] != landing)
 		return null

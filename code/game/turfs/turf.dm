@@ -341,30 +341,30 @@
 
 // Handles whether an atom is able to enter the src turf
 /turf/Enter(atom/movable/mover, atom/oldloc)
-	var/mob/living/carbon/xenomorph/body_pusher
-	var/list/bodyblock_targets
-	if(isxeno(mover))
-		var/mob/living/carbon/xenomorph/xeno = mover
-		if(xeno.can_push_bodyblockers())
-			body_pusher = xeno
-			bodyblock_targets = list()
-	if(!check_movement_entry(mover, oldloc, body_pusher, bodyblock_targets))
-		return FALSE
-	if(length(bodyblock_targets) && !body_pusher.push_bodyblock_targets(bodyblock_targets, get_dir(oldloc, src)))
-		return FALSE
-	return TRUE
-
-/turf/proc/check_movement_entry(atom/movable/mover, atom/oldloc, mob/living/carbon/xenomorph/body_pusher, list/bodyblock_targets)
-	SHOULD_CALL_PARENT(TRUE)
 	if(QDELETED(mover))
-		return FALSE // Prevent anything deleted from moving to limit side effects
+		return FALSE
 	if(!isturf(oldloc))
 		return FALSE
 
-	var/override = SEND_SIGNAL(mover, COMSIG_MOVABLE_TURF_ENTER, src)
-	override |= SEND_SIGNAL(src, COMSIG_TURF_ENTER, mover)
-	if(override)
-		return override & COMPONENT_TURF_ALLOW_MOVEMENT
+	var/entry_flags = SEND_SIGNAL(mover, COMSIG_MOVABLE_TURF_ENTER, src)
+	entry_flags |= SEND_SIGNAL(src, COMSIG_TURF_ENTER, mover)
+	if(!(entry_flags & COMPONENT_TURF_DEFER_MOB_COLLISIONS))
+		return check_movement_entry(mover, oldloc, entry_flags)
+
+	var/list/blockers = list()
+	if(!check_movement_entry(mover, oldloc, entry_flags, blockers))
+		return FALSE
+	if(length(blockers))
+		return mover.resolve_mob_collisions(blockers, get_dir(oldloc, src))
+	return TRUE
+
+/atom/movable/proc/resolve_mob_collisions(list/blockers, direction)
+	return FALSE
+
+/turf/proc/check_movement_entry(atom/movable/mover, atom/oldloc, entry_flags, list/blockers)
+	SHOULD_CALL_PARENT(TRUE)
+	if(entry_flags & (COMPONENT_TURF_ALLOW_MOVEMENT | COMPONENT_TURF_DENY_MOVEMENT))
+		return entry_flags & COMPONENT_TURF_ALLOW_MOVEMENT
 
 	if(isobserver(mover) || istype(mover, /obj/projectile))
 		return TRUE
@@ -441,14 +441,11 @@
 		var/blocked_dirs = obstacle.BlockedPassDirs(mover, fdir)
 		if(!blocked_dirs)
 			continue
-		// Defer the push until the destination has accepted the move.
-		if(body_pusher && body_pusher.is_bodyblock_target(obstacle))
-			bodyblock_targets += obstacle
+		if(blockers && isliving(obstacle))
+			blockers += obstacle
 			continue
 		blocking_dir |= blocked_dirs
 		if ((!fd1 || blocking_dir & fd1) && (!fd2 || blocking_dir & fd2))
-			if(body_pusher && (ishuman(obstacle) || isxeno(obstacle)))
-				return FALSE
 			if(!mover.Collide(obstacle))
 				return FALSE
 
@@ -1019,8 +1016,6 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 		var/mob/living/carbon/xenomorph/xeno_victim = victim
 		if(stun_modifier > 0)
 			xeno_victim.apply_fall_effects(height, stun_modifier)
-		if(xeno_victim.wall_cling_pounce)
-			return
 
 	if(damage_modifier > 0.5)
 		playsound(src, "slam", 50, 1)

@@ -186,7 +186,7 @@
 
 /datum/ammo/proc/slam_back(mob/living/living_mob, obj/projectile/fired_projectile, apply_knockback_effects = FALSE)
 	SHOULD_CALL_PARENT(TRUE)
-	SEND_SIGNAL(living_mob, COMSIG_LIVING_KNOCKBACK)
+	SEND_SIGNAL(living_mob, COMSIG_AMMO_KNOCKBACK_TARGET)
 	if(apply_knockback_effects)
 		knockback_effects(living_mob, fired_projectile)
 	/// Either knockback or slam them into an obstacle.

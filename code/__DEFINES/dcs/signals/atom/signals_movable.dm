@@ -41,6 +41,8 @@
 #define COMSIG_MOVABLE_UPDATE_GLIDE_SIZE "movable_glide_size"
 
 #define COMSIG_MOVABLE_TURF_ENTER "movable_turf_enter"
+	/// Resolve blocking mobs together, after all other entry checks succeed.
+	#define COMPONENT_TURF_DEFER_MOB_COLLISIONS (1<<2)
 
 #define COMSIG_MOVABLE_PREBUCKLE "prebuckle" // this is the last chance to interrupt and block a buckle before it finishes
 	#define COMPONENT_BLOCK_BUCKLE	(1<<0)

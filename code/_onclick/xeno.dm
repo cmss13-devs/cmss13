@@ -3,6 +3,8 @@
 */
 
 /mob/living/carbon/xenomorph/click_adjacent(atom/targeted_atom, obj/item/used_item, mods)
+	if(a_intent == INTENT_GRAB && !used_item && !wall_cling_surface && start_wall_cling(targeted_atom))
+		return TRUE
 	if(wall_cling_surface && a_intent == INTENT_HELP)
 		if(targeted_atom == wall_cling_surface || (istype(targeted_atom, /obj/effect/alien/weeds) && targeted_atom.loc == wall_cling_tile))
 			return climb_attached_wall()

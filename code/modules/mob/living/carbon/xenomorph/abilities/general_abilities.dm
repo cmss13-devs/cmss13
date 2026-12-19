@@ -279,6 +279,7 @@ XENO_ABILITY_STATS(activable_corrosive_acid, datum/action/xeno_action/activable/
 		return duration * XENO_DOWNWARD_STUN_MULTIPLIER
 	return duration
 
+/// Return the adjusted duration so each grab's release timer uses the same stun bonus.
 /mob/living/carbon/xenomorph/proc/apply_grab_stun(mob/living/target, duration, descending)
 	var/stun_duration = xeno_impact_duration(get_xeno_stun_duration(target, duration), descending)
 	target.KnockDown(stun_duration)

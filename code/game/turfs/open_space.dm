@@ -44,7 +44,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 
 	return INITIALIZE_HINT_LATELOAD
 
-/turf/open_space/check_movement_entry(atom/movable/mover, atom/old_loc, mob/living/carbon/xenomorph/body_pusher, list/bodyblock_targets)
+/turf/open_space/check_movement_entry(atom/movable/mover, atom/old_loc, entry_flags, list/blockers)
 	if(!..())
 		return FALSE
 	if(!isliving(mover) || mover.can_traverse_open_space(src))
@@ -174,7 +174,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 /atom/movable/proc/can_traverse_open_space(turf/open_space/space)
 	return FALSE
 
-/turf/open_space/dropship_ramp/check_movement_entry(atom/movable/mover, atom/old_loc, mob/living/carbon/xenomorph/body_pusher, list/bodyblock_targets)
+/turf/open_space/dropship_ramp/check_movement_entry(atom/movable/mover, atom/old_loc, entry_flags, list/blockers)
 	if(istype(mover, /obj/vehicle))
 		return FALSE
 	return ..()

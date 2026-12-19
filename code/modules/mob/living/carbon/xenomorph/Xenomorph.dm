@@ -401,8 +401,6 @@
 
 	var/atom/movable/vis_obj/wound_icon_holder
 	var/atom/movable/vis_obj/xeno_pack/backpack_icon_holder
-	/// If TRUE, the xeno cannot slash anything
-	var/cannot_slash = FALSE
 	/// Whether walk intent is currently providing the crawl effects.
 	var/xeno_crawling = FALSE
 	/// The wall or frame whose face we are clinging to.
@@ -411,6 +409,8 @@
 	var/turf/wall_cling_tile
 	/// Set when manually releasing from a wall
 	var/voluntary_wall_drop = FALSE
+	/// A forced release can cause a fall immediately or when a throw ends.
+	var/interrupted_wall_drop = FALSE
 	var/wall_cling_pounce = FALSE
 	/// Shadow silhouette on the floor directly below an exposed wall grip.
 	var/obj/effect/overlay/wall_cling_shadow/wall_cling_shadow
@@ -486,6 +486,8 @@
 	if(!caste_type || !GLOB.xeno_datum_list[caste_type])
 		CRASH("Attempted to create a new xenomorph [src] without caste datum.")
 	caste = GLOB.xeno_datum_list[caste_type]
+	if(caste.can_push_bodyblockers())
+		AddElement(/datum/element/bodyblock)
 
 	// Evolving does not regenerate the organ, maintain the timer
 	if(old_xeno && old_xeno.organ_regen_timer != TIMER_ID_NULL)

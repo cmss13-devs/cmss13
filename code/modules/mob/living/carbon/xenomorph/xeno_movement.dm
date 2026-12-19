@@ -23,86 +23,12 @@
 	if(!.)
 		bodyblock_pushed = FALSE
 	else if(bodyblock_pushed && client?.moving)
+		// The client has already copied the mob's base delay for this step. Only this step costs extra.
 		client.move_delay = bodyblock_movement_delay(client.move_delay)
 		client.update_current_move_speed()
 	var/mob/user = hauled_mob?.resolve()
 	if(user)
 		user.forceMove(loc)
-
-/mob/living/carbon/xenomorph/proc/can_push_bodyblockers()
-	if(!move_intentionally || !caste?.can_push_bodyblockers() || buckled || now_pushing || (status_flags & LEAPING))
-		return FALSE
-	return !HAS_TRAIT(src, TRAIT_LAUNCHED) && !HAS_TRAIT(src, TRAIT_CHARGING)
-
-/mob/living/carbon/xenomorph/proc/is_bodyblock_target(atom/movable/target)
-	if(!target.density)
-		return FALSE
-	if(ishuman(target))
-		return !isyautja(target)
-	if(!isxeno(target))
-		return FALSE
-	var/mob/living/carbon/xenomorph/xeno = target
-	return xeno.caste && !xeno.caste.can_push_bodyblockers()
-
-/// Find destinations to move multiple people stacked on the same tile
-/mob/living/carbon/xenomorph/proc/plan_bodyblock_push(list/targets, list/directions, list/destinations, turf/origin, list/rejected)
-	var/index = length(destinations) + 1
-	var/mob/living/target = targets[index]
-	if(QDELETED(target) || target.loc != origin || target.anchored || target.buckled || !(target.status_flags & CANPUSH))
-		return FALSE
-	for(var/push_direction in directions)
-		var/turf/candidate = get_step(target, push_direction)
-		if(!candidate || (candidate in destinations) || (candidate in rejected) || LinkBlocked(target, origin, candidate))
-			continue
-		destinations += candidate
-		// Rejections only apply to the mob whose Move failed.
-		if(index == length(targets) || plan_bodyblock_push(targets, directions, destinations, origin))
-			return TRUE
-		destinations.Cut(length(destinations))
-	return FALSE
-
-/mob/living/carbon/xenomorph/proc/push_bodyblock_targets(list/targets, direction)
-	if(!length(targets))
-		return FALSE
-	var/mob/living/first_target = targets[1]
-	if(QDELETED(first_target) || first_target.anchored || first_target.buckled)
-		return FALSE
-	if(length(targets) == 1 && can_help_swap(first_target) && !(first_target.pass_flags.flags_pass & PASS_MOB_THRU))
-		// Collide performs both moves itself. Stop the original step to avoid moving twice.
-		Collide(first_target)
-		return FALSE
-
-	var/list/directions = list(direction, turn(direction, 90), turn(direction, -90))
-	if(length(targets) > length(directions))
-		return FALSE
-	var/turf/origin = first_target.loc
-	var/atom/pusher_origin = loc
-	var/list/destinations = list()
-	for(var/index in 1 to length(targets))
-		var/mob/living/target = targets[index]
-		var/list/rejected
-		while(TRUE)
-			if(!plan_bodyblock_push(targets, directions, destinations, origin, rejected))
-				return FALSE
-			var/turf/candidate = destinations[index]
-			// Recheck the remaining destinations after each move and its signals.
-			destinations.Cut(index + 1)
-			var/moved = target.Move(candidate, get_dir(origin, candidate))
-			if(QDELETED(src) || loc != pusher_origin || QDELETED(target) || target.loc != origin && target.loc != candidate)
-				return FALSE
-			if(moved && target.loc == candidate)
-				break
-			if(target.loc != origin)
-				return FALSE
-			destinations.Cut(index)
-			LAZYADD(rejected, candidate)
-	bodyblock_pushed = TRUE
-	return TRUE
-
-/mob/living/carbon/xenomorph/proc/bodyblock_movement_delay(delay)
-	if(bodyblock_pushed)
-		return delay * 2
-	return delay
 
 /mob/living/carbon/xenomorph/Moved(atom/oldloc, direction, forced)
 	if(wall_cling_surface)
@@ -228,16 +154,17 @@
 	var/direction_to_surface = get_dir(src, surface_turf)
 	if(!surface_turf || surface_turf.z != z || get_dist(src, surface_turf) != 1 || !(direction_to_surface in GLOB.cardinals))
 		return FALSE
-	if(get_wall_cling_surface(surface_turf, direction_to_surface) != surface)
+	var/atom/support = get_wall_cling_surface(surface_turf, direction_to_surface)
+	if(!support || (support != surface && !istype(surface, /obj/effect/alien/weeds)))
 		return FALSE
 	if(wall_cling_surface)
 		return TRUE
 	wall_cling_pixel_x = pixel_x
 	wall_cling_pixel_y = pixel_y
-	set_wall_cling_surface(surface, dir)
+	set_wall_cling_surface(support, dir)
 	RegisterSignal(src, COMSIG_MOB_RESISTED, PROC_REF(voluntarily_release_wall_cling))
-	RegisterSignal(src, list(COMSIG_LIVING_KNOCKBACK, SIGNAL_ADDTRAIT(TRAIT_LAUNCHED)), PROC_REF(wall_cling_interrupted))
-	to_chat(src, SPAN_XENONOTICE("We cling to [surface]. Click it on Help intent to climb up or down. Resist, run, or move away to release."))
+	RegisterSignal(src, list(COMSIG_AMMO_KNOCKBACK_TARGET, SIGNAL_ADDTRAIT(TRAIT_LAUNCHED)), PROC_REF(wall_cling_interrupted))
+	to_chat(src, SPAN_XENONOTICE("We cling to [support]. Click it on Help intent to climb up or down. Resist, run, or move away to release."))
 	return TRUE
 
 /mob/living/carbon/xenomorph/proc/set_wall_cling_surface(atom/new_surface, facing)
@@ -273,13 +200,14 @@
 	SIGNAL_HANDLER
 	if(!wall_cling_surface)
 		return
-	// A status effect adds its traits before it registers on the mob. Only defer in that case.
-	var/applying_status = HAS_TRAIT(src, TRAIT_FLOORED) || HAS_TRAIT(src, TRAIT_INCAPACITATED)
+	interrupted_wall_drop = TRUE
 	stop_wall_cling()
-	if(applying_status)
-		addtimer(CALLBACK(src, PROC_REF(apply_wall_cling_interruption)), 0)
-		return
-	apply_wall_cling_interruption()
+	if(!(flags_atom & NO_ZFALL) || !HAS_TRAIT(src, TRAIT_LAUNCHED))
+		interrupted_wall_drop = FALSE
+
+/mob/living/carbon/xenomorph/throw_atom(atom/target, range, speed = 0, atom/thrower, spin, launch_type = NORMAL_LAUNCH, pass_flags = NO_FLAGS, list/end_throw_callbacks, list/collision_callbacks, tracking = FALSE, list/turf/route = null)
+	. = ..()
+	interrupted_wall_drop = FALSE
 
 /mob/living/carbon/xenomorph/proc/apply_wall_cling_interruption(duration = XENO_WALL_CLING_STUN_DURATION)
 	if(stat == DEAD)
@@ -296,7 +224,7 @@
 	if(!wall_cling_surface)
 		return
 	clear_wall_cling_surface()
-	UnregisterSignal(src, list(COMSIG_MOB_RESISTED, COMSIG_LIVING_KNOCKBACK, SIGNAL_ADDTRAIT(TRAIT_LAUNCHED)))
+	UnregisterSignal(src, list(COMSIG_MOB_RESISTED, COMSIG_AMMO_KNOCKBACK_TARGET, SIGNAL_ADDTRAIT(TRAIT_LAUNCHED)))
 	wall_cling_tile = null
 	QDEL_NULL(wall_cling_shadow)
 	wall_cling_direction = NONE
@@ -331,6 +259,10 @@
 		Daze(severity * (large ? 2.5 : 1.5))
 
 /mob/living/carbon/xenomorph/onZImpact(turf/impact_turf, height)
+	var/forced_drop = interrupted_wall_drop && height > 0 && loc == impact_turf
+	interrupted_wall_drop = FALSE
+	// A status that broke the grip may still be registering on the mob when we land.
+	var/applying_status = forced_drop && (HAS_TRAIT(src, TRAIT_FLOORED) || HAS_TRAIT(src, TRAIT_INCAPACITATED))
 	var/mob/living/carbon/human/hauled_human = hauled_mob?.resolve()
 	if(hauled_human && hauled_human.loc == impact_turf)
 		hauled_human.animate_z_fall()
@@ -343,10 +275,16 @@
 	wall_cling_pounce = !!victim
 	. = ..()
 	wall_cling_pounce = FALSE
+	if(forced_drop)
+		if(applying_status)
+			addtimer(CALLBACK(src, PROC_REF(apply_wall_cling_interruption)), 0)
+		else
+			apply_wall_cling_interruption()
 	if(victim && loc == impact_turf && victim.loc == impact_turf)
 		new /obj/effect/overlay/temp/xeno_dash_smoke(impact_turf)
 		play_pounce_sound(caste.drop_pounce_sound)
 		visible_message(SPAN_DANGER("[src] pounces onto [victim] from above!"), SPAN_XENODANGER("We pounce onto [victim] from above!"))
+		victim.take_overall_armored_damage(XENO_WALL_CLING_POUNCE_DAMAGE, ARMOR_MELEE, BRUTE, limb_damage_chance = 100)
 		var/duration = caste.drop_pounce_stun_duration / GLOBAL_STATUS_MULTIPLIER
 		victim.KnockDown(duration)
 		victim.Stun(duration)

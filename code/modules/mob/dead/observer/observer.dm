@@ -86,6 +86,13 @@
 /mob/dead/observer/Initialize(mapload, mob/body)
 	. = ..()
 
+	respawn_start = body?.get_respawn_start()
+	if(isnull(respawn_start))
+		if(SSticker.mode?.respawn_delay && ishuman(body) && !QDELETED(body) && !istype(body, /mob/living/carbon/human/dummy))
+			RegisterSignal(body, list(COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED), PROC_REF(start_respawn_timer))
+		else
+			respawn_start = world.time
+
 	GLOB.observer_list += src
 
 	// Ghosts don't move, they teleport via a special case in mob code
@@ -142,6 +149,11 @@
 	verbs -= /mob/verb/pickup_item
 	verbs -= /mob/verb/pull_item
 
+
+/mob/dead/observer/proc/start_respawn_timer(mob/living/carbon/human/body)
+	SIGNAL_HANDLER
+	UnregisterSignal(body, list(COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED))
+	respawn_start = body.get_respawn_start() || world.time
 
 /mob/dead/observer/proc/ghostize_appearance(mob/body)
 	appearance = body.appearance
@@ -1101,6 +1113,14 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		if("Cancel")
 			return
 
+/mob/dead/observer/proc/check_xeno_respawn_delay(respawn_delay = SSticker.mode.get_xeno_respawn_delay(), silent = FALSE, allow_admin_bypass = TRUE)
+	var/time_left = timeofdeath + respawn_delay - world.time
+	if(time_left <= 0 || bypass_time_of_death_checks || (allow_admin_bypass && check_client_rights(client, R_ADMIN, FALSE)))
+		return TRUE
+	if(!silent)
+		to_chat(src, SPAN_WARNING("You must wait [DisplayTimeText(time_left)] before rejoining as a xenomorph."))
+	return FALSE
+
 /mob/dead/verb/join_as_alien()
 	set category = "Ghost.Join"
 	set name = "Join as Xeno"
@@ -1415,7 +1435,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	. = ..()
 	. += ""
 	if(SSticker.current_state != GAME_STATE_STARTUP)
-		. += "Game Mode: [GLOB.master_mode]"
+		. += "Game Mode: [SSticker.get_mode_name()]"
 
 	if(!SSticker.HasRoundStarted())
 		var/time_remaining = SSticker.GetTimeLeft()

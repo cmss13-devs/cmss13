@@ -334,6 +334,8 @@ GLOBAL_LIST_INIT_TYPED(cardboard_recipes, /datum/stack_recipe, list ( \
 		new/datum/stack_recipe("empty box of flashlights", /obj/item/ammo_box/magazine/misc/flashlight/empty), \
 		new/datum/stack_recipe("empty box of combat flashlights", /obj/item/ammo_box/magazine/misc/flashlight/combat/empty), \
 		new/datum/stack_recipe("empty box of High-Capacity Power Cells", /obj/item/ammo_box/magazine/misc/power_cell/empty), \
+		new/datum/stack_recipe("empty box of C4 plastic explosives", /obj/item/ammo_box/magazine/plastic/empty), \
+		new/datum/stack_recipe("empty box of breaching charges", /obj/item/ammo_box/magazine/plastic/breaching/empty), \
 		null, \
 		new/datum/stack_recipe("empty box of UPP rations", /obj/item/ammo_box/magazine/misc/mre/upp/empty), \
 		new/datum/stack_recipe("empty box of WY rations", /obj/item/ammo_box/magazine/misc/mre/wy/empty), \
@@ -385,8 +387,9 @@ GLOBAL_LIST_INIT_TYPED(cardboard_recipes, /datum/stack_recipe, list ( \
 		new/datum/stack_recipe("empty magazine box (Type19)", /obj/item/ammo_box/magazine/type19/empty), \
 		null, \
 		new/datum/stack_recipe("empty magazine box (ZhNK-72)", /obj/item/ammo_box/magazine/zhnk/empty), \
+		new/datum/stack_recipe("empty magazine box (ZhNK-72 Shrapnel)", /obj/item/ammo_box/magazine/zhnk/shrapnel/empty), \
 		null, \
-		new/datum/stack_recipe("empty magazine box (Type64 Bizon)", /obj/item/ammo_box/magazine/type64/empty), \
+		new/datum/stack_recipe("empty magazine box (PPZ-49/64)", /obj/item/ammo_box/magazine/type64/empty), \
 		null, \
 		new/datum/stack_recipe("empty magazine box (S&W .38)", /obj/item/ammo_box/magazine/snw/empty), \
 		null, \
@@ -403,11 +406,23 @@ GLOBAL_LIST_INIT_TYPED(cardboard_recipes, /datum/stack_recipe, list ( \
 		new/datum/stack_recipe("empty magazine box (Type71)", /obj/item/ammo_box/magazine/type71/empty), \
 		new/datum/stack_recipe("empty magazine box (Type71 AP)", /obj/item/ammo_box/magazine/type71/ap/empty), \
 		null, \
+		new/datum/stack_recipe("empty magazine box (AG80)", /obj/item/ammo_box/magazine/ag80/empty), \
+		new/datum/stack_recipe("empty magazine box (AG80 AP)", /obj/item/ammo_box/magazine/ag80/ap/empty), \
+		null, \
+		new/datum/stack_recipe("empty magazine box (FPA-299)", /obj/item/ammo_box/magazine/svd/empty), \
+		null, \
+		new/datum/stack_recipe("empty magazine box (QYJ-72)", /obj/item/ammo_box/magazine/pkp/empty), \
+		new/datum/stack_recipe("empty magazine box (QYJ-72 Holo-Target)", /obj/item/ammo_box/magazine/pkp/holo/empty), \
+		new/datum/stack_recipe("empty ammunition box (QYJ-72 12x28mm)", /obj/item/ammo_box/rounds/pkp/empty), \
+		null, \
 		new/datum/stack_recipe("empty magazine box (Type73)", /obj/item/ammo_box/magazine/type73/empty), \
 		new/datum/stack_recipe("empty magazine box (Type73 High-Impact)", /obj/item/ammo_box/magazine/type73/impact/empty), \
 		null, \
 		new/datum/stack_recipe("empty rifle ammo box (10x27mm)", /obj/item/ammo_box/rounds/type71/empty), \
 		new/datum/stack_recipe("empty rifle ammo box (10x27mm AP)", /obj/item/ammo_box/rounds/type71/ap/empty), \
+		null, \
+		new/datum/stack_recipe("empty rifle ammo box (9.7x16mm)", /obj/item/ammo_box/rounds/ag80/empty), \
+		new/datum/stack_recipe("empty rifle ammo box (9.7x16mm AP)", /obj/item/ammo_box/rounds/ag80/ap/empty), \
 		null, \
 		new/datum/stack_recipe("empty auto-pistol ammo box (10x20mm-APC)", /obj/item/ammo_box/rounds/pistol/m10/empty), \
 		new/datum/stack_recipe("empty auto-pistol ammo box (10x20mm-APC (AP))", /obj/item/ammo_box/rounds/pistol/m10/ap/empty), \

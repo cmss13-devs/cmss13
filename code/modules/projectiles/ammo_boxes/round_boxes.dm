@@ -237,3 +237,48 @@
 
 /obj/item/ammo_box/rounds/pistol/m10/ap/empty
 	empty = TRUE
+
+/obj/item/ammo_box/rounds/smartgun
+	name = "\improper smartgun ammunition box (10x28mm)"
+	desc = "A 10x28mm ammunition box. Used to refill smartgun drum magazines. It comes with a leather strap that allows you to wear it on your back."
+	overlay_gun_type = "_sg"
+	default_ammo = /datum/ammo/bullet/smartgun
+	caliber = "10x28mm"
+	bullet_amount = 1000
+	max_bullet_amount = 1000
+
+/obj/item/ammo_box/rounds/ag80
+	name = "\improper AG80 ammunition box (9.7x16mm)"
+	desc = "A box of loose 9.7x16mm rounds for AG80 magazines. A leather strap lets you carry it on your back."
+	icon_state = "base_type71"
+	overlay_gun_type = "_rounds_ag80"
+	overlay_content = "_type71_reg"
+	default_ammo = /datum/ammo/bullet/rifle/ag80
+	caliber = "9.7x16mm"
+
+/obj/item/ammo_box/rounds/ag80/empty
+	empty = TRUE
+
+/obj/item/ammo_box/rounds/ag80/ap
+	name = "\improper AG80 ammunition box (9.7x16mm AP)"
+	desc = "A box of loose 9.7x16mm armor-piercing rounds for AG80 AP magazines. A leather strap lets you carry it on your back."
+	overlay_gun_type = "_rounds_ag80_ap"
+	overlay_content = "_type71_ap"
+	default_ammo = /datum/ammo/bullet/rifle/ag80/ap
+
+/obj/item/ammo_box/rounds/ag80/ap/empty
+	empty = TRUE
+
+/obj/item/ammo_box/rounds/pkp
+	name = "\improper QYJ-72 ammunition box (12x28mm)"
+	desc = "A box of loose 12x28mm rounds for QYJ-72 magazines. A leather strap lets you carry it on your back."
+	icon_state = "base_type71"
+	overlay_gun_type = "_blank"
+	overlay_content = "_type71_reg"
+	default_ammo = /datum/ammo/bullet/pkp
+	caliber = "12x28mm"
+	bullet_amount = 1500
+	max_bullet_amount = 1500
+
+/obj/item/ammo_box/rounds/pkp/empty
+	empty = TRUE

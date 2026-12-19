@@ -2814,6 +2814,9 @@
 	new_human.equip_to_slot_or_del(new /obj/item/clothing/shoes/marine/upp/knife, WEAR_FEET)
 
 /datum/equipment_preset/synth/upp/load_name(mob/living/carbon/human/new_human, randomise)
+	if(job_title == JOB_SYNTH)
+		return ..()
+
 	new_human.gender = pick(MALE, FEMALE)
 
 	var/datum/preferences/A = new()

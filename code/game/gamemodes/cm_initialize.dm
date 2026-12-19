@@ -593,6 +593,9 @@ Additional game mode variables.
 	new_xeno.roundstart_picked = TRUE
 	new_xeno.setup_xeno_stats()
 
+/datum/game_mode/proc/get_xeno_respawn_delay(mob/living/carbon/xenomorph/xeno)
+	return islarva(xeno) ? XENO_JOIN_DEAD_LARVA_TIME : xeno_respawn_delay
+
 /datum/game_mode/proc/check_xeno_late_join(mob/xeno_candidate)
 	if(jobban_isbanned(xeno_candidate, JOB_XENOMORPH)) // User is jobbanned
 		to_chat(xeno_candidate, SPAN_WARNING("You are banned from playing aliens and cannot spawn as a xenomorph."))
@@ -726,25 +729,15 @@ Additional game mode variables.
 			to_chat(xeno_candidate, SPAN_WARNING("You cannot join if the xenomorph is in critical condition or unconscious."))
 			return FALSE
 
-		var/required_leave_time = XENO_LEAVE_TIMER
-		var/required_dead_time = XENO_JOIN_DEAD_TIME
-		if(islarva(new_xeno))
-			required_leave_time = XENO_LEAVE_TIMER_LARVA
-			required_dead_time = XENO_JOIN_DEAD_LARVA_TIME
+		var/required_leave_time = islarva(new_xeno) ? XENO_LEAVE_TIMER_LARVA : XENO_LEAVE_TIMER
 
 		if(new_xeno.away_timer < required_leave_time)
 			var/to_wait = required_leave_time - new_xeno.away_timer
 			to_chat(xeno_candidate, SPAN_WARNING("That player hasn't been away long enough. Please wait [to_wait] second\s longer."))
 			return FALSE
 
-		if(!xeno_bypass_timer)
-			var/deathtime = world.time - xeno_candidate.timeofdeath
-			if(istype(xeno_candidate, /mob/new_player))
-				deathtime = INFINITY //so new players don't have to wait to latejoin as xeno in the round's first 5 mins.
-			if(deathtime < required_dead_time && !candidate_observer.bypass_time_of_death_checks && !check_client_rights(xeno_candidate.client, R_ADMIN, FALSE))
-				to_chat(xeno_candidate, SPAN_WARNING("You have been dead for [DisplayTimeText(deathtime)]."))
-				to_chat(xeno_candidate, SPAN_WARNING("You must wait at least [required_dead_time / 600] minute\s before rejoining the game!"))
-				return FALSE
+		if(!xeno_bypass_timer && candidate_observer && !candidate_observer.check_xeno_respawn_delay(get_xeno_respawn_delay(new_xeno)))
+			return FALSE
 
 		if(tgui_alert(xeno_candidate, "Are you sure you want to transfer yourself into [new_xeno]?", "Confirm Transfer", list("Yes", "No")) != "Yes")
 			return FALSE
@@ -1201,13 +1194,12 @@ Additional game mode variables.
 //===================================================\\
 
 //We do NOT want to initialize the gear before everyone is properly spawned in
-/datum/game_mode/proc/initialize_post_marine_gear_list()
-	init_gear_scale()
+/datum/game_mode/proc/initialize_post_marine_gear_list(faction = FACTION_MARINE)
+	init_gear_scale(faction)
 
 	//Set up attachment vendor contents related to Marine count
-	for(var/i in GLOB.cm_vending_vendors)
-		var/obj/structure/machinery/cm_vending/sorted/CVS = i
-		CVS.populate_product_list_and_boxes(gear_scale)
+	for(var/obj/structure/machinery/cm_vending/sorted/vendor as anything in GLOB.cm_vending_vendors)
+		vendor.populate_product_list_and_boxes(gear_scale)
 
 	for(var/chem_storage_network in GLOB.chemical_data.chemical_networks)
 		var/obj/structure/machinery/chem_storage/chem_storage = GLOB.chemical_data.chemical_networks[chem_storage_network]
@@ -1219,23 +1211,24 @@ Additional game mode variables.
 	GLOB.supply_controller.points += floor(GLOB.supply_controller.points_scale * gear_scale)
 
 ///Returns a multiplier to the amount of gear that is to be distributed roundstart, stored in [/datum/game_mode/var/gear_scale]
-/datum/game_mode/proc/init_gear_scale()
+/datum/game_mode/proc/init_gear_scale(faction)
 	//We take the number of marine players, deduced from other lists, and then get a scale multiplier from it, to be used in arbitrary manners to distribute equipment
 	var/marine_pop_size = 0
-	var/uscm_personnel_count = 0
+	var/personnel_count = 0
 	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
-		if(human.faction == FACTION_MARINE)
-			uscm_personnel_count++
-			var/datum/job/job = GET_MAPPED_ROLE(human.job)
-			if(!job)
-				stack_trace("[human] as '[human.job]' has no mapped role for init_gear_scale!")
-				continue
-			marine_pop_size += job.role_weight
+		if(human.faction != faction)
+			continue
+		personnel_count++
+		var/datum/job/job = GET_MAPPED_ROLE(human.job)
+		if(!job)
+			stack_trace("[human] as '[human.job]' has no mapped role for init_gear_scale!")
+			continue
+		marine_pop_size += job.role_weight
 
 	//This gives a decimal value representing a scaling multiplier. Cannot go below 1
 	gear_scale = max(marine_pop_size / MARINE_GEAR_SCALING_NORMAL, 1)
 	gear_scale_max = gear_scale
-	log_debug("SUPPLY: Game start detected [marine_pop_size] weighted marines (out of [uscm_personnel_count]/[length(GLOB.alive_human_list)] USCM humans), resulting in gear_scale = [gear_scale]")
+	log_debug("SUPPLY: Game start detected [marine_pop_size] weighted marines (out of [personnel_count]/[length(GLOB.alive_human_list)] [faction] humans), resulting in gear_scale = [gear_scale]")
 	return gear_scale
 
 ///Updates the [/datum/game_mode/var/gear_scale] multiplier based on joining and cryoing marines

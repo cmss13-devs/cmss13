@@ -103,8 +103,11 @@
 	skull = /obj/item/skull/drone
 	pelt = /obj/item/pelt/drone
 
-/mob/living/carbon/xenomorph/drone/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber)
+/mob/living/carbon/xenomorph/drone/Initialize(mapload, ...)
 	. = ..()
+	if(tier_one_evolution_time)
+		return
+
 	if(hive && !should_block_game_interaction(src))
 		if(!hive.living_xeno_queen && hive.allow_queen_evolve && !get_action(src, /datum/action/xeno_action/onclick/evolve))
 			var/datum/action/xeno_action/onclick/evolve/evolve_action = new()

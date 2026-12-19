@@ -425,6 +425,9 @@
 	nade_type = /obj/item/explosive/grenade/smokebomb
 	icon_state = "smoke_shell"
 
+/datum/ammo/grenade_container/smoke/upp
+	nade_type = /obj/item/explosive/grenade/smokebomb/upp
+
 /datum/ammo/grenade_container/tank_glauncher
 	max_range = 8
 

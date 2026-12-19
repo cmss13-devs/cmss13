@@ -463,6 +463,85 @@
 
 	hivenumber = XENO_HIVE_CORRUPTED
 
+/mob/living/carbon/xenomorph/queen/bug_hunt
+	AUTOWIKI_SKIP(TRUE)
+	counts_for_slots = FALSE
+	counts_for_roundend = FALSE
+	gib_on_ghost = FALSE
+
+	var/const/human_range = 2
+	var/build_blocked_by_human = FALSE
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/mount_ovipositor()
+	..()
+	qdel(get_action(src, /datum/action/xeno_action/onclick/remove_eggsac))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/dismount_ovipositor(instant_dismount)
+	return
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/proc/on_first_landing()
+	QDEL_NULL_LIST(current_building_nodes)
+	set_resin_build_order(list(/datum/resin_construction/resin_turf/wall, /datum/resin_construction/resin_obj/door))
+	var/datum/action/xeno_action/onclick/choose_resin/choose_resin = locate() in actions
+	choose_resin.update_button_icon(selected_resin)
+	choose_resin.update_static_data(src)
+	var/datum/action/xeno_action/activable/secrete_resin/remote/queen/projected_resin = locate() in actions
+	projected_resin.thick = FALSE
+	qdel(get_action(src, /datum/action/xeno_action/activable/place_construction))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/can_build_resin(turf/build_turf, resin_type)
+	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		return TRUE
+	if(SSobjectives.first_drop_complete && !(resin_type in resin_build_order))
+		return FALSE
+
+	for(var/mob/living/carbon/human/human in range(human_range, build_turf))
+		if(human.stat == DEAD)
+			continue
+		to_chat(src, SPAN_XENOWARNING("We cannot shape resin within [human_range] tiles of a tallhost."))
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/wait_for_resin_build(turf/build_turf, wait_time, obj/effect/alien/weeds/alien_weeds)
+	if(!wait_time || !istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		return ..()
+	if(action_busy)
+		return SECRETE_RESIN_FAIL
+
+	var/list/build_area = RANGE_TURFS(human_range, build_turf)
+	for(var/turf/tile as anything in build_area)
+		RegisterSignal(tile, COMSIG_TURF_ENTERED, PROC_REF(on_build_area_entered))
+
+	. = ..()
+
+	for(var/turf/tile as anything in build_area)
+		UnregisterSignal(tile, COMSIG_TURF_ENTERED)
+
+	if(build_blocked_by_human)
+		build_blocked_by_human = FALSE
+		if(alien_weeds && QDELETED(alien_weeds))
+			REMOVE_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
+			return SECRETE_RESIN_INTERRUPT
+		to_chat(src, SPAN_XENOWARNING("A tallhost moved too close to our construction!"))
+		return SECRETE_RESIN_FAIL
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/proc/on_build_area_entered(turf/source, mob/living/carbon/human/human)
+	SIGNAL_HANDLER
+	if(build_blocked_by_human || !istype(human) || human.stat == DEAD)
+		return
+	build_blocked_by_human = TRUE
+	ADD_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/Login()
+	. = ..()
+	to_chat(src, SPAN_XENOANNOUNCE("You are the off-map support Queen. You are permanently on your ovipositor and cannot detach or enter the battlefield."))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/Logout()
+	. = ..()
+	SetSleeping(0)
+	aghosted = TRUE
+	auto_queen = TRUE
+
 /mob/living/carbon/xenomorph/queen/forsaken
 	AUTOWIKI_SKIP(TRUE)
 

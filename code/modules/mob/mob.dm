@@ -1036,6 +1036,19 @@ note dizziness decrements automatically in the mob's Life() proc.
 	. = list()
 	SEND_SIGNAL(src, COMSIG_MOB_GET_STATUS_TAB_ITEMS, .)
 
+	if(stat != DEAD || isnewplayer(src) || !SSticker.mode?.respawn_delay)
+		return
+	if(has_used_human_respawn())
+		. += "Human respawn: Used"
+		return
+	var/time_left = get_respawn_time_left()
+	if(isnull(time_left))
+		return
+	if(time_left > 0)
+		. += "Respawn: [duration2text_sec(CEILING(time_left, 1 SECONDS))]"
+	else
+		. += "Respawn: Ready (OOC > Respawn)"
+
 /mob/proc/get_role_name()
 	return
 

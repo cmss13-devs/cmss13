@@ -526,4 +526,6 @@
 
 /mob/living/carbon/human/drop_inv_item_on_ground(obj/item/I, nomoveupdate, force)
 	remember_dropped_object(I)
+	if(istype(loc, /obj/structure/droppod/container/personnel))
+		return drop_inv_item_to_loc(I, loc, nomoveupdate, force)
 	return ..()

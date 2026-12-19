@@ -22,6 +22,14 @@ GLOBAL_DATUM_INIT(crew_manifest, /datum/crew_manifest, new)
 	for(var/squad_name in marine_roles_by_squad)
 		departments[squad_name] = GLOB.ROLES_MARINES
 
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
+		var/list/recon_roles = list()
+		for(var/job_path in mode.role_mappings)
+			var/datum/job/job = GLOB.RoleAuthority.roles_by_path[job_path]
+			recon_roles += job.disp_title
+		departments["Recon"] = recon_roles
+
 	var/list/departments_with_jobs = list()
 
 	// Populate departments_with_jobs with role orders
@@ -35,6 +43,8 @@ GLOBAL_DATUM_INIT(crew_manifest, /datum/crew_manifest, new)
 /datum/crew_manifest/ui_data()
 	. = ..()
 	var/list/data = list()
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	var/crew_faction = istype(mode) ? mode.human_faction : FACTION_MARINE
 
 	for(var/datum/data/record/record_entry in GLOB.data_core.general)
 		var/name = record_entry.fields["name"]
@@ -45,7 +55,7 @@ GLOBAL_DATUM_INIT(crew_manifest, /datum/crew_manifest, new)
 			continue
 
 		if(!MODE_HAS_FLAG(MODE_SURVIVE))
-			if(record_entry.fields["mob_faction"] != FACTION_MARINE && !(rank in USCM_SHARED_JOBS))
+			if(record_entry.fields["mob_faction"] != crew_faction && !(rank in USCM_SHARED_JOBS))
 				continue
 
 		var/entry_dept = null
@@ -86,7 +96,8 @@ GLOBAL_DATUM_INIT(crew_manifest, /datum/crew_manifest, new)
 		ui.open()
 
 /datum/crew_manifest/ui_state(mob/user)
-	if(ishuman(user) && (user.faction == FACTION_MARINE || (user.faction in FACTION_LIST_WY) || user.faction == FACTION_FAX))
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(ishuman(user) && (user.faction == FACTION_MARINE || (user.faction in FACTION_LIST_WY) || user.faction == FACTION_FAX || (istype(mode) && user.faction == mode.human_faction)))
 		return GLOB.conscious_state
 	if(isnewplayer(user))
 		return GLOB.new_player_state

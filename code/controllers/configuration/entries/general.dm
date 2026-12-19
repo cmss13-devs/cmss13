@@ -179,6 +179,13 @@ Voting
 /datum/config_entry/string/gamemode_default
 	config_entry_value = GAMEMODE_EXTENDED
 
+/datum/config_entry/string/bug_hunt_faction
+	config_entry_value = FACTION_MARINE
+
+/datum/config_entry/string/bug_hunt_faction/ValidateAndSet(str_val)
+	var/faction = uppertext(trim(str_val))
+	return (faction in GLOB.bug_hunt_platoons) && ..(faction)
+
 /datum/config_entry/number/vote_delay // Minimum time between voting sessions. (deciseconds, 10 minute default)
 	config_entry_value = 6000
 	integer = FALSE

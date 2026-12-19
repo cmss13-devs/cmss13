@@ -88,7 +88,7 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 	if(hive)
 		hive.remove_xeno(src)
 		// Finding the last xeno for anti-delay.
-		if(SSticker?.current_state != GAME_STATE_FINISHED && hive.hivenumber == XENO_HIVE_NORMAL)
+		if(SSticker?.current_state != GAME_STATE_FINISHED && hive.hivenumber == XENO_HIVE_NORMAL && !istype(SSticker?.mode, /datum/game_mode/bug_hunt))
 			var/num_xenos = LAZYLEN(hive.totalXenos)
 			if(num_xenos == 1)
 				var/mob/living/carbon/xenomorph/xeno = LAZYACCESS(hive.totalXenos, 1)

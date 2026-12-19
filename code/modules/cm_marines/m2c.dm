@@ -27,7 +27,7 @@
 
 /obj/item/ammo_magazine/m2c/t37
 	name = "T37 Ammunition Box (12x28mm rounds)"
-	desc = "A box of 125, 12x28mm caseless rounds for the UPP T37 Medium Machinegun System. Click the heavy machinegun while there's no ammo box loaded to reload the T37."
+	desc = "A box of 150, 12x28mm caseless rounds for the UPP T37 Medium Machinegun System. Click the heavy machinegun while there's no ammo box loaded to reload the T37."
 	caliber = "12x28mm"
 	icon = 'icons/obj/items/weapons/guns/ammo_by_faction/UPP/machineguns.dmi'
 	icon_state = "t37"
@@ -69,6 +69,8 @@
 	pixel_x = -5
 	hud_offset = -5
 	var/rounds = 0
+	var/rounds_max = 125
+	var/deployed_type = /obj/structure/machinery/m56d_hmg/auto
 	var/overheat_value = 0
 	var/anti_cadehugger_range = 1
 	var/broken_gun = FALSE
@@ -94,7 +96,7 @@
 /obj/item/device/m2c_gun/get_examine_text(mob/user) //Let us see how much ammo we got in this thing.
 	. = ..()
 	if(rounds && (ishuman(user) || HAS_TRAIT(user, TRAIT_OPPOSABLE_THUMBS)))
-		. += SPAN_NOTICE("It has [rounds] round\s out of 125 rounds.")
+		. += SPAN_NOTICE("It has [rounds] round\s out of [rounds_max] rounds.")
 
 /obj/item/device/m2c_gun/proc/check_can_setup(mob/user, turf/rotate_check, turf/open/OT, list/ACR)
 	if(!ishuman(user) && !HAS_TRAIT(user, TRAIT_OPPOSABLE_THUMBS))
@@ -160,10 +162,11 @@
 	if(!check_can_setup(user, rotate_check, OT, ACR))
 		return
 
-	var/obj/structure/machinery/m56d_hmg/auto/HMG = new(user.loc)
+	var/obj/structure/machinery/m56d_hmg/auto/HMG = new deployed_type(user.loc)
 	transfer_label_component(HMG)
 	HMG.setDir(user.dir) // Make sure we face the right direction
 	HMG.anchored = TRUE
+	HMG.stationary = FALSE
 	playsound(HMG, 'sound/items/m56dauto_setup.ogg', 75, TRUE)
 	to_chat(user, SPAN_NOTICE("You deploy [HMG]."))
 	HMG.rounds = rounds
@@ -208,6 +211,17 @@
 	else
 		to_chat(user, SPAN_WARNING("You need more fuel in \the [weldingtool] to start field recovery on [src]."))
 
+/obj/item/device/m2c_gun/t37
+	name = "\improper T37 medium machine gun"
+	desc = "The disassembled UPP T37 medium machine gun, with its tripod folded up and unable to fire."
+	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/hmg.dmi'
+	icon_state = "t37"
+	rounds_max = 150
+	deployed_type = /obj/structure/machinery/m56d_hmg/auto/t37
+
+/obj/item/device/m2c_gun/t37/update_icon()
+	icon_state = rounds ? "t37" : "t37_e"
+
 // MACHINEGUN, AUTOMATIC
 /obj/structure/machinery/m56d_hmg/auto
 	name = "\improper M2C Heavy Machinegun"
@@ -230,6 +244,8 @@
 	var/list/cadeblockers = list()
 	var/cadeblockers_range = 1
 	var/stationary = FALSE
+	var/folded_type = /obj/item/device/m2c_gun
+	var/magazine_type = /obj/item/ammo_magazine/m2c
 
 	var/static/image/barrel_overheat_image
 	var/has_barrel_overlay = FALSE
@@ -347,7 +363,7 @@
 	if(health <= 0)
 		playsound(src.loc, 'sound/items/Welder2.ogg', 25, 1)
 		visible_message(SPAN_WARNING("[src] has broken down completely!"))
-		var/obj/item/device/m2c_gun/HMG = new(loc)
+		var/obj/item/device/m2c_gun/HMG = new folded_type(loc)
 		HMG.rounds = rounds
 		HMG.broken_gun = TRUE
 		HMG.unacidable = FALSE
@@ -447,7 +463,7 @@
 	visible_message(SPAN_NOTICE("[icon2html(src, viewers(src))] [src]'s ammo box drops onto the ground, now completely empty."))
 	playsound(loc, empty_alarm, 70, 1)
 	update_icon() //final safeguard.
-	var/obj/item/ammo_magazine/m2c/ammo_magazine = new /obj/item/ammo_magazine/m2c(src.loc)
+	var/obj/item/ammo_magazine/m2c/ammo_magazine = new magazine_type(loc)
 	ammo_magazine.current_rounds = 0
 	ammo_magazine.update_icon()
 
@@ -501,7 +517,7 @@
 		if((rounds > 0) && (user.a_intent & (INTENT_GRAB)))
 			playsound(src.loc, 'sound/items/m56dauto_load.ogg', 75, 1)
 			user.visible_message(SPAN_NOTICE("[user] removes [src]'s ammo box."),SPAN_NOTICE("You remove [src]'s ammo box, preparing the gun for disassembly."))
-			var/obj/item/ammo_magazine/m2c/used_ammo = new(user.loc)
+			var/obj/item/ammo_magazine/m2c/used_ammo = new magazine_type(user.loc)
 			used_ammo.current_rounds = rounds
 			user.put_in_active_hand(used_ammo)
 			rounds = 0
@@ -511,7 +527,7 @@
 				return
 			user.visible_message(SPAN_NOTICE("[user] disassembles [src]."),SPAN_NOTICE("You fold up the tripod for [src], disassembling it."))
 			playsound(src.loc, 'sound/items/m56dauto_setup.ogg', 75, 1)
-			var/obj/item/device/m2c_gun/HMG = new(loc)
+			var/obj/item/device/m2c_gun/HMG = new folded_type(loc)
 			transfer_label_component(HMG)
 			HMG.rounds = rounds
 			HMG.overheat_value = floor(0.5 * overheat_value)
@@ -636,6 +652,8 @@
 	fire_delay = 0.35 SECONDS
 	grip_dir = null
 	stationary = TRUE
+	folded_type = /obj/item/device/m2c_gun/t37
+	magazine_type = /obj/item/ammo_magazine/m2c/t37
 
 	// OVERHEAT MECHANIC VARIABLES
 	overheat_threshold = 20
@@ -657,14 +675,6 @@
 		qdel(src)
 		return
 	return ..()
-
-/obj/structure/machinery/m56d_hmg/auto/t37/handle_ammo_out(mob/user)
-	visible_message(SPAN_NOTICE("[icon2html(src, viewers(src))] [src]'s ammo box drops onto the ground, now completely empty."))
-	playsound(loc, empty_alarm, 70, 1)
-	update_icon() //final safeguard.
-	var/obj/item/ammo_magazine/m2c/t37/ammo_magazine = new(loc)
-	ammo_magazine.current_rounds = 0
-	ammo_magazine.update_icon()
 
 #undef M2C_OVERHEAT_CRITICAL
 #undef M2C_OVERHEAT_BAD

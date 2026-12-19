@@ -248,17 +248,48 @@
 	owner.add_to_screen(rotate_right)
 
 /// Returns the role that is selected on High
-/datum/preferences/proc/get_high_priority_job()
+/datum/preferences/proc/get_high_priority_job(for_preview = FALSE)
 	for(var/job in job_preference_list)
-		if(job_preference_list[job] == 1)
-			return job
+		if(job_preference_list[job] != HIGH_PRIORITY)
+			continue
+		if(!for_preview && GLOB.master_mode == GAMEMODE_BUG_HUNT)
+			var/datum/job/selected_job = GLOB.RoleAuthority.roles_by_name[job]
+			var/list/mappings = GLOB.gamemode_role_mappings[GAMEMODE_BUG_HUNT]
+			return mappings[selected_job?.type] || job
+		return job
 
 	return JOB_SQUAD_MARINE
 
 /datum/preferences/proc/job_pref_to_gear_preset(override)
-	var/high_priority = override || get_high_priority_job()
+	var/high_priority = override || get_high_priority_job(for_preview = TRUE)
+	var/datum/job/selected_job = GLOB.RoleAuthority.roles_by_name[high_priority]
+	var/datum/equipment_preset/upp_preset = selected_job?.get_bug_hunt_upp_preset()
+	if(upp_preset)
+		if(upp_preset.job_title == JOB_SQUAD_TEAM_LEADER)
+			return /datum/equipment_preset/upp/leader/dressed
+		return upp_preset.parent_type
 
 	switch(high_priority)
+		if(JOB_PLATOON_COMMANDER)
+			return /datum/equipment_preset/uscm_co/bug_hunt/equipped
+		if(JOB_OPERATIONS_OFFICER)
+			return /datum/equipment_preset/uscm_ship/xo/bug_hunt/equipped
+		if(JOB_PLATOON_SERGEANT)
+			return /datum/equipment_preset/uscm/leader/bug_hunt/equipped
+		if(JOB_RECON_SECTION_LEADER)
+			return /datum/equipment_preset/uscm/tl/bug_hunt/equipped
+		if(JOB_RECON_CORPSMAN)
+			return /datum/equipment_preset/uscm/medic/bug_hunt/equipped
+		if(JOB_RECON_ENGINEER)
+			return /datum/equipment_preset/uscm/engineer/bug_hunt/equipped
+		if(JOB_RECON_CREWMAN)
+			return /datum/equipment_preset/uscm/tank/bug_hunt/equipped
+		if(JOB_RECON_SMARTGUNNER)
+			return /datum/equipment_preset/uscm/sg/bug_hunt/equipped
+		if(JOB_RECON_RIFLEMAN)
+			return /datum/equipment_preset/uscm/pfc/bug_hunt/equipped
+		if(JOB_RECON_SYNTHETIC)
+			return /datum/equipment_preset/synth/uscm/bug_hunt/equipped
 		// USCM JOBS
 		if(JOB_SQUAD_MARINE)
 			return /datum/equipment_preset/uscm/private_equipped
@@ -398,8 +429,7 @@
 		else
 			if(!override)
 				var/mappings = GLOB.gamemode_role_mappings[GLOB.master_mode]
-				var/datum/job/original_job = GLOB.RoleAuthority.roles_by_name[high_priority]
-				var/datum/job/mapped_job = mappings?[original_job?.type]
+				var/mapped_job = mappings?[selected_job?.type]
 				if(mapped_job)
 					return job_pref_to_gear_preset(mapped_job)
 

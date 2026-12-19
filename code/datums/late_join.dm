@@ -21,6 +21,11 @@
 	data["SquadPreferences"] = get_squad_preferences()
 	data["PreferredSquad"] = user.latejoin_preferred_squad || "Character preference"
 
+	var/list/active_by_role = list()
+	for(var/mob/player as anything in GLOB.player_list)
+		if(player.job)
+			active_by_role[GET_DEFAULT_ROLE(player.job)]++
+
 	// Build a list of named categories of roles, each containing a list of information on individual roles
 	var/list/list/list/categorized_roles = list()
 	for(var/role_name in get_manifest_ordered_jobs(GLOB.RoleAuthority.roles_for_mode))
@@ -28,16 +33,11 @@
 		var/job_title = mode_job.title
 		if(!mode_job.late_joinable || mode_job.faction_menu != faction || (mode_job.flags_startup_parameters & ROLE_HIDDEN))
 			continue
-		var/active = 0
-		// player_list holds all cliented mobs, AKA "active" players
-		for(var/mob/player in GLOB.player_list)
-			if(player.job == job_title)
-				active++
 
-		var/role_category = get_job_department(job_title) || "other"
+		var/default_role = GET_DEFAULT_ROLE(job_title)
+		var/role_category = get_job_department(default_role) || "other"
 		//prevents the badges from showing outdated slot counts when you hover over them
 		var/total_positions = mode_job.get_total_positions(TRUE)
-		var/default_role = GET_DEFAULT_ROLE(job_title)
 		var/list/squad_data
 		var/list/available_squads = GLOB.RoleAuthority.get_latejoin_squads(mode_job)
 		if(available_squads)
@@ -56,19 +56,23 @@
 		// Append to the end of the list
 		APPEND_RAW(categorized_roles[role_category], list(
 			"Title" = job_title,
-			"DisplayTitle" = mode_job.disp_title,
-			"IsLeader" = is_job_leader(job_title),
+			"DisplayTitle" = mode_job.get_display_title(),
+			"IsLeader" = is_job_leader(default_role),
 			"Available" = GLOB.RoleAuthority.check_role_entry(user, mode_job, latejoin = TRUE, faction = faction),
 			"WhitelistLocked" = !mode_job.check_whitelist_status(user),
-			"JobBanned" = !!(jobban_isbanned(user, job_title) || (mode_job.role_ban_alternative && jobban_isbanned(user, mode_job.role_ban_alternative))),
+			"JobBanned" = mode_job.is_banned(user),
 			"Squads" = squad_data,
 			"Slots" = total_positions,
 			"Players" = mode_job.current_positions,
-			"Active" = active
+			"Active" = active_by_role[default_role] || 0
 		))
 
 	LAZYADD(data["Categories"], categorized_roles)
 	data["UPPEnabled"] = (GLOB.master_mode == /datum/game_mode/extended/faction_clash/cm_vs_upp::name)
+	data["Faction"] = faction
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		var/datum/game_mode/bug_hunt/mode = SSticker.mode
+		data["Faction"] = mode.human_faction
 
 	return data
 

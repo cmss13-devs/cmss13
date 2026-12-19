@@ -301,6 +301,69 @@
 			return FALSE
 
 
+/obj/item/weapon/gun/launcher/grenade/og74
+	name = "\improper OG-74 grenade launcher"
+	desc = "A lightweight, four-shot pump-action grenade launcher issued to UPP light infantry. It accepts UPP 40mm rounds, Type 6, Type 8 and RDG-17 grenades, baton slugs and star shells."
+	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/grenade_launchers.dmi'
+	icon_state = "og74"
+	item_state = "og74"
+	flags_equip_slot = SLOT_SUIT_STORE|SLOT_BACK
+	flags_item = TWOHANDED|NO_CRYO_STORE
+	unacidable = TRUE
+	explo_proof = TRUE
+	throw_speed = SPEED_FAST
+	fire_sound = 'sound/weapons/gun_ugl_fire.ogg'
+	unload_sound = 'sound/weapons/gun_shotgun_shell_insert.ogg'
+	aim_slowdown = SLOWDOWN_ADS_RIFLE
+	wield_delay = WEAPON_DELAY_NORMAL
+	attachable_allowed = list(/obj/item/attachable/magnetic_harness)
+	internal_slots = 4
+	is_lobbing = TRUE
+	direct_draw = FALSE
+	valid_munitions = list(
+		/obj/item/explosive/grenade/high_explosive/upp,
+		/obj/item/explosive/grenade/high_explosive/impact/upp,
+		/obj/item/explosive/grenade/high_explosive/airburst/upp,
+		/obj/item/explosive/grenade/incendiary/impact/upp,
+		/obj/item/explosive/grenade/smokebomb/upp,
+		/obj/item/explosive/grenade/phosphorus/upp,
+		/obj/item/explosive/grenade/slug/baton,
+		/obj/item/explosive/grenade/high_explosive/airburst/starshell,
+	)
+	preload = /obj/item/explosive/grenade/high_explosive/impact/upp
+	var/cocked = TRUE
+
+/obj/item/weapon/gun/launcher/grenade/og74/Initialize()
+	. = ..()
+	AddElement(/datum/element/corp_label/norcomm)
+
+/obj/item/weapon/gun/launcher/grenade/og74/set_gun_attachment_offsets()
+	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 18, "rail_x" = 14, "rail_y" = 22, "under_x" = 24, "under_y" = 14, "stock_x" = 19, "stock_y" = 14)
+
+/obj/item/weapon/gun/launcher/grenade/og74/set_gun_config_values()
+	..()
+	set_fire_delay(1.5 SECONDS)
+
+/obj/item/weapon/gun/launcher/grenade/og74/able_to_fire(mob/living/user)
+	if(!..())
+		return FALSE
+	if(!cocked)
+		to_chat(user, SPAN_WARNING("Use Unique Action to pump [src] first."))
+		return FALSE
+	return TRUE
+
+/obj/item/weapon/gun/launcher/grenade/og74/fire_grenade(atom/target, mob/user)
+	cocked = FALSE
+	return ..()
+
+/obj/item/weapon/gun/launcher/grenade/og74/unique_action(mob/user)
+	if(cocked)
+		to_chat(user, SPAN_WARNING("[src] is already cocked."))
+		return
+	cocked = TRUE
+	to_chat(user, SPAN_NOTICE("You pump [src]."))
+	playsound(src, "shotgunpump", 25, TRUE)
+
 //-------------------------------------------------------
 //M81 GRENADE LAUNCHER
 

@@ -453,7 +453,7 @@
 //-----------------------Type71 Rifle Mag Box-----------------------
 
 /obj/item/ammo_box/magazine/type71
-	name = "magazine box (Type71 x 10)"
+	name = "magazine box (Type 71)"
 	icon_state = "base_type71"
 	flags_equip_slot = SLOT_BACK
 	overlay_ammo_type = "_type71_reg"
@@ -466,7 +466,7 @@
 	empty = TRUE
 
 /obj/item/ammo_box/magazine/type71/ap
-	name = "magazine box (Type71 AP x 10)"
+	name = "magazine box (Type 71 AP)"
 	overlay_ammo_type = "_type71_ap"
 	overlay_content = "_type71_ap"
 	magazine_type = /obj/item/ammo_magazine/rifle/type71/ap
@@ -672,6 +672,20 @@
 	magazine_type = /obj/item/ammo_magazine/flamer_tank/gellied
 
 /obj/item/ammo_box/magazine/flamer/bgel/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/flamer/upp
+	name = "LPO80 tank box (UT-Napthal Fuel x 8)"
+	magazine_type = /obj/item/ammo_magazine/flamer_tank/upp
+
+/obj/item/ammo_box/magazine/flamer/upp/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/flamer/bgel/upp
+	name = "LPO80 tank box (Napalm B-Gel x 8)"
+	magazine_type = /obj/item/ammo_magazine/flamer_tank/gellied/upp
+
+/obj/item/ammo_box/magazine/flamer/bgel/upp/empty
 	empty = TRUE
 
 //-----------------------M41A MK1 Rifle Mag Boxes-----------------------
@@ -925,10 +939,10 @@
 	empty = TRUE
 
 
-//-----------------------Type64 Bizon SMG Mag Box-----------------------
+//-----------------------PPZ-49/64 SMG Mag Box-----------------------
 
 /obj/item/ammo_box/magazine/type64
-	name = "magazine box (Type64 Bizon x 10)"
+	name = "magazine box (PPZ-49/64)"
 	icon_state = "base_type64"
 	flags_equip_slot = SLOT_BACK
 	overlay_ammo_type = "_type71_reg"
@@ -959,6 +973,13 @@
 	overlays += image(text_markings_icon, icon_state = "text[overlay_gun_type]") //adding text
 
 /obj/item/ammo_box/magazine/zhnk/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/zhnk/shrapnel
+	name = "speed loaders box (Shrapnel ZhNK-72)"
+	magazine_type = /obj/item/ammo_magazine/revolver/upp/shrapnel
+
+/obj/item/ammo_box/magazine/zhnk/shrapnel/empty
 	empty = TRUE
 
 //-----------------------Type-19 SMG Mag Box-----------------------
@@ -1276,3 +1297,67 @@
 
 /obj/item/ammo_box/magazine/m20a/empty
 	empty = TRUE
+
+/obj/item/ammo_box/magazine/ag80
+	name = "magazine box (AG80 x 8)"
+	icon_state = "base_type71"
+	flags_equip_slot = SLOT_BACK
+	overlay_ammo_type = "_type71_reg"
+	overlay_gun_type = "_ag80"
+	overlay_content = "_type71_reg"
+	magazine_type = /obj/item/ammo_magazine/rifle/ag80
+	num_of_magazines = 8
+
+/obj/item/ammo_box/magazine/ag80/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/ag80/ap
+	name = "magazine box (AG80 AP x 4)"
+	overlay_ammo_type = "_type71_ap"
+	overlay_content = "_type71_ap"
+	magazine_type = /obj/item/ammo_magazine/rifle/ag80/ap
+	num_of_magazines = 4
+
+/obj/item/ammo_box/magazine/ag80/ap/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/svd
+	name = "magazine box (FPA-299)"
+	icon_state = "base_m4ra"
+	flags_equip_slot = SLOT_BACK
+	overlay_ammo_type = "_ap"
+	overlay_gun_type = null
+	overlay_content = "_ap"
+	magazine_type = /obj/item/ammo_magazine/sniper/svd
+
+/obj/item/ammo_box/magazine/svd/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/pkp
+	name = "magazine box (QYJ-72)"
+	icon_state = "base_m41ae2"
+	overlay_ammo_type = "_reg_heavy"
+	overlay_gun_type = null
+	overlay_content = "_m41ae2"
+	magazine_type = /obj/item/ammo_magazine/pkp
+	num_of_magazines = 8
+
+/obj/item/ammo_box/magazine/pkp/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/pkp/holo
+	name = "magazine box (QYJ-72 holo-target)"
+	overlay_ammo_type = "_holo_heavy"
+	overlay_content = "_m41ae2_holo"
+	magazine_type = /obj/item/ammo_magazine/pkp/holo_target
+
+/obj/item/ammo_box/magazine/pkp/holo/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/rfvs37
+	name = "drum box (RFVS37)"
+	icon_state = "base_m56b"
+	overlay_ammo_type = "_reg_heavy"
+	overlay_gun_type = null
+	magazine_type = /obj/item/ammo_magazine/smartgun/upp
+	num_of_magazines = 8

@@ -19,3 +19,13 @@
 /obj/item/hardpoint/locomotion/apc_wheels/pmc
 	icon_state = "tires_wy"
 	disp_icon_state = "wheels_wy"
+
+/obj/item/hardpoint/locomotion/apc_wheels/upp
+	name = "\improper ZSL-68 Wheels"
+	icon = 'icons/obj/vehicles/hardpoints/uppapc.dmi'
+	icon_state = "upp_tires"
+	disp_icon = "uppapc"
+	damage_multiplier = 0.2
+	health = 1650
+
+	move_delay = VEHICLE_SPEED_VERYFAST

@@ -787,6 +787,9 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 /obj/item/storage/backpack/marine/satchel/rto/proc/check_for_ringing()
 	SIGNAL_HANDLER
 	update_icon()
+	var/mob/living/carbon/human/wearer = loc
+	if(istype(wearer) && wearer.back == src)
+		wearer.update_inv_back()
 
 /obj/item/storage/backpack/marine/satchel/rto/update_icon()
 	. = ..()
@@ -800,10 +803,8 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 
 	if(internal_transmitter.inbound_call)
 		icon_state = "[base_icon]_ring"
-		item_state = "rto_backpack_ring"
 	else
 		icon_state = base_icon
-		item_state = "rto_backpack"
 
 /obj/item/storage/backpack/marine/satchel/rto/forceMove(atom/dest)
 	. = ..()
@@ -861,20 +862,31 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 		. = ..()
 
 /obj/item/storage/backpack/marine/satchel/rto/upp_net
-	name = "\improper UPP Radio Telephone Pack"
+	name = "\improper R-559 'Bagulnik' Radio Telephone Pack"
+	icon = 'icons/obj/items/clothing/backpack/backpacks_by_faction/UPP.dmi'
+	icon_state = "upp_rto_backpack"
+	item_state = "upp_rto_backpack"
+	item_icons = list(
+		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/backpacks_lefthand.dmi',
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/backpacks_righthand.dmi',
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/backpacks_by_faction/UPP.dmi',
+	)
+	phone_category = PHONE_UPP_SOLDIER
 	networks_receive = list(FACTION_UPP)
 	networks_transmit = list(FACTION_UPP)
+
+/obj/item/storage/backpack/marine/satchel/rto/upp_net/Initialize()
+	. = ..()
+	internal_transmitter.attached_to.item_state = "upp_rpb_phone"
 
 /obj/item/storage/backpack/marine/satchel/rto/small
 	name = "\improper USCM Small Radio Telephone Pack"
 	max_storage_space = 10
 
-
 /obj/item/storage/backpack/marine/satchel/rto/small/upp_net
-	name = "\improper UPP Radio Telephone Pack"
-	networks_receive = list(FACTION_UPP)
-	networks_transmit = list(FACTION_UPP)
-	phone_category = PHONE_UPP_SOLDIER
+	parent_type = /obj/item/storage/backpack/marine/satchel/rto/upp_net
+	name = "\improper R-559-A 'Bagulnik' Small Radio Telephone Pack"
+	max_storage_space = 10
 
 /obj/item/storage/backpack/marine/satchel/rto/io
 	uniform_restricted = list(/obj/item/clothing/under/marine/officer/intel)
@@ -1643,6 +1655,24 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 /obj/item/storage/backpack/lightpack/upp/Initialize()
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
+
+/obj/item/storage/backpack/lightpack/upp/ucbp4
+	name = "\improper UCBP4 combat backpack"
+	desc = "The standard-issue Union Combat Backpack Mk 4."
+	icon_state = "marinepack_upp"
+	item_state = "backpack"
+	item_icons = list(
+		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/backpacks_lefthand.dmi',
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/backpacks_righthand.dmi',
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/backpacks_by_faction/UPP.dmi',
+	)
+	worn_accessible = FALSE
+	max_storage_space = 21
+
+/obj/item/storage/backpack/lightpack/upp/ucbp4/medic
+	name = "\improper UCBP4-M sanitar backpack"
+	desc = "A medical variant of the Union Combat Backpack Mk 4 issued to UPP sanitars. A red cross marks the outer pocket."
+	icon_state = "marinepack_medic_upp"
 
 //UPP engineer welderpack
 /obj/item/storage/backpack/marine/engineerpack/upp

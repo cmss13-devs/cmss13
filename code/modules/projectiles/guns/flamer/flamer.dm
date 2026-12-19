@@ -554,6 +554,17 @@
 	. = ..()
 	set_fire_delay(FIRE_DELAY_TIER_7)
 
+/obj/item/weapon/gun/flamer/upp
+	name = "\improper LPO80 incinerator unit"
+	desc = "An aging, lightweight incinerator designed to clear fortifications. UPP infantry also use it to flush enemies out of cover in close quarters."
+	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/flamers.dmi'
+	icon_state = "LPO80"
+	item_state = "LPO80"
+	current_mag = /obj/item/ammo_magazine/flamer_tank/upp
+
+/obj/item/weapon/gun/flamer/upp/underextinguisher
+	starting_attachment_types = list(/obj/item/attachable/attached_gun/extinguisher)
+
 GLOBAL_LIST_EMPTY(flamer_particles)
 /particles/flamer_fire
 	icon = 'icons/effects/particles/fire.dmi'

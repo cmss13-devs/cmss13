@@ -59,6 +59,7 @@
 	var/requires_battery = TRUE
 	/// Whether the smartgun requires a harness to use
 	var/requires_harness = TRUE
+	var/required_specialist_skill = SKILL_SPEC_SMARTGUN
 
 	/// The current normal ammo datum
 	var/datum/ammo/ammo_primary //Toggled ammo type
@@ -110,6 +111,8 @@
 	ammo_secondary = ammo_secondary_def
 	MD = new(src)
 	MD.iff_signal = gun_faction
+	if(gun_faction == FACTION_UPP)
+		MD.minimap_flag = MINIMAP_FLAG_UPP
 	battery = new /obj/item/smartgun_battery(src)
 	muzzle_flash = "muzzle_flash_blue"
 	muzzle_flash_color = COLOR_MUZZLE_BLUE
@@ -406,7 +409,7 @@
 		if(!ishuman(user))
 			return FALSE
 		var/mob/living/carbon/human/H = user
-		if(!skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_SMARTGUN) && !skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL))
+		if(!skillcheckexplicit(user, SKILL_SPEC_WEAPONS, required_specialist_skill) && !skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL))
 			balloon_alert(user, "insufficient skills")
 			return FALSE
 		if(requires_harness)
@@ -542,6 +545,8 @@
 	return FALSE
 
 /obj/item/weapon/gun/smartgun/proc/toggle_aim_assist(mob/user, silent)
+	if(!(/datum/action/item_action/smartgun/toggle_aim_assist in actions_types))
+		return
 	if(!silent)
 		to_chat(user, "[icon2html(src, user)] You [aim_assist ? "<B>disable</b>" : "<B>enable</b>"] \the [src]'s aim assist.[aim_assist ? "" : " This substantially increases battery drain."]")
 		balloon_alert(user, "aim assist [aim_assist ? "disabled" : "enabled ++BATTERY DRAIN"]")
@@ -662,7 +667,7 @@
 
 /obj/item/weapon/gun/smartgun/wield(mob/living/user)
 	. = ..()
-	user.client.images |= autoshot_image
+	user.client?.images |= autoshot_image
 
 /obj/item/weapon/gun/smartgun/unwield(mob/user)
 	. = ..()
@@ -1065,13 +1070,46 @@
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/machineguns.dmi'
 	icon_state = "rfvs37"
 	item_state = "rfvs37"
+	fire_sound = 'sound/weapons/gun_rfvs37.ogg'
+	fire_rattle = null
 	current_mag = /obj/item/ammo_magazine/smartgun/upp
 	mouse_pointer = 'icons/effects/mouse_pointer/upp_smartgun_mouse.dmi'
 	gun_faction = FACTION_UPP
+	required_specialist_skill = SKILL_SPEC_UPP
 
 /obj/item/weapon/gun/smartgun/upp/Initialize()
+	actions_types -= /datum/action/item_action/smartgun/toggle_aim_assist
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
+
+/obj/item/weapon/gun/smartgun/upp/set_gun_config_values()
+	..()
+	set_fire_delay(FIRE_DELAY_TIER_11)
+	damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_5
+
+/obj/item/weapon/gun/smartgun/co/upp
+	name = "\improper RFVS37 command smartgun"
+	desc = "An RFVS37 smartgun issued to UPP platoon commanders."
+	desc_lore = /obj/item/weapon/gun/smartgun/upp::desc_lore
+	icon = /obj/item/weapon/gun/smartgun/upp::icon
+	icon_state = /obj/item/weapon/gun/smartgun/upp::icon_state
+	item_state = /obj/item/weapon/gun/smartgun/upp::item_state
+	fire_sound = /obj/item/weapon/gun/smartgun/upp::fire_sound
+	fire_rattle = /obj/item/weapon/gun/smartgun/upp::fire_rattle
+	current_mag = /obj/item/weapon/gun/smartgun/upp::current_mag
+	mouse_pointer = /obj/item/weapon/gun/smartgun/upp::mouse_pointer
+	gun_faction = FACTION_UPP
+	random_cosmetic_chance = 0
+
+/obj/item/weapon/gun/smartgun/co/upp/Initialize(mapload, ...)
+	actions_types -= /datum/action/item_action/smartgun/toggle_aim_assist
+	. = ..()
+	AddElement(/datum/element/corp_label/norcomm)
+
+/obj/item/weapon/gun/smartgun/co/upp/set_gun_config_values()
+	..()
+	set_fire_delay(FIRE_DELAY_TIER_11)
+	damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_5
 
 //  Solar devils SG, frontline mode only
 

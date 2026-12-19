@@ -42,6 +42,32 @@
 		select_gamemode_skin(type, override_icon_state, new_protection)
 	return ..() //Done after above in case gamemode skin is missing sprites.
 
+/obj/item/clothing/under/marine/equipped(mob/user, slot, silent)
+	. = ..()
+	if(slot != WEAR_BODY || !ishuman(user) || !istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		return
+	add_rank_pins(user)
+
+/obj/item/clothing/under/marine/proc/add_rank_pins(mob/living/carbon/human/user)
+	if(locate(/obj/item/clothing/accessory/ranks) in accessories)
+		return
+	var/obj/item/card/id/id = user.get_idcard()
+	var/rank_type = get_rank_pins(id?.paygrade)
+	if(rank_type)
+		attach_accessory(user, new rank_type, TRUE)
+
+/obj/item/clothing/under/marine/post_vendor_spawn_hook(mob/living/carbon/human/user)
+	. = ..()
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode) && mode.human_faction == FACTION_MARINE)
+		add_forecon_patches(user)
+
+/obj/item/clothing/under/marine/proc/add_forecon_patches(mob/user)
+	if(!(locate(/obj/item/clothing/accessory/patch/uscmpatch) in accessories))
+		attach_accessory(user, new /obj/item/clothing/accessory/patch/uscmpatch, TRUE)
+	if(!(locate(/obj/item/clothing/accessory/patch/forecon) in accessories))
+		attach_accessory(user, new /obj/item/clothing/accessory/patch/forecon, TRUE)
+
 /obj/item/clothing/under/marine/select_gamemode_skin(expected_type, list/override_icon_state, list/override_protection)
 	. = ..()
 	if(flags_atom & MAP_COLOR_INDEX)
@@ -1244,6 +1270,7 @@
 	has_sensor = UNIFORM_HAS_SENSORS
 	suit_restricted = list(
 		/obj/item/clothing/suit/storage/marine/faction/UPP,
+		/obj/item/clothing/suit/storage/jacket/marine/upp,
 		/obj/item/clothing/suit/gimmick/jason,
 		/obj/item/clothing/suit/storage/snow_suit/soviet,
 		/obj/item/clothing/suit/storage/snow_suit/survivor,
@@ -1261,6 +1288,23 @@
 /obj/item/clothing/under/marine/veteran/UPP/Initialize()
 	. = ..()
 	AddElement(/datum/element/corp_label/norcomm)
+	if(SSticker.bug_hunt_platoon == FACTION_UPP)
+		attach_accessory(null, new /obj/item/clothing/accessory/patch/upp/alt, TRUE)
+		attach_accessory(null, new /obj/item/clothing/accessory/patch/upp/airborne, TRUE)
+
+/obj/item/clothing/under/marine/veteran/UPP/service
+	name = "\improper UPP service uniform"
+	desc = "A pair of brown-green slacks coupled with a green shirt, featuring venlar armor inserts at critical areas to protect from blades and low caliber ballistics."
+	icon_state = "upp_uniform_service"
+	worn_state = "upp_uniform_service"
+	flags_jumpsuit = UNIFORM_SLEEVE_ROLLABLE|UNIFORM_JACKET_REMOVABLE
+
+/obj/item/clothing/under/marine/veteran/UPP/boiler
+	name = "\improper UPP operations boilersuit"
+	desc = "A deep green boilersuit common with UPP Armed Collective personnel outside combat zones, featuring venlar armor inserts at critical areas to protect from blades and low caliber ballistics."
+	icon_state = "upp_boiler"
+	worn_state = "upp_boiler"
+	flags_jumpsuit = UNIFORM_SLEEVE_ROLLABLE|UNIFORM_JACKET_REMOVABLE
 
 /obj/item/clothing/under/marine/veteran/UPP/medic
 	name = "\improper UPP medic fatigues"

@@ -3,7 +3,10 @@
 	if(!selected_resin && !node_fill_override)
 		return SECRETE_RESIN_FAIL_NODEBREAK
 
-	var/obj/effect/alien/resin/building_node/node_in_turf = locate() in get_turf(target)
+	var/turf/current_turf = get_turf(target)
+	if(!current_turf)
+		return SECRETE_RESIN_FAIL
+	var/obj/effect/alien/resin/building_node/node_in_turf = locate() in current_turf
 	var/mob/living/carbon/xenomorph/queen/queen_source = src
 	// Ovi queens need special handling for this, as their remote build would mean they have no way of dispeling marks, and their node queue handles building on marks anyways
 	if(node_in_turf && isqueen(src) && queen_source.ovipositor && isnull(node_fill_override))
@@ -50,6 +53,9 @@
 	// Use plasma AFTER trying to make a building node, which is free.
 	if(use_plasma && !check_plasma(total_resin_cost, message))
 		return SECRETE_RESIN_FAIL
+
+	if(!can_build_resin(current_turf, resin_construct.type))
+		return node_fill_override ? SECRETE_RESIN_FAIL_NODEBREAK : SECRETE_RESIN_FAIL
 
 	if(thick) //hivelords can thicken existing resin structures.
 		var/thickened = FALSE
@@ -111,9 +117,6 @@
 
 	// Weed check after thickening check for thickening walls and doors without weeds underneath.
 
-	var/turf/current_turf = get_turf(target)
-	if(!current_turf)
-		return
 	var/obj/effect/alien/weeds/alien_weeds = current_turf.weeds
 	if(!alien_weeds || alien_weeds.secreting)
 		return SECRETE_RESIN_FAIL
@@ -148,9 +151,10 @@
 	for(var/obj/effect/alien/resin/design/cost_node/cn in current_turf.contents)
 		total_resin_cost -= (total_resin_cost / 2)
 
+	if(can_build_instantly(current_turf))
+		wait_time = 0
 
 	var/obj/warning
-	var/succeeded = TRUE
 	if(resin_construct.build_overlay_icon)
 		warning = new resin_construct.build_overlay_icon(current_turf)
 
@@ -166,8 +170,7 @@
 	alien_weeds.secreting = TRUE
 	alien_weeds.update_icon()
 
-	if(!do_after(src, wait_time, INTERRUPT_NO_NEEDHAND|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, alien_weeds))
-		succeeded = FALSE
+	var/build_result = wait_for_resin_build(current_turf, wait_time, alien_weeds)
 
 	qdel(warning)
 
@@ -175,8 +178,11 @@
 		alien_weeds.secreting = FALSE
 		alien_weeds.update_icon()
 
-	if(!succeeded)
+	if(build_result == SECRETE_RESIN_INTERRUPT)
 		return SECRETE_RESIN_INTERRUPT
+
+	if(build_result == SECRETE_RESIN_FAIL || !can_build_resin(current_turf, resin_construct.type))
+		return node_fill_override ? SECRETE_RESIN_FAIL_NODEBREAK : SECRETE_RESIN_FAIL
 
 	if(maybe_convert_to_weedbound(current_turf, resin_construct, thick))
 		if(use_plasma)
@@ -198,11 +204,10 @@
 		playsound(loc, "alien_resin_build", 25)
 
 	var/atom/new_resin = resin_construct.build(current_turf, hivenumber, src)
-	if(succeeded)
-		for(var/obj/effect/alien/resin/design/node in current_turf)
-			qdel(node)
-		for(var/obj/effect/alien/resin/building_node/node2 in current_turf)
-			qdel(node2)
+	for(var/obj/effect/alien/resin/design/node in current_turf)
+		qdel(node)
+	for(var/obj/effect/alien/resin/building_node/node2 in current_turf)
+		qdel(node2)
 	if(resin_construct.max_per_xeno != RESIN_CONSTRUCTION_NO_MAX)
 		LAZYADD(built_structures[resin_construct.build_path], new_resin)
 		RegisterSignal(new_resin, COMSIG_PARENT_QDELETING, PROC_REF(remove_built_structure))
@@ -232,10 +237,29 @@
 
 	return SECRETE_RESIN_SUCCESS
 
+/mob/living/carbon/xenomorph/proc/can_build_resin(turf/build_turf, resin_type)
+	return TRUE
+
+/mob/living/carbon/xenomorph/proc/wait_for_resin_build(turf/build_turf, wait_time, obj/effect/alien/weeds/alien_weeds)
+	if(!do_after(src, wait_time, INTERRUPT_NO_NEEDHAND|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, alien_weeds))
+		return SECRETE_RESIN_INTERRUPT
+	return SECRETE_RESIN_SUCCESS
+
+/mob/living/carbon/xenomorph/proc/can_build_instantly(turf/build_turf)
+	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt) || SSobjectives.first_drop_complete)
+		return FALSE
+	for(var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core in build_turf.linked_pylons)
+		if(core.linked_hive == hive)
+			return TRUE
+	return FALSE
+
 /mob/living/carbon/xenomorph/proc/handle_building_node(atom/target, datum/resin_construction/resin_construct)
+	var/turf/current_turf = get_turf(target)
+	if(!current_turf)
+		return
 
 	// Multiple xenos can place marks down in one location
-	for(var/obj/effect/alien/resin/building_node/found_node in get_turf(target))
+	for(var/obj/effect/alien/resin/building_node/found_node in current_turf)
 		if(found_node && found_node.planter == src)
 			to_chat(src, SPAN_WARNING("We clear the psychic mark from that location."))
 			LAZYREMOVE(src.current_building_nodes, found_node)
@@ -244,9 +268,6 @@
 			return SECRETE_RESIN_FAIL
 
 	// Weed check! Only place marks on weeds.
-	var/turf/current_turf = get_turf(target)
-	if(!current_turf)
-		return
 	var/obj/effect/alien/weeds/alien_weeds = current_turf.weeds
 	if(!alien_weeds || alien_weeds.secreting)
 		return SECRETE_RESIN_FAIL_NODEBREAK
@@ -262,10 +283,13 @@
 			return SECRETE_RESIN_FAIL_NODEBREAK
 
 	// No message to prevent spam from trying to thicken.
-	if(!check_alien_construction(get_turf(target), check_doors = TRUE))
+	if(!check_alien_construction(current_turf, check_doors = TRUE))
 		return
 
-	new /obj/effect/alien/resin/building_node(get_turf(target), src, resin_construct.type)
+	if(!can_build_resin(current_turf, resin_construct.type))
+		return SECRETE_RESIN_FAIL
+
+	new /obj/effect/alien/resin/building_node(current_turf, src, resin_construct.type)
 
 	SEND_SIGNAL(src, COMSIG_XENO_CREATE_BUILDING_NODE)
 
@@ -378,9 +402,9 @@
 	var/mob/living/carbon/xenomorph/wanderer = A
 	if(!istype(wanderer))
 		return
-	if(wanderer != linked_node.planter)
+	// Mounted Queens build exclusively through the Projected Resin queue.
+	if(wanderer != linked_node.planter || linked_node.ovi_node)
 		return
-
 
 	// Build turfs (walls) before objects (doors, and others)
 	// This is because 1. Walls are the most important resin construction, 2. Walls are necessary for doors
@@ -412,16 +436,14 @@
 	if(!type_to_build)
 		return
 
-	switch(filler.build_resin(src, type_to_build, message = TRUE, use_plasma = build_cost))
+	. = filler.build_resin(src, type_to_build, message = TRUE, use_plasma = build_cost)
+	switch(.)
 		// If this fails catastrophically, break the current node
 		if(SECRETE_RESIN_FAIL_NODEBREAK)
 			QDEL_NULL(src)
 		// Disable node if unsupported, to enable when a node succeeds
 		if(SECRETE_RESIN_UNSUPPORTED)
 			set_temp_disable(TRUE)
-		// Enable all adjacent nodes if this is a success
-		if(SECRETE_RESIN_SUCCESS)
-			return SECRETE_RESIN_SUCCESS
 
 /// This proc at first tries to find an exact match for the node's resin construction datum.
 /// If it fails, it instead attempts to find a variant (thick|queen) that works as a substitute.

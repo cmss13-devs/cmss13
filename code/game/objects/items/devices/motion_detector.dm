@@ -85,14 +85,25 @@
 	var/ping_overlay
 
 /obj/item/device/motiondetector/proc/get_help_text()
-	. = "Blue bubble-like indicators on your HUD will show pings locations or direction to them. The device screen will show the amount of unidentified movements detected (up to 9). Has two modes: slow long-range [SPAN_HELPFUL("([MOTION_DETECTOR_RANGE_LONG] tiles)")] and fast short-range [SPAN_HELPFUL("([MOTION_DETECTOR_RANGE_SHORT] tiles)")]. Use [SPAN_HELPFUL("Alt + Click")] on the device to switch between modes. Using the device on the adjacent multitile vehicle will start the process of recalibrating and scanning vehicle interior for unidentified movements inside."
+	. = "Blips on your HUD show the location or direction of detected movement. The device screen will show the amount of unidentified movements detected (up to 9). Has two modes: slow long-range [SPAN_HELPFUL("([MOTION_DETECTOR_RANGE_LONG] tiles)")] and fast short-range [SPAN_HELPFUL("([MOTION_DETECTOR_RANGE_SHORT] tiles)")]. Use [SPAN_HELPFUL("Alt + Click")] on the device to switch between modes. Using the device on the adjacent multitile vehicle will start the process of recalibrating and scanning vehicle interior for unidentified movements inside."
 
 /obj/item/device/motiondetector/get_examine_text(mob/user)
 	. = ..()
 	. += SPAN_INFO(get_help_text())
 
-/obj/item/device/motiondetector/Initialize()
+/obj/item/device/motiondetector/Initialize(mapload)
 	. = ..()
+	if(mapload && SSticker.bug_hunt_platoon == FACTION_UPP)
+		var/obj/item/device/motiondetector/replacement
+		if(type == /obj/item/device/motiondetector/m717)
+			replacement = new /obj/item/device/motiondetector/m717/hacked(loc)
+		else if(type == /obj/item/device/motiondetector || istype(src, /obj/item/device/motiondetector/hacked))
+			replacement = new /obj/item/device/motiondetector/upp(loc)
+		if(replacement)
+			replacement.pixel_x = pixel_x
+			replacement.pixel_y = pixel_y
+			return INITIALIZE_HINT_QDEL
+
 	range_bounds = new //Just creating a square datum
 	update_icon()
 
@@ -300,10 +311,12 @@
 
 		blip_icon = blip_icon ? blip_icon : blip_type
 
-		if(!blip_pool[target])
-			blip_pool[target] = new /obj/effect/detector_blip
-
 		var/obj/effect/detector_blip/DB = blip_pool[target]
+		if(!DB)
+			DB = new
+			DB.icon = initial(icon)
+			blip_pool[target] = DB
+
 		var/c_view = user.client.view
 		var/view_x_offset = 0
 		var/view_y_offset = 0
@@ -351,6 +364,14 @@
 	if(user.client)
 		user.client.remove_from_screen(DB)
 
+/obj/item/device/motiondetector/upp
+	name = "UDO-58 motion detector"
+	desc = "The Ustroystvo Dalnego Obnaruzhenia (Long Range Detection Device) is a handheld motion detector developed shortly after its USCM counterpart. It can detect movement through most obstacles at up to 28 meters and scan vehicle interiors. It filters out UPPAC Naval Infantry IFF signals."
+	icon = 'icons/obj/items/upp-items.dmi'
+	item_state = "upp_motion_detector"
+	iff_signal = FACTION_UPP
+	minimap_flag = MINIMAP_FLAG_UPP
+
 /obj/item/device/motiondetector/m717
 	name = "M717 pocket motion detector"
 	desc = "This prototype motion detector sacrifices versatility, having only the long-range mode, for size, being so small it can even fit in pockets."
@@ -361,6 +382,11 @@
 	w_class = SIZE_SMALL
 	blip_type = "tracker"
 	long_range_locked = TRUE
+
+/obj/item/device/motiondetector/m717/hacked
+	name = "UPP M717 pocket motion detector"
+	iff_signal = FACTION_UPP
+	minimap_flag = MINIMAP_FLAG_UPP
 
 /obj/item/device/motiondetector/m717/hacked/contractor
 	name = "modified M717 pocket motion detector"

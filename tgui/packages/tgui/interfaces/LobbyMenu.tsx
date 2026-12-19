@@ -38,8 +38,11 @@ type LobbyData = {
   readied: BooleanLike;
 
   confirmation_message?: string | string[];
+  confirmation_delay?: number;
 
   survivor_replace_uscm: BooleanLike;
+  human_faction?: string;
+  xeno_join_warning?: 'caution' | 'danger';
   upp_enabled: BooleanLike;
   xenomorph_enabled: BooleanLike;
   predator_enabled: BooleanLike;
@@ -62,8 +65,14 @@ const LobbyContext = createContext<LobbyContextType>({
 export const LobbyMenu = () => {
   const { act, data } = useBackend<LobbyData>();
 
-  const { lobby_author, upp_enabled, confirmation_message, preference_issues } =
-    data;
+  const {
+    lobby_author,
+    upp_enabled,
+    human_faction,
+    confirmation_message,
+    confirmation_delay,
+    preference_issues,
+  } = data;
 
   const onLoadPlayer = useRef<HTMLAudioElement>(null);
 
@@ -119,13 +128,24 @@ export const LobbyMenu = () => {
           </Stack>
           <Stack justify="center">
             <Stack.Item>
-              <Button onClick={() => act('confirm')}>Confirm</Button>
+              <Button
+                className="LobbyScreen__confirm"
+                disabled={!!confirmation_delay}
+                onClick={() => {
+                  setModal(false);
+                  act('confirm');
+                }}
+              >
+                {confirmation_delay
+                  ? `Confirm (${confirmation_delay}s)`
+                  : 'Confirm'}
+              </Button>
             </Stack.Item>
           </Stack>
         </Box>
       </Section>,
     );
-  }, [confirmation_message]);
+  }, [confirmation_message, confirmation_delay]);
 
   const [hidden, setHidden] = useState<boolean>(false);
 
@@ -141,7 +161,7 @@ export const LobbyMenu = () => {
 
   const themeToUse = themeDisabled
     ? 'weyland_yutani'
-    : upp_enabled
+    : upp_enabled || human_faction === 'UPP'
       ? 'crtlobbyred'
       : 'crtlobby';
 
@@ -306,6 +326,8 @@ const LobbyButtons = (props: {
     fax_responder_enabled,
     upp_enabled,
     survivor_replace_uscm,
+    human_faction,
+    xeno_join_warning,
     tutorials_ready,
     xenomorph_enabled,
   } = data;
@@ -329,7 +351,7 @@ const LobbyButtons = (props: {
                   <Box height="68px">
                     <Box
                       style={{
-                        backgroundImage: `url("${resolveAsset(upp_enabled ? 'upp.png' : 'uscm.png')}")`,
+                        backgroundImage: `url("${resolveAsset(upp_enabled || human_faction === 'UPP' ? 'upp.png' : 'uscm.png')}")`,
                       }}
                       width="67px"
                       className="loadEffect"
@@ -474,7 +496,7 @@ const LobbyButtons = (props: {
                       onClick={() => act('late_join')}
                       icon="users"
                     >
-                      Join the USCM
+                      Join the {human_faction || 'USCM'}
                     </LobbyButton>
                   </Stack.Item>
                 ) : (
@@ -504,7 +526,15 @@ const LobbyButtons = (props: {
                 <Stack.Item grow>
                   <LobbyButton
                     index={7}
-                    icon="viruses"
+                    color={xeno_join_warning}
+                    icon={
+                      xeno_join_warning === 'danger'
+                        ? 'triangle-exclamation'
+                        : 'viruses'
+                    }
+                    tooltip={
+                      xeno_join_warning && 'The hive needs more xenomorphs.'
+                    }
                     disabled={!!round_starting}
                     onClick={() => act('late_join_xeno')}
                   >

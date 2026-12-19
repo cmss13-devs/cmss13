@@ -163,6 +163,10 @@
 		return
 	return ..()
 
+/obj/item/pamphlet/skill/cosmartgun/upp
+	name = "RFVS37 instructional pamphlet"
+	desc = "A smartgun training pamphlet issued to UPP platoon commanders."
+
 /obj/item/pamphlet/skill/loader
 	name = "Loader instructional pamphlet"
 	desc = "A pamphlet used to quickly impart vital knowledge. It also imparts some knowledge of demolitions and heavier-duty equipment, among other engineering devices."

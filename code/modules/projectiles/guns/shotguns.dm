@@ -1424,6 +1424,45 @@ can cause issues with ammo types getting mixed up during the burst.
 
 //-------------------------------------------------------
 
+/obj/item/weapon/gun/shotgun/pump/type23
+	name = "\improper KS-29 riot shotgun"
+	desc = "A contemporary pump-action design based on the KS-23, a Soviet-era riot shotgun chambered in 6 gauge shells. Like its Naval Infantry sibling, it uses 8 gauge shells for better control without much loss of firepower. Its internal tube magazine holds four shells. Requires a pump, which is a Unique Action."
+	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/shotguns.dmi'
+	icon_state = "type23_wood"
+	item_state = "type23_wood"
+	fire_sound = 'sound/weapons/gun_type23.ogg'
+	current_mag = /obj/item/ammo_magazine/internal/shotgun/type23
+	attachable_allowed = list(
+		/obj/item/attachable/flashlight,
+		/obj/item/attachable/flashlight/under_barrel,
+		/obj/item/attachable/magnetic_harness,
+		/obj/item/attachable/stock/type23/wood,
+	)
+	starting_attachment_types = list(/obj/item/attachable/stock/type23/wood)
+	map_specific_decoration = FALSE
+	gauge = "8g"
+
+/obj/item/weapon/gun/shotgun/pump/type23/Initialize(mapload, spawn_empty)
+	. = ..()
+	additional_fire_group_delay = FIRE_DELAY_TIER_9 // Keep the 1.75-second cooldown when switching shotguns.
+	RemoveElement(/datum/element/corp_label/armat)
+	AddElement(/datum/element/corp_label/norcomm)
+
+/obj/item/weapon/gun/shotgun/pump/type23/set_gun_attachment_offsets()
+	attachable_offset = list("rail_x" = 10, "rail_y" = 20, "under_x" = 20, "under_y" = 14, "stock_x" = 16, "stock_y" = 15)
+
+/obj/item/weapon/gun/shotgun/pump/type23/set_gun_config_values()
+	..()
+	set_fire_delay(FIRE_DELAY_TIER_SHOTGUN_COMBAT)
+	accuracy_mult = BASE_ACCURACY_MULT
+	accuracy_mult_unwielded = BASE_ACCURACY_MULT
+	scatter = SCATTER_AMOUNT_TIER_4
+	scatter_unwielded = SCATTER_AMOUNT_TIER_1
+	recoil = RECOIL_AMOUNT_TIER_1
+	recoil_unwielded = RECOIL_AMOUNT_TIER_1
+
+//-------------------------------------------------------
+
 /obj/item/weapon/gun/shotgun/pump/m37a
 	name = "\improper M37A2 pump shotgun"
 	desc = "An Armat Battlefield Systems modern take on an all-time classic, combining close range firepower with long-term reliability. Requires a pump, which is a Unique Action."

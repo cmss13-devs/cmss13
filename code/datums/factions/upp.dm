@@ -6,6 +6,23 @@
 /datum/faction/upp/modify_hud_holder_from_data(image/holder, location, job_rank, paygrade, assignment, rank_fallback, rank_override, datum/squad/squad)
 	var/hud_icon_state = null
 	var/default_color = FALSE //so squad units get red icons as survs and ERT
+	var/is_recon_role = FALSE
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) || (!SSticker.mode && SSticker.bug_hunt_platoon == FACTION_UPP))
+		var/static/list/platoon_icons = list(
+			JOB_CO = "co",
+			JOB_XO = "xo",
+			JOB_SQUAD_LEADER = "sl",
+			JOB_SQUAD_TEAM_LEADER = "sl_a",
+			JOB_SQUAD_MEDIC = "med",
+			JOB_SQUAD_ENGI = "sapper",
+			JOB_SQUAD_SMARTGUN = "spec",
+			JOB_SQUAD_MARINE = "pvt",
+			JOB_TANK_CREW = "vc",
+			JOB_SYNTH = "synth",
+		)
+		hud_icon_state = platoon_icons[job_rank]
+		is_recon_role = !isnull(hud_icon_state)
+		default_color = (job_rank in GLOB.ROLES_MARINES)
 	switch(job_rank)
 		if(JOB_UPP_MEDIC)
 			hud_icon_state = "med"
@@ -51,19 +68,21 @@
 			hud_icon_state = "commi"
 
 	if(hud_icon_state)
+		var/mob/living/carbon/human/human = location
+		if(istype(squad) && istype(human))
+			human.langchat_color = squad.chat_color
+		if(job_rank == JOB_SQUAD_MARINE && location)
+			return
+
 		holder.overlays += image(base_icon_file, location, "upp_background")
 		var/image/rank_icon_image = image(base_icon_file, location, "upp_[hud_icon_state]")
-		if(istype(squad))
-			var/mob/living/carbon/human/human = location
-			if(istype(human))
-				human.langchat_color = squad.chat_color // This really ought to be done elsewhere
+		if(istype(squad) && !is_recon_role)
 			rank_icon_image.color = squad.equipment_color
 			var/image/squad_circle = image(base_icon_file, location, "upp_squad_circle")
 			squad_circle.color = squad.equipment_color
 			holder.overlays += squad_circle
-		else
-			if(default_color)
-				rank_icon_image.color = "#e61919"
+		else if(default_color)
+			rank_icon_image.color = "#e61919"
 		holder.overlays += rank_icon_image
 
 /datum/faction/upp/get_antag_guns_snowflake_equipment()

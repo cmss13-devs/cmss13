@@ -566,8 +566,11 @@
 		var/datum/job/job = GLOB.RoleAuthority.roles_by_name[title]
 		var/normalized_title = replacetext(lowertext(title), " ", "_")
 		var/icon/role_icon
-		// Jobs are weakly linked to factions through their gear preset,
-		var/datum/equipment_preset/job_preset = GLOB.equipment_presets.gear_path_presets_list[job.gear_preset]
+		var/datum/equipment_preset/job_preset
+		if(title in GLOB.ROLES_BUG_HUNT)
+			job_preset = job.get_bug_hunt_upp_preset()
+		if(!job_preset)
+			job_preset = GLOB.equipment_presets.gear_path_presets_list[job.gear_preset]
 		if(!isnull(job_preset))
 			// Using the faction from the job's gear preset, render the HUD into our holder
 			var/datum/faction/faction = GLOB.faction_datums[job_preset.faction]
@@ -576,7 +579,13 @@
 				var/rank = job_preset.job_title
 				var/paygrade = length(job_preset.paygrades) ? job_preset.paygrades[1] : null
 				var/assignment = job_preset.assignment
-				faction.modify_hud_holder_from_data(holder, null, rank, paygrade, assignment)
+				faction.modify_hud_holder_from_data(holder, null, rank, paygrade, assignment, null, job_preset.hud_icon)
+				if(job_preset.hud_color && length(holder.overlays))
+					var/list/overlays = holder.overlays.Copy()
+					var/mutable_appearance/background = new(overlays[1])
+					background.color = job_preset.hud_color
+					overlays[1] = background
+					holder.overlays = overlays
 				// Finally, flatten the role overlays into a single icon
 				role_icon = getFlatIcon(holder)
 				// Use only the upper right 8x8, the rest should be empty or uninteresting

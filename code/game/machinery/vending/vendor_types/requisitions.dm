@@ -395,7 +395,8 @@
 
 /obj/structure/machinery/cm_vending/sorted/attachments/squad/Initialize()
 	. = ..()
-	AddElement(/datum/element/corp_label/armat)
+	if(vendor_theme != VENDOR_THEME_UPP)
+		AddElement(/datum/element/corp_label/armat)
 
 /obj/structure/machinery/cm_vending/sorted/attachments/vend_fail()
 	return

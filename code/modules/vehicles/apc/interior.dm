@@ -28,6 +28,15 @@
 /obj/structure/interior_exit/vehicle/apc/rear/right
 	icon_state = "door_rear_right"
 
+/obj/structure/interior_exit/vehicle/uppapc
+	name = "ZSL-68 side door"
+	icon = 'icons/obj/vehicles/interiors/uppapc.dmi'
+	icon_state = "exit_door"
+
+/obj/structure/interior_exit/vehicle/uppapc/rear
+	name = "ZSL-68 rear hatch"
+	icon_state = "door_rear_center"
+
 /obj/structure/interior_wall/apc_pmc
 	name = "\improper APC interior wall"
 	icon = 'icons/obj/vehicles/interiors/apc_pmc.dmi'
@@ -59,6 +68,13 @@
 	unslashable = TRUE
 	breakable = FALSE
 	explo_proof = TRUE
+
+/obj/structure/prop/vehicle/uppapc
+	name = "ZSL-68 chassis"
+	icon = 'icons/obj/vehicles/interiors/uppapc_chassis.dmi'
+	icon_state = "uppapc_chassis"
+	layer = ABOVE_TURF_LAYER
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
 /obj/structure/prop/vehicle/firing_port_weapon
 	name = "M56 FPW handle"

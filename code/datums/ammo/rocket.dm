@@ -128,6 +128,10 @@
 /datum/ammo/rocket/ap/tank_towlauncher
 	max_range = 8
 
+/datum/ammo/rocket/ap/tank_towlauncher/hj35
+	icon_state = "hj35_missile"
+	max_range = 16
+
 /datum/ammo/rocket/ltb
 	name = "cannon round"
 	icon_state = "ltb"

@@ -386,7 +386,7 @@
 	icon_state = "hjra12"
 	item_state = "hjra12"
 	skill_locked = FALSE
-	current_mag = /obj/item/ammo_magazine/rocket/upp/at
+	current_mag = /obj/item/ammo_magazine/rocket/upp
 	unacidable = TRUE
 	explo_proof = TRUE
 

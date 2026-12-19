@@ -535,6 +535,22 @@
 	item_state = "jacket_grey"
 	has_buttons = FALSE
 
+// UPP
+
+/obj/item/clothing/suit/storage/jacket/marine/upp
+	name = "\improper UPP service uniform jacket"
+	desc = "A UPP service uniform jacket featuring small dispersed para-aramid inserts providing the barest of defensive functionality."
+	icon_state = "upp_coat_service"
+	icon = 'icons/obj/items/clothing/suits/suits_by_faction/UPP.dmi'
+	item_icons = list(
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/suits/suits_by_faction/UPP.dmi'
+	)
+	flags_atom = NO_GAMEMODE_SKIN
+
+/obj/item/clothing/suit/storage/jacket/marine/upp/Initialize()
+	. = ..()
+	allowed = allowed + /obj/item/storage/belt/gun/type47
+
 // TWE - RMC - Royal Marine Commandos
 
 /obj/item/clothing/suit/storage/jacket/marine/rmc/service

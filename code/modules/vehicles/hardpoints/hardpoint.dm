@@ -577,7 +577,10 @@
 		return NONE
 
 	if(!in_firing_arc(target))
-		to_chat(user, SPAN_WARNING("<b>The target is not within your firing arc!</b>"))
+		var/warning = "<b>The target is not within your firing arc!</b>"
+		if(istype(loc, /obj/item/hardpoint/holder/tank_turret/upp))
+			warning += " Alt-click the target to turn the turret toward it."
+		to_chat(user, SPAN_WARNING(warning))
 		return NONE
 
 	return handle_fire(target, user, params)

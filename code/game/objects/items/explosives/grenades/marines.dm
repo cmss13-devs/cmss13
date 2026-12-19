@@ -125,6 +125,7 @@
 	desc = "A fragmentation grenade found within the ranks of the UPP. Designed to explode into shrapnel and rupture the bodies of opponents. It explodes 3 seconds after the pin has been pulled."
 	icon_state = "grenade_upp"
 	item_state = "grenade_upp"
+	arm_sound = 'sound/weapons/pinpull.ogg'
 	throw_speed = SPEED_FAST
 	throw_range = 6
 	underslug_launchable = FALSE
@@ -157,13 +158,9 @@
 // We don't prime, we use launch_impact.
 
 /obj/item/explosive/grenade/high_explosive/airburst/launch_impact(atom/hit_atom)
+	var/detonate = should_detonate_on_impact(hit_atom)
 	..()
-	var/detonate = TRUE
-	if(isobj(hit_atom) && !HAS_TRAIT(src, TRAIT_REBOUNDING))
-		detonate = FALSE
-	if(isturf(hit_atom) && hit_atom.density && !HAS_TRAIT(src, TRAIT_REBOUNDING))
-		detonate = FALSE
-	if(active && detonate) // Active, and we reached our destination.
+	if(detonate)
 		if(ismob(hit_atom))
 			var/mob/M = hit_atom
 			create_shrapnel(loc, min(direct_hit_shrapnel, shrapnel_count), last_move_dir , dispersion_angle ,shrapnel_type, cause_data, FALSE, 100)
@@ -217,21 +214,25 @@
 	flameshape = FLAMESHAPE_DEFAULT
 	radius = 2
 	fire_type = FIRE_VARIANT_DEFAULT
+	var/explosion_power = 0
+	var/explosion_falloff = 0
+
+/obj/item/explosive/grenade/incendiary/impact/upp
+	name = "\improper VTBG-44 thermobaric grenade"
+	desc = "A UPP 40mm launcher round that combines an explosive blast with a patch of intense, lingering fire."
+	icon_state = "grenade_40mm_upp_inc"
+	flame_level = BURN_TIME_TIER_5
+	burn_level = BURN_LEVEL_TIER_4
+	explosion_power = 80
+	explosion_falloff = 40
 
 /obj/item/explosive/grenade/incendiary/impact/prime()
 	return
 
 /obj/item/explosive/grenade/incendiary/impact/launch_impact(atom/hit_atom)
+	var/detonate = should_detonate_on_impact(hit_atom)
 	..()
-	var/detonate = TRUE
-	var/turf/hit_turf = null
-	if(isobj(hit_atom) && !HAS_TRAIT(src, TRAIT_REBOUNDING))
-		detonate = FALSE
-	if(isturf(hit_atom))
-		hit_turf = hit_atom
-		if(hit_turf.density && !HAS_TRAIT(src, TRAIT_REBOUNDING))
-			detonate = FALSE
-	if(active && detonate) // Active, and we reached our destination.
+	if(detonate)
 		var/angle = dir2angle(last_move_dir)
 		var/turf/target = locate(x + sin(angle)*radius, y + cos(angle)*radius, z)
 		if(target)
@@ -240,6 +241,8 @@
 			//Not stellar, but if we can't find a direction, fall back to HIDP behaviour.
 			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flame_radius), cause_data, radius, get_turf(src), flame_level, burn_level, FLAMESHAPE_DEFAULT, target)
 		playsound(src, 'sound/weapons/gun_flamethrower2.ogg', 35, 1, 4)
+		if(explosion_power)
+			cell_explosion(loc, explosion_power, explosion_falloff, falloff_mode, last_move_dir, cause_data)
 		qdel(src)
 
 /obj/item/explosive/grenade/high_explosive/impact //omega hell killer grenade of doom from hell
@@ -254,20 +257,47 @@
 	explosion_power = 100 //hedp
 	falloff_mode = EXPLOSION_FALLOFF_SHAPE_LINEAR
 
+/obj/item/explosive/grenade/high_explosive/impact/upp
+	name = "\improper VOG-73 HE grenade"
+	desc = "A UPP 40mm high-explosive launcher round. It detonates on impact, scattering fragments around the blast."
+	icon_state = "grenade_40mm_upp"
+	dangerous = FALSE
+	explosion_power = 180
+	explosion_falloff = 40
+	shrapnel_count = 16
+	falloff_mode = EXPLOSION_FALLOFF_SHAPE_EXPONENTIAL_HALF
+
+/obj/item/explosive/grenade/high_explosive/impact/upp/ap
+	name = "\improper VPG-77 AP grenade"
+	desc = "A UPP 40mm armor-piercing launcher round. Its concentrated blast needs a direct hit and produces no fragments."
+	icon_state = "grenade_40mm_upp_ap"
+	explosion_power = 300
+	explosion_falloff = 900
+	shrapnel_count = 0
+	falloff_mode = EXPLOSION_FALLOFF_SHAPE_EXPONENTIAL
+
 /obj/item/explosive/grenade/high_explosive/impact/prime()
 // We don't prime, we use launch_impact.
 
 /obj/item/explosive/grenade/high_explosive/impact/launch_impact(atom/hit_atom)
+	var/detonate = should_detonate_on_impact(hit_atom)
 	..()
-	var/detonate = TRUE
-	if(isobj(hit_atom) && !HAS_TRAIT(src, TRAIT_REBOUNDING))
-		detonate = FALSE
-	if(isturf(hit_atom) && hit_atom.density && !HAS_TRAIT(src, TRAIT_REBOUNDING))
-		detonate = FALSE
-	if(active && detonate) // Active, and we reached our destination.
+	if(detonate)
 		if(explosion_power)
 			cell_explosion(loc, explosion_power, explosion_falloff, falloff_mode, last_move_dir, cause_data)
+		if(shrapnel_count)
+			create_shrapnel(loc, shrapnel_count, shrapnel_type = shrapnel_type, cause_data = cause_data)
 		qdel(src)
+
+/obj/item/explosive/grenade/high_explosive/airburst/upp
+	name = "\improper VShG-80 assault grenade"
+	desc = "A UPP 40mm canister round for close quarters. It sprays a cone of low-velocity shot forward on impact."
+	icon_state = "grenade_40mm_upp_buckshot"
+	item_state = "grenade_hefa"
+	shrapnel_count = 33
+	shrapnel_type = /datum/ammo/bullet/shrapnel/canister
+	direct_hit_shrapnel = 33
+	dispersion_angle = 25
 
 /obj/item/explosive/grenade/high_explosive/airburst/buckshot
 	name = "\improper 40mm Buckshot Shell"
@@ -404,6 +434,7 @@
 	antigrief_protection = FALSE
 	var/datum/effect_system/smoke_spread/bad/smoke
 	var/smoke_radius = 3
+	var/smoke_duration = 6
 
 /obj/item/explosive/grenade/smokebomb/New()
 	..()
@@ -416,9 +447,31 @@
 
 /obj/item/explosive/grenade/smokebomb/prime()
 	playsound(src.loc, 'sound/effects/smoke.ogg', 25, 1, 4)
-	smoke.set_up(smoke_radius, 0, get_turf(src), null, 6)
+	smoke.set_up(smoke_radius, 0, get_turf(src), null, smoke_duration)
 	smoke.start()
 	qdel(src)
+
+/obj/item/explosive/grenade/smokebomb/upp
+	name = "\improper RDG-17 smoke grenade"
+	desc = "A UPP screening grenade that releases thick smoke after a two-second fuse when thrown, or on impact when launched."
+	icon_state = "grenade_upp_smoke"
+	arm_sound = 'sound/weapons/pinpull.ogg'
+	smoke_duration = 40
+
+/obj/item/explosive/grenade/smokebomb/upp/activate(mob/user, hand_throw = TRUE)
+	if(!active && !hand_throw)
+		det_time = 0
+	return ..()
+
+/obj/item/explosive/grenade/smokebomb/upp/prime(force = FALSE)
+	if(det_time || force)
+		return ..()
+
+/obj/item/explosive/grenade/smokebomb/upp/launch_impact(atom/hit_atom)
+	var/detonate = !det_time && should_detonate_on_impact(hit_atom)
+	. = ..()
+	if(detonate)
+		prime(force = TRUE)
 
 /obj/item/explosive/grenade/phosphorus
 	name = "\improper M40 CCDP grenade"
@@ -462,6 +515,7 @@
 	desc = "A deadly gas grenade found within the ranks of the UPP. Designed to spill white phosphorus on the target. It explodes 2 seconds after the pin has been pulled."
 	icon_state = "grenade_upp_wp"
 	item_state = "grenade_upp_wp"
+	arm_sound = 'sound/weapons/pinpull.ogg'
 
 /obj/item/explosive/grenade/phosphorus/clf
 	name = "\improper improvised phosphorus bomb"

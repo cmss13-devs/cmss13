@@ -2356,18 +2356,30 @@ Defined in conflicts.dm of the #defines folder.
 	pixel_shift_x = 15
 	pixel_shift_y = 15
 	hud_offset_mod = 2
-
-/obj/item/attachable/stock/type23/New()
-	..()
-	//2h
 	accuracy_mod = HIT_ACCURACY_MULT_TIER_4
 	recoil_mod = -RECOIL_AMOUNT_TIER_4
 	scatter_mod = -SCATTER_AMOUNT_TIER_8
 	movement_onehanded_acc_penalty_mod = -MOVEMENT_ACCURACY_PENALTY_MULT_TIER_5
-	//1h
 	accuracy_unwielded_mod = HIT_ACCURACY_MULT_TIER_1
 	recoil_unwielded_mod = -RECOIL_AMOUNT_TIER_5
 	scatter_unwielded_mod = -SCATTER_AMOUNT_TIER_10
+
+/obj/item/attachable/stock/type23/wood
+	name = "\improper KS-29 wooden stock"
+	desc = "A standard heavy wooden stock for the KS-29 riot shotgun. Allegedly makes a pretty good club in a fight too."
+	icon_state = "type23_wood"
+	wield_delay_mod = WEAPON_DELAY_FAST
+	pixel_shift_x = 32
+	hud_offset_mod = 6
+	flags_attach_features = NO_FLAGS
+	matter = list("wood" = 2000)
+	accuracy_unwielded_mod = -HIT_ACCURACY_MULT_TIER_3
+	recoil_unwielded_mod = RECOIL_AMOUNT_TIER_5
+	scatter_unwielded_mod = SCATTER_AMOUNT_TIER_10
+
+/obj/item/attachable/stock/type23/wood/Initialize(mapload, ...)
+	. = ..()
+	aim_speed_mod = CONFIG_GET(number/slowdown_med)
 
 /obj/item/attachable/stock/rifle
 	name = "\improper M41A solid stock"
@@ -2413,6 +2425,7 @@ Defined in conflicts.dm of the #defines folder.
 	collapse_delay = 0.5 SECONDS
 	flags_attach_features = ATTACH_REMOVABLE|ATTACH_ACTIVATION
 	attachment_action_type = /datum/action/item_action/toggle/stock
+	var/base_icon = "m41_folding"
 
 /obj/item/attachable/stock/rifle/collapsible/New()
 	..()
@@ -2440,8 +2453,8 @@ Defined in conflicts.dm of the #defines folder.
 		scatter_unwielded_mod = SCATTER_AMOUNT_TIER_8
 		aim_speed_mod = CONFIG_GET(number/slowdown_med)
 		hud_offset_mod = 5
-		icon_state = "m41_folding_on"
-		attach_icon = "m41_folding_a_on"
+		icon_state = "[base_icon]_on"
+		attach_icon = "[base_icon]_a_on"
 		wield_delay_mod = WEAPON_DELAY_VERY_FAST //added 0.2 seconds for wield, basic solid stock adds 0.4
 
 	else
@@ -2454,12 +2467,20 @@ Defined in conflicts.dm of the #defines folder.
 		scatter_unwielded_mod = 0
 		aim_speed_mod = 0
 		hud_offset_mod = 3
-		icon_state = "m41_folding"
-		attach_icon = "m41_folding_a"
+		icon_state = base_icon
+		attach_icon = "[base_icon]_a"
 		wield_delay_mod = WEAPON_DELAY_NONE //stock is folded so no wield delay
 
 	gun.recalculate_attachment_bonuses()
 	gun.update_overlays(src, "stock")
+
+/obj/item/attachable/stock/rifle/collapsible/ag80
+	name = "\improper AG80 extendable stock"
+	desc = "The AG80's standard polymer extendable stock. When extended, it improves scatter, accuracy and recoil at the cost of handling."
+	icon_state = "ag80_folding"
+	attach_icon = "ag80_folding_a"
+	base_icon = "ag80_folding"
+	flags_attach_features = ATTACH_ACTIVATION
 
 /obj/item/attachable/stock/rifle/collapsible/ak4047
 	name = "\improper AK-4047 folding stock"
@@ -3342,6 +3363,24 @@ Defined in conflicts.dm of the #defines folder.
 	max_range = 10
 	attachment_firing_delay = 30
 
+/obj/item/attachable/attached_gun/grenade/ag80
+	name = "\improper GP-45 grenade launcher"
+	desc = "A single-shot grenade launcher fitted to the AG80 pulse rifle. Open its breech with unique-action to load a launchable grenade."
+	icon_state = "grenade-ag80"
+	attach_icon = "grenade-ag80_a"
+	max_rounds = 1
+	max_range = 14
+	pixel_shift_x = 20
+	pixel_shift_y = 13
+
+/obj/item/attachable/attached_gun/grenade/ag80/Initialize()
+	. = ..()
+	grenade_pass_flags = NO_FLAGS
+
+/obj/item/attachable/attached_gun/grenade/mk1/recon
+	icon_state = "j_grenade-mk1"
+	attach_icon = "j_grenade-mk1_a"
+
 /obj/item/attachable/attached_gun/grenade/m203 //M16 GL, only DD have it.
 	name = "\improper M203 Grenade Launcher"
 	desc = "An antique underbarrel grenade launcher. Adopted in 1969 for the M16, it was made obsolete centuries ago; how its ended up here is a mystery to you. Holds only one propriatary 40mm grenade, does not have modern IFF systems, it won't pass through your friends."
@@ -4213,6 +4252,7 @@ Defined in conflicts.dm of the #defines folder.
 	desc = "A simple set of telescopic poles to keep a weapon stabilized during firing."
 	icon_state = "qjy72_bipod"
 	attach_icon = "qjy72_bipod"
+	flags_attach_features = ATTACH_ACTIVATION
 
 /obj/item/attachable/bipod/pkp/New()
 	..()

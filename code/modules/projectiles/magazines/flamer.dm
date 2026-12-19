@@ -165,6 +165,19 @@
 	max_range = 7
 	max_duration = 50
 
+/obj/item/ammo_magazine/flamer_tank/upp
+	name = "LPO80 incinerator tank"
+	desc = "A fuel tank for the LPO80 incinerator unit. Handle with care."
+	icon = 'icons/obj/items/weapons/guns/ammo_by_faction/UPP/flamers.dmi'
+	icon_state = "LPO80"
+	gun_type = /obj/item/weapon/gun/flamer/upp
+
+/obj/item/ammo_magazine/flamer_tank/gellied/upp
+	name = "LPO80 incinerator tank (B-Gel)"
+	icon = 'icons/obj/items/weapons/guns/ammo_by_faction/UPP/flamers.dmi'
+	icon_state = "LPO80"
+	gun_type = /obj/item/weapon/gun/flamer/upp
+
 /obj/item/ammo_magazine/flamer_tank/custom
 	name = "M240 custom incinerator tank"
 	desc = "A fuel tank for use in the M240 incinerator unit. This one has been modified with a pressure regulator and an internal propellant tank."

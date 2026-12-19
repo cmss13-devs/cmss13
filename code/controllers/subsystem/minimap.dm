@@ -278,14 +278,8 @@ SUBSYSTEM_DEF(minimaps)
 	update_targets_unsorted += holder
 	RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(remove_updater))
 
-/// Combine marker removals and floor changes into one redraw per live map per tick.
-/datum/minimap_updater/proc/queue_blip_refresh()
-	addtimer(CALLBACK(src, PROC_REF(apply_live_blips), minimap), 0, TIMER_UNIQUE)
-
 /// Draw ordinary markers both on first display and when their positions change.
 /datum/minimap_updater/proc/apply_live_blips(atom/movable/screen/minimap/map)
-	if(QDELETED(map) || !map.live)
-		return
 	var/list/visible = list()
 	if(map.is_observer_minimap)
 		for(var/image/blip as anything in raw_blips)
@@ -558,7 +552,6 @@ SUBSYSTEM_DEF(minimaps)
 		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]"])
 			if(updater.ztarget == target_turf.z)
 				updater.raw_blips -= blip
-				updater.queue_blip_refresh()
 		minimaps_by_z["[target_turf.z]"].images_raw["[flag]label"] -= blip
 		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]label"])
 			if(updater.ztarget == target_turf.z)
@@ -590,14 +583,11 @@ SUBSYSTEM_DEF(minimaps)
 			if(updater.ztarget == oldz)
 				updater.raw_blips -= blip
 			else if(updater.ztarget == newz)
-				updater.raw_blips |= blip
-			else
-				continue
-			updater.queue_blip_refresh()
+				updater.raw_blips += blip
 
 		if(new_z_map)
 			new_z_map.images_assoc["[flag]"][source] = blip
-			new_z_map.images_raw["[flag]"] |= blip
+			new_z_map.images_raw["[flag]"] += blip
 		if(old_z_map)
 			old_z_map.images_assoc["[flag]"] -= source
 			old_z_map.images_raw["[flag]"] -= blip

@@ -934,12 +934,6 @@
 
 	xeno_message(SPAN_XENOANNOUNCE("The Queen has grown an ovipositor, evolution progress resumed."), 3, hivenumber)
 
-	// If minimap was open before going on ovi, switch to drawing tools version
-	var/datum/action/minimap/minimap_action = locate() in actions
-	if(minimap_action?.minimap_displayed)
-		minimap_action.toggle_minimap(FALSE)
-		tacmap?.show_tacmap(src)
-
 	START_PROCESSING(SShive_status, hive.hive_ui)
 
 	SEND_SIGNAL(src, COMSIG_QUEEN_MOUNT_OVIPOSITOR)
@@ -991,18 +985,6 @@
 
 	if(!instant_dismount)
 		xeno_message(SPAN_XENOANNOUNCE("The Queen has shed her ovipositor, evolution progress paused."), 3, hivenumber)
-
-	// Close tacmap drawing tools if open, and reopen the regular minimap
-	var/had_tacmap_open = FALSE
-	if(tacmap && (src in tacmap.interactees))
-		tacmap.on_unset_interaction(src)
-		tacmap.close_popout_tacmaps(src)
-		had_tacmap_open = TRUE
-
-	if(had_tacmap_open)
-		var/datum/action/minimap/minimap_action = locate() in actions
-		if(minimap_action && !minimap_action.minimap_displayed)
-			minimap_action.action_activate()
 
 	// Adapt the nodes to be normal building nodes.
 	for(var/obj/effect/alien/resin/building_node/build_node in current_building_nodes)

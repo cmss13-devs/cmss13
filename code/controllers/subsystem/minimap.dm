@@ -1316,16 +1316,85 @@ SUBSYSTEM_DEF(minimaps)
 	live = FALSE
 	drawing = TRUE
 
+/datum/action/minimap/xeno/see_humans
+	minimap_flags = MINIMAP_FLAG_CLF|MINIMAP_FLAG_USCM|MINIMAP_FLAG_WY|MINIMAP_FLAG_PMC|MINIMAP_FLAG_UPP
+
 /datum/action/minimap/xeno/New(target, new_minimap_flags, new_marker_flags, hive_number)
 	var/minimap_flag = get_minimap_flag_for_faction(hive_number)
 	if(minimap_flag != MINIMAP_FLAG_XENO)
 		minimap_flags &= ~MINIMAP_FLAG_XENO
 		minimap_flags |= minimap_flag
 
-	. = ..()
+	return ..()
 
-/datum/action/minimap/xeno/see_humans
-	minimap_flags = MINIMAP_FLAG_CLF|MINIMAP_FLAG_USCM|MINIMAP_FLAG_WY|MINIMAP_FLAG_PMC|MINIMAP_FLAG_UPP
+/datum/action/minimap/xeno/give_to(mob/target)
+	. = ..()
+	if(isxeno(owner))
+		var/mob/living/carbon/xenomorph/xeno_owner = owner
+		RegisterSignal(xeno_owner, COMSIG_XENO_SET_HIVE, PROC_REF(on_hive_change))
+		if(xeno_owner.hive)
+			RegisterSignal(xeno_owner.hive, COMSIG_HIVE_NEW_QUEEN, PROC_REF(on_new_queen))
+			if(xeno_owner.hive.living_xeno_queen)
+				RegisterSignal(xeno_owner.hive.living_xeno_queen, list(COMSIG_QUEEN_MOUNT_OVIPOSITOR, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR), PROC_REF(reset))
+
+/datum/action/minimap/xeno/remove_from(mob/target)
+	. = ..()
+	if(isxeno(target))
+		var/mob/living/carbon/xenomorph/xeno_owner = target
+		UnregisterSignal(xeno_owner, COMSIG_XENO_SET_HIVE)
+		if(xeno_owner.hive)
+			UnregisterSignal(xeno_owner.hive, COMSIG_HIVE_NEW_QUEEN)
+			if(xeno_owner.hive.living_xeno_queen)
+				UnregisterSignal(xeno_owner.hive.living_xeno_queen, list(COMSIG_QUEEN_MOUNT_OVIPOSITOR, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR))
+
+/// SIGNAL_HANDLER for COMSIG_XENO_SET_HIVE to update all signals and trigger a reset
+/datum/action/minimap/xeno/proc/on_hive_change(mob/living/carbon/xenomorph/target, datum/hive_status/old_hive, datum/hive_status/new_hive)
+	SIGNAL_HANDLER
+	if(old_hive)
+		UnregisterSignal(old_hive, COMSIG_HIVE_NEW_QUEEN)
+		if(old_hive.living_xeno_queen)
+			UnregisterSignal(old_hive.living_xeno_queen, list(COMSIG_QUEEN_MOUNT_OVIPOSITOR, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR))
+	if(new_hive)
+		RegisterSignal(new_hive, COMSIG_HIVE_NEW_QUEEN, PROC_REF(on_new_queen))
+		if(new_hive.living_xeno_queen)
+			RegisterSignal(new_hive.living_xeno_queen, list(COMSIG_QUEEN_MOUNT_OVIPOSITOR, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR), PROC_REF(reset))
+		reset()
+
+/// SIGNAL_HANDLER for COMSIG_HIVE_NEW_QUEEN to update ovi signals and on queen loss a reset
+/datum/action/minimap/xeno/proc/on_new_queen(datum/hive_status/hive, mob/living/carbon/xenomorph/queen/new_queen)
+	SIGNAL_HANDLER
+	if(new_queen)
+		RegisterSignal(new_queen, list(COMSIG_QUEEN_MOUNT_OVIPOSITOR, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR), PROC_REF(reset))
+		return
+
+	if(hive.living_xeno_queen)
+		UnregisterSignal(hive.living_xeno_queen, list(COMSIG_QUEEN_MOUNT_OVIPOSITOR, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR))
+	reset()
+
+/// SIGNAL_HANDLER for COMSIG_QUEEN_MOUNT_OVIPOSITOR to trigger a refresh
+/datum/action/minimap/xeno/proc/on_queen_mount()
+	SIGNAL_HANDLER
+	if(minimap_displayed)
+		toggle_minimap(FALSE)
+		action_activate() // If minimap was open for queen before going on ovi, switch to drawing tools version
+
+/// Closes any open map and then triggers action_activate if a map was open
+/// Also a SIGNAL_HANDLER for COMSIG_QUEEN_DISMOUNT_OVIPOSITOR and COMSIG_QUEEN_DISMOUNT_OVIPOSITOR
+/datum/action/minimap/xeno/proc/reset()
+	SIGNAL_HANDLER
+	var/had_tacmap_open = FALSE
+	if(isqueen(owner))
+		var/mob/living/carbon/xenomorph/queen/queen_owner = owner
+		if(queen_owner in queen_owner.tacmap?.interactees)
+			queen_owner.tacmap.on_unset_interaction(queen_owner)
+			queen_owner.tacmap.close_popout_tacmaps(queen_owner)
+			had_tacmap_open = TRUE
+	if(minimap_displayed)
+		had_tacmap_open = TRUE
+		toggle_minimap(FALSE)
+
+	if(had_tacmap_open)
+		action_activate()
 
 /datum/action/minimap/xeno/action_activate()
 	var/mob/living/carbon/xenomorph/xeno = owner
@@ -1333,7 +1402,8 @@ SUBSYSTEM_DEF(minimaps)
 		return
 
 	// Automatically show drawing tools for ovi'd queens
-	if(isqueen(xeno) && minimap_flags == MINIMAP_FLAG_XENO)
+	var/is_queen = isqueen(xeno)
+	if(is_queen && minimap_flags == MINIMAP_FLAG_XENO)
 		var/mob/living/carbon/xenomorph/queen/queen = xeno
 		if(queen.ovipositor)
 			var/datum/component/tacmap/tacmap_component = queen.tacmap
@@ -1345,33 +1415,29 @@ SUBSYSTEM_DEF(minimaps)
 					tacmap_component.close_popout_tacmaps(queen)
 					tacmap_component.show_tacmap(queen)
 				return
+
 	// Is a queen required for tacmap?
-	if(xeno.hive?.tacmap_requires_queen && !xeno?.hive?.living_xeno_queen && xeno != xeno?.hive?.living_xeno_queen)
+	if(!is_queen && xeno.hive?.tacmap_requires_queen && (!xeno.hive.living_xeno_queen || xeno.hive.living_xeno_queen.stat == DEAD))
 		to_chat(xeno, SPAN_WARNING("Without a Queen, your connection to the hivemind is unable to focus like this!"))
 		return
 
-	// Is a queen on ovi required for live tacmap?
-	var/should_be_live = FALSE
-	if((xeno.hive.tacmap_live_requires_queen_ovi == TRUE))
-		// On ovi
-		if(xeno.hive?.living_xeno_queen?.ovipositor)
-			should_be_live = TRUE // Queen is on ovipositor, all xenos get live
+	return ..()
 
-		// Not on ovi
-		else if(isqueen(xeno))
-			should_be_live = TRUE // Queens always get live
-		else
-			should_be_live = FALSE
+/datum/action/minimap/xeno/toggle_minimap(force_state)
+	// No force state? Invert the current state
+	if(isnull(force_state))
+		force_state = !minimap_displayed
 
-	// A queen on ovi is not required for live tacmap.
-	else should_be_live = TRUE
+	if(force_state && isxeno(owner))
+		var/mob/living/carbon/xenomorph/xeno = owner
+		// Is a queen on ovi required for live tacmap?
+		var/should_be_live = !xeno.hive.tacmap_live_requires_queen_ovi || xeno.hive?.living_xeno_queen?.ovipositor || isqueen(xeno)
+		// If live status changed, reset the map so it gets recreated with correct mode
+		if(live != should_be_live)
+			change_map(null)
+			live = should_be_live
 
-	// If live status changed, reset the map so it gets recreated with correct mode
-	if(live != should_be_live)
-		change_map(null)
-		live = should_be_live
-
-	. = ..()
+	return ..()
 
 /datum/action/minimap/marine
 	minimap_flags = MINIMAP_FLAG_USCM

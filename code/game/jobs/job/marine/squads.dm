@@ -116,6 +116,9 @@
 	///Should we add the name of our squad in front of their name? Ex: Alpha Hospital Corpsman
 	var/prepend_squad_name_to_assignment = TRUE
 
+	///Action for sending squad onscreen messages
+	var/datum/action/item_action/message_squad/act = new()
+
 
 
 /datum/squad/marine
@@ -397,9 +400,7 @@
 		clear_ref_tracking(previous)
 	overwatch_officer = target_mob
 	//Update the HUD message overlay to have a squad colour
-	var/datum/action/item_action/message_squad/act = locate(/datum/action/item_action/message_squad) in target_mob.actions
-	if(act)
-		act.update_button_icon()
+	act.give_to(target_mob)
 	RegisterSignal(overwatch_officer, COMSIG_PARENT_QDELETING, PROC_REF(personnel_deleted), override = TRUE)
 	return TRUE
 
@@ -409,10 +410,7 @@
 		return FALSE
 	var/mob/operator = overwatch_officer
 	overwatch_officer = null
-	//Update the HUD message overlay to have a squad colour
-	var/datum/action/item_action/message_squad/act = locate(/datum/action/item_action/message_squad) in operator.actions
-	if(act)
-		act.update_button_icon()
+	act.remove_from(act.owner)
 	clear_ref_tracking(operator)
 	return TRUE
 

@@ -30,7 +30,7 @@
 	if(!mouth)
 		return
 	for(var/client/found_client as anything in GLOB.clients)
-		if(found_client.prefs?.show_mouths)
+		if(found_client.prefs?.toggle_prefs_two & TOGGLE_MOVING_MOUTHS)
 			continue
 		mouth.hide_for(found_client)
 

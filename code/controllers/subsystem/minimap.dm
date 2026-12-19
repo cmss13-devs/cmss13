@@ -557,8 +557,6 @@ SUBSYSTEM_DEF(minimaps)
 			if(updater.ztarget == target_turf.z)
 				updater.raw_blips -= blip
 	blip.UnregisterSignal(target, COMSIG_MOVABLE_MOVED)
-	if(ismovableatom(target.loc)) //So the drop pods don't break the tacmap
-		blip.UnregisterSignal(target.loc, COMSIG_MOVABLE_MOVED)
 	removal_cbs -= target
 
 /**
@@ -573,6 +571,8 @@ SUBSYSTEM_DEF(minimaps)
 	if(!blip)
 		CRASH("Blip for [source] is lost (transition from [oldz] to [newz])!")
 
+	if(ismovableatom(source.loc))
+		blip.UnregisterSignal(source.loc, COMSIG_MOVABLE_MOVED)
 	blip.minimap_on_move(source)
 
 	var/datum/hud_displays/new_z_map = minimaps_by_z["[newz]"]
@@ -580,6 +580,9 @@ SUBSYSTEM_DEF(minimaps)
 
 	// Assumption: Never would a label be attached to a moveable atom
 	for(var/flag in GLOB.all_minimap_flags)
+		if(!old_z_map?.images_assoc["[flag]"][source])
+			continue
+
 		// todo maybe make update_targets also sort by zlevel?
 		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]"])
 			if(updater.ztarget == oldz)
@@ -590,35 +593,32 @@ SUBSYSTEM_DEF(minimaps)
 		if(new_z_map)
 			new_z_map.images_assoc["[flag]"][source] = blip
 			new_z_map.images_raw["[flag]"] += blip
-		if(old_z_map)
-			old_z_map.images_assoc["[flag]"] -= source
-			old_z_map.images_raw["[flag]"] -= blip
+		old_z_map.images_assoc["[flag]"] -= source
+		old_z_map.images_raw["[flag]"] -= blip
 
 /**
- * Simple proc, updates overlay position on the map when a atom moves
+ * Updates overlay position on the map when a atom moves, even when inside another atom (1 depth)
  */
 /image/proc/minimap_on_move(atom/movable/source, oldloc)
 	SIGNAL_HANDLER
-	if(ismovableatom(oldloc))
+
+	if(oldloc && !isturf(oldloc))
 		UnregisterSignal(oldloc, COMSIG_MOVABLE_MOVED)
+
 	if(source.z)
+		// Typical handling
 		var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[source.z]"]
 		pixel_x = MINIMAP_PIXEL_FROM_WORLD(source.x) + minimap.x_offset
 		pixel_y = MINIMAP_PIXEL_FROM_WORLD(source.y) + minimap.y_offset
 		return
 
+	// Inside some other atom handling
 	var/atom/movable/movable_loc = source.loc
-	source.override_minimap_tracking()
+	RegisterSignal(movable_loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
 	var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[movable_loc.z]"]
 	if(minimap)
 		pixel_x = MINIMAP_PIXEL_FROM_WORLD(movable_loc.x) + minimap.x_offset
 		pixel_y = MINIMAP_PIXEL_FROM_WORLD(movable_loc.y) + minimap.y_offset
-
-///Used to handle minimap tracking inside other movables
-/atom/movable/proc/override_minimap_tracking()
-	var/image/blip = SSminimaps.images_by_source[src]
-	blip.RegisterSignal(loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move), override = TRUE)
-
 
 /**
  * Removes an atom and it's blip from the subsystem
@@ -630,6 +630,8 @@ SUBSYSTEM_DEF(minimaps)
 	UnregisterSignal(source, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_Z_CHANGED))
 	var/turf/source_turf = get_turf(source)
 	var/datum/hud_displays/minimap = minimaps_by_z["[source_turf.z]"]
+	if(ismovableatom(source.loc))
+		images_by_source[source].UnregisterSignal(source.loc, COMSIG_MOVABLE_MOVED)
 	for(var/flag in GLOB.all_minimap_flags)
 		minimap.images_assoc["[flag]"] -= source
 		minimap.images_assoc["[flag]label"] -= source

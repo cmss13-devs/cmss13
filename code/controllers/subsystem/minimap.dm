@@ -1013,7 +1013,7 @@ SUBSYSTEM_DEF(minimaps)
 	var/marker_flags = MINIMAP_FLAG_ALL
 	///boolean as to whether the minimap is currently shown
 	var/minimap_displayed = FALSE
-	///Minimap object we'll be displaying
+	///Minimap object we'll be displaying - Generally you should use change_map() to set this not set it directly
 	var/atom/movable/screen/minimap/map
 	///Overrides what the locator tracks aswell what z the map displays as opposed to always tracking the minimap's owner. Default behavior when null.
 	var/atom/movable/locator_override

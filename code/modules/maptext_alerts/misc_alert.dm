@@ -93,9 +93,9 @@
 #define MAX_NON_COMMTITLE_LEN 9
 
 /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot/Initialize(mapload, datum/hud/hud_owner, mob/living/mugshottee)
-	. = ..()
 	if(!mugshottee)
 		return
+	. = ..()
 	var/atom/movable/holding_movable = new
 	holding_movable.appearance_flags = APPEARANCE_UI|KEEP_TOGETHER
 	holding_movable.mouse_opacity = MOUSE_OPACITY_TRANSPARENT

@@ -442,14 +442,23 @@
 /obj/item/storage/box/kit/mini_pyro
 	name = "\improper M240 Pyrotechnician Support Kit"
 	pro_case_overlay = "flamer"
+	var/incinerator_type = /obj/item/weapon/gun/flamer/m240/underextinguisher
+	var/tank_type = /obj/item/ammo_magazine/flamer_tank
+	var/gel_tank_type = /obj/item/ammo_magazine/flamer_tank/gellied
 
 /obj/item/storage/box/kit/mini_pyro/fill_preset_inventory()
 	new /obj/item/storage/backpack/marine/engineerpack/flamethrower/kit(src)
-	new /obj/item/weapon/gun/flamer/m240/underextinguisher(src)
-	new /obj/item/ammo_magazine/flamer_tank(src)
-	new /obj/item/ammo_magazine/flamer_tank(src)
-	new /obj/item/ammo_magazine/flamer_tank/gellied(src)
+	new incinerator_type(src)
+	new tank_type(src)
+	new tank_type(src)
+	new gel_tank_type(src)
 	new /obj/item/tool/extinguisher/mini(src)
+
+/obj/item/storage/box/kit/mini_pyro/upp
+	name = "\improper LPO80 Pyrotechnician Support Kit"
+	incinerator_type = /obj/item/weapon/gun/flamer/upp/underextinguisher
+	tank_type = /obj/item/ammo_magazine/flamer_tank/upp
+	gel_tank_type = /obj/item/ammo_magazine/flamer_tank/gellied/upp
 
 
 /obj/item/storage/box/kit/mini_sniper

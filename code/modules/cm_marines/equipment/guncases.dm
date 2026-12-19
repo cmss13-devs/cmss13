@@ -189,6 +189,22 @@
 	new /obj/item/ammo_magazine/flamer_tank(src)
 	new /obj/item/attachable/attached_gun/extinguisher(src)
 
+/obj/item/storage/box/guncase/flamer/upp
+	name = "\improper LPO80 incinerator case"
+	desc = "A gun case containing a loaded LPO80 incinerator unit, two spare fuel tanks and an underbarrel extinguisher."
+	can_hold = list(
+		/obj/item/weapon/gun/flamer/upp,
+		/obj/item/ammo_magazine/flamer_tank/upp,
+		/obj/item/ammo_magazine/flamer_tank/gellied/upp,
+		/obj/item/attachable/attached_gun/extinguisher,
+	)
+
+/obj/item/storage/box/guncase/flamer/upp/fill_preset_inventory()
+	new /obj/item/weapon/gun/flamer/upp(src)
+	new /obj/item/ammo_magazine/flamer_tank/upp(src)
+	new /obj/item/ammo_magazine/flamer_tank/upp(src)
+	new /obj/item/attachable/attached_gun/extinguisher(src)
+
 //------------
 /obj/item/storage/box/guncase/m56d
 	name = "\improper M56D heavy machine gun case"

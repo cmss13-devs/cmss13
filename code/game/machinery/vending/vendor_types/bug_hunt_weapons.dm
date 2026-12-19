@@ -13,6 +13,15 @@
 				product[2] += 6
 			if(/obj/item/explosive/plastic, /obj/item/explosive/plastic/breaching_charge)
 				product[2] += /obj/item/storage/box/nade_box::storage_slots
+			if(/obj/item/storage/box/guncase/flamer)
+				if(upp_platoon_catalog)
+					product[2] += 4
+			if(null)
+				if(upp_platoon_catalog && product[1] == "MISCELLANEOUS")
+					listed_products.Insert(listed_products.Find(product) + 1, list(list("SDS-R3 Sentry Gun", 2, /obj/item/defenses/handheld/sentry/upp, VENDOR_ITEM_REGULAR)))
+
+	if(upp_platoon_catalog)
+		return
 
 	listed_products += list(
 		list("RECON EQUIPMENT", -1, null, null),

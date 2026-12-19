@@ -110,7 +110,7 @@
 				if(/obj/item/attachable/attached_gun/shotgun)
 					product[3] = crew_rack ? /obj/item/attachable/attached_gun/extinguisher : /obj/item/attachable/flashlight/under_barrel
 				if(/obj/item/attachable/attached_gun/flamer)
-					product[3] = /obj/item/ammo_magazine/flamer_tank
+					product[3] = /obj/item/ammo_magazine/flamer_tank/upp
 				if(/obj/item/attachable/attached_gun/grenade)
 					product[3] = /obj/item/attachable/flashlight
 				if(/obj/item/attachable/compensator)
@@ -416,8 +416,10 @@
 		return /obj/item/storage/pouch/bayonet/upp
 	if(ispath(item, /obj/item/storage/box/mre))
 		return /obj/item/storage/box/mre/upp
-	if(item == /obj/item/device/motiondetector)
-		return /obj/item/device/motiondetector/m717/hacked
+	if(item in GLOB.bug_hunt_upp_shared_items)
+		return GLOB.bug_hunt_upp_shared_items[item]
+	if(item == /obj/item/device/defibrillator/synthetic)
+		return /obj/item/device/defibrillator/synthetic/hyperdyne
 	if(ispath(item, /obj/item/device/encryptionkey))
 		return /obj/item/device/encryptionkey/upp
 	if(ispath(item, /obj/item/defenses/handheld/planted_flag))
@@ -428,8 +430,8 @@
 		return /obj/item/defenses/handheld/sentry/upp
 	if(item == /obj/effect/essentials_set/medic)
 		return /obj/effect/essentials_set/medic/upp
-	if(item in GLOB.bug_hunt_upp_grenades)
-		return GLOB.bug_hunt_upp_grenades[item]
+	if(item == /obj/item/storage/box/kit/mini_pyro)
+		return /obj/item/storage/box/kit/mini_pyro/upp
 	if(ispath(item, /obj/item/storage/box/guncase/m41aMK1AP))
 		return /obj/item/storage/box/kit/ag80
 	if(item == /obj/item/ammo_magazine/rifle/m4ra/ap || (item == /obj/item/ammo_magazine/rifle/m41aMK1/ap && role == JOB_XO))

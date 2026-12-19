@@ -335,6 +335,7 @@ GLOBAL_LIST_INIT_TYPED(cardboard_recipes, /datum/stack_recipe, list ( \
 		new/datum/stack_recipe("empty box of combat flashlights", /obj/item/ammo_box/magazine/misc/flashlight/combat/empty), \
 		new/datum/stack_recipe("empty box of High-Capacity Power Cells", /obj/item/ammo_box/magazine/misc/power_cell/empty), \
 		new/datum/stack_recipe("empty box of C4 plastic explosives", /obj/item/ammo_box/magazine/plastic/empty), \
+		new/datum/stack_recipe("empty box of breaching charges", /obj/item/ammo_box/magazine/plastic/breaching/empty), \
 		null, \
 		new/datum/stack_recipe("empty box of UPP rations", /obj/item/ammo_box/magazine/misc/mre/upp/empty), \
 		new/datum/stack_recipe("empty box of WY rations", /obj/item/ammo_box/magazine/misc/mre/wy/empty), \

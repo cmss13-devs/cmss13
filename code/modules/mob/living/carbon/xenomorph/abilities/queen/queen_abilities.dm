@@ -134,8 +134,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	RegisterSignal(L, COMSIG_XENO_FINISH_BUILDING, PROC_REF(build_from_queue))
 
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/proc/build_from_queue(mob/living/carbon/xenomorph/queen/queen_owner, message = TRUE)
-
-	if(!length(queen_owner.current_building_nodes))
+	if(!length(queen_owner.current_building_nodes) || !action_cooldown_check())
 		return
 
 	var/obj/effect/alien/resin/building_node/queued_node = queen_owner.current_building_nodes[1]
@@ -158,8 +157,11 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	LAZYREMOVE(queen_owner.current_building_nodes, queued_node)
 	LAZYADD(queen_owner.current_building_nodes, queued_node)
 
-	if(queued_node.try_fill(queen_owner, build_cost = (plasma_cost != 0)) == SECRETE_RESIN_SUCCESS)
-		return build_from_queue(queen_owner, message)
+	switch(queued_node.try_fill(queen_owner, build_cost = (plasma_cost != 0)))
+		if(SECRETE_RESIN_INTERRUPT)
+			apply_interrupt_penalty()
+		if(SECRETE_RESIN_SUCCESS)
+			return build_from_queue(queen_owner, message)
 
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/life_tick()
 	. = ..()

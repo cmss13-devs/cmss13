@@ -486,10 +486,19 @@
 	projected_resin.thick = FALSE
 	qdel(get_action(src, /datum/action/xeno_action/activable/place_construction))
 
-/mob/living/carbon/xenomorph/queen/bug_hunt/can_build_resin(resin_type)
-	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt) || !SSobjectives.first_drop_complete)
+/mob/living/carbon/xenomorph/queen/bug_hunt/can_build_resin(turf/build_turf, resin_type)
+	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt))
 		return TRUE
-	return resin_type in resin_build_order
+	if(SSobjectives.first_drop_complete && !(resin_type in resin_build_order))
+		return FALSE
+
+	var/const/human_range = 2
+	for(var/mob/living/carbon/human/human in range(human_range, build_turf))
+		if(human.stat == DEAD)
+			continue
+		to_chat(src, SPAN_XENOWARNING("We cannot shape resin within [human_range] tiles of a tallhost."))
+		return FALSE
+	return TRUE
 
 /mob/living/carbon/xenomorph/queen/bug_hunt/Login()
 	. = ..()

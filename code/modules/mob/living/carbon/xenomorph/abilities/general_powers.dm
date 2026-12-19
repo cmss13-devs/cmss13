@@ -388,9 +388,7 @@
 	apply_cooldown()
 	switch(xeno_owner.build_resin(target_atom, null, thick, make_message, plasma_cost != 0, build_speed_mod))
 		if(SECRETE_RESIN_INTERRUPT)
-			if(xeno_cooldown || xeno_cooldown_interrupt_penalty)
-				to_chat(xeno_owner, SPAN_XENOWARNING("Our ability to secrete resin is disrupted by the sudden interruption!"))
-				apply_cooldown_override(xeno_cooldown + xeno_cooldown_interrupt_penalty)
+			apply_interrupt_penalty()
 			return FALSE
 		if(SECRETE_RESIN_FAIL)
 			if(xeno_cooldown)
@@ -401,6 +399,12 @@
 			if(spot_nearby)
 				spot_nearby.try_fill_node(xeno_owner)
 	return TRUE
+
+/datum/action/xeno_action/activable/secrete_resin/proc/apply_interrupt_penalty()
+	if(!xeno_cooldown && !xeno_cooldown_interrupt_penalty)
+		return
+	to_chat(owner, SPAN_XENOWARNING("Our ability to secrete resin is disrupted by the sudden interruption!"))
+	apply_cooldown_override(xeno_cooldown + xeno_cooldown_interrupt_penalty)
 
 /datum/action/xeno_action/activable/secrete_resin/life_tick()
 	. = ..()
@@ -1048,7 +1052,7 @@
 // XSS Spacecheck
 
 /datum/action/xeno_action/activable/place_construction/proc/spacecheck(mob/living/carbon/xenomorph/xeno, turf/target_turf, datum/construction_template/xenomorph/tem)
-	if(QDELETED(src))
+	if(QDELETED(src) || !xeno.can_build_resin(target_turf))
 		qdel(tem)
 		return FALSE
 	if(tem.block_range)

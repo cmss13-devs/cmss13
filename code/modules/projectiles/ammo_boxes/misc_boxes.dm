@@ -14,6 +14,14 @@
 /obj/item/ammo_box/magazine/plastic/empty
 	empty = TRUE
 
+/obj/item/ammo_box/magazine/plastic/breaching
+	name = "\improper breaching charge box (x 5)"
+	desc = "A box for five breaching charges."
+	magazine_type = /obj/item/explosive/plastic/breaching_charge
+
+/obj/item/ammo_box/magazine/plastic/breaching/empty
+	empty = TRUE
+
 /obj/item/ammo_box/magazine/misc
 	name = "\improper miscellaneous equipment box"
 	desc = "A box for miscellaneous equipment."

@@ -674,6 +674,20 @@
 /obj/item/ammo_box/magazine/flamer/bgel/empty
 	empty = TRUE
 
+/obj/item/ammo_box/magazine/flamer/upp
+	name = "LPO80 tank box (UT-Napthal Fuel x 8)"
+	magazine_type = /obj/item/ammo_magazine/flamer_tank/upp
+
+/obj/item/ammo_box/magazine/flamer/upp/empty
+	empty = TRUE
+
+/obj/item/ammo_box/magazine/flamer/bgel/upp
+	name = "LPO80 tank box (Napalm B-Gel x 8)"
+	magazine_type = /obj/item/ammo_magazine/flamer_tank/gellied/upp
+
+/obj/item/ammo_box/magazine/flamer/bgel/upp/empty
+	empty = TRUE
+
 //-----------------------M41A MK1 Rifle Mag Boxes-----------------------
 
 /obj/item/ammo_box/magazine/mk1

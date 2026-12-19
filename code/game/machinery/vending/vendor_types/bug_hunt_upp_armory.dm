@@ -31,7 +31,11 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 	/obj/item/ammo_box/magazine/m4ra/ext,
 ))
 
-GLOBAL_LIST_INIT(bug_hunt_upp_grenades, list(
+GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
+	/obj/item/device/motiondetector = /obj/item/device/motiondetector/upp,
+	/obj/item/storage/box/guncase/flamer = /obj/item/storage/box/guncase/flamer/upp,
+	/obj/item/ammo_magazine/flamer_tank = /obj/item/ammo_magazine/flamer_tank/upp,
+	/obj/item/ammo_magazine/flamer_tank/gellied = /obj/item/ammo_magazine/flamer_tank/gellied/upp,
 	/obj/item/explosive/grenade/high_explosive = /obj/item/explosive/grenade/high_explosive/upp,
 	/obj/item/explosive/grenade/high_explosive/m15 = /obj/item/explosive/grenade/high_explosive/upp,
 	/obj/item/explosive/grenade/incendiary = /obj/item/explosive/grenade/phosphorus/upp,
@@ -112,15 +116,13 @@ GLOBAL_LIST_INIT(bug_hunt_upp_grenades, list(
 		/obj/item/ammo_box/magazine/m41ae2/holo = /obj/item/ammo_box/magazine/pkp/holo,
 		/obj/item/ammo_box/magazine/m2c = /obj/item/ammo_box/magazine/m2c/t37,
 		/obj/item/ammo_box/magazine/m56a2 = /obj/item/ammo_box/magazine/rfvs37,
+		/obj/item/ammo_box/magazine/flamer = /obj/item/ammo_box/magazine/flamer/upp,
 		/obj/item/ammo_box/magazine/shotgun/buckshot = /obj/item/ammo_box/magazine/shotgun/upp/buckshot,
 		/obj/item/ammo_box/magazine/shotgun/flechette = /obj/item/ammo_box/magazine/shotgun/upp/flechette,
 		/obj/item/ammo_box/magazine/shotgun = /obj/item/ammo_box/magazine/shotgun/upp,
 		/obj/item/storage/belt/gun/m39 = /obj/item/storage/belt/gun/m39/upp,
 		/obj/item/storage/large_holster/m37 = /obj/item/storage/large_holster/m37/upp,
 		/obj/item/storage/box/kit/mini_jtac = /obj/item/storage/box/kit/mini_jtac/upp,
-		/obj/item/device/motiondetector = /obj/item/device/motiondetector/m717/hacked,
-		/obj/item/defenses/handheld/sentry = /obj/item/defenses/handheld/sentry/upp,
-		/obj/item/facepaint/sunscreen_stick = /obj/item/facepaint/sunscreen_stick/upp,
 	)
 
 	var/static/list/omitted = list(
@@ -163,7 +165,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_grenades, list(
 			continue
 		if((item_type in GLOB.bug_hunt_upp_retired_stock) || (item_type in omitted) || ispath(item_type, /obj/item/storage/box/nade_box))
 			continue
-		var/obj/item/replacement = replacements[item_type] || GLOB.bug_hunt_upp_grenades[item_type]
+		var/obj/item/replacement = replacements[item_type] || GLOB.bug_hunt_upp_shared_items[item_type]
 		if(replacement)
 			product[1] = initial(replacement.name)
 			product[3] = replacement
@@ -199,7 +201,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_grenades, list(
 	return list(
 		list("SUPPORT AMMUNITION", -1, null, null),
 		list("QYJ-72 Ammunition Belt (12x28mm)", floor(scale * 8), /obj/item/ammo_magazine/pkp, VENDOR_ITEM_REGULAR),
-		list("M240 Incinerator Tank", floor(scale * 3), /obj/item/ammo_magazine/flamer_tank, VENDOR_ITEM_REGULAR),
+		list("LPO80 Incinerator Tank", floor(scale * 3), /obj/item/ammo_magazine/flamer_tank/upp, VENDOR_ITEM_REGULAR),
 		list("VOG-73 HE Grenade Packet", floor(scale * 3), /obj/item/storage/box/packet/high_explosive/upp/impact, VENDOR_ITEM_REGULAR),
 		list("VPG-77 AP Grenade Packet", floor(scale * 3), /obj/item/storage/box/packet/high_explosive/upp/ap, VENDOR_ITEM_REGULAR),
 	)
@@ -217,16 +219,12 @@ GLOBAL_LIST_INIT(bug_hunt_upp_grenades, list(
 	)
 
 /proc/bug_hunt_upp_ammunition(scale, list/products)
+	products.Insert(2, list(list("AG80 Magazine (9.7x16mm)", floor(scale * 10), /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR)))
 	return bug_hunt_upp_armory_products(scale, products) + list(
 		list("SUPPORT AMMUNITION", -1, null, null),
 		list("RFVS37 Power Pack", floor(scale * 2), /obj/item/smartgun_battery, VENDOR_ITEM_REGULAR),
 		list("HJRA-12 High-Explosive Rocket", floor(scale * 3), /obj/item/ammo_magazine/rocket/upp, VENDOR_ITEM_REGULAR),
 		list("GSh-7.62 Drum", floor(scale * 8), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
-		list("AG80 Magazine (9.7x16mm)", floor(scale * 10), /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR),
-		list("NP92 Magazine (8.6x20mm, Recent Production)", floor(scale * 50), /obj/item/ammo_magazine/pistol/np92/suppressed, VENDOR_ITEM_REGULAR),
-		list("Box of Buckshot Shells (12g)", floor(scale * 5), /obj/item/ammo_magazine/shotgun/buckshot, VENDOR_ITEM_REGULAR),
-		list("Box of Shotgun Slugs (12g)", floor(scale * 5), /obj/item/ammo_magazine/shotgun/slugs, VENDOR_ITEM_REGULAR),
-		list("Box of Flechette Shells (12g)", floor(scale * 3), /obj/item/ammo_magazine/shotgun/flechette, VENDOR_ITEM_REGULAR),
 	)
 
 /proc/bug_hunt_upp_squad_ammunition(scale, list/products)

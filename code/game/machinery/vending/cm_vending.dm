@@ -1327,6 +1327,7 @@ GLOBAL_LIST_INIT(cm_vending_gear_corresponding_types_list, list(
 		/obj/item/ammo_box/magazine/pkp/empty = /obj/item/ammo_box/magazine/pkp,
 		/obj/item/ammo_box/magazine/pkp/holo/empty = /obj/item/ammo_box/magazine/pkp/holo,
 		/obj/item/ammo_box/magazine/plastic/empty = /obj/item/ammo_box/magazine/plastic,
+		/obj/item/ammo_box/magazine/plastic/breaching/empty = /obj/item/ammo_box/magazine/plastic/breaching,
 
 		/obj/item/ammo_box/magazine/shotgun/beanbag/empty = /obj/item/ammo_box/magazine/shotgun/beanbag,
 		/obj/item/ammo_box/magazine/shotgun/buckshot/empty = /obj/item/ammo_box/magazine/shotgun/buckshot,

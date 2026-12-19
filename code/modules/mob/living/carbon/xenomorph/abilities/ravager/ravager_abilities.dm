@@ -174,7 +174,7 @@ XENO_ABILITY_STATS(activable_eviscerate, datum/action/xeno_action/activable/evis
 /datum/action/xeno_action/onclick/spike_shield
 	ability_stats_type = /datum/xeno_ability_stats/onclick_spike_shield
 	ability_description = "Spend shards on a temporary shield that sprays bone shards when hit."
-	name = "Spike Shield (150 shards)"
+	name = "Spike Shield"
 	action_icon_state = "rav_shard_shield"
 	macro_path = /datum/action/xeno_action/verb/verb_spike_shield
 	action_type = XENO_ACTION_CLICK
@@ -200,7 +200,7 @@ XENO_ABILITY_STATS(onclick_spike_shield, datum/action/xeno_action/onclick/spike_
 /datum/action/xeno_action/activable/rav_spikes
 	ability_stats_type = /datum/xeno_ability_stats/activable_rav_spikes
 	ability_description = "Spend shards to fire spikes that slow prey and hurt them when they move."
-	name = "Fire Spikes (75 shards)"
+	name = "Fire Spikes"
 	action_icon_state = "rav_spike"
 	macro_path = /datum/action/xeno_action/verb/verb_fire_spikes
 	action_type = XENO_ACTION_CLICK
@@ -221,7 +221,7 @@ XENO_ABILITY_STATS(activable_rav_spikes, datum/action/xeno_action/activable/rav_
 /datum/action/xeno_action/onclick/spike_shed
 	ability_stats_type = /datum/xeno_ability_stats/onclick_spike_shed
 	ability_description = "Burst shards in all directions and gain speed. Shard generation pauses afterward."
-	name = "Spike Shed (50 shards)"
+	name = "Spike Shed"
 	action_icon_state = "rav_shard_shed"
 	macro_path = /datum/action/xeno_action/verb/verb_shed_spikes
 	action_type = XENO_ACTION_CLICK

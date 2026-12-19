@@ -783,6 +783,7 @@
 	target_xeno.lock_evolve = FALSE
 
 /datum/action/xeno_action/onclick/eye
+	ability_description = "Project your eye to observe the battlefield and use abilities remotely while your body remains on the ovipositor."
 	name = "Enter Eye Form"
 	action_icon_state = "queen_eye"
 	plasma_cost = 0

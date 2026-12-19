@@ -665,6 +665,8 @@
 		handle_ventcrawl(pipe)
 
 /mob/living/carbon/xenomorph/proc/attempt_tackle(mob/M, tackle_mult = 1, tackle_min_offset = 0, tackle_max_offset = 0, tackle_bonus = 0)
+	if(brood_aegis_frenzy())
+		tackle_max_offset = max(tackle_min + tackle_min_offset - tackle_max, tackle_max_offset - /obj/effect/alien/resin/brood_aegis::frenzy_tackle_reduction)
 	var/datum/tackle_counter/TC = LAZYACCESS(tackle_counter, M)
 	if(!TC)
 		TC = new(tackle_min + tackle_min_offset, tackle_max + tackle_max_offset, tackle_chance*tackle_mult)

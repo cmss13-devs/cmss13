@@ -138,6 +138,7 @@ type Data = {
   xeno_info: XenoInfo[];
   xeno_vitals: XenoVitals[];
   queen_location: string | null;
+  xeno_evolution: Record<string, number | null> | null;
   hive_location: string | null;
   burrowed_larva: number;
   evilution_level: number;
@@ -356,8 +357,15 @@ const XenoList = (props) => {
     location: true,
   });
   const [maxHealth, setMaxHealth] = useState(100);
-  const { xeno_keys, xeno_vitals, xeno_info, user_ref, is_in_ovi, hive_color } =
-    data;
+  const {
+    xeno_keys,
+    xeno_vitals,
+    xeno_info,
+    xeno_evolution,
+    user_ref,
+    is_in_ovi,
+    hive_color,
+  } = data;
   const [showPlasma, setShowPlasma] = useState(is_in_ovi ? true : false);
 
   const xeno_entries = filterXenos({
@@ -464,6 +472,7 @@ const XenoList = (props) => {
           <Table.Cell>Location</Table.Cell>
           <Table.Cell width="60px">Health</Table.Cell>
           {showPlasma && <Table.Cell width="60px">Plasma</Table.Cell>}
+          {!!xeno_evolution && <Table.Cell width="70px">Evolution</Table.Cell>}
           <Table.Cell width="100px" />
         </Table.Row>
 
@@ -499,6 +508,15 @@ const XenoList = (props) => {
                   <b style={redFont}>{entry.plasma}%</b>
                 ) : (
                   <>{entry.plasma}%</>
+                )}
+              </Table.Cell>
+            )}
+            {!!xeno_evolution && (
+              <Table.Cell>
+                {typeof xeno_evolution[entry.nicknumber] !== 'number' ? (
+                  <span style={grayFont}>—</span>
+                ) : (
+                  <>{xeno_evolution[entry.nicknumber]}%</>
                 )}
               </Table.Cell>
             )}

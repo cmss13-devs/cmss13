@@ -91,7 +91,7 @@
 /datum/action/xeno_action/active_toggle/generate_egg
 	ability_stats_type = /datum/xeno_ability_stats/generate_egg
 	ability_description = "Use plasma to produce eggs for the hive."
-	name = "Generate Eggs (50)"
+	name = "Generate Eggs"
 	action_icon_state = "lay_egg"
 	action_type = XENO_ACTION_CLICK
 	plasma_cost = 50

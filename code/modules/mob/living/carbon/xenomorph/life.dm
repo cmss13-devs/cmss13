@@ -148,7 +148,7 @@
 					continue
 				if(!SSmapping.same_z_map(target.z, z))
 					continue
-				if(get_dist(aura_center, target) > floor(6 + aura_strength * 2))
+				if(get_dist(aura_center, target) > XENO_PHEROMONE_RANGE(aura_strength))
 					continue
 				if(!HIVE_ALLIED_TO_HIVE(hivenumber, target.hivenumber))
 					continue
@@ -435,6 +435,10 @@ Make sure their actual health updates immediately.*/
 				tracking_atom = leader
 		if(TRACKER_TUNNEL)
 			tracking_atom = locator.tracking_ref?.resolve()
+		if(TRACKER_BROOD_AEGIS)
+			var/obj/effect/alien/resin/brood_aegis/node = locator.tracking_ref?.resolve()
+			if(node in hive.brood_aegis_nodes)
+				tracking_atom = node
 
 	// If the atom can't be found/has been deleted.
 	if(!tracking_atom)

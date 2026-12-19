@@ -314,6 +314,11 @@
 		ui.open()
 		RegisterSignal(owner, list(COMSIG_XENO_BUILDING_NODE_CLEARED, COMSIG_XENO_BUILDING_NODE_DESTROYED, COMSIG_XENO_CREATE_BUILDING_NODE, COMSIG_XENO_FINISH_BUILDING), PROC_REF(refresh_ui_if_open), ui)
 
+/// Refresh the build panel without advancing queued resin construction
+/mob/living/carbon/xenomorph/proc/refresh_resin_build_menu()
+	var/datum/action/xeno_action/onclick/choose_resin/menu = get_action(src, /datum/action/xeno_action/onclick/choose_resin)
+	menu?.refresh_ui_if_open(src)
+
 /datum/action/xeno_action/onclick/choose_resin/proc/refresh_ui_if_open(mob/user)
 	SIGNAL_HANDLER
 
@@ -601,6 +606,8 @@
 		SPAN_XENOWARNING("We begin to emit '[pheromone]' pheromones."), null, 5)
 		SEND_SIGNAL(src, COMSIG_XENO_START_EMIT_PHEROMONES, pheromone)
 		playsound(loc, "alien_drool", 25)
+
+	hud_set_pheromone()
 
 	if(isqueen(src) && hive && length(hive.xeno_leader_list) && anchored)
 		for(var/mob/living/carbon/xenomorph/leader_xeno in hive.xeno_leader_list)

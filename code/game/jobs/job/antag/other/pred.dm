@@ -7,6 +7,7 @@
 	flags_whitelist = WHITELIST_YAUTJA
 	supervisors = "Ancients"
 	gear_preset = /datum/equipment_preset/yautja/blooded
+	role_weight = 0
 
 	handle_spawn_and_equip = TRUE
 
@@ -18,7 +19,7 @@
 		"[JOB_PREDATOR][CLAN_RANK_ELITE]" = /datum/equipment_preset/yautja/elite,
 		"[JOB_PREDATOR][CLAN_RANK_ELDER]" = /datum/equipment_preset/yautja/elder,
 		"[JOB_PREDATOR][CLAN_RANK_LEADER]" = /datum/equipment_preset/yautja/leader,
-		"[JOB_PREDATOR][CLAN_RANK_ADMIN]" = /datum/equipment_preset/yautja/ancient
+		"[JOB_PREDATOR][CLAN_RANK_ADMIN]" = /datum/equipment_preset/yautja/ancient,
 	)
 
 /datum/job/antag/predator/set_spawn_positions(count)
@@ -68,6 +69,7 @@
 	supervisors = "Ancients"
 	flags_whitelist = NO_FLAGS
 	gear_preset = /datum/equipment_preset/yautja/non_wl
+	role_weight = 0
 
 	handle_spawn_and_equip = TRUE
 
@@ -92,9 +94,9 @@
 	flags_whitelist = WHITELIST_YAUTJA
 	handle_spawn_and_equip = TRUE
 	gear_preset = /datum/equipment_preset/yautja/stranded
+	role_weight = 1
 	var/survivor_job = JOB_STRANDED_PRED
 	var/override_job = FALSE
-
 
 /datum/job/antag/pred_surv/bad_blood
 	title = JOB_BADBLOOD

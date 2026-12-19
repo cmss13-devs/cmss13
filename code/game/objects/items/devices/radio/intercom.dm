@@ -37,10 +37,12 @@
 		attack_self(user)
 
 /obj/item/device/radio/intercom/receive_range(freq, level)
+	var/turf/position = get_turf(src)
+	if((freq ? freq : frequency) == PUB_FREQ && istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && !istype(get_area(src), /area/forward_base) && !(is_reserved_level(position?.z) && istype(get_area(src), /area/shuttle)))
+		return -1
 	if (!on)
 		return -1
 	if(!(0 in level))
-		var/turf/position = get_turf(src)
 		if(QDELETED(position) || !(position.z in level))
 			return -1
 	if (!src.listening)
@@ -76,9 +78,21 @@
 	name = "dropship alamo intercom"
 	frequency = DS1_FREQ
 
+/obj/item/device/radio/intercom/omaha
+	name = "dropship omaha intercom"
+	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
+	icon_state = "intercom"
+	frequency = DS4_FREQ
+
 /obj/item/device/radio/intercom/normandy
 	name = "dropship normandy intercom"
 	frequency = DS2_FREQ
+
+/obj/item/device/radio/intercom/midway
+	name = "dropship midway intercom"
+	icon = 'icons/obj/structures/machinery/midway/interior_item.dmi'
+	icon_state = "intercom"
+	frequency = DS5_FREQ
 
 /obj/item/device/radio/intercom/saipan
 	name = "dropship saipan intercom"

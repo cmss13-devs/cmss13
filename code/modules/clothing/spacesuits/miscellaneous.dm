@@ -70,7 +70,7 @@
 /obj/item/clothing/suit/space/compression/uscm
 	name = "\improper MK.50 compression suit"
 	desc = "A heavy, bulky civilian space suit, fitted with armored plates. This specific suit has found its way into the ragtag inventory of the USCM's patrol boat requisitions system."
-	allowed = list(/obj/item/weapon/gun,/obj/item/ammo_magazine,/obj/item/ammo_casing,/obj/item/weapon/baton,/obj/item/restraint/handcuffs,/obj/item/tank)
+	allowed = list(/obj/item/weapon/gun,/obj/item/ammo_magazine,/obj/item/weapon/baton,/obj/item/restraint/handcuffs,/obj/item/tank)
 
 // Souto man
 
@@ -103,7 +103,7 @@
 	icon_state = "souto_man"
 	icon = 'icons/obj/items/clothing/hats/hats.dmi'
 	item_icons = list(
-		WEAR_HEAD = 'icons/mob/humans/onmob/clothing/head/hats.dmi'
+		WEAR_HEAD = 'icons/mob/humans/onmob/clothing/head/hats.dmi',
 	)
 	armor_melee = CLOTHING_ARMOR_HARDCORE
 	armor_bullet = CLOTHING_ARMOR_HARDCORE

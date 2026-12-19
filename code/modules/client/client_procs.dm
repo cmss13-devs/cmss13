@@ -51,6 +51,7 @@ GLOBAL_LIST_INIT(whitelisted_client_procs, list(
 	/client/proc/toggle_auto_holotag,
 	/client/proc/toggle_middle_mouse_swap_hands,
 	/client/proc/toggle_vend_item_to_hand,
+	/client/proc/toggle_alt_screenshake,
 	/client/proc/switch_item_animations,
 	/client/proc/toggle_admin_sound_types,
 	/client/proc/receive_random_tip,
@@ -483,6 +484,9 @@ GLOBAL_LIST_INIT(whitelisted_client_procs, list(
 
 	view = GLOB.world_view_size
 
+/client
+	var/performed_post_login = FALSE
+
 /client/proc/PostLogin()
 	add_verb(src, collect_client_verbs())
 
@@ -553,6 +557,7 @@ GLOBAL_LIST_INIT(whitelisted_client_procs, list(
 
 	view = GLOB.world_view_size
 
+	performed_post_login = TRUE
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_CLIENT_LOGGED_IN, src)
 	SEND_SIGNAL(src, COMSIG_CLIENT_LOGGED_IN)
 

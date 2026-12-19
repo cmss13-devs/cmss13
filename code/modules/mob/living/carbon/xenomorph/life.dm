@@ -81,8 +81,9 @@
 	to_chat(src, SPAN_XENODANGER("Our carapace crackles and our tendons strengthen. We are ready to <a href='byond://?src=\ref[src];evolve=1;'>evolve</a>!")) //Makes this bold so the Xeno doesn't miss it
 	playsound_client(client, sound('sound/effects/xeno_evolveready.ogg'))
 
-	var/datum/action/xeno_action/onclick/evolve/evolve_action = new()
-	evolve_action.give_to(src)
+	if(!get_action(src, /datum/action/xeno_action/onclick/evolve))
+		var/datum/action/xeno_action/onclick/evolve/evolve_action = new()
+		evolve_action.give_to(src)
 
 // Always deal 80% of damage and deal the other 20% depending on how many fire stacks mob has
 #define PASSIVE_BURN_DAM_CALC(intensity, duration, fire_stacks) intensity*(fire_stacks/duration*0.2 + 0.8)
@@ -141,9 +142,9 @@
 			for(var/mob/living/carbon/xenomorph/target as anything in GLOB.living_xeno_list)
 				if(target.ignores_pheromones)
 					continue
-				if(target.ignore_aura == current_aura)
+				if(LAZYISIN(target.ignore_aura, current_aura))
 					continue
-				if(target.ignore_aura == leader_current_aura)
+				if(LAZYISIN(target.ignore_aura, leader_current_aura))
 					continue
 				if(!SSmapping.same_z_map(target.z, z))
 					continue
@@ -353,7 +354,7 @@ Make sure their actual health updates immediately.*/
 		if(env_temperature > (T0C + 66))
 			apply_damage((env_temperature - (T0C + 66)) / 5, BURN) //Might be too high, check in testing.
 			if(prob(20))
-				to_chat(src, SPAN_WARNING("You feel a searing heat!"))
+				to_chat(src, SPAN_WARNING("We feel a searing heat!"))
 
 	if(caste)
 		if(caste.innate_healing || check_weeds_for_healing())

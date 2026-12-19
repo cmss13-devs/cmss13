@@ -19,6 +19,8 @@
 /datum/proc/vv_edit_var(var_name, var_value)
 	if(var_name == NAMEOF(src, vars))
 		return FALSE
+	if(!can_vv_modify())
+		return FALSE
 	vars[var_name] = var_value
 	datum_flags |= DF_VAR_EDITED
 	return TRUE
@@ -62,7 +64,7 @@
 			to_chat(usr, "This can only be done to instances of type /obj, /mob and /turf.")
 			return
 
-		cell_explosion(A, 150, 100, , create_cause_data("divine intervention"))
+		cell_explosion(A, 150, 100, explosion_cause_data=create_cause_data("divine intervention"))
 		message_admins("[key_name(src, TRUE)] has exploded [A]!")
 	if(href_list[VV_HK_EMPULSE])
 		if(!check_rights(R_DEBUG))

@@ -191,6 +191,14 @@
 	defense_type = /obj/structure/machinery/defenses/sentry/upp/light
 	deployment_time = 2 SECONDS
 
+/obj/item/defenses/handheld/sentry/clf
+	name = "handheld hacked 571-C sentry gun"
+	desc = "A compact version of the USCM defenses. This one has been hacked and recolored. Designed for field deployment."
+	icon = 'icons/obj/structures/machinery/defenses/clf_defenses.dmi'
+	icon_state = "Normal uac_sentry_handheld"
+	defense_type = /obj/structure/machinery/defenses/sentry/clf
+	deployment_time = 5 SECONDS
+
 // FLAMER BASE AND UPGRADES
 /obj/item/defenses/handheld/sentry/flamer
 	name = "handheld UA 42-F sentry flamer"
@@ -230,7 +238,7 @@
 
 	var/obj/item/ammo_magazine/sentry_flamer/mag = new ammo_convert(get_turf(user))
 
-	user.visible_message(SPAN_NOTICE("[user] converts the ammo of [target] to [mag]"), SPAN_NOTICE("You convert the ammo of [target] to [mag]"))
+	user.visible_message(SPAN_NOTICE("[user] converts the ammo of [target] to [mag]."), SPAN_NOTICE("You convert the ammo of [target] to [mag]."))
 
 	qdel(target)
 	user.put_in_any_hand_if_possible(mag)

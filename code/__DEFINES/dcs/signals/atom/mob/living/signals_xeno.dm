@@ -101,3 +101,13 @@
 #define COMSIG_XENO_BURSTED "xeno_burst"
 
 #define COMSIG_XENO_ORGAN_REMOVED "xeno_organ_removed"
+
+///from /datum/action/xeno_action/activable/pounce/use_ability()
+#define COMSIG_XENO_POUNCE_STARTED "xeno_pounce_start"
+
+#define COMSIG_XENO_FINISH_BUILDING "xeno_finish_building"
+#define COMSIG_XENO_CREATE_BUILDING_NODE "xeno_create_building_node"
+// Broken from lack of weeds
+#define COMSIG_XENO_BUILDING_NODE_DESTROYED "xeno_building_node_destroyed"
+// Manually cleared
+#define COMSIG_XENO_BUILDING_NODE_CLEARED "xeno_building_node_cleared"

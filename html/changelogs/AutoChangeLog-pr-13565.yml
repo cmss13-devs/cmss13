@@ -1,0 +1,4 @@
+author: "ComboTombo"
+delete-after: True
+changes:
+  - spellcheck: "Management no longer gets pinged when you copy-paste the hidden ERT radio static message into discord"

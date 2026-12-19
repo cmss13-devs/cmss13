@@ -11,6 +11,9 @@
 				product[2] += 8
 			if(/obj/item/weapon/gun/rifle/m41a)
 				product[2] += 6
+			if(/obj/item/weapon/gun/pistol/mod88)
+				if(upp_platoon_catalog)
+					listed_products -= list(product)
 			if(/obj/item/explosive/plastic, /obj/item/explosive/plastic/breaching_charge)
 				product[2] += /obj/item/storage/box/nade_box::storage_slots
 			if(/obj/item/storage/box/guncase/flamer)

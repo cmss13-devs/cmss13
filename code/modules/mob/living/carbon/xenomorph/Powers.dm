@@ -155,7 +155,6 @@
 		wait_time = 0
 
 	var/obj/warning
-	var/succeeded = TRUE
 	if(resin_construct.build_overlay_icon)
 		warning = new resin_construct.build_overlay_icon(current_turf)
 
@@ -171,8 +170,7 @@
 	alien_weeds.secreting = TRUE
 	alien_weeds.update_icon()
 
-	if(!do_after(src, wait_time, INTERRUPT_NO_NEEDHAND|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, alien_weeds))
-		succeeded = FALSE
+	var/build_result = wait_for_resin_build(current_turf, wait_time, alien_weeds)
 
 	qdel(warning)
 
@@ -180,10 +178,10 @@
 		alien_weeds.secreting = FALSE
 		alien_weeds.update_icon()
 
-	if(!succeeded)
+	if(build_result == SECRETE_RESIN_INTERRUPT)
 		return SECRETE_RESIN_INTERRUPT
 
-	if(!can_build_resin(current_turf, resin_construct.type))
+	if(build_result == SECRETE_RESIN_FAIL || !can_build_resin(current_turf, resin_construct.type))
 		return node_fill_override ? SECRETE_RESIN_FAIL_NODEBREAK : SECRETE_RESIN_FAIL
 
 	if(maybe_convert_to_weedbound(current_turf, resin_construct, thick))
@@ -206,11 +204,10 @@
 		playsound(loc, "alien_resin_build", 25)
 
 	var/atom/new_resin = resin_construct.build(current_turf, hivenumber, src)
-	if(succeeded)
-		for(var/obj/effect/alien/resin/design/node in current_turf)
-			qdel(node)
-		for(var/obj/effect/alien/resin/building_node/node2 in current_turf)
-			qdel(node2)
+	for(var/obj/effect/alien/resin/design/node in current_turf)
+		qdel(node)
+	for(var/obj/effect/alien/resin/building_node/node2 in current_turf)
+		qdel(node2)
 	if(resin_construct.max_per_xeno != RESIN_CONSTRUCTION_NO_MAX)
 		LAZYADD(built_structures[resin_construct.build_path], new_resin)
 		RegisterSignal(new_resin, COMSIG_PARENT_QDELETING, PROC_REF(remove_built_structure))
@@ -242,6 +239,11 @@
 
 /mob/living/carbon/xenomorph/proc/can_build_resin(turf/build_turf, resin_type)
 	return TRUE
+
+/mob/living/carbon/xenomorph/proc/wait_for_resin_build(turf/build_turf, wait_time, obj/effect/alien/weeds/alien_weeds)
+	if(!do_after(src, wait_time, INTERRUPT_NO_NEEDHAND|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, alien_weeds))
+		return SECRETE_RESIN_INTERRUPT
+	return SECRETE_RESIN_SUCCESS
 
 /mob/living/carbon/xenomorph/proc/can_build_instantly(turf/build_turf)
 	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt) || SSobjectives.first_drop_complete)

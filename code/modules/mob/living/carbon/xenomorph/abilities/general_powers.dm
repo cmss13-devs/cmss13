@@ -991,7 +991,8 @@
 		qdel(structure_template)
 		return FALSE
 
-	if(!do_after(xeno, xeno.can_build_instantly(target_turf) ? 0 : XENO_STRUCTURE_BUILD_TIME, INTERRUPT_NO_NEEDHAND|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+	if(xeno.wait_for_resin_build(target_turf, xeno.can_build_instantly(target_turf) ? 0 : XENO_STRUCTURE_BUILD_TIME) != SECRETE_RESIN_SUCCESS)
+		qdel(structure_template)
 		return FALSE
 
 	if(!spacecheck(xeno, target_turf, structure_template)) //doublechecking

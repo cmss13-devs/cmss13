@@ -303,7 +303,7 @@
 
 /obj/item/weapon/gun/launcher/grenade/og74
 	name = "\improper OG-74 grenade launcher"
-	desc = "A lightweight, four-shot pump-action grenade launcher issued to UPP light infantry. It accepts Type 6 and Type 8 grenades, baton slugs, hornet shells and star shells."
+	desc = "A lightweight, four-shot pump-action grenade launcher issued to UPP light infantry. It accepts UPP 40mm rounds, Type 6, Type 8 and RDG-17 grenades, baton slugs and star shells."
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/grenade_launchers.dmi'
 	icon_state = "og74"
 	item_state = "og74"
@@ -322,12 +322,15 @@
 	direct_draw = FALSE
 	valid_munitions = list(
 		/obj/item/explosive/grenade/high_explosive/upp,
+		/obj/item/explosive/grenade/high_explosive/impact/upp,
+		/obj/item/explosive/grenade/high_explosive/airburst/upp,
+		/obj/item/explosive/grenade/incendiary/impact/upp,
+		/obj/item/explosive/grenade/smokebomb/upp,
 		/obj/item/explosive/grenade/phosphorus/upp,
 		/obj/item/explosive/grenade/slug/baton,
-		/obj/item/explosive/grenade/high_explosive/airburst/hornet_shell,
 		/obj/item/explosive/grenade/high_explosive/airburst/starshell,
 	)
-	preload = /obj/item/explosive/grenade/high_explosive/upp
+	preload = /obj/item/explosive/grenade/high_explosive/impact/upp
 	var/cocked = TRUE
 
 /obj/item/weapon/gun/launcher/grenade/og74/Initialize()

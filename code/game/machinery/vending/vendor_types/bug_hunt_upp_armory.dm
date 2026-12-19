@@ -6,8 +6,16 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 	/obj/item/storage/backpack/marine/engineerpack/satchel,
 	/obj/item/storage/backpack/marine/medic,
 	/obj/item/storage/belt/grenade,
+	/obj/item/explosive/grenade/metal_foam,
+	/obj/item/explosive/grenade/sebb,
+	/obj/item/storage/box/packet/foam,
+	/obj/item/storage/box/packet/sebb,
 	/obj/item/storage/box/kit/m41aMK1_kit/forecon,
 	/obj/item/storage/box/kit/dual_vp78,
+	/obj/item/storage/box/guncase/vp78,
+	/obj/item/ammo_magazine/pistol/vp78,
+	/obj/item/ammo_magazine/pistol/ap,
+	/obj/item/ammo_magazine/pistol/hp,
 	/obj/item/storage/box/guncase/m10_custom_kit,
 	/obj/item/ammo_magazine/pistol/m10/extended,
 	/obj/item/storage/box/guncase/smartpistol,
@@ -16,10 +24,34 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 	/obj/item/storage/box/guncase/xm88,
 	/obj/item/ammo_magazine/lever_action/xm88,
 	/obj/item/ammo_box/magazine/lever_action/xm88,
-	/obj/item/ammo_magazine/rifle/m4ra/ap,
+	/obj/item/ammo_magazine/smg/m39/ap,
+	/obj/item/ammo_magazine/smg/m39/extended,
 	/obj/item/ammo_magazine/rifle/m4ra/extended,
 	/obj/item/ammo_box/magazine/m4ra/ap,
 	/obj/item/ammo_box/magazine/m4ra/ext,
+))
+
+GLOBAL_LIST_INIT(bug_hunt_upp_grenades, list(
+	/obj/item/explosive/grenade/high_explosive = /obj/item/explosive/grenade/high_explosive/upp,
+	/obj/item/explosive/grenade/high_explosive/m15 = /obj/item/explosive/grenade/high_explosive/upp,
+	/obj/item/explosive/grenade/incendiary = /obj/item/explosive/grenade/phosphorus/upp,
+	/obj/item/explosive/grenade/phosphorus = /obj/item/explosive/grenade/phosphorus/upp,
+	/obj/item/explosive/grenade/smokebomb = /obj/item/explosive/grenade/smokebomb/upp,
+	/obj/item/explosive/grenade/smokebomb/airburst = /obj/item/explosive/grenade/smokebomb/upp,
+	/obj/item/explosive/grenade/high_explosive/airburst = /obj/item/explosive/grenade/high_explosive/impact/upp,
+	/obj/item/explosive/grenade/high_explosive/airburst/hornet_shell = /obj/item/explosive/grenade/high_explosive/airburst/upp,
+	/obj/item/explosive/grenade/incendiary/airburst = /obj/item/explosive/grenade/incendiary/impact/upp,
+	/obj/item/storage/box/packet/high_explosive = /obj/item/storage/box/packet/high_explosive/upp,
+	/obj/item/storage/box/packet/hefa = /obj/item/storage/box/packet/high_explosive/upp,
+	/obj/item/storage/box/packet/m15 = /obj/item/storage/box/packet/high_explosive/upp,
+	/obj/item/storage/box/packet/incendiary = /obj/item/storage/box/packet/phosphorus/upp,
+	/obj/item/storage/box/packet/phosphorus = /obj/item/storage/box/packet/phosphorus/upp,
+	/obj/item/storage/box/packet/phosphorus/strong = /obj/item/storage/box/packet/phosphorus/upp,
+	/obj/item/storage/box/packet/smoke = /obj/item/storage/box/packet/high_explosive/upp/smoke,
+	/obj/item/storage/box/packet/airburst_smoke = /obj/item/storage/box/packet/high_explosive/upp/smoke,
+	/obj/item/storage/box/packet/airburst_he = /obj/item/storage/box/packet/high_explosive/upp/impact,
+	/obj/item/storage/box/packet/hornet = /obj/item/storage/box/packet/high_explosive/upp/canister,
+	/obj/item/storage/box/packet/airburst_incen = /obj/item/storage/box/packet/high_explosive/upp/incend,
 ))
 
 /proc/bug_hunt_upp_armory_products(scale, list/products, include_fpa = FALSE)
@@ -30,6 +62,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		/obj/item/weapon/gun/smg/m39 = /obj/item/weapon/gun/smg/bizon/upp,
 		/obj/item/weapon/gun/shotgun/pump/m37a = /obj/item/weapon/gun/shotgun/pump/type23,
 		/obj/item/weapon/gun/pistol/m10 = /obj/item/weapon/gun/pistol/np92,
+		/obj/item/weapon/gun/pistol/m1911/socom = /obj/item/weapon/gun/pistol/np92,
 		/obj/item/weapon/gun/pistol/mod88 = /obj/item/weapon/gun/pistol/np92/suppressed,
 		/obj/item/weapon/gun/pistol/m4a3 = /obj/item/weapon/gun/pistol/t73,
 		/obj/item/weapon/gun/revolver/m44 = /obj/item/weapon/gun/revolver/upp,
@@ -47,6 +80,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		/obj/item/ammo_magazine/shotgun/slugs = /obj/item/ammo_magazine/shotgun/heavy/slug,
 		/obj/item/ammo_magazine/shotgun/flechette = /obj/item/ammo_magazine/shotgun/heavy/flechette,
 		/obj/item/ammo_magazine/pistol/m10 = /obj/item/ammo_magazine/pistol/np92,
+		/obj/item/ammo_magazine/pistol/m1911 = /obj/item/ammo_magazine/pistol/np92,
 		/obj/item/ammo_magazine/pistol = /obj/item/ammo_magazine/pistol/t73,
 		/obj/item/ammo_magazine/revolver = /obj/item/ammo_magazine/revolver/upp,
 		/obj/item/ammo_magazine/revolver/heavy = /obj/item/ammo_magazine/revolver/upp/shrapnel,
@@ -65,10 +99,6 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		/obj/item/storage/belt/gun/m44 = /obj/item/storage/belt/gun/type47,
 		/obj/item/storage/belt/gun/m10 = /obj/item/storage/belt/gun/type47,
 		/obj/item/storage/belt/shotgun = /obj/item/storage/belt/shotgun/upp,
-		/obj/item/explosive/grenade/high_explosive = /obj/item/explosive/grenade/high_explosive/upp,
-		/obj/item/explosive/grenade/phosphorus = /obj/item/explosive/grenade/phosphorus/upp,
-		/obj/item/storage/box/packet/high_explosive = /obj/item/storage/box/packet/high_explosive/upp,
-		/obj/item/storage/box/packet/phosphorus = /obj/item/storage/box/packet/phosphorus/upp,
 		/obj/item/ammo_box/magazine = /obj/item/ammo_box/magazine/type71,
 		/obj/item/ammo_box/magazine/ap = /obj/item/ammo_box/magazine/type71/ap,
 		/obj/item/ammo_box/magazine/mk1 = /obj/item/ammo_box/magazine/ag80,
@@ -94,18 +124,11 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 	)
 
 	var/static/list/omitted = list(
-		/obj/item/weapon/gun/pistol/m1911/socom,
-		/obj/item/ammo_magazine/pistol/m1911,
-		/obj/item/storage/box/guncase/vp78,
 		/obj/item/storage/box/guncase/mou53,
-		/obj/item/ammo_magazine/pistol/vp78,
 		/obj/item/ammo_box/magazine/vp78,
 		/obj/item/ammo_magazine/pistol/mod88,
 		/obj/item/ammo_magazine/rifle/extended,
-		/obj/item/ammo_magazine/smg/m39/ap,
-		/obj/item/ammo_magazine/smg/m39/extended,
-		/obj/item/ammo_magazine/pistol/ap,
-		/obj/item/ammo_magazine/pistol/hp,
+		/obj/item/ammo_magazine/rifle/m4ra/ap,
 		/obj/item/attachable/stock/m10_solid,
 		/obj/item/attachable/stock/pistol/collapsible,
 		/obj/item/attachable/stock/smg/collapsible/brace,
@@ -129,8 +152,6 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		/obj/item/ammo_box/magazine/m4a3/hp,
 		/obj/item/ammo_box/magazine/mod88,
 		/obj/item/ammo_box/magazine/m44/marksman,
-		/obj/item/storage/box/nade_box,
-		/obj/item/storage/box/nade_box/phophorus,
 	)
 	var/list/converted = list()
 	var/list/products_by_type = list()
@@ -140,9 +161,9 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		if(!item_type)
 			category = product
 			continue
-		if((item_type in GLOB.bug_hunt_upp_retired_stock) || (item_type in omitted))
+		if((item_type in GLOB.bug_hunt_upp_retired_stock) || (item_type in omitted) || ispath(item_type, /obj/item/storage/box/nade_box))
 			continue
-		var/obj/item/replacement = replacements[item_type]
+		var/obj/item/replacement = replacements[item_type] || GLOB.bug_hunt_upp_grenades[item_type]
 		if(replacement)
 			product[1] = initial(replacement.name)
 			product[3] = replacement
@@ -179,6 +200,8 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 		list("SUPPORT AMMUNITION", -1, null, null),
 		list("QYJ-72 Ammunition Belt (12x28mm)", floor(scale * 8), /obj/item/ammo_magazine/pkp, VENDOR_ITEM_REGULAR),
 		list("M240 Incinerator Tank", floor(scale * 3), /obj/item/ammo_magazine/flamer_tank, VENDOR_ITEM_REGULAR),
+		list("VOG-73 HE Grenade Packet", floor(scale * 3), /obj/item/storage/box/packet/high_explosive/upp/impact, VENDOR_ITEM_REGULAR),
+		list("VPG-77 AP Grenade Packet", floor(scale * 3), /obj/item/storage/box/packet/high_explosive/upp/ap, VENDOR_ITEM_REGULAR),
 	)
 
 /proc/bug_hunt_upp_dropship_weapons(scale, list/products)

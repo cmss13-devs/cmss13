@@ -41,14 +41,6 @@
 	else
 		products = deep_copy_list(get_listed_products())
 
-	var/static/list/rifleman_only = list(
-		/obj/item/storage/box/guncase/vp78,
-		/obj/item/ammo_magazine/pistol/vp78,
-		/obj/item/ammo_magazine/pistol/hp,
-		/obj/item/ammo_magazine/pistol/ap,
-		/obj/item/ammo_magazine/smg/m39/ap,
-		/obj/item/ammo_magazine/smg/m39/extended,
-	)
 	var/list/converted = list()
 	var/list/seen = list()
 	var/list/category
@@ -68,12 +60,7 @@
 			category = product
 			continue
 		var/original = product[3]
-		if(original == /obj/item/ammo_magazine/rifle/m4ra/ap && preset.job_title == JOB_SQUAD_MARINE)
-			product[1] = "AG80 AP Magazine (9.7x16mm)"
-			original = /obj/item/ammo_magazine/rifle/ag80/ap
-		else if(original in GLOB.bug_hunt_upp_retired_stock)
-			continue
-		if(preset.job_title != JOB_SQUAD_MARINE && (original in rifleman_only))
+		if(original in GLOB.bug_hunt_upp_retired_stock)
 			continue
 		if(crew_rack)
 			switch(original)
@@ -146,8 +133,6 @@
 				product[1] = initial(item_type.name)
 			else if(original == /obj/item/storage/box/kit/m41a_kit || ispath(original, /obj/item/storage/box/guncase/m41aMK1))
 				product[1] = "Type 71 Rifle Kit"
-			else
-				product[1] = "NP92 Pistol Kit"
 		if(ispath(product[3]))
 			var/key = "[product[3]]:[product[4]]"
 			if(key in seen)
@@ -173,8 +158,6 @@
 			list("ZHNK-72 Shrapnel Revolver Belt", 0, /obj/item/storage/belt/gun/type47/revolver/shrapnel, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_MANDATORY),
 
 			list("SIDEARM AMMUNITION", 0, null, null, null),
-			list("NP92 Magazine (8.6x20mm)", 15, /obj/item/ammo_magazine/pistol/np92, null, VENDOR_ITEM_REGULAR),
-			list("NP92 Magazine (8.6x20mm, Recent Production)", 15, /obj/item/ammo_magazine/pistol/np92/suppressed, null, VENDOR_ITEM_REGULAR),
 			list("Type 73 Magazine (10mm)", 15, /obj/item/ammo_magazine/pistol/t73, null, VENDOR_ITEM_REGULAR),
 		) + converted
 	else if(type == /obj/structure/machinery/cm_vending/gear/medic)
@@ -262,7 +245,7 @@
 		list("EXPLOSIVES", 0, null, null, null),
 		list("Type 6 Shrapnel Grenade Packet", 15, /obj/item/storage/box/packet/high_explosive/upp, null, VENDOR_ITEM_REGULAR),
 		list("Type 8 White Phosphorus Grenade Packet", 15, /obj/item/storage/box/packet/phosphorus/upp, null, VENDOR_ITEM_REGULAR),
-		list("G2 Electroshock Grenade Packet", 15, /obj/item/storage/box/packet/sebb, null, VENDOR_ITEM_REGULAR),
+		list("RDG-17 Smoke Grenade Packet", 15, /obj/item/storage/box/packet/high_explosive/upp/smoke, null, VENDOR_ITEM_REGULAR),
 
 		list("HELMET VISORS", 0, null, null, null),
 		list("Night Vision Visor", 10, /obj/item/device/helmet_visor/night_vision, null, VENDOR_ITEM_REGULAR),
@@ -445,13 +428,11 @@
 		return /obj/item/defenses/handheld/sentry/upp
 	if(item == /obj/effect/essentials_set/medic)
 		return /obj/effect/essentials_set/medic/upp
-	if(item == /obj/item/storage/box/packet/high_explosive || item == /obj/item/storage/box/packet/hefa)
-		return /obj/item/storage/box/packet/high_explosive/upp
-	if(item == /obj/item/storage/box/packet/phosphorus)
-		return /obj/item/storage/box/packet/phosphorus/upp
+	if(item in GLOB.bug_hunt_upp_grenades)
+		return GLOB.bug_hunt_upp_grenades[item]
 	if(ispath(item, /obj/item/storage/box/guncase/m41aMK1AP))
 		return /obj/item/storage/box/kit/ag80
-	if(item == /obj/item/ammo_magazine/rifle/m41aMK1/ap && role == JOB_XO)
+	if(item == /obj/item/ammo_magazine/rifle/m4ra/ap || (item == /obj/item/ammo_magazine/rifle/m41aMK1/ap && role == JOB_XO))
 		return /obj/item/ammo_magazine/rifle/ag80/ap
 	if(item == /obj/effect/essentials_set/xo/shotgunpreset)
 		return /obj/item/storage/box/kit/type23
@@ -463,18 +444,12 @@
 		return /obj/item/storage/box/guncase/t37
 	if(item == /obj/item/storage/box/guncase/m85a1)
 		return /obj/item/storage/box/guncase/og74
-	if(item == /obj/item/storage/box/guncase/vp78)
-		return list(/obj/item/weapon/gun/pistol/np92, /obj/item/ammo_magazine/pistol/np92, /obj/item/ammo_magazine/pistol/np92, /obj/item/ammo_magazine/pistol/np92)
 	if(ispath(item, /obj/item/ammo_magazine/rifle/m41aMK1/ap) || item == /obj/item/ammo_magazine/rifle/ap)
 		return /obj/item/ammo_magazine/rifle/type71/ap
 	if(ispath(item, /obj/item/ammo_magazine/smartgun))
 		return /obj/item/ammo_magazine/smartgun/upp
-	if(ispath(item, /obj/item/ammo_magazine/smg/m39))
-		return /obj/item/ammo_magazine/smg/bizon
 	if(ispath(item, /obj/item/ammo_magazine/pistol/deagle) || ispath(item, /obj/item/ammo_magazine/pistol/m1911))
 		return /obj/item/ammo_magazine/pistol/t73
-	if(item == /obj/item/ammo_magazine/pistol || ispath(item, /obj/item/ammo_magazine/pistol/hp) || ispath(item, /obj/item/ammo_magazine/pistol/ap) || ispath(item, /obj/item/ammo_magazine/pistol/vp78))
-		return /obj/item/ammo_magazine/pistol/np92
 	return item
 
 /obj/effect/essentials_set/bug_hunt_upp_demolition

@@ -117,7 +117,7 @@
 //OG-74 grenade launcher
 /obj/item/storage/box/guncase/og74
 	name = "\improper OG-74 grenade launcher case"
-	desc = "A gun case containing an OG-74 grenade launcher. Comes with 3 baton slugs, 3 hornet shells and 3 star shell grenades."
+	desc = "A gun case containing an OG-74 grenade launcher. Comes with 3 baton slugs, 3 VShG-80 canister rounds and 3 star shells."
 	storage_slots = 4
 	can_hold = list(/obj/item/weapon/gun/launcher/grenade/og74, /obj/item/storage/box/packet)
 
@@ -125,7 +125,7 @@
 	new /obj/item/weapon/gun/launcher/grenade/og74(src)
 	new /obj/item/storage/box/packet/flare(src)
 	new /obj/item/storage/box/packet/baton_slug(src)
-	new /obj/item/storage/box/packet/hornet(src)
+	new /obj/item/storage/box/packet/high_explosive/upp/canister(src)
 
 //------------
 //R4T lever action rifle

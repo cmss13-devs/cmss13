@@ -36,6 +36,45 @@
 		BULLET_TRAIT_ENTRY_ID("pylons", /datum/element/bullet_trait_damage_boost, 5, GLOB.damage_boost_pylons)
 	))
 
+/datum/ammo/bullet/shrapnel/canister
+	name = "low-velocity canister shot"
+	accuracy_var_low = PROJECTILE_VARIANCE_TIER_4
+	accuracy_var_high = PROJECTILE_VARIANCE_TIER_8
+	damage = 65
+	penetration = ARMOR_PENETRATION_TIER_2
+	shell_speed = AMMO_SPEED_TIER_1
+	damage_armor_punch = 1
+	pen_armor_punch = 0
+	accurate_range = 3
+	effective_range_max = 5
+	damage_falloff = DAMAGE_FALLOFF_TIER_1
+	max_range = 7
+
+/datum/ammo/bullet/shrapnel/canister/on_hit_mob(mob/living/target, obj/projectile/projectile)
+	knockback(target, projectile, 4)
+
+/datum/ammo/bullet/shrapnel/canister/knockback_effects(mob/living/target, obj/projectile/projectile)
+	if(iscarbonsizexeno(target))
+		to_chat(target, SPAN_XENODANGER("You are shaken and slowed by the sudden impact!"))
+		target.KnockDown(2.5)
+		target.Stun(2.5)
+		target.Slow(4)
+		return
+
+	if(!isyautja(target))
+		target.KnockDown(3)
+		target.Stun(3)
+		target.Slow(5)
+		to_chat(target, SPAN_HIGHDANGER("The impact knocks you off-balance!"))
+	target.apply_stamina_damage(projectile.ammo.damage, projectile.def_zone, ARMOR_BULLET)
+
+/datum/ammo/bullet/shrapnel/canister/set_bullet_traits()
+	. = ..()
+	LAZYADD(traits_to_give, list(
+		BULLET_TRAIT_ENTRY_ID("turfs", /datum/element/bullet_trait_damage_boost, 6, GLOB.damage_boost_turfs),
+		BULLET_TRAIT_ENTRY_ID("breaching", /datum/element/bullet_trait_damage_boost, 6, GLOB.damage_boost_breaching),
+	))
+
 /datum/ammo/bullet/shrapnel/rubber
 	name = "rubber pellets"
 	icon_state = "rubber_pellets"

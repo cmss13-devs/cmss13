@@ -49,7 +49,7 @@
 		/obj/structure/machinery/centrifuge,
 		/obj/structure/machinery/autodispenser,
 		/obj/structure/machinery/constructable_frame,
-		)
+	)
 
 /obj/item/reagent_container/glass/Initialize()
 	. = ..()
@@ -339,43 +339,60 @@
 		/obj/structure/machinery/autodispenser,
 		/obj/structure/machinery/constructable_frame,
 	)
+	/// A list of item types that allow reagent refilling.
+	var/list/chem_refill = list(
+		/obj/item/reagent_container/hypospray/autoinjector/standard,
+		/obj/item/reagent_container/hypospray/autoinjector/ez,
+		/obj/item/reagent_container/hypospray/autoinjector/tutorial,
+	)
 
+	//A list of stimpacks. The smart tank is smart enough to recognize a stimpack from an autoinjector.
+	var/list/stimpacks = list(
+		/obj/item/reagent_container/hypospray/autoinjector/ultrazine,
+		/obj/item/reagent_container/hypospray/autoinjector/stimulant,
+	)
 /obj/item/reagent_container/glass/minitank/on_reagent_change()
 	update_icon()
 
-
-/obj/item/reagent_container/glass/minitank/attackby(obj/item/W as obj, mob/user as mob)
-	if(istype(W, /obj/item/reagent_container/hypospray/autoinjector))
-		var/obj/item/reagent_container/hypospray/autoinjector/A = W
-		if(A.mixed_chem)
-			to_chat(user, SPAN_WARNING("The autoinjector doesn't fit into [src]'s valve. It's probably not compatible."))
-			return
-		if(reagents.has_reagent(A.chemname, A.volume))
-			reagents.trans_id_to(A, A.chemname, A.volume)
-			A.uses_left = 3
-			A.update_icon()
-			playsound(src.loc, 'sound/effects/refill.ogg', 25, 1, 3)
+/obj/item/reagent_container/glass/minitank/attackby(obj/item/thing as obj, mob/user as mob)
+	if(istype(thing, /obj/item/reagent_container/hypospray/autoinjector))
+		var/obj/item/reagent_container/hypospray/autoinjector/autoinjector = thing
+		//how much to subtract from the tank to refill the autoinjector
+		var/amount = (autoinjector.reagents.maximum_volume - autoinjector.reagents.total_volume)
+		if(autoinjector.reagents.total_volume >= autoinjector.reagents.maximum_volume) //Autoinjector is full!
+			to_chat(user, SPAN_NOTICE("[src]'s small LED blinks red and its robotic synthesizer says, 'Refill failed. Reason: [autoinjector] is full."))
+			return FALSE
+		if(!is_type_in_list(autoinjector, chem_refill))
+			if(istype(autoinjector, /obj/item/reagent_container/hypospray/autoinjector/research)) //Autoinjector says, "Where's my pouch?"
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s pressurized reagent canister refill receiver valve.'"))
+				return FALSE
+			else if(is_type_in_list(autoinjector, stimpacks)) //Wait a minute...
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s stimpack refill receiver valve.'"))
+				return FALSE
+			else if(istype(autoinjector, /obj/item/reagent_container/hypospray/autoinjector/yautja)) //No error message. It's a crystal, right? It totally doesn't have medicine in it.
+				return FALSE
+			else if(autoinjector.cannot_refill)
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: [autoinjector] was not manufactured with a refill receiver valve."))
+				return FALSE
+			else
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s custom refill receiver valve.'"))
+				return FALSE
 		else
-			to_chat(user, SPAN_WARNING("A small LED on [src] blinks. The tank can't refill [A] - it's either incompatible or out of chemicals to fill it with!"))
-			. = ..()
-			return
-		to_chat(user, SPAN_INFO("You successfully refill [A] with [src]!"))
-
-/obj/item/reagent_container/glass/minitank/verb/flush_tank()
-	set category = "Object"
-	set name = "Flush Tank"
-	set src in usr
-
-	if(usr.is_mob_incapacitated())
-		return
-	if(src.reagents.total_volume == 0)
-		to_chat(usr, SPAN_WARNING("It's already empty!"))
-		return
-	playsound(src.loc, 'sound/effects/slosh.ogg', 25, 1, 3)
-	to_chat(usr, SPAN_WARNING("You work the flush valve and successfully flush [src]'s contents!"))
-	reagents.clear_reagents()
-	update_icon() // just to be sure
-	return
+			if(autoinjector.broken)
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: [autoinjector] has a defective or damaged refill receiver valve.'"))
+				return FALSE
+			if(!reagents.has_reagent(autoinjector.chemname, amount)) // Not enough reagents in the tank to refill the autoinjector.
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'Refill failed. [amount]u [autoinjector.chemname] is required to completely refill [autoinjector] or a partial refill may underdose the next patient.'"))
+				return FALSE
+			else
+				//FINALLY, the good shit that actually fills the autoinjector!
+				reagents.trans_id_to(autoinjector, autoinjector.chemname, amount) //fill this bih
+				autoinjector.uses_left = autoinjector.volume / autoinjector.amount_per_transfer_from_this
+				autoinjector.update_icon()
+				playsound(src.loc, 'sound/effects/refill.ogg', 25, 1, 3)
+				to_chat(user, SPAN_INFO("You successfully refill [autoinjector] with [src]!"))
+				to_chat(user, SPAN_HELPFUL("[src]'s small LED blinks green and its robotic synthesizer says, 'Refill completed.'"))
+				return TRUE
 
 /obj/item/reagent_container/glass/minitank/update_icon()
 	overlays.Cut()
@@ -390,6 +407,30 @@
 		filling.icon_state = "[icon_state][round_percent]"
 		filling.color = mix_color_from_reagents(reagents.reagent_list)
 		overlays += filling
+
+/obj/item/reagent_container/glass/minitank/verb/flush_tank()
+	set category = "Object"
+	set name = "Flush Tank"
+	set desc = "Flush the minitank to empty its reagents."
+	set src in usr
+
+	if(usr.is_mob_incapacitated())
+		return
+
+	if(reagents.total_volume <= 0)
+		to_chat(usr, SPAN_NOTICE("[src] buzzes and its robotic synthesizer says, 'Emergency flush protocol failed to initiate. Reason: empty tank.'"))
+		return
+
+	to_chat(usr, SPAN_WARNING("As you hold down the emergency flush button, [src]'s robotic synthesizer says, 'Emergency flush protocol initiated. Please wait three seconds...'")
+
+	if(!do_after(usr, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+		to_chat(usr, SPAN_WARNING("You get distracted and release the emergency flush bitton too early. [src] buzzes, then its robotic synthesizer says, 'Emergency flush protocol aborted.'"))
+		return
+
+	playsound(src.loc, 'sound/effects/slosh.ogg', 25, 1, 3)
+	to_chat(usr, SPAN_WARNING("You work the flush valve and successfully flush [src]'s contents! It pings and its robotic synthesizer says, 'Emergency flush completed.'"))
+	reagents.clear_reagents()
+	update_icon()
 
 /obj/item/reagent_container/glass/beaker/large
 	name = "large beaker"
@@ -827,7 +868,7 @@
 
 /obj/item/reagent_container/glass/rag/attack(atom/target, mob/user)
 	if(ismob(target) && target.reagents && reagents.total_volume)
-		user.visible_message(SPAN_DANGER("[target] has been smothered with [src] by [user]!"), SPAN_DANGER("You smother [target] with [src]!"), "You hear some struggling and muffled cries of surprise!")
+		user.visible_message(SPAN_DANGER("[user] smothers [target] with [src]!"), SPAN_DANGER("You smother [target] with [src]!"), "You hear some struggling and muffled cries of surprise!")
 		src.reagents.reaction(target, TOUCH)
 		spawn(5) src.reagents.clear_reagents()
 		return

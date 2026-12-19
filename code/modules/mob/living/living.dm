@@ -662,6 +662,12 @@
 	body_position_changed = world.time
 	SEND_SIGNAL(src, COMSIG_LIVING_SET_BODY_POSITION, new_value, .)
 	if(new_value == LYING_DOWN) // From standing to lying down.
+		var/is_bleeding = FALSE
+		for(var/datum/effects/bleeding/external/visible_bleeding in effects_list)
+			is_bleeding = TRUE
+			break
+		if(is_bleeding)
+			AddComponent(/datum/component/blood_trail, get_blood_color())
 		on_lying_down()
 	else // From lying down to standing up.
 		on_standing_up()

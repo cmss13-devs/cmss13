@@ -736,10 +736,6 @@ SUBSYSTEM_DEF(minimaps)
 	appearance_flags = TILE_BOUND|PIXEL_SCALE
 	mouse_opacity = MOUSE_OPACITY_OPAQUE
 	del_on_map_removal = FALSE
-	///assoc list of mob choices by clicking on coords. only exists fleetingly for the wait loop in [/proc/get_coords_from_click]
-	var/list/mob/choices_by_mob
-	///assoc list to determine if get_coords_from_click should stop waiting for an input for that specific mob
-	var/list/mob/stop_polling
 	/// How many pixels to shift each update
 	var/shift_size = 8
 	/// The horizontal max for this map (set at Initialize)
@@ -839,8 +835,6 @@ SUBSYSTEM_DEF(minimaps)
 	if(!SSminimaps.minimaps_by_z["[target]"])
 		return
 
-	choices_by_mob = list()
-	stop_polling = list()
 	icon = SSminimaps.minimaps_by_z["[target]"].hud_image
 	src.drawing = drawing
 	src.minimap_flags = minimap_flags
@@ -938,7 +932,6 @@ SUBSYSTEM_DEF(minimaps)
 
 /atom/movable/screen/minimap/Destroy()
 	SSminimaps.hashed_minimaps -= src
-	stop_polling = null
 	warning_client = null
 	coordinate_console = null
 	for(var/client/viewer as anything in personal_marker_layers)
@@ -951,50 +944,25 @@ SUBSYSTEM_DEF(minimaps)
 	cas_signal_overlays = null
 	return ..()
 
-/**
- * lets the user get coordinates by clicking the actual map
- * Returns a list(x_coord, y_coord)
- * note: sleeps until the user makes a choice, stop_polling is set to TRUE for this specific user or they disconnect
- */
-/atom/movable/screen/minimap/proc/get_coords_from_click(mob/user)
-	//lord forgive my shitcode
-	var/signal_by_type = isobserver(user) ? COMSIG_OBSERVER_CLICKON : COMSIG_MOB_CLICKON
-	RegisterSignal(user, signal_by_type, PROC_REF(on_click), override=TRUE)
-	while(!(choices_by_mob[user] || stop_polling[user]) && user.client && islist(stop_polling))
-		stoplag(1)
-	UnregisterSignal(user, signal_by_type)
-	. = choices_by_mob[user]
-	choices_by_mob -= user
-	// I have an extra layer of shitcode for you
-	stop_polling -= user
+// Handles clicks on the minimap and converts the screen position clicked to world position in COMSIG_MINIMAP_SCREEN_CLICKED args
+/atom/movable/screen/minimap/clicked(mob/user, list/mods)
+	if(!mods[CTRL_CLICK])
+		return TRUE // Presently we'd only care about a ctrl click but ever more is implemented change this
 
-/**
- * Handles fetching the targetted coordinates when the mob tries to click on this map
- * does the following:
- * turns map targetted pixel into a list(x, y)
- * gets z level of this map
- * x and y minimap centering is reverted, then the x2 scaling of the map is removed
- * round up to correct if an odd pixel was clicked and make sure its valid
- */
-/atom/movable/screen/minimap/proc/on_click(mob/source, atom/A, params)
-	SIGNAL_HANDLER
-	var/list/modifiers = params2list(params)
-	if(!modifiers[CTRL_CLICK])
-		return
 	// we only care about absolute coords because the map is fixed to 1,1 so no client stuff
-	var/atom/movable/screen/plane_master/minimap/plane_master = source.hud_used.plane_masters["[TACMAP_PLANE]"]
-
+	var/atom/movable/screen/plane_master/minimap/plane_master = user.hud_used.plane_masters["[TACMAP_PLANE]"]
 	if(!plane_master)
 		return
 
-	var/list/pixel_coords = params2screenpixel(modifiers["screen-loc"])
+	var/list/pixel_coords = params2screenpixel(mods["screen-loc"])
 	var/zlevel = SSminimaps.updaters_by_datum[src].ztarget
-	var/x = (pixel_coords[1] - SSminimaps.minimaps_by_z["[zlevel]"].x_offset + plane_master.cur_x_shift)  / MINIMAP_SCALE
-	var/y = (pixel_coords[2] - SSminimaps.minimaps_by_z["[zlevel]"].y_offset + plane_master.cur_y_shift)  / MINIMAP_SCALE
+	var/datum/hud_displays/holder = SSminimaps.minimaps_by_z["[zlevel]"]
+	var/x = (pixel_coords[1] - holder.x_offset + plane_master.cur_x_shift) / MINIMAP_SCALE
+	var/y = (pixel_coords[2] - holder.y_offset + plane_master.cur_y_shift) / MINIMAP_SCALE
 	var/c_x = clamp(CEILING(x, 1), 1, world.maxx)
 	var/c_y = clamp(CEILING(y, 1), 1, world.maxy)
-	choices_by_mob[source] = list(c_x, c_y)
-	return COMSIG_MOB_CLICK_CANCELED
+	SEND_SIGNAL(src, COMSIG_MINIMAP_SCREEN_CLICKED, user, mods, c_x, c_y, zlevel)
+	return TRUE
 
 /atom/movable/screen/minimap_locator
 	name = "You are here"
@@ -1092,7 +1060,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(!map)
 		try_initialize_map()
 		if(!map)
-			to_chat(owner, SPAN_WARNING("Minimap data is not available for this area yet. Please try again in a moment."))
+			to_chat(owner, SPAN_WARNING("Minimap data is not available for this area."))
 			return FALSE
 
 	if(!minimap_displayed)
@@ -1159,7 +1127,6 @@ SUBSYSTEM_DEF(minimaps)
 			owner.client.remove_from_screen(tool_references)
 			QDEL_NULL_LIST(tool_references)
 			UnregisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED)
-		map?.stop_polling -= owner
 		// Hide ceiling protection toggle action when minimap closes
 		var/datum/action/minimap_ceiling/ceiling_action = locate() in owner.actions
 		ceiling_action?.hide_from(owner)
@@ -1169,18 +1136,38 @@ SUBSYSTEM_DEF(minimaps)
 	return TRUE
 
 /// SIGNAL_HANDLER for COMSIG_CLIENT_CEILING_PREF_CHANGED
+/// Returns TRUE if a change occured
 /datum/action/minimap/proc/on_ceiling_change(client/target, ceiling_setting)
 	SIGNAL_HANDLER
 
 	if(minimap_displayed && map)
-		map.stop_polling -= owner
-		map.hide_from(target)
-		map = SSminimaps.fetch_minimap_object(map.target, map.minimap_flags, map.live, FALSE, map.drawing, ceiling_setting)
-		map.show_to(target)
-		locator.link_locator(map, owner)
-		locator.update(locator_override || owner)
-		for(var/atom/movable/screen/minimap_tool/tool in target.screen)
-			tool.linked_map = map
+		change_map(SSminimaps.fetch_minimap_object(map.target, map.minimap_flags, map.live, FALSE, map.drawing, ceiling_setting))
+		return TRUE
+
+	return FALSE
+
+/// Call this to alter the map so screen can be hidden/shown to owner, locator updated, etc.alist
+/// Returns TRUE if a change occured
+/datum/action/minimap/proc/change_map(atom/movable/screen/minimap/new_linked_map)
+	if(map == new_linked_map)
+		return FALSE
+	. = TRUE
+
+	if(minimap_displayed && owner.client)
+		map?.hide_from(owner.client)
+
+	map = new_linked_map
+
+	if(minimap_displayed)
+		if(!map)
+			toggle_minimap(FALSE)
+			return
+		if(owner.client)
+			map.show_to(owner.client)
+			locator.link_locator(map, owner)
+			locator.update(locator_override || owner)
+			for(var/atom/movable/screen/minimap_tool/tool in owner.client.screen)
+				tool.linked_map = map
 
 ///Overrides the minimap locator to a given atom
 /datum/action/minimap/proc/override_locator(atom/movable/to_track)
@@ -1276,7 +1263,7 @@ SUBSYSTEM_DEF(minimaps)
 				SSminimaps.load_new_z(null, z_level)
 		if(!SSminimaps.minimaps_by_z["[default_overwatch_level]"])
 			return FALSE
-		map = SSminimaps.fetch_minimap_object(default_overwatch_level, minimap_flags, live=live, popup=FALSE, drawing=drawing)
+		change_map(SSminimaps.fetch_minimap_object(default_overwatch_level, minimap_flags, live=live, popup=FALSE, drawing=drawing))
 		if(!map)
 			return FALSE
 		return TRUE
@@ -1315,16 +1302,18 @@ SUBSYSTEM_DEF(minimaps)
 		toggle_minimap(force_state=TRUE)
 
 /datum/action/minimap/proc/attempt_to_get_map()
-	map = null
+	var/atom/movable/screen/minimap/new_map = null
 	var/ceiling = owner.client?.prefs?.show_minimap_ceiling_protection
 	if(default_overwatch_level)
 		if(!SSminimaps.minimaps_by_z["[default_overwatch_level]"] || !SSminimaps.minimaps_by_z["[default_overwatch_level]"].hud_image)
 			return null
-		map = SSminimaps.fetch_minimap_object(default_overwatch_level, minimap_flags, live, FALSE, drawing, ceiling)
+		new_map = SSminimaps.fetch_minimap_object(default_overwatch_level, minimap_flags, live, FALSE, drawing, ceiling)
 	else
-		if(!SSminimaps.minimaps_by_z["[owner.z]"] || !SSminimaps.minimaps_by_z["[owner.z]"].hud_image)
+		var/turf/owner_turf = get_turf(owner)
+		if(!owner_turf || !SSminimaps.minimaps_by_z["[owner_turf.z]"]?.hud_image)
 			return null
-		map = SSminimaps.fetch_minimap_object(owner.z, minimap_flags, live, FALSE, drawing, ceiling)
+		new_map = SSminimaps.fetch_minimap_object(owner_turf.z, minimap_flags, live, FALSE, drawing, ceiling)
+	change_map(new_map)
 	return map
 
 /datum/action/minimap/xeno
@@ -1384,10 +1373,8 @@ SUBSYSTEM_DEF(minimaps)
 
 	// If live status changed, reset the map so it gets recreated with correct mode
 	if(live != should_be_live)
-		if(minimap_displayed)
-			toggle_minimap(FALSE)
+		change_map(null)
 		live = should_be_live
-		map = null
 
 	. = ..()
 
@@ -1420,25 +1407,34 @@ SUBSYSTEM_DEF(minimaps)
 	live = TRUE
 	drawing = FALSE
 
-/datum/action/minimap/observer/action_activate()
+/datum/action/minimap/observer/toggle_minimap(force_state)
 	. = ..()
-	if(!.)
+	if(.) // Something changed
+		if(minimap_displayed)
+			RegisterSignal(map, COMSIG_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
+		else if(map)
+			UnregisterSignal(map, COMSIG_MINIMAP_SCREEN_CLICKED)
+
+/datum/action/minimap/observer/change_map(atom/movable/screen/minimap/new_linked_map)
+	if(map)
+		UnregisterSignal(map, COMSIG_MINIMAP_SCREEN_CLICKED)
+	. = ..()
+	if(map && minimap_displayed)
+		RegisterSignal(map, COMSIG_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
+
+/// SIGNAL_HANDLER for COMSIG_MINIMAP_SCREEN_CLICKED to jump to a coordinate
+/datum/action/minimap/observer/proc/on_map_click(atom/movable/screen/minimap/minimap, mob/user, list/mods, world_x, world_y, world_z)
+	SIGNAL_HANDLER
+	if(!mods[CTRL_CLICK])
 		return
-	if(!minimap_displayed)
-		map.stop_polling[owner] = TRUE
-		return
-	var/list/clicked_coords = map.get_coords_from_click(owner)
-	if(!clicked_coords)
-		toggle_minimap(FALSE)
-		return
-	var/turf/clicked_turf = locate(clicked_coords[1], clicked_coords[2], owner.z)
+	var/turf/clicked_turf = locate(world_x, world_y, world_z)
 	if(!clicked_turf)
 		toggle_minimap(FALSE)
 		return
-	// Taken directly from observer/DblClickOn
-	owner.abstract_move(clicked_turf)
 	// Close minimap
 	toggle_minimap(FALSE)
+	// Taken directly from observer/DblClickOn
+	owner.abstract_move(clicked_turf)
 
 /**
  * Action for toggling ceiling protection overlays on minimaps
@@ -2157,12 +2153,8 @@ SUBSYSTEM_DEF(minimaps)
 	if(!new_linked_map)
 		CRASH("update_shown_map called with a null new_linked_map!")
 
-	linked_map.hide_from(user.client)
-	new_linked_map.show_to(user.client)
-	for(var/datum/action/minimap/user_map in user.actions)
-		user_map.map = new_linked_map
-	for(var/atom/movable/screen/minimap_tool/tool in user.client.screen)
-		tool.linked_map = new_linked_map
+	var/datum/action/minimap/user_map = locate() in user.actions
+	user_map?.change_map(new_linked_map)
 
 /atom/movable/screen/minimap_tool/change_map
 	desc = "Switch ground / ship map."

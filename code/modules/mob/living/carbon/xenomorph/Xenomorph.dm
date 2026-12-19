@@ -43,9 +43,24 @@
 	mob_size = MOB_SIZE_XENO
 	hand = 1 //Make right hand active by default. 0 is left hand, mob defines it as null normally
 	see_in_dark = 12
-	recovery_constant = 1.5
 	see_invisible = SEE_INVISIBLE_LIVING
-	hud_possible = list(HEALTH_HUD_XENO, PLASMA_HUD, SPECIAL_HUD, PHEROMONE_HUD, QUEEN_OVERWATCH_HUD, ARMOR_HUD_XENO, XENO_STATUS_HUD, XENO_BANISHED_HUD, XENO_HOSTILE_ACID, XENO_HOSTILE_SLOW, XENO_HOSTILE_TAG, XENO_HOSTILE_TAG_SPREAD, XENO_HOSTILE_FREEZE, HUNTER_HUD, NEW_PLAYER_HUD)
+	hud_possible = list(
+		HEALTH_HUD_XENO,
+		PLASMA_HUD,
+		SPECIAL_HUD,
+		PHEROMONE_HUD,
+		QUEEN_OVERWATCH_HUD,
+		ARMOR_HUD_XENO,
+		XENO_STATUS_HUD,
+		XENO_BANISHED_HUD,
+		XENO_HOSTILE_ACID,
+		XENO_HOSTILE_SLOW,
+		XENO_HOSTILE_TAG,
+		XENO_HOSTILE_TAG_SPREAD,
+		XENO_HOSTILE_FREEZE,
+		HUNTER_HUD,
+		NEW_PLAYER_HUD,
+		)
 	unacidable = TRUE
 	rebounds = TRUE
 	faction = FACTION_XENOMORPH
@@ -185,15 +200,14 @@
 	var/leader_aura_strength = 0 //Pheromone strength inherited from Queen
 	var/leader_current_aura = "" //Pheromone type inherited from Queen
 
-	/// List of actions (typepaths) that a
-	/// xenomorph type is given upon spawn
-	var/base_actions
-
 	/// this is the resin mark that is currently being tracked by the xeno
 	var/obj/effect/alien/resin/marker/tracked_marker
 	///The type of minimap this xeno has access too
 	var/datum/action/minimap/minimap_type = /datum/action/minimap/xeno
 	var/datum/weakref/minimap_ref
+
+	//water overlay configuration the xeno uses
+	water_config = /datum/water_overlay_config/xeno/medium
 
 	//////////////////////////////////////////////////////////////////
 	//
@@ -210,7 +224,7 @@
 	var/health_modifier = 0
 	var/armor_modifier = 0
 	var/explosivearmor_modifier = 0
-	var/plasmapool_modifier = 1
+	var/plasmapool_modifier = 0
 	var/plasmagain_modifier = 0
 	var/tackle_chance_modifier = 0
 	var/tackle_min_modifier = 0
@@ -218,15 +232,12 @@
 	var/regeneration_multiplier = 1
 	var/speed_modifier = 0
 	var/phero_modifier = 0
-	var/received_phero_caps = list()
+	var/alist/received_phero_caps = alist()
 	var/acid_modifier = 0
 	var/weed_modifier = 0
 	var/evasion_modifier = 0
 	var/attack_speed_modifier = 0
 	var/armor_integrity_modifier = 0
-
-	///Used to add plasma to strain if caste have 0 plasma_max
-	var/add_plasma = 0
 
 	var/list/modifier_sources
 	COOLDOWN_DECLARE(next_strain_reset)
@@ -250,6 +261,7 @@
 	var/datum/behavior_delegate/behavior_delegate = null // Holds behavior delegate. Governs all 'unique' hooked behavior of the Xeno. Set by caste datums and strains.
 	var/datum/action/xeno_action/activable/selected_ability // Our currently selected ability
 	var/datum/action/xeno_action/activable/queued_action // Action to perform on the next click.
+	var/queued_action_timer = TIMER_ID_NULL
 	var/is_zoomed = FALSE
 	var/list/spit_types
 	/// Caste-based spit windup
@@ -271,13 +283,20 @@
 
 	// Life reduction variables.
 	var/life_slow_reduction = -1.5
-	//Research organ harvesting.
-	var/organ_removed = FALSE
-	/// value of organ in each caste, e.g. 7k is autodoc larva removal. runner is 500
-	var/organ_value = 0
+
+	/// Organ. Set by caste. A xeno without their organ receives a 0.5x multiplier to max plasma/health.
+	var/obj/item/organ/xeno/organ
+	/// Organ regeneration timer
+	var/organ_regen_timer = TIMER_ID_NULL
 
 	var/obj/item/skull/skull = /obj/item/skull
 	var/obj/item/pelt/pelt = /obj/item/pelt
+
+	///Prefix for damage states caste.caste_type by default
+	var/damage_state_prefix
+
+	/// The last bitfield of flags used for add_minimap_marker()
+	var/last_minimap_flags = NONE
 
 
 	//////////////////////////////////////////////////////////////////
@@ -296,11 +315,6 @@
 
 	var/tunnel = FALSE
 	/// for check on lurker invisibility
-	var/stealth = FALSE
-	var/fortify = FALSE
-	var/crest_defense = FALSE
-	/// 0/FALSE - upright, 1/TRUE - all fours
-	var/agility = FALSE
 	/// For drones/hivelords. Extends the maximum build range they have
 	var/extra_build_dist = 0
 	/// tiles from self you can plant eggs.
@@ -330,6 +344,10 @@
 	var/obj/effect/alien/resin/design/selected_design = null
 	var/list/available_design = list()
 	var/list/current_design = list()
+
+	/// All building nodes this creature holds, for deletion on death or transfer on d/evolution.
+	var/list/obj/effect/alien/resin/building_node/current_building_nodes
+
 	var/max_design_nodes = 0
 	var/selected_design_mark
 
@@ -358,7 +376,8 @@
 	var/frenzy_aura = 0 //Strength of aura we are affected by. NOT THE ONE WE ARE EMITTING
 	var/warding_aura = 0
 	var/recovery_aura = 0
-	var/ignore_aura = FALSE // ignore a specific pherom, input type
+	/// Lazy list of pheros to ignore
+	var/list/ignore_aura = null
 
 	//////////////////////////////////////////////////////////////////
 	//
@@ -379,8 +398,6 @@
 
 	var/atom/movable/vis_obj/wound_icon_holder
 	var/atom/movable/vis_obj/xeno_pack/backpack_icon_holder
-	/// If TRUE, the xeno cannot slash anything
-	var/cannot_slash = FALSE
 	/// The world.time when the xeno was created. Carries over between strains and evolving
 	var/creation_time = 0
 
@@ -390,19 +407,14 @@
 	/// cooldown between throwing facehuggers
 	var/hugger_throw_cooldown = 0
 
+
 /mob/living/carbon/xenomorph/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber)
 	if(old_xeno && old_xeno.hivenumber)
 		src.hivenumber = old_xeno.hivenumber
 	else if(hivenumber)
 		src.hivenumber = hivenumber
 
-	//putting the organ in for research
-	if(organ_value != 0)
-		var/obj/item/organ/xeno/organ = new() //give
-		organ.forceMove(src)
-		organ.research_value = organ_value
-		organ.caste_origin = caste_type
-		organ.icon_state = get_organ_icon()
+	damage_state_prefix = caste_type
 
 	set_languages(list(LANGUAGE_XENOMORPH, LANGUAGE_HIVEMIND)) // The hive may alter this list
 
@@ -456,6 +468,13 @@
 		CRASH("Attempted to create a new xenomorph [src] without caste datum.")
 	caste = GLOB.xeno_datum_list[caste_type]
 
+	// Evolving does not regenerate the organ, maintain the timer
+	if(old_xeno && old_xeno.organ_regen_timer != TIMER_ID_NULL)
+		var/regen_time_left = timeleft(old_xeno.organ_regen_timer)
+		organ_regen_timer = addtimer(CALLBACK(src, PROC_REF(finish_organ_regen)), regen_time_left, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT|TIMER_STOPPABLE)
+	else
+		create_xeno_organ()
+
 	//Fire immunity check signals
 	RegisterSignal(src, list(COMSIG_LIVING_FLAMER_CROSSED, COMSIG_LIVING_FLAMER_FLAMED), PROC_REF(flamer_crossed))
 
@@ -494,6 +513,11 @@
 	recalculate_everything()
 	toggle_xeno_mobhud() //This is a verb, but fuck it, it just werks
 
+	// Create empty overlays so they aren't loaded mid-combat
+	for(var/i in HUD_PAIN_STATES_XENO)
+		overlay_fullscreen("xeno_pain", /atom/movable/screen/fullscreen/xeno_pain, i)
+		clear_fullscreen("xeno_pain")
+
 	. = ..()
 
 					//Set leader to the new mob
@@ -510,7 +534,9 @@
 
 	//Minimap
 	if(hivenumber != XENO_HIVE_TUTORIAL)
-		INVOKE_NEXT_TICK(src, PROC_REF(add_minimap_marker))
+		last_minimap_flags = get_minimap_flag_for_faction(hivenumber)
+		INVOKE_NEXT_TICK(src, PROC_REF(update_minimap_icon))
+		RegisterSignal(src, COMSIG_MOB_STAT_SET_ALIVE, PROC_REF(update_minimap_icon))
 
 	//Sight
 	sight |= SEE_MOBS
@@ -541,7 +567,7 @@
 	if(hive.hivenumber != XENO_HIVE_NORMAL)
 		remove_verb(src, /mob/living/carbon/xenomorph/verb/view_tacmaps)
 
-	if(hive.hivenumber == XENO_HIVE_FORSAKEN)
+	if(hive.see_humans_on_tacmap)
 		update_minimap_see_humans()
 	else
 		minimap_ref = WEAKREF(new minimap_type(hive_number=hive.hivenumber))
@@ -572,11 +598,17 @@
 	if(queen.can_not_harm(src))
 		return COMPONENT_SCREECH_ACT_CANCEL
 
-/// Adds a minimap marker for this xeno using the provided flags.
-/// If flags is 0, it will use get_minimap_flag_for_faction for this xeno
+/// Adds a minimap marker (always removes first if possible) for this xeno using the provided flags.
+/// If flags is falsey, it will use get_minimap_flag_for_faction for this xeno
 /mob/living/carbon/xenomorph/proc/add_minimap_marker(flags)
+	SSminimaps.remove_marker(src)
+
 	if(!flags)
 		flags = get_minimap_flag_for_faction(hivenumber)
+	last_minimap_flags = flags
+
+	if(QDELETED(src) || stat == DEAD)
+		return
 
 	var/image/background = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_background)
 	var/image/xeno = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_icon)
@@ -584,8 +616,6 @@
 	if(IS_XENO_LEADER(src))
 		var/image/overlay = image('icons/ui_icons/map_blips.dmi', null, "xenoleader")
 		background.overlays += overlay
-		SSminimaps.add_marker(src, flags, background)
-		return
 	SSminimaps.add_marker(src, flags, background)
 
 /mob/living/carbon/xenomorph/initialize_pass_flags(datum/pass_flags_container/PF)
@@ -745,7 +775,7 @@
 
 	if(iff_tag)
 		. += SPAN_NOTICE("It has an IFF tag sticking out of its carapace.")
-	if(organ_removed)
+	if(isnull(organ) && !isnull(caste.organ_type))
 		. += "It seems to have its carapace cut open."
 
 /mob/living/carbon/xenomorph/Destroy()
@@ -776,8 +806,13 @@
 	l_store = null
 	ammo = null
 	selected_ability = null
-	queued_action = null
+	clear_queued_action()
+	remove_xeno_shield()
 
+	if(organ_regen_timer != TIMER_ID_NULL)
+		deltimer(organ_regen_timer)
+
+	QDEL_NULL(organ)
 	QDEL_NULL(strain)
 	QDEL_NULL(behavior_delegate)
 
@@ -790,6 +825,7 @@
 		QDEL_NULL(backpack_icon_holder)
 
 	QDEL_NULL(iff_tag)
+	QDEL_NULL_LIST(current_building_nodes)
 
 	if(hardcore)
 		attack_log?.Cut() // Completely clear out attack_log to limit mem usage if we fail to delete
@@ -830,7 +866,7 @@
 			return TRUE
 		playsound(puller.loc, 'sound/weapons/pierce.ogg', 25, 1)
 		puller.visible_message(SPAN_WARNING("[puller] tried to pull [src] but instead gets a tail swipe to the head!"))
-		if(stealth)
+		if(HAS_TRAIT(src, TRAIT_ABILITY_INVIS))
 			puller.apply_effect(caste.tacklestrength_min, WEAKEN)
 			return FALSE
 		puller.apply_effect(rand(caste.tacklestrength_min,caste.tacklestrength_max), WEAKEN)
@@ -858,6 +894,61 @@
 	. = 1
 
 
+/mob/living/carbon/xenomorph/proc/rename_tunnel(obj/structure/tunnel/tunnel_target in oview(1))
+	set name = "Rename Tunnel"
+	set desc = "Rename the tunnel."
+	set category = null
+
+	if(!istype(tunnel_target))
+		return
+
+	var/new_name = strip_html(input("Change the description of the tunnel:", "Tunnel Description") as text|null)
+	new_name = replace_non_alphanumeric_plus(new_name)
+	if(new_name)
+		new_name = "[new_name] ([get_area_name(tunnel_target)])"
+		log_admin("[key_name(src)] has renamed the tunnel \"[tunnel_target.tunnel_desc]\" as \"[new_name]\".")
+		msg_admin_niche("[src]/([key_name(src)]) has renamed the tunnel \"[tunnel_target.tunnel_desc]\" as \"[new_name]\".")
+		tunnel_target.tunnel_desc = "[new_name]"
+	return
+
+/mob/living/carbon/xenomorph/proc/finish_organ_regen()
+	organ_regen_timer = TIMER_ID_NULL
+	create_xeno_organ()
+
+/// Initializes the xenomorph organ
+/mob/living/carbon/xenomorph/proc/create_xeno_organ()
+	if(organ_regen_timer != TIMER_ID_NULL)
+		deltimer(organ_regen_timer)
+	organ_regen_timer = TIMER_ID_NULL
+	if(!QDELETED(organ))
+		UnregisterSignal(organ, list(COMSIG_PARENT_QDELETING, COMSIG_XENO_ORGAN_REMOVED))
+
+	if(caste.organ_type)
+		var/obj/item/organ/xeno/organ = new caste.organ_type() //give
+		organ.forceMove(src)
+		organ.hivenumber = hivenumber
+		organ.caste_origin = caste_type
+		if(caste.plasma_max > 0)
+			organ.xeno_organ_flags |= XENO_ORGAN_PLASMA
+		RegisterSignal(organ, list(COMSIG_PARENT_QDELETING, COMSIG_XENO_ORGAN_REMOVED), PROC_REF(trigger_regenerate_organ))
+		src.organ = organ
+		recalculate_stats()
+
+/// Regenerates the organ over time, based on caste statistics
+/mob/living/carbon/xenomorph/proc/trigger_regenerate_organ()
+	SIGNAL_HANDLER
+	if(QDELING(src))
+		return
+	if(!QDELETED(organ))
+		UnregisterSignal(organ, list(COMSIG_PARENT_QDELETING, COMSIG_XENO_ORGAN_REMOVED))
+	organ = null
+	if(stat == DEAD || isnull(caste.organ_type))
+		return
+	organ_regen_timer = addtimer(CALLBACK(src, PROC_REF(finish_organ_regen)), caste.organ_regen_time, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT|TIMER_STOPPABLE)
+	recalculate_stats()
+	var/amt_to_death = health - health_threshold_dead
+	adjustBruteLoss(amt_to_death - 5)
+	updatehealth()
 
 /mob/living/carbon/xenomorph/prepare_huds()
 	..()
@@ -877,8 +968,12 @@
 
 // Transfer any observing players over to the xeno's new body (`target`) on evolve/de-evolve.
 /mob/living/carbon/xenomorph/transfer_observers_to(atom/target)
+	if(!istype(target) || target == src || !get_turf(target))
+		return
+
+	. = ..()
+
 	for(var/mob/dead/observer/observer as anything in observers)
-		observer.clean_observe_target()
 		observer.do_observe(target)
 
 /mob/living/carbon/xenomorph/check_improved_pointing()
@@ -911,7 +1006,10 @@
 	for(var/trait in new_hive.hive_inherited_traits)
 		ADD_TRAIT(src, trait, TRAIT_SOURCE_HIVE)
 
-	if(new_hivenumber == XENO_HIVE_FORSAKEN)
+	if(!QDELETED(organ))
+		organ.hivenumber = new_hivenumber
+
+	if(new_hive.see_humans_on_tacmap)
 		update_minimap_see_humans()
 
 	generate_name()
@@ -964,6 +1062,8 @@
 	if(hive)
 		new_max_health += hive.hive_stat_modifier_flat["health"]
 		new_max_health *= hive.hive_stat_modifier_multiplier["health"]
+	if(isnull(organ) && !isnull(caste.organ_type))
+		new_max_health *= 0.5
 	if(new_max_health == maxHealth)
 		return
 	var/currentHealthRatio = 1
@@ -975,16 +1075,17 @@
 		health = maxHealth
 
 /mob/living/carbon/xenomorph/proc/recalculate_plasma()
-	var/new_plasma_max = (plasmapool_modifier * caste.plasma_max) + add_plasma
-	if(!plasma_max && new_plasma_max <= 0)
-		return
+	var/new_plasma_max = max(caste.plasma_max + plasmapool_modifier, 0)
 
 	plasma_gain = plasmagain_modifier + caste.plasma_gain
 	if(hive)
-		new_plasma_max += hive.hive_stat_modifier_flat["plasmapool"]
+		if(new_plasma_max) // Don't have a hive grant additive plasma to a xeno with no plasma
+			new_plasma_max += hive.hive_stat_modifier_flat["plasmapool"]
 		new_plasma_max *= hive.hive_stat_modifier_multiplier["plasmapool"]
 		plasma_gain += hive.hive_stat_modifier_flat["plasmagain"]
 		plasma_gain *= hive.hive_stat_modifier_multiplier["plasmagain"]
+	if(isnull(organ) && !isnull(caste.organ_type))
+		new_plasma_max *= 0.5
 	if(new_plasma_max == plasma_max)
 		return
 
@@ -1082,11 +1183,11 @@
 	// Also recalculate received pheros now
 	for(var/capped_aura in received_phero_caps)
 		switch(capped_aura)
-			if("frenzy")
+			if(XENO_PHERO_FRENZY)
 				frenzy_new = min(frenzy_new, received_phero_caps[capped_aura])
-			if("warding")
+			if(XENO_PHERO_WARDING)
 				warding_new = min(warding_new, received_phero_caps[capped_aura])
-			if("recovery")
+			if(XENO_PHERO_RECOVERY)
 				recovery_new = min(recovery_new, received_phero_caps[capped_aura])
 
 /mob/living/carbon/xenomorph/proc/recalculate_maturation()
@@ -1108,6 +1209,9 @@
 	for(var/datum/action/xeno_action/XA in actions)
 		XA.end_cooldown()
 
+	if(QDELETED(organ))
+		create_xeno_organ()
+
 /mob/living/carbon/xenomorph/resist_fire()
 	adjust_fire_stacks(XENO_FIRE_RESIST_AMOUNT, min_stacks = 0)
 	apply_effect(4, WEAKEN)
@@ -1122,9 +1226,6 @@
 
 	visible_message(SPAN_DANGER("[src] has successfully extinguished themselves!"),
 		SPAN_NOTICE("We extinguish ourselves."), null, 5)
-
-/mob/living/carbon/xenomorph/proc/get_organ_icon()
-	return "heart_t[tier]"
 
 /mob/living/carbon/xenomorph/resist_restraints()
 	if(!legcuffed)
@@ -1145,6 +1246,13 @@
 	drop_inv_item_on_ground(legcuffed)
 
 /mob/living/carbon/xenomorph/IgniteMob(force)
+	// Force xenos out of hiding if something tried to ignite it (like walking over fire)
+	if(layer == XENO_HIDING_LAYER)
+		var/datum/action/xeno_action/onclick/xenohide/hide = get_action(src, /datum/action/xeno_action/onclick/xenohide)
+		if (hide)
+			INVOKE_ASYNC(hide, TYPE_PROC_REF(/datum/action/xeno_action/onclick/xenohide, use_ability))
+			visible_message(SPAN_DANGER("[src] is forced out of hiding by the flames!"), SPAN_DANGER("We are forced out of hiding by the flames!"))
+
 	var/penetrating = fire_reagent?.fire_penetrating && !(fire_immunity & FIRE_IMMUNITY_IGNORE_PEN)
 	if(!force && !penetrating)
 		if((fire_immunity & FIRE_IMMUNITY_NO_IGNITE) || HAS_TRAIT(src, TRAIT_ABILITY_BURROWED))
@@ -1207,7 +1315,11 @@
 	if (mob_size != MOB_SIZE_SMALL)
 		return FALSE
 
-	var/move_dir = get_dir(src, loc)
+	var/move_dir = get_dir(src, current_structure)
+	for(var/atom/movable/atom in get_turf(src))
+		if(atom != current_structure && atom.density && atom.BlockedExitDirs(src, move_dir))
+			to_chat(src, SPAN_WARNING("[atom] prevents us from squeezing under [current_structure]!"))
+			return FALSE
 	for(var/atom/movable/atom in get_turf(current_structure))
 		if(atom != current_structure && atom.density && atom.BlockedPassDirs(src, move_dir))
 			to_chat(src, SPAN_WARNING("[atom] prevents us from squeezing under [current_structure]!"))
@@ -1271,36 +1383,23 @@
 
 /mob/living/carbon/xenomorph/proc/get_throw_range(obj/item/I)
 	return 1
-/**
- * Checks if user can mount src
- *
- * Arguments:
- * * user - The mob trying to mount
- * * target_mounting - Is the target initiating the mounting process?
- */
-/mob/living/carbon/xenomorph/proc/can_mount(mob/living/user, target_mounting = FALSE)
+
+/mob/living/carbon/xenomorph/can_mount(mob/living/user, target_mounting = FALSE)
 	return FALSE
 
-/**
- * Handles the target trying to ride src
- *
- * Arguments:
- * * target - The mob being put on the back
- * * target_mounting - Is the target initiating the mounting process?
- */
-/mob/living/carbon/xenomorph/proc/carry_target(mob/living/carbon/target, target_mounting = FALSE)
+/mob/living/carbon/xenomorph/carry_target(mob/living/carbon/target, target_mounting = FALSE)
 	if(!ismob(target))
 		return
 	if(target.is_mob_incapacitated())
 		if(target_mounting)
 			to_chat(target, SPAN_XENOWARNING("You cannot mount [src]!"))
 			return
-		to_chat(src, SPAN_XENOWARNING("[target] cannot mount you!"))
+		to_chat(src, SPAN_XENOWARNING("[target] cannot mount us!"))
 		return
-	visible_message(SPAN_NOTICE("[target_mounting ? "[target] starts to mount [src]" : "[src] starts hoisting [target] onto [p_their()] back..."]"),
-	SPAN_NOTICE("[target_mounting ? "[target] starts to mount on your back" : "You start to lift [target] onto your back..."]"))
+	visible_message(SPAN_NOTICE("[target_mounting ? "[target] starts to mount [src]..." : "[src] starts hoisting [target] onto [p_their()] back..."]"),
+	SPAN_NOTICE("[target_mounting ? "[target] starts to mount on our back..." : "We start to lift [target] onto our back..."]"))
 	if(!do_after(target_mounting ? target : src, 5 SECONDS, NONE, BUSY_ICON_HOSTILE, target_mounting ? src : target))
-		visible_message(SPAN_WARNING("[target_mounting ? "[target] fails to mount on [src]" : "[src] fails to carry [target]!"]"))
+		visible_message(SPAN_WARNING("[target_mounting ? "[target] fails to mount on [src]!" : "[src] fails to carry [target]!"]"))
 		return
 	//Second check to make sure they're still valid to be carried
 	if(target.is_mob_incapacitated())
@@ -1311,6 +1410,3 @@
 	. = ..()
 	if(isxeno(user))
 		return
-	if(!can_mount(user, TRUE))
-		return
-	INVOKE_ASYNC(src, PROC_REF(carry_target), dropping, TRUE) // target_mounting is always true, the runner should never be buckling someone to itself (unless someone wants to make it happen)

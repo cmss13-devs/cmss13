@@ -8,8 +8,8 @@
 	icon = 'icons/obj/items/weapons/guns/ammo_by_faction/USCM/machineguns.dmi'
 	w_class = SIZE_MEDIUM
 	icon_state = "m56d_drum"
-	flags_magazine = NO_FLAGS //can't be refilled or emptied by hand
 	caliber = "10x28mm"
+	flags_magazine = AMMUNITION_REFILLABLE|AMMUNITION_SLAP_TRANSFER
 	max_rounds = 700
 	default_ammo = /datum/ammo/bullet/machinegun
 	gun_type = null
@@ -47,7 +47,7 @@
 	item_icons = list(
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/guns_by_type/machineguns.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/machineguns_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/machineguns_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/machineguns_righthand.dmi',
 	)
 	pixel_x = -8
 	hud_offset = -8
@@ -146,7 +146,7 @@
 	var/turf/T = get_turf(usr)
 	if(istype(T, /turf/open))
 		var/turf/open/floor = T
-		if(!floor.allow_construction)
+		if(!floor.allow_construction || !floor.validate_deployment(TURF_DEPLOYABLE_GUN))
 			to_chat(user, SPAN_WARNING("You cannot install \the [src] here, find a more secure surface!"))
 			return FALSE
 	var/fail = FALSE
@@ -231,7 +231,7 @@
 	item_icons = list(
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/guns_by_type/machineguns.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/machineguns_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/machineguns_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/machineguns_righthand.dmi',
 	)
 
 /// Causes the tripod to unfold
@@ -250,7 +250,7 @@
 	var/turf/T = get_turf(user)
 	if(istype(T, /turf/open))
 		var/turf/open/floor = T
-		if(!floor.allow_construction)
+		if(!floor.allow_construction || !floor.validate_deployment(TURF_DEPLOYABLE_GUN))
 			to_chat(user, SPAN_WARNING("You cannot install \the [src] here, find a more secure surface!"))
 			return FALSE
 	var/fail = FALSE
@@ -532,6 +532,7 @@
 	unslashable = TRUE
 	unacidable = TRUE //stop the xeno me(l)ta.
 	density = TRUE
+	needs_power = FALSE
 	layer = ABOVE_MOB_LAYER //no hiding the hmg beind corpse
 	use_power = USE_POWER_NONE
 	projectile_coverage = PROJECTILE_COVERAGE_LOW
@@ -622,7 +623,7 @@
 	..()
 
 /obj/structure/machinery/m56d_hmg/BlockedPassDirs(atom/movable/mover, target_turf)
-	if(istype(mover, /obj/item) && mover.throwing)
+	if(istype(mover, /obj/item) && HAS_TRAIT(mover, TRAIT_LAUNCHED))
 		return FALSE
 	else
 		return ..()
@@ -635,7 +636,7 @@
 	if(gun_has_gamemode_skin)
 		select_gamemode_skin()
 	update_icon()
-	AddComponent(/datum/component/automatedfire/autofire, fire_delay, burst_fire_delay, burst_amount, gun_firemode, autofire_slow_mult, CALLBACK(src, PROC_REF(set_burst_firing)), CALLBACK(src, PROC_REF(reset_fire)), CALLBACK(src, PROC_REF(try_fire)), CALLBACK(src, PROC_REF(display_ammo)))
+	AddComponent(/datum/component/automatedfire/autofire, fire_delay, burst_fire_delay, burst_amount, gun_firemode, autofire_slow_mult, CALLBACK(src, PROC_REF(set_burst_firing)), CALLBACK(src, PROC_REF(reset_fire)), CALLBACK(src, PROC_REF(try_fire)))
 
 /obj/structure/machinery/m56d_hmg/proc/select_gamemode_skin()
 	switch(SSmapping.configs[GROUND_MAP].camouflage_type)
@@ -971,8 +972,8 @@
 		return
 	if(ishuman(user))
 		var/mob/living/carbon/human/human = user
-		if(!human.allow_gun_usage)
-			to_chat(user, SPAN_WARNING("You aren't allowed to use firearms!"))
+		if(HAS_TRAIT(human, TRAIT_HUMAN_DISABLE_GUNS))
+			to_chat(user, SPAN_WARNING("You can't use this!"))
 			return
 		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))
 			to_chat(human, SPAN_WARNING("You will not break the ceasefire by doing that!"))
@@ -1305,8 +1306,15 @@
 	var/obj/structure/dropship_equipment/mg_holder/deployment_system
 	gun_has_gamemode_skin = FALSE
 
+
+/obj/structure/machinery/m56d_hmg/mg_turret/dropship/update_health(damage, pass_forward = FALSE)
+	pass_forward = !pass_forward
+	if(pass_forward)
+		deployment_system.update_health(damage, pass_forward)
+	. = ..()
+
 /obj/structure/machinery/m56d_hmg/mg_turret/dropship/Destroy()
 	if(deployment_system)
 		deployment_system.deployed_mg = null
 		deployment_system = null
-	return ..()
+	. = ..()

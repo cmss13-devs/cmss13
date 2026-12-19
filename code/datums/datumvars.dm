@@ -19,6 +19,8 @@
 /datum/proc/vv_edit_var(var_name, var_value)
 	if(var_name == NAMEOF(src, vars))
 		return FALSE
+	if(!can_vv_modify())
+		return FALSE
 	vars[var_name] = var_value
 	datum_flags |= DF_VAR_EDITED
 	return TRUE
@@ -47,7 +49,7 @@
 //href_list is a reference, modifying it in these procs WILL change the rest of the proc in topic.dm of admin/view_variables!
 //This proc is for "high level" actions like admin heal/set species/etc/etc. The low level debugging things should go in admin/view_variables/topic_basic.dm incase this runtimes.
 /datum/proc/vv_do_topic(list/href_list)
-	if(!usr || !usr.client || !usr.client.admin_holder || !check_rights(NONE))
+	if(!usr || !usr.client || !usr.client.admin_holder || !check_rights(R_VAREDIT))
 		return FALSE //This is VV, not to be called by anything else.
 	if(SEND_SIGNAL(src, COMSIG_VV_TOPIC, usr, href_list) & COMPONENT_VV_HANDLED)
 		return FALSE
@@ -62,7 +64,7 @@
 			to_chat(usr, "This can only be done to instances of type /obj, /mob and /turf.")
 			return
 
-		cell_explosion(A, 150, 100, , create_cause_data("divine intervention"))
+		cell_explosion(A, 150, 100, explosion_cause_data=create_cause_data("divine intervention"))
 		message_admins("[key_name(src, TRUE)] has exploded [A]!")
 	if(href_list[VV_HK_EMPULSE])
 		if(!check_rights(R_DEBUG))

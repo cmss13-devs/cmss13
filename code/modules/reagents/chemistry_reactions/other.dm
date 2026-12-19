@@ -533,7 +533,7 @@
 	name = "Anti-Neurotoxin"
 	id = "antineurotoxin"
 	result = "antineurotoxin"
-	required_reagents = list("neurotoxinplasma" = 1, "anti_toxin" = 1)
+	required_reagents = list("neurotoxinplasma" = 1, "royalplasma" = 1, "anti_toxin" = 1)
 	result_amount = 1
 
 /datum/chemical_reaction/eggplasma
@@ -541,4 +541,11 @@
 	id = "eggplasma"
 	result = "eggplasma"
 	required_reagents = list("blood" = 10, "eggplasma" = 1)
+	result_amount = 2
+
+/datum/chemical_reaction/saccharin
+	name = "Saccharin"
+	id = "saccharin"
+	result = "saccharin"
+	required_reagents = list("sulphuric acid" = 1, "ammonia" = 1, "chlorine" = 1, "oxygen" = 1)
 	result_amount = 2

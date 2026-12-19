@@ -6,7 +6,7 @@
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
-		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi'
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 	)
 	item_state = "utility"
 	flags_equip_slot = SLOT_WAIST
@@ -60,7 +60,7 @@
 	item_state = "champion"
 	icon = 'icons/obj/items/clothing/belts/misc.dmi'
 	item_icons = list(
-		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/misc.dmi'
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/misc.dmi',
 	)
 	storage_slots = 1
 	can_hold = list(/obj/item/clothing/mask/luchador)
@@ -98,12 +98,14 @@
 		/obj/item/explosive/plastic,
 		/obj/item/device/lightreplacer,
 		/obj/item/device/defibrillator/synthetic,
+		/obj/item/stack/sandbags_empty,
+		/obj/item/device/sentry_computer,
 	)
 	bypass_w_limit = list(
 		/obj/item/tool/shovel/etool,
 		/obj/item/device/lightreplacer,
 	)
-	storage_slots = 10
+	storage_slots = 12
 
 /obj/item/storage/belt/utility/full/fill_preset_inventory()
 	new /obj/item/tool/screwdriver(src)
@@ -244,7 +246,7 @@
 	item_state = "medicbag"
 	icon = 'icons/obj/items/clothing/belts/belts_by_map/jungle.dmi'
 	item_icons = list(
-		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi'
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi',
 	)
 	storage_slots = 21 //can hold 3 "rows" of very limited medical equipment, but it *should* give a decent boost to squad medics.
 	max_storage_space = 42
@@ -328,7 +330,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/snow.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
@@ -341,11 +343,11 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/WY.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	item_state_slots = list(
 		WEAR_L_HAND = "medicbag",
-		WEAR_R_HAND = "medicbag"
+		WEAR_R_HAND = "medicbag",
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
@@ -424,7 +426,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
@@ -556,11 +558,11 @@
 	item_state = "security"//Could likely use a better one.
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	item_state_slots = list(
 		WEAR_L_HAND = "marinebelt",
-		WEAR_R_HAND = "marinebelt"
+		WEAR_R_HAND = "marinebelt",
 	)
 	storage_slots = 7
 	max_w_class = SIZE_MEDIUM
@@ -716,7 +718,7 @@
 	item_state = "marinebelt"
 	icon = 'icons/obj/items/clothing/belts/belts_by_map/jungle.dmi'
 	item_icons = list(
-		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi'
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi',
 	)
 	w_class = SIZE_LARGE
 	storage_slots = 5
@@ -808,6 +810,10 @@
 	for(var/i = 1 to storage_slots)
 		new /obj/item/ammo_magazine/rifle/m16/ap (src)
 
+/obj/item/storage/belt/marine/m20a/fill_preset_inventory()
+	for(var/i = 1 to storage_slots)
+		new /obj/item/ammo_magazine/rifle/m20a
+
 /obj/item/storage/belt/marine/mar40/fill_preset_inventory() // Mar40
 	for(var/i = 1 to storage_slots)
 		new /obj/item/ammo_magazine/rifle/mar40 (src)
@@ -891,7 +897,8 @@
 	)
 	item_state_slots = list(
 		WEAR_L_HAND = "utility",
-		WEAR_R_HAND = "utility")
+		WEAR_R_HAND = "utility",
+		)
 	storage_slots = 8
 	max_storage_space = 8
 	can_hold = list(
@@ -910,7 +917,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
@@ -939,13 +946,13 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/WY.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 	item_state_slots = list(
 		WEAR_WAIST = "wy_ammobelt",
 		WEAR_L_HAND = "marinebelt",
-		WEAR_R_HAND = "marinebelt"
+		WEAR_R_HAND = "marinebelt",
 	)
 
 /obj/item/storage/belt/marine/wy/m39_pmc/fill_preset_inventory()
@@ -973,11 +980,11 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	item_state_slots = list(
 		WEAR_L_HAND = "marinebelt",
-		WEAR_R_HAND = "marinebelt"
+		WEAR_R_HAND = "marinebelt",
 	)
 	storage_slots = 7
 	max_w_class = SIZE_LARGE
@@ -1003,7 +1010,7 @@
 	item_state = "marinebelt"
 	icon = 'icons/obj/items/clothing/belts/belts_by_map/jungle.dmi'
 	item_icons = list(
-		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi'
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi',
 	)
 	w_class = SIZE_LARGE
 	storage_slots = 14 // Make it FLUSH with the UI. *scream
@@ -1053,7 +1060,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/snow.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
@@ -1094,7 +1101,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/misc.dmi',
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/misc.dmi',
-		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/misc.dmi'
+		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/misc.dmi',
 	)
 	flags_equip_slot = SLOT_WAIST|SLOT_BACK
 	storage_slots = null
@@ -1104,7 +1111,7 @@
 	item_state_slots = list(
 		WEAR_J_STORE = "van_bandolier_10",
 		WEAR_BACK = "van_bandolier_10",
-		WEAR_WAIST = "van_bandolier_10"
+		WEAR_WAIST = "van_bandolier_10",
 	)
 	skip_fullness_overlays = TRUE
 
@@ -1183,7 +1190,7 @@
 	item_state = "marinebelt" // aslo temp, maybe somebody update these icons with better ones?
 	icon = 'icons/obj/items/clothing/belts/belts_by_map/jungle.dmi'
 	item_icons = list(
-		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi'
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi',
 	)
 	w_class = SIZE_LARGE
 	storage_slots = 12
@@ -1248,18 +1255,17 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	item_state_slots = list(
 		WEAR_L_HAND = "marinebelt",
-		WEAR_R_HAND = "marinebelt"
+		WEAR_R_HAND = "marinebelt",
 	)
 	w_class = SIZE_LARGE
 	storage_slots = 12
 	max_w_class = SIZE_MEDIUM
 	max_storage_space = 24
 	can_hold = list(/obj/item/explosive/grenade)
-
 
 /obj/item/storage/belt/grenade/full/fill_preset_inventory()
 	new /obj/item/explosive/grenade/incendiary(src)
@@ -1272,7 +1278,7 @@
 	new /obj/item/explosive/grenade/high_explosive/airburst(src)
 
 /obj/item/storage/belt/grenade/attackby(obj/item/W, mob/user)
-	if(istype(W, /obj/item/storage/box/nade_box) || istype(W, /obj/item/storage/backpack/marine/grenadepack))
+	if(istype(W, /obj/item/storage/box/nade_box) || istype(W, /obj/item/storage/backpack/marine/grenadepack) || istype(W, /obj/item/storage/box/packet) || istype(W, /obj/item/storage/belt/grenade))
 		dump_into(W,user)
 	else
 		return ..()
@@ -1320,7 +1326,8 @@
 	item_state = "grenadebelt"
 	item_state_slots = list(
 		WEAR_L_HAND = "s_marinebelt",
-		WEAR_R_HAND = "s_marinebelt")
+		WEAR_R_HAND = "s_marinebelt",
+		)
 	w_class = SIZE_LARGE
 	storage_slots = 12
 	max_w_class = SIZE_MEDIUM
@@ -1337,12 +1344,6 @@
 	new /obj/item/explosive/grenade/high_explosive/upp(src)
 	new /obj/item/explosive/grenade/high_explosive/upp(src)
 
-/obj/item/storage/belt/grenade/upp/attackby(obj/item/attacked_item, mob/user)
-	if(istype(attacked_item, /obj/item/storage/box/nade_box) || istype(attacked_item, /obj/item/storage/backpack/marine/grenadepack))
-		dump_into(attacked_item, user)
-	else
-		return ..()
-
 ////////////////////////////// GUN BELTS /////////////////////////////////////
 
 /obj/item/storage/belt/gun
@@ -1352,7 +1353,7 @@
 	item_state = "marinebelt" //see post_skin_selection() - this is used for inhand states, the belt sprites use the same filename as the icon state.
 	icon = 'icons/obj/items/clothing/belts/belts_by_map/jungle.dmi'
 	item_icons = list(
-		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi'
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi',
 	)
 	use_sound = null
 	w_class = SIZE_LARGE
@@ -1367,7 +1368,9 @@
 			"underlay_sprite" = null,
 			"underlay_transform" = null,
 			"icon_x" = 0,
-			"icon_y" = 0))
+			"icon_y" = 0,
+			),
+		)
 
 	var/list/holstered_guns = list()
 
@@ -1573,9 +1576,10 @@
 					return
 				for(var/i = 1 to handfuls)
 					if(length(contents) < storage_slots - 1)
-						var/obj/item/ammo_magazine/handful/new_handful = new /obj/item/ammo_magazine/handful
+						var/datum/ammo/ammo_listing = GLOB.ammo_list[ammo_dumping.default_ammo]
+						var/obj/item/ammo_magazine/handful/new_handful = new ammo_listing.handful_type()
 						var/transferred_handfuls = min(ammo_dumping.current_rounds, amount_to_dump)
-						new_handful.generate_handful(ammo_dumping.default_ammo, ammo_dumping.caliber, amount_to_dump, transferred_handfuls, ammo_dumping.gun_type)
+						new_handful.generate_handful(ammo_dumping.default_ammo, ammo_dumping.caliber, transferred_handfuls, ammo_dumping.gun_type)
 						ammo_dumping.current_rounds -= transferred_handfuls
 						handle_item_insertion(new_handful, TRUE,user)
 						update_icon(-transferred_handfuls)
@@ -1593,9 +1597,9 @@
 	can_hold = list(
 		/obj/item/weapon/gun/pistol,
 		/obj/item/ammo_magazine/pistol,
-		/obj/item/ammo_magazine/pistol/heavy,
-		/obj/item/ammo_magazine/pistol/heavy/super,
-		/obj/item/ammo_magazine/pistol/heavy/super/highimpact,
+		/obj/item/ammo_magazine/pistol/deagle,
+		/obj/item/ammo_magazine/pistol/deagle/super,
+		/obj/item/ammo_magazine/pistol/deagle/super/highimpact,
 	)
 	cant_hold = list(
 		/obj/item/weapon/gun/pistol/smart,
@@ -1646,13 +1650,15 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/WY.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -3,
-			"icon_y" = 0))
+			"icon_y" = 0,
+			),
+		)
 
 /obj/item/storage/belt/gun/m4a3/wy/mod88/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/pistol/mod88())
@@ -1720,45 +1726,45 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/snow.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
-/obj/item/storage/belt/gun/m4a3/heavy/fill_preset_inventory()
-	handle_item_insertion(new /obj/item/weapon/gun/pistol/heavy())
-	new /obj/item/ammo_magazine/pistol/heavy(src)
-	new /obj/item/ammo_magazine/pistol/heavy(src)
-	new /obj/item/ammo_magazine/pistol/heavy(src)
-	new /obj/item/ammo_magazine/pistol/heavy(src)
-	new /obj/item/ammo_magazine/pistol/heavy(src)
-	new /obj/item/ammo_magazine/pistol/heavy(src)
+/obj/item/storage/belt/gun/m4a3/deagle/fill_preset_inventory()
+	handle_item_insertion(new /obj/item/weapon/gun/pistol/deagle())
+	new /obj/item/ammo_magazine/pistol/deagle(src)
+	new /obj/item/ammo_magazine/pistol/deagle(src)
+	new /obj/item/ammo_magazine/pistol/deagle(src)
+	new /obj/item/ammo_magazine/pistol/deagle(src)
+	new /obj/item/ammo_magazine/pistol/deagle(src)
+	new /obj/item/ammo_magazine/pistol/deagle(src)
 
-/obj/item/storage/belt/gun/m4a3/heavy/co/fill_preset_inventory()
-	handle_item_insertion(new /obj/item/weapon/gun/pistol/heavy/co())
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact/ap(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact/ap(src)
+/obj/item/storage/belt/gun/m4a3/deagle/co/fill_preset_inventory()
+	handle_item_insertion(new /obj/item/weapon/gun/pistol/deagle/co())
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact/ap(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact/ap(src)
 
-/obj/item/storage/belt/gun/m4a3/heavy/co_golden
+/obj/item/storage/belt/gun/m4a3/deagle/co_golden
 	icon = 'icons/obj/items/clothing/belts/belts_by_map/snow.dmi'
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/snow.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
-/obj/item/storage/belt/gun/m4a3/heavy/co_golden/fill_preset_inventory()
-	handle_item_insertion(new /obj/item/weapon/gun/pistol/heavy/co/gold())
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact/ap(src)
-	new /obj/item/ammo_magazine/pistol/heavy/super/highimpact/ap(src)
+/obj/item/storage/belt/gun/m4a3/deagle/co_golden/fill_preset_inventory()
+	handle_item_insertion(new /obj/item/weapon/gun/pistol/deagle/co/gold())
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact/ap(src)
+	new /obj/item/ammo_magazine/pistol/deagle/super/highimpact/ap(src)
 
 /obj/item/storage/belt/gun/m4a3/highpower/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/pistol/highpower())
@@ -1780,7 +1786,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/snow.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
@@ -1792,12 +1798,12 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	item_state_slots = list(
 		WEAR_WAIST = "combatutility",
 		WEAR_L_HAND = "utility",
-		WEAR_R_HAND = "utility"
+		WEAR_R_HAND = "utility",
 	)
 	storage_slots = 3
 	can_hold = list(
@@ -1820,7 +1826,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	storage_slots = 3
 	max_w_class = 5
@@ -1832,7 +1838,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -11,
-			"icon_y" = -5))
+			"icon_y" = -5,
+			),
+		)
 
 /obj/item/storage/belt/gun/m39/full/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/smg/m39(src))
@@ -1859,6 +1867,77 @@
 	for(var/i = 1 to storage_slots - 1)
 		new /obj/item/ammo_magazine/smg/m39/ap(src)
 
+/obj/item/storage/belt/gun/combat_rig
+	name = "\improper M276 pattern combat sidearm rig"
+	desc = "The M276 is the standard load-bearing equipment of the USCM. It consists of a modular belt with various clips. This version has a holster assembly that allows one to carry the most common pistols. It also contains side pouches that can store most pistol and rifle magazines."
+	icon_state = "mag_holster"
+	storage_slots = 6 // 3 rifle mags + 2 pistol mags + 1 sidearm. Handfuls aren't counted towards limit but occupy slot.
+	holster_slots = list(
+		"1" = list(
+			"icon_x" = 5,
+			"icon_y" = -2,
+			),
+		)
+	can_hold = list(
+		//sidearms,
+		/obj/item/weapon/gun/flare,
+		/obj/item/weapon/gun/pistol,
+		/obj/item/weapon/gun/revolver,
+		//sidearm ammo,
+		/obj/item/ammo_magazine/pistol,
+		/obj/item/ammo_magazine/revolver,
+		//longarm ammo,
+		/obj/item/ammo_magazine/rifle,
+		/obj/item/ammo_magazine/smg,
+		/obj/item/ammo_magazine/sniper,
+		//Handfuls,
+		/obj/item/ammo_magazine/handful,
+	)
+	flags_atom = FPRINT // has gamemode skin
+
+	var/rifle_mags = 0
+	var/pistol_mags = 0
+
+/obj/item/storage/belt/gun/combat_rig/Destroy()
+	rifle_mags = 0
+	pistol_mags = 0
+	. = ..()
+
+/obj/item/storage/belt/gun/combat_rig/can_be_inserted(obj/item/inserted_item, mob/user, stop_messages = FALSE)
+	. = ..()
+	if(!.)
+		return
+
+	if(is_type_in_list(inserted_item, GLOB.sidearm_ammo))
+		if(pistol_mags >= 2)
+			if(!stop_messages)
+				to_chat(user, SPAN_WARNING("[src] can't hold more sidearm magazines."))
+			return FALSE
+		return TRUE
+
+	if(is_type_in_list(inserted_item, GLOB.longarm_ammo))
+		if(rifle_mags >= 3)
+			if(!stop_messages)
+				to_chat(user, SPAN_WARNING("[src] can't hold more longarm magazines."))
+			return FALSE
+		return TRUE
+
+/obj/item/storage/belt/gun/combat_rig/_item_insertion(obj/item/inserted_item, prevent_warning = 0, mob/user)
+	if(is_type_in_list(inserted_item, GLOB.sidearm_ammo))
+		pistol_mags++
+	else if(is_type_in_list(inserted_item, GLOB.longarm_ammo))
+		rifle_mags++
+
+	..()
+
+/obj/item/storage/belt/gun/combat_rig/_item_removal(obj/item/inserted_item, atom/new_location)
+	if(is_type_in_list(inserted_item, GLOB.sidearm_ammo))
+		pistol_mags = max(pistol_mags - 1, 0)
+	else if(is_type_in_list(inserted_item, GLOB.longarm_ammo))
+		rifle_mags = max(rifle_mags - 1, 0)
+
+	..()
+
 /obj/item/storage/belt/gun/m10
 	name = "\improper M276 pattern M10 holster rig"
 	desc = "Special issue variant of the M276 - designed exclusively to securely hold an M10 Auto Pistol and three spare magazines, allowing quick access in close-quarters situations. Ideal for defending against boarding threats, this belt supports rapid deployment of high-rate sidearms while maintaining stability in zero-G environments."
@@ -1874,7 +1953,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -11,
-			"icon_y" = -4))
+			"icon_y" = -4,
+			),
+		)
 
 /obj/item/storage/belt/gun/m10/full/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/pistol/m10(src))
@@ -1909,7 +1990,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = 10,
-			"icon_y" = -1))
+			"icon_y" = -1,
+			),
+		)
 
 	//Keep a track of how many magazines are inside the belt.
 	var/magazines = 0
@@ -1948,7 +2031,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/snow.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
@@ -1974,7 +2057,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -1,
-			"icon_y" = -3))
+			"icon_y" = -3,
+			),
+		)
 
 /obj/item/storage/belt/gun/m44/full/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/revolver/m44())
@@ -2008,7 +2093,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 	storage_slots = 6
@@ -2019,7 +2104,8 @@
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 	holster_slots = list(
 		"1" = list("icon_x" = -9, "icon_y" = -3),
-		"2" = list("icon_x" = 9, "icon_y" = -3))
+		"2" = list("icon_x" = 9, "icon_y" = -3),
+		)
 	skip_fullness_overlays = TRUE
 
 /obj/item/storage/belt/gun/m44/gunslinger/Initialize()
@@ -2033,6 +2119,39 @@
 	handle_item_insertion(new /obj/item/weapon/gun/revolver/m44())
 	for(var/i = 1 to storage_slots - 2)
 		new /obj/item/ammo_magazine/revolver/marksman(src)
+
+/obj/item/storage/belt/gun/m4a3/vp78m6/dual_holster
+	name = "\improper M278 Pattern weapon harness"
+	desc = "A well-oiled leather harness with two hip-mounted holsters for large handguns. Has some extra pouches for mags right where you'd need 'em."
+	icon_state = "dual_holster"
+	icon = 'icons/obj/items/clothing/belts/belts.dmi'
+	item_icons = list(
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
+		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
+	)
+	flags_atom = FPRINT|NO_GAMEMODE_SKIN
+	storage_slots = 8
+	can_hold = list(
+		/obj/item/weapon/gun/pistol/vp78/vp78m6,
+		/obj/item/ammo_magazine/pistol/vp78,
+	)
+	holster_slots = list(
+		"1" = list("icon_x" = 0, "icon_y" = 0),
+		"2" = list("icon_x" = 0, "icon_y" = 0),
+	)
+	skip_fullness_overlays = TRUE
+
+/obj/item/storage/belt/gun/m4a3/vp78m6/dual_holster/Initialize()
+	var/matrix/second_gun_transform = matrix()
+	second_gun_transform.Scale(-1, 1)
+	holster_slots["2"]["underlay_transform"] = second_gun_transform
+	. = ..()
+
+/obj/item/storage/belt/gun/m4a3/vp78m6/dual_holster/full/fill_preset_inventory()
+	handle_item_insertion(new /obj/item/weapon/gun/pistol/vp78/vp78m6())
+	handle_item_insertion(new /obj/item/weapon/gun/pistol/vp78/vp78m6())
+	for(var/i = 1 to storage_slots - 2)
+		new /obj/item/ammo_magazine/pistol/vp78(src)
 
 /obj/item/storage/belt/gun/m44/lever_action
 	name = "\improper M276 pattern 45-70 revolver rig"
@@ -2051,7 +2170,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = 10,
-			"icon_y" = 3))
+			"icon_y" = 3,
+			),
+		)
 
 /obj/item/storage/belt/gun/m44/lever_action/attackby(obj/item/W, mob/user)
 	if(istype(W, /obj/item/ammo_magazine/lever_action))
@@ -2101,7 +2222,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/snow.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	storage_slots = 7
 	max_w_class = SIZE_MEDIUM
@@ -2109,11 +2230,14 @@
 		/obj/item/weapon/gun/revolver/mateba,
 		/obj/item/ammo_magazine/revolver/mateba/highimpact,
 		/obj/item/ammo_magazine/revolver/mateba,
+		/obj/item/ammo_magazine/handful/revolver,
 	)
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -1,
-			"icon_y" = -3))
+			"icon_y" = -3,
+			),
+		)
 
 /obj/item/storage/belt/gun/mateba/full/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/revolver/mateba/impact())
@@ -2173,7 +2297,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 
@@ -2234,7 +2358,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 
@@ -2267,7 +2391,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 
@@ -2306,7 +2430,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 
@@ -2328,7 +2452,7 @@
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	storage_slots = 7
 	can_hold = list(
@@ -2363,6 +2487,11 @@
 	handle_item_insertion(new /obj/item/weapon/gun/pistol/t73/leader())
 	for(var/i = 1 to storage_slots - 1)
 		new /obj/item/ammo_magazine/pistol/t73_impact(src)
+
+/obj/item/storage/belt/gun/type47/t73/leader/standard/fill_preset_inventory()
+	handle_item_insertion(new /obj/item/weapon/gun/pistol/t73/leader/standard())
+	for(var/i = 1 to storage_slots - 1)
+		new /obj/item/ammo_magazine/pistol/t73(src)
 
 /obj/item/storage/belt/gun/type47/revolver/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/revolver/upp())
@@ -2399,7 +2528,8 @@
 		/obj/item/ammo_magazine/rifle/m4ra/rubber,
 		/obj/item/ammo_magazine/smg/m39/rubber,
 		/obj/item/ammo_magazine/pistol/rubber,
-		/obj/item/ammo_magazine/pistol/mod88/rubber) //Ivan doesn't bring children's ammo.
+		/obj/item/ammo_magazine/pistol/mod88/rubber, //Ivan doesn't bring children's ammo.
+		)
 
 	var/list/bad_guns = list(
 		/obj/item/weapon/gun/pistol/m4a3/training,
@@ -2426,7 +2556,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -5,
-			"icon_y" = -2))
+			"icon_y" = -2,
+			),
+		)
 	can_hold = list(
 		/obj/item/weapon/gun/pistol/smart,
 		/obj/item/ammo_magazine/pistol/smart,
@@ -2452,7 +2584,7 @@
 	icon = 'icons/obj/items/clothing/belts/belts.dmi'
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 	can_hold = list(
@@ -2462,7 +2594,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -1,
-			"icon_y" = -3))
+			"icon_y" = -3,
+			),
+		)
 
 /obj/item/storage/belt/gun/flaregun/dump_into(obj/item/storage/origin_storage, mob/user)
 
@@ -2508,7 +2642,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi',
 	)
 	storage_slots = 7
 	can_hold = list(
@@ -2519,7 +2653,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -1,
-			"icon_y" = -3))
+			"icon_y" = -3,
+			),
+		)
 
 /obj/item/storage/belt/gun/webley/full/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/revolver/m44/custom/webley())
@@ -2535,7 +2671,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/TWE.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	storage_slots = 8
 	can_hold = list(
@@ -2548,7 +2684,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -1,
-			"icon_y" = -3))
+			"icon_y" = -3,
+			),
+		)
 
 /obj/item/storage/belt/gun/iasf_para_belt/full/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/revolver/m44/custom/webley/IASF_webley())
@@ -2578,7 +2716,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = 5,
-			"icon_y" = -2))
+			"icon_y" = -2,
+			),
+		)
 	can_hold = list(
 		/obj/item/device/flashlight/flare,
 		/obj/item/weapon/gun/flare,
@@ -2601,7 +2741,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/snow.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 
@@ -2627,7 +2767,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/WY.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 	can_hold = list(
@@ -2656,7 +2796,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/WY.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 	can_hold = list(
@@ -2684,7 +2824,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_map/jungle.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 	can_hold = list(
@@ -2724,9 +2864,9 @@
 			new /obj/item/ammo_magazine/pistol/t73(src)
 			new /obj/item/ammo_magazine/pistol/t73(src)
 		if(5)
-			handle_item_insertion(new /obj/item/weapon/gun/pistol/heavy())
-			new /obj/item/ammo_magazine/pistol/heavy(src)
-			new /obj/item/ammo_magazine/pistol/heavy(src)
+			handle_item_insertion(new /obj/item/weapon/gun/pistol/deagle())
+			new /obj/item/ammo_magazine/pistol/deagle(src)
+			new /obj/item/ammo_magazine/pistol/deagle(src)
 	new /obj/item/ammo_magazine/smartgun/rusty(src)
 	new /obj/item/ammo_magazine/smartgun/rusty(src)
 
@@ -2755,12 +2895,12 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	item_state_slots = list(
 		WEAR_WAIST = "combatutility",
 		WEAR_L_HAND = "utility",
-		WEAR_R_HAND = "utility"
+		WEAR_R_HAND = "utility",
 	)
 	can_hold = list(
 		/obj/item/weapon/gun/pistol,
@@ -2800,7 +2940,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -9,
-			"icon_y" = -6))
+			"icon_y" = -6,
+			),
+		)
 
 
 /obj/item/storage/belt/gun/utility/full/fill_preset_inventory()
@@ -2820,7 +2962,7 @@
 	item_state = "tankbelt"
 	item_state_slots = list(
 		WEAR_L_HAND = "utility",
-		WEAR_R_HAND = "utility"
+		WEAR_R_HAND = "utility",
 	)
 	storage_slots = 2 //can hold 2 only two large items such as Tank Ammo.
 	max_w_class = SIZE_LARGE
@@ -2848,7 +2990,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/misc.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/snow_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 	flags_equip_slot = SLOT_WAIST
@@ -2885,11 +3027,11 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/TWE.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	item_state_slots = list(
 		WEAR_L_HAND = "upp_belt",
-		WEAR_R_HAND = "upp_belt"
+		WEAR_R_HAND = "upp_belt",
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 
@@ -2917,11 +3059,11 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/TWE.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	item_state_slots = list(
 		WEAR_L_HAND = "upp_belt",
-		WEAR_R_HAND = "upp_belt"
+		WEAR_R_HAND = "upp_belt",
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 
@@ -2969,7 +3111,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/TWE.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	flags_atom = NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 	storage_slots = 7
@@ -2980,7 +3122,9 @@
 	holster_slots = list(
 		"1" = list(
 			"icon_x" = -1,
-			"icon_y" = -3))
+			"icon_y" = -3,
+			),
+		)
 
 /obj/item/storage/belt/gun/l905/full/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/pistol/vp78())
@@ -3011,7 +3155,7 @@
 	item_icons = list(
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/TWE.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	flags_atom = FPRINT|NO_NAME_OVERRIDE|NO_GAMEMODE_SKIN
 	storage_slots = 7

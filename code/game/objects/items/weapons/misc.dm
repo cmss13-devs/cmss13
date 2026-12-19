@@ -6,7 +6,7 @@
 	icon = 'icons/obj/items/weapons/melee/misc.dmi'
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/misc_weapons_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/misc_weapons_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/misc_weapons_righthand.dmi',
 	)
 	flags_atom = FPRINT|QUICK_DRAWABLE|CONDUCT
 	flags_equip_slot = SLOT_WAIST
@@ -29,13 +29,13 @@
 	item_state = "broken_beer"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items/food_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/food_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/food_righthand.dmi',
 	)
 	hitsound = 'sound/weapons/bladeslice.ogg'
 	attack_verb = list("stabbed", "slashed", "attacked")
 	sharp = IS_SHARP_ITEM_SIMPLE
 	edge = 0
-	var/icon/broken_outline = icon('icons/obj/items/food/drinks.dmi', "broken")
+	var/static/icon/broken_outline = icon('icons/obj/items/food/drinks.dmi', "broken")
 
 /obj/item/weapon/broken_bottle/bullet_act(obj/projectile/P)
 	. = ..()
@@ -62,7 +62,7 @@
 	attack_verb = list("stabbed", "slashed", "attacked")
 	sharp = IS_SHARP_ITEM_SIMPLE
 	edge = 0
-	var/icon/broken_outline = icon('icons/obj/items/food/drinks.dmi', "broken")
+	var/static/icon/broken_outline = icon('icons/obj/items/food/drinks.dmi', "broken")
 
 /obj/item/weapon/broken_glass/bullet_act(obj/projectile/P)
 	. = ..()
@@ -98,7 +98,7 @@
 	inhand_y_dimension = 64
 	item_icons = list(
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/64_weapons_righthand.dmi',
-		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/64_weapons_lefthand.dmi'
+		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/64_weapons_lefthand.dmi',
 	)
 	flags_equip_slot = NO_FLAGS
 	force = MELEE_FORCE_TIER_8
@@ -123,7 +123,7 @@
 	inhand_y_dimension = 64
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/64_weapons_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/64_weapons_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/64_weapons_righthand.dmi',
 	)
 	flags_equip_slot = NO_FLAGS
 	force = MELEE_FORCE_TIER_4
@@ -141,14 +141,14 @@
 	var/javelin_readied = FALSE
 
 /obj/item/weapon/javelin/proc/raise_javelin(mob/user as mob)
-	user.visible_message(SPAN_RED("\The [user] raises the [src]."))
+	user.visible_message(SPAN_RED("\The [user] raises [src]."))
 	javelin_readied = TRUE
 	item_state = "javelin_w"
 	force = MELEE_FORCE_TIER_7
 	throw_range = 6
 
 /obj/item/weapon/javelin/proc/lower_javelin(mob/user as mob)
-	user.visible_message(SPAN_BLUE("\The [user] lowers the [src]."))
+	user.visible_message(SPAN_BLUE("\The [user] lowers [src]."))
 	javelin_readied = FALSE
 	item_state = "javelin"
 	force = MELEE_FORCE_TIER_4

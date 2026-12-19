@@ -9,7 +9,7 @@
 
 // this proc could use refactoring at some point
 /mob/living/carbon/human/attack_alien(mob/living/carbon/xenomorph/attacking_xeno, dam_bonus, unblockable = FALSE)
-	if(attacking_xeno.fortify || HAS_TRAIT(attacking_xeno, TRAIT_ABILITY_BURROWED) || HAS_TRAIT(attacking_xeno, TRAIT_ABILITY_REFLECTIVE_PLATES))
+	if(HAS_TRAIT(attacking_xeno, TRAIT_ABILITY_FORTIFY) || HAS_TRAIT(attacking_xeno, TRAIT_ABILITY_BURROWED) || HAS_TRAIT(attacking_xeno, TRAIT_ABILITY_REFLECTIVE_PLATES))
 		return XENO_NO_DELAY_ACTION
 
 	if(HAS_TRAIT(src, TRAIT_HAULED))
@@ -46,14 +46,14 @@
 		if(INTENT_HARM)
 			if(attacking_xeno.claw_restrained())
 				attacking_xeno.animation_attack_on(src)
-				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] tries to strike [src]"),
+				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] tries to strike [src]!"),
 				SPAN_XENONOTICE("We try to strike [src] but fail due to our restraints!"))
 				return XENO_ATTACK_ACTION
 
 			if(attacking_xeno.can_not_harm(src, check_hive_flags=FALSE)) // We manually check hive_flags later
 				attacking_xeno.animation_attack_on(src)
-				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
-				SPAN_XENONOTICE("We nibble [src]"))
+				attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
+				SPAN_XENONOTICE("We nibble [src]."))
 				return XENO_ATTACK_ACTION
 
 			if(attacking_xeno.behavior_delegate && attacking_xeno.behavior_delegate.handle_slash(src))
@@ -74,18 +74,18 @@
 				if(embryo_allied)
 					if(HAS_TRAIT(src, TRAIT_NESTED))
 						attacking_xeno.animation_attack_on(src)
-						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
+						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
 						SPAN_XENONOTICE("We nibble [src], as it has a sister inside we should not harm."))
 						return XENO_NO_DELAY_ACTION
 					if(!HAS_FLAG(attacking_xeno.hive.hive_flags, XENO_SLASH_INFECTED))
 						attacking_xeno.animation_attack_on(src)
-						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
-						SPAN_XENONOTICE("We nibble [src], as queen forbade slashing of infected hosts!"))
+						attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
+						SPAN_XENONOTICE("We nibble [src], as our queen forbade slashing of infected hosts!"))
 						return XENO_ATTACK_ACTION
 				if(!HAS_FLAG(attacking_xeno.hive.hive_flags, XENO_SLASH_NORMAL))
 					attacking_xeno.animation_attack_on(src)
-					attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]"),
-					SPAN_XENONOTICE("We nibble [src], as queen forbade slashing!"))
+					attacking_xeno.visible_message(SPAN_NOTICE("[attacking_xeno] nibbles [src]."),
+					SPAN_XENONOTICE("We nibble [src], as our queen forbade slashing!"))
 					return XENO_ATTACK_ACTION
 
 			if(!unblockable && check_shields(attacking_xeno.name, get_dir(src, attacking_xeno), custom_response = TRUE)) // Blocking check
@@ -114,7 +114,7 @@
 				SPAN_DANGER("We lunge at [src]!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 				return XENO_ATTACK_ACTION
 
-			attacking_xeno.flick_attack_overlay(src, "slash")
+			attacking_xeno.flick_attack_overlay(src, attacking_xeno.behavior_delegate.get_slash_icon_state())
 			var/obj/limb/affecting
 			affecting = get_limb(rand_zone(attacking_xeno.zone_selected, 70))
 			if(!affecting) //No organ, just get a random one
@@ -206,8 +206,6 @@
 
 			SEND_SIGNAL(attacking_xeno, COMSIG_HUMAN_ALIEN_ATTACK, src)
 
-			updatehealth()
-
 		if(INTENT_DISARM)
 			if(attacking_xeno.legcuffed && isyautja(src))
 				to_chat(attacking_xeno, SPAN_XENODANGER("We don't have the dexterity to tackle the headhunter with that thing on our leg!"))
@@ -216,7 +214,7 @@
 			attacking_xeno.animation_attack_on(src)
 			if(!unblockable && check_shields(attacking_xeno.name, get_dir(src, attacking_xeno), custom_response = TRUE)) // Blocking check
 				attacking_xeno.visible_message(SPAN_DANGER("[attacking_xeno]'s tackle is blocked by [src]'s shield!"),
-				SPAN_DANGER("We tackle is blocked by [src]'s shield!"), null, 5, CHAT_TYPE_XENO_COMBAT)
+				SPAN_DANGER("Our tackle is blocked by [src]'s shield!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 				return XENO_ATTACK_ACTION
 			attacking_xeno.flick_attack_overlay(src, "disarm")
 
@@ -253,7 +251,7 @@
 
 //Every other type of nonhuman mob
 /mob/living/attack_alien(mob/living/carbon/xenomorph/xeno)
-	if(xeno.fortify || HAS_TRAIT(xeno, TRAIT_ABILITY_BURROWED))
+	if(HAS_TRAIT(xeno, TRAIT_ABILITY_FORTIFY) || HAS_TRAIT(xeno, TRAIT_ABILITY_BURROWED))
 		return XENO_NO_DELAY_ACTION
 
 	switch(xeno.a_intent)
@@ -611,7 +609,7 @@
 
 	if(shock(xeno, 70))
 		xeno.visible_message(SPAN_DANGER("ZAP! [xeno] spazzes wildly amongst a smell of burnt ozone."),
-		SPAN_DANGER("ZAP! You twitch and dance like a monkey on hyperzine!"),
+		SPAN_DANGER("ZAP! We twitch and dance like a smallhost hit with neurotoxin!"),
 		SPAN_DANGER("You hear a sharp ZAP and a smell of ozone."))
 		return XENO_NO_DELAY_ACTION //Intended apparently ?
 
@@ -630,7 +628,7 @@
 
 	if(shock(xeno, 70))
 		xeno.visible_message(SPAN_DANGER("ZAP! [xeno] spazzes wildly amongst a smell of burnt ozone."),
-		SPAN_DANGER("ZAP! You twitch and dance like a monkey on hyperzine!"),
+		SPAN_DANGER("ZAP! We twitch and dance like a smallhost hit with neurotoxin!"),
 		SPAN_DANGER("You hear a sharp ZAP and a smell of ozone."))
 
 	health -= 5
@@ -1039,62 +1037,6 @@
 		SPAN_DANGER("We [alien.slash_verb] \the [src]!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 	return XENO_ATTACK_ACTION
 
-/datum/shuttle/ferry/marine/proc/hijack(mob/living/carbon/xenomorph/xeno, shuttle_tag)
-	if(!queen_locked) //we have not hijacked it yet
-		if(world.time < SHUTTLE_LOCK_TIME_LOCK)
-			to_chat(xeno, SPAN_XENODANGER("We can't mobilize the strength to hijack the shuttle yet. Please wait another [time_left_until(SHUTTLE_LOCK_TIME_LOCK, world.time, 1 MINUTES)] minutes before trying again."))
-			return
-
-		var/message
-		if(shuttle_tag == "Ground Transport 1") // CORSAT monorail
-			message = "We have wrested away remote control of the metal crawler! Rejoice!"
-		else
-			message = "We have wrested away remote control of the metal bird! Rejoice!"
-			if(!MODE_HAS_MODIFIER(/datum/gamemode_modifier/lz_weeding))
-				MODE_SET_MODIFIER(/datum/gamemode_modifier/lz_weeding, TRUE)
-
-		to_chat(xeno, SPAN_XENONOTICE("We interact with the machine and disable remote control."))
-		xeno_message(SPAN_XENOANNOUNCE("[message]"),3,xeno.hivenumber)
-		last_locked = world.time
-		if(GLOB.almayer_orbital_cannon)
-			GLOB.almayer_orbital_cannon.is_disabled = TRUE
-			addtimer(CALLBACK(GLOB.almayer_orbital_cannon, TYPE_PROC_REF(/obj/structure/orbital_cannon, enable)), 10 MINUTES, TIMER_UNIQUE)
-		queen_locked = 1
-
-/datum/shuttle/ferry/marine/proc/door_override(mob/living/carbon/xenomorph/xeno, shuttle_tag)
-	if(!door_override)
-		to_chat(xeno, SPAN_XENONOTICE("We override the doors."))
-		xeno_message(SPAN_XENOANNOUNCE("The doors of the metal bird have been overridden! Rejoice!"),3,xeno.hivenumber)
-		last_door_override = world.time
-		door_override = 1
-
-		var/ship_id = "sh_dropship1"
-		if(shuttle_tag == DROPSHIP_NORMANDY)
-			ship_id = "sh_dropship2"
-		if(shuttle_tag == DROPSHIP_SAIPAN)
-			ship_id = "sh_dropship3"
-		if(shuttle_tag == DROPSHIP_MORANA)
-			ship_id = "sh_dropship4"
-		if(shuttle_tag == DROPSHIP_DEVANA)
-			ship_id = "sh_dropship5"
-
-
-		for(var/obj/structure/machinery/door/airlock/dropship_hatch/ship in GLOB.machines)
-			if(ship.id == ship_id)
-				ship.unlock()
-
-		var/obj/structure/machinery/door/airlock/multi_tile/almayer/reardoor
-		switch(ship_id)
-			if("sh_dropship1")
-				for(var/obj/structure/machinery/door/airlock/multi_tile/almayer/dropshiprear/ds1/ship in GLOB.machines)
-					reardoor = ship
-			if("sh_dropship2")
-				for(var/obj/structure/machinery/door/airlock/multi_tile/almayer/dropshiprear/ds2/ship in GLOB.machines)
-					reardoor = ship
-		if(!reardoor)
-			CRASH("Shuttle crashed trying to override invalid rear door with shuttle id [ship_id]")
-		reardoor.unlock()
-
 //APCs.
 /obj/structure/machinery/power/apc/attack_alien(mob/living/carbon/xenomorph/xeno)
 
@@ -1165,13 +1107,13 @@
 	xeno.tail_stab_animation(src, blunt_stab)
 	return TAILSTAB_COOLDOWN_NORMAL
 
-/obj/structure/machinery/colony_floodlight_switch/antre/attack_alien(mob/living/carbon/xenomorph/M)
+/obj/structure/machinery/colony_floodlight_switch/antre/attack_alien(mob/living/carbon/xenomorph/xeno)
 	if(!is_on)
-		to_chat(M, SPAN_WARNING("We stare at the [src] clulessly. It's just some weird metal thing."))
+		to_chat(xeno, SPAN_WARNING("We stare at [src] clulessly. It's just some weird metal thing."))
 		return XENO_NO_DELAY_ACTION
 	if(!damaged)
-		M.animation_attack_on(src)
-		M.visible_message("[M] slashes away at [src]!","We slash and claw at the bright light!", max_distance = 5, message_flags = CHAT_TYPE_XENO_COMBAT)
+		xeno.animation_attack_on(src)
+		xeno.visible_message("[xeno] slashes away at [src]!","We slash and claw at the bright light!", max_distance = 5, message_flags = CHAT_TYPE_XENO_COMBAT)
 		damaged = TRUE
 		alarming = FALSE
 		var/datum/effect_system/spark_spread/sparks = new /datum/effect_system/spark_spread
@@ -1182,7 +1124,7 @@
 		playsound(loc, 'sound/effects/Glasshit.ogg', 25, 1)
 		return XENO_ATTACK_ACTION
 	else
-		to_chat(M, SPAN_WARNING("It's already damaged."))
+		to_chat(xeno, SPAN_WARNING("It's already damaged."))
 		return XENO_NO_DELAY_ACTION
 
 /obj/structure/machinery/colony_floodlight/attack_larva(mob/living/carbon/xenomorph/larva/xeno)
@@ -1267,12 +1209,12 @@
 	if(prob(xeno.melee_damage_upper))
 		playsound(loc, 'sound/effects/metalhit.ogg', 25, 1)
 		xeno.visible_message(SPAN_DANGER("[xeno] smashes [src] with its tail beyond recognition!"),
-		SPAN_DANGER("You enter a frenzy and smash [src] with your tail apart!"), null, 5, CHAT_TYPE_XENO_COMBAT)
+		SPAN_DANGER("We enter a frenzy and smash [src] with our tail apart!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 		malfunction()
 		tip_over()
 	else
 		xeno.visible_message(SPAN_DANGER("[xeno] slashes [src] with its tail!"),
-		SPAN_DANGER("You slash [src] with your tail!"), null, 5, CHAT_TYPE_XENO_COMBAT)
+		SPAN_DANGER("We slash [src] with our tail!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 		playsound(loc, 'sound/effects/metalhit.ogg', 25, 1)
 	xeno.tail_stab_animation(src, blunt_stab)
 	return TAILSTAB_COOLDOWN_NORMAL

@@ -362,14 +362,14 @@ Additionally, weapons that are way too good to put in the basically-flavor black
 	dollar_cost = 10
 	containertype = /obj/structure/largecrate/black_market
 
-/datum/supply_packs/contraband/seized/heavy
+/datum/supply_packs/contraband/seized/deagle
 	name = "Desert Eagle crate (x4 magazines included)"
 	contains = list(
-		/obj/item/weapon/gun/pistol/heavy,
-		/obj/item/ammo_magazine/pistol/heavy,
-		/obj/item/ammo_magazine/pistol/heavy,
-		/obj/item/ammo_magazine/pistol/heavy,
-		/obj/item/ammo_magazine/pistol/heavy,
+		/obj/item/weapon/gun/pistol/deagle,
+		/obj/item/ammo_magazine/pistol/deagle,
+		/obj/item/ammo_magazine/pistol/deagle,
+		/obj/item/ammo_magazine/pistol/deagle,
+		/obj/item/ammo_magazine/pistol/deagle,
 	)
 	dollar_cost = 45
 	containertype = /obj/structure/largecrate/black_market
@@ -418,7 +418,7 @@ Additionally, weapons that are way too good to put in the basically-flavor black
 	containertype = /obj/structure/largecrate/black_market
 
 /datum/supply_packs/contraband/seized/bizon
-	name = "Type 64 Submachinegun (x4 magazines included)"
+	name = "PPZ-49/64 Submachinegun (x4 magazines included)"
 	contains = list(
 		/obj/item/weapon/gun/smg/bizon,
 		/obj/item/ammo_magazine/smg/bizon,
@@ -885,7 +885,7 @@ USCM spare items, miscellaneous gear that's too niche and distant (or restricted
 	containertype = /obj/structure/largecrate/black_market
 
 /datum/supply_packs/contraband/ammo/bizon
-	name = "Magazines box (Type 64, 10x mags)"
+	name = "Magazines box (PPZ-49/64, 10x mags)"
 	dollar_cost = 40
 	contains = list(/obj/item/ammo_box/magazine/type64)
 	containertype = /obj/structure/largecrate/black_market
@@ -1115,6 +1115,18 @@ This is where the RO can reclaim their lost honor and purchase the M44 custom, t
 	dollar_cost = 10
 	containertype = /obj/structure/largecrate/black_market
 
+/datum/supply_packs/contraband/deep_storage/snow_boots
+	name = "Snow Pattern Combat Boots"
+	contains = list(/obj/item/clothing/shoes/marine/snow)
+	dollar_cost = 10
+	containertype = /obj/structure/largecrate/black_market
+
+/datum/supply_packs/contraband/deep_storage/urban_boots
+	name = "Urban Pattern Combat Boots"
+	contains = list(/obj/item/clothing/shoes/marine/urban)
+	dollar_cost = 10
+	containertype = /obj/structure/largecrate/black_market
+
 //Weapons
 
 /datum/supply_packs/contraband/deep_storage/type_replica
@@ -1236,26 +1248,25 @@ Things that don't fit anywhere else. If they're meant for shipside use, they pro
 		if(6 to 10)
 		// Elite recovered gear.
 			var/list/armor_to_pick = list(
-				// Y8 Miner (default)
+				// Y8 Miner - default
 				/obj/item/clothing/under/marine/veteran/mercenary/miner,
 				/obj/item/clothing/suit/storage/marine/veteran/mercenary/miner,
 				/obj/item/clothing/head/helmet/marine/veteran/mercenary/miner,
-				// K12 Ceramic (Heavy-ish)
+				// K12 Ceramic - Heavy-ish
 				/obj/item/clothing/under/marine/veteran/mercenary,
 				/obj/item/clothing/suit/storage/marine/veteran/mercenary,
 				/obj/item/clothing/head/helmet/marine/veteran/mercenary,
-				// Z7 Support (Support)
+				// Z7 Support - Support
 				/obj/item/clothing/under/marine/veteran/mercenary,
 				/obj/item/clothing/suit/storage/marine/veteran/mercenary/support,
-				/obj/item/clothing/head/helmet/marine/veteran/mercenary/support/engineer
-				// You get three random pieces. If you want to complete the set you need to keep rolling the dice!
-			)
+				/obj/item/clothing/head/helmet/marine/veteran/mercenary/support/engineer,
+			) // You get three random pieces. If you want to complete the set you need to keep rolling the dice!
 			for(var/i in 1 to 3)
 				var/picked_type = pick(armor_to_pick)
 				new picked_type(loc)
 			loot_message = SPAN_NOTICE("It's some strange elite gear...?")
 		if(11 to 15)
-			//Type 64
+			//PPZ-49/64
 			new /obj/item/weapon/gun/smg/bizon(loc)
 			new /obj/item/ammo_magazine/smg/bizon(loc)
 			new /obj/item/ammo_magazine/smg/bizon(loc)

@@ -12,7 +12,7 @@
 	cleanable_type = CLEANABLE_BLOOD
 	appearance_flags = PIXEL_SCALE
 	overlay_on_initialize = FALSE
-	color = "#830303" // Color when wet.
+	color = BLOOD_COLOR_HUMAN // Color when wet.
 	var/base_icon = 'icons/effects/blood.dmi'
 	var/list/viruses
 	/// the amount of blood that is created for footstep tracking, adds to the base amount of rand(1, 4) for footstep tracking, set to 0 to disable
@@ -23,6 +23,7 @@
 	/// if the trail can have random offsets to its sprites
 	var/randomized = TRUE
 	allow_this_to_overlap = TRUE
+	var/apply_bloody_feet = TRUE
 	garbage = FALSE // Keep for atmosphere
 
 /obj/effect/decal/cleanable/blood/Destroy()
@@ -58,36 +59,51 @@
 		rotate.Turn(rand(0, 359))
 		apply_transform(rotate)
 
-/obj/effect/decal/cleanable/blood/Crossed(atom/movable/AM)
+/obj/effect/decal/cleanable/blood/cleanup_cleanable(cleaning_reagent, override)
 	. = ..()
-	// check if the blood is dry and only for carbons
-	if(!amount || !iscarbon(AM) || QDELETED(AM))
+	if(!. && !QDELING(src))
+		qdel(src)
+
+/obj/effect/decal/cleanable/blood/Crossed(atom/movable/crossed_by)
+	..()
+
+	if(!apply_bloody_feet)
 		return
 
+	// check if the blood is dry and only for carbons
+	if(!amount)
+		return
+	if(QDELETED(crossed_by))
+		return
 	if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/blood_optimization))
 		return
+	if(!iscarbon(crossed_by))
+		return
 
-	var/mob/living/carbon/H = AM
-	H.add_blood(color, BLOOD_FEET)
+	var/mob/living/carbon/crossing_carbon = crossed_by
+	if(crossing_carbon.stat != CONSCIOUS)
+		return
+
+	crossing_carbon.add_blood(color, BLOOD_FEET)
+
+	if(GLOB.perf_flags & PERF_TOGGLE_NOBLOODPRINTS)
+		return
 
 	var/dry_time_left = 0
 	if(drying_time)
 		dry_time_left = max(0, drying_time - (world.time - dry_start_time))
 
-	if(GLOB.perf_flags & PERF_TOGGLE_NOBLOODPRINTS)
-		return
-
-	if(H.bloody_footsteps)
-		SEND_SIGNAL(H, COMSIG_HUMAN_BLOOD_CROSSED, amount, color, dry_time_left)
+	if(!crossing_carbon.bloody_footsteps)
+		crossing_carbon.AddElement(/datum/element/bloody_feet, dry_time_left, amount, color)
 	else
-		H.AddElement(/datum/element/bloody_feet, dry_time_left, amount, color)
+		SEND_SIGNAL(crossing_carbon, COMSIG_HUMAN_BLOOD_CROSSED, amount, color, dry_time_left)
 
 /obj/effect/decal/cleanable/blood/proc/dry()
 	amount = 0
 	if(cleanable_turf)
 		create_overlay() // there might be some weird behaviour associated with blood drying and randomized blood, let me know if its actually the case - nihi
 	else
-		cleanup_cleanable()
+		cleanup_cleanable(override=TRUE)
 
 /obj/effect/decal/cleanable/blood/can_place_cleanable(obj/effect/decal/cleanable/old_cleanable)
 	. = ..()

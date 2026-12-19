@@ -11,7 +11,7 @@
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/rocket_launchers.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/rocket_launchers.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_righthand.dmi',
 	)
 	unacidable = TRUE
 	explo_proof = TRUE
@@ -340,7 +340,7 @@
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/rocket_launchers.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/rocket_launchers.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_righthand.dmi',
 	)
 	icon_state = "m83a2_folded"
 	item_state = "m83a2_folded"
@@ -348,7 +348,7 @@
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/rocket_launchers.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/rocket_launchers.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_righthand.dmi',
 	)
 
 	flags_equip_slot = SLOT_BACK|SLOT_SUIT_STORE
@@ -379,12 +379,13 @@
 //UPP Rocket Launcher
 
 /obj/item/weapon/gun/launcher/rocket/upp
-	name = "\improper HJRA-12 Handheld Anti-Tank Rocket Launcher"
-	desc = "The HJRA-12 Handheld Anti-Tank Rocket Launcher is the standard Anti-Armor weapon of the UPP. It is designed to be easy to use and to take out or disable armored vehicles."
+	name = "\improper HJRA-12 Handheld Anti-Tank Grenade Launcher"
+	desc = "The current non-disposable anti-tank launcher of the UPPAC, the HJRA-12 is designed as the primary rocket-lobber for the UPP's infantry. It's widely produced leaving it used by UPP-backed rebels and private groups supplied by formerly UPP-backed rebels just as often as actual Union soldiers."
+	desc_lore = "The HJRA-12 Handheld Anti-Tank Grenade Launcher, or as it's more commonly referred to outside of the UPP, the HJRA-12 RPG, has a long and storied development history, first adopted in 2170 as a replacement for the antiquated Pz-95 'Sipka' used itself since the 2130s. Today, the HJRA mostly sits in Progressive armories unused, the launcher itself is already heavy, and the more compact and lighter RPG-150 is more than sufficent for anti-tank purposes, as a result the HJRA is mostly seen in engineering units doing demolition or in the hands of rebels backed by the UPP."
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/rocket_launchers.dmi'
 	icon_state = "hjra12"
 	item_state = "hjra12"
-	skill_locked = TRUE
+	skill_locked = FALSE
 	current_mag = /obj/item/ammo_magazine/rocket/upp/at
 	unacidable = TRUE
 	explo_proof = TRUE
@@ -436,7 +437,7 @@
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/USCM/rocket_launchers.dmi'
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/rocket_launchers_righthand.dmi',
 	)
 	icon_state = "m6h"
 	item_state = "m6h"
@@ -445,6 +446,10 @@
 	skill_locked = TRUE
 	var/f_aiming_time = 4 SECONDS
 	var/aiming = FALSE
+	var/aim_range = 5
+	var/datum/beam/laser_beam
+	var/image/lockon_icon
+	var/image/lockon_direction_icon
 
 /obj/item/weapon/gun/launcher/rocket/brute/Initialize()
 	. = ..()
@@ -479,6 +484,10 @@
 	if(aiming)
 		return
 
+	if(get_dist(target, user) > aim_range)
+		to_chat(user, SPAN_WARNING("[target] is too far away!"))
+		return
+
 	if(!(istype(target, /obj/structure) || istype(target,/turf/closed/wall)) )
 		to_chat(user, SPAN_WARNING("Invalid target!"))
 		return
@@ -488,20 +497,25 @@
 		if(turf_path.opacity && turf_path != target)
 			to_chat(user, SPAN_WARNING("Target obscured!"))
 			return
+		for(var/mob/living/checked_living in turf_path)
+			if(checked_living.stat == DEAD)
+				continue
+			playsound(user, 'sound/weapons/smartgun_fail.ogg', 25)
+			to_chat(user, SPAN_WARNING("There's someone in the way! [src] needs a clear path to fire."))
+			return
+
 	aiming = TRUE
 	var/beam = "laser_beam_guided"
 	var/lockon = "sniper_lockon_guided"
-	var/image/lockon_icon = image(icon = 'icons/effects/Targeted.dmi', icon_state = lockon)
+	lockon_icon = image(icon = 'icons/effects/Targeted.dmi', icon_state = lockon)
 	target.overlays += lockon_icon
 
-	var/image/lockon_direction_icon
 	lockon_direction_icon = image(icon = 'icons/effects/Targeted.dmi', icon_state = "[lockon]_direction", dir = get_cardinal_dir(target, user))
 	target.overlays += lockon_direction_icon
-	var/datum/beam/laser_beam
 	laser_beam = target.beam(user, beam, 'icons/effects/beam.dmi', (f_aiming_time + 1 SECONDS), beam_type = /obj/effect/ebeam/laser/intense)
 	laser_beam.visuals.alpha = 0
 	animate(laser_beam.visuals, alpha = initial(laser_beam.visuals.alpha), f_aiming_time, easing = SINE_EASING|EASE_OUT)
-
+	RegisterSignal(laser_beam, COMSIG_BEAM_LASER_CROSSED, PROC_REF(check_for_blockers))
 
 	if(do_after(user, f_aiming_time, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
 		if(!QDELETED(target))
@@ -511,6 +525,23 @@
 	target.overlays -= lockon_direction_icon
 	qdel(laser_beam)
 	aiming = FALSE
+
+/obj/item/weapon/gun/launcher/rocket/brute/proc/check_for_blockers(datum/beam/origin, atom/movable/AM)
+	SIGNAL_HANDLER
+	if(!isliving(AM))
+		return
+	var/mob/living/interloper = AM
+	if(interloper.stat == DEAD)
+		return
+
+	var/mob/living/living_guser = gun_user
+	playsound(living_guser, 'sound/weapons/smartgun_fail.ogg', 25)
+	to_chat(living_guser, SPAN_WARNING("There's someone in the way! [src] needs a clear path to fire."))
+	ADD_TRAIT(living_guser, TRAIT_INTERRUPT_DOAFTER, REF(src))
+	qdel(laser_beam)
+	qdel(lockon_icon)
+	qdel(lockon_direction_icon)
+	return
 
 /obj/item/weapon/gun/launcher/rocket/brute/make_rocket(mob/user, drop_override = 0, empty = 1)
 	if(empty)

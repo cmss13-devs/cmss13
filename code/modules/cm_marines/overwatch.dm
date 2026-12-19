@@ -39,6 +39,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 	var/marine_filter_enabled = TRUE
 	var/faction = FACTION_MARINE
 	var/obj/structure/orbital_cannon/current_orbital_cannon
+	var/datum/component/tacmap/tacmap
 
 	var/minimap_flag = MINIMAP_FLAG_USCM
 	var/list/possible_options = list("Blue" = "crtblue", "Green" = "crtgreen", "Yellow" = "crtyellow", "Red" = "crtred", "Purple" = "crtpurple")
@@ -87,15 +88,15 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 		current_orbital_cannon = GLOB.almayer_orbital_cannon
 		ob_cannon_safety = GLOB.ob_cannon_safety
 
-	AddComponent(/datum/component/tacmap, has_drawing_tools=TRUE, minimap_flag=minimap_flag, has_update=TRUE, drawing=TRUE)
+	tacmap = AddComponent(/datum/component/tacmap/overwatch, has_drawing_tools=TRUE, minimap_flag=minimap_flag, has_update=TRUE, drawing=TRUE)
 
 /obj/structure/machinery/computer/overwatch/Destroy()
 	GLOB.active_overwatch_consoles -= src
 	current_orbital_cannon = null
 	concurrent_users = null
-	if(!camera_holder)
-		return ..()
-	disconnect_holder()
+	tacmap = null
+	if(camera_holder)
+		disconnect_holder()
 	return ..()
 
 /obj/structure/machinery/computer/overwatch/groundside_operations/Destroy()
@@ -106,9 +107,8 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 	GLOB.active_overwatch_consoles -= src
 	current_orbital_cannon = null
 	concurrent_users = null
-	if(!camera_holder)
-		return ..()
-	disconnect_holder()
+	if(camera_holder)
+		disconnect_holder()
 	return ..()
 
 /obj/structure/machinery/computer/overwatch/proc/connect_holder(new_holder)
@@ -153,6 +153,10 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 	if((user.contents.Find(src) || (in_range(src, user) && istype(loc, /turf))) || (isSilicon(user)))
 		user.set_interaction(src)
+	if(camera_holder)
+		if(istype(get_area(camera_holder), /area/shuttle))
+			var/atom/movable/screen/plane_master/roof_dropship/roof_plane = user.hud_used?.plane_masters["[DROPSHIP_ROOF_PLANE]"]
+			roof_plane?.Hide()
 	tgui_interact(user)
 
 /obj/structure/machinery/computer/overwatch/get_examine_text(mob/user)
@@ -352,7 +356,18 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 				if(mob_state != "Dead")
 					marines_alive++
 
-		var/marine_data = list(list("name" = mob_name, "state" = mob_state, "has_helmet" = has_helmet, "role" = role, "acting_sl" = acting_sl, "fteam" = fteam, "distance" = distance, "area_name" = area_name,"ref" = REF(marine), "rank" = rank))
+		var/marine_data = list(list(
+			"name" = mob_name,
+			"state" = mob_state,
+			"has_helmet" = has_helmet,
+			"role" = role,
+			"acting_sl" = acting_sl,
+			"fteam" = fteam,
+			"distance" = distance,
+			"area_name" = area_name,
+			"ref" = REF(marine),
+			"rank" = rank,
+			))
 		data["marines"] += marine_data
 		if(is_squad_leader)
 			if(!data["squad_leader"])
@@ -510,10 +525,19 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 	return data
 
+/obj/structure/machinery/computer/overwatch/proc/get_verified_coordinate_turf(list/coordinate)
+	if(!current_squad || coordinate["squad"] != current_squad || !isnum(coordinate["x"]) || !isnum(coordinate["y"]) || !isnum(coordinate["z"]))
+		return
+	var/world_x = deobfuscate_x(coordinate["x"])
+	var/world_y = deobfuscate_y(coordinate["y"])
+	var/world_z = deobfuscate_z(coordinate["z"])
+	if(GLOB.acquired_binocular_coordinates["[world_x],[world_y],[world_z]"])
+		return locate(world_x, world_y, world_z)
+
 /obj/structure/machinery/computer/overwatch/ui_data(mob/user)
 	var/list/data = list()
 
-	data = pack_radio_data()
+	pack_radio_data(data)
 	data["theme"] = ui_theme
 
 	if(!current_squad)
@@ -536,7 +560,15 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 	data["saved_coordinates"] = list()
 	for(var/i in 1 to length(saved_coordinates))
-		data["saved_coordinates"] += list(list("x" = saved_coordinates[i]["x"], "y" = saved_coordinates[i]["y"], "z" = saved_coordinates[i]["z"], "comment" = saved_coordinates[i]["comment"], "index" = i))
+		var/list/coordinate = saved_coordinates[i]
+		data["saved_coordinates"] += list(list(
+			"x" = coordinate["x"],
+			"y" = coordinate["y"],
+			"z" = coordinate["z"],
+			"comment" = coordinate["comment"],
+			"index" = i,
+			"minimap_eligible" = !!get_verified_coordinate_turf(coordinate),
+		))
 
 	var/has_supply_pad = FALSE
 	var/obj/structure/closet/crate/supply_crate
@@ -560,9 +592,8 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 /obj/structure/machinery/computer/overwatch/groundside_operations/ui_data(mob/user)
 	var/list/data = list()
 
+	pack_radio_data(data)
 	data["theme"] = ui_theme
-
-	data = pack_radio_data()
 
 	if(!current_squad)
 		data["squad_list"] = list()
@@ -575,7 +606,13 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 	for(var/datum/squad/index_squad in GLOB.RoleAuthority.squads)
 		if(index_squad.active && index_squad.faction == faction && index_squad.name != "Root")
-			var/list/squad_data = list(list("name" = index_squad.name, "primary_objective" = index_squad.primary_objective, "secondary_objective" = index_squad.secondary_objective, "overwatch_officer" = index_squad.overwatch_officer, "ref" = REF(index_squad)))
+			var/list/squad_data = list(list(
+				"name" = index_squad.name,
+			"primary_objective" = index_squad.primary_objective,
+			"secondary_objective" = index_squad.secondary_objective,
+			"overwatch_officer" = index_squad.overwatch_officer,
+			"ref" = REF(index_squad),
+			))
 			data["squad_data"] += squad_data
 
 	data["z_hidden"] = z_hidden
@@ -587,7 +624,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 		data["ob_safety"] = ob_cannon_safety
 		if(current_orbital_cannon.tray.warhead)
 			data["ob_warhead"] = current_orbital_cannon.tray.warhead.warhead_kind
-	if(GLOB.almayer_aa_cannon.protecting_section)
+	if(GLOB.almayer_aa_cannon?.protecting_section)
 		data["aa_targeting"] = GLOB.almayer_aa_cannon.protecting_section
 
 	data["marines"] = list()
@@ -600,6 +637,13 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 		data["primary_lz"] = SSticker.mode.active_lz
 	data["alert_level"] = GLOB.security_level
 	data["evac_status"] = SShijack.evac_status
+	data["hijack_plan"] = SShijack.hijack_plan
+	data["sd_unlocked"] = SShijack.sd_unlocked
+	data["hijack_started"] = SShijack.hijack_status >= HIJACK_OBJECTIVES_SHIP_INBOUND
+	data["can_select_hijack_plan"] = allowed(user) && SShijack.can_select_hijack_plan()
+	data["withdrawal_available"] = SShijack.withdrawal_available
+	data["withdrawal_end_time"] = SShijack.withdrawal_end_time
+	data["can_start_withdrawal"] = allowed(user) && SShijack.can_start_withdrawal()
 	data["world_time"] = world.time
 
 	data["time_request"] = cooldown_request
@@ -700,7 +744,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 		if("sl_message")
 			if(current_squad)
-				var/input = sanitize_control_chars(tgui_input_text(user, "Please write a message to announce to the squad leader:", "SL Message"))
+				var/input = sanitize_control_chars(tgui_input_text(user, "Please write a message to announce to the squad leader - it cannot be garbled:", "SL Message"))
 				if(input)
 					current_squad.transmit_alert("", input, "", "Squad Leader Message:", user, only_leader=TRUE) //message, adds username, only to leader
 					visible_message("[icon2html(src, viewers(src))] [SPAN_BOLDNOTICE("Message '[input]' sent to Squad Leader [current_squad.squad_leader] of squad '[current_squad]'.")]")
@@ -768,11 +812,11 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			return TRUE
 
 		if("tacmap_unpin")
-			var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-			if(user in tacmap_component.interactees)
-				tacmap_component.on_unset_interaction(user)
+			if(user in tacmap.interactees)
+				tacmap.on_unset_interaction(user)
 			else
-				tacmap_component.show_tacmap(user)
+				tacmap.close_popout_tacmaps(user)
+				tacmap.show_tacmap(user)
 
 		if("dropbomb")
 			if(isnull(params["x"]) || isnull(params["y"]) || isnull(params["z"]))
@@ -804,7 +848,8 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 				return
 			if(length(saved_coordinates) >= MAX_SAVED_COORDINATES)
 				popleft(saved_coordinates)
-			saved_coordinates += list(list("x" = text2num(params["x"]), "y" = text2num(params["y"]), "z" = text2num(params["z"])))
+			saved_coordinates += list(list("x" = text2num(params["x"]), "y" = text2num(params["y"]), "z" = text2num(params["z"]), "squad" = current_squad))
+			SSminimaps.refresh_fire_support_warnings()
 			return TRUE
 
 		if("change_coordinate_comment")
@@ -878,6 +923,9 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 					disconnect_holder()
 				cam = new_cam
 				if(new_holder)
+					if(istype(get_area(new_holder), /area/shuttle))
+						var/atom/movable/screen/plane_master/roof_dropship/roof_plane = user.hud_used?.plane_masters["[DROPSHIP_ROOF_PLANE]"]
+						roof_plane?.Hide()
 					connect_holder(new_holder)
 
 		if("change_operator")
@@ -1110,6 +1158,22 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			log_ares_security("General Quarters", "Called for general quarters via the groundside operations console.", user)
 			. = TRUE
 
+/obj/structure/machinery/computer/overwatch/groundside_operations/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	switch(action)
+		if("withdrawal_start")
+			if(!allowed(ui.user))
+				return FALSE
+			return SShijack.start_withdrawal()
+
+		if("hijack_plan")
+			if(!allowed(ui.user))
+				return FALSE
+			return SShijack.select_hijack_plan(params["plan"])
+
 /obj/structure/machinery/computer/overwatch/proc/transfer_talk(obj/item/camera, mob/living/sourcemob, message, verb = "says", datum/language/language, italics = FALSE, show_message_above_tv = FALSE)
 	SIGNAL_HANDLER
 	if(inoperable())
@@ -1191,7 +1255,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 		selected_sl.comm_title = "aSL"
 	ADD_TRAIT(selected_sl, TRAIT_ACTING_LEAD, TRAIT_SOURCE_SQUAD_LEADER)
 
-	var/obj/item/device/radio/headset/sl_headset = selected_sl.get_type_in_ears(/obj/item/device/radio/headset/almayer/marine)
+	var/obj/item/device/radio/headset/sl_headset = selected_sl.get_type_in_ears(/obj/item/device/radio/headset/almayer)
 	switch(faction)
 		if (FACTION_UPP)
 			sl_headset = selected_sl.get_type_in_ears(/obj/item/device/radio/headset/distress/UPP)
@@ -1257,9 +1321,12 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 	..()
 	if(user.interactee == src)
 		user.unset_interaction()
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.on_unset_interaction(user)
-	tacmap_component.close_popout_tacmaps(user)
+	if(tacmap) // It could be destroyed now
+		tacmap.on_unset_interaction(user)
+		tacmap.close_popout_tacmaps(user)
+	if(!istype(get_area(src), /area/shuttle))
+		var/atom/movable/screen/plane_master/roof_dropship/roof_plane = user.hud_used?.plane_masters["[DROPSHIP_ROOF_PLANE]"]
+		roof_plane?.Show()
 
 /// checks if the human has an overwatch camera at all
 /obj/structure/machinery/computer/overwatch/proc/marine_has_camera(mob/living/carbon/human/marine)
@@ -1650,6 +1717,35 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 	icon = 'icons/obj/vehicles/interiors/arc.dmi'
 	icon_state = "overwatch_computer"
 
+/obj/structure/machinery/computer/overwatch/almayer/dropship
+	name = "Overwatch console"
+	icon = 'icons/obj/structures/machinery/omaha/modules.dmi'
+	icon_state = "overwatch_module"
+	density = FALSE
+	layer = WALL_OBJ_LAYER
+
+/obj/structure/machinery/computer/overwatch/almayer/dropship/omaha
+	icon = 'icons/obj/structures/machinery/omaha/modules.dmi'
+	icon_state = "overwatch_module"
+
+/obj/structure/overwatch_dummy
+	density = FALSE
+	icon = 'icons/obj/structures/machinery/omaha/modules.dmi'
+	icon_state = "overwatch_module_dummy"
+	layer = ABOVE_MOB_LAYER
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	unslashable = TRUE
+	unacidable = TRUE
+	pixel_x = -6
+	pixel_y = -10
+
+/obj/structure/machinery/computer/overwatch/almayer/dropship/midway
+	icon = 'icons/obj/structures/machinery/midway/modules.dmi'
+
+/obj/structure/overwatch_dummy/midway
+	icon = 'icons/obj/structures/machinery/midway/modules.dmi'
+	icon_state = "overwatch_module_dummy"
+
 /obj/structure/machinery/computer/overwatch/clf
 	faction = FACTION_CLF
 	freq = CLF_FREQ
@@ -1747,29 +1843,39 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 /obj/structure/machinery/computer/overwatch/proc/get_radio_clarity()
 	var/ground_z = length(SSmapping.levels_by_trait(ZTRAIT_GROUND)) ? SSmapping.levels_by_trait(ZTRAIT_GROUND)[1] : null
-	var/current_clarity
-	if(ground_z && (ground_z in SSradio.get_available_tcomm_zs(COMM_FREQ)))
+	if(ground_z in SSradio.last_command_zs)
 		return 100
-	if(SSradio.faction_coms_clarity && SSradio.faction_coms_clarity[faction])
-		current_clarity = SSradio.faction_coms_clarity[faction]
-		if(SSradio.faction_coms_codes && length(SSradio.faction_coms_codes[faction]))
-			return current_clarity
-	return 15
+	var/current_clarity = SSradio.faction_coms_clarity[faction]
+	if(!current_clarity)
+		current_clarity = CONFIG_GET(number/announcement_max_clarity)
+	return current_clarity
 
-/obj/structure/machinery/computer/overwatch/proc/pack_radio_data()
-	var/list/clarity_data = list ()
+/obj/structure/machinery/computer/overwatch/proc/pack_radio_data(list/data)
 	var/clarity = get_radio_clarity()
-	clarity_data["radio_clarity"] = clarity
+	data["radio_clarity"] = clarity
 	if(clarity >= 80)
-		clarity_data["clarity_color"] = "good"
-		clarity_data["clarity_status"] = "STABLE"
+		data["clarity_color"] = "good"
+		data["clarity_status"] = "STABLE"
 	else if(clarity >= 45)
-		clarity_data["clarity_color"] = "average"
-		clarity_data["clarity_status"] = "DEGRADED"
+		data["clarity_color"] = "average"
+		data["clarity_status"] = "DEGRADED"
 	else
-		clarity_data["clarity_color"] = "bad"
-		clarity_data["clarity_status"] = "CRITICAL BLACKOUT"
-	return clarity_data
+		data["clarity_color"] = "bad"
+		data["clarity_status"] = "CRITICAL BLACKOUT"
+
+/obj/structure/machinery/computer/overwatch/groundside_operations/apc
+	name = "TOC Overwatch Console"
+	desc = "The Tactical Operations Center overwatch console. Many different screens make up the display. A large scribbled text is next to one of the monitors.. WARNING: THE SHIPS GROUNDSIDE OPERATIONS CONSOLE MUST NOT BE LOGGED IN AT THE SAME TIME!"
+	icon = 'icons/obj/structures/machinery/toc.dmi'
+	icon_state = "toc"
+	bound_width = 64
+	bound_height = 32
+	layer = ABOVE_TABLE_LAYER
+	density = TRUE
+
+/obj/structure/machinery/computer/overwatch/groundside_operations/arc
+	icon = 'icons/obj/vehicles/interiors/arc.dmi'
+	icon_state = "groundsideop_computer"
 
 #undef HIDE_ALMAYER
 #undef HIDE_GROUND

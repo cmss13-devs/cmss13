@@ -8,11 +8,11 @@
 		return
 
 	if((!hive.living_xeno_queen) && !hive.allow_no_queen_actions)
-		to_chat(src, SPAN_WARNING("There is no Queen. We are alone."))
+		to_chat(src, SPAN_WARNING("There is no Queen. You are alone."))
 		return
 
 	if(HAS_TRAIT(src, TRAIT_HIVEMIND_INTERFERENCE))
-		to_chat(src, SPAN_WARNING("Our psychic connection has been temporarily disabled!"))
+		to_chat(src, SPAN_WARNING("Your psychic connection has been temporarily disabled!"))
 		return
 
 	hive.hive_ui.open_hive_status(src)
@@ -27,17 +27,17 @@
 
 	if(hive.hivenumber == XENO_HIVE_RENEGADE) //Renegade's ability to attack someone depends on IFF settings, not on alliance
 		if(!iff_tag)
-			to_chat(src, SPAN_NOTICE("You are not obligated to protect anyone."))
+			to_chat(src, SPAN_NOTICE("We are not obligated to protect anyone."))
 			return
-		to_chat(src, SPAN_NOTICE("You seem compelled to protect [english_list(iff_tag.faction_groups, "no one")]."))
+		to_chat(src, SPAN_NOTICE("We seem compelled to protect [english_list(iff_tag.faction_groups, "no one")]."))
 		return
 
 	if((!hive.living_xeno_queen || Check_WO()) && !hive.allow_no_queen_actions) //No Hive status on WO
-		to_chat(src, SPAN_WARNING("There is no Queen. You are alone."))
+		to_chat(src, SPAN_WARNING("There is no Queen. We are alone."))
 		return
 
 	if(HAS_TRAIT(src, TRAIT_HIVEMIND_INTERFERENCE))
-		to_chat(src, SPAN_WARNING("Our psychic connection has been temporarily disabled!"))
+		to_chat(src, SPAN_WARNING("Your psychic connection has been temporarily disabled!"))
 		return
 
 	hive.faction_ui.tgui_interact(src)
@@ -114,9 +114,9 @@
 	client.prefs.toggle_prefs ^= TOGGLE_AUTO_SHOVE_OFF
 	client.prefs.save_preferences()
 	if (client.prefs.toggle_prefs & TOGGLE_AUTO_SHOVE_OFF)
-		to_chat(src, SPAN_NOTICE("You will no longer automatically shove people in the way as the Queen."))
+		to_chat(src, SPAN_NOTICE("We will no longer automatically shove people in the way as the Queen."))
 	else
-		to_chat(src, SPAN_NOTICE("You will now automatically shove people in the way as the Queen."))
+		to_chat(src, SPAN_NOTICE("We will now automatically shove people in the way as the Queen."))
 
 
 /mob/living/carbon/xenomorph/verb/ability_deactivation_toggle()
@@ -130,9 +130,9 @@
 	client.prefs.toggle_prefs ^= TOGGLE_ABILITY_DEACTIVATION_OFF
 	client.prefs.save_preferences()
 	if (client.prefs.toggle_prefs & TOGGLE_ABILITY_DEACTIVATION_OFF)
-		to_chat(src, SPAN_NOTICE("Your current ability can no longer be toggled off when re-selected."))
+		to_chat(src, SPAN_NOTICE("Our current ability can no longer be toggled off when re-selected."))
 	else
-		to_chat(src, SPAN_NOTICE("Your current ability can be toggled off when re-selected."))
+		to_chat(src, SPAN_NOTICE("Our current ability can be toggled off when re-selected."))
 
 /mob/living/carbon/xenomorph/verb/directional_attack_toggle()
 	set name = "Toggle Directional Attacks"
@@ -149,6 +149,35 @@
 	else
 		to_chat(src, SPAN_NOTICE("Attacks will no longer use directional assist."))
 
+/mob/living/carbon/xenomorph/verb/defensive_threshold_toggle()
+	set name = "Change Defensive Grab Threshold"
+	set desc = "Changes the defensive grab threshold for damage redirection or disables it entirely per caste."
+	set category = "Alien.Preferences"
+
+	if(!client)
+		return
+	if(!client.prefs)
+		return
+	if(!caste_type)
+		to_chat(src, SPAN_RED("This setting is caste specific and you have no caste somehow!"))
+		return
+	if(caste_type == XENO_CASTE_LARVA || caste_type == XENO_CASTE_FACEHUGGER)
+		to_chat(src, SPAN_RED("A [caste_type] can't even grab someone!"))
+		return
+
+	var/current = client.prefs.xeno_defensive_grab_pref[caste_type] * 100
+	var/choice = tgui_input_number(src, "What percentage of health as a [caste_type] before damage stops redirecting? NOTE: A setting of 100 will disable defensive grab entirely for this caste.", "Defensive Grab Threshold", current, 100, 25)
+	if(!choice)
+		return
+	client.prefs.xeno_defensive_grab_pref[caste_type] = clamp(choice / 100, 0.25, 1)
+	client.prefs.save_preferences()
+
+	var/percent = client.prefs.xeno_defensive_grab_pref[caste_type] * 100
+	if(percent == 100)
+		to_chat(src, SPAN_NOTICE("We will no longer utilize a defensive grab as a [caste_type]."))
+	else
+		to_chat(src, SPAN_NOTICE("We will use a defensive grab and redirect damage while above [percent]% health as a [caste_type]."))
+
 /mob/living/carbon/xenomorph/cancel_camera()
 	. = ..()
 
@@ -162,7 +191,7 @@
 
 /mob/living/carbon/xenomorph/look_up()
 	if(is_zoomed)
-		to_chat(src, SPAN_WARNING("You cannot look up while zoomed!"))
+		to_chat(src, SPAN_WARNING("We cannot look up while zoomed!"))
 		return
 
 	. = ..()
@@ -231,7 +260,7 @@
 
 	if(limb.status & (LIMB_ROBOT|LIMB_SYNTHSKIN))
 		limb.take_damage(rand(30,40), 0, 0) // just do more damage
-		visible_message(SPAN_XENOWARNING("You hear [target_human]'s [limb.display_name] being pulled beyond its load limits!"),
+		visible_message(SPAN_XENOWARNING("We hear [target_human]'s [limb.display_name] being pulled beyond its load limits!"),
 		SPAN_XENOWARNING("[target_human]'s [limb.display_name] begins to tear apart!"))
 	else
 		visible_message(SPAN_XENOWARNING("We hear the bones in [target_human]'s [limb.display_name] snap with a sickening crunch!"),

@@ -72,6 +72,8 @@
 	var/list/abilities = list() // For species-derived or admin-given powers
 
 	var/blood_color = BLOOD_COLOR_HUMAN //Red.
+	var/incision_color_fresh = BLOOD_COLOR_HUMAN
+	var/incision_color_clamped =  "#bf4048"
 	var/flesh_color = "#FFC896" //Pink.
 	var/base_color   //Used when setting species.
 	var/hair_color   //If the species only has one hair color
@@ -100,7 +102,7 @@
 		"liver" = /datum/internal_organ/liver,
 		"kidneys" =  /datum/internal_organ/kidneys,
 		"brain" = /datum/internal_organ/brain,
-		"eyes" =  /datum/internal_organ/eyes
+		"eyes" =  /datum/internal_organ/eyes,
 		)
 
 	/// Factor of reduction of  KnockDown duration.
@@ -265,12 +267,12 @@
 			"[INTENT_HELP]" = "random",
 			"[INTENT_DISARM]" = "scissors",
 			"[INTENT_GRAB]" = "paper",
-			"[INTENT_HARM]" = "rock"
+			"[INTENT_HARM]" = "rock",
 		)
 		var/static/list/play_to_emote = list(
 			"rock" = EMOTE_ICON_ROCK,
 			"paper" = EMOTE_ICON_PAPER,
-			"scissors" = EMOTE_ICON_SCISSORS
+			"scissors" = EMOTE_ICON_SCISSORS,
 		)
 		var/protagonist_plays = intent_to_play["[H.a_intent]"] == "random" ? pick("rock", "paper", "scissors") : intent_to_play["[H.a_intent]"]
 		var/antagonist_plays = intent_to_play["[target.a_intent]"] == "random" ? pick("rock", "paper", "scissors") : intent_to_play["[target.a_intent]"]
@@ -456,20 +458,8 @@
 /datum/species/proc/handle_unique_behavior(mob/living/carbon/human/H)
 	return
 
-// Used to update alien icons for aliens.
-/datum/species/proc/handle_login_special(mob/living/carbon/human/H)
-	return
-
-// As above.
-/datum/species/proc/handle_logout_special(mob/living/carbon/human/H)
-	return
-
 // Builds the HUD using species-specific icons and usable slots.
 /datum/species/proc/build_hud(mob/living/carbon/human/H)
-	return
-
-// Grabs the window received when you click-drag someone onto you.
-/datum/species/proc/get_inventory_dialogue(mob/living/carbon/human/H)
 	return
 
 //Used by xenos understanding larvae and dionaea understanding nymphs.

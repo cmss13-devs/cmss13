@@ -8,7 +8,7 @@
 	item_icons = list(
 		WEAR_BACK = 'icons/mob/humans/onmob/hunter/pred_gear.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/hunter/items_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi',
 	)
 	icon_state = "disc"
 	item_state = "pred_disc"
@@ -106,7 +106,7 @@
 		var/mob/living/carbon/human/hooman = hit_atom
 		if(hooman.put_in_hands(src))
 			hit_atom.visible_message("[hit_atom] expertly catches [src] out of the air.","You catch [src] easily.")
-			throwing = FALSE
+			REMOVE_TRAIT(src, TRAIT_LAUNCHED, LAUNCHED_TRAIT)
 		return
 	..()
 

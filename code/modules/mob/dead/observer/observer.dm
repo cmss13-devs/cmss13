@@ -44,12 +44,12 @@
 							//If you died in the game and are a ghost - this will remain as null.
 							//Note that this is not a reliable way to determine if admins started as observers, since they change mobs a lot.
 	var/list/HUD_toggled = list(
-							"Medical HUD" = FALSE,
-							"Security HUD" = FALSE,
-							"Squad HUD" = FALSE,
-							"Xeno Status HUD" = FALSE,
-							"Hunter HUD" = FALSE
-							)
+		"Medical HUD" = FALSE,
+		"Security HUD" = FALSE,
+		"Squad HUD" = FALSE,
+		"Xeno Status HUD" = FALSE,
+		"Hunter HUD" = FALSE,
+	)
 	universal_speak = TRUE
 	var/updatedir = TRUE //Do we have to update our dir as the ghost moves around?
 	var/atom/movable/following = null
@@ -127,6 +127,8 @@
 	minimap = new
 	minimap.give_to(src)
 
+	SSmapgrids.track_movable(src)
+
 	for(var/path in subtypesof(/datum/action/observer_action))
 		var/datum/action/observer_action/new_action = new path()
 		new_action.give_to(src)
@@ -191,7 +193,7 @@
 	observe_target_mob = null
 	observe_target_client = null
 
-	client.set_eye(src)
+	client?.set_eye(src)
 	hud_used.show_hud(hud_used.hud_version, src)
 	UnregisterSignal(src, COMSIG_MOVABLE_MOVED)
 
@@ -469,6 +471,7 @@ Works together with spawning an observer, noted above.
 /mob/dead/observer/create_hud()
 	if(!hud_used)
 		hud_used = new /datum/hud/ghost(src)
+	update_dropship_roof()
 
 /mob/proc/ghostize(can_reenter_corpse = TRUE, aghosted = FALSE)
 	if(isaghost(src) || !key)
@@ -601,6 +604,10 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			ghost.can_reenter_corpse = FALSE
 			nest.ghost_of_buckled_mob = ghost
 
+/mob/dead/observer/Moved(atom/oldloc, direction, Forced = FALSE)
+	. = ..()
+	update_dropship_roof()
+
 /mob/dead/observer/Move(atom/newloc, direct)
 	following = null
 	var/area/last_area = get_area(loc)
@@ -624,10 +631,10 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	if(!new_turf)
 		return
 
-	var/area/new_area = new_turf.loc
+	var/area/new_area = get_area(new_turf)
 
 	if((new_area != last_area) && new_area)
-		new_area.Entered(src)
+		new_area.Entered(src, last_area)
 		if(last_area)
 			last_area.Exited(src)
 
@@ -637,6 +644,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	// CRUTCH because ghost don't respect normal movement rules
 	SEND_SIGNAL(new_turf, COMSIG_TURF_ENTERED, src)
 	SEND_SIGNAL(src, COMSIG_GHOST_MOVED, new_turf)
+	update_dropship_roof()
 
 /mob/dead/observer/get_examine_text(mob/user)
 	return list(desc)
@@ -997,7 +1005,8 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		"Weyland-Yutani", "High Command", "Provost", "Press",
 		"Colonial Marshal Bureau", "Union of Progressive Peoples",
 		"Three World Empire", "Colonial Liberation Front",
-		"Other", "Cancel")
+		"Other", "Cancel",
+		)
 	var/answer = tgui_input_list(src, "Which kind of faxes would you like to see?", "Faxes", options)
 	switch(answer)
 		if("Weyland-Yutani")
@@ -1405,7 +1414,8 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 /mob/dead/observer/get_status_tab_items()
 	. = ..()
 	. += ""
-	. += "Game Mode: [GLOB.master_mode]"
+	if(SSticker.current_state != GAME_STATE_STARTUP)
+		. += "Game Mode: [GLOB.master_mode]"
 
 	if(!SSticker.HasRoundStarted())
 		var/time_remaining = SSticker.GetTimeLeft()
@@ -1417,24 +1427,29 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			. += "Time To Start: SOON"
 
 		. += "Players: [SSticker.totalPlayers]"
-		if(client.admin_holder)
-			. += "Players Ready: [SSticker.totalPlayersReady]"
+		. += "Players Ready: [SSticker.totalPlayersReady]"
 
 	. += ""
 
 	if(SSticker.mode?.force_end_at)
 		var/time_left = SSticker.mode.force_end_at - world.time
-		if(time_left >= 0)
-			. += "Hijack Time Left: [DisplayTimeText(time_left, 1)]"
+		if(GLOB.master_mode != GAMEMODE_SURVIVE)
+			if(time_left >= 0)
+				. += "Hijack Time Left: [DisplayTimeText(time_left, 1)]"
+			else
+				. += "Hijack Over"
 		else
-			. += "Hijack Over"
+			if(time_left >= 0)
+				. += "Evacuation Time Left: [DisplayTimeText(time_left, 1)]"
+			else
+				. += "Evacuation Over"
 
 	if(SShijack)
 		var/eta_status = SShijack.get_evac_eta()
 		if(eta_status)
 			. += "Evacuation Goal: [eta_status]"
 
-		if(SShijack.sd_unlocked)
+		if(SShijack.sd_unlocked || SShijack.hijack_plan == HIJACK_ROUTE_SCUTTLE)
 			. += "Self Destruct Goal: [SShijack.get_sd_eta()]"
 
 	if(client.prefs?.be_special & BE_ALIEN)

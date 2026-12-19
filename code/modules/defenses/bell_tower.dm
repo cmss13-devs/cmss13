@@ -98,6 +98,7 @@
 	. = ..()
 
 /obj/effect/bell_tripwire/Crossed(atom/movable/A)
+	..()
 	if(!linked_bell)
 		qdel(src)
 		return
@@ -164,8 +165,9 @@
 	name = "R-1NG motion detector tower"
 	desc = "A tactical advanced version of the motion detector. Has an increased range, disrupts the activity of hostiles nearby."
 	handheld_type = /obj/item/defenses/handheld/bell_tower/md
-	var/obj/item/device/motiondetector/internal/md
 	defense_type = "MD"
+	tacmap_icon = null // We explicitly do not want the handling from machinery parent
+	var/obj/item/device/motiondetector/internal/md
 
 /obj/structure/machinery/defenses/bell_tower/md/setup_tripwires()
 	md = new(src)
@@ -173,11 +175,12 @@
 	md.iff_signal = LAZYACCESS(faction_group, 1)
 	md.toggle_active(null, FALSE)
 
-	var/minimap_flag = get_minimap_flag_for_faction(selected_categories[SENTRY_CATEGORY_IFF])
-	SSminimaps.add_marker(src, minimap_flag, image('icons/ui_icons/map_blips.dmi', null, "md", HIGH_FLOAT_LAYER, dir = src.dir))
-
 	if(!md.iff_signal)
 		md.iff_signal = FACTION_MARINE
+
+	SSminimaps.remove_marker(src)
+	var/minimap_flag = get_minimap_flag_for_faction(selected_categories[SENTRY_CATEGORY_IFF])
+	SSminimaps.add_marker(src, minimap_flag, image('icons/ui_icons/map_blips.dmi', null, "md", HIGH_FLOAT_LAYER, dir = src.dir))
 
 /obj/structure/machinery/defenses/bell_tower/md/clear_tripwires()
 	if(md)
@@ -230,7 +233,7 @@
 	name = "IMP frame mount"
 	icon = 'icons/obj/items/clothing/backpack/backpacks_by_faction/UA.dmi'
 	item_icons = list(
-		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/backpacks_by_faction/UA.dmi'
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/backpacks_by_faction/UA.dmi',
 	)
 	icon_state = "bell_backpack"
 	max_storage_space = 10
@@ -265,10 +268,7 @@
 		STOP_PROCESSING(SSobj, src)
 		return
 
-	var/list/targets = SSquadtree.players_in_range(SQUARE(M.x, M.y, area_range), M.z, QTREE_SCAN_MOBS | QTREE_FILTER_LIVING)
-	if(!targets)
-		return
-
+	var/list/atom/movable/targets = SSmapgrids.get_movables_in_region(M.z, M.x - area_range, M.x + area_range, M.y - area_range, M.y + area_range)
 	for(var/mob/living/carbon/xenomorph/X in targets)
 		to_chat(X, SPAN_XENOWARNING("Augh! You are slowed by the incessant ringing!"))
 		X.set_effect(slowdown_amount, SUPERSLOW)

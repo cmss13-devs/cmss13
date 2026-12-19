@@ -55,9 +55,10 @@
 
 	density = FALSE
 	operating = DOOR_OPERATING_IDLE
+	SEND_SIGNAL(src, COMSIG_DOOR_OPEN)
 
 /obj/structure/machinery/door/poddoor/railing/close(forced = FALSE)
-	if(operating)
+	if(operating && !forced)
 		return FALSE
 
 	density = TRUE
@@ -74,9 +75,33 @@
 		return
 
 	operating = DOOR_OPERATING_IDLE
-
-/obj/structure/machinery/door/poddoor/railing/open
-	density = FALSE
+	SEND_SIGNAL(src, COMSIG_DOOR_CLOSE)
 
 /obj/structure/machinery/door/poddoor/railing/upp
 	id = "supply_elevator_railing_upp"
+
+/obj/structure/machinery/door/poddoor/railing/dropship/BlockedPassDirs(atom/movable/mover, target_dir)
+	if(is_vehicle_or_rider(mover))
+		return NO_BLOCKED_MOVEMENT
+	return ..()
+
+/obj/structure/machinery/door/poddoor/railing/dropship/BlockedExitDirs(atom/movable/mover, target_dir)
+	if(is_vehicle_or_rider(mover))
+		return NO_BLOCKED_MOVEMENT
+	return ..()
+
+/obj/structure/machinery/door/poddoor/railing/dropship/proc/is_vehicle_or_rider(atom/movable/mover)
+	if(istype(mover, /obj/vehicle))
+		return TRUE
+	var/mob/rider = mover
+	return istype(rider) && istype(rider.buckled, /obj/vehicle)
+
+/obj/structure/machinery/door/poddoor/railing/omaha
+	parent_type = /obj/structure/machinery/door/poddoor/railing/dropship
+	icon = 'icons/obj/structures/machinery/omaha/railing.dmi'
+	id = DROPSHIP_OMAHA
+
+/obj/structure/machinery/door/poddoor/railing/midway
+	parent_type = /obj/structure/machinery/door/poddoor/railing/dropship
+	icon = 'icons/obj/structures/machinery/midway/railing.dmi'
+	id = DROPSHIP_MIDWAY

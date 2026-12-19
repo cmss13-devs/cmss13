@@ -53,5 +53,8 @@
 /// Called when an atom has emp_act called on it, from /atom/emp_act: (severity)
 #define COMSIG_ATOM_EMP_ACT "atom_emp_act"
 
-//from base of atom/Exited(): (atom/movable/exiting, direction)
-#define COMSIG_ATOM_EXITED "atom_exited"
+/// Called when an atom is crossed by a movable atom
+#define COMSIG_ATOM_CROSSED "atom_crossed"
+
+/// Called when an ignitable atom is ignited
+#define COMSIG_ATOM_IGNITE "atom_ignite"

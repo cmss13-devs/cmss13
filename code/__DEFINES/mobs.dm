@@ -176,6 +176,15 @@
 
 //=================================================
 
+/*   SPECIAL LIGHTING DEFINES   */
+
+#define SPECIAL_LIGHTING_PREROUND "preround"
+#define SPECIAL_LIGHTING_SUNSET "sunset"
+#define SPECIAL_LIGHTING_SUNRISE "sunrise"
+#define SPECIAL_LIGHTING_SELF_DESTRUCTION "self destruction"
+
+//=================================================
+
 //Languages!
 #define LANGUAGE_HUMAN 1
 #define LANGUAGE_ALIEN 2
@@ -197,6 +206,9 @@
 #define MUTINY_MUTINEER (1<<7)  // Part of the Mutiny Gang
 #define MUTINY_LOYALIST (1<<8) // Allied with command.
 #define MUTINY_NONCOMBAT (1<<9) // NON COMBATANT.
+#define MOB_ABSTRACT (1<<10) //! This mob is a proxy for gameplay functions, it shouldn't be treated as a full-on mob for gameplay
+#define MOB_FLAYED (1<<11)	//set if the mob has been flayed
+#define MOB_FLYING (1<<12)	//set if the mob is always flying, doesnt sink into water etc
 
 //=================================================
 
@@ -226,6 +238,8 @@
 #define NO_SHRAPNEL (1<<14)
 #define HAS_HARDCRIT (1<<15)
 #define NO_OVERLAYS (1<<16) // Stop OnMob overlays from appearing on sprite
+#define HAS_MOUTH (1<<17)
+#define HAS_EYELIDS (1<<18)
 
 //=================================================
 
@@ -286,6 +300,9 @@
 #define BLOOD_VOLUME_OKAY 336
 #define BLOOD_VOLUME_BAD 224
 #define BLOOD_VOLUME_SURVIVE 122
+
+//Blood level for a dead xenomorph
+#define BLOOD_VOLUME_DEAD_XENO 60
 
 
 //diseases

@@ -20,7 +20,7 @@
 //***************************************Recipe Generator**********************************************/
 //*****************************************************************************************************/
 
-/datum/chemical_reaction/proc/generate_recipe(list/complexity, list/required_reagents_to_add)
+/datum/chemical_reaction/proc/generate_recipe(list/complexity, list/required_reagents_to_add, additional_ingredients = 0)
 	//Determine modifier for uneven recipe balance
 	var/modifier = rand(0,100)
 	if(modifier<=60)
@@ -38,7 +38,7 @@
 
 	var/failed_attempts = 0 //safety for if a recipe can not be found
 	//pick components
-	var/desired_amount_of_chems = rand(3, max(min(gen_tier*2, 4),3))
+	var/desired_amount_of_chems = rand(3, max(min(gen_tier*2, 4),3)) + additional_ingredients
 	var/list/cache_reagents_to_add = required_reagents_to_add
 	for(var/i = 1, i <= desired_amount_of_chems, i++)
 		if(i >= 2) //only the first component should have a modifier higher than 1
@@ -67,13 +67,14 @@
 	//pick catalyst
 	if(prob(20) && gen_tier >= 2)//chance of requiring a catalyst
 		add_component(null,5,TRUE)
-	var/list/indicator_list= list(
-	"CHEM_REACTION_CALM" = CHEM_REACTION_CALM,
-	"CHEM_REACTION_BUBBLING" = CHEM_REACTION_BUBBLING,
-	"CHEM_REACTION_GLOWING" = CHEM_REACTION_GLOWING,
-	"CHEM_REACTION_FIRE" = CHEM_REACTION_FIRE,
-	"CHEM_REACTION_SMOKING" = CHEM_REACTION_SMOKING,
-	"CHEM_REACTION_ENDOTHERMIC" = CHEM_REACTION_ENDOTHERMIC,)
+	var/list/indicator_list = list(
+		"CHEM_REACTION_CALM" = CHEM_REACTION_CALM,
+		"CHEM_REACTION_BUBBLING" = CHEM_REACTION_BUBBLING,
+		"CHEM_REACTION_GLOWING" = CHEM_REACTION_GLOWING,
+		"CHEM_REACTION_FIRE" = CHEM_REACTION_FIRE,
+		"CHEM_REACTION_SMOKING" = CHEM_REACTION_SMOKING,
+		"CHEM_REACTION_ENDOTHERMIC" = CHEM_REACTION_ENDOTHERMIC,
+	)
 	var/picked_flag = indicator_list[pick_weight(list("CHEM_REACTION_BUBBLING" = 1,"CHEM_REACTION_FIRE" = 2, "CHEM_REACTION_ENDOTHERMIC" = 1, "CHEM_REACTION_GLOWING" = 1, "CHEM_REACTION_SMOKING" = 2, "CHEM_REACTION_CALM" = 1))]
 	ENABLE_BITFIELD(reaction_type, picked_flag)//chance to enable a random reaction indicator
 	return TRUE
@@ -118,7 +119,17 @@
 					if(roll<=80)
 						chem_id = pick(GLOB.chemical_gen_classes_list[pick("C1", "C2")])
 					else
-						chem_id = pick(GLOB.chemical_gen_classes_list["H1"])
+						chem_id = pick(GLOB.chemical_gen_classes_list["X1"])
+				if(4)
+					if(roll<=80)
+						chem_id = pick(GLOB.chemical_gen_classes_list[pick("C2", "X1")])
+					else
+						chem_id = pick(GLOB.chemical_gen_classes_list["X2"])
+				if(5)
+					if(roll<=80)
+						chem_id = pick(GLOB.chemical_gen_classes_list[pick("X1", "X2")])
+					else
+						chem_id = pick(GLOB.chemical_gen_classes_list["X3"])
 				else
 					if(!required_reagents || is_catalyst)//first component is more likely to be special in chems tier 4 or higher, catalysts are always special in tier 4 or higher
 						if (prob(50))
@@ -168,9 +179,326 @@
 		modifier = 6
 	var/list/numprefix = list("Mono","Di","Tri","Tetra","Penta","Hexa")*/
 	//PLEASE KEEP THE LISTS BELOW ALPHABETICALLY SORTED FOR CONVENIENCE (wordroot is sorted by start and end vowels)
-	var/list/prefix = list("Alph","At","Aw","Az","Bar","Bet","Bren","Bor","Cak","Cal","Cath","Cet","Con","Dal","De","Dean","Delt","Dox","Em","Ep","Ethr","Far","Feth","Fohs","Het","Hydr","Hyper","Ian","In","Iot","Jam","Kan","Kap","Kil","Kl","Kol","Lar","Lin","Loz","Meg","Meth","Mn","Mnem","Mit","Mor","Mut","Nath","Neth","Nov","Nux","Pas","Pax","Per","Ph","Phr","Quaz","Rath","Ret","Rol","Sal","Sig","Stim","Super","Tau","Te","Th","Thet","Throx","Ul","Up","Ven","Vic","Xen","Xeon","Xit","Xir","Zar","Zet","Zol")
-	var/list/wordroot = list("a","adia","agha","ama","amma","anthra","ara","ata","ade","alde","ale","ange","arpe","anthe","aze","azide","adefi","ami","ari","assi","athi","avi","azi","ado","alope","arpo","alto","aquo","agu","alnu","aphnu","axu","adhy","any","aphy","awy","e","ea","ega","enna","epina","era","erma","etha","eva","exa","edre","etre","epe","ephe","exe","efi","emni","esli","eno","elto","eto","evo","elnu","epu","ethu","equ","edry","ely","ety","evy","i","ia","ie","iqua","ipha","ista","ira","itra","iphe","imne","ine","isse","ihi","ini","itri","izi","ico","iglo","iho","ino","isto","immu","inu","ixu","izu","idy","immy","ithy","ity","isty","o","oga","olna","omna","ora","oxa","oghe","one","ore","oste","ove","oi","ogi","oni","orphi","owni","oxi","ocho","ommo","osto","odru","oru","owu","oxu","odry","omny","oxy","u","ua","uga","unga","uppa","ura","ugre","une","use","uve","udri","uli","unni","utri","uthri","uo","uclo","uno","uto","uu","uphu","umnu","uru","udry","uly","upy","urvy","y","ya","ydra","yla","ytha","yna","yxa","ye","ylfe","ymne","ylre","yse","ytre","yani","yphi","ypi","yvi","yo","ylo","ypho","yro","ydro","ynu","ysto","ytro","yxu","yru","ydy")
-	var/list/suffix = list("cin","cene","cin","cine","cone","din","dine","dol","done","drate","drine","fen","fene","fic","gar","gen","l","lem","lin","line","lis","mel","mide","mite","mol","n","ne","nt","phrine","r","rene","rine","ry","ride","rium","rus","sene","sine","sone","sp","stol","tane","tant","tene","tine","thol","tic","um","vene","vone","x","xene","xin","xine","zene","zine","zone")
+	var/list/prefix = list(
+		"Alph",
+		"At",
+		"Aw",
+		"Az",
+		"Bar",
+		"Bet",
+		"Bren",
+		"Bor",
+		"Cak",
+		"Cal",
+		"Cath",
+		"Cet",
+		"Con",
+		"Dal",
+		"De",
+		"Dean",
+		"Delt",
+		"Dox",
+		"Em",
+		"Ep",
+		"Ethr",
+		"Far",
+		"Feth",
+		"Fohs",
+		"Het",
+		"Hydr",
+		"Hyper",
+		"Ian",
+		"In",
+		"Iot",
+		"Jam",
+		"Kan",
+		"Kap",
+		"Kil",
+		"Kl",
+		"Kol",
+		"Lar",
+		"Lin",
+		"Loz",
+		"Meg",
+		"Meth",
+		"Mn",
+		"Mnem",
+		"Mit",
+		"Mor",
+		"Mut",
+		"Nath",
+		"Neth",
+		"Nov",
+		"Nux",
+		"Pas",
+		"Pax",
+		"Per",
+		"Ph",
+		"Phr",
+		"Quaz",
+		"Rath",
+		"Ret",
+		"Rol",
+		"Sal",
+		"Sig",
+		"Stim",
+		"Super",
+		"Tau",
+		"Te",
+		"Th",
+		"Thet",
+		"Throx",
+		"Ul",
+		"Up",
+		"Ven",
+		"Vic",
+		"Xen",
+		"Xeon",
+		"Xit",
+		"Xir",
+		"Zar",
+		"Zet",
+		"Zol",
+		)
+	var/list/wordroot = list(
+		"a",
+		"adia",
+		"agha",
+		"ama",
+		"amma",
+		"anthra",
+		"ara",
+		"ata",
+		"ade",
+		"alde",
+		"ale",
+		"ange",
+		"arpe",
+		"anthe",
+		"aze",
+		"azide",
+		"adefi",
+		"ami",
+		"ari",
+		"assi",
+		"athi",
+		"avi",
+		"azi",
+		"ado",
+		"alope",
+		"arpo",
+		"alto",
+		"aquo",
+		"agu",
+		"alnu",
+		"aphnu",
+		"axu",
+		"adhy",
+		"any",
+		"aphy",
+		"awy",
+		"e",
+		"ea",
+		"ega",
+		"enna",
+		"epina",
+		"era",
+		"erma",
+		"etha",
+		"eva",
+		"exa",
+		"edre",
+		"etre",
+		"epe",
+		"ephe",
+		"exe",
+		"efi",
+		"emni",
+		"esli",
+		"eno",
+		"elto",
+		"eto",
+		"evo",
+		"elnu",
+		"epu",
+		"ethu",
+		"equ",
+		"edry",
+		"ely",
+		"ety",
+		"evy",
+		"i",
+		"ia",
+		"ie",
+		"iqua",
+		"ipha",
+		"ista",
+		"ira",
+		"itra",
+		"iphe",
+		"imne",
+		"ine",
+		"isse",
+		"ihi",
+		"ini",
+		"itri",
+		"izi",
+		"ico",
+		"iglo",
+		"iho",
+		"ino",
+		"isto",
+		"immu",
+		"inu",
+		"ixu",
+		"izu",
+		"idy",
+		"immy",
+		"ithy",
+		"ity",
+		"isty",
+		"o",
+		"oga",
+		"olna",
+		"omna",
+		"ora",
+		"oxa",
+		"oghe",
+		"one",
+		"ore",
+		"oste",
+		"ove",
+		"oi",
+		"ogi",
+		"oni",
+		"orphi",
+		"owni",
+		"oxi",
+		"ocho",
+		"ommo",
+		"osto",
+		"odru",
+		"oru",
+		"owu",
+		"oxu",
+		"odry",
+		"omny",
+		"oxy",
+		"u",
+		"ua",
+		"uga",
+		"unga",
+		"uppa",
+		"ura",
+		"ugre",
+		"une",
+		"use",
+		"uve",
+		"udri",
+		"uli",
+		"unni",
+		"utri",
+		"uthri",
+		"uo",
+		"uclo",
+		"uno",
+		"uto",
+		"uu",
+		"uphu",
+		"umnu",
+		"uru",
+		"udry",
+		"uly",
+		"upy",
+		"urvy",
+		"y",
+		"ya",
+		"ydra",
+		"yla",
+		"ytha",
+		"yna",
+		"yxa",
+		"ye",
+		"ylfe",
+		"ymne",
+		"ylre",
+		"yse",
+		"ytre",
+		"yani",
+		"yphi",
+		"ypi",
+		"yvi",
+		"yo",
+		"ylo",
+		"ypho",
+		"yro",
+		"ydro",
+		"ynu",
+		"ysto",
+		"ytro",
+		"yxu",
+		"yru",
+		"ydy",
+		)
+	var/list/suffix = list(
+		"cin",
+		"cene",
+		"cin",
+		"cine",
+		"cone",
+		"din",
+		"dine",
+		"dol",
+		"done",
+		"drate",
+		"drine",
+		"fen",
+		"fene",
+		"fic",
+		"gar",
+		"gen",
+		"l",
+		"lem",
+		"lin",
+		"line",
+		"lis",
+		"mel",
+		"mide",
+		"mite",
+		"mol",
+		"n",
+		"ne",
+		"nt",
+		"phrine",
+		"r",
+		"rene",
+		"rine",
+		"ry",
+		"ride",
+		"rium",
+		"rus",
+		"sene",
+		"sine",
+		"sone",
+		"sp",
+		"stol",
+		"tane",
+		"tant",
+		"tene",
+		"tine",
+		"thol",
+		"tic",
+		"um",
+		"vene",
+		"vone",
+		"x",
+		"xene",
+		"xin",
+		"xine",
+		"zene",
+		"zine",
+		"zone",
+		)
 	var/gen_name = ""
 	//Assemble name
 	while(!gen_name)
@@ -425,14 +753,15 @@
 			info += "<I>WARNING: Mixing too much at a time can cause spontanous explosion! Do not mix more than the OD threshold!</I>"
 	description = info
 
-/datum/reagent/proc/generate_assoc_recipe(list/complexity, list/required_reagents_to_add)
+/datum/reagent/proc/generate_assoc_recipe(list/complexity, list/required_reagents_to_add, list/locked_chems)
 	var/datum/chemical_reaction/generated/C = new /datum/chemical_reaction/generated
 	C.id = id
 	C.result = id
 	C.name = name
 	C.gen_tier = gen_tier
-	if(!C.generate_recipe(complexity, required_reagents_to_add))
+	if(!C.generate_recipe(complexity, required_reagents_to_add, additional_ingredients = length(locked_chems)))
 		return //Generating a recipe failed, so return null
+	C.locked_reagents = locked_chems
 	GLOB.chemical_reactions_list[C.id] = C
 
 	C.add_to_filtered_list()

@@ -493,6 +493,7 @@
 	name = "box of zip cuffs"
 	desc = "A box full of zip cuffs."
 	w_class = SIZE_MEDIUM
+	max_w_class = SIZE_TINY
 	icon_state = "handcuff"
 	item_state = "handcuff"
 
@@ -515,7 +516,6 @@
 /obj/item/storage/box/zipcuffs/small
 	name = "small box of zip cuffs"
 	desc = "A small box full of zip cuffs."
-	w_class = SIZE_MEDIUM
 	max_storage_space = 7
 
 /obj/item/storage/box/zipcuffs/small/fill_preset_inventory()
@@ -604,7 +604,7 @@
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items/smoking_lefthand.dmi',
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/smoking_righthand.dmi',
-		WEAR_AS_GARB = 'icons/mob/humans/onmob/clothing/helmet_garb/smoking.dmi'
+		WEAR_AS_GARB = 'icons/mob/humans/onmob/clothing/helmet_garb/smoking.dmi',
 		)
 	icon_state = "matchbox"
 	item_state = "matchbox"
@@ -781,7 +781,7 @@
 	flags_atom = FPRINT|CONDUCT|MAP_COLOR_INDEX
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi',
 	)
 
 /obj/item/storage/box/nade_box/Initialize()

@@ -14,7 +14,7 @@
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/guns.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/flamers.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/flamers_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/flamers_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/flamers_righthand.dmi',
 	)
 	mouse_pointer = 'icons/effects/mouse_pointer/flamer_mouse.dmi'
 
@@ -36,6 +36,7 @@
 
 	attachable_allowed = list( //give it some flexibility.
 		/obj/item/attachable/flashlight,
+		/obj/item/attachable/flashlight/under_barrel,
 		/obj/item/attachable/magnetic_harness,
 		/obj/item/attachable/attached_gun/extinguisher,
 		/obj/item/attachable/attached_gun/flamer_nozzle,
@@ -47,6 +48,12 @@
 /obj/item/weapon/gun/flamer/Initialize(mapload, spawn_empty)
 	. = ..()
 	update_icon()
+	ADD_TRAIT(src, TRAIT_IGNITER, TRAIT_SOURCE_INHERENT)
+
+/obj/item/weapon/gun/flamer/check_can_ignite()
+	if(!(flags_gun_features & GUN_TRIGGER_SAFETY))
+		return TRUE
+	return ..()
 
 /obj/item/weapon/gun/flamer/set_gun_attachment_offsets()
 	attachable_offset = list("muzzle_x" = 0, "muzzle_y" = 0, "rail_x" = 11, "rail_y" = 20, "under_x" = 21, "under_y" = 14, "stock_x" = 0, "stock_y" = 0)
@@ -109,7 +116,8 @@
 	var/list/fire_sounds = list(
 		'sound/weapons/gun_flamethrower1.ogg',
 		'sound/weapons/gun_flamethrower2.ogg',
-		'sound/weapons/gun_flamethrower3.ogg')
+		'sound/weapons/gun_flamethrower3.ogg',
+	)
 	return pick(fire_sounds)
 
 /obj/item/weapon/gun/flamer/Fire(atom/target, mob/living/user, params, reflex)
@@ -132,8 +140,8 @@
 			to_chat(user, SPAN_NOTICE("You disable [active_attachable]."))
 			active_attachable.activate_attachment(src, null, TRUE)
 		else
-			active_attachable.fire_attachment(target, src, user) //Fire it.
-			active_attachable.last_fired = world.time
+			if(active_attachable.fire_attachment(target, src, user)) //Fire it.
+				active_attachable.last_fired = world.time
 		return NONE
 
 	if(flags_gun_features & GUN_TRIGGER_SAFETY)
@@ -683,7 +691,7 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 			scorch_turf_target.scorch(burnlevel)
 		var/obj/effect/decal/cleanable/liquid_fuel/liquid = LAZYACCESS(scorch_turf_target.cleanables, CLEANABLE_IGNITABLE)
 		if(liquid && istype(liquid))
-			INVOKE_NEXT_TICK(liquid, TYPE_PROC_REF(/obj/effect/decal/cleanable/liquid_fuel, ignite))
+			INVOKE_NEXT_TICK(liquid, TYPE_PROC_REF(/obj/effect/decal/cleanable/liquid_fuel, ignite_fuel))
 
 	if (istype(loc, /turf/open/auto_turf/snow))
 		var/turf/open/auto_turf/snow/S = loc
@@ -772,6 +780,7 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 		PF.flags_pass = PASS_FLAGS_FLAME
 
 /obj/flamer_fire/Crossed(atom/movable/atom_movable)
+	..()
 	atom_movable.handle_flamer_fire_crossed(src)
 
 /obj/flamer_fire/proc/type_b_debuff_xeno_armor(mob/living/carbon/xenomorph/X)
@@ -1000,7 +1009,8 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 		'sound/weapons/surv_flamer_fire1.ogg',
 		'sound/weapons/surv_flamer_fire2.ogg',
 		'sound/weapons/surv_flamer_fire3.ogg',
-		'sound/weapons/surv_flamer_fire4.ogg')
+		'sound/weapons/surv_flamer_fire4.ogg',
+		)
 	return pick(fire_sounds)
 
 /obj/item/weapon/gun/flamer/flammenwerfer3
@@ -1034,7 +1044,8 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 	var/list/fire_sounds = list(
 		'sound/weapons/wy_flamethrower1.ogg',
 		'sound/weapons/wy_flamethrower2.ogg',
-		'sound/weapons/wy_flamethrower3.ogg')
+		'sound/weapons/wy_flamethrower3.ogg',
+		)
 	return pick(fire_sounds)
 
 /obj/item/weapon/gun/flamer/flammenwerfer3/deathsquad

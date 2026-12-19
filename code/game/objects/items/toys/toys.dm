@@ -18,7 +18,7 @@
 	icon = 'icons/obj/items/toy.dmi'
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items/toys_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/toys_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/toys_righthand.dmi',
 	)
 	throwforce = 0
 	throw_speed = SPEED_VERY_FAST
@@ -165,6 +165,7 @@
 	qdel(src)
 
 /obj/item/toy/snappop/Crossed(H as mob|obj)
+	..()
 	if((ishuman(H))) //i guess carp and shit shouldn't set them off
 		var/mob/living/carbon/M = H
 		to_chat(M, SPAN_WARNING("You step on the snap pop!"))
@@ -334,7 +335,7 @@
 	item_state = "inflatable"
 	icon = 'icons/obj/items/clothing/belts/misc.dmi'
 	item_icons = list(
-		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/misc.dmi'
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/misc.dmi',
 	)
 	flags_equip_slot = SLOT_WAIST
 	black_market_value = 20
@@ -667,7 +668,7 @@
 //Admin plushies
 /obj/item/toy/plush/yautja
 	name = "strange plush"
-	desc = "A plush doll depicting some sort of tall humanoid biped..?"
+	desc = "A plush doll depicting some sort of tall humanoid biped...?"
 	icon_state = "yautja"
 	black_market_value = 100
 

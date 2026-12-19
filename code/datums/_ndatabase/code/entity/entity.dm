@@ -27,6 +27,8 @@
 
 /datum/entity/proc/save()
 	if(__key_synced && !id)
+		if(status == DB_ENTITY_STATE_BROKEN)
+			return // Else we're just going to indefinitely for nothing to happen
 		status = DB_ENTITY_STATE_ADD_OR_SELECT
 		return
 	if(!id)

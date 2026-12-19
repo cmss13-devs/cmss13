@@ -13,7 +13,7 @@
 	desc = "Emergency air-tight shutter, capable of sealing off breached areas."
 	icon = 'icons/obj/structures/doors/DoorHazard.dmi'
 	icon_state = "door_open"
-	req_one_access = list(ACCESS_CIVILIAN_ENGINEERING)
+	req_one_access = list(ACCESS_CIVILIAN_ENGINEERING, ACCESS_MARINE_ENGINEERING)
 	opacity = FALSE
 	density = FALSE
 	layer = FIREDOOR_OPEN_LAYER
@@ -37,9 +37,9 @@
 	var/list/dir_alerts[4] // 4 dirs, bitflags
 
 	// MUST be in same order as FIREDOOR_ALERT_*
-	var/list/ALERT_STATES=list(
+	var/list/ALERT_STATES = list(
 		"hot",
-		"cold"
+		"cold",
 	)
 
 /obj/structure/machinery/door/firedoor/Initialize()

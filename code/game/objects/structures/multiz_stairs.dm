@@ -2,26 +2,42 @@
 	var/direction
 	layer = OBJ_LAYER // Cannot be obstructed by weeds
 	var/list/blockers = list()
+	var/not_ramp = TRUE
 
-/obj/structure/stairs/multiz/Initialize(mapload, ...)
+/obj/structure/stairs/multiz/Initialize(mapload, stair_direction)
 	. = ..()
-	RegisterSignal(loc, COMSIG_TURF_ENTERED, PROC_REF(on_turf_entered))
-	for(var/turf/blocked_turf in range(1, src))
-		blockers += WEAKREF(new /obj/effect/build_blocker(blocked_turf, src))
-		blockers += WEAKREF(new /obj/structure/blocker/anti_cade(blocked_turf))
+	if(stair_direction)
+		setDir(stair_direction)
+	// COMSIG_MOVABLE_TURF_ENTERED to handle ChangeTurf
+	RegisterSignal(src, COMSIG_MOVABLE_TURF_ENTERED, PROC_REF(register_with_turf))
+	var/turf/stair_turf = get_turf(src)
+	// Fixes NM insert stairs as they may be loaded after their turf has initialized
+	if(!mapload || (stair_turf?.flags_atom & INITIALIZED))
+		register_with_turf()
+	if(not_ramp)
+		for(var/turf/blocked_turf in range(1, src))
+			blockers += WEAKREF(new /obj/effect/build_blocker(blocked_turf, src))
+			blockers += WEAKREF(new /obj/structure/blocker/anti_cade(blocked_turf))
+	else
+		for(var/atom/movable/occupant as anything in stair_turf)
+			on_stairs_moved(stair_turf, occupant)
 	return INITIALIZE_HINT_LATELOAD
 
 /obj/structure/stairs/multiz/Destroy()
 	QDEL_LIST(blockers)
 	return ..()
 
-/obj/structure/stairs/multiz/proc/on_turf_entered(turf/source, atom/movable/enterer)
+/// Handler for callback of COMSIG_MOVABLE_TURF_ENTERED (turf changed)
+/obj/structure/stairs/multiz/proc/register_with_turf()
 	SIGNAL_HANDLER
-	if(!istype(enterer, /mob))
-		return
+	RegisterSignal(loc, COMSIG_TURF_ENTERED, PROC_REF(on_stairs_moved))
 
-	RegisterSignal(enterer, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove))
-	RegisterSignal(enterer, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave))
+/obj/structure/stairs/multiz/proc/on_stairs_moved(turf/source, atom/movable/enterer)
+	SIGNAL_HANDLER
+	if(!ismob(enterer) && !istype(enterer, /obj/vehicle/powerloader))
+		return
+	RegisterSignal(enterer, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove), override = !not_ramp)
+	RegisterSignal(enterer, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave), override = !not_ramp)
 
 /obj/structure/stairs/multiz/proc/on_leave(atom/movable/mover, atom/oldloc, newDir)
 	SIGNAL_HANDLER
@@ -29,10 +45,13 @@
 		return
 	UnregisterSignal(mover, list(COMSIG_MOVABLE_PRE_MOVE, COMSIG_MOVABLE_MOVED))
 
-/obj/structure/stairs/multiz/proc/on_premove(atom/movable/mover, atom/newLoc)
+/obj/structure/stairs/multiz/proc/on_premove(atom/movable/mover, atom/new_location)
 	SIGNAL_HANDLER
+	var/mob/rider = mover
+	if(!not_ramp && istype(rider) && rider.buckled)
+		return
 
-	if(direction == UP && get_dir(src, newLoc) != dir || direction == DOWN && get_dir(src, newLoc) != REVERSE_DIR(dir))
+	if((direction == UP && get_dir(src, new_location) != dir) || (direction == DOWN && get_dir(src, new_location) != REVERSE_DIR(dir)))
 		return
 
 	var/turf/target_turf = get_step(src, direction == UP ? dir : REVERSE_DIR(dir))
@@ -41,20 +60,30 @@
 		actual_turf = SSmapping.get_turf_above(target_turf)
 	else
 		actual_turf = SSmapping.get_turf_below(target_turf)
+	if(!not_ramp && (!actual_turf || actual_turf.density || istype(actual_turf, /turf/open_space)))
+		to_chat(mover, SPAN_WARNING("Something is blocking the way."))
+		return COMPONENT_CANCEL_MOVE
+	if(!actual_turf)
+		return COMPONENT_CANCEL_MOVE
+	if(actual_turf.check_blocked())
+		to_chat(mover, SPAN_WARNING("Something is blocking the way."))
+		return COMPONENT_CANCEL_MOVE
+	if(!not_ramp)
+		var/travel_direction = direction == UP ? dir : REVERSE_DIR(dir)
+		for(var/obj/obstacle in actual_turf)
+			if(!obstacle.can_block_movement || !obstacle.BlockedPassDirs(mover, travel_direction))
+				continue
+			mover.Collide(obstacle, travel_direction)
+			return COMPONENT_CANCEL_MOVE
+	if(direction == DOWN)
 		mover.plane = ABOVE_BLACKNESS_PLANE
 		addtimer(VARSET_CALLBACK(mover, plane, GAME_PLANE), 0.5 SECONDS)
-
-	if(actual_turf)
-		if(actual_turf.check_blocked())
-			to_chat(mover, SPAN_WARNING("Something is blocking the way."))
-			return COMPONENT_CANCEL_MOVE
-		if(istype(mover, /mob))
-			var/mob/mover_mob = mover
-			mover_mob.trainteleport(actual_turf)
-		else
-			mover.forceMove(actual_turf)
-		if(!(mover.flags_atom & DIRLOCK))
-			mover.setDir(direction == UP ? dir : REVERSE_DIR(dir))
+	if(istype(rider))
+		rider.trainteleport(actual_turf)
+	else
+		mover.forceMove(actual_turf)
+	if(!(mover.flags_atom & DIRLOCK))
+		mover.setDir(direction == UP ? dir : REVERSE_DIR(dir))
 
 	return COMPONENT_CANCEL_MOVE
 
@@ -62,6 +91,10 @@
 	direction = UP
 
 	var/datum/staircase/staircase
+
+/obj/structure/stairs/multiz/up/Destroy()
+	QDEL_NULL(staircase)
+	return ..()
 
 /obj/structure/stairs/multiz/up/LateInitialize()
 	. = ..()
@@ -80,10 +113,12 @@
 
 			stairs += up_ladder
 			adjacent_turf = get_step(adjacent_turf, direction)
-
 	staircase = new(stairs, dir)
 
 /datum/staircase
+
+	/// Stairs that share this view.
+	var/list/connected_stairs
 
 	/// The direction that this staircase is going in
 	var/dir
@@ -95,6 +130,7 @@
 	var/in_range_mob = list()
 
 /datum/staircase/New(list/obj/structure/stairs/multiz/up/stairs, dir)
+	connected_stairs = stairs
 	src.dir = dir
 
 	var/alist/destination_turf_images = alist()
@@ -113,12 +149,15 @@
 			source_vectors[from_turf] = vector(from_turf.x, from_turf.y) // offset by half a tile so it checks the center
 
 		for(var/turf/target_turf in view(SSmapping.get_turf_above(under_the_stairs)))
-			if((dir == NORTH && target_turf.y <= stair.y) || (dir == EAST && target_turf.x <= stair.x) || (dir == SOUTH && target_turf.y >= stair.y) || (dir == WEST && target_turf.x >= stair.x))
+			var/turf/projected_turf = SSmapping.get_turf_below(target_turf)
+			if(!projected_turf)
+				continue
+			if((dir == NORTH && projected_turf.y <= stair.y) || (dir == EAST && projected_turf.x <= stair.x) || (dir == SOUTH && projected_turf.y >= stair.y) || (dir == WEST && projected_turf.x >= stair.x))
 				continue
 			// Don't skip transparent turfs here; vis_contents_holder has VIS_HIDE and will not be copied
 			// So we'll just get the turf itself (for catwalks, etc) and anything on it, like lights or flying objects
-			destination_turf_images[target_turf] = create_vis_contents_screen(stair.loc, target_turf)
-			destination_vectors[target_turf] = vector(target_turf.x, target_turf.y)
+			destination_turf_images[target_turf] = create_vis_contents_screen(stair.loc, target_turf, projected_turf)
+			destination_vectors[target_turf] = vector(projected_turf.x, projected_turf.y)
 
 	for(var/from_turf, from_vector in source_vectors)
 		for(var/to_turf, to_vector in destination_vectors)
@@ -143,8 +182,33 @@
 				LAZYADD(from_turf_to_images[from_turf], destination_turf_images[to_turf])
 				break // we found stairs that work, go on to the next turf
 		if(length(from_turf_to_images[from_turf]))
-			RegisterSignal(from_turf, COMSIG_TURF_ENTERED, PROC_REF(handle_entered), TRUE)
+			RegisterSignal(from_turf, COMSIG_TURF_ENTERED, PROC_REF(handle_entered), override=TRUE)
+			RegisterSignal(from_turf, COMSIG_PRE_TURF_CHANGE, PROC_REF(handle_pre_turf_change), override=TRUE)
 
+/datum/staircase/Destroy()
+	for(var/obj/structure/stairs/multiz/up/stair as anything in connected_stairs)
+		if(stair.staircase == src)
+			stair.staircase = null
+	connected_stairs = null
+	for(var/mob/mobius in in_range_mob)
+		for(var/index, image in from_turf_to_images)
+			mobius.client?.images -= image
+	in_range_mob = null
+	from_turf_to_images = null
+	return ..()
+
+/// Handler for COMSIG_PRE_TURF_CHANGE to set post_change_callbacks
+/datum/staircase/proc/handle_pre_turf_change(turf/source, path, list/new_baseturfs, flags, list/post_change_callbacks)
+	SIGNAL_HANDLER
+	post_change_callbacks += CALLBACK(src, PROC_REF(re_register_from_turf_signals), source)
+
+/// Re-registers the COMSIG_TURF_ENTERED and COMSIG_PRE_TURF_CHANGE for handle_pre_turf_change
+/datum/staircase/proc/re_register_from_turf_signals(turf/new_turf)
+	SHOULD_NOT_SLEEP(TRUE)
+	RegisterSignal(new_turf, COMSIG_TURF_ENTERED, PROC_REF(handle_entered))
+	RegisterSignal(new_turf, COMSIG_PRE_TURF_CHANGE, PROC_REF(handle_pre_turf_change))
+
+/// Handles COMSIG_TURF_ENTERED for mobs that enters a from_turf to register handle_movement and handle_deleted
 /datum/staircase/proc/handle_entered(turf/originator, atom/what_did_it)
 	SIGNAL_HANDLER
 
@@ -161,7 +225,7 @@
 
 	in_range_mob += mover
 
-
+/// Handles COMSIG_MOVABLE_MOVED for mobs that were in a from_turf
 /datum/staircase/proc/handle_movement(mob/mover, old_loc, direction)
 	SIGNAL_HANDLER
 
@@ -180,16 +244,17 @@
 	in_range_mob -= mover
 	UnregisterSignal(mover, list(COMSIG_MOVABLE_MOVED, COMSIG_PARENT_QDELETING))
 
+/// Handles COMSIG_PARENT_QDELETING for mobs that were in a from_turf
 /datum/staircase/proc/handle_deleted(atom/updater)
 	SIGNAL_HANDLER
 
 	in_range_mob -= updater
 
-/proc/create_vis_contents_screen(atom/appear_where, turf/clone_what)
+/proc/create_vis_contents_screen(atom/appear_where, turf/clone_what, turf/projected_turf)
 	var/image/clone = image('icons/turf/floors/floors.dmi', appear_where, "transparent")
 	// Trick byond into thinking we're rendering something on the stairs but they're actually over there
-	clone.pixel_x = (clone_what.x - appear_where.x) * world.icon_size
-	clone.pixel_y = (clone_what.y - appear_where.y) * world.icon_size
+	clone.pixel_x = (projected_turf.x - appear_where.x) * world.icon_size
+	clone.pixel_y = (projected_turf.y - appear_where.y) * world.icon_size
 	clone.vis_contents += clone_what
 	clone.vis_contents += GLOB.above_blackness_backdrop
 	//clone.override must be false
@@ -211,3 +276,40 @@ GLOBAL_DATUM_INIT(above_blackness_backdrop, /atom/movable/above_blackness_backdr
 
 /obj/structure/stairs/multiz/down
 	direction = DOWN
+
+/obj/structure/stairs/multiz/up/dropship_ramp
+	icon = 'icons/turf/omaha/ramp.dmi'
+	icon_state = "ramp-1"
+	layer = LADDER_LAYER
+	dir = NORTH
+	direction = UP
+	not_ramp = FALSE
+
+/obj/structure/stairs/multiz/down/dropship_ramp
+	icon = 'icons/turf/omaha/ramp.dmi'
+	icon_state = "ramp-11"
+	layer = LADDER_LAYER
+	dir = NORTH
+	direction = DOWN
+	not_ramp = FALSE
+
+/obj/structure/stairs/multiz/up/dropship_ramp/transition
+	invisibility = INVISIBILITY_ABSTRACT
+
+/obj/structure/stairs/multiz/up/dropship_ramp/transition/LateInitialize()
+	return
+
+/obj/structure/stairs/multiz/down/dropship_ramp/transition
+	invisibility = INVISIBILITY_ABSTRACT
+
+/obj/structure/stairs/multiz/up/dropship_ramp/omaha
+	icon = 'icons/turf/omaha/ramp.dmi'
+
+/obj/structure/stairs/multiz/down/dropship_ramp/omaha
+	icon = 'icons/turf/omaha/ramp.dmi'
+
+/obj/structure/stairs/multiz/up/dropship_ramp/midway
+	icon = 'icons/turf/midway/ramp.dmi'
+
+/obj/structure/stairs/multiz/down/dropship_ramp/midway
+	icon = 'icons/turf/midway/ramp.dmi'

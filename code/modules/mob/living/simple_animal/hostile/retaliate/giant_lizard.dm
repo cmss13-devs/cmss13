@@ -43,6 +43,8 @@
 	attack_same = FALSE
 	langchat_color = LIGHT_COLOR_GREEN
 
+	water_config = /datum/water_overlay_config/large
+
 	///Reference to the ZZzzz sleep overlay when resting.
 	var/sleep_overlay
 	///Reference to the tongue flick overlay.
@@ -55,7 +57,16 @@
 	///If 0, moves the mob out of attacking into idle state. Used to prevent the mob from chasing down targets that did not mean to hurt it.
 	var/aggression_value = 0
 	///Every type of structure that can get attacked in the DestroySurroundings() proc.
-	var/list/destruction_targets = list(/obj/structure/mineral_door/resin, /obj/structure/window, /obj/structure/closet, /obj/structure/surface/table, /obj/structure/grille, /obj/structure/barricade, /obj/structure/machinery/door, /obj/structure/largecrate)
+	var/list/destruction_targets = list(
+		/obj/structure/mineral_door/resin,
+		/obj/structure/window,
+		/obj/structure/closet,
+		/obj/structure/surface/table,
+		/obj/structure/grille,
+		/obj/structure/barricade,
+		/obj/structure/machinery/door,
+		/obj/structure/largecrate,
+		)
 
 	///Emotes to play when being pet by a friend.
 	var/list/pet_emotes = list("closes its eyes.", "growls happily.", "wags its tail.", "rolls on the ground.")
@@ -904,7 +915,7 @@
 
 /mob/living/simple_animal/hostile/retaliate/giant_lizard/proc/pounced_mob(mob/living/pounced_mob)
 	if(stat == DEAD || pounced_mob.stat == DEAD || pounced_mob.mob_size >= MOB_SIZE_BIG || pounced_mob == src)
-		throwing = FALSE
+		REMOVE_TRAIT(src, TRAIT_LAUNCHED, LAUNCHED_TRAIT)
 		return
 
 	if(ishuman(pounced_mob) && (pounced_mob.dir in reverse_nearby_direction(dir)))
@@ -913,7 +924,8 @@
 			visible_message(SPAN_DANGER("[src] slams into [human_mob]!"))
 			KnockDown(1)
 			Stun(1)
-			throwing = FALSE //Reset throwing manually.
+
+			REMOVE_TRAIT(src, TRAIT_LAUNCHED, LAUNCHED_TRAIT) //Reset throwing manually.
 			playsound(human_mob, "bonk", 75, FALSE) //bonk
 			return
 
@@ -921,14 +933,14 @@
 			visible_message(SPAN_DANGER("[human_mob] body slams [src]!"))
 			KnockDown(3)
 			Stun(3)
-			throwing = FALSE
+			REMOVE_TRAIT(src, TRAIT_LAUNCHED, LAUNCHED_TRAIT)
 			playsound(loc, 'sound/weapons/alien_knockdown.ogg', 25, 1)
 			return
 		if(HAS_TRAIT(human_mob, TRAIT_POUNCE_RESISTANT) && prob(60))
 			visible_message(SPAN_DANGER("[human_mob] withstands being pounced and slams down [src]!"))
 			KnockDown(1.5)
 			Stun(1.5)
-			throwing = FALSE
+			REMOVE_TRAIT(src, TRAIT_LAUNCHED, LAUNCHED_TRAIT)
 			playsound(loc, 'sound/weapons/alien_knockdown.ogg', 25, 1)
 			return
 

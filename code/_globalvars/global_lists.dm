@@ -12,11 +12,11 @@ GLOBAL_LIST_EMPTY(fax_contents) //List of fax contents to maintain it even if so
 // for all of our various bugs and runtimes
 GLOBAL_LIST_EMPTY(bug_reports)
 
-//datum containing a reference to the flattend map png url, the actual png is stored in the user's cache.
+//2d lists of /datum/flattened_tacmap per zlevel
 GLOBAL_LIST_EMPTY(uscm_flat_tacmap_data)
 GLOBAL_LIST_EMPTY(xeno_flat_tacmap_data)
 
-//datum containing the drawing overlay coords in array format.
+//2d lists of /datum/drawing_data per zlevel
 GLOBAL_LIST_EMPTY(uscm_drawing_tacmap_data)
 GLOBAL_LIST_EMPTY(xeno_drawing_tacmap_data)
 
@@ -44,17 +44,11 @@ GLOBAL_LIST_EMPTY(mainship_pipes)
 GLOBAL_LIST_EMPTY(cached_maps)
 
 /proc/initiate_minimap_icons()
-	var/list/icons = list()
+	var/base64_icons = list()
 	for(var/iconstate in icon_states('icons/UI_icons/map_blips.dmi'))
-		var/icon/image = icon('icons/UI_icons/map_blips.dmi', icon_state = iconstate)
-		icons[iconstate] += image
-
-	var/list/base64_icons = list()
-	for(var/iconstate in icons)
-		base64_icons[iconstate] = icon2base64(icons[iconstate])
+		base64_icons[iconstate] = icon2base64('icons/UI_icons/map_blips.dmi', iconstate)
 
 	GLOB.minimap_icons = base64_icons
-
 
 
 // Xeno stuff //
@@ -134,7 +128,8 @@ GLOBAL_LIST_INIT_TYPED(conflicting_properties, /list, list( PROPERTY_NUTRITIOUS 
 											PROPERTY_THERMOSTABILIZING = PROPERTY_HYPERTHERMIC, PROPERTY_THERMOSTABILIZING = PROPERTY_HYPOTHERMIC,
 											PROPERTY_AIDING = PROPERTY_NEUROINHIBITING, PROPERTY_OXYGENATING = PROPERTY_HYPOXEMIC, PROPERTY_ANTICARCINOGENIC = PROPERTY_CARCINOGENIC, \
 											PROPERTY_CIPHERING = PROPERTY_CIPHERING_PREDATOR, PROPERTY_TRANSFORMATIVE = PROPERTY_ANTITOXIC, PROPERTY_INTRAVENOUS = PROPERTY_HYPERMETABOLIC,\
-											PROPERTY_INTRAVENOUS = PROPERTY_HYPOMETABOLIC, PROPERTY_MUSCLESTIMULATING = PROPERTY_NERVESTIMULATING, PROPERTY_HEMOSITIC = PROPERTY_NUTRITIOUS))
+											PROPERTY_INTRAVENOUS = PROPERTY_HYPOMETABOLIC, PROPERTY_MUSCLESTIMULATING = PROPERTY_NERVESTIMULATING, PROPERTY_HEMOSITIC = PROPERTY_NUTRITIOUS, \
+											PROPERTY_NERVESTIMULATING = PROPERTY_WEED_RESISTANT, PROPERTY_MUSCLESTIMULATING = PROPERTY_WEED_RESISTANT))
 //list of all properties that combine into something else, now featured in global list
 GLOBAL_LIST_INIT_TYPED(combining_properties, /list, list( PROPERTY_DEFIBRILLATING = list(PROPERTY_MUSCLESTIMULATING, PROPERTY_CARDIOPEUTIC),\
 											PROPERTY_THANATOMETABOL = list(PROPERTY_HYPOXEMIC, PROPERTY_CRYOMETABOLIZING, PROPERTY_NEUROCRYOGENIC),\
@@ -148,7 +143,7 @@ GLOBAL_LIST_INIT_TYPED(combining_properties, /list, list( PROPERTY_DEFIBRILLATIN
 											PROPERTY_BONEMENDING = list(PROPERTY_CRYSTALLIZATION, PROPERTY_NUTRITIOUS)))
 
 //List of all id's from classed /datum/reagent datums indexed by class or tier. Used by chemistry generator and chem spawners.
-GLOBAL_LIST_INIT_TYPED(chemical_gen_classes_list, /list, list("C" = list(),"C1" = list(),"C2" = list(),"C3" = list(),"C4" = list(),"C5" = list(),"C6" = list(),"T1" = list(),"T2" = list(),"T3" = list(),"T4" = list(), "H1" = list(), "tau", list()))
+GLOBAL_LIST_INIT_TYPED(chemical_gen_classes_list, /list, list("C" = list(),"C1" = list(),"C2" = list(),"C3" = list(),"C4" = list(),"C5" = list(),"C6" = list(),"T1" = list(),"T2" = list(),"T3" = list(),"T4" = list(), "X1" = list(), "X2" = list(), "X3" = list(), "tau", list()))
 //properties generated in chemicals, helps to make sure the same property doesn't show up 10 times
 GLOBAL_LIST_INIT_TYPED(generated_properties, /list, list("positive" = list(), "negative" = list(), "neutral" = list()))
 
@@ -191,8 +186,6 @@ GLOBAL_LIST_EMPTY(active_areas)
 GLOBAL_LIST_EMPTY(all_areas)
 
 GLOBAL_LIST_EMPTY(turfs)
-
-GLOBAL_LIST(objects_of_interest) // This is used to track the stealing objective for Agents.
 
 // Areas exempt from explosive antigrief (not Z-levels)
 GLOBAL_LIST_INIT(explosive_antigrief_exempt_areas, list(
@@ -351,6 +344,21 @@ GLOBAL_LIST_INIT(daniel_emotes, setup_daniel_emotes())
 GLOBAL_LIST_EMPTY(wy_droid_categories)
 /// dict ("category" : (emotes)) of every wy droid emote typepath
 GLOBAL_LIST_INIT(wy_droid_emotes, setup_wy_droid_emotes())
+///Dropship CAS overlays
+GLOBAL_LIST_EMPTY(dropship_reticles)
+
+// magazine lists for storage items that needs it (DO NOT DEFINE HANDFULS HERE)
+/// list for longarm ammunition
+GLOBAL_LIST_INIT(longarm_ammo, list(
+	/obj/item/ammo_magazine/rifle,
+	/obj/item/ammo_magazine/smg,
+	/obj/item/ammo_magazine/sniper,
+))
+/// list for sidearm ammunition
+GLOBAL_LIST_INIT(sidearm_ammo, list(
+	/obj/item/ammo_magazine/pistol,
+	/obj/item/ammo_magazine/revolver,
+))
 
 /proc/cached_params_decode(params_data, decode_proc)
 	. = GLOB.paramslist_cache[params_data]
@@ -677,3 +685,5 @@ GLOBAL_PROTECT(topic_tokens)
 
 GLOBAL_LIST_EMPTY(topic_commands)
 GLOBAL_PROTECT(topic_commands)
+
+GLOBAL_LIST_EMPTY(marine_medics)

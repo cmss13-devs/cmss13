@@ -41,19 +41,18 @@ SUBSYSTEM_DEF(ticker)
 	// TODO: move this into mapview ss
 	var/toweractive = FALSE
 
-	var/list/minds = list()
-
 	var/automatic_delay_end = FALSE
 
 	///If we have already done tip of the round.
 	var/tipped
+	var/ready_alert
 
 	var/totalPlayers = 0 //used for pregame stats on statpanel
 	var/totalPlayersReady = 0 //used for pregame stats on statpanel
 	var/tutorial_disabled = FALSE
 
 /datum/controller/subsystem/ticker/Initialize(timeofday)
-	load_mode()
+	log_game("Saved mode is '[GLOB.master_mode]'")
 
 	var/all_music = CONFIG_GET(keyed_list/lobby_music)
 	var/key = SAFEPICK(all_music)
@@ -98,6 +97,15 @@ SUBSYSTEM_DEF(ticker)
 
 			time_left -= wait
 
+			if(time_left <= 60 SECONDS && !ready_alert)
+				for(var/i in GLOB.new_player_list)
+					var/mob/new_player/player = i
+					if(player.ready != TRUE)
+						to_chat(player, SPAN_BOLDANNOUNCE("Don't forget to ready up to increase the chance of rolling your favorite roles!"))
+						if(player.client)
+							window_flash(player.client)
+				ready_alert = TRUE
+
 			if(time_left <= 40 SECONDS && !tipped)
 				send_tip_of_the_round()
 				tipped = TRUE
@@ -112,6 +120,8 @@ SUBSYSTEM_DEF(ticker)
 			if(!roundend_check_paused && mode.check_finished(force_ending) || force_ending)
 				current_state = GAME_STATE_FINISHED
 				GLOB.ooc_allowed = TRUE
+				if(force_ending && (SSticker.mode.round_finished in list(MODE_INFESTATION_M_MAJOR, MODE_INFESTATION_M_MINOR))) //unforced endings call it themselves
+					GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNRISE) //the new sun
 				mode.declare_completion(force_ending)
 				REDIS_PUBLISH("byond.round", "type" = "round-complete", "round_name" = GLOB.round_statistics.round_name, "round_finished" = mode.round_finished)
 				flash_clients()
@@ -284,6 +294,8 @@ SUBSYSTEM_DEF(ticker)
 
 	GLOB.supply_controller.start_processing()
 	GLOB.supply_controller_upp.start_processing()
+	if(SSticker.mode.flags_round_type && MODE_SUNSET)
+		GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNSET)
 
 	for(var/i in GLOB.closet_list) //Set up special equipment for lockers and vendors, depending on gamemode
 		var/obj/structure/closet/C = i
@@ -362,8 +374,7 @@ SUBSYSTEM_DEF(ticker)
 	if(mode)
 		GLOB.master_mode = SSmapping.configs[GROUND_MAP].force_mode ? SSmapping.configs[GROUND_MAP].force_mode : mode
 	else
-		GLOB.master_mode = "Extended"
-	log_game("Saved mode is '[GLOB.master_mode]'")
+		GLOB.master_mode = GAMEMODE_EXTENDED
 
 
 /datum/controller/subsystem/ticker/proc/save_mode(the_mode)
@@ -385,8 +396,7 @@ SUBSYSTEM_DEF(ticker)
 	if(!delay)
 		delay = CONFIG_GET(number/round_end_countdown) * 10
 
-	var/skip_delay = check_rights()
-	if(delay_end && !skip_delay)
+	if(delay_end)
 		to_chat(world, SPAN_BOLDNOTICE("An admin has delayed the round end."))
 		return
 
@@ -395,7 +405,7 @@ SUBSYSTEM_DEF(ticker)
 	var/start_wait = world.time
 	sleep(delay - (world.time - start_wait))
 
-	if(delay_end && !skip_delay)
+	if(delay_end)
 		to_chat(world, SPAN_BOLDNOTICE("Reboot was cancelled by an admin."))
 		return
 
@@ -499,7 +509,6 @@ SUBSYSTEM_DEF(ticker)
 	 * SScellauto: can't touch this because it would directly affect explosion spread speed
 	 */
 
-	SSquadtree?.wait    = 0.8 SECONDS // From 0.5, relevant based on player movement speed (higher = more error in sound location, motion detector pings, sentries target acquisition)
 	SSlighting?.wait    = 0.6 SECONDS // From 0.4, same but also heavily scales on player/scene density (higher = less frequent lighting updates which is very noticeable as you move)
 	SSstatpanels?.wait  = 1.5 SECONDS // From 0.6, refresh rate mainly matters for ALT+CLICK turf contents (which gens icons, intensive)
 	SSsoundscape?.wait  =   2 SECONDS // From 1, soudscape triggering checks, scales on player count

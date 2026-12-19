@@ -7,7 +7,6 @@
 	var/name = "Shuttle" //Name of the shuttle, for messages
 	var/warmup_time = 0
 	var/moving_status = SHUTTLE_IDLE
-	var/move_scheduled = 0
 	var/turf/target_turf = null
 	var/target_rotation = 0
 	var/list/shuttle_turfs = null
@@ -120,12 +119,13 @@
 		for (var/obj/structure/machinery/door/airlock/D in area)//For elevators
 			INVOKE_ASYNC(src, PROC_REF(force_close_launch), D)
 
-/datum/shuttle/proc/force_close_launch(obj/structure/machinery/door/airlock/AL) // whatever. SLEEPS
-	AL.safe = FALSE
-	AL.unlock()
-	AL.close()
-	AL.lock()
-	AL.safe = TRUE
+/datum/shuttle/proc/force_close_launch(obj/structure/machinery/door/airlock/air) // whatever. SLEEPS
+	var/old_safe = air.safe
+	air.safe = FALSE
+	air.unlock(TRUE)
+	air.close(TRUE)
+	air.lock(TRUE)
+	air.safe = old_safe
 
 /datum/shuttle/proc/open_doors(area/area)
 	if(!area || !istype(area)) //somehow

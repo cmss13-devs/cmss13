@@ -90,7 +90,7 @@
 		/obj/item/device/radio,
 		/obj/structure/machinery/camera,
 		/obj/limb,
-		/obj/item/alien_embryo
+		/obj/item/alien_embryo,
 	)
 	//blood.dm
 	///How much blood the mob has
@@ -149,3 +149,8 @@
 
 	// for multiz looking up
 	var/atom/observed_atom
+
+	var/nutrition = NUTRITION_NORMAL // This should be on /human
+
+	///for water_overlays
+	var/datum/water_overlay_config/water_config = /datum/water_overlay_config

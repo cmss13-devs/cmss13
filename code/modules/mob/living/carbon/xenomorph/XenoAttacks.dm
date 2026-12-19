@@ -18,7 +18,6 @@
 			last_damage_data = create_cause_data(initial(M.name), M)
 			S.attack_log += text("\[[time_stamp()]\] <font color='red'>attacked [key_name(src)]</font>")
 			attack_log += text("\[[time_stamp()]\] <font color='orange'>was attacked by [key_name(S)]</font>")
-			updatehealth()
 
 /mob/living/carbon/xenomorph/attack_hand(mob/living/carbon/human/M)
 	if(..())
@@ -99,7 +98,6 @@
 				attack_log += text("\[[time_stamp()]\] <font color='orange'>was [picked_verb]ed by [key_name(M)]</font>")
 				M.attack_log += text("\[[time_stamp()]\] <font color='red'>[picked_verb]ed [key_name(src)]</font>")
 				apply_damage(damage, BRUTE)
-				updatehealth()
 			else
 				playsound(loc, attack.miss_sound, 25, 1)
 				visible_message(SPAN_DANGER("[M] tried to [pick(attack.attack_verb)] [src]!"), null, null, 5, CHAT_TYPE_MELEE_HIT)
@@ -109,7 +107,7 @@
 //Hot hot Aliens on Aliens action.
 //Actually just used for eating people.
 /mob/living/carbon/xenomorph/attack_alien(mob/living/carbon/xenomorph/xeno)
-	if(xeno.fortify || HAS_TRAIT(xeno, TRAIT_ABILITY_BURROWED) || HAS_TRAIT(xeno, TRAIT_ABILITY_REFLECTIVE_PLATES))
+	if(HAS_TRAIT(xeno, TRAIT_ABILITY_FORTIFY) || HAS_TRAIT(xeno, TRAIT_ABILITY_BURROWED) || HAS_TRAIT(xeno, TRAIT_ABILITY_REFLECTIVE_PLATES))
 		return XENO_NO_DELAY_ACTION
 
 	if(HAS_TRAIT(src, TRAIT_ABILITY_BURROWED))
@@ -156,7 +154,7 @@
 				return XENO_NO_DELAY_ACTION
 
 			if(stat == DEAD)
-				to_chat(xeno, SPAN_WARNING("[src] is dead, why would you want to touch it?"))
+				to_chat(xeno, SPAN_WARNING("[src] is dead, why would we want to touch it?"))
 				return XENO_NO_DELAY_ACTION
 
 			if(xeno.can_not_harm(src))
@@ -168,8 +166,10 @@
 			//From this point, we are certain a full attack will go out. Calculate damage and modifiers
 			xeno.track_slashes(xeno.caste_type) //Adds to slash stat.
 			var/damage = get_xeno_damage_slash(src, rand(xeno.melee_damage_lower, xeno.melee_damage_upper))
+			var/slash_icon_state = "slash"
 
 			if(xeno.behavior_delegate)
+				slash_icon_state = xeno.behavior_delegate.get_slash_icon_state()
 				damage = xeno.behavior_delegate.melee_attack_modify_damage(damage, src)
 
 			//Frenzy auras stack in a way, then the raw value is multiplied by two to get the additive modifier
@@ -190,7 +190,7 @@
 			xeno.attack_log += text("\[[time_stamp()]\] <font color='red'>[slash_verb]ed [key_name(src)]</font>")
 			log_attack("[key_name(xeno)] [slash_verb]ed [key_name(src)]")
 
-			xeno.flick_attack_overlay(src, "slash")
+			xeno.flick_attack_overlay(src, slash_icon_state)
 			if(custom_slashed_sound)
 				playsound(loc, custom_slashed_sound, 25, 1)
 			else
@@ -246,7 +246,7 @@
 		SPAN_NOTICE("We raise our head for a headbutt from [target]."), null, 4)
 	flags_emote |= EMOTING_HEADBUTT
 	if(do_after(src, 50, INTERRUPT_ALL|INTERRUPT_EMOTE, EMOTE_ICON_HEADBUTT) && flags_emote & EMOTING_HEADBUTT)
-		to_chat(src, SPAN_NOTICE("You were left hanging!"))
+		to_chat(src, SPAN_NOTICE("We were left hanging!"))
 	flags_emote &= ~EMOTING_HEADBUTT
 
 /mob/living/carbon/xenomorph/proc/attempt_tailswipe(mob/living/carbon/xenomorph/target)
@@ -274,5 +274,5 @@
 		SPAN_NOTICE("We raise our tail out for a tail swipe from [target]."), null, 4)
 	flags_emote |= EMOTING_TAIL_SWIPE
 	if(do_after(src, 50, INTERRUPT_ALL|INTERRUPT_EMOTE, EMOTE_ICON_TAILSWIPE) && flags_emote & EMOTING_TAIL_SWIPE)
-		to_chat(src, SPAN_NOTICE("You were left hanging!"))
+		to_chat(src, SPAN_NOTICE("We were left hanging!"))
 	flags_emote &= ~EMOTING_TAIL_SWIPE

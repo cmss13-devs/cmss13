@@ -5,8 +5,6 @@
 		if("distress")
 			admin_force_distress()
 		if("selfdestruct")
-			if(alert(usr, "Are you sure you want to do this?", "Confirmation", "Yes", "No") != "Yes")
-				return
 			admin_force_selfdestruct()
 		if("evacuation_start")
 			if(alert(usr, "Are you sure you want to trigger an evacuation?", "Confirmation", "Yes", "No") != "Yes")
@@ -281,13 +279,6 @@
 
 			arm_equipment(spawned_human, job_name, TRUE, FALSE)
 
-			// Ensure created humans get proper minimap integration
-			var/obj/item/device/radio/headset/headset = spawned_human.wear_l_ear
-			if(!headset || !istype(headset, /obj/item/device/radio/headset))
-				headset = spawned_human.wear_r_ear
-			if(headset && istype(headset, /obj/item/device/radio/headset) && headset.minimap_type)
-				headset.add_minimap(spawned_human)
-
 			humans += spawned_human
 
 			if(strip_the_humans)
@@ -317,14 +308,6 @@
 
 					if(istype(current_item, /obj/item/explosive))
 						qdel(current_item)
-
-				for(var/obj/item/hand_item in spawned_human.hands)
-					if(istype(hand_item, /obj/item/weapon))
-						qdel(hand_item)
-						continue
-
-					if(istype(hand_item, /obj/item/explosive))
-						qdel(hand_item)
 
 		if(play_as)
 			spawned_human.ckey = owner.ckey

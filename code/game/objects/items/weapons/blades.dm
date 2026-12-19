@@ -6,7 +6,7 @@
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/swords_lefthand.dmi',
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/swords_righthand.dmi',
-		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/misc.dmi'
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/misc.dmi',
 	)
 	icon = 'icons/obj/items/weapons/melee/swords.dmi'
 	flags_atom = FPRINT|QUICK_DRAWABLE|CONDUCT
@@ -142,7 +142,7 @@
 	item_icons = list(
 		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/objects.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/knives_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/knives_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/knives_righthand.dmi',
 	)
 	icon_state = "throwing_knife"
 	item_state = "throwing_knife"
@@ -249,7 +249,7 @@
 	inhand_y_dimension = 64
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items/items_lefthand_64.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/items_righthand_64.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/items_righthand_64.dmi',
 	)
 
 	shield_chance = 45
@@ -404,7 +404,7 @@
 	item_state = "gladius"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/swords_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/swords_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/swords_righthand.dmi',
 	)
 	flags_equip_slot = SLOT_WAIST
 
@@ -425,13 +425,13 @@
 	var/gladius_readied = FALSE
 
 /obj/item/weapon/sword/gladius/proc/raise_gladius(mob/user as mob)
-	user.visible_message(SPAN_BLUE("\The [user] raises the [src]."))
+	user.visible_message(SPAN_BLUE("\The [user] raises [src]."))
 	gladius_readied = TRUE
 	item_state = "gladius_w"
 	force = MELEE_FORCE_TIER_8
 
 /obj/item/weapon/sword/gladius/proc/lower_gladius(mob/user as mob)
-	user.visible_message(SPAN_BLUE("\The [user] lowers the [src]."))
+	user.visible_message(SPAN_BLUE("\The [user] lowers [src]."))
 	gladius_readied = FALSE
 	item_state = "gladius"
 	force = MELEE_FORCE_TIER_4

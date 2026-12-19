@@ -417,17 +417,17 @@
 		return
 
 	if(reagents.total_volume <= 0)
-		to_chat(usr, SPAN_NOTICE("[src] is already empty."))
+		to_chat(usr, SPAN_NOTICE("[src]'s buzzes and its robotic synthesizer says, 'Emergency flush protocol failed to initiate. Reason: empty tank.'"))
 		return
 
-	to_chat(usr, SPAN_NOTICE("You hold down the emergency flush button. Wait 3 seconds..."))
+	to_chat(usr, SPAN_WARNING("As you hold down the emergency flush button, [src]'s robotic synthesizer says, 'Emergency flush protocol initiated. Please wait three seconds...'")
 
-	if(!do_after(usr, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
-		to_chat(usr, SPAN_WARNING("You get distracted and stop trying to empty [src]."))
+	if(!do_after(user, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+		to_chat(usr, SPAN_WARNING("You get distracted and release the emergency flush bitton too early. [src] buzzes, then its robotic synthesizer says, 'Emergency flush protocol aborted.'"))
 		return
 
 	playsound(src.loc, 'sound/effects/slosh.ogg', 25, 1, 3)
-	to_chat(usr, SPAN_WARNING("You work the flush valve and successfully flush [src]'s contents!"))
+	to_chat(usr, SPAN_WARNING("You work the flush valve and successfully flush [src]'s contents! It pings and its robotic synthesizer says, 'Emergency flush completed.'"))
 	reagents.clear_reagents()
 	update_icon()
 

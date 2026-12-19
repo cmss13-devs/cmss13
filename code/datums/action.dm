@@ -663,8 +663,8 @@
 				client.add_to_screen(hud_used.hide_actions_toggle)
 			return
 
-	hud_used.hide_actions_toggle.screen_loc = hud_used.hide_actions_toggle.get_button_screen_loc(button_number+1)
+	if(hud_used.hide_actions_toggle)
+		hud_used.hide_actions_toggle.screen_loc = hud_used.hide_actions_toggle.get_button_screen_loc(button_number+1)
 
 	if(reload_screen)
 		client.add_to_screen(hud_used.hide_actions_toggle)
-

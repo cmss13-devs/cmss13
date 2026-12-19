@@ -89,7 +89,7 @@
 	if(usr.client.outlined_item.len)
 		remove_outline()
 
-	var/image/IMG = image(null, src, layer = layer, pixel_x = -pixel_x, pixel_y = -pixel_y)
+	var/image/IMG = image(null, src, layer = layer, pixel_x = -pixel_x, pixel_y = -pixel_y, pixel_z = -pixel_z)
 	IMG.appearance_flags |= KEEP_TOGETHER | RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM
 	IMG.vis_contents += src
 

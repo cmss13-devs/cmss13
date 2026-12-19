@@ -106,12 +106,12 @@
 			else
 				. += SPAN_NOTICE("It has [uses_left]/[max_uses] injections left and its label says each dose contains [reagent_list_text].")
 			if(broken_valve)
-				. += SPAN_WARNING("Its refill valve is irreparably broken. It cannot be refilled after it is spent.")
+				. += SPAN_WARNING("Its refill receiver valve is irreparably broken. It cannot be refilled after it is spent.")
 			else if(cannot_refill)
 				. += SPAN_WARNING("It has small label that says: 'Not refillable.'")
 		else
 			if(broken_valve)
-				. += SPAN_WARNING("It is spent and its refill valve is irreparably broken.")
+				. += SPAN_WARNING("It is spent and its refill receiver valve is irreparably broken.")
 			else if(cannot_refill)
 				. += SPAN_WARNING("It is spent and it has small label that says: 'Not refillable.'")
 			else

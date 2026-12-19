@@ -1594,7 +1594,7 @@
 
 /obj/item/weapon/gun/rifle/ag80
 	name = "\improper AG80 pulse rifle"
-	desc = "A 9.7x16mm caseless pulse rifle used by UPP Naval Infantry. A compact counterpart to the Type 71, fitted with an extendable stock and GP-45 grenade launcher."
+	desc = "A compact pulse rifle chambered in 9.7x16mm caseless, primarily issued to UPP Naval Infantry. Developed as a direct competitor to the USCM's M41A, the AG80 trades the superior stopping power of the Type 71 for a considerably higher rate of fire and a 99-round magazine capacity. Fitted with an extendable stock and a GP-45 single-shot grenade launcher."
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/assault_rifles.dmi'
 	icon_state = "ag80"
 	item_state = "ag80"
@@ -1622,9 +1622,9 @@
 
 /obj/item/weapon/gun/rifle/ag80/set_gun_config_values()
 	..()
-	set_fire_delay(FIRE_DELAY_TIER_LMG)
+	set_fire_delay(FIRE_DELAY_TIER_11)
 	set_burst_amount(BURST_AMOUNT_TIER_3)
-	set_burst_delay(FIRE_DELAY_TIER_LMG)
+	set_burst_delay(FIRE_DELAY_TIER_11)
 	accuracy_mult = BASE_ACCURACY_MULT + HIT_ACCURACY_MULT_TIER_10
 	accuracy_mult_unwielded = BASE_ACCURACY_MULT - HIT_ACCURACY_MULT_TIER_4
 	scatter = SCATTER_AMOUNT_TIER_10

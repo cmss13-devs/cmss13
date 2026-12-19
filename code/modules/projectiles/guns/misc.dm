@@ -213,6 +213,8 @@
 /obj/item/weapon/gun/pkp/specialist
 	name = "\improper QYJ-72 specialist machine gun"
 	desc = "A QYJ-72 issued to UPP machinegunners. It hits harder and fires faster than the standard model. Its IFF is active only while the bipod is deployed. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+	unacidable = TRUE
+	explo_proof = TRUE
 	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
 
 /obj/item/weapon/gun/pkp/specialist/set_gun_config_values()
@@ -233,6 +235,8 @@
 	name = "\improper QYJ-72-IM Para machine gun"
 	desc = "A compact QYJ-72 for UPP reconnaissance units. It trades the bipod for a shorter barrel and stock. Enabling IFF halves its rate of fire. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
 	icon_state = "qjy72_para"
+	unacidable = TRUE
+	explo_proof = TRUE
 	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
 	required_specialist_skill = SKILL_SPEC_SMARTGUN
 	attachable_allowed = list()

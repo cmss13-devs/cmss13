@@ -66,7 +66,7 @@
 	role_comm_title = "173/RECON PltStr"
 	paygrades = list(PAY_SHORT_UE2 = JOB_PLAYTIME_TIER_0, PAY_SHORT_UE3 = JOB_PLAYTIME_TIER_1, PAY_SHORT_UE4 = JOB_PLAYTIME_TIER_3)
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP/medic)
-	utility_hat = list(/obj/item/clothing/head/uppcap)
+	utility_hat = list(/obj/item/clothing/head/cmcap/upp)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
 
@@ -79,7 +79,7 @@
 	role_comm_title = "173/RECON Sap"
 	paygrades = list(PAY_SHORT_UE3 = JOB_PLAYTIME_TIER_0, PAY_SHORT_UE4 = JOB_PLAYTIME_TIER_3)
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP/engi, /obj/item/clothing/under/marine/veteran/UPP/boiler)
-	utility_hat = list(/obj/item/clothing/head/uppcap)
+	utility_hat = list(/obj/item/clothing/head/cmcap/upp)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
 
@@ -92,7 +92,7 @@
 	role_comm_title = "173/RECON CRMN"
 	paygrades = list(PAY_SHORT_UWO = JOB_PLAYTIME_TIER_0, PAY_SHORT_UCWO = 75 HOURS)
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP, /obj/item/clothing/under/marine/veteran/UPP/boiler)
-	utility_hat = list(/obj/item/clothing/head/uppcap)
+	utility_hat = list(/obj/item/clothing/head/cmcap/upp)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
 
@@ -105,7 +105,7 @@
 	role_comm_title = "173/RECON MG"
 	paygrades = list(PAY_SHORT_UE2 = JOB_PLAYTIME_TIER_0, PAY_SHORT_UE3 = JOB_PLAYTIME_TIER_1, PAY_SHORT_UE4 = JOB_PLAYTIME_TIER_3)
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP)
-	utility_hat = list(/obj/item/clothing/head/uppcap)
+	utility_hat = list(/obj/item/clothing/head/cmcap/upp)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
 
@@ -118,7 +118,7 @@
 	role_comm_title = "173/RECON"
 	paygrades = list(PAY_SHORT_UE1 = JOB_PLAYTIME_TIER_0, PAY_SHORT_UE2 = JOB_PLAYTIME_TIER_1, PAY_SHORT_UE3 = JOB_PLAYTIME_TIER_3)
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP)
-	utility_hat = list(/obj/item/clothing/head/uppcap)
+	utility_hat = list(/obj/item/clothing/head/cmcap/upp)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
 
@@ -130,7 +130,7 @@
 	role_comm_title = "173/RECON Syn"
 	paygrades = list(PAY_SHORT_UWO = JOB_PLAYTIME_TIER_0)
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP/medic)
-	utility_hat = list(/obj/item/clothing/head/uppcap)
+	utility_hat = list(/obj/item/clothing/head/cmcap/upp)
 	utility_shoes = list(/obj/item/clothing/shoes/marine/upp)
 	utility_gloves = list(/obj/item/clothing/gloves/marine/veteran/upp)
 

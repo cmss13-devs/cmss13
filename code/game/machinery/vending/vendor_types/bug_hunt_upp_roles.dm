@@ -78,6 +78,9 @@
 		if(category)
 			converted += list(category)
 			category = null
+		if(original == /obj/item/storage/belt/gun/brutepack/full)
+			converted += list(list("HJRA-12 Demolition Kit", 0, /obj/item/storage/box/kit/hjra12, product[4], VENDOR_ITEM_REGULAR))
+			continue
 		if(original == /obj/item/storage/box/kit/mini_sniper)
 			converted += list(bug_hunt_upp_primary_kit("FPA-299 Marksman Kit (IFF)", /obj/item/weapon/gun/rifle/sniper/svd/iff, /obj/item/ammo_magazine/sniper/svd, product[4]))
 			continue
@@ -126,8 +129,6 @@
 		else if(product[3] != original)
 			if(product[3] == /obj/effect/essentials_set/medic/upp)
 				product[1] = "Essential Sanitar Set"
-			else if(product[3] == /obj/item/clothing/head/uppcap)
-				product[1] = "UL2 Armored Cap"
 			else if(ispath(product[3]))
 				var/atom/item_type = product[3]
 				product[1] = initial(item_type.name)
@@ -149,8 +150,6 @@
 		converted += list(product)
 		if(product[3] == /obj/item/storage/belt/marine/upp/drum_rig)
 			converted += list(list("Type 41 QYJ-72 Ammunition Rig", 0, /obj/item/storage/belt/marine/upp/machinegunner, MARINE_CAN_BUY_BELT, VENDOR_ITEM_MANDATORY))
-		else if(type == /obj/structure/machinery/cm_vending/gear/engi/bug_hunt && original == /obj/item/storage/belt/gun/brutepack/full)
-			converted += list(list("HJRA-12 Demolition Kit", 0, /obj/effect/essentials_set/bug_hunt_upp_demolition, MARINE_CAN_BUY_ATTACHMENT, VENDOR_ITEM_REGULAR))
 	if(type == /obj/structure/machinery/cm_vending/gear/executive_officer/bug_hunt)
 		converted = list(
 			list("OFFICER'S SIDEARM (CHOOSE 1)", 0, null, null, null),
@@ -173,7 +172,7 @@
 	if(role != JOB_XO && role != JOB_SQUAD_SMARTGUN)
 		headwear += list(
 			list("HEADWEAR (OPTIONAL)", 0, null, null, null),
-			list("UL2 Armored Cap", 0, /obj/item/clothing/head/uppcap, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_REGULAR),
+			list("UL2 Armored Cap", 0, /obj/item/clothing/head/cmcap/upp, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_REGULAR),
 		)
 	if(role == JOB_SYNTH)
 		return products + headwear
@@ -228,7 +227,7 @@
 		list("COMMANDER'S PRIMARY (CHOOSE 1)", 0, null, null, null),
 		bug_hunt_upp_primary_kit("AG80 Pulse Rifle Kit", /obj/item/weapon/gun/rifle/ag80, /obj/item/ammo_magazine/rifle/ag80/ap, MARINE_CAN_BUY_SECONDARY),
 		list("RFVS37 Command Smartgun", 0, /obj/item/storage/box/m56a2_system/upp, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_MANDATORY),
-		bug_hunt_upp_primary_kit("QYJ-72-IM Para Kit", /obj/item/weapon/gun/pkp/para, /obj/item/ammo_magazine/pkp, MARINE_CAN_BUY_SECONDARY),
+		list("QYJ-72-IM Para Kit", 0, /obj/item/storage/box/kit/pkp_para, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_REGULAR),
 
 		list("COMMANDER'S SIDEARM", 0, null, null, null),
 		list("Type 74 Officer Pistol Belt (High Impact)", 0, /obj/item/storage/belt/gun/type47/t73/leader, MARINE_CAN_BUY_KIT, VENDOR_ITEM_MANDATORY),
@@ -308,7 +307,7 @@
 				products.Insert(products.Find(product) + 1, list(list("UPP Lifesaver Bag (Full)", 0, /obj/item/storage/belt/medical/lifesaver/upp/full, MARINE_CAN_BUY_BELT, VENDOR_ITEM_REGULAR)))
 	products += list(
 		list("MASK (CHOOSE 1)", 0, null, null, null),
-		list("Gas Mask", 0, /obj/item/clothing/mask/gas, MARINE_CAN_BUY_MASK, VENDOR_ITEM_REGULAR),
+		list("ShMB/4 Gas Mask", 0, /obj/item/clothing/mask/gas/upp_pfb, MARINE_CAN_BUY_MASK, VENDOR_ITEM_REGULAR),
 		list("Heat Absorbent Coif", 0, /obj/item/clothing/mask/rebreather/scarf, MARINE_CAN_BUY_MASK, VENDOR_ITEM_REGULAR),
 		list("Rebreather", 0, /obj/item/clothing/mask/rebreather, MARINE_CAN_BUY_MASK, VENDOR_ITEM_REGULAR),
 		list("PATCHES (DISCRETIONARY)", 0, null, null, null),
@@ -349,8 +348,6 @@
 		return preset.utility_under[1]
 	if(ispath(item, /obj/item/clothing/shoes/marine))
 		return /obj/item/clothing/shoes/marine/upp/knife
-	if(ispath(item, /obj/item/clothing/gloves/marine/insulated))
-		return /obj/item/clothing/gloves/marine/veteran/insulated
 	if(item == /obj/item/clothing/gloves/marine/medical)
 		return item
 	if(ispath(item, /obj/item/clothing/gloves/marine))
@@ -364,7 +361,7 @@
 			return /obj/item/clothing/head/helmet/marine/veteran/UPP/naval/medic
 		return /obj/item/clothing/head/helmet/marine/veteran/UPP/naval
 	if(ispath(item, /obj/item/clothing/head/cmcap))
-		return (role == JOB_CO || role == JOB_XO) ? /obj/item/clothing/head/uppcap/peaked : /obj/item/clothing/head/uppcap
+		return (role == JOB_CO || role == JOB_XO) ? /obj/item/clothing/head/uppcap/peaked : /obj/item/clothing/head/cmcap/upp
 	if(ispath(item, /obj/item/clothing/head/beret/cm) || ispath(item, /obj/item/clothing/head/beret/marine))
 		return /obj/item/clothing/head/uppcap/beret
 	if(role == JOB_SQUAD_SMARTGUN)
@@ -455,13 +452,6 @@
 	if(ispath(item, /obj/item/ammo_magazine/pistol/deagle) || ispath(item, /obj/item/ammo_magazine/pistol/m1911))
 		return /obj/item/ammo_magazine/pistol/t73
 	return item
-
-/obj/effect/essentials_set/bug_hunt_upp_demolition
-	spawned_gear_list = list(
-		/obj/item/weapon/gun/launcher/rocket/upp,
-		/obj/item/ammo_magazine/rocket/upp,
-		/obj/item/ammo_magazine/rocket/upp,
-	)
 
 /obj/effect/essentials_set/bug_hunt_upp_rfvs37
 	spawned_gear_list = list(

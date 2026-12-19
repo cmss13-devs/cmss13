@@ -19,6 +19,9 @@
 			if(/obj/item/storage/box/guncase/flamer)
 				if(upp_platoon_catalog)
 					product[2] += 4
+			if(/obj/item/clothing/suit/storage/webbing)
+				if(upp_platoon_catalog)
+					listed_products.Insert(listed_products.Find(product) + 1, list(list("Black External Webbing", 5, /obj/item/clothing/suit/storage/webbing/black, VENDOR_ITEM_REGULAR)))
 			if(null)
 				if(upp_platoon_catalog && product[1] == "MISCELLANEOUS")
 					listed_products.Insert(listed_products.Find(product) + 1, list(list("SDS-R3 Sentry Gun", 2, /obj/item/defenses/handheld/sentry/upp, VENDOR_ITEM_REGULAR)))

@@ -27,6 +27,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 	/obj/item/storage/box/guncase/m56d,
 	/obj/item/ammo_magazine/m56d,
 	/obj/item/ammo_box/magazine/m56d,
+	/obj/item/ammo_magazine/rocket/brute,
 	/obj/item/ammo_magazine/smg/m39/ap,
 	/obj/item/ammo_magazine/smg/m39/extended,
 	/obj/item/ammo_magazine/rifle/m4ra/extended,
@@ -35,6 +36,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 ))
 
 GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
+	/obj/item/clothing/mask/gas = /obj/item/clothing/mask/gas/upp_pfb,
 	/obj/item/device/motiondetector = /obj/item/device/motiondetector/upp,
 	/obj/item/storage/box/guncase/flamer = /obj/item/storage/box/guncase/flamer/upp,
 	/obj/item/ammo_magazine/flamer_tank = /obj/item/ammo_magazine/flamer_tank/upp,
@@ -251,10 +253,16 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 				products -= list(product)
 				support += list(product)
 	var/list/converted = bug_hunt_upp_armory_products(scale, products + support)
+	var/type71_ap_stock
 	for(var/list/product as anything in converted)
-		if(product[3] == /obj/item/ammo_magazine/rifle/type71)
-			converted.Insert(2, list(list("AG80 Magazine (9.7x16mm)", product[2] / 2, /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR)))
-			break
+		switch(product[3])
+			if(/obj/item/ammo_magazine/rifle/type71)
+				converted.Insert(2, list(list("AG80 Magazine (9.7x16mm)", product[2] / 2, /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR)))
+			if(/obj/item/ammo_magazine/rifle/type71/ap)
+				type71_ap_stock = product[2]
+			if(/obj/item/ammo_magazine/rifle/ag80/ap)
+				product[2] = type71_ap_stock / 2
+				break
 	return converted
 
 #undef BUG_HUNT_SQUAD_WEAPONS_RACKS

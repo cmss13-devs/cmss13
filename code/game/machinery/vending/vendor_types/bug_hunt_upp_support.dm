@@ -88,7 +88,7 @@
 		products += list(product)
 		switch(product[1])
 			if("HEADWEAR")
-				products += list(list("UL2 armored cap", 15, /obj/item/clothing/head/uppcap, VENDOR_ITEM_REGULAR))
+				products += list(list("UL2 armored cap", 15, /obj/item/clothing/head/cmcap/upp, VENDOR_ITEM_REGULAR))
 			if("ARMOR")
 				products += list(
 					list("6B90 Naval Infantry Armor", floor(scale * 10), /obj/item/clothing/suit/storage/marine/faction/UPP/naval, VENDOR_ITEM_REGULAR),
@@ -97,6 +97,11 @@
 					list("6B82 Naval Infantry Helmet", floor(scale * 10), /obj/item/clothing/head/helmet/marine/veteran/UPP/naval, VENDOR_ITEM_REGULAR),
 				)
 		switch(product[3])
+			if(/obj/item/clothing/gloves/marine/veteran/upp)
+				product[2] *= 2
+			if(/obj/item/clothing/mask/gas)
+				product[1] = "ShMB/4 Gas Mask"
+				product[3] = /obj/item/clothing/mask/gas/upp_pfb
 			if(/obj/item/clothing/glasses/mgoggles/prescription)
 				products += list(list("Prescription Glasses", product[2], /obj/item/clothing/glasses/regular/hipster, VENDOR_ITEM_REGULAR))
 			if(/obj/item/device/radio/headset/distress/UPP)
@@ -104,7 +109,10 @@
 				product[3] = /obj/item/device/radio/headset/distress/UPP/bug_hunt
 			if(/obj/item/clothing/accessory/patch/upp)
 				product[1] = "UPP Patch (Right Shoulder)"
-				products += list(list("UPP Patch (Left Shoulder)", product[2], /obj/item/clothing/accessory/patch/upp/alt, VENDOR_ITEM_REGULAR))
+				products += list(
+					list("UPP Patch (Left Shoulder)", product[2], /obj/item/clothing/accessory/patch/upp/alt, VENDOR_ITEM_REGULAR),
+					list("173rd Airborne Reconnaissance Patch", product[2], /obj/item/clothing/accessory/patch/upp/airborne, VENDOR_ITEM_REGULAR),
+				)
 			if(/obj/item/device/helmet_visor/medical/advanced)
 				product[1] = "Advanced Medical Optic (SANITAR ONLY)"
 			if(/obj/item/storage/belt/shotgun)
@@ -116,7 +124,6 @@
 		list("SPARE APPAREL", -1, null, null),
 		list("UL4 Naval Infantry Beret", floor(scale * 15), /obj/item/clothing/head/uppcap/beret/naval, VENDOR_ITEM_REGULAR),
 		list("Black Combat Boots", floor(scale * 15), /obj/item/clothing/shoes/marine/upp/black/knife, VENDOR_ITEM_REGULAR),
-		list("Insulated Combat Gloves", floor(scale * 15), /obj/item/clothing/gloves/marine/insulated/black, VENDOR_ITEM_REGULAR),
 		list("UPP Sapper Fatigues", floor(scale * 15), /obj/item/clothing/under/marine/veteran/UPP/engi, VENDOR_ITEM_REGULAR),
 		list("UPP Medic Fatigues", floor(scale * 15), /obj/item/clothing/under/marine/veteran/UPP/medic, VENDOR_ITEM_REGULAR),
 		list("UPP Operations Boilersuit", floor(scale * 15), /obj/item/clothing/under/marine/veteran/UPP/boiler, VENDOR_ITEM_REGULAR),

@@ -764,3 +764,21 @@
 	new /obj/item/ammo_magazine/shotgun/heavy/buckshot(src)
 	new /obj/item/ammo_magazine/shotgun/heavy/slug(src)
 	new /obj/item/ammo_magazine/shotgun/heavy/flechette(src)
+
+/obj/item/storage/box/kit/hjra12
+	name = "\improper HJRA-12 Demolition Kit"
+	pro_case_overlay = "engi"
+
+/obj/item/storage/box/kit/hjra12/fill_preset_inventory()
+	new /obj/item/weapon/gun/launcher/rocket/upp(src)
+	for(var/i in 1 to 4)
+		new /obj/item/ammo_magazine/rocket/upp(src)
+
+/obj/item/storage/box/kit/pkp_para
+	name = "\improper QYJ-72-IM Para Kit"
+	pro_case_overlay = "dots"
+
+/obj/item/storage/box/kit/pkp_para/fill_preset_inventory()
+	new /obj/item/weapon/gun/pkp/para(src, TRUE)
+	for(var/i in 1 to 4)
+		new /obj/item/ammo_magazine/pkp(src)

@@ -41,6 +41,8 @@
 
 /obj/effect/alien/resin/special/pylon/Initialize(mapload, hive_ref)
 	. = ..()
+	if(. == INITIALIZE_HINT_QDEL)
+		return
 
 	node = place_node()
 	for(var/turf/A as anything in RANGE_TURFS(floor(cover_range*PYLON_COVERAGE_MULT), loc))
@@ -265,11 +267,16 @@
 	COOLDOWN_DECLARE(xeno_spawn_cooldown)
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/Initialize(mapload, datum/hive_status/hive_ref)
-	. = ..()
+	. = ..(mapload, hive_ref || GLOB.hive_datum[XENO_HIVE_NORMAL])
 	if(. == INITIALIZE_HINT_QDEL)
 		return
+	if(!(locate(/obj/effect/landmark/queen_spawn) in loc))
+		protection_level = TURF_PROTECTION_MORTAR
 	tunnel = new(loc, linked_hive.hivenumber)
 	addtimer(CALLBACK(src, PROC_REF(lay_egg)), 30 SECONDS, TIMER_LOOP|TIMER_DELETE_ME)
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
+		mode.update_hive_core_count(linked_hive)
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/Destroy()
 	QDEL_NULL(tunnel)
@@ -339,10 +346,7 @@
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/announce_destruction()
 	var/datum/game_mode/bug_hunt/mode = SSticker.mode
 	if(istype(mode))
-		mode.destroyed_hive_cores++
-		if(mode.destroyed_hive_cores == 1)
-			linked_hive.blacklisted_castes -= XENO_T3_CASTES
-			linked_hive.hive_ui.update_xeno_counts()
+		mode.update_hive_core_count(linked_hive)
 	xeno_announcement("Our hive core at [get_area_name(src)] has been destroyed! Vengeance!", linked_hive.hivenumber, XENO_GENERAL_ANNOUNCE)
 
 /obj/effect/alien/resin/special/pylon/core/Initialize(mapload, datum/hive_status/hive_ref)

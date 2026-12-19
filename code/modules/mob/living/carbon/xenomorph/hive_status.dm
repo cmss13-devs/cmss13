@@ -822,7 +822,11 @@
 	var/name_ref = initial(S.name)
 	if(!hive_structures[name_ref])
 		hive_structures[name_ref] = list()
-	if(length(hive_structures[name_ref]) >= hive_structures_limit[name_ref])
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode) && istype(S, /obj/effect/alien/resin/special/pylon/core/bug_hunt))
+		if(!mode.can_place_hive_core(S, hive_structures[name_ref]))
+			return FALSE
+	else if(length(hive_structures[name_ref]) >= hive_structures_limit[name_ref])
 		return FALSE
 	hive_structures[name_ref] += S
 	return TRUE

@@ -64,12 +64,37 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	hive.tacmap_live_requires_queen_ovi = FALSE
 	hive.allow_core_larva_spawning = FALSE
 	hive.hive_structure_types -= XENO_STRUCTURE_CORE
+	hive.hive_structures_limit[XENO_STRUCTURE_CORE] = 0
 	LAZYADD(hive.blacklisted_castes, XENO_CASTE_QUEEN)
 	hive.blacklisted_castes += XENO_T3_CASTES
 	setup_hive_cores(hive)
 	setup_platoon_equipment()
 	SSradio.update_cache()
 	setup_auto_queen()
+
+/datum/game_mode/bug_hunt/proc/can_place_hive_core(atom/site, list/cores)
+	var/const/minimum_distance = 30
+	for(var/atom/core as anything in cores)
+		if(core.z == site.z && get_dist(core, site) < minimum_distance)
+			return FALSE
+	return TRUE
+
+/datum/game_mode/bug_hunt/proc/pick_hive_core_turfs(list/pools, list/chosen = list(), pool_index = 1)
+	if(pool_index > length(pools))
+		return chosen
+
+	var/list/best = chosen
+	for(var/turf/site as anything in pools[pool_index])
+		if(!can_place_hive_core(site, chosen))
+			continue
+		var/list/layout = pick_hive_core_turfs(pools, chosen + site, pool_index + 1)
+		if(length(layout) == length(pools))
+			return layout
+		if(length(layout) > length(best))
+			best = layout
+
+	var/list/without_pool = pick_hive_core_turfs(pools, chosen, pool_index + 1)
+	return length(without_pool) > length(best) ? without_pool : best
 
 /datum/game_mode/bug_hunt/proc/setup_hive_cores(datum/hive_status/hive)
 	var/obj/docking_port/stationary/landing_port = SSshuttle.getDock(DROPSHIP_LZ1)
@@ -83,7 +108,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	var/list/spawn_pools = list(GLOB.objective_landmarks_medium, GLOB.objective_landmarks_far)
 	if(!two_far_cores)
 		spawn_pools += list(GLOB.queen_spawns)
-	var/list/core_turfs = list()
+	var/list/candidate_pools = list()
 	for(var/list/spawn_pool as anything in spawn_pools)
 		var/list/candidates = list()
 		for(var/obj/effect/landmark/landmark as anything in spawn_pool)
@@ -94,22 +119,19 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 				if(CEILING_IS_PROTECTED(spawn_area.ceiling, CEILING_PROTECTION_TIER_3))
 					continue
 			candidates |= get_turf(landmark)
-		candidates -= core_turfs
 		if(!length(candidates))
 			continue
-		core_turfs += pick_n_take(candidates)
-		if(two_far_cores && spawn_pool == GLOB.objective_landmarks_far && length(candidates))
-			core_turfs += pick(candidates)
+		shuffle_inplace(candidates)
+		candidate_pools += list(candidates)
+		if(two_far_cores && spawn_pool == GLOB.objective_landmarks_far)
+			candidate_pools += list(candidates)
 
-	hive_core_count = length(core_turfs)
-	hive.hive_structures_limit[XENO_STRUCTURE_CORE] = hive_core_count
+	var/list/core_turfs = pick_hive_core_turfs(candidate_pools)
 	for(var/turf/core_turf as anything in core_turfs)
 		for(var/obj/obstacle in core_turf)
 			if(obstacle.density)
 				qdel(obstacle)
-		var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core = new(core_turf, hive)
-		if(!(locate(/obj/effect/landmark/queen_spawn) in core_turf))
-			core.protection_level = TURF_PROTECTION_MORTAR
+		new /obj/effect/alien/resin/special/pylon/core/bug_hunt(core_turf, hive)
 		var/list/pillar_turfs = list()
 		for(var/turf/open/pillar_turf in oview(2, core_turf))
 			var/area/pillar_area = get_area(pillar_turf)
@@ -119,7 +141,32 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		for(var/pillar_index in 1 to min(2, length(pillar_turfs)))
 			new /obj/effect/alien/resin/acid_pillar/strong/bug_hunt(pick_n_take(pillar_turfs), hive.hivenumber)
 
-	hive.hive_structures_limit[XENO_STRUCTURE_CORE] = 0
+	hive_core_count = hive.has_special_structure(XENO_STRUCTURE_CORE)
+
+/datum/game_mode/bug_hunt/proc/update_hive_core_count(datum/hive_status/hive)
+	if(!hive_core_count || hive.hivenumber != XENO_HIVE_NORMAL)
+		return
+
+	var/previous_losses = destroyed_hive_cores
+	destroyed_hive_cores = max(0, hive_core_count - hive.has_special_structure(XENO_STRUCTURE_CORE))
+	if(destroyed_hive_cores == previous_losses)
+		return
+
+	var/tier_one_delay = get_tier_one_evolution_delay()
+	for(var/mob/living/carbon/xenomorph/drone/drone in hive.totalXenos)
+		if(COOLDOWN_TIMELEFT(drone, tier_one_evolution_time))
+			drone.set_tier_one_evolution_time(drone.creation_time + tier_one_delay)
+
+	if(!previous_losses)
+		hive.blacklisted_castes -= XENO_T3_CASTES
+	else if(!destroyed_hive_cores)
+		hive.blacklisted_castes |= XENO_T3_CASTES
+	else
+		return
+	hive.hive_ui.update_xeno_counts()
+
+/datum/game_mode/bug_hunt/proc/get_tier_one_evolution_delay()
+	return 30 SECONDS - destroyed_hive_cores * 10 SECONDS
 
 /datum/game_mode/bug_hunt/ds_first_landed(obj/docking_port/stationary/marine_dropship/dropship)
 	. = ..()
@@ -205,34 +252,22 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		observer.admin_larva_protection = FALSE
 
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
-	var/last_core = hive.has_special_structure(XENO_STRUCTURE_CORE) == 1
-	var/list/castes = last_core ? (XENO_T1_CASTES - XENO_CASTE_DEFENDER) : list(XENO_CASTE_DRONE)
-	castes -= hive.blacklisted_castes
-	for(var/caste_name in castes)
-		var/datum/caste_datum/caste = GLOB.xeno_datum_list[caste_name]
-		if((!last_core && caste.minimum_evolve_time > ROUND_TIME) || !caste.can_play_caste(observer.client))
-			castes -= caste_name
-
-	var/const/tier_one_delay = 30 SECONDS
+	var/datum/caste_datum/drone = GLOB.xeno_datum_list[XENO_CASTE_DRONE]
+	var/can_spawn_drone = !(XENO_CASTE_DRONE in hive.blacklisted_castes) && drone.minimum_evolve_time <= ROUND_TIME && drone.can_play_caste(observer.client)
 	var/message = "Take control of the Queen?"
 	var/list/choices = list()
-	if(length(castes) && check_xeno_late_join(observer, check_population = TRUE))
+	if(can_spawn_drone && check_xeno_late_join(observer, check_population = TRUE))
 		var/list/area_name_counts = list()
 		for(var/obj/effect/alien/resin/special/pylon/core/bug_hunt/spawn_core in hive.hive_structures[XENO_STRUCTURE_CORE])
 			if(selected_core && spawn_core != selected_core)
 				continue
 			if(!spawn_core.can_spawn_xeno())
 				continue
-			if(last_core)
-				message = "Choose a Tier 1 caste to emerge from the last hive core in [get_area_name(spawn_core)]. You can evolve into a Defender after [DisplayTimeText(tier_one_delay)]."
-				for(var/caste_name in castes)
-					choices[caste_name] = spawn_core
-				break
 			choices[avoid_assoc_duplicate_keys(get_area_name(spawn_core), area_name_counts)] = spawn_core
 		if(!length(choices))
 			to_chat(observer, SPAN_WARNING(selected_core ? "That hive core isn't ready." : "No hive core is ready."))
-		else if(!last_core)
-			message = "Choose a hive core to emerge as a Drone. You can evolve into another Tier 1 caste after [DisplayTimeText(tier_one_delay)]."
+		else
+			message = "Choose a hive core to emerge as a Drone. You can evolve into another Tier 1 caste after [DisplayTimeText(get_tier_one_evolution_delay())]."
 
 	var/reserve_slot = length(choices) > 0
 	var/mob/living/carbon/xenomorph/queen/bug_hunt/queen = hive.living_xeno_queen
@@ -269,11 +304,9 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		return queen
 
 	var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core = target
-	var/caste_choice = last_core ? choice : XENO_CASTE_DRONE
-	if((caste_choice in hive.blacklisted_castes) || !core.claim_spawn(observer))
+	if((XENO_CASTE_DRONE in hive.blacklisted_castes) || !core.claim_spawn(observer))
 		return FALSE
-	var/xeno_type = GLOB.RoleAuthority.get_caste_by_text(caste_choice)
-	var/mob/living/carbon/xenomorph/new_xeno = new xeno_type(get_turf(core), null, hive.hivenumber, world.time + tier_one_delay)
+	var/mob/living/carbon/xenomorph/drone/new_xeno = new(get_turf(core), null, hive.hivenumber, world.time + get_tier_one_evolution_delay())
 	if(!transfer_xeno(observer, new_xeno))
 		COOLDOWN_RESET(core, xeno_spawn_cooldown)
 		qdel(new_xeno)

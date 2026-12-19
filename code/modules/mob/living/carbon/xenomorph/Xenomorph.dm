@@ -582,18 +582,20 @@
 
 	if(old_xeno && tier == 1 && caste_type != XENO_CASTE_DEFENDER)
 		tier_one_evolution_time = old_xeno.tier_one_evolution_time
-	if(tier_one_evolution_time)
+	if(tier_one_evolution_time > world.time)
+		set_tier_one_evolution_time(tier_one_evolution_time)
+	else if(tier_one_evolution_time)
 		src.tier_one_evolution_time = tier_one_evolution_time
-		var/time_left = COOLDOWN_TIMELEFT(src, tier_one_evolution_time)
-		if(time_left)
-			addtimer(CALLBACK(src, PROC_REF(evolve_message)), time_left)
-		else
-			give_action(src, /datum/action/xeno_action/onclick/evolve)
+		give_action(src, /datum/action/xeno_action/onclick/evolve)
 
 	Decorate()
 
 	RegisterSignal(src, COMSIG_MOB_SCREECH_ACT, PROC_REF(handle_screech_act))
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_XENO_SPAWN, src)
+
+/mob/living/carbon/xenomorph/proc/set_tier_one_evolution_time(ready_at)
+	tier_one_evolution_time = ready_at
+	addtimer(CALLBACK(src, PROC_REF(evolve_message)), COOLDOWN_TIMELEFT(src, tier_one_evolution_time), TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 
 /mob/living/carbon/xenomorph/proc/update_minimap_see_humans()
 	var/datum/action/minimap/ref

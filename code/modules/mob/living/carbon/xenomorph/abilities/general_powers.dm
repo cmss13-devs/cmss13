@@ -606,12 +606,92 @@
 		for(var/mob/living/carbon/xenomorph/leader_xeno in hive.xeno_leader_list)
 			leader_xeno.handle_xeno_leader_pheromones()
 
+/datum/action/xeno_action/proc/is_below_launch(turf/origin, turf/landing)
+	if(!origin || !landing)
+		return FALSE
+	// Loaded template maps can place several floors side by side on the same Z level
+	var/datum/turf_reservation/reservation = SSmapping.get_reservation_from_turf(origin)
+	if(reservation)
+		return reservation == SSmapping.get_reservation_from_turf(landing) && reservation.is_below(landing, origin)
+	if(origin.z == landing.z)
+		return FALSE
+	for(var/level in 1 to world.maxz)
+		origin = SSmapping.get_turf_below(origin)
+		if(!origin)
+			return FALSE
+		if(origin.z == landing.z)
+			return TRUE
+	return FALSE
+
+/// Return null for an invalid descent, an empty list for a normal launch, or the ordered descent tiles.
+/datum/action/xeno_action/proc/descending_launch_route(atom/target, max_range, stop_short = FALSE)
+	var/turf/origin = get_turf(owner)
+	var/turf/landing = get_turf(target)
+	if(!origin || !landing)
+		return null
+	if(!is_below_launch(origin, landing))
+		return list()
+	var/turf/projected = landing
+	var/levels = 0
+	while(is_below_launch(origin, projected))
+		if(++levels > max_range)
+			return null
+		projected = SSmapping.get_turf_above(projected)
+		if(!projected)
+			return null
+	if(projected.z != origin.z || is_below_launch(projected, origin))
+		return null
+	if(get_dist(origin, projected) + levels > max_range + stop_short)
+		return null
+
+	var/list/turf/route = list()
+	var/descended = 0
+	for(var/turf/column as anything in get_line(origin, projected))
+		var/turf/route_tile = column
+		for(var/i in 1 to descended)
+			route_tile = SSmapping.get_turf_below(route_tile)
+		if(!route_tile)
+			return null
+		if(route_tile != origin)
+			route += route_tile
+		while(descended < levels && istype(route_tile, /turf/open_space))
+			route_tile = SSmapping.get_turf_below(route_tile)
+			if(!route_tile || route_tile.density)
+				return null
+			for(var/obj/obstacle in route_tile)
+				if(obstacle.density && !(obstacle.flags_atom & ON_BORDER))
+					return null
+			route += route_tile
+			descended++
+	if(descended != levels || route[length(route)] != landing)
+		return null
+	if(stop_short && length(route) > 1 && !is_below_launch(route[length(route) - 1], landing))
+		route.Cut(length(route))
+	if(length(route) > max_range)
+		return null
+	return route
+
+/// Stop beside the target where possible, or on its tile for a straight drop.
+/datum/action/xeno_action/proc/launch_beside_target(mob/living/target, max_range, speed, list/turf/route)
+	var/turf/origin = get_turf(owner)
+	var/turf/destination = length(route) ? route[length(route)] : get_step_towards(target, owner)
+	launch_with_dash_smoke(destination, max_range, speed, owner, tracking = TRUE, route = route)
+	return is_below_launch(origin, get_turf(owner))
+
 /// Show takeoff smoke on the first tile left during this ability's launch.
-/datum/action/xeno_action/proc/launch_with_dash_smoke(atom/target, range, speed, atom/thrower, launch_type = NORMAL_LAUNCH, pass_flags = NO_FLAGS, list/end_throw_callbacks, list/collision_callbacks, tracking = FALSE)
+/datum/action/xeno_action/proc/launch_with_dash_smoke(atom/target, range, speed, atom/thrower, launch_type = NORMAL_LAUNCH, pass_flags = NO_FLAGS, list/end_throw_callbacks, list/collision_callbacks, tracking = FALSE, list/turf/route)
 	var/mob/living/carbon/xenomorph/xeno = owner
+	if(xeno.m_intent == MOVE_INTENT_WALK)
+		RegisterSignal(xeno, COMSIG_MOVABLE_PRE_THROW, PROC_REF(leave_crawl_on_launch))
 	register_launch_effects(xeno)
-	xeno.throw_atom(target, range, speed, thrower, launch_type = launch_type, pass_flags = pass_flags, end_throw_callbacks = end_throw_callbacks, collision_callbacks = collision_callbacks, tracking = tracking)
-	UnregisterSignal(xeno, COMSIG_MOVABLE_MOVED)
+	xeno.throw_atom(target, range, speed, thrower, launch_type = launch_type, pass_flags = pass_flags, end_throw_callbacks = end_throw_callbacks, collision_callbacks = collision_callbacks, tracking = tracking && !length(route), route = route)
+	UnregisterSignal(xeno, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_PRE_THROW))
+
+/// Wait for throw_atom to suppress falling before releasing a wall over open space.
+/datum/action/xeno_action/proc/leave_crawl_on_launch(mob/living/carbon/xenomorph/xeno)
+	SIGNAL_HANDLER
+	UnregisterSignal(xeno, COMSIG_MOVABLE_PRE_THROW)
+	xeno.set_movement_intent(MOVE_INTENT_RUN)
 
 /datum/action/xeno_action/proc/register_launch_effects(mob/living/carbon/xenomorph/xeno)
 	RegisterSignal(xeno, COMSIG_MOVABLE_MOVED, PROC_REF(show_dash_smoke))
@@ -641,7 +721,7 @@
 	while(istype(target_atom, /turf/open_space))
 		target_atom = SSmapping.get_turf_below(target_atom)
 
-	if(target_atom.layer >= FLY_LAYER)//anything above that shouldn't be pounceable (hud stuff)
+	if(!target_atom || target_atom.layer >= FLY_LAYER)//anything above that shouldn't be pounceable (hud stuff)
 		return
 
 	if(!isturf(xeno.loc))
@@ -652,10 +732,14 @@
 		to_chat(xeno, SPAN_XENODANGER("We can't [action_text] with that thing on our leg!"))
 		return
 
+	var/list/turf/route = descending_launch_route(target_atom, distance)
+	if(isnull(route))
+		return FALSE
+
 	if(!check_and_use_plasma_owner())
 		return
 
-	if(xeno.layer == XENO_HIDING_LAYER) //Xeno is currently hiding, unhide him
+	if(xeno.xeno_hide_active)
 		var/datum/action/xeno_action/onclick/xenohide/hide = get_action(xeno, /datum/action/xeno_action/onclick/xenohide)
 		if(hide)
 			hide.post_attack()
@@ -667,7 +751,8 @@
 		target_atom = get_turf(target_atom)
 
 	//everyone gets (extra) timer to pounce up
-	if(target_atom.z != xeno.z)
+	var/jumping_up = !length(route) && target_atom.z != xeno.z
+	if(jumping_up)
 		var/maximum_z = max(target_atom.z, xeno.z)
 		var/list/turf/path = get_line(locate(xeno.x, xeno.y, maximum_z), locate(target_atom.x, target_atom.y, maximum_z))
 		for(var/turf/turf_in_path in path)
@@ -686,8 +771,7 @@
 		if(!do_after(xeno, 0.5 SECONDS, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE))
 			return
 
-	if(target_atom.z != xeno.z && xeno.mob_size >= MOB_SIZE_BIG)
-		if(!do_after(xeno, 2 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
+		if(xeno.mob_size >= MOB_SIZE_BIG && !do_after(xeno, 2 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
 			return
 
 	apply_cooldown()
@@ -712,15 +796,23 @@
 			xeno.anchored = FALSE
 		post_windup_effects()
 
+	if(QDELETED(target_atom))
+		return FALSE
+	if(windup || jumping_up)
+		route = descending_launch_route(target_atom, distance)
+		if(isnull(route))
+			return FALSE
 	xeno.visible_message(SPAN_XENOWARNING("[xeno] [action_text][findtext(action_text, "e", -1) || findtext(action_text, "p", -1) ? "s" : "es"] at [target_atom]!"), SPAN_XENOWARNING("We [action_text] at [target_atom]!"))
 
 	pre_pounce_effects()
 	SEND_SIGNAL(owner, COMSIG_XENO_POUNCE_STARTED, target)
 
-	xeno.pounce_distance = get_dist(xeno, target_atom)
-	if(xeno.z != target_atom.z)
+	xeno.pounce_distance = length(route) ? length(route) : get_dist(xeno, target_atom)
+	if(!length(route) && xeno.z != target_atom.z)
 		xeno.pounce_distance += 2
-	launch_with_dash_smoke(target_atom, distance, throw_speed, xeno, launch_type = LOW_LAUNCH, pass_flags = pounce_pass_flags, collision_callbacks = pounce_callbacks, tracking = TRUE)
+	pounce_origin = get_turf(xeno)
+	launch_with_dash_smoke(target_atom, distance, throw_speed, xeno, launch_type = LOW_LAUNCH, pass_flags = pounce_pass_flags, collision_callbacks = pounce_callbacks, tracking = TRUE, route = route)
+	pounce_origin = null
 	xeno.update_icons()
 
 	additional_effects_always()
@@ -776,18 +868,18 @@
 	XENO_ACTION_CHECK(xeno)
 	if(xeno.action_busy)
 		return
-	if(xeno.layer != XENO_HIDING_LAYER)
-		xeno.layer = XENO_HIDING_LAYER
+	if(!xeno.xeno_hide_active)
+		xeno.xeno_hide_active = TRUE
 		to_chat(xeno, SPAN_NOTICE("We are now hiding."))
 		button.icon_state = "template_active"
 		RegisterSignal(xeno, COMSIG_MOB_STATCHANGE, PROC_REF(unhide_on_stat))
 		RegisterSignal(xeno, COMSIG_LIVING_PRE_DOAFTER, PROC_REF(unhide_on_action))
 	else
-		xeno.layer = initial(xeno.layer)
+		xeno.xeno_hide_active = FALSE
 		to_chat(xeno, SPAN_NOTICE("We have stopped hiding."))
 		button.icon_state = "template_xeno"
 		UnregisterSignal(xeno, list(COMSIG_MOB_STATCHANGE, COMSIG_LIVING_PRE_DOAFTER))
-	xeno.update_wounds()
+	xeno.update_xeno_hide_layer()
 	apply_cooldown()
 	return ..()
 

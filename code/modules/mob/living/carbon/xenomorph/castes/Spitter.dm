@@ -1,5 +1,6 @@
 /datum/caste_datum/spitter
 	caste_type = XENO_CASTE_SPITTER
+	can_crawl_on_walk = TRUE
 	playstyle = "Fight at range with acid spit and use Spray Acid to cover an approach. Charge Spit trades range for a stronger shot and gives you a brief burst of speed and armor."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
@@ -66,7 +67,7 @@
 	icon_xeno = 'icons/mob/xenos/castes/tier_2/spitter.dmi'
 	icon_xenonid = 'icons/mob/xenonids/castes/tier_2/spitter.dmi'
 
-	acid_overlay = icon('icons/mob/xenos/castes/tier_2/spitter.dmi', "Spitter-Spit")
+	spit_overlay_state = "Spitter-Spit"
 
 	weed_food_icon = 'icons/mob/xenos/weeds_48x48.dmi'
 	weed_food_states = list("Spitter_1","Spitter_2","Spitter_3")

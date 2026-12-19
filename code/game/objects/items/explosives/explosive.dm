@@ -36,7 +36,7 @@
 	var/has_blast_wave_dampener = FALSE;
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/grenades_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/grenades_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/grenades_righthand.dmi',
 	)
 
 /obj/item/explosive/Initialize()
@@ -91,7 +91,7 @@
 			current_container_volume = 0
 		desc = initial(desc) + "\n Contains [length(containers)] containers[detonator?" and detonator":""]"
 		return
-	cause_data = create_cause_data(initial(name), user)
+	cause_data = create_cause_data(initial(name), user, src)
 	return TRUE
 
 /obj/item/explosive/update_icon()
@@ -147,7 +147,7 @@
 				to_chat(user, SPAN_NOTICE("You lock the empty assembly."))
 			playsound(loc, 'sound/items/Screwdriver.ogg', 25, 0, 6)
 			creator = user
-			cause_data = create_cause_data(initial(name), user)
+			cause_data = create_cause_data(initial(name), user, src)
 			assembly_stage = ASSEMBLY_LOCKED
 		else if(assembly_stage == ASSEMBLY_LOCKED)
 			to_chat(user, SPAN_NOTICE("You unlock the assembly."))

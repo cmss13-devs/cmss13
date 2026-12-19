@@ -81,7 +81,7 @@
 				clear_fullscreen("brute")
 
 
-		if(blinded)
+		if(blinded || eyelids_status == EYELID_CLOSED_VOLUNTARILY)
 			overlay_fullscreen("blind", /atom/movable/screen/fullscreen/blind)
 		else
 			clear_fullscreen("blind")
@@ -208,6 +208,10 @@
 
 		if(interactee && isatom(interactee))
 			interactee.check_eye(src)
+
+	// Update dropship HUD overlays
+	init_dropship_hud_overlays()
+
 	return TRUE
 
 /mob/living/carbon/human/on_dazed_trait_gain(datum/source)

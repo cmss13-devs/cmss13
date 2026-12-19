@@ -9,6 +9,7 @@
 	hud_state_empty = "shotgun_empty"
 	hud_state = "shotgun_buckshot"
 	handful_type = /obj/item/ammo_magazine/handful/shotgun
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell // safe to assume that most shotguns will have a casing
 
 /datum/ammo/bullet/shotgun/setup_faction_clash_values()
 	. = ..()
@@ -26,6 +27,7 @@
 	accuracy = HIT_ACCURACY_TIER_3
 	damage_armor_punch = 2
 	handful_state = "slug_shell"
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/green_shell
 
 /datum/ammo/bullet/shotgun/slug/on_hit_mob(mob/M,obj/projectile/P)
 	knockback(M, P, 6)
@@ -56,6 +58,7 @@
 	damage = 60
 	penetration = ARMOR_PENETRATION_TIER_8
 	accuracy = HIT_ACCURACY_TIER_5
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/es7_slug
 
 /datum/ammo/bullet/shotgun/beanbag
 	name = "beanbag slug"
@@ -73,6 +76,7 @@
 	accuracy = HIT_ACCURACY_TIER_3
 	shell_speed = AMMO_SPEED_TIER_3
 	handful_state = "beanbag_slug"
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/blue_shell
 
 /datum/ammo/bullet/shotgun/beanbag/on_hit_mob(mob/M, obj/projectile/P)
 	if(!M || M == P.firer)
@@ -99,6 +103,7 @@
 	accuracy = HIT_ACCURACY_TIER_3
 	shell_speed = AMMO_SPEED_TIER_4
 	handful_state = "shock_slug"
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/es7_shock
 
 /datum/ammo/bullet/shotgun/beanbag/es7/on_hit_mob(mob/mobs, obj/projectile/P)
 	if(!isyautja(mobs) && !isxeno(mobs))
@@ -122,6 +127,7 @@
 	damage = 55
 	penetration= ARMOR_PENETRATION_TIER_1
 	handful_state = "incendiary_slug"
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/incen_slug
 
 /datum/ammo/bullet/shotgun/incendiary/set_bullet_traits()
 	. = ..()
@@ -157,6 +163,7 @@
 	bonus_projectiles_amount = EXTRA_PROJECTILES_TIER_3
 	handful_state = "flechette_shell"
 	multiple_handful_name = TRUE
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/purple_shell
 
 /datum/ammo/bullet/shotgun/flechette/setup_faction_clash_values()
 	. = ..()
@@ -201,10 +208,12 @@
 	pen_armor_punch = 0
 	handful_state = "buckshot_shell"
 	multiple_handful_name = TRUE
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/red_shell
 
 /datum/ammo/bullet/shotgun/buckshot/incendiary
 	name = "incendiary buckshot shell"
 	handful_state = "incen_buckshot"
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/incen_shell
 
 /datum/ammo/bullet/shotgun/buckshot/incendiary/set_bullet_traits()
 	. = ..()
@@ -271,6 +280,7 @@
 	shell_speed = AMMO_SPEED_TIER_2
 	damage_armor_punch = 0
 	pen_armor_punch = 0
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/heavy
 
 /datum/ammo/bullet/shotgun/heavy/buckshot/on_hit_mob(mob/M,obj/projectile/P)
 	knockback(M,P)
@@ -292,6 +302,7 @@
 	accurate_range = 3
 	max_range = 4
 	bonus_projectiles_type = /datum/ammo/bullet/shotgun/heavy/buckshot/dragonsbreath/spread
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/heavy/incen_shell
 
 /datum/ammo/bullet/shotgun/heavy/buckshot/dragonsbreath/set_bullet_traits()
 	. = ..()
@@ -316,6 +327,7 @@
 	damage = 90 //ouch.
 	penetration = ARMOR_PENETRATION_TIER_6
 	damage_armor_punch = 2
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/heavy/green_shell
 
 /datum/ammo/bullet/shotgun/heavy/slug/on_hit_mob(mob/M,obj/projectile/P)
 	knockback(M, P, 7)
@@ -350,6 +362,7 @@
 	stamina_damage = 100
 	accuracy = HIT_ACCURACY_TIER_2
 	shell_speed = AMMO_SPEED_TIER_2
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/heavy/blue_shell
 
 /datum/ammo/bullet/shotgun/heavy/beanbag/on_hit_mob(mob/M, obj/projectile/P)
 	if(!M || M == P.firer)
@@ -374,6 +387,7 @@
 	damage_var_high = PROJECTILE_VARIANCE_TIER_8
 	penetration = ARMOR_PENETRATION_TIER_10
 	bonus_projectiles_amount = EXTRA_PROJECTILES_TIER_2
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/heavy/purple_shell
 
 /datum/ammo/bullet/shotgun/heavy/flechette/setup_faction_clash_values()
 	. = ..()
@@ -408,6 +422,7 @@
 	handful_state = "breaching_shell"
 	multiple_handful_name = TRUE
 	bonus_projectiles_type = /datum/ammo/bullet/shotgun/light/breaching/spread
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/light
 
 	accuracy_var_low = PROJECTILE_VARIANCE_TIER_6
 	accuracy_var_high = PROJECTILE_VARIANCE_TIER_6
@@ -441,6 +456,7 @@
 	stamina_damage = 35
 	bonus_projectiles_amount = EXTRA_PROJECTILES_TIER_3
 	penetration = ARMOR_PENETRATION_TIER_1
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/light/rubbershot
 
 /datum/ammo/bullet/shotgun/light/rubber/spread
 	name = "additional rubber buckshot"
@@ -461,13 +477,23 @@
 	penetration = ARMOR_PENETRATION_TIER_3
 	damage_falloff = DAMAGE_FALLOFF_TIER_1 * 3 //It has a lot of energy, but the 26mm bullet drops off fast.
 	effective_range_max = EFFECTIVE_RANGE_MAX_TIER_2 //Full damage up to this distance, then falloff for each tile beyond.
+	shell_casing = /obj/effect/decal/cleanable/ammo_casing/shell/twobore_shell
 	var/hit_messages = list()
 
 /datum/ammo/bullet/shotgun/twobore/on_hit_mob(mob/living/M, obj/projectile/P)
 	var/mob/shooter = P.firer
 	if(shooter && ismob(shooter) && HAS_TRAIT(shooter, TRAIT_TWOBORE_TRAINING) && M.stat != DEAD && prob(40)) //Death is handled by periodic life() checks so this should have a chance to fire on a killshot.
 		if(!length(hit_messages)) //Pick and remove lines, refill on exhaustion.
-			hit_messages = list("Got you!", "Aha!", "Bullseye!", "It's curtains for you, Sonny Jim!", "Your head will look fantastic on my wall!", "I have you now!", "You miserable coward! Come and fight me like a man!", "Tally ho!")
+			hit_messages = list(
+				"Got you!",
+				"Aha!",
+				"Bullseye!",
+				"It's curtains for you, Sonny Jim!",
+				"Your head will look fantastic on my wall!",
+				"I have you now!",
+				"You miserable coward! Come and fight me like a man!",
+				"Tally ho!",
+				)
 		var/message = pick_n_take(hit_messages)
 		shooter.say(message)
 

@@ -178,6 +178,51 @@
 	new_human.vendor_snowflake_points = MARINE_TOTAL_SNOWFLAKE_POINTS
 	new_human.vendor_buyable_categories = MARINE_CAN_BUY_ALL
 
+/datum/equipment_preset/proc/equip_spawn_lore(mob/living/carbon/human/new_human)
+	set waitfor = FALSE
+
+	// survivor and non-USCM don't get the orientation leaflet
+	if(!istype(src, /datum/equipment_preset/uscm) && !istype(src, /datum/equipment_preset/uscm_ship) && !istype(src, /datum/equipment_preset/uscm_co))
+		return
+
+	if(!(flags & EQUIPMENT_PRESET_MARINE) || faction != FACTION_MARINE || !is_mainship_level(new_human.z))
+		return
+
+	var/datum/entity/player/player = new_human.client?.player_data
+	if(!player?.playtime_loaded)
+		return
+
+	var/total_playtime = 0
+	for(var/role in player.playtimes)
+		var/datum/entity/player_time/playtime = player.playtimes[role]
+		total_playtime += playtime.total_minutes MINUTES_TO_DECISECOND
+	if(total_playtime >= JOB_PLAYTIME_TIER_1)
+		return
+
+	var/auto_open = total_playtime == 0
+	UNTIL(QDELETED(new_human) || (SSticker.IsRoundInProgress() && isturf(new_human.loc) && new_human.body_position == STANDING_UP)) //waits until they exit the cryopod so they don't immediately drop the pamp
+	if(QDELETED(new_human) || !new_human.client)
+		return
+
+	total_playtime = 0
+	for(var/role in player.playtimes)
+		var/datum/entity/player_time/playtime = player.playtimes[role]
+		total_playtime += playtime.total_minutes MINUTES_TO_DECISECOND
+	if(total_playtime >= JOB_PLAYTIME_TIER_1)
+		return
+
+	var/obj/item/lore_book/marine_cryosleep/pamphlet = new(get_turf(new_human))
+	if(!new_human.put_in_hands(pamphlet, drop_on_fail = FALSE))
+		for(var/obj/item/held_item in new_human.get_hands())
+			if(new_human.equip_to_slot_if_possible(held_item, WEAR_IN_BACK, disable_warning = TRUE) || new_human.drop_inv_item_on_ground(held_item))
+				break
+		new_human.put_in_hands(pamphlet)
+	to_chat(new_human, SPAN_NOTICE("You have been issued \a [pamphlet] as a refresher for post-hypersleep memory loss. Use it in your hand to read it."))
+
+	if(auto_open && !new_human.client.player_details.orientation_leaflet_opened)
+		new_human.client.player_details.orientation_leaflet_opened = TRUE
+		pamphlet.tgui_interact(new_human)
+
 /datum/equipment_preset/proc/load_preset(mob/living/carbon/human/new_human, randomise = FALSE, count_participant = FALSE, client/mob_client, show_job_gear = TRUE)
 	if(!new_human.hud_used)
 		new_human.create_hud()
@@ -412,7 +457,7 @@
 		/obj/item/weapon/gun/smg/mp5 = /obj/item/ammo_magazine/smg/mp5,
 		/obj/item/weapon/gun/smg/bizon = /obj/item/ammo_magazine/smg/bizon,
 		/obj/item/weapon/gun/smg/mac15 = /obj/item/ammo_magazine/smg/mac15,
-		/obj/item/weapon/gun/smg/uzi = /obj/item/ammo_magazine/smg/uzi
+		/obj/item/weapon/gun/smg/uzi = /obj/item/ammo_magazine/smg/uzi,
 		)
 
 	//no guns in sidearms list, we don't want players spawning with a gun in hand.
@@ -456,7 +501,7 @@
 		/obj/item/storage/box/handcuffs = null,
 		/obj/item/storage/pill_bottle/happy = null,
 		/obj/item/weapon/twohanded/fireaxe = null,
-		/obj/item/weapon/twohanded/spear = null
+		/obj/item/weapon/twohanded/spear = null,
 		)
 
 	var/gunpath = sidearm? pick(rebel_sidearms) : pick(rebel_firearms)
@@ -473,7 +518,7 @@
 	var/list/rebel_gunner_firearms = list(
 		/obj/item/weapon/gun/m60 = /obj/item/ammo_magazine/m60,
 		/obj/item/weapon/gun/rifle/mar40/lmg = /obj/item/ammo_magazine/rifle/mar40/lmg,
-		/obj/item/weapon/gun/rifle/sniper/svd = /obj/item/ammo_magazine/sniper/svd
+		/obj/item/weapon/gun/rifle/sniper/svd = /obj/item/ammo_magazine/sniper/svd,
 		)
 
 	var/gunpath = pick(rebel_gunner_firearms)
@@ -578,7 +623,8 @@ GLOBAL_LIST_INIT(rebel_rifles, list(
 		/obj/item/weapon/gun/pistol/highpower = /obj/item/ammo_magazine/pistol/highpower,
 		/obj/item/weapon/gun/smg/mp27 = /obj/item/ammo_magazine/smg/mp27,
 		/obj/item/weapon/gun/smg/mac15 = /obj/item/ammo_magazine/smg/mac15,
-		/obj/item/weapon/gun/smg/mac15 = /obj/item/ammo_magazine/smg/mac15/extended)
+		/obj/item/weapon/gun/smg/mac15 = /obj/item/ammo_magazine/smg/mac15/extended,
+		)
 
 	var/list/merc_firearms = list(
 		/obj/item/weapon/gun/shotgun/merc = /obj/item/ammo_magazine/handful/shotgun/slug,
@@ -591,7 +637,8 @@ GLOBAL_LIST_INIT(rebel_rifles, list(
 		/obj/item/weapon/gun/rifle/m41aMK1 = /obj/item/ammo_magazine/rifle/m41aMK1,
 		/obj/item/weapon/gun/smg/fp9000 = /obj/item/ammo_magazine/smg/fp9000,
 		/obj/item/weapon/gun/smg/bizon = /obj/item/ammo_magazine/smg/bizon,
-		/obj/item/weapon/gun/rifle/m20a = /obj/item/ammo_magazine/rifle/m20a)
+		/obj/item/weapon/gun/rifle/m20a = /obj/item/ammo_magazine/rifle/m20a,
+		)
 
 	var/gunpath = sidearm? pick(merc_sidearms) : pick(merc_firearms)
 	var/ammopath = sidearm? merc_sidearms[gunpath] : merc_firearms[gunpath]
@@ -608,7 +655,8 @@ GLOBAL_LIST_INIT(rebel_rifles, list(
 		/obj/item/weapon/gun/shotgun/merc = pick(GLOB.shotgun_handfuls_12g),
 		/obj/item/weapon/gun/shotgun/combat = pick(GLOB.shotgun_handfuls_12g),
 		/obj/item/weapon/gun/shotgun/double/with_stock = pick(GLOB.shotgun_handfuls_12g),
-		/obj/item/weapon/gun/shotgun/pump/dual_tube/cmb = pick(GLOB.shotgun_handfuls_12g))
+		/obj/item/weapon/gun/shotgun/pump/dual_tube/cmb = pick(GLOB.shotgun_handfuls_12g),
+		)
 
 	var/gunpath = pick(merc_shotguns)
 	var/ammopath = merc_shotguns[gunpath]
@@ -625,7 +673,8 @@ GLOBAL_LIST_INIT(rebel_rifles, list(
 		/obj/item/weapon/gun/rifle/mar40/lmg = /obj/item/ammo_magazine/rifle/mar40/lmg,
 		/obj/item/weapon/gun/rifle/m41aMK1 = /obj/item/ammo_magazine/rifle/m41aMK1,
 		/obj/item/weapon/gun/smg/fp9000 = /obj/item/ammo_magazine/smg/fp9000,
-		/obj/item/weapon/gun/rifle/m20a = /obj/item/ammo_magazine/rifle/m20a)
+		/obj/item/weapon/gun/rifle/m20a = /obj/item/ammo_magazine/rifle/m20a,
+		)
 
 	var/gunpath = pick(merc_rifles)
 	var/ammopath = merc_rifles[gunpath]
@@ -637,14 +686,16 @@ GLOBAL_LIST_INIT(rebel_rifles, list(
 		return
 
 	var/list/elite_merc_rifles = list(
-	/obj/item/weapon/gun/smg/m39/elite/no_lock = /obj/item/ammo_magazine/smg/m39/ap,
-	/obj/item/weapon/gun/rifle/m41aMK1 = /obj/item/ammo_magazine/rifle/m41aMK1,
-	/obj/item/weapon/gun/rifle/m41a/elite/no_lock = /obj/item/ammo_magazine/rifle/ap)
+		/obj/item/weapon/gun/smg/m39/elite/no_lock = /obj/item/ammo_magazine/smg/m39/ap,
+		/obj/item/weapon/gun/rifle/m41aMK1 = /obj/item/ammo_magazine/rifle/m41aMK1,
+		/obj/item/weapon/gun/rifle/m41a/elite/no_lock = /obj/item/ammo_magazine/rifle/ap,
+	)
 
 	var/list/elite_merc_shotguns = list(
-	/obj/item/weapon/gun/shotgun/merc = pick(GLOB.shotgun_handfuls_12g),
-	/obj/item/weapon/gun/shotgun/combat = pick(GLOB.shotgun_handfuls_12g),
-	/obj/item/weapon/gun/shotgun/type23 = pick(GLOB.shotgun_handfuls_8g))
+		/obj/item/weapon/gun/shotgun/merc = pick(GLOB.shotgun_handfuls_12g),
+		/obj/item/weapon/gun/shotgun/combat = pick(GLOB.shotgun_handfuls_12g),
+		/obj/item/weapon/gun/shotgun/type23 = pick(GLOB.shotgun_handfuls_8g),
+	)
 
 	if(prob(shotgun_chance))
 		var/gunpath = pick(elite_merc_shotguns)

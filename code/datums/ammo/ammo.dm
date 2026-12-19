@@ -102,6 +102,9 @@
 	/// HUD icon state for empty ammo type, used for ammo counter
 	var/hud_state_empty = "empty"
 
+	/// Type of empty shell casing
+	var/shell_casing
+
 /datum/ammo/New()
 	set_bullet_traits()
 

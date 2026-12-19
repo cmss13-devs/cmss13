@@ -10,7 +10,7 @@
 	var/inv_overlay_icon = 'icons/obj/items/clothing/accessory/inventory_overlays/ties.dmi'
 	accessory_icons = list(
 		WEAR_BODY = 'icons/mob/humans/onmob/clothing/accessory/ties.dmi',
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/ties.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/ties.dmi',
 	)
 	///Jumpsuit flags that cause the accessory to be hidden. format: "x" OR "(x|y|z)" (w/o quote marks).
 	var/jumpsuit_hide_states
@@ -207,7 +207,7 @@
 	inv_overlay_icon = 'icons/obj/items/clothing/accessory/inventory_overlays/medals.dmi'
 	accessory_icons = list(
 		WEAR_BODY = 'icons/mob/humans/onmob/clothing/accessory/medals.dmi',
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/medals.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/medals.dmi',
 	)
 	var/recipient_name //name of the person this is awarded to.
 	var/recipient_rank
@@ -457,7 +457,7 @@
 	inv_overlay_icon = 'icons/obj/items/clothing/accessory/inventory_overlays/armbands.dmi'
 	accessory_icons = list(
 		WEAR_BODY = 'icons/mob/humans/onmob/clothing/accessory/armbands.dmi',
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/armbands.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/armbands.dmi',
 	)
 	worn_accessory_slot = ACCESSORY_SLOT_ARMBAND
 	worn_accessory_limit = 2
@@ -768,6 +768,11 @@
 	desc = "A sleek corporate patch bearing the logo of the Hyperdyne Corporation—one of the most powerful conglomerates. Known for synthetic production, AI research, and deep-space logistics. Wearing this patch implies loyalty to profit over people."
 	icon_state = "hyperdynepatch"
 
+/obj/item/clothing/accessory/patch/conam_patch
+	name = "Con-Amalagated Corporation patch"
+	desc = "A colorful corporate patch bearing the logo of the Con-Amalagated Corporation. Once a powerful conglomerate within the Sol System, now relegated to a middle-power on the verge of financial collapse. This patch is popular amongst collectors due to its color scheme."
+	icon_state = "conampatch"
+
 // Misc
 
 /obj/item/clothing/accessory/dogtags
@@ -778,7 +783,7 @@
 	inv_overlay_icon = 'icons/obj/items/clothing/accessory/inventory_overlays/misc.dmi'
 	accessory_icons = list(
 		WEAR_BODY = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi',
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi',
 	)
 	worn_accessory_slot = ACCESSORY_SLOT_DECOR
 
@@ -792,7 +797,7 @@
 		WEAR_BODY = 'icons/mob/humans/onmob/clothing/accessory/ponchos.dmi',
 		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/ponchos.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items_by_map/jungle_righthand.dmi',
 	)
 	worn_accessory_slot = ACCESSORY_SLOT_PONCHO
 	flags_atom = MAP_COLOR_INDEX
@@ -827,7 +832,7 @@
 	inv_overlay_icon = 'icons/obj/items/clothing/accessory/inventory_overlays/ponchos.dmi'
 	accessory_icons = list(
 		WEAR_BODY = 'icons/mob/humans/onmob/clothing/accessory/ponchos.dmi',
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/ponchos.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/ponchos.dmi',
 	)
 	worn_accessory_slot = ACCESSORY_SLOT_PONCHO
 
@@ -845,7 +850,7 @@
 	inv_overlay_icon = 'icons/obj/items/clothing/accessory/inventory_overlays/webbings.dmi'
 	accessory_icons = list(
 		WEAR_BODY = 'icons/mob/humans/onmob/clothing/accessory/webbings.dmi',
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/webbings.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/webbings.dmi',
 	)
 	w_class = SIZE_LARGE //too big to store in other pouches
 	var/obj/item/storage/internal/hold = /obj/item/storage/internal/accessory
@@ -855,6 +860,7 @@
 /obj/item/clothing/accessory/storage/Initialize()
 	. = ..()
 	hold = new hold(src)
+	hold.storage_flags |= STORAGE_FLAGS_POUCH
 
 /obj/item/clothing/accessory/storage/Destroy()
 	QDEL_NULL(hold)
@@ -862,6 +868,8 @@
 
 /obj/item/clothing/accessory/storage/clicked(mob/user, list/mods)
 	if(mods[ALT_CLICK] && !isnull(hold) && loc == user && !user.get_active_hand()) //To pass quick-draw attempts to storage. See storage.dm for explanation.
+		return
+	if(mods[CTRL_CLICK] && loc == user && (hold.storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE))
 		return
 	. = ..()
 
@@ -908,6 +916,11 @@
 	if(.)
 		C.w_class = initial(C.w_class)
 		C.verbs -= /obj/item/clothing/suit/storage/verb/toggle_draw_mode
+
+/obj/item/clothing/accessory/storage/get_examine_text(mob/user)
+	. = ..()
+	if(hold.storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE)
+		. += "\nCtrl + Click to swap storage drawing method."
 
 /obj/item/storage/internal/accessory/webbing
 	bypass_w_limit = list(
@@ -1386,7 +1399,7 @@
 	inv_overlay_icon = 'icons/obj/items/clothing/accessory/inventory_overlays/misc.dmi'
 	accessory_icons = list(
 		WEAR_BODY = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi',
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi',
 	)
 	flags_equip_slot = SLOT_WAIST
 	jumpsuit_hide_states = UNIFORM_JACKET_REMOVED
@@ -1400,7 +1413,7 @@
 	accessory_icons = list(
 		WEAR_FACE = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi',
 		WEAR_BODY = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi',
-		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/clothing/accessory/misc.dmi',
 	)
 
 /obj/item/clothing/accessory/holobadge/attack_self(mob/user)

@@ -12,7 +12,7 @@
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/smartguns.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/smartguns.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/smartguns_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/smartguns_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/smartguns_righthand.dmi',
 	)
 	mouse_pointer = 'icons/effects/mouse_pointer/smartgun_mouse/smartgun_base.dmi'
 
@@ -445,7 +445,7 @@
 /obj/item/weapon/gun/smartgun/proc/toggle_ammo_type(mob/user)
 	secondary_toggled = !secondary_toggled
 	to_chat(user, "[icon2html(src, user)] You changed [src]'s ammo preparation procedures. You now fire [secondary_toggled ? "armor piercing rounds" : "highly precise rounds"].")
-	balloon_alert(user, "firing [secondary_toggled ? "armor piercing" : "highly precise"]")
+	balloon_alert(user, "firing [secondary_toggled ? "armor piercing" : "highly precise"]", text_color = (secondary_toggled ? COLOR_GREEN : COLOR_RED))
 	playsound(loc,'sound/machines/click.ogg', 25, 1)
 	ammo = secondary_toggled ? ammo_secondary : ammo_primary
 	display_ammo(user)
@@ -917,6 +917,8 @@
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/colony/machineguns.dmi'
 	icon_state = "m56f"
 	item_state = "m56f"
+	fire_sound = "gun_smartgun_clf"
+	fire_rattle = "gun_smartgun_clf_rattle"
 	random_spawn_chance = 100
 	random_cosmetic_chance = 100
 	current_mag = /obj/item/ammo_magazine/smartgun/rusty

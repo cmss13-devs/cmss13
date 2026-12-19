@@ -78,37 +78,31 @@
 	idle_power_usage = 2
 	var/minimap_flag = MINIMAP_FLAG_USCM
 	var/drawing = TRUE
+	var/datum/component/tacmap/tacmap
 
 /obj/structure/machinery/prop/almayer/CICmap/Initialize(mapload, ...)
 	. = ..()
-	AddComponent(/datum/component/tacmap, has_drawing_tools=drawing, minimap_flag=minimap_flag, has_update=drawing, drawing=drawing)
+	tacmap = AddComponent(/datum/component/tacmap, has_drawing_tools=drawing, minimap_flag=minimap_flag, has_update=drawing, drawing=drawing)
 
 /obj/structure/machinery/prop/almayer/CICmap/Destroy()
+	tacmap = null
 	return ..()
 
 /obj/structure/machinery/prop/almayer/CICmap/attack_hand(mob/user)
 	. = ..()
 	if(.)
-		return
-	if(interact_checks(user))
-		return TRUE
-
-	if(locate(/atom/movable/screen/minimap) in user.client.screen) //This seems like the most effective way to do this without some wacky code
-		to_chat(user, SPAN_WARNING("You already have a minimap open!"))
-		return
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.show_tacmap(user)
-	RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(on_move), user)
-
-///Returns true if something prevents the user from interacting with this. used mainly with the drawtable
-/obj/structure/machinery/prop/almayer/CICmap/proc/interact_checks(mob/user)
+		return .
 	if(!user.client)
 		return TRUE
 
+	tacmap.close_popout_tacmaps(user)
+	if(tacmap.show_tacmap(user))
+		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(on_move), user)
+	return TRUE
+
 /obj/structure/machinery/prop/almayer/CICmap/on_unset_interaction(mob/user)
 	. = ..()
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.on_unset_interaction(user)
+	tacmap.on_unset_interaction(user)
 
 //Bugfix to handle cases for ghosts/observers that don't automatically close uis on move.
 /obj/structure/machinery/prop/almayer/CICmap/proc/on_move(mob/source, oldloc)
@@ -144,6 +138,22 @@
 
 /obj/structure/machinery/prop/almayer/CICmap/pmc
 	minimap_flag = MINIMAP_FLAG_PMC
+
+/obj/structure/machinery/prop/almayer/CICmap/omaha
+	icon = 'icons/obj/structures/machinery/omaha/modules.dmi'
+	icon_state = "omaha_map"
+	density = TRUE
+	bound_height = 64
+
+/obj/structure/machinery/prop/almayer/CICmap/midway
+	icon = 'icons/obj/structures/machinery/midway/modules.dmi'
+	icon_state = "omaha_map"
+	density = TRUE
+	bound_height = 64
+
+/obj/structure/machinery/prop/almayer/CICmap/toc
+	name = "Tactical Map Display"
+	icon_state = "toc_map"
 
 //Nonpower using props
 

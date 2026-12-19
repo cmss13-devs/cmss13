@@ -8,7 +8,7 @@
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/guns.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/revolvers.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/revolvers_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/revolvers_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/revolvers_righthand.dmi',
 	)
 	mouse_pointer = 'icons/effects/mouse_pointer/pistol_mouse.dmi'
 
@@ -174,7 +174,7 @@
 	if(current_mag && current_mag.chamber_closed) //We're not spinning while it's open. Could screw up reloading.
 		if(flags_item & WIELDED)
 			rotate_cylinder(user)
-			to_chat(user, SPAN_NOTICE("You rotate the cylinder of the [src]."))
+			to_chat(user, SPAN_NOTICE("You rotate the cylinder of [src]."))
 			playsound(user, hand_reload_sound, 25, 1)
 			if(!russian_roulette) // look, i know it doesnt make sense given that you have to open the cylinder to actually check the bullet type, but bear with me here... #balance....
 				var/ammo_path = current_mag.chamber_contents[current_mag.chamber_position]
@@ -186,7 +186,7 @@
 				user.balloon_alert(user, bullet_name) // this might be funny with some bullet names
 		else
 			current_mag.chamber_position = rand(1,current_mag.max_rounds)
-			to_chat(user, SPAN_NOTICE("You spin the cylinder of the [src]."))
+			to_chat(user, SPAN_NOTICE("You spin the cylinder of [src]."))
 			playsound(user, cocked_sound, 25, 1)
 			russian_roulette = TRUE //Sets to play RR. Resets when the gun is emptied.
 
@@ -212,6 +212,8 @@
 		for(var/i = 1 to current_mag.max_rounds)
 			current_mag.chamber_contents[i] = "empty"
 		current_mag.current_rounds = 0
+
+	eject_casing()
 
 //The cylinder is always emptied out before a reload takes place.
 /obj/item/weapon/gun/revolver/proc/add_to_cylinder(mob/user, ammo_type, specific_chamber) //Bullets are added forward.
@@ -352,6 +354,7 @@
 		playsound(user, unload_sound, 25, 1)
 		russian_roulette = FALSE
 		update_icon()
+		eject_casing()
 
 /obj/item/weapon/gun/revolver/proc/toggle_cylinder(mob/user)
 	if(!current_mag)
@@ -570,7 +573,7 @@
 		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/guns.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/pistols.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/pistols_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/pistols_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/pistols_righthand.dmi',
 	)
 
 /obj/item/weapon/gun/revolver/m44/custom/pkd_special/set_gun_attachment_offsets()
@@ -662,7 +665,7 @@
 
 /obj/item/weapon/gun/revolver/upp
 	name = "\improper ZHNK-72 revolver"
-	desc = "The ZHNK-72 is a UPP designed revolver. The ZHNK-72 is used by the UPP armed forces in a policing role as well as limited numbers in the hands of SNCOs."
+	desc = "The ZHNK-72 is a revolver designed and produced in the UPP, it's mostly used by the People's Armed Police, though certain stocks have reached the UPP Army and SOF."
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/revolvers.dmi'
 	icon_state = "zhnk72"
 	item_state = "zhnk72"

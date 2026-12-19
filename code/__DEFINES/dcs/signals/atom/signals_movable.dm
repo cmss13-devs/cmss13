@@ -24,6 +24,7 @@
 
 #define COMSIG_MOVABLE_PRE_PICKUP "movable_pre_pickup"
 	#define COMPONENT_PICKUP_CANCELED_ACID (1<<0)
+	#define COMPONENT_PICKUP_CANCELED_TETHER (1<<1)
 
 #define COMSIG_MOVABLE_PULLED "movable_pulled"
 	#define COMPONENT_IGNORE_ANCHORED (1<<0)

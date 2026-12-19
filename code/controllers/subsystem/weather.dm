@@ -79,7 +79,7 @@ SUBSYSTEM_DEF(weather)
 			map_holder = new weather_holder
 			setup_weather_areas()
 			return
-	CRASH("Cannot force_weather_holder to 'weather_holder'!")
+	CRASH("Cannot force_weather_holder to '[weather_holder]'!")
 
 /// Checks that a cleanable should be cleaned up by weather. If so, it is added to the list to be cleaned
 /datum/controller/subsystem/weather/proc/add_cleanable(obj/effect/decal/cleanable/cleanable)

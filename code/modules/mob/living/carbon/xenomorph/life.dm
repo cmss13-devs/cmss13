@@ -356,7 +356,7 @@ Make sure their actual health updates immediately.*/
 		if(env_temperature > (T0C + 66))
 			apply_damage((env_temperature - (T0C + 66)) / 5, BURN) //Might be too high, check in testing.
 			if(prob(20))
-				to_chat(src, SPAN_WARNING("You feel a searing heat!"))
+				to_chat(src, SPAN_WARNING("We feel a searing heat!"))
 
 	if(caste)
 		if(caste.innate_healing || check_weeds_for_healing())

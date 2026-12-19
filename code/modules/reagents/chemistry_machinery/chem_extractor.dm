@@ -94,12 +94,12 @@
 
 /obj/item/chem_extractor/proc/deploy_extractor(mob/user, turf/position)
 	if(is_blocked(position))
-		to_chat(user, SPAN_WARNING("This spot is already occupied. Find a clear place to deploy this"))
+		to_chat(user, SPAN_WARNING("This spot is already occupied. Find a clear place to deploy this."))
 		return
 	if(!do_after(user, 3 SECONDS, show_busy_icon = TRUE))
 		return
 	if(is_blocked(position))
-		to_chat(user, SPAN_WARNING("This spot is already occupied. Find a clear place to deploy this"))
+		to_chat(user, SPAN_WARNING("This spot is already occupied. Find a clear place to deploy this."))
 		return
 	user.visible_message(SPAN_NOTICE("[user] deploys [src]."), SPAN_NOTICE("You deploy [src]."));
 	var/obj/structure/machinery/chem_extractor/extractor = new(position)

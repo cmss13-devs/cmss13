@@ -351,14 +351,17 @@
 		linked_hive = null
 		return
 
-	var/hud_flags = linked_hive.minimap_type
+	if(hive_ref)
+		hive_ref.set_hive_location(src)
+
+/obj/effect/alien/resin/special/pylon/core/set_hive_data(atom/focused_atom, hivenumber)
+	. = ..()
+	SSminimaps.remove_marker(src)
+	var/hud_flags = get_minimap_flag_for_faction(hivenumber)
 	var/datum/game_mode/bug_hunt/mode = SSticker.mode
 	if(istype(mode))
 		hud_flags |= get_minimap_flag_for_faction(mode.human_faction)
 	SSminimaps.add_marker(src, hud_flags, image('icons/ui_icons/map_blips.dmi', null, "core"))
-
-	if(hive_ref)
-		hive_ref.set_hive_location(src)
 
 /obj/effect/alien/resin/special/pylon/core/process()
 	. = ..()
@@ -541,8 +544,7 @@
 			xeno_message(SPAN_XENOANNOUNCE("Psychic pain storms throughout the hive as [src] is destroyed! We will no longer gain burrowed larva over time."), 3, linked_hive.hivenumber)
 			linked_hive.hijack_burrowed_surge = FALSE
 
-	SSminimaps.remove_marker(src)
-	. = ..()
+	return ..()
 
 /obj/effect/alien/resin/special/pylon/core/proc/startDestroying(mob/living/carbon/xenomorph/M)
 	xeno_message(SPAN_XENOANNOUNCE("[M] is destroying \the [src]!"), 3, linked_hive.hivenumber)

@@ -95,7 +95,7 @@
 	if(!proximity)
 		return // no message because usual behavior is not to show any
 	if(!user.hive)
-		to_chat(user, SPAN_XENOWARNING("Your hive cannot procreate."))
+		to_chat(user, SPAN_XENOWARNING("Our hive cannot procreate."))
 		return
 	if(!user.check_alien_construction(T, ignore_nest = TRUE))
 		return
@@ -198,7 +198,7 @@
 		return XENO_NO_DELAY_ACTION
 	if(user.caste.can_hold_eggs == CAN_HOLD_TWO_HANDS || istype(SSticker.mode, /datum/game_mode/bug_hunt))
 		if(user.r_hand || user.l_hand)
-			to_chat(user, SPAN_XENOWARNING("You need two hands to hold [src]."))
+			to_chat(user, SPAN_XENOWARNING("We need two hands to hold [src]."))
 		else
 			attack_hand(user)
 		return XENO_NO_DELAY_ACTION

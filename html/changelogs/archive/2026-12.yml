@@ -378,3 +378,14 @@
   - spellcheck: Adds a few missing periods and corrects grammar here and there.
   - spellcheck: First person plural should be the default for most interactions as
       a xenomorph.
+2026-12-19:
+  Drathek:
+  - bugfix: Fixed a place where ndatabase would fail to set the query status in the
+      case of failure
+  - server: ndatabase will now scream at you via runtimes if its failing rather than
+      silently in a hidden list
+  - admin: SSentity_manager now has more MC stat information
+  - bugfix: Fixed powerloader lights behaving weirdly if spawned in a crate
+  antlersss:
+  - code_imp: icon2base64 now uses external rust-g calls instead of slow native /savefile
+      calls.

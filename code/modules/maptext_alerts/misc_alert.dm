@@ -138,7 +138,7 @@
 	var/user_name = "UNKNOWN"
 	if(mugshottee)
 		var/cleaned_realname = mugshottee.real_name
-		var/firstname = copytext(cleaned_realname, 1, findtext(cleaned_realname, " "))
+		//var/firstname = copytext(cleaned_realname, 1, findtext(cleaned_realname, " "))
 		var/lastname = trim(copytext(cleaned_realname, findtext(cleaned_realname, " ")))
 		var/nametouse = lastname
 		/*if(length(lastname) >= 1 && length(lastname) <= MAX_NON_COMMTITLE_LEN)

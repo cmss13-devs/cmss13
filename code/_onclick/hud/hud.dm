@@ -18,7 +18,6 @@
 	var/atom/movable/screen/r_hand_hud_object
 	var/atom/movable/screen/l_hand_hud_object
 	var/atom/movable/screen/action_intent
-	var/atom/movable/screen/screen_border
 	var/atom/movable/screen/backhud
 	var/atom/movable/screen/mov_intent/move_intent
 	var/atom/movable/screen/alien_plasma_display
@@ -78,6 +77,9 @@
 	var/action_buttons_hidden = 0
 
 	var/list/equip_slots = list()
+
+	var/list/screen_border = list()
+
 
 	var/atom/movable/screen/screentip/overwatch/overwatch_text
 
@@ -443,9 +445,41 @@
 	static_inventory += zone_sel
 
 /datum/hud/proc/draw_screen_border(datum/custom_hud/ui_datum, ui_icon, ui_loc)
-	screen_border = new /atom/movable/screen/border()
-	screen_border.icon = 'icons/mob/hud/cm_hud/cm_hud_border.dmi'
-	screen_border.screen_loc = ui_datum.ui_screen_border
+	for(var/i in 1 to 4)
+		var/atom/movable/screen/border_beam/beam = new /atom/movable/screen/border_beam()
+		switch(i)
+			if(1)
+				beam.dir = SOUTH
+				beam.screen_loc = "SOUTHWEST to NORTHWEST"
+			if(2)
+				beam.dir = NORTH
+				beam.screen_loc = "NORTHWEST to NORTHEAST"
+			if(3)
+				beam.dir = EAST
+				beam.screen_loc = "NORTHEAST to SOUTHEAST"
+			if(4)
+				beam.dir = WEST
+				beam.screen_loc = "SOUTHEAST to SOUTHWEST"
+		screen_border += beam
+
+	for(var/i in 1 to 4)
+		var/atom/movable/screen/border_corner/corner = new /atom/movable/screen/border_corner()
+		switch(i)
+			if(1)
+				corner.dir = SOUTH
+				corner.screen_loc = "SOUTHWEST"
+			if(2)
+				corner.dir = NORTH
+				corner.screen_loc = "NORTHWEST"
+			if(3)
+				corner.dir = EAST
+				corner.screen_loc = "NORTHEAST"
+			if(4)
+				corner.dir = WEST
+				corner.screen_loc = "SOUTHEAST"
+		corner.layer += 0.1
+		screen_border += corner
+
 	infodisplay += screen_border
 	return TRUE
 

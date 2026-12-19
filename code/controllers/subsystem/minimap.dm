@@ -1025,6 +1025,7 @@ SUBSYSTEM_DEF(minimaps)
 	var/currently_tracking
 	var/shift_x = 0
 	var/shift_y = 0
+	var/mob/living/carbon/owner = null //null so the owner is the thing we track first
 
 ///Get the current x and y shift and mover of the minimap
 /atom/movable/screen/minimap_locator/proc/link_locator(action_map, atom/movable/mover)
@@ -1033,13 +1034,17 @@ SUBSYSTEM_DEF(minimaps)
 		current_map = action_map
 	if(mover)
 		currently_tracking = mover
+		if(!owner)
+			owner = mover
 	shift_x = current_map.cur_x_shift
 	shift_y = current_map.cur_y_shift
+	update_eye()
 
 ///updates the screen loc of the locator so that it's on the movers location on the minimap
 /atom/movable/screen/minimap_locator/proc/update(atom/movable/mover, atom/oldloc, direction)
 	SIGNAL_HANDLER
 	link_locator()
+
 	var/turf/mover_turf = get_turf(currently_tracking)
 	var/x_coord = mover_turf.x * MINIMAP_SCALE
 	var/y_coord = mover_turf.y * MINIMAP_SCALE
@@ -1053,6 +1058,17 @@ SUBSYSTEM_DEF(minimaps)
 	var/y_pixel = y_coord % 32 - 3
 	screen_loc = "[x_tile]:[x_pixel],[y_tile]:[y_pixel]"
 	link_locator()
+
+/atom/movable/screen/minimap_locator/proc/update_eye()
+	var/atom/eye = owner.client.get_eye()
+	if(eye == currently_tracking)
+		return
+	UnregisterSignal(currently_tracking, COMSIG_MOVABLE_MOVED)
+	RegisterSignal(eye, COMSIG_MOVABLE_MOVED, PROC_REF(update))
+	link_locator(current_map, eye)
+	update()
+
+
 
 /**
  * Action that gives the owner access to the minimap pool
@@ -1168,6 +1184,7 @@ SUBSYSTEM_DEF(minimaps)
 				owner.actions.Add(ceiling_action)
 			owner.update_action_buttons()
 		locator.RegisterSignal(tracking, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
+		locator.RegisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update_eye))
 		RegisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	else
 		if(owner.client)
@@ -1181,6 +1198,7 @@ SUBSYSTEM_DEF(minimaps)
 		var/datum/action/minimap_ceiling/ceiling_action = locate() in owner.actions
 		ceiling_action?.hide_from(owner)
 		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
+		locator.UnregisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED)
 		UnregisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING))
 	minimap_displayed = force_state
 	return TRUE
@@ -1373,7 +1391,7 @@ SUBSYSTEM_DEF(minimaps)
 				else
 					tacmap_component.close_popout_tacmaps(queen)
 					tacmap_component.show_tacmap(queen)
-				return
+				return ..()
 	// Is a queen required for tacmap?
 	if(xeno.hive?.tacmap_requires_queen && !xeno?.hive?.living_xeno_queen && xeno != xeno?.hive?.living_xeno_queen)
 		to_chat(xeno, SPAN_WARNING("Without a Queen, your connection to the hivemind is unable to focus like this!"))

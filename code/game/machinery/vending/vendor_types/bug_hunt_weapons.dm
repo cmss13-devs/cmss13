@@ -49,6 +49,7 @@
 	var/obj/item/ammo_box/magazine/rifle_box = upp_platoon_catalog ? /obj/item/ammo_box/magazine/type71 : /obj/item/ammo_box/magazine
 	var/obj/item/ammo_box/magazine/mk1_box = upp_platoon_catalog ? /obj/item/ammo_box/magazine/type71 : /obj/item/ammo_box/magazine/mk1
 	var/obj/item/ammo_box/magazine/shotgun/shell_box = upp_platoon_catalog ? /obj/item/ammo_box/magazine/shotgun/upp : /obj/item/ammo_box/magazine/shotgun
+	var/list/bgel_tank = list("M240 Incinerator Tank (B-Gel)", /obj/item/ammo_box/magazine/flamer/bgel::num_of_magazines, /obj/item/ammo_magazine/flamer_tank/gellied, VENDOR_ITEM_REGULAR)
 	for(var/list/product as anything in listed_products)
 		switch(product[3])
 			if(/obj/item/ammo_magazine/rifle)
@@ -63,12 +64,14 @@
 				product[2] += GLOB.item_to_box_mapping.get_box_to_item_mapping(shell_box).items_in_box
 			if(/obj/item/ammo_magazine/flamer_tank)
 				product[2] += /obj/item/ammo_box/magazine/flamer::num_of_magazines + 4
+				if(upp_platoon_catalog)
+					listed_products.Insert(listed_products.Find(product) + 1, list(bgel_tank))
 
-	listed_products += list(
-		list("RECON AMMUNITION", -1, null, null),
-		list("M240 Incinerator Tank (B-Gel)", /obj/item/ammo_box/magazine/flamer/bgel::num_of_magazines, /obj/item/ammo_magazine/flamer_tank/gellied, VENDOR_ITEM_REGULAR),
-		list("Smartgun Ammunition Box (10x28mm)", 2, /obj/item/ammo_box/rounds/smartgun, VENDOR_ITEM_REGULAR),
-	)
+	if(upp_platoon_catalog)
+		listed_products += list(list(/obj/item/ammo_box/magazine/flamer/bgel/upp::name, 0, /obj/item/ammo_box/magazine/flamer/bgel/upp, VENDOR_ITEM_REGULAR))
+	else
+		listed_products += list(list("RECON AMMUNITION", -1, null, null), bgel_tank)
+	listed_products += list(list("Smartgun Ammunition Box (10x28mm)", 2, /obj/item/ammo_box/rounds/smartgun, VENDOR_ITEM_REGULAR))
 
 /obj/structure/machinery/cm_vending/sorted/cargo_guns/squad_prep/bug_hunt
 	name = "\improper ColMarTech Recon Weapons Rack"

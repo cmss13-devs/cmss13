@@ -208,12 +208,33 @@
 		/obj/item/attachable/bipod/pkp,
 	)
 	var/cover_open = FALSE //if the gun's feed-cover is open or not.
+	var/required_specialist_skill = SKILL_SPEC_UPP
+
+/obj/item/weapon/gun/pkp/specialist
+	name = "\improper QYJ-72 specialist machine gun"
+	desc = "A QYJ-72 issued to UPP machinegunners. It hits harder and fires faster than the standard model. Its IFF is active only while the bipod is deployed. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
+
+/obj/item/weapon/gun/pkp/specialist/set_gun_config_values()
+	..()
+	var/deployed = HAS_TRAIT(src, TRAIT_GUN_BIPODDED)
+	var/shot_delay = deployed ? FIRE_DELAY_TIER_12 : FIRE_DELAY_TIER_SMG
+	set_fire_delay(shot_delay)
+	set_burst_delay(shot_delay)
+	recoil = deployed ? RECOIL_AMOUNT_TIER_5 : RECOIL_OFF
+	damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_4
+
+/obj/item/weapon/gun/pkp/specialist/apply_bullet_effects(obj/projectile/projectile_to_fire, mob/user, atom/target, reflex = 0, dual_wield = 0)
+	. = ..()
+	if(HAS_TRAIT(src, TRAIT_GUN_BIPODDED))
+		GIVE_BULLET_TRAIT(projectile_to_fire, /datum/element/bullet_trait_iff)
 
 /obj/item/weapon/gun/pkp/para
 	name = "\improper QYJ-72-IM Para machine gun"
-	desc = "A compact QYJ-72 for UPP reconnaissance units. It trades the bipod for a shorter barrel and stock, and features toggleable IFF. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+	desc = "A compact QYJ-72 for UPP reconnaissance units. It trades the bipod for a shorter barrel and stock. Enabling IFF halves its rate of fire. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
 	icon_state = "qjy72_para"
 	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
+	required_specialist_skill = SKILL_SPEC_SMARTGUN
 	attachable_allowed = list()
 	starting_attachment_types = null
 	actions_types = list(/datum/action/item_action/toggle_iff)
@@ -223,13 +244,19 @@
 	item_state_slots[WEAR_BACK] = "m60"
 	item_state_slots[WEAR_J_STORE] = "m60"
 	AddComponent(/datum/component/iff_fire_prevention)
+	RegisterSignal(src, COMSIG_GUN_ALT_IFF_TOGGLED, PROC_REF(update_iff_fire_delay))
 	SEND_SIGNAL(src, COMSIG_GUN_ALT_IFF_TOGGLED, TRUE)
+
+/obj/item/weapon/gun/pkp/para/proc/update_iff_fire_delay(datum/source, iff_enabled)
+	SIGNAL_HANDLER
+	var/shot_delay = iff_enabled ? FIRE_DELAY_TIER_SMG * 2 : FIRE_DELAY_TIER_SMG
+	set_fire_delay(shot_delay)
+	set_burst_delay(shot_delay)
 
 /obj/item/weapon/gun/pkp/para/set_gun_config_values()
 	..()
-	set_fire_delay(FIRE_DELAY_TIER_SMG)
+	update_iff_fire_delay(src, LAZYISIN(traits_to_give, "iff"))
 	set_burst_amount(BURST_AMOUNT_TIER_4)
-	set_burst_delay(FIRE_DELAY_TIER_SMG)
 	accuracy_mult = BASE_ACCURACY_MULT + HIT_ACCURACY_MULT_TIER_1
 	fa_scatter_peak = FULL_AUTO_SCATTER_PEAK_TIER_4
 	fa_max_scatter = SCATTER_AMOUNT_TIER_4
@@ -323,7 +350,7 @@
 	if(!skillcheck(user, SKILL_FIREARMS, SKILL_FIREARMS_TRAINED))
 		to_chat(user, SPAN_WARNING("You don't seem to know how to use [src]..."))
 		return 0
-	if((flags_gun_features & GUN_SPECIALIST) && !skillcheck(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_UPP))
+	if((flags_gun_features & GUN_SPECIALIST) && !skillcheck(user, SKILL_SPEC_WEAPONS, required_specialist_skill))
 		to_chat(user, SPAN_WARNING("You need UPP specialist training to use [src]."))
 		return FALSE
 

@@ -52,6 +52,7 @@
 	)
 
 	var/gyro = FALSE
+	var/smoke_screen_name = "M34A2-A Turret Smoke Screen"
 
 	// How long the windup is before the turret rotates
 	var/rotation_windup = 15
@@ -69,7 +70,7 @@
 
 /obj/item/hardpoint/holder/tank_turret/update_icon()
 	var/broken = (health <= 0)
-	icon_state = "tank_turret_[broken]"
+	icon_state = "[disp_icon_state]_[broken]"
 
 	if(health <= initial(health))
 		var/image/damage_overlay = image(icon, icon_state = "damaged_turret")
@@ -118,7 +119,7 @@
 	var/list/data = list()
 
 	data += list(list( // turret smokescreen data
-		"name" = "M34A2-A Turret Smoke Screen",
+		"name" = smoke_screen_name,
 		"health" = health <= 0 ? null : floor(get_integrity_percent()),
 		"uses_ammo" = TRUE,
 		"current_rounds" = ammo.current_rounds / 2,
@@ -165,28 +166,24 @@
 
 	..(deg)
 
-	var/obj/vehicle/multitile/tank/C = owner
-	var/obj/item/hardpoint/support/artillery_module/AM
-	for(var/obj/item/hardpoint/support/artillery_module/A in C.hardpoints)
-		AM = A
-	if(AM && AM.is_active)
-		var/mob/user = C.seats[VEHICLE_GUNNER]
+	var/obj/item/hardpoint/support/artillery_module/artillery = locate() in owner.hardpoints
+	if(artillery?.is_active)
+		var/mob/user = owner.seats[VEHICLE_GUNNER]
 		if(user && user.client)
-			user = C.seats[VEHICLE_GUNNER]
-			user.client.change_view(AM.view_buff, src)
+			user.client.change_view(artillery.view_buff, src)
 
 			switch(dir)
 				if(NORTH)
 					user.client.set_pixel_x(0)
-					user.client.set_pixel_y(AM.view_tile_offset * 32)
+					user.client.set_pixel_y(artillery.view_tile_offset * 32)
 				if(SOUTH)
 					user.client.set_pixel_x(0)
-					user.client.set_pixel_y(-1 * AM.view_tile_offset * 32)
+					user.client.set_pixel_y(-1 * artillery.view_tile_offset * 32)
 				if(EAST)
-					user.client.set_pixel_x(AM.view_tile_offset * 32)
+					user.client.set_pixel_x(artillery.view_tile_offset * 32)
 					user.client.set_pixel_y(0)
 				if(WEST)
-					user.client.set_pixel_x(-1 * AM.view_tile_offset * 32)
+					user.client.set_pixel_x(-1 * artillery.view_tile_offset * 32)
 					user.client.set_pixel_y(0)
 
 /obj/item/hardpoint/holder/tank_turret/try_fire(atom/target, mob/living/user, params)
@@ -212,3 +209,38 @@
 		target = L
 
 	return ..()
+
+/obj/item/hardpoint/holder/tank_turret/upp
+	name = "\improper ZSL-68 Turret"
+	desc = "The BM-7 Universal Equipment Module is a remotely controlled turret developed by Ukraine and China for the ZSL-68. It includes a pair of smoke grenade launchers."
+	icon = 'icons/obj/vehicles/uppapc.dmi'
+	icon_state = "apc_turret_0"
+	disp_icon = "uppapc"
+	disp_icon_state = "apc_turret"
+	pixel_x = -65
+	pixel_y = -65
+
+	health = 1500
+	rotation_windup = 0.5 SECONDS
+	accepted_hardpoints = list(
+		/obj/item/hardpoint/primary/minigun/gshk,
+		/obj/item/hardpoint/secondary/towlauncher/hj35,
+	)
+	px_offsets = list(
+		"1" = list(0, 10),
+		"2" = list(0, 10),
+		"4" = list(0, 27),
+		"8" = list(0, 27),
+	)
+
+	smoke_screen_name = "ZSL-68 Turret Smoke Screen"
+	ammo = new /obj/item/ammo_magazine/hardpoint/turret_smoke/upp
+	max_clips = 5
+	scatter = 2
+	extra_delay = 5 SECONDS
+
+/obj/item/hardpoint/holder/tank_turret/upp/set_bullet_traits()
+	..()
+	LAZYADD(traits_to_give, list(
+		BULLET_TRAIT_ENTRY(/datum/element/bullet_trait_iff),
+	))

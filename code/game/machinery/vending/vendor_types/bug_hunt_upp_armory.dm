@@ -97,7 +97,6 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 		/obj/item/ammo_magazine/m2c = /obj/item/ammo_magazine/m2c/t37,
 		/obj/item/ammo_magazine/smartgun = /obj/item/ammo_magazine/smartgun/upp,
 		/obj/item/attachable/bayonet = /obj/item/attachable/bayonet/upp,
-		/obj/item/attachable/attached_gun/grenade/mk1/recon = /obj/item/attachable/attached_gun/flamer,
 		/obj/item/attachable/stock/synth/collapsible = /obj/item/attachable/stock/type23,
 		/obj/item/storage/backpack/marine = /obj/item/storage/backpack/lightpack/upp,
 		/obj/item/storage/backpack/marine/engineerpack = /obj/item/storage/backpack/marine/engineerpack/upp,
@@ -148,6 +147,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 		/obj/item/attachable/alt_iff_scope,
 		/obj/item/attachable/lasersight/micro,
 		/obj/item/attachable/attached_gun/flare_launcher,
+		/obj/item/attachable/attached_gun/grenade/mk1/recon,
 		/obj/item/ammo_box/magazine/m10,
 		/obj/item/ammo_box/magazine/m10/extended,
 		/obj/item/ammo_box/magazine/m39/ap,
@@ -194,11 +194,16 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 	var/list/converted = bug_hunt_upp_armory_products(scale, products, include_fpa = TRUE)
 	for(var/list/product as anything in converted)
 		switch(product[3])
+			if(null)
+				if(product[1] == "ATTACHMENTS")
+					product[1] = "UTILITIES"
+				else if(product[1] == "UTILITIES")
+					converted -= list(product)
 			if(/obj/item/weapon/gun/rifle/ag80, /obj/item/ammo_magazine/rifle/type71/ap)
 				product[2] *= 2
 			if(/obj/item/ammo_magazine/rifle/ag80/ap)
 				converted.Insert(converted.Find(product), list(list("AG80 Magazine (9.7x16mm)", 2 * floor(scale * 15), /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR)))
-	return converted + bug_hunt_upp_support_ammunition(scale)
+	return converted
 
 /proc/bug_hunt_upp_support_ammunition(scale)
 	return list(
@@ -221,14 +226,38 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 		list("GSh-7.62 Drum", floor(scale * 4), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
 	)
 
+// Requisitions carries the combined stock from the Halcyon's four squad weapons racks.
+#define BUG_HUNT_SQUAD_WEAPONS_RACKS 4
+
+/proc/bug_hunt_upp_attachments(scale, list/products)
+	for(var/list/product as anything in products)
+		if(product[3] == /obj/item/attachable/attached_gun/flamer)
+			product[2] += BUG_HUNT_SQUAD_WEAPONS_RACKS * floor(scale * 10)
+			break
+	return bug_hunt_upp_armory_products(scale, products)
+
 /proc/bug_hunt_upp_ammunition(scale, list/products)
-	products.Insert(2, list(list("AG80 Magazine (9.7x16mm)", floor(scale * 10), /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR)))
-	return bug_hunt_upp_armory_products(scale, products) + list(
-		list("SUPPORT AMMUNITION", -1, null, null),
-		list("RFVS37 Power Pack", floor(scale * 2), /obj/item/smartgun_battery, VENDOR_ITEM_REGULAR),
-		list("HJRA-12 High-Explosive Rocket", floor(scale * 3), /obj/item/ammo_magazine/rocket/upp, VENDOR_ITEM_REGULAR),
-		list("GSh-7.62 Drum", floor(scale * 8), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
-	)
+	var/list/support = bug_hunt_upp_support_ammunition(scale * BUG_HUNT_SQUAD_WEAPONS_RACKS)
+	support += list(list("RFVS37 Power Pack", floor(scale * 2), /obj/item/smartgun_battery, VENDOR_ITEM_REGULAR))
+	for(var/list/product as anything in products)
+		switch(product[3])
+			if(null)
+				if(product[1] == "RESTRICTED FIREARM AMMUNITION")
+					products.Insert(products.Find(product) + 1, list(
+						list("HJRA-12 High-Explosive Rocket", floor(scale * 3), /obj/item/ammo_magazine/rocket/upp, VENDOR_ITEM_REGULAR),
+						list("GSh-7.62 Drum", floor(scale * 8), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
+					))
+			if(/obj/item/ammo_magazine/rifle/lmg, /obj/item/ammo_magazine/flamer_tank)
+				products -= list(product)
+				support += list(product)
+	var/list/converted = bug_hunt_upp_armory_products(scale, products + support)
+	for(var/list/product as anything in converted)
+		if(product[3] == /obj/item/ammo_magazine/rifle/type71)
+			converted.Insert(2, list(list("AG80 Magazine (9.7x16mm)", product[2] / 2, /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR)))
+			break
+	return converted
+
+#undef BUG_HUNT_SQUAD_WEAPONS_RACKS
 
 /proc/bug_hunt_upp_squad_ammunition(scale, list/products)
 	return bug_hunt_upp_armory_products(scale, products) + list(

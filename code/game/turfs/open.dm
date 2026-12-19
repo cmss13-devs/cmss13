@@ -214,6 +214,9 @@
 	density = TRUE
 	opacity = TRUE
 
+/turf/open/void/vehicle/transparent
+	opacity = FALSE
+
 /turf/open/river
 	can_bloody = FALSE
 	supports_surgery = FALSE

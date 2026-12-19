@@ -92,7 +92,7 @@
 			converted += list(
 				product,
 				list("RFVS37 Smartgun System", 0, /obj/effect/essentials_set/bug_hunt_upp_rfvs37, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_MANDATORY),
-				list("QYJ-72-IM Para Kit", 0, /obj/effect/essentials_set/bug_hunt_upp_qyj, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_MANDATORY),
+				list("QYJ-72 Specialist Kit", 0, /obj/effect/essentials_set/bug_hunt_upp_qyj, MARINE_CAN_BUY_ESSENTIALS, VENDOR_ITEM_MANDATORY),
 			)
 			continue
 		if(original == /obj/item/clothing/suit/storage/marine/smartgunner)
@@ -228,6 +228,7 @@
 		list("COMMANDER'S PRIMARY (CHOOSE 1)", 0, null, null, null),
 		bug_hunt_upp_primary_kit("AG80 Pulse Rifle Kit", /obj/item/weapon/gun/rifle/ag80, /obj/item/ammo_magazine/rifle/ag80/ap, MARINE_CAN_BUY_SECONDARY),
 		list("RFVS37 Command Smartgun", 0, /obj/item/storage/box/m56a2_system/upp, MARINE_CAN_BUY_SECONDARY, VENDOR_ITEM_MANDATORY),
+		bug_hunt_upp_primary_kit("QYJ-72-IM Para Kit", /obj/item/weapon/gun/pkp/para, /obj/item/ammo_magazine/pkp, MARINE_CAN_BUY_SECONDARY),
 
 		list("COMMANDER'S SIDEARM", 0, null, null, null),
 		list("Type 74 Officer Pistol Belt (High Impact)", 0, /obj/item/storage/belt/gun/type47/t73/leader, MARINE_CAN_BUY_KIT, VENDOR_ITEM_MANDATORY),
@@ -238,6 +239,7 @@
 		list("PRIMARY AMMUNITION", 0, null, null, null),
 		list("AG80 AP Magazine (9.7x16mm)", 20, /obj/item/ammo_magazine/rifle/ag80/ap, null, VENDOR_ITEM_REGULAR),
 		list("RFVS37 Smartgun Drum", 20, /obj/item/ammo_magazine/smartgun/upp, null, VENDOR_ITEM_REGULAR),
+		list("QYJ-72 Ammunition Belt (12x28mm)", 20, /obj/item/ammo_magazine/pkp, null, VENDOR_ITEM_REGULAR),
 
 		list("SIDEARM AMMUNITION", 0, null, null, null),
 		list("Type 74 High Impact Magazine (10mm)", 15, /obj/item/ammo_magazine/pistol/t73_impact, null, VENDOR_ITEM_REGULAR),
@@ -486,7 +488,7 @@
 
 /obj/effect/essentials_set/bug_hunt_upp_qyj
 	spawned_gear_list = list(
-		/obj/item/weapon/gun/pkp/para,
+		/obj/item/weapon/gun/pkp/specialist,
 		/obj/item/ammo_magazine/pkp,
 		/obj/item/ammo_magazine/pkp,
 		/obj/item/ammo_magazine/pkp,

@@ -7,6 +7,7 @@
 /turf/open/space/basic,
 /area/space)
 "b" = (
+/obj/item/hardpoint/locomotion/apc_wheels,
 /turf/open/shuttle/vehicle/floor_1_3,
 /area/interior/vehicle/apc)
 "c" = (

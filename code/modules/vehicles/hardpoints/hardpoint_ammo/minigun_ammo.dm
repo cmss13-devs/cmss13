@@ -8,3 +8,9 @@
 	default_ammo = /datum/ammo/bullet/tank/minigun
 	max_rounds = 500
 	gun_type = /obj/item/hardpoint/primary/minigun
+
+/obj/item/ammo_magazine/hardpoint/ltaaap_minigun/gshk
+	name = "GShK-5000.K Minigun Magazine"
+	icon = 'icons/obj/items/weapons/guns/ammo_by_faction/UPP/vehicles.dmi'
+	icon_state = "gshk"
+	gun_type = /obj/item/hardpoint/primary/minigun/gshk

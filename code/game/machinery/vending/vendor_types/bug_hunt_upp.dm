@@ -62,7 +62,7 @@
 		if(/obj/structure/machinery/cm_vending/sorted/attachments, /obj/structure/machinery/cm_vending/sorted/attachments/bug_hunt)
 			name = "\improper UnionAraratCorp Attachments Vendor"
 			desc = "A requisitions rack of weapon attachments for UPP personnel."
-			upp_platoon_catalog = GLOBAL_PROC_REF(bug_hunt_upp_armory_products)
+			upp_platoon_catalog = GLOBAL_PROC_REF(bug_hunt_upp_attachments)
 		if(/obj/structure/machinery/cm_vending/sorted/attachments/squad)
 			name = "\improper UnionAraratCorp Squad Attachments Vendor"
 			desc = "A squad supply rack of weapon attachments for UPP personnel."

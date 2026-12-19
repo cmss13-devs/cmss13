@@ -38,6 +38,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	var/human_faction = FACTION_MARINE
 	var/hive_core_count = 0
 	var/destroyed_hive_cores = 0
+	var/list/landing_zone_centers = list()
 	var/list/xeno_join_reservations = list()
 
 /datum/game_mode/bug_hunt/get_roles_list()
@@ -73,9 +74,13 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	setup_auto_queen()
 
 /datum/game_mode/bug_hunt/proc/can_place_hive_core(atom/site, list/cores)
+	var/area/site_area = get_area(site)
+	if(site_area?.is_landing_zone)
+		return FALSE
+
 	var/const/minimum_distance = 30
-	for(var/atom/core as anything in cores)
-		if(core.z == site.z && get_dist(core, site) < minimum_distance)
+	for(var/atom/other_site as anything in cores + landing_zone_centers)
+		if(other_site.z == site.z && get_dist(other_site, site) < minimum_distance)
 			return FALSE
 	return TRUE
 
@@ -97,11 +102,20 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	return length(without_pool) > length(best) ? without_pool : best
 
 /datum/game_mode/bug_hunt/proc/setup_hive_cores(datum/hive_status/hive)
-	var/obj/docking_port/stationary/landing_port = SSshuttle.getDock(DROPSHIP_LZ1)
-	var/turf/landing_surface = get_turf(landing_port)
-	if(landing_port?.multiz_ship)
-		landing_surface = SSmapping.get_turf_below(landing_surface)
-	var/main_z = landing_surface?.z || SSmapping.levels_by_trait(ZTRAIT_GROUND)[1]
+	var/main_z
+	for(var/obj/docking_port/stationary/marine_dropship/landing_port in SSshuttle.stationary)
+		if(landing_port.id != DROPSHIP_LZ1 && landing_port.id != DROPSHIP_LZ2)
+			continue
+		var/turf/landing_surface = get_turf(landing_port)
+		if(landing_port.multiz_ship)
+			landing_surface = SSmapping.get_turf_below(landing_surface)
+		if(!landing_surface)
+			continue
+		landing_zone_centers += landing_surface
+		if(landing_port.id == DROPSHIP_LZ1 || !main_z)
+			main_z = landing_surface.z
+	if(!main_z)
+		main_z = SSmapping.levels_by_trait(ZTRAIT_GROUND)[1]
 
 	var/datum/map_config/ground_map = config.maplist[GROUND_MAP][SSmapping.configs[GROUND_MAP].map_name]
 	var/two_far_cores = ground_map?.config_min_users >= 100

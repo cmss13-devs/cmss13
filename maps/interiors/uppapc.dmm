@@ -1,0 +1,323 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"a" = (
+/obj/structure/vehicle_locker/movie{
+	pixel_y = 31;
+	layer = 2.9;
+	pixel_x = 1
+	},
+/obj/structure/bed/chair/vehicle{
+	pixel_x = -8;
+	pixel_y = 14
+	},
+/obj/structure/bed/chair/vehicle{
+	pixel_x = 8;
+	pixel_y = 14
+	},
+/turf/open/shuttle/vehicle/floor_3_7,
+/area/interior/vehicle/apc)
+"c" = (
+/obj/structure/machinery/iv_drip,
+/obj/structure/machinery/recharger{
+	pixel_x = -4;
+	pixel_y = -28
+	},
+/obj/effect/landmark/interior/spawn/interior_viewport{
+	dir = 1;
+	pixel_x = 16;
+	pixel_y = -29
+	},
+/turf/open/shuttle/vehicle/dark_sterile,
+/area/interior/vehicle/apc)
+"d" = (
+/obj/structure/bed/chair/vehicle{
+	pixel_x = 8;
+	pixel_y = 14
+	},
+/turf/open/shuttle/vehicle/floor_1_1_3,
+/area/interior/vehicle/apc)
+"h" = (
+/obj/structure/surface/table/reinforced/toc/east{
+	pixel_y = -5
+	},
+/obj/effect/landmark/interior/spawn/telephone{
+	pixel_x = 11;
+	pixel_y = 13
+	},
+/obj/structure/machinery/prop/almayer/CICmap/toc{
+	pixel_x = -7;
+	pixel_y = 13
+	},
+/turf/open/shuttle/vehicle/floor_1_8,
+/area/interior/vehicle/apc)
+"i" = (
+/obj/effect/landmark/interior/spawn/weapons_loader{
+	icon = 'icons/obj/vehicles/interiors/uppapc.dmi'
+	},
+/turf/open/shuttle/vehicle/floor_3_10_1,
+/area/interior/vehicle/apc)
+"k" = (
+/turf/open/void/vehicle/transparent,
+/area/space)
+"l" = (
+/obj/structure/surface/table/reinforced/toc/west{
+	pixel_y = -5
+	},
+/obj/structure/machinery/computer/shuttle/dropship/flight/toc{
+	name = "Omaha autopilot console";
+	shuttleId = "dropship_omaha";
+	pixel_y = 14;
+	pixel_x = 7
+	},
+/obj/structure/machinery/computer/overwatch/groundside_operations/apc{
+	pixel_y = 14
+	},
+/turf/open/shuttle/vehicle/floor_1_7,
+/area/interior/vehicle/apc)
+"r" = (
+/obj/structure/vehicle_locker/movie{
+	pixel_y = 31;
+	layer = 2.9
+	},
+/obj/effect/landmark/interior/spawn/entrance{
+	dir = 8;
+	exit_type = /obj/structure/interior_exit/vehicle/uppapc/rear;
+	pixel_x = -32;
+	tag = "rear center"
+	},
+/obj/structure/bed/chair/vehicle{
+	pixel_x = -8;
+	pixel_y = 14
+	},
+/obj/structure/bed/chair/vehicle{
+	pixel_x = 8;
+	pixel_y = 14
+	},
+/turf/open/shuttle/vehicle/floor_3_11,
+/area/interior/vehicle/apc)
+"v" = (
+/obj/structure/bed/chair/vehicle/toc{
+	dir = 1;
+	pixel_x = 16;
+	pixel_y = 19;
+	buckling_y = 19;
+	buckling_x = 16
+	},
+/obj/structure/bed/chair/vehicle{
+	pixel_x = -8;
+	pixel_y = 14
+	},
+/turf/open/shuttle/vehicle/floor_1_10,
+/area/interior/vehicle/apc)
+"x" = (
+/obj/effect/landmark/interior/spawn/interior_viewport{
+	dir = 8;
+	pixel_x = 5;
+	pixel_y = 18
+	},
+/obj/effect/landmark/interior/spawn/vehicle_driver_seat/armor/movie{
+	dir = 4;
+	pixel_y = 16;
+	buckling_y = 16
+	},
+/turf/open/shuttle/vehicle/floor_3_9,
+/area/interior/vehicle/apc)
+"y" = (
+/obj/structure/machinery/recharger{
+	pixel_y = 4;
+	pixel_x = -3
+	},
+/turf/open/shuttle/vehicle/floor_3_8,
+/area/interior/vehicle/apc)
+"z" = (
+/turf/open/void/vehicle,
+/area/space)
+"E" = (
+/obj/structure/extinguisher_cabinet/lifeboat{
+	icon = 'icons/obj/vehicles/interiors/general.dmi';
+	pixel_x = 10;
+	pixel_y = 30
+	},
+/obj/structure/machinery/cm_vending/sorted/medical/wall_med/vehicle{
+	pixel_y = 30;
+	pixel_x = -6
+	},
+/obj/effect/landmark/interior/spawn/interior_camera{
+	dir = 5;
+	pixel_x = -18;
+	pixel_y = 38
+	},
+/obj/structure/bed/chair/vehicle{
+	pixel_x = -8;
+	pixel_y = 14
+	},
+/obj/structure/bed/chair/vehicle{
+	pixel_x = 8;
+	pixel_y = 14
+	},
+/turf/open/shuttle/vehicle/floor_1_5,
+/area/interior/vehicle/apc)
+"F" = (
+/obj/item/hardpoint/locomotion/apc_wheels/upp,
+/turf/open/shuttle/vehicle/floor_1_12,
+/area/interior/vehicle/apc)
+"I" = (
+/obj/structure/vehicle_locker{
+	pixel_x = -1;
+	pixel_y = -2;
+	icon = 'icons/obj/vehicles/interiors/uppapc.dmi';
+	layer = 3.01
+	},
+/turf/open/void/vehicle/transparent,
+/area/space)
+"J" = (
+/obj/structure/prop/vehicle/uppapc{
+	pixel_x = 16;
+	pixel_y = -32
+	},
+/turf/open/void/vehicle,
+/area/space)
+"K" = (
+/obj/effect/landmark/interior/spawn/interior_viewport{
+	dir = 8;
+	pixel_x = 5;
+	pixel_y = 1
+	},
+/obj/effect/landmark/interior/spawn/entrance{
+	alpha = 50;
+	exit_type = /obj/structure/interior_exit/vehicle/uppapc;
+	name = "Right ZSL-68 door";
+	tag = "right"
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "door_warning";
+	pixel_y = 20;
+	anchored = 1
+	},
+/turf/open/shuttle/vehicle/floor_3,
+/area/interior/vehicle/apc)
+"L" = (
+/obj/structure/machinery/cm_vending/sorted/medical/blood/vehicle{
+	pixel_y = -32
+	},
+/obj/structure/machinery/medical_pod/autodoc/unskilled{
+	density = 0
+	},
+/turf/open/shuttle/vehicle/dark_sterile,
+/area/interior/vehicle/apc)
+"M" = (
+/obj/structure/machinery/cm_vending/sorted/medical/vehicle{
+	pixel_y = -32
+	},
+/obj/structure/machinery/autodoc_console/upgraded{
+	dir = 8;
+	pixel_y = -1;
+	pixel_x = 4;
+	layer = 3.1
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "door_warning";
+	pixel_y = 20;
+	anchored = 1;
+	dir = 8
+	},
+/turf/open/shuttle/vehicle/dark_sterile,
+/area/interior/vehicle/apc)
+"O" = (
+/obj/structure/machinery/optable{
+	pixel_y = -4
+	},
+/obj/item/storage/surgical_tray,
+/obj/effect/landmark/interior/spawn/interior_viewport{
+	dir = 1;
+	pixel_x = 6;
+	pixel_y = -29
+	},
+/turf/open/shuttle/vehicle/dark_sterile,
+/area/interior/vehicle/apc)
+"R" = (
+/turf/open/shuttle/vehicle/floor_1_8,
+/area/interior/vehicle/apc)
+"S" = (
+/obj/effect/landmark/interior/spawn/interior_viewport{
+	dir = 8;
+	pixel_x = 5;
+	pixel_y = 8
+	},
+/obj/effect/landmark/interior/spawn/entrance{
+	alpha = 50;
+	dir = 1;
+	exit_type = /obj/structure/interior_exit/vehicle/uppapc;
+	name = "Left ZSL-68 door";
+	pixel_y = 32;
+	tag = "left"
+	},
+/obj/effect/decal/warning_stripes{
+	icon_state = "door_warning";
+	anchored = 1
+	},
+/turf/open/shuttle/vehicle/floor_3,
+/area/interior/vehicle/apc)
+
+(1,1,1) = {"
+z
+z
+z
+z
+J
+"}
+(2,1,1) = {"
+z
+k
+r
+M
+k
+"}
+(3,1,1) = {"
+z
+l
+v
+L
+k
+"}
+(4,1,1) = {"
+z
+h
+d
+c
+k
+"}
+(5,1,1) = {"
+z
+k
+E
+O
+k
+"}
+(6,1,1) = {"
+z
+S
+R
+F
+K
+"}
+(7,1,1) = {"
+z
+k
+a
+i
+k
+"}
+(8,1,1) = {"
+z
+I
+y
+x
+k
+"}
+(9,1,1) = {"
+z
+z
+z
+z
+z
+"}

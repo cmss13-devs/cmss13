@@ -2711,6 +2711,7 @@
 #include "code\modules\vehicles\apc\apc_moviemed.dm"
 #include "code\modules\vehicles\apc\apc_movierecon.dm"
 #include "code\modules\vehicles\apc\apc_pmc.dm"
+#include "code\modules\vehicles\apc\apc_upp.dm"
 #include "code\modules\vehicles\apc\interior.dm"
 #include "code\modules\vehicles\arc\arc.dm"
 #include "code\modules\vehicles\arc\interior.dm"

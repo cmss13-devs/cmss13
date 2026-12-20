@@ -48,7 +48,7 @@ SUBSYSTEM_DEF(ticker)
 
 	var/totalPlayers = 0 //used for pregame stats on statpanel
 	var/totalPlayersReady = 0 //used for pregame stats on statpanel
-	var/list/list/list/readied_up_roles //used for pregame role counts
+	var/list/list/list/readied_up_roles
 	var/tutorial_disabled = FALSE
 
 /datum/controller/subsystem/ticker/Initialize(timeofday)
@@ -84,13 +84,11 @@ SUBSYSTEM_DEF(ticker)
 
 			totalPlayers = LAZYLEN(GLOB.new_player_list)
 			totalPlayersReady = 0
-			var/list/role_candidates = list()
 			for(var/mob/new_player/player as anything in GLOB.new_player_list)
 				if(player.ready)
 					++totalPlayersReady
-					if(!player.job && player.client)
-						role_candidates += player
-			readied_up_roles = GLOB.RoleAuthority.tally_readied_up_roles(role_candidates)
+
+			readied_up_roles = null
 			SStgui.update_uis(src)
 
 			if(start_immediately)
@@ -145,6 +143,8 @@ SUBSYSTEM_DEF(ticker)
 	return UI_CLOSE
 
 /datum/controller/subsystem/ticker/ui_data(mob/user)
+	if(isnull(readied_up_roles))
+		readied_up_roles = GLOB.RoleAuthority.tally_readied_up_roles()
 	return list("readyPlayers" = totalPlayersReady, "departments" = readied_up_roles)
 
 /// Attempt to start game asynchronously if applicable

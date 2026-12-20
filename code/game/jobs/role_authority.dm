@@ -383,8 +383,13 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 			J.current_positions++
 			return TRUE
 
-/datum/authority/branch/role/proc/tally_readied_up_roles(list/role_candidates)
+/datum/authority/branch/role/proc/tally_readied_up_roles()
 	var/static/list/priorities = list(HIGH_PRIORITY, MED_PRIORITY, LOW_PRIORITY)
+	var/list/role_candidates = list()
+	for(var/mob/new_player/player as anything in GLOB.new_player_list)
+		if(player.ready && !player.job && player.client)
+			role_candidates += player
+
 	var/list/datum/job/active_jobs = roles_by_name & GLOB.gamemode_roles[GLOB.master_mode]
 	var/list/mode_role_mappings = GLOB.gamemode_role_mappings[GLOB.master_mode]
 	var/list/list/list/readied_up_roles = list()

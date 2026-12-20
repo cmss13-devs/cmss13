@@ -490,12 +490,11 @@
 	var/datum/action/xeno_action/activable/secrete_resin/remote/queen/projected_resin = locate() in actions
 	if(projected_resin)
 		projected_resin.thick = FALSE
-	qdel(get_action(src, /datum/action/xeno_action/activable/place_construction))
 
 /mob/living/carbon/xenomorph/queen/bug_hunt/can_build_resin(turf/build_turf, resin_type)
 	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt))
 		return TRUE
-	if(SSobjectives.first_drop_complete && !(resin_type in resin_build_order))
+	if(resin_type && SSobjectives.first_drop_complete && !(resin_type in resin_build_order))
 		return FALSE
 
 	var/list/nearby = range(build_clearance, build_turf)

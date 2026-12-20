@@ -103,14 +103,26 @@
 	skull = /obj/item/skull/drone
 	pelt = /obj/item/pelt/drone
 
-/mob/living/carbon/xenomorph/drone/Initialize(mapload, ...)
+/mob/living/carbon/xenomorph/drone/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, ...)
 	. = ..()
 	if(tier_one_evolution_time || !hive || should_block_game_interaction(src))
 		return
 
+	if(old_xeno?.caste_type == caste_type)
+		time_of_birth = old_xeno.time_of_birth
+
 	if(!hive.living_xeno_queen && hive.allow_queen_evolve)
 		give_action(src, /datum/action/xeno_action/onclick/evolve)
 	RegisterSignal(hive, COMSIG_HIVE_NEW_QUEEN, PROC_REF(handle_queen))
+
+/mob/living/carbon/xenomorph/drone/can_deevolve()
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(!tier_one_evolution_time && hivenumber == XENO_HIVE_NORMAL && istype(mode))
+		var/time_left = time_of_birth + mode.get_tier_one_evolution_delay() - world.time
+		if(time_left > 0)
+			to_chat(src, SPAN_XENOWARNING("We must wait [DisplayTimeText(time_left)] before de-evolving."))
+			return FALSE
+	return ..()
 
 /// SIGNAL_HANDLER for COMSIG_HIVE_NEW_QUEEN to handle granting/removing evolve button
 /mob/living/carbon/xenomorph/drone/proc/handle_queen(datum/hive_status/hive, mob/living/carbon/xenomorph/queen/new_queen)

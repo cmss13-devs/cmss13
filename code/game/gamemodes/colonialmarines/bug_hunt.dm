@@ -236,12 +236,20 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		return "caution"
 
 /datum/game_mode/bug_hunt/get_xeno_respawn_delay(mob/living/carbon/xenomorph/xeno)
+	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
+	var/xeno_limit = get_xeno_population_limit(count_humans_for_xeno_cap())
+	var/occupancy = min(1, hive.get_real_total_xeno_count() / xeno_limit)
+	var/delay = round((xeno_respawn_delay - destroyed_hive_cores * 20 SECONDS) * occupancy)
+	var/core_delay = 10 SECONDS - destroyed_hive_cores * 2.5 SECONDS
+	if(delay <= core_delay)
+		return delay
+
 	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
 		var/turf/location = SSinterior.get_exterior_turf(human)
 		for(var/obj/effect/alien/resin/special/pylon/core/bug_hunt/core in location?.linked_pylons)
 			if(core.node?.is_in_range(location))
-				return 10 SECONDS - destroyed_hive_cores * 2.5 SECONDS
-	return xeno_respawn_delay - destroyed_hive_cores * 20 SECONDS
+				return core_delay
+	return delay
 
 /datum/game_mode/bug_hunt/check_xeno_late_join(mob/xeno_candidate)
 	return SSticker.current_state == GAME_STATE_PLAYING && !round_finished && xeno_candidate?.client && ..()
@@ -315,7 +323,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	var/atom/target = choices[choice]
 	if(QDELETED(target) || !check_xeno_late_join(observer) || !observer.is_alien_candidate(hive))
 		return FALSE
-	if(!observer.check_xeno_respawn_delay(silent = TRUE))
+	if(!observer.check_xeno_respawn_delay())
 		return FALSE
 
 	if(target == queen)

@@ -10970,6 +10970,12 @@
 /turf/open/floor/almayer/mono,
 /area/golden_arrow)
 "Js" = (
+/obj/item/stack/sheet/metal/large_stack{
+	pixel_x = 4
+	},
+/obj/structure/machinery/bioprinter{
+	stored_metal = 500
+	},
 /obj/structure/extinguisher_cabinet/alt{
 	pixel_x = 11;
 	pixel_y = 29

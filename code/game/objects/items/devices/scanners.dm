@@ -275,7 +275,7 @@ K9 SCANNER
 	var/details = 0
 	var/recent_fail = 0
 
-/obj/item/device/reagent_scanner/afterattack(obj/O, mob/user as mob, proximity)
+/obj/item/device/reagent_scanner/afterattack(obj/container, mob/user as mob, proximity)
 	if(!proximity)
 		return
 	if (user.stat)
@@ -283,19 +283,19 @@ K9 SCANNER
 	if (!(istype(user, /mob/living/carbon/human) || SSticker) && SSticker.mode.name != "monkey")
 		to_chat(user, SPAN_DANGER("You don't have the dexterity to do this!"))
 		return
-	if(!istype(O))
+	if(!istype(container))
 		return
 	if (crit_fail)
 		to_chat(user, SPAN_DANGER("This device has critically failed and is no longer functional!"))
 		return
 
-	if(!QDELETED(O.reagents))
+	if(!QDELETED(container.reagents))
 		var/dat = ""
-		if(length(O.reagents.reagent_list) > 0)
-			var/one_percent = O.reagents.total_volume / 100
-			for (var/datum/reagent/R in O.reagents.reagent_list)
+		if(length(container.reagents.reagent_list) > 0)
+			var/one_percent = container.reagents.total_volume / 100
+			for (var/datum/reagent/chemical in container.reagents.reagent_list)
 				if(prob(reliability))
-					dat += "\n \t \blue [R.name][details ? ": [R.volume / one_percent]%" : ""]"
+					dat += "\n \t \blue [chemical.name][details ? ": [chemical.volume] units, [chemical / one_percent]% total volume" : ""]"
 					recent_fail = 0
 				else if(recent_fail)
 					crit_fail = 1
@@ -304,11 +304,11 @@ K9 SCANNER
 				else
 					recent_fail = 1
 		if(dat)
-			to_chat(user, SPAN_NOTICE("Chemicals found: [dat]"))
+			to_chat(user, SPAN_NOTICE("Chemicals found in [container.reagents.total_volume]u solution: [dat]"))
 		else
-			to_chat(user, SPAN_NOTICE("No active chemical agents found in [O]."))
+			to_chat(user, SPAN_NOTICE("No active chemical agents found in [container]."))
 	else
-		to_chat(user, SPAN_NOTICE("No significant chemical agents found in [O]."))
+		to_chat(user, SPAN_NOTICE("No significant chemical agents found in [container]."))
 
 	return
 

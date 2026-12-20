@@ -495,6 +495,24 @@
 
 	return FALSE
 
+/atom/movable/screen/inventory/MouseDrop(atom/over)
+	if(!hud)
+		return
+	if(usr != hud.mymob)
+		return
+	var/obj/item/inv_item = hud.mymob.get_item_by_slot(slot_id)
+	if(inv_item)
+		inv_item.MouseDrop(over)
+
+/atom/movable/screen/inventory/MouseDrop_T(atom/dropping, mob/user)
+	if(!hud)
+		return
+	if(user != hud.mymob)
+		return
+	var/obj/item/inv_item = hud.mymob.get_item_by_slot(slot_id)
+	if(inv_item)
+		inv_item.MouseDrop_T(dropping, user)
+
 /atom/movable/screen/inventory/clicked(mob/user, list/mods, location, params)
 	if(..())
 		return TRUE

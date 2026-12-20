@@ -215,6 +215,7 @@
 		else
 			inv_box.icon = 'icons/mob/hud/cm_hud/cm_hud_marine_buttons.dmi'
 		inv_box.layer = HUD_LAYER
+		inv_box.hud = src
 
 		var/list/slot_data =  gear[gear_slot]
 		inv_box.name = gear_slot

@@ -199,7 +199,7 @@
 				return
 			else
 				selected_xeno.stop_tracking_resin_mark(FALSE, TRUE)
-				to_chat(selected_xeno, SPAN_XENOBOLDNOTICE("Hive! Our queen commands: [mark_to_force.mark_meaning.desc] in [get_area_name(mark_to_force)]. (<a href='byond://?src=\ref[X];overwatch=1;target=\ref[mark_to_force]'>Watch</a>) (<a href='byond://?src=\ref[X];track=1;target=\ref[mark_to_force]'>Track</a>)"))
+				to_chat(selected_xeno, SPAN_XENOBOLDNOTICE("Hive! Our queen commands us to follow: [mark_to_force.mark_meaning.desc] in [get_area_name(mark_to_force)]. (<a href='byond://?src=\ref[X];overwatch=1;target=\ref[mark_to_force]'>Watch</a>) (<a href='byond://?src=\ref[X];track=1;target=\ref[mark_to_force]'>Track</a>)"))
 				selected_xeno.start_tracking_resin_mark(mark_to_force)
 				update_all_data()
 				. = TRUE

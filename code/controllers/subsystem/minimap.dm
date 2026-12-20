@@ -944,8 +944,9 @@ SUBSYSTEM_DEF(minimaps)
 
 // Handles clicks on the minimap and converts the screen position clicked to world position in COMSIG_MINIMAP_SCREEN_CLICKED args
 /atom/movable/screen/minimap/clicked(mob/user, list/mods)
+	. = TRUE // Always consider the click handled
 	if(!mods[CTRL_CLICK])
-		return TRUE // Presently we'd only care about a ctrl click but ever more is implemented change this
+		return // Presently we'd only care about a ctrl click but ever more is implemented change this
 
 	// we only care about absolute coords because the map is fixed to 1,1 so no client stuff
 	var/atom/movable/screen/plane_master/minimap/plane_master = user.hud_used.plane_masters["[TACMAP_PLANE]"]
@@ -953,14 +954,12 @@ SUBSYSTEM_DEF(minimaps)
 		return
 
 	var/list/pixel_coords = params2screenpixel(mods["screen-loc"])
-	var/zlevel = SSminimaps.updaters_by_datum[src].ztarget
-	var/datum/hud_displays/holder = SSminimaps.minimaps_by_z["[zlevel]"]
+	var/datum/hud_displays/holder = SSminimaps.minimaps_by_z["[target]"]
 	var/x = (pixel_coords[1] - holder.x_offset + plane_master.cur_x_shift) / MINIMAP_SCALE
 	var/y = (pixel_coords[2] - holder.y_offset + plane_master.cur_y_shift) / MINIMAP_SCALE
 	var/c_x = clamp(CEILING(x, 1), 1, world.maxx)
 	var/c_y = clamp(CEILING(y, 1), 1, world.maxy)
-	SEND_SIGNAL(src, COMSIG_MINIMAP_SCREEN_CLICKED, user, mods, c_x, c_y, zlevel)
-	return TRUE
+	SEND_SIGNAL(src, COMSIG_MINIMAP_SCREEN_CLICKED, user, mods, c_x, c_y, target)
 
 /atom/movable/screen/minimap_locator
 	name = "You are here"

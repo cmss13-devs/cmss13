@@ -54,3 +54,7 @@
 	for(var/obj/item/device/radio/intercom/intercom in SSobj.processing)
 		if(is_mainship_level(intercom.z))
 			intercom.set_frequency(UPP_FREQ)
+
+/datum/action/minimap/marine/upp/bug_hunt/give_to(mob/user)
+	live = SSticker.bug_hunt_platoon == FACTION_UPP && (user.job == JOB_CO || user.job == JOB_XO)
+	return ..()

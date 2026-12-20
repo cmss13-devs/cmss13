@@ -188,11 +188,23 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 /datum/game_mode/bug_hunt/proc/get_tier_one_evolution_delay()
 	return 30 SECONDS - destroyed_hive_cores * 10 SECONDS
 
-/datum/game_mode/bug_hunt/ds_first_landed(obj/docking_port/stationary/marine_dropship/dropship)
+/datum/game_mode/bug_hunt/ds_first_landed(obj/docking_port/stationary/marine_dropship/landing_zone)
 	. = ..()
 	xeno_announcement("The tallhosts have landed. Defend the hive and drive them from this world!", XENO_HIVE_NORMAL, QUEEN_MOTHER_ANNOUNCE)
 	for(var/mob/living/carbon/xenomorph/xeno as anything in GLOB.xeno_mob_list)
 		xeno.remove_predrop_building()
+
+	var/obj/docking_port/mobile/marine_dropship/dropship = landing_zone.get_docked()
+	if(!istype(dropship))
+		return
+	for(var/obj/structure/machinery/door/airlock/hatch/cockpit/door in dropship.obj_shuttle_contents)
+		door.req_access = null
+		door.req_one_access = null
+	for(var/obj/structure/machinery/door_control/shuttle_ramp/ramp in dropship.obj_shuttle_contents)
+		ramp.req_one_access = null
+	for(var/obj/deployer/shuttle/dropship/ramp_button/deployer in dropship.obj_shuttle_contents)
+		if(deployer.linked_button)
+			deployer.linked_button.req_one_access = null
 
 /datum/game_mode/bug_hunt/proc/get_xeno_population_limit(human_count, initial_slots = INFINITY)
 	return job_slot_formula(human_count, 3, 0, 2, max(2, initial_slots)) + floor(human_count * 0.1)

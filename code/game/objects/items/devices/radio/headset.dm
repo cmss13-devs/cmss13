@@ -1365,6 +1365,7 @@
 	name = "173rd Recon headset"
 	desc = "A headset tuned to the UPP platoon channel. Use ; to transmit."
 	initial_keys = list(/obj/item/device/encryptionkey/upp)
+	minimap_type = /datum/action/minimap/marine/upp/bug_hunt
 	inbuilt_tracking_options = list(
 		JOB_UPP_SQUAD_SERGEANT = TRACKER_FTL,
 		JOB_UPP_PLATOON_SERGEANT = TRACKER_SL,

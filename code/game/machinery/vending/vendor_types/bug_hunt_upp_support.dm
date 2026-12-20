@@ -114,7 +114,7 @@
 					list("173rd Airborne Reconnaissance Patch", product[2], /obj/item/clothing/accessory/patch/upp/airborne, VENDOR_ITEM_REGULAR),
 				)
 			if(/obj/item/device/helmet_visor/medical/advanced)
-				product[1] = "Advanced Medical Optic (SANITAR ONLY)"
+				product[1] = "Advanced Medical Optic (MEDIC ONLY)"
 			if(/obj/item/storage/belt/shotgun)
 				product[1] = "Type 42 Shotgun Shell Loading Rig"
 				product[3] = /obj/item/storage/belt/shotgun/upp
@@ -134,7 +134,7 @@
 		um4_helmet,
 		list("PACKS AND LOAD-BEARING EQUIPMENT", -1, null, null),
 		list("UCBP4 Combat Backpack", floor(scale * 15), /obj/item/storage/backpack/lightpack/upp/ucbp4, VENDOR_ITEM_REGULAR),
-		list("UCBP4-M Sanitar Backpack", floor(scale * 15), /obj/item/storage/backpack/lightpack/upp/ucbp4/medic, VENDOR_ITEM_REGULAR),
+		list("UCBP4-M Medic Backpack", floor(scale * 15), /obj/item/storage/backpack/lightpack/upp/ucbp4/medic, VENDOR_ITEM_REGULAR),
 		list("UPP Shotgun Scabbard", floor(scale * 5), /obj/item/storage/large_holster/m37/upp, VENDOR_ITEM_REGULAR),
 		list("Type 44 Launcher Holster Rig", floor(scale * 15), /obj/item/storage/large_holster/m39/upp, VENDOR_ITEM_REGULAR),
 		list("Type 49 SMG Holster Rig", floor(scale * 10), /obj/item/storage/belt/gun/m39/upp, VENDOR_ITEM_REGULAR),

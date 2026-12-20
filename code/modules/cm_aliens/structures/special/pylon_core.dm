@@ -20,7 +20,6 @@
 	var/plasma_required_to_repair = 1000
 	var/repair_spawn_delay = 0
 	var/repair_cutoff = 0
-	var/regrow_weeds_on_repair = TRUE
 
 	protection_level = TURF_PROTECTION_CAS
 
@@ -125,7 +124,7 @@
 	plasma_stored = 0
 	health = initial(health)
 
-	if(regrow_weeds_on_repair && node)
+	if(node?.can_regrow)
 		for(var/obj/effect/alien/weeds/weed as anything in node.children)
 			if(istype(weed, /obj/effect/alien/weeds/weedwall) || get_dist(node, weed) >= node.node_range)
 				continue
@@ -260,7 +259,6 @@
 	lesser_drone_spawn_limit = 0
 	repair_spawn_delay = 20 SECONDS
 	repair_cutoff = 0.33
-	regrow_weeds_on_repair = FALSE
 	cover_range = /obj/effect/alien/weeds/node/pylon/core/bug_hunt::node_range
 	node_type = /obj/effect/alien/weeds/node/pylon/core/bug_hunt
 	var/attack_announced = FALSE
@@ -274,7 +272,6 @@
 	if(!(locate(/obj/effect/landmark/queen_spawn) in loc))
 		protection_level = TURF_PROTECTION_MORTAR
 	tunnel = new(loc, linked_hive.hivenumber)
-	addtimer(CALLBACK(src, PROC_REF(lay_egg)), 30 SECONDS, TIMER_LOOP|TIMER_DELETE_ME)
 	var/datum/game_mode/bug_hunt/mode = SSticker.mode
 	if(istype(mode))
 		mode.update_hive_core_count(linked_hive)
@@ -325,10 +322,6 @@
 	if(isxeno(firing_projectile.firer) || (firing_projectile.ammo?.flags_ammo_behavior & AMMO_XENO))
 		return FALSE
 	return ..()
-
-/obj/effect/alien/resin/special/pylon/core/bug_hunt/proc/lay_egg()
-	if(length(loc.contents) <= 25)
-		new /obj/item/xeno_egg(loc, linked_hive.hivenumber)
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/proc/can_spawn_xeno()
 	return health > 0 && !COOLDOWN_TIMELEFT(src, xeno_spawn_cooldown)

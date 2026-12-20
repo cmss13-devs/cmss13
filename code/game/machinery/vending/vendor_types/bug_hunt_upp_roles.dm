@@ -93,7 +93,7 @@
 			product[1] = "Essential Squad Sergeant Utilities"
 		else if(product[3] != original)
 			if(product[3] == /obj/effect/essentials_set/medic/upp)
-				product[1] = "Essential Sanitar Set"
+				product[1] = "Essential Medic Set"
 			else if(ispath(product[3]))
 				var/atom/item_type = product[3]
 				product[1] = initial(item_type.name)

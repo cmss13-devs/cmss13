@@ -28,7 +28,7 @@
 #define JOB_UPP_OPERATIONS_OFFICER "173rd Recon Operations Officer"
 #define JOB_UPP_PLATOON_SERGEANT "173rd Recon Platoon Sergeant"
 #define JOB_UPP_SQUAD_SERGEANT "173rd Recon Squad Sergeant"
-#define JOB_UPP_PLATOON_SANITAR "173rd Recon Sanitar"
+#define JOB_UPP_PLATOON_MEDIC "173rd Recon Medic"
 #define JOB_UPP_SAPPER "173rd Recon Sapper"
 #define JOB_UPP_RECON_CREWMAN "173rd Recon Vehicle Crewman"
 #define JOB_UPP_MACHINEGUNNER "173rd Recon Machinegunner"

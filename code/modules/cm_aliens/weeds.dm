@@ -507,6 +507,7 @@
 	plane = FLOOR_PLANE
 	var/static/staticnode
 	var/overlay_node = TRUE
+	var/can_regrow = TRUE
 
 	// Which weeds are being kept alive by this node?
 	var/list/obj/effect/alien/weeds/children = list()
@@ -657,18 +658,18 @@
 	return
 
 /obj/effect/alien/weeds/node/pylon/proc/set_parent_damaged()
-	if(!resin_parent)
+	if(!can_regrow || !resin_parent)
 		return
 
 	var/obj/effect/alien/resin/special/pylon/parent_pylon = resin_parent
-	if(parent_pylon.regrow_weeds_on_repair)
-		parent_pylon.damaged = TRUE
+	parent_pylon.damaged = TRUE
 
 /obj/effect/alien/weeds/node/pylon/core
 	node_range = WEED_RANGE_CORE
 
 /obj/effect/alien/weeds/node/pylon/core/bug_hunt
 	node_range = WEED_RANGE_CORE * 1.5
+	can_regrow = FALSE
 
 /obj/effect/alien/weeds/node/pylon/hunted
 	hivenumber = XENO_HIVE_HUNTED

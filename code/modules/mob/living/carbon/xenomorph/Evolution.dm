@@ -299,8 +299,9 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("We are already the apex of form and function. Go forth and spread the hive!"))
 		return FALSE
 
-	if(health < maxHealth)
-		to_chat(src, SPAN_WARNING("We must be at full health to evolve."))
+	if(health < maxHealth * hive.evolution_min_health)
+		var/required_health = hive.evolution_min_health == 1 ? "at full" : "at least [hive.evolution_min_health * 100]%"
+		to_chat(src, SPAN_WARNING("We must be [required_health] health to evolve."))
 		return FALSE
 
 	if(HAS_TRAIT(src, TRAIT_ABILITY_FORTIFY) || HAS_TRAIT(src, TRAIT_ABILITY_CREST) || HAS_TRAIT(src, TRAIT_ABILITY_INVIS) || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))

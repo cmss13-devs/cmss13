@@ -58,12 +58,12 @@
 	role_comm_title = "173/RECON SL"
 
 /datum/equipment_preset/upp/medic/dressed/bug_hunt
-	name = "Bug Hunt UPP 173rd Recon Sanitar"
+	name = "Bug Hunt UPP 173rd Recon Medic"
 	skills = /datum/skills/combat_medic_pve/bug_hunt/upp
 	job_title = JOB_SQUAD_MEDIC
-	assignment = JOB_UPP_PLATOON_SANITAR
-	manifest_title = JOB_UPP_PLATOON_SANITAR
-	role_comm_title = "173/RECON PltStr"
+	assignment = JOB_UPP_PLATOON_MEDIC
+	manifest_title = JOB_UPP_PLATOON_MEDIC
+	role_comm_title = "173/RECON Med"
 	paygrades = list(PAY_SHORT_UE2 = JOB_PLAYTIME_TIER_0, PAY_SHORT_UE3 = JOB_PLAYTIME_TIER_1, PAY_SHORT_UE4 = JOB_PLAYTIME_TIER_3)
 	utility_under = list(/obj/item/clothing/under/marine/veteran/UPP/medic)
 	utility_hat = list(/obj/item/clothing/head/cmcap/upp)

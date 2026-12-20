@@ -13,6 +13,9 @@
 	move_delay = 0
 
 	var/aghosted_original_mob
+	var/mentor_timeofdeath
+	var/bypass_time_of_death_checks
+	var/bypass_time_of_death_checks_hugger
 
 	var/icon/friend_image
 	var/image/current_image
@@ -36,11 +39,17 @@
 	if(!QDELETED(src))
 		deactivate()
 
-/mob/camera/imaginary_friend/Initialize(mapload, mob/owner)
+/mob/camera/imaginary_friend/Initialize(mapload, mob/owner, mob/dead/observer/mentor)
 	. = ..()
 
-	if(!owner || !owner.client)
+	if(!owner?.client || !mentor)
 		return INITIALIZE_HINT_QDEL
+
+	aghosted_original_mob = mentor.mind?.original
+	inherit_respawn_timer(mentor)
+	mentor_timeofdeath = mentor.timeofdeath
+	bypass_time_of_death_checks = mentor.bypass_time_of_death_checks
+	bypass_time_of_death_checks_hugger = mentor.bypass_time_of_death_checks_hugger
 
 	src.owner = owner
 	owner.play_screen_text("An imaginary friend has appeared to help you! <br> The imaginary friend is an out of character aid for mentors to assist you. If someone asks you about it in character you can explain it as remembering something from the past, etc, but you are not insane.")
@@ -269,8 +278,13 @@
 
 	icon = friend_image
 	mouse_opacity = MOUSE_OPACITY_ICON
-	var/mob/ghost = ..()
-	if(ghost?.mind)
+	var/mob/dead/observer/ghost = ..()
+	if(!ghost)
+		return
+	ghost.timeofdeath = mentor_timeofdeath
+	ghost.bypass_time_of_death_checks = bypass_time_of_death_checks
+	ghost.bypass_time_of_death_checks_hugger = bypass_time_of_death_checks_hugger
+	if(ghost.mind)
 		ghost.mind.original = aghosted_original_mob
 	return ghost
 

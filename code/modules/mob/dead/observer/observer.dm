@@ -40,9 +40,6 @@
 	var/ghostvision = TRUE
 	var/self_visibility = TRUE
 	var/can_reenter_corpse
-	var/started_as_observer //This variable is set to 1 when you enter the game as an observer.
-							//If you died in the game and are a ghost - this will remain as null.
-							//Note that this is not a reliable way to determine if admins started as observers, since they change mobs a lot.
 	var/list/HUD_toggled = list(
 		"Medical HUD" = FALSE,
 		"Security HUD" = FALSE,
@@ -86,12 +83,7 @@
 /mob/dead/observer/Initialize(mapload, mob/body)
 	. = ..()
 
-	respawn_start = body?.get_respawn_start()
-	if(isnull(respawn_start))
-		if(SSticker.mode?.respawn_delay && ishuman(body) && !QDELETED(body) && !istype(body, /mob/living/carbon/human/dummy))
-			RegisterSignal(body, list(COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED), PROC_REF(start_respawn_timer))
-		else
-			respawn_start = world.time
+	inherit_respawn_timer(body)
 
 	GLOB.observer_list += src
 
@@ -149,11 +141,6 @@
 	verbs -= /mob/verb/pickup_item
 	verbs -= /mob/verb/pull_item
 
-
-/mob/dead/observer/proc/start_respawn_timer(mob/living/carbon/human/body)
-	SIGNAL_HANDLER
-	UnregisterSignal(body, list(COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED))
-	respawn_start = body.get_respawn_start() || world.time
 
 /mob/dead/observer/proc/ghostize_appearance(mob/body)
 	appearance = body.appearance

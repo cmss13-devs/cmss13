@@ -61,6 +61,7 @@
 	var/dynamic_evolution = TRUE
 	var/evolution_rate = 3 // Only has use if dynamic_evolution is false
 	var/evolution_bonus = 0
+	var/evolution_min_health = 1
 	var/evolution_locked = FALSE
 
 	var/allow_no_queen_actions = FALSE

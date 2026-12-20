@@ -887,7 +887,7 @@
 	if(!check_and_use_plasma_owner())
 		return
 
-	new /obj/effect/alien/weeds(turf_to_get, node, FALSE, TRUE)
+	new /obj/effect/alien/weeds(turf_to_get, node, FALSE, node.can_regrow)
 	playsound(turf_to_get, "alien_resin_build", 35)
 	recently_built_turfs += turf_to_get
 	addtimer(CALLBACK(src, PROC_REF(reset_turf_cooldown), turf_to_get), turf_build_cooldown)

@@ -42,6 +42,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	var/destroyed_hive_cores = 0
 	var/list/landing_zone_centers = list()
 	var/list/xeno_join_reservations = list()
+	var/list/xeno_slot_cooldowns = list()
 
 /datum/game_mode/bug_hunt/get_roles_list()
 	return GLOB.ROLES_BUG_HUNT
@@ -61,6 +62,8 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	hive.allow_no_queen_actions = TRUE
 	hive.allow_no_queen_evo = TRUE
 	hive.allow_queen_evolve = FALSE
+	hive.evolution_min_health = 0.75
+	hive.override_evilution(3, TRUE)
 	hive.tacmap_requires_queen = FALSE
 	hive.tacmap_live_requires_queen_ovi = FALSE
 	hive.allow_core_larva_spawning = FALSE
@@ -254,6 +257,32 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 /datum/game_mode/bug_hunt/check_xeno_late_join(mob/xeno_candidate)
 	return SSticker.current_state == GAME_STATE_PLAYING && !round_finished && xeno_candidate?.client && ..()
 
+/datum/game_mode/bug_hunt/proc/on_xeno_death(datum/source, mob/living/carbon/xenomorph/xeno)
+	SIGNAL_HANDLER
+	if(!xeno.counts_for_slots || xeno.hivenumber != XENO_HIVE_NORMAL)
+		return
+	if(should_block_game_interaction(xeno))
+		var/area/death_area = get_area(xeno)
+		if(!(death_area?.flags_atom & AREA_ALLOW_XENO_JOIN))
+			return
+	xeno_slot_cooldowns[WEAKREF(xeno)] = world.time + 5 SECONDS
+
+	if(xeno.evolution_stored <= 0)
+		return
+
+	var/list/recipients = list()
+	for(var/mob/living/carbon/xenomorph/survivor as anything in xeno.hive.totalXenos)
+		if(survivor.caste.evolution_allowed && !survivor.lock_evolve)
+			recipients += survivor
+	if(!length(recipients))
+		return
+
+	var/share = xeno.evolution_stored / length(recipients)
+	xeno.evolution_stored = 0
+	xeno.got_evolution_message = FALSE
+	for(var/mob/living/carbon/xenomorph/recipient as anything in recipients)
+		recipient.evolution_stored += share
+
 /datum/game_mode/bug_hunt/proc/has_xeno_slot(mob/dead/observer/observer, datum/hive_status/hive)
 	var/human_count = count_humans_for_xeno_cap()
 	var/xeno_count = hive.get_real_total_xeno_count()
@@ -265,8 +294,19 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	for(var/mob/dead/observer/pending as anything in xeno_join_reservations)
 		if(!pending?.client || xeno_join_reservations[pending] <= world.time)
 			xeno_join_reservations -= pending
-	if(xeno_count + length(xeno_join_reservations) >= xeno_limit)
+	var/available_slots = xeno_limit - xeno_count - length(xeno_join_reservations)
+	if(available_slots <= 0)
 		to_chat(observer, SPAN_WARNING("Other players are currently spawning. Please wait."))
+		return FALSE
+
+	var/next_expiry = INFINITY
+	for(var/datum/weakref/dead_xeno, ready_at in xeno_slot_cooldowns)
+		if(ready_at <= world.time || (dead_xeno.resolve() in hive.totalXenos))
+			xeno_slot_cooldowns -= dead_xeno
+			continue
+		next_expiry = min(next_expiry, ready_at)
+	if(length(xeno_slot_cooldowns) >= available_slots)
+		to_chat(observer, SPAN_WARNING("The next xenomorph slot cooldown ends in [DisplayTimeText(next_expiry - world.time)]."))
 		return FALSE
 	return TRUE
 
@@ -381,6 +421,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	queen.auto_queen = TRUE
 
 /datum/game_mode/bug_hunt/post_setup()
+	RegisterSignal(SSdcs, COMSIG_GLOB_XENO_DEATH, PROC_REF(on_xeno_death))
 	initialize_post_marine_gear_list()
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
 	if(!hive.living_xeno_queen.client)
@@ -456,9 +497,18 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	return !!round_finished
 
 /datum/game_mode/bug_hunt/declare_completion()
-	announce_ending(get_round_result())
-	var/marine_victory = round_finished == MODE_INFESTATION_M_MAJOR || round_finished == MODE_INFESTATION_M_MINOR
-	send_end_round_music(marine_victory ? 'sound/theme/winning_triumph1.ogg' : 'sound/theme/sad_loss1.ogg')
+	var/result = get_round_result()
+	announce_ending(result)
+	var/winner = "xeno"
+	var/musical_track = 'sound/theme/sad_loss1.ogg'
+	switch(result)
+		if(MODE_FACTION_CLASH_UPP_MAJOR, MODE_FACTION_CLASH_UPP_MINOR)
+			winner = "upp"
+			musical_track = 'sound/theme/lastmanstanding_upp.ogg'
+		if(MODE_INFESTATION_M_MAJOR, MODE_INFESTATION_M_MINOR)
+			winner = "marine"
+			musical_track = 'sound/theme/winning_triumph1.ogg'
+	send_end_round_music(musical_track)
 	if(GLOB.round_statistics)
 		GLOB.round_statistics.game_mode = name
 		GLOB.round_statistics.round_length = world.time
@@ -466,11 +516,9 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		GLOB.round_statistics.end_round_player_population = length(GLOB.clients)
 		GLOB.round_statistics.log_round_statistics()
 	calculate_end_statistics()
-	var/winner = "xeno"
-	if(marine_victory)
-		winner = human_faction == FACTION_UPP ? "upp" : "marine"
 	var/minor_victory = round_finished == MODE_INFESTATION_M_MINOR || round_finished == MODE_INFESTATION_X_MINOR
 	show_end_statistics("[winner]_[minor_victory ? "minor" : "major"]")
+	declare_fun_facts()
 	GLOB.round_statistics?.save()
 
 /datum/game_mode/bug_hunt/end_round_message()

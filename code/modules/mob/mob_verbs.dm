@@ -107,15 +107,33 @@
 		return timeofdeath
 	return respawn_start
 
+/mob/proc/inherit_respawn_timer(mob/previous)
+	started_as_observer = previous?.started_as_observer
+	respawn_start = previous?.get_respawn_start()
+	if(!isnull(respawn_start))
+		return
+
+	var/mob/body = previous?.respawn_body || previous
+	if(!SSticker.mode?.respawn_delay || !ishuman(body) || QDELETED(body) || istype(body, /mob/living/carbon/human/dummy) || HAS_TRAIT(body, TRAIT_NESTED))
+		respawn_start = world.time
+		return
+
+	respawn_body = body
+	RegisterSignal(body, list(COMSIG_MOB_NESTED, COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED), PROC_REF(start_respawn_timer))
+
+/mob/proc/start_respawn_timer(mob/living/carbon/human/body)
+	SIGNAL_HANDLER
+	UnregisterSignal(body, list(COMSIG_MOB_NESTED, COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED))
+	respawn_body = null
+	respawn_start = body.get_respawn_start() || world.time
+
 /mob/proc/has_used_human_respawn()
 	var/datum/player_details/player = GLOB.player_details[persistent_ckey]
 	return player?.human_spawns > 1
 
 /mob/proc/can_return_from_observing()
-	if(!isnewplayer(src))
-		var/mob/dead/observer/observer = src
-		if(!istype(observer) || !observer.started_as_observer)
-			return FALSE
+	if(!isnewplayer(src) && !started_as_observer)
+		return FALSE
 	var/datum/player_details/player = GLOB.player_details[persistent_ckey]
 	if(!player?.observer_respawn_available || player.human_spawns)
 		return FALSE
@@ -142,7 +160,7 @@
 	var/time_left = get_respawn_time_left()
 	if(isnull(time_left))
 		if(SSticker.mode?.respawn_delay)
-			to_chat(src, SPAN_NOTICE("Your respawn timer starts when you become permanently dead."))
+			to_chat(src, SPAN_NOTICE("Your respawn timer starts when you're nested or die permanently."))
 		else
 			to_chat(src, SPAN_NOTICE("Respawn is disabled."))
 		return FALSE

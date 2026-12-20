@@ -336,7 +336,7 @@ K9 SCANNER
 	var/rad_potential = 0
 	var/datum/reagents/holder
 
-/obj/item/device/demo_scanner/afterattack(obj/O, mob/user as mob, proximity)
+/obj/item/device/demo_scanner/afterattack(obj/object_in_question, mob/user as mob, proximity)
 	if(!proximity)
 		return
 	if(user.stat)
@@ -347,19 +347,19 @@ K9 SCANNER
 	if(!skillcheck(user, SKILL_ENGINEER, SKILL_ENGINEER_TRAINED))
 		to_chat(user, SPAN_WARNING("You do not know how to use the [name]."))
 		return
-	if(!istype(O))
+	if(!istype(object_in_question))
 		return
 
-	scan_name = O.name
+	scan_name = object_in_question.name
 	dat = ""
 	ex_potential = 0
 	int_potential = 0
 	rad_potential = 0
 
-	if(istype(O, /obj/item/ammo_magazine/flamer_tank))
-		var/obj/item/ammo_magazine/flamer_tank/tank = O
+	if(istype(object_in_question, /obj/item/ammo_magazine/flamer_tank))
+		var/obj/item/ammo_magazine/flamer_tank/tank = object_in_question
 		if(!length(tank.reagents.reagent_list))
-			to_chat(user, SPAN_NOTICE("No fuel detected in [O]"))
+			to_chat(user, SPAN_NOTICE("No fuel detected in [object_in_question]."))
 			return
 		var/result
 		var/datum/reagent/chem = tank.reagents.reagent_list[1]
@@ -370,34 +370,34 @@ K9 SCANNER
 		to_chat(user, SPAN_NOTICE("[result]"))
 		return
 
-	if(istype(O,/obj/item/explosive))
-		var/obj/item/explosive/E = O
-		if(!E.customizable)
+	if(istype(object_in_question,/obj/item/explosive))
+		var/obj/item/explosive/splody_thing = object_in_question
+		if(!splody_thing.customizable)
 			to_chat(user, SPAN_NOTICE("ERROR: This brand of explosive is under data protection. Scan has been cancelled."))
 			return
-		holder = E.reagents
-		for(var/obj/container in E.containers)
+		holder = splody_thing.reagents
+		for(var/obj/container in splody_thing.containers)
 			scan(container)
-	else if(istype(O,/obj/item/ammo_magazine/rocket/custom))
-		var/obj/item/ammo_magazine/rocket/custom/E = O
-		if(!E.warhead)
-			to_chat(user, SPAN_NOTICE("No warhead detected in [E]."))
+	else if(istype(object_in_question,/obj/item/ammo_magazine/rocket/custom))
+		var/obj/item/ammo_magazine/rocket/custom/splody_thing = object_in_question
+		if(!splody_thing.warhead)
+			to_chat(user, SPAN_NOTICE("No warhead detected in [splody_thing]."))
 			return
-		holder = E.warhead.reagents
-		for(var/obj/container in E.warhead.containers)
+		holder = splody_thing.warhead.reagents
+		for(var/obj/container in splody_thing.warhead.containers)
 			scan(container)
-	else if(istype(O,/obj/item/mortar_shell/custom))
-		var/obj/item/mortar_shell/custom/E = O
-		if(!E.warhead)
-			to_chat(user, SPAN_NOTICE("No warhead detected in [E]."))
+	else if(istype(object_in_question,/obj/item/mortar_shell/custom))
+		var/obj/item/mortar_shell/custom/splody_thing = object_in_question
+		if(!splody_thing.warhead)
+			to_chat(user, SPAN_NOTICE("No warhead detected in [splody_thing]."))
 			return
-		holder = E.warhead.reagents
-		for(var/obj/container in E.warhead.containers)
+		holder = splody_thing.warhead.reagents
+		for(var/obj/container in splody_thing.warhead.containers)
 			scan(container)
 	else
-		scan(O)
-		if(O.reagents)
-			holder = O.reagents
+		scan(object_in_question)
+		if(object_in_question.reagents)
+			holder = object_in_question.reagents
 	if(dat && holder)
 		if(ex_potential)
 			dat += SPAN_ORANGE("<br>EXPLOSIVE HAZARD: ignition will create explosive detonation.<br>Potential detonation power: [min(ex_potential, holder.max_ex_power)]")
@@ -405,7 +405,7 @@ K9 SCANNER
 			dat += SPAN_RED("<br>FIRE HAZARD: ignition will create chemical fire.<br>Expected fire intensity rating of [min(max(int_potential,holder.min_fire_int),holder.max_fire_int)] in a [min(max(rad_potential,holder.min_fire_rad),holder.max_fire_rad)] meter radius.")
 		to_chat(user, SPAN_NOTICE("Chemicals found: [dat]"))
 	else
-		to_chat(user, SPAN_NOTICE("No active chemical agents found in [O]."))
+		to_chat(user, SPAN_NOTICE("No active chemical agents found in [object_in_question]."))
 	return
 
 /obj/item/device/demo_scanner/proc/scan(obj/O)

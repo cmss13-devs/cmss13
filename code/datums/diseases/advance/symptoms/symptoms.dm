@@ -1,15 +1,6 @@
 // Symptoms are the effects that engineered advanced diseases do.
 
-GLOBAL_LIST_EMPTY(list_symptoms)
-GLOBAL_LIST_INIT(dictionary_symptoms, generate_symptoms())
-
-/proc/generate_symptoms()
-	GLOB.list_symptoms = typesof(/datum/symptom) - /datum/symptom
-	var/list/dict = list()
-	for(var/symp in GLOB.list_symptoms)
-		var/datum/symptom/picked = new symp
-		dict[picked.id] = symp
-	return dict
+GLOBAL_LIST_INIT(list_symptoms, typesof(/datum/symptom) - /datum/symptom)
 
 /datum/symptom
 	// Buffs/Debuffs the symptom has to the overall engineered disease.

@@ -134,9 +134,9 @@ GLOBAL_LIST_INIT(advance_cures, list(
 	// Generate symptoms. By default, we only choose non-deadly symptoms.
 	var/list/possible_symptoms = list()
 	for(var/symp in GLOB.list_symptoms)
-		var/datum/symptom/picked = new symp
-		if(picked.level <= type_level_limit && !HasSymptom(picked))
-			possible_symptoms += picked
+		var/datum/symptom/selected = new symp
+		if(selected.level <= type_level_limit && !HasSymptom(selected))
+			possible_symptoms += selected
 
 	var/possible_length = length(possible_symptoms)
 	if(!possible_length)

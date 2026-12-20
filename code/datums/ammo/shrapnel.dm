@@ -40,11 +40,11 @@
 	name = "low-velocity canister shot"
 	accuracy_var_low = PROJECTILE_VARIANCE_TIER_4
 	accuracy_var_high = PROJECTILE_VARIANCE_TIER_8
-	damage = 65
 	penetration = ARMOR_PENETRATION_TIER_2
 	shell_speed = AMMO_SPEED_TIER_1
 	damage_armor_punch = 1
 	pen_armor_punch = 0
+	accurate_range_min = 0
 	accurate_range = 3
 	effective_range_max = 5
 	damage_falloff = DAMAGE_FALLOFF_TIER_1

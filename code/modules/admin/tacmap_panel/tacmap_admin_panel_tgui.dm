@@ -33,7 +33,11 @@ GLOBAL_DATUM_INIT(tacmap_admin_panel, /datum/tacmap_admin_panel, new)
 
 /datum/tacmap_admin_panel/ui_static_data(mob/user)
 	. = list()
+#ifndef RUNTIME_MAP
 	.["ground_zs"] = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+#else
+	.["ground_zs"] = SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
+#endif
 
 /datum/tacmap_admin_panel/ui_data(mob/user)
 	var/list/data = list()

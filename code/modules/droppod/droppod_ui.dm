@@ -183,9 +183,9 @@ GLOBAL_LIST_INIT(droppod_target_mode, list(
 
 /datum/admin_podlauncher/proc/refresh_view()
 	switch(tab_index)
-		if (TAB_POD)
+		if(TAB_POD)
 			setup_view_pod()
-		if (TAB_BAY)
+		if(TAB_BAY)
 			setup_view_bay()
 		else
 			setup_view_dropoff()
@@ -466,3 +466,14 @@ GLOBAL_LIST_INIT(droppod_target_mode, list(
 /datum/admin_podlauncher/ui_close(mob/user)
 	set_target_mode(TARGET_MODE_NONE)
 	qdel(src)
+
+#undef TAB_POD
+#undef TAB_BAY
+#undef TAB_DROPOFF
+
+#undef LAUNCH_ALL
+#undef LAUNCH_RANDOM
+
+#undef TARGET_MODE_NONE
+#undef TARGET_MODE_LAUNCH
+#undef TARGET_MODE_DROPOFF

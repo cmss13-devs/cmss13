@@ -242,7 +242,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		if(human.stat == DEAD)
 			dead++
 		else
-			living++.
+			living++
 	for(var/mob/dead/mob_marker/marker as anything in GLOB.marker_mob_list)
 		if(!marker.from_spawned_corpse && marker.faction == human_faction && in_xeno_cap_area(marker, counted_levels))
 			dead++

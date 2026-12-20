@@ -1050,10 +1050,6 @@
 
 #undef XENO_CONSTRUCTION_USE_COST
 
-/mob/living/carbon/xenomorph/queen/ovi_timer = 0
-
-/area/unoviable_timer = 0
-
 // XSS Spacecheck
 
 /datum/action/xeno_action/activable/place_construction/proc/spacecheck(mob/living/carbon/xenomorph/xeno, turf/target_turf, datum/construction_template/xenomorph/tem)

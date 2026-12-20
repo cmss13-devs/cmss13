@@ -230,10 +230,10 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 
 /mob/living/carbon/xenomorph/proc/evolution_choices()
 	var/list/tier_one_choices
-	if(tier_one_evolution_time)
+	if(tier_one_evolution_time && caste_type == XENO_CASTE_DRONE)
 		if(world.time < tier_one_evolution_time)
 			return list()
-		tier_one_choices = isdrone(src) ? (XENO_T1_CASTES - XENO_CASTE_DRONE) : list(XENO_CASTE_DEFENDER)
+		tier_one_choices = XENO_T1_CASTES - XENO_CASTE_DRONE
 		if(evolution_stored < evolution_threshold)
 			return tier_one_choices
 

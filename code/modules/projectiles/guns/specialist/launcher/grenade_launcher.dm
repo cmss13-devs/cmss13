@@ -338,7 +338,7 @@
 	AddElement(/datum/element/corp_label/norcomm)
 
 /obj/item/weapon/gun/launcher/grenade/og74/set_gun_attachment_offsets()
-	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 18, "rail_x" = 14, "rail_y" = 22, "under_x" = 24, "under_y" = 14, "stock_x" = 19, "stock_y" = 14)
+	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 18, "rail_x" = 20, "rail_y" = 22, "under_x" = 24, "under_y" = 14, "stock_x" = 19, "stock_y" = 14)
 
 /obj/item/weapon/gun/launcher/grenade/og74/set_gun_config_values()
 	..()

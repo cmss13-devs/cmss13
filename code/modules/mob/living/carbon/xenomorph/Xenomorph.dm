@@ -580,7 +580,7 @@
 
 	creation_time = world.time
 
-	if(old_xeno && tier == 1 && caste_type != XENO_CASTE_DEFENDER)
+	if(old_xeno && old_xeno.caste_type == caste_type)
 		tier_one_evolution_time = old_xeno.tier_one_evolution_time
 	if(tier_one_evolution_time > world.time)
 		set_tier_one_evolution_time(tier_one_evolution_time)

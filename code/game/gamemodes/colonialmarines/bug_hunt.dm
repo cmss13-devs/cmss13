@@ -41,6 +41,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	var/hive_core_count = 0
 	var/destroyed_hive_cores = 0
 	var/list/landing_zone_centers = list()
+	var/minimum_lz_distance = 30
 	var/list/xeno_join_reservations = list()
 	var/list/xeno_slot_cooldowns = list()
 
@@ -81,12 +82,12 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	if(site_area?.is_landing_zone)
 		return FALSE
 
-	var/const/minimum_distance = 30
+	var/const/minimum_core_distance = 30
 	for(var/atom/other_site as anything in cores)
-		if(other_site.z == site.z && get_dist(other_site, site) < minimum_distance)
+		if(other_site.z == site.z && get_dist(other_site, site) < minimum_core_distance)
 			return FALSE
 	for(var/turf/center as anything in landing_zone_centers)
-		if(center.z == site.z && get_dist(center, site) < minimum_distance)
+		if(center.z == site.z && get_dist(center, site) < minimum_lz_distance)
 			return FALSE
 	return TRUE
 
@@ -127,9 +128,11 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		main_z = SSmapping.levels_by_trait(ZTRAIT_GROUND)[1]
 
 	var/datum/map_config/ground_map = config.maplist[GROUND_MAP][SSmapping.configs[GROUND_MAP].map_name]
-	var/two_far_cores = ground_map?.config_min_users >= 100
+	var/high_pop_map = ground_map?.config_min_users >= 100
 	var/list/spawn_pools = list(GLOB.objective_landmarks_medium, GLOB.objective_landmarks_far)
-	if(!two_far_cores)
+	if(high_pop_map)
+		minimum_lz_distance = 60
+	else
 		spawn_pools += list(GLOB.queen_spawns)
 	var/list/candidate_pools = list()
 	for(var/list/spawn_pool as anything in spawn_pools)
@@ -146,10 +149,17 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 			continue
 		shuffle_inplace(candidates)
 		candidate_pools += list(candidates)
-		if(two_far_cores && spawn_pool == GLOB.objective_landmarks_far)
+		if(high_pop_map && spawn_pool == GLOB.objective_landmarks_far)
 			candidate_pools += list(candidates)
 
 	var/list/core_turfs = pick_hive_core_turfs(candidate_pools)
+	if(high_pop_map && length(candidate_pools) == 3 && length(core_turfs) < 3)
+		var/list/medium_sites = candidate_pools[1]
+		var/list/far_sites = candidate_pools[2]
+		var/list/alternate = pick_hive_core_turfs(list(medium_sites, far_sites, medium_sites))
+		if(length(alternate) > length(core_turfs))
+			core_turfs = alternate
+
 	for(var/turf/core_turf as anything in core_turfs)
 		for(var/obj/obstacle in core_turf)
 			if(obstacle.density)

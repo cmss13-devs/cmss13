@@ -1007,6 +1007,7 @@
 	for(var/trait in _status_traits) // They can't keep getting away with this!!!
 		REMOVE_TRAIT(src, trait, TRAIT_SOURCE_HIVE)
 
+	SEND_SIGNAL(src, COMSIG_XENO_SET_HIVE, hive, new_hive)
 	new_hive.add_xeno(src)
 
 	for(var/trait in new_hive.hive_inherited_traits)

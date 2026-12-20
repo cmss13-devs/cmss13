@@ -26,8 +26,8 @@
 		/datum/action/xeno_action/activable/xeno_spit/conditor, // Macro 2
 		/datum/action/xeno_action/onclick/choose_resin/pathogen/not_primary,
 		/datum/action/xeno_action/activable/secrete_resin/pathogen/thick, // Macro 3 // Shared macro with Neomorph
-		/datum/action/xeno_action/onclick/shift_spits/conditor, // Macro 4
-		/datum/action/xeno_action/onclick/pathogen_paralyze, //Macro 5
+		/datum/action/xeno_action/onclick/pathogen_paralyze, // Macro 4
+		//Macro 5
 	)
 
 	attack_delay = 2
@@ -37,7 +37,7 @@
 
 	deevolves_to = list(PATHOGEN_CREATURE_NEOMORPH)
 	caste_desc = "The shaper and cultivator of the Confluence."
-	spit_types = list(/datum/ammo/xeno/toxin, /datum/ammo/xeno/poison)
+	spit_types = list(/datum/ammo/xeno/toxin/medium)
 	evolves_to = list()
 
 	heal_resting = 1

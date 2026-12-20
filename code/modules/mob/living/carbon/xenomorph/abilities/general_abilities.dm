@@ -90,7 +90,7 @@
 /datum/action/xeno_action/onclick/shift_spits/conditor
 	button_icon_state = "template_pathogen"
 	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
-	ability_primacy = XENO_PRIMARY_ACTION_4
+	ability_primacy = XENO_PRIMARY_ACTION_5
 
 // release_haul
 /datum/action/xeno_action/onclick/release_haul

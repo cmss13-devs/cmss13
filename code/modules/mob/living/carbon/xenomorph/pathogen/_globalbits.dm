@@ -218,7 +218,7 @@
 	action_icon_state = "lurker_inject_neuro"
 	macro_path = /datum/action/xeno_action/verb/verb_pathogen_paralyze
 	action_type = XENO_ACTION_CLICK
-	ability_primacy = XENO_PRIMARY_ACTION_5
+	ability_primacy = XENO_PRIMARY_ACTION_4
 	xeno_cooldown = 12 SECONDS
 	plasma_cost = 50
 

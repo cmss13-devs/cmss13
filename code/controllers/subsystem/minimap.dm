@@ -566,7 +566,7 @@ SUBSYSTEM_DEF(minimaps)
 		old_z_map.images_raw["[flag]"] -= blip
 
 /**
- * Updates overlay position on the map when a atom moves, even when inside another atom (1 depth)
+ * Updates overlay position on the map when an atom moves, even when inside another atom (1 depth)
  */
 /image/proc/minimap_on_move(atom/movable/source, oldloc)
 	SIGNAL_HANDLER
@@ -581,9 +581,10 @@ SUBSYSTEM_DEF(minimaps)
 		pixel_y = MINIMAP_PIXEL_FROM_WORLD(source.y) + minimap.y_offset
 		return
 
-	// Inside some other atom handling
+	// Inside some other atom handling (first call or on_z_change)
 	var/atom/movable/movable_loc = source.loc
-	RegisterSignal(movable_loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
+	if(oldloc) // Edgecase for on_z_change calling us: We should already be registered because its moving the owner again when we're registered to the container already
+		RegisterSignal(movable_loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
 	var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[movable_loc.z]"]
 	if(minimap)
 		pixel_x = MINIMAP_PIXEL_FROM_WORLD(movable_loc.x) + minimap.x_offset

@@ -686,8 +686,20 @@
 
 /atom/movable/screen/healths
 	name = "health"
-	icon_state = "zone_sel"
-	icon = 'icons/mob/hud/cm_hud/cm_hud_zone_sel_marine.dmi'
+	icon = 'icons/mob/hud/cm_hud/cm_hud_zone_sel_marine_damage.dmi'
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	var/list/current_injuries = list()
+
+/atom/movable/screen/healths/proc/set_injury_icons(list/new_injuries, mob/user)
+	if(new_injuries ~= current_injuries)
+		return
+	current_injuries = new_injuries
+	update_icon(user)
+
+/atom/movable/screen/healths/update_icon(mob/user)
+	overlays.Cut()
+	for(var/state in current_injuries)
+		overlays += mutable_appearance(icon, state)
 
 /atom/movable/screen/healths/xeno
 	name = "health"

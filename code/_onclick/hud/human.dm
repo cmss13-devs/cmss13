@@ -82,7 +82,7 @@
 	draw_swaphand("swap", "hud:3:-4,8:17", ui_datum, 'icons/mob/hud/cm_hud/cm_hud_marine_buttons.dmi')
 	//warnings
 	draw_oxygen(ui_datum)
-	draw_healths(ui_datum)
+	draw_healths(ui_datum, 'icons/mob/hud/cm_hud/cm_hud_zone_sel_marine_damage.dmi')
 	draw_bodytemp(ui_datum)
 
 	draw_status_effects(ui_datum)

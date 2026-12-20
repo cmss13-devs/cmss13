@@ -56,7 +56,7 @@
 	var/atom/movable/screen/throw_icon
 	var/atom/movable/screen/oxygen_icon
 	var/atom/movable/screen/fire_icon
-	var/atom/movable/screen/healths
+	var/atom/movable/screen/healths/healths
 	var/atom/movable/screen/bodytemp_icon
 
 	var/atom/movable/screen/gun_ammo_counter

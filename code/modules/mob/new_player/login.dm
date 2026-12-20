@@ -54,6 +54,15 @@
 /mob/new_player/ui_state(mob/user)
 	return GLOB.always_state
 
+/mob/new_player/proc/get_observe_warning()
+	if(can_return_from_observing())
+		return "Before you play a role, you can use OOC > Respawn once to return to the lobby immediately."
+	if(!SSticker?.mode && GLOB.master_mode == GAMEMODE_BUG_HUNT)
+		return "You have already used your immediate return to the lobby this round."
+	if(SSticker?.mode?.respawn_delay && !has_used_human_respawn())
+		return "You will have to wait [DisplayTimeText(SSticker.mode.respawn_delay)] before you can return to the lobby."
+	return "When you observe, you will not be able to join as marine."
+
 /mob/new_player/ui_data(mob/user)
 	. = ..()
 
@@ -69,6 +78,7 @@
 	.["round_start"] = !SSticker || !SSticker.mode || SSticker.current_state <= GAME_STATE_PREGAME
 	.["round_starting"] = SSticker && (SSticker.current_state == GAME_STATE_SETTING_UP || SSticker.current_state == GAME_STATE_PREGAME && SSticker.time_left <= 0)
 	.["readied"] = ready
+	.["observe_warning"] = get_observe_warning()
 
 	.["confirmation_message"] = lobby_confirmation_message
 	if(lobby_confirmation_message)
@@ -218,7 +228,7 @@
 				if(!new_xeno)
 					lobby_confirmation_message = list(
 						"Are you sure you wish to observe to be a xeno candidate?",
-						"When you observe, you will not be able to join as marine.",
+						get_observe_warning(),
 						"It might also take some time to become a xeno or responder!",
 						)
 					execute_on_confirm = CALLBACK(src, PROC_REF(observe_for_xeno))

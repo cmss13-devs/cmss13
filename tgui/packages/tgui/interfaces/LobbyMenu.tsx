@@ -36,6 +36,7 @@ type LobbyData = {
   round_start: BooleanLike;
   round_starting: BooleanLike;
   readied: BooleanLike;
+  observe_warning: string;
 
   confirmation_message?: string | string[];
   confirmation_delay?: number;
@@ -322,6 +323,7 @@ const LobbyButtons = (props: {
     round_start,
     round_starting,
     readied,
+    observe_warning,
     predator_enabled,
     fax_responder_enabled,
     upp_enabled,
@@ -448,9 +450,7 @@ const LobbyButtons = (props: {
                 <Box>
                   <Stack vertical>
                     <Stack.Item>Are you sure you wish to observe?</Stack.Item>
-                    <Stack.Item>
-                      When you observe, you will not be able to join as marine.
-                    </Stack.Item>
+                    <Stack.Item>{observe_warning}</Stack.Item>
                     <Stack.Item>
                       It might also take some time to become a xeno or
                       responder!

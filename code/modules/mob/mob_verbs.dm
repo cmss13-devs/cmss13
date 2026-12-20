@@ -111,8 +111,18 @@
 	var/datum/player_details/player = GLOB.player_details[persistent_ckey]
 	return player?.human_spawns > 1
 
+/mob/proc/can_return_from_observing()
+	if(!isnewplayer(src))
+		var/mob/dead/observer/observer = src
+		if(!istype(observer) || !observer.started_as_observer)
+			return FALSE
+	var/datum/player_details/player = GLOB.player_details[persistent_ckey]
+	if(!player?.observer_respawn_available || player.human_spawns)
+		return FALSE
+	return SSticker?.mode ? istype(SSticker.mode, /datum/game_mode/bug_hunt) : GLOB.master_mode == GAMEMODE_BUG_HUNT
+
 /mob/proc/get_respawn_time_left()
-	if(check_client_rights(client, R_ADMIN, show_msg = FALSE))
+	if(can_return_from_observing() || check_client_rights(client, R_ADMIN, show_msg = FALSE))
 		return 0
 	if(!SSticker.mode?.respawn_delay)
 		return CONFIG_GET(flag/respawn) ? 0 : null
@@ -154,6 +164,11 @@
 		return
 
 	log_game("[name]/[key] used abandon mob.")
+
+	if(can_return_from_observing())
+		client.player_details.observer_respawn_available = FALSE
+		send_to_lobby()
+		return
 
 	to_chat(src, SPAN_NOTICE("<B>Make sure to play a different character, and please roleplay correctly!</B>"))
 

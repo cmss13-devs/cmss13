@@ -469,8 +469,9 @@
 	counts_for_roundend = FALSE
 	gib_on_ghost = FALSE
 
-	var/const/human_range = 2
-	var/build_blocked_by_human = FALSE
+	var/const/build_clearance = 3
+	var/list/build_area
+	var/build_blocker
 
 /mob/living/carbon/xenomorph/queen/bug_hunt/mount_ovipositor()
 	..()
@@ -497,10 +498,14 @@
 	if(SSobjectives.first_drop_complete && !(resin_type in resin_build_order))
 		return FALSE
 
-	for(var/mob/living/carbon/human/human in range(human_range, build_turf))
+	var/list/nearby = range(build_clearance, build_turf)
+	if(locate(/obj/vehicle/multitile/apc/command/movierecon) in nearby)
+		to_chat(src, SPAN_XENOWARNING("We cannot shape resin within [build_clearance] tiles of an APC."))
+		return FALSE
+	for(var/mob/living/carbon/human/human in nearby)
 		if(human.stat == DEAD)
 			continue
-		to_chat(src, SPAN_XENOWARNING("We cannot shape resin within [human_range] tiles of a tallhost."))
+		to_chat(src, SPAN_XENOWARNING("We cannot shape resin within [build_clearance] tiles of a tallhost."))
 		return FALSE
 	return TRUE
 
@@ -510,29 +515,42 @@
 	if(action_busy)
 		return SECRETE_RESIN_FAIL
 
-	var/list/build_area = RANGE_TURFS(human_range, build_turf)
+	build_area = RANGE_TURFS(build_clearance, build_turf)
 	for(var/turf/tile as anything in build_area)
 		RegisterSignal(tile, COMSIG_TURF_ENTERED, PROC_REF(on_build_area_entered))
+	for(var/obj/vehicle/multitile/apc/command/movierecon/apc in GLOB.command_apc_list)
+		RegisterSignal(apc, COMSIG_MOVABLE_MOVED, PROC_REF(on_apc_moved))
 
 	. = ..()
 
 	for(var/turf/tile as anything in build_area)
 		UnregisterSignal(tile, COMSIG_TURF_ENTERED)
+	for(var/obj/vehicle/multitile/apc/command/movierecon/apc in GLOB.command_apc_list)
+		UnregisterSignal(apc, COMSIG_MOVABLE_MOVED)
+	build_area = null
 
-	if(!build_blocked_by_human)
+	if(!build_blocker)
 		return .
-	build_blocked_by_human = FALSE
+	var/blocker = build_blocker
+	build_blocker = null
 	if(alien_weeds && QDELETED(alien_weeds))
 		REMOVE_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
 		return SECRETE_RESIN_INTERRUPT
-	to_chat(src, SPAN_XENOWARNING("A tallhost moved too close to our construction!"))
+	to_chat(src, SPAN_XENOWARNING("[blocker] moved too close to our construction!"))
 	return SECRETE_RESIN_FAIL
 
 /mob/living/carbon/xenomorph/queen/bug_hunt/proc/on_build_area_entered(turf/source, mob/living/carbon/human/human)
 	SIGNAL_HANDLER
-	if(build_blocked_by_human || !istype(human) || human.stat == DEAD)
+	if(build_blocker || !istype(human) || human.stat == DEAD)
 		return
-	build_blocked_by_human = TRUE
+	build_blocker = "A tallhost"
+	ADD_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/proc/on_apc_moved(obj/vehicle/multitile/apc/command/movierecon/apc)
+	SIGNAL_HANDLER
+	if(build_blocker || !length(apc.locs & build_area))
+		return
+	build_blocker = "An APC"
 	ADD_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
 
 /mob/living/carbon/xenomorph/queen/bug_hunt/Login()

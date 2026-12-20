@@ -162,7 +162,7 @@
 				for(var/mob/living/carbon/xenomorph/XX in X.hive.totalXenos)
 					if(XX.nicknumber == mark_to_destroy.createdby)
 						mark_to_destroy_owner = XX
-				to_chat(mark_to_destroy_owner, SPAN_XENONOTICE("Wer [mark_to_destroy.mark_meaning.name] resin mark was commanded to be destroyed by [X.name]."))
+				to_chat(mark_to_destroy_owner, SPAN_XENONOTICE("We [mark_to_destroy.mark_meaning.name] resin mark was commanded to be destroyed by [X.name]."))
 				qdel(mark_to_destroy)
 				update_all_data()
 				. = TRUE
@@ -199,7 +199,7 @@
 				return
 			else
 				selected_xeno.stop_tracking_resin_mark(FALSE, TRUE)
-				to_chat(selected_xeno, SPAN_XENOBOLDNOTICE("Hive! Our queen to follow: [mark_to_force.mark_meaning.desc] in [get_area_name(mark_to_force)]. (<a href='byond://?src=\ref[X];overwatch=1;target=\ref[mark_to_force]'>Watch</a>) (<a href='byond://?src=\ref[X];track=1;target=\ref[mark_to_force]'>Track</a>)"))
+				to_chat(selected_xeno, SPAN_XENOBOLDNOTICE("Hive! Our queen commands: [mark_to_force.mark_meaning.desc] in [get_area_name(mark_to_force)]. (<a href='byond://?src=\ref[X];overwatch=1;target=\ref[mark_to_force]'>Watch</a>) (<a href='byond://?src=\ref[X];track=1;target=\ref[mark_to_force]'>Track</a>)"))
 				selected_xeno.start_tracking_resin_mark(mark_to_force)
 				update_all_data()
 				. = TRUE

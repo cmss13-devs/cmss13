@@ -1277,6 +1277,11 @@
 	},
 /turf/open/floor/almayer/plating_striped/east,
 /area/forward_base/serica/hallways/deck1)
+"cT" = (
+/obj/effect/landmark/lv624/fog_blocker/short,
+/obj/effect/sentry_landmark/lz_1/bottom_left,
+/turf/open/desert/dirt,
+/area/template_noop)
 "cU" = (
 /obj/structure/machinery/door/airlock/multi_tile/almayer/engidoor/glass/autoname,
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
@@ -2566,6 +2571,11 @@
 	},
 /turf/open/floor/almayer/orange/northwest,
 /area/forward_base/serica/hallways/deck1)
+"gd" = (
+/obj/effect/landmark/lv624/fog_blocker/short,
+/obj/effect/sentry_landmark/lz_1/bottom_right,
+/turf/open/desert/rock,
+/area/template_noop)
 "ge" = (
 /obj/structure/platform/metal/almayer/west,
 /turf/open/floor/prison/rampbottom,
@@ -4843,6 +4853,11 @@
 /obj/structure/pipes/standard/simple/hidden/supply,
 /turf/open/floor/almayer/green/west,
 /area/forward_base/serica/hallways/deck2)
+"lG" = (
+/obj/effect/landmark/lv624/fog_blocker/short,
+/obj/effect/sentry_landmark/lz_1/top_left,
+/turf/open/desert/dirt,
+/area/template_noop)
 "lH" = (
 /obj/structure/machinery/landinglight/delayone{
 	dir = 4
@@ -6339,6 +6354,11 @@
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/hallways/deck3)
+"ph" = (
+/obj/effect/landmark/lv624/fog_blocker/short,
+/obj/effect/sentry_landmark/lz_1/top_right,
+/turf/open/desert/dirt/desert_transition_edge1/north,
+/area/template_noop)
 "pi" = (
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/auto_turf/sand/layer2,
@@ -9463,6 +9483,21 @@
 "wb" = (
 /turf/closed/wall/almayer/reinforced/temphull,
 /area/forward_base/serica/squads/upper)
+"wc" = (
+/obj/structure/barricade/handrail/no_vault{
+	dir = 8
+	},
+/obj/structure/machinery/light/small{
+	light_color = "#ff3b3b";
+	color = "#ff3b3b";
+	needs_power = 0;
+	name = "emergency lighting";
+	desc = "A small emergency light. Has an internal battery which should last for five hours.";
+	invisibility = 101;
+	dir = 8
+	},
+/turf/open/shuttle/escapepod/north,
+/area/forward_base/serica/hallways/deck3)
 "wd" = (
 /obj/effect/decal/medical_decals{
 	icon_state = "cryocell1decal"
@@ -9491,6 +9526,21 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/hallways/deck1)
+"wi" = (
+/obj/structure/barricade/handrail/no_vault{
+	dir = 4
+	},
+/obj/structure/machinery/light/small{
+	light_color = "#ff3b3b";
+	color = "#ff3b3b";
+	needs_power = 0;
+	name = "emergency lighting";
+	desc = "A small emergency light. Has an internal battery which should last for five hours.";
+	invisibility = 101;
+	dir = 4
+	},
+/turf/open/shuttle/escapepod,
+/area/forward_base/serica/hallways/deck3)
 "wj" = (
 /obj/structure/largecrate/random,
 /turf/open/floor/almayer/no_build/test_floor4,
@@ -16904,6 +16954,11 @@
 /area/forward_base/serica/squads/lower)
 "Ne" = (
 /obj/structure/window/framed/almayer/hull/hijack_bustable,
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 2;
+	id = "CIC Interior Lockdown";
+	name = "\improper Internal Combat Information Center Blast Door"
+	},
 /turf/open/floor/plating,
 /area/forward_base/serica/command/cic)
 "Nf" = (
@@ -17371,16 +17426,7 @@
 	req_access = null;
 	req_one_access_txt = "3;19"
 	},
-/turf/open/floor/plating,
-/area/forward_base/serica/living/briefing)
-"Ob" = (
-/obj/structure/machinery/door/airlock/almayer/security{
-	access_modified = 1;
-	name = "\improper Security Checkpoint";
-	req_access = null;
-	req_one_access_txt = "3;19"
-	},
-/turf/open/floor/almayer/red/east,
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/living/briefing)
 "Oc" = (
 /obj/effect/decal/warning_stripes{
@@ -17497,7 +17543,7 @@
 	pixel_y = -1
 	},
 /obj/structure/surface/table/reinforced/almayer_B,
-/turf/open/floor/almayer/plate,
+/turf/open/floor/almayer/redfull,
 /area/forward_base/serica/living/briefing)
 "Oo" = (
 /obj/structure/barricade/handrail{
@@ -38987,7 +39033,7 @@ Rq
 cK
 Rq
 GZ
-kw
+cT
 kw
 ki
 jP
@@ -40806,7 +40852,7 @@ qS
 qS
 pv
 kw
-kw
+lG
 kw
 kw
 mo
@@ -42846,7 +42892,7 @@ qS
 qS
 ng
 kw
-oy
+ph
 nP
 mV
 lc
@@ -42857,7 +42903,7 @@ DK
 DK
 Op
 Fq
-Ob
+Oa
 Fq
 Ez
 PJ
@@ -44699,7 +44745,7 @@ Sm
 Bf
 Sm
 Bt
-ko
+gd
 ko
 ko
 ZN
@@ -122018,7 +122064,7 @@ Sk
 Sk
 ze
 fV
-fV
+wc
 ze
 nb
 Pz
@@ -126506,7 +126552,7 @@ Sk
 Sk
 ze
 MU
-MU
+wi
 dN
 dN
 dN
@@ -162225,9 +162271,9 @@ Ij
 QR
 QR
 QR
-QR
-QR
-QR
+Mm
+ns
+us
 QR
 oJ
 QR
@@ -162429,9 +162475,9 @@ Ij
 QR
 QR
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 QR
@@ -162633,9 +162679,9 @@ Ij
 QR
 QR
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 Mm
@@ -162837,9 +162883,9 @@ Ij
 QR
 QR
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 AP
@@ -163041,9 +163087,9 @@ Ij
 QR
 QR
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 QR
@@ -163245,9 +163291,9 @@ jl
 QR
 QR
 QR
-QR
-QR
-QR
+AP
+QX
+Ta
 QR
 oJ
 QR
@@ -164436,9 +164482,9 @@ QR
 QR
 oJ
 QR
-QR
-QR
-QR
+Mm
+ns
+us
 Ij
 fY
 Qs
@@ -164640,9 +164686,9 @@ QX
 QX
 oJ
 QR
+Ij
 QR
-QR
-QR
+oJ
 Ij
 fY
 Qs
@@ -164844,9 +164890,9 @@ us
 QR
 oJ
 QR
+Ij
 QR
-QR
-QR
+oJ
 Ij
 fY
 Qs
@@ -165048,9 +165094,9 @@ Ta
 QR
 oJ
 QR
+Ij
 QR
-QR
-QR
+oJ
 Ij
 fY
 Qs
@@ -165081,9 +165127,9 @@ fK
 QR
 Ij
 QR
-QR
-QR
-QR
+Mm
+ns
+us
 QR
 oJ
 QR
@@ -165252,9 +165298,9 @@ QR
 QR
 oJ
 QR
+Ij
 QR
-QR
-QR
+oJ
 Ij
 fY
 Qs
@@ -165285,9 +165331,9 @@ fK
 QR
 Ij
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 QR
@@ -165456,9 +165502,9 @@ QR
 QR
 oJ
 QR
+Ij
 QR
-QR
-QR
+oJ
 Ij
 fY
 Qs
@@ -165489,9 +165535,9 @@ fK
 QR
 Ij
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 Mm
@@ -165660,9 +165706,9 @@ QR
 QR
 oJ
 QR
+Ij
 QR
-QR
-QR
+oJ
 Ij
 fY
 Qs
@@ -165693,9 +165739,9 @@ fK
 QR
 Ij
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 AP
@@ -165864,9 +165910,9 @@ QR
 QR
 oJ
 QR
+Ij
 QR
-QR
-QR
+oJ
 Ij
 fY
 Qs
@@ -165897,9 +165943,9 @@ fK
 QR
 Ij
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 QR
@@ -166068,9 +166114,9 @@ us
 QR
 oJ
 QR
+Ij
 QR
-QR
-QR
+oJ
 Ij
 fY
 Qs
@@ -166101,9 +166147,9 @@ fK
 QR
 Ij
 QR
-QR
-QR
-QR
+AP
+QX
+Ta
 QR
 oJ
 QR
@@ -166272,9 +166318,9 @@ Ta
 QR
 oJ
 QR
+Ij
 QR
-QR
-QR
+oJ
 Ij
 fY
 Qs
@@ -166476,9 +166522,9 @@ ns
 ns
 oJ
 QR
-QR
-QR
-QR
+AP
+QX
+Ta
 Ij
 fY
 Qs
@@ -167937,9 +167983,9 @@ Ij
 QR
 QR
 QR
-QR
-QR
-QR
+Mm
+ns
+us
 QR
 oJ
 QR
@@ -168141,9 +168187,9 @@ Ij
 QR
 QR
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 QR
@@ -168345,9 +168391,9 @@ Ij
 QR
 QR
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 Mm
@@ -168549,9 +168595,9 @@ Ij
 QR
 QR
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 AP
@@ -168753,9 +168799,9 @@ Ij
 QR
 QR
 QR
+Ij
 QR
-QR
-QR
+oJ
 QR
 oJ
 QR
@@ -168957,9 +169003,9 @@ jl
 QR
 QR
 QR
-QR
-QR
-QR
+AP
+QX
+Ta
 QR
 oJ
 QR

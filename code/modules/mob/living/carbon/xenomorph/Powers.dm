@@ -10,7 +10,7 @@
 	var/mob/living/carbon/xenomorph/queen/queen_source = src
 	// Ovi queens need special handling for this, as their remote build would mean they have no way of dispeling marks, and their node queue handles building on marks anyways
 	if(node_in_turf && isqueen(src) && queen_source.ovipositor && isnull(node_fill_override))
-		return handle_building_node(target, selected_resin)
+		return handle_building_node(current_turf, GLOB.resin_constructions_list[selected_resin])
 
 	// Set the override resin to the node's type
 	// But only if the xeno actually has that type of resin!
@@ -48,7 +48,7 @@
 		return SECRETE_RESIN_FAIL_NODEBREAK
 
 	if(extra_build_dist != IGNORE_BUILD_DISTANCE && get_dist(src, target) > src.caste.max_build_dist + extra_build_dist)
-		return handle_building_node(target, resin_construct)
+		return handle_building_node(current_turf, resin_construct)
 
 	// Use plasma AFTER trying to make a building node, which is free.
 	if(use_plasma && !check_plasma(total_resin_cost, message))
@@ -134,25 +134,24 @@
 			if(node_fill_override)
 				return SECRETE_RESIN_UNSUPPORTED
 			else
-				return handle_building_node(target, resin_construct)
+				return handle_building_node(current_turf, resin_construct)
 
 	// Queue it up!
 	if(action_busy && !can_stack_builds)
 		if(node_fill_override) // We know that it came from node filling, so we don't use the proc as it'd just remove the mark.
 			return SECRETE_RESIN_FAIL
 		else
-			return handle_building_node(target, resin_construct)
+			return handle_building_node(current_turf, resin_construct)
 
-	var/wait_time = resin_construct.build_time * caste.build_time_mult * add_build_mod
+	var/wait_time = 0
+	if(!can_build_instantly(current_turf))
+		var/base_time = resin_construct.build_time * caste.build_time_mult
+		wait_time = base_time * add_build_mod
+		for(var/obj/effect/alien/resin/design/speed_node/speed_node in current_turf)
+			wait_time -= base_time * 0.5
 
-	for(var/obj/effect/alien/resin/design/speed_node/sn in current_turf.contents)
-		wait_time -= ((resin_construct.build_time * caste.build_time_mult) / 2)
-
-	for(var/obj/effect/alien/resin/design/cost_node/cn in current_turf.contents)
-		total_resin_cost -= (total_resin_cost / 2)
-
-	if(can_build_instantly(current_turf))
-		wait_time = 0
+	for(var/obj/effect/alien/resin/design/cost_node/cost_node in current_turf)
+		total_resin_cost *= 0.5
 
 	var/obj/warning
 	if(resin_construct.build_overlay_icon)
@@ -181,7 +180,7 @@
 	if(build_result == SECRETE_RESIN_INTERRUPT)
 		return SECRETE_RESIN_INTERRUPT
 
-	if(build_result == SECRETE_RESIN_FAIL || !can_build_resin(current_turf, resin_construct.type))
+	if(build_result == SECRETE_RESIN_FAIL || (wait_time && !can_build_resin(current_turf, resin_construct.type)))
 		return node_fill_override ? SECRETE_RESIN_FAIL_NODEBREAK : SECRETE_RESIN_FAIL
 
 	if(maybe_convert_to_weedbound(current_turf, resin_construct, thick))
@@ -230,8 +229,9 @@
 					msg_admin_niche("[key_name_admin(src)] has built a closed resin structure, [new_resin.name], enclosing a revivable human, [key_name_admin(enclosed_human)], at [ADMIN_VERBOSEJMP(new_resin)]")
 
 	// Enable the xeno's other nodes now
-	for(var/obj/effect/alien/resin/building_node/node_to_enable in current_building_nodes)
-		node_to_enable.set_temp_disable(FALSE)
+	for(var/obj/effect/alien/resin/building_node/node_to_enable as anything in current_building_nodes)
+		if(node_to_enable.temp_disable)
+			node_to_enable.set_temp_disable(FALSE)
 
 	SEND_SIGNAL(src, COMSIG_XENO_FINISH_BUILDING)
 
@@ -253,18 +253,16 @@
 			return TRUE
 	return FALSE
 
-/mob/living/carbon/xenomorph/proc/handle_building_node(atom/target, datum/resin_construction/resin_construct)
-	var/turf/current_turf = get_turf(target)
+/mob/living/carbon/xenomorph/proc/handle_building_node(turf/current_turf, datum/resin_construction/resin_construct)
 	if(!current_turf)
 		return
 
 	// Multiple xenos can place marks down in one location
 	for(var/obj/effect/alien/resin/building_node/found_node in current_turf)
-		if(found_node && found_node.planter == src)
+		if(found_node.planter == src)
 			to_chat(src, SPAN_WARNING("We clear the psychic mark from that location."))
-			LAZYREMOVE(src.current_building_nodes, found_node)
-			SEND_SIGNAL(src, COMSIG_XENO_BUILDING_NODE_CLEARED)
 			qdel(found_node)
+			SEND_SIGNAL(src, COMSIG_XENO_BUILDING_NODE_CLEARED)
 			return SECRETE_RESIN_FAIL
 
 	// Weed check! Only place marks on weeds.
@@ -314,64 +312,50 @@
 	/// If node is temporarily disabled due to an unsupported turf. Removes and readds fill spots via the set proc.
 	var/temp_disable = FALSE
 
-/obj/effect/alien/resin/building_node/Initialize(mapload, planter, datum/resin_construction/resin_type)
+/obj/effect/alien/resin/building_node/Initialize(mapload, mob/living/carbon/xenomorph/planter, datum/resin_construction/resin_type)
 	. = ..()
-	var/area/area = get_area(src)
-	if(area)
-		if(area.linked_lz)
-			AddComponent(/datum/component/resin_cleanup)
-		setup_fill_spots()
+	if(!planter)
+		return INITIALIZE_HINT_QDEL
+
 	src.planter = planter
 	src.resin_type = resin_type
-
-	var/mob/living/carbon/xenomorph/planter_xeno = planter
-	if(!planter_xeno)
-		qdel(src)
-		return
-
-	LAZYADD(planter_xeno.current_building_nodes, src)
+	LAZYADD(planter.current_building_nodes, src)
 
 	if(isqueen(planter))
 		var/mob/living/carbon/xenomorph/queen/planter_queen = planter
-		if(planter_queen.ovipositor)
-			ovi_node = TRUE
+		ovi_node = planter_queen.ovipositor
 
+	var/area/area = get_area(src)
+	if(area?.linked_lz)
+		AddComponent(/datum/component/resin_cleanup)
+	if(!ovi_node)
+		setup_fill_spots()
 	create_node_image(planter)
-	// Create the client mark image
 	RegisterSignal(src, COMSIG_TURF_WEED_DESTROYED, PROC_REF(on_weed_removal))
-
-	// Recreate client images when client comes back
-	RegisterSignal(planter_xeno, COMSIG_MOB_LOGGED_IN, PROC_REF(create_node_image))
+	RegisterSignal(planter, COMSIG_MOB_LOGGED_IN, PROC_REF(create_node_image))
 
 // Delete and create a new node image.
 /obj/effect/alien/resin/building_node/proc/create_node_image(mob/planter_xeno)
-	if(node_image)
-		qdel(node_image)
+	SIGNAL_HANDLER
+	qdel(node_image)
 	node_image = new /obj/effect/client_image_holder/resin_building_node(get_turf(src), list(planter_xeno), resin_type, src, ovi_node)
 
 /obj/effect/alien/resin/building_node/Destroy()
 	QDEL_NULL_LIST(fill_spots)
 	QDEL_NULL(node_image)
-	var/mob/living/carbon/xenomorph/planter_xeno = planter
-	if(planter_xeno)
-		LAZYREMOVE(planter_xeno.current_building_nodes, src)
+	if(planter)
+		LAZYREMOVE(planter.current_building_nodes, src)
 	planter = null
-	UnregisterSignal(src, COMSIG_TURF_WEED_DESTROYED)
-	// Make sure it's out of the node list!
 	return ..()
 
 /obj/effect/alien/resin/building_node/proc/on_weed_removal()
+	SIGNAL_HANDLER
 	SEND_SIGNAL(planter, COMSIG_XENO_BUILDING_NODE_DESTROYED)
 	qdel(src)
 
-/obj/effect/alien/resin/building_node/proc/clear_fill_spots()
-	QDEL_NULL_LIST(fill_spots)
-	fill_spots = list()
-
 /obj/effect/alien/resin/building_node/proc/setup_fill_spots()
-	clear_fill_spots()
-	for(var/turf/T in range(1,loc))
-		var/obj/effect/fill_spot/new_fill_spot = new(T)
+	for(var/turf/tile as anything in RANGE_TURFS(1, loc))
+		var/obj/effect/fill_spot/new_fill_spot = new(tile)
 		new_fill_spot.linked_node = src
 		LAZYADD(fill_spots, new_fill_spot)
 
@@ -402,15 +386,14 @@
 	var/mob/living/carbon/xenomorph/wanderer = A
 	if(!istype(wanderer))
 		return
-	// Mounted Queens build exclusively through the Projected Resin queue.
-	if(wanderer != linked_node.planter || linked_node.ovi_node)
+	if(wanderer != linked_node.planter)
 		return
 
 	// Build turfs (walls) before objects (doors, and others)
 	// This is because 1. Walls are the most important resin construction, 2. Walls are necessary for doors
-	if((linked_node.resin_type in typesof(/datum/resin_construction/resin_obj)))
+	if(ispath(linked_node.resin_type, /datum/resin_construction/resin_obj))
 		for(var/obj/effect/fill_spot/additional_spot in get_turf(wanderer))
-			if(additional_spot.linked_node.resin_type in typesof(/datum/resin_construction/resin_turf))
+			if(ispath(additional_spot.linked_node.resin_type, /datum/resin_construction/resin_turf))
 				additional_spot.try_fill_node(wanderer)
 				return
 
@@ -420,7 +403,6 @@
 		for(var/obj/effect/fill_spot/extra_spot in get_turf(wanderer))
 			if(extra_spot.linked_node == linked_node)
 				continue
-			//INVOKE_ASYNC(extra_spot, TYPE_PROC_REF(/obj/effect/fill_spot, try_fill_node), wanderer)
 			extra_spot.try_fill_node(wanderer)
 
 /obj/effect/alien/resin/building_node/proc/try_fill(mob/living/carbon/xenomorph/filler, build_cost = TRUE)
@@ -436,37 +418,34 @@
 	if(!type_to_build)
 		return
 
-	. = filler.build_resin(src, type_to_build, message = TRUE, use_plasma = build_cost)
-	switch(.)
+	var/result = filler.build_resin(src, type_to_build, use_plasma = build_cost)
+	switch(result)
 		// If this fails catastrophically, break the current node
 		if(SECRETE_RESIN_FAIL_NODEBREAK)
-			QDEL_NULL(src)
+			qdel(src)
 		// Disable node if unsupported, to enable when a node succeeds
 		if(SECRETE_RESIN_UNSUPPORTED)
 			set_temp_disable(TRUE)
+	return result
 
 /// This proc at first tries to find an exact match for the node's resin construction datum.
 /// If it fails, it instead attempts to find a variant (thick|queen) that works as a substitute.
 /obj/effect/alien/resin/building_node/proc/check_construction_type(mob/living/carbon/xenomorph/filler)
+	var/datum/resin_construction/construction = GLOB.resin_constructions_list[resin_type]
 	for(var/xeno_build_type in filler.resin_build_order)
-		// We prefer an exact match if possible.
-		if(xeno_build_type == resin_type.type)
+		if(xeno_build_type == resin_type || (xeno_build_type in construction.types_of_variants))
 			return xeno_build_type
-		//otherwise a variant of the resin type will do.
-		for(var/possible_build_variant in GLOB.resin_constructions_list[resin_type].types_of_variants)
-			if(xeno_build_type == possible_build_variant)
-				return possible_build_variant
-	return
 
 /// Temporarily disabled due to an unsupported turf return.
 /// Enabled when another node is succesfully built next to it.
 /obj/effect/alien/resin/building_node/proc/set_temp_disable(set_to = TRUE)
 	temp_disable = set_to
 	if(temp_disable)
-		clear_fill_spots()
+		QDEL_NULL_LIST(fill_spots)
 		node_image.alpha = 127
 	else
-		setup_fill_spots()
+		if(!ovi_node)
+			setup_fill_spots()
 		node_image.alpha = 255
 
 /obj/effect/client_image_holder/resin_building_node

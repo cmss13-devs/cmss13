@@ -430,16 +430,10 @@
 	if(commander) // pre-provided commander overrides the automatic selection.
 		person_in_charge = commander
 	else
-		var/list/command_roles = CHAIN_OF_COMMAND_ROLES
-		var/command_faction
-		if(istype(src, /datum/game_mode/bug_hunt))
-			var/datum/game_mode/bug_hunt/mode = src
-			command_faction = mode.human_faction
-			command_roles = list(JOB_CO, JOB_XO, JOB_SQUAD_LEADER, JOB_SQUAD_TEAM_LEADER, JOB_TANK_CREW, JOB_SQUAD_ENGI, JOB_SQUAD_MEDIC, JOB_SQUAD_MARINE)
-
+		var/list/command_roles = chain_of_command || CHAIN_OF_COMMAND_ROLES
 		var/list/mobs_by_jobs = list()
 		for(var/mob/living/person as anything in GLOB.living_player_list)
-			if(!person.job || (command_faction && person.faction != command_faction))
+			if(!person.job || (human_faction && person.faction != human_faction))
 				continue
 			LAZYADD(mobs_by_jobs[person.job], person)
 

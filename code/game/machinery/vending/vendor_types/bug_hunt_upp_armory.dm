@@ -36,6 +36,11 @@ GLOBAL_LIST_INIT(bug_hunt_upp_retired_stock, list(
 ))
 
 GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
+	/obj/item/storage/box/guncase/m2c = /obj/item/storage/box/guncase/t37,
+	/obj/item/storage/box/guncase/m85a1 = /obj/item/storage/box/guncase/og74,
+	/obj/item/ammo_magazine/rifle/ap = /obj/item/ammo_magazine/rifle/type71/ap,
+	/obj/item/storage/belt/gun/m4a3 = /obj/item/storage/belt/gun/type47,
+	/obj/item/storage/belt/gun/m44 = /obj/item/storage/belt/gun/type47,
 	/obj/item/clothing/mask/gas = /obj/item/clothing/mask/gas/upp_pfb,
 	/obj/item/device/motiondetector = /obj/item/device/motiondetector/upp,
 	/obj/item/storage/box/guncase/flamer = /obj/item/storage/box/guncase/flamer/upp,
@@ -77,11 +82,8 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 		/obj/item/weapon/gun/revolver/m44 = /obj/item/weapon/gun/revolver/upp,
 		/obj/item/storage/box/guncase/m41aMK1 = /obj/item/weapon/gun/rifle/type71/carbine,
 		/obj/item/storage/box/guncase/lmg = /obj/item/storage/box/guncase/pkp,
-		/obj/item/storage/box/guncase/m2c = /obj/item/storage/box/guncase/t37,
-		/obj/item/storage/box/guncase/m85a1 = /obj/item/storage/box/guncase/og74,
 		/obj/item/ammo_magazine/rifle = /obj/item/ammo_magazine/rifle/type71,
 		/obj/item/ammo_magazine/rifle/m41aMK1 = /obj/item/ammo_magazine/rifle/type71,
-		/obj/item/ammo_magazine/rifle/ap = /obj/item/ammo_magazine/rifle/type71/ap,
 		/obj/item/ammo_magazine/rifle/m41aMK1/ap = /obj/item/ammo_magazine/rifle/type71/ap,
 		/obj/item/ammo_magazine/rifle/m4ra = /obj/item/ammo_magazine/sniper/svd,
 		/obj/item/ammo_magazine/smg/m39 = /obj/item/ammo_magazine/smg/bizon,
@@ -103,8 +105,6 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 		/obj/item/storage/backpack/marine = /obj/item/storage/backpack/lightpack/upp,
 		/obj/item/storage/backpack/marine/engineerpack = /obj/item/storage/backpack/marine/engineerpack/upp,
 		/obj/item/storage/belt/marine = /obj/item/storage/belt/marine/upp,
-		/obj/item/storage/belt/gun/m4a3 = /obj/item/storage/belt/gun/type47,
-		/obj/item/storage/belt/gun/m44 = /obj/item/storage/belt/gun/type47,
 		/obj/item/storage/belt/gun/m10 = /obj/item/storage/belt/gun/type47,
 		/obj/item/storage/belt/shotgun = /obj/item/storage/belt/shotgun/upp,
 		/obj/item/ammo_box/magazine = /obj/item/ammo_box/magazine/type71,
@@ -257,11 +257,11 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 	for(var/list/product as anything in converted)
 		switch(product[3])
 			if(/obj/item/ammo_magazine/rifle/type71)
-				converted.Insert(2, list(list("AG80 Magazine (9.7x16mm)", product[2] / 2, /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR)))
+				converted.Insert(2, list(list("AG80 Magazine (9.7x16mm)", product[2] * 0.5, /obj/item/ammo_magazine/rifle/ag80, VENDOR_ITEM_REGULAR)))
 			if(/obj/item/ammo_magazine/rifle/type71/ap)
 				type71_ap_stock = product[2]
 			if(/obj/item/ammo_magazine/rifle/ag80/ap)
-				product[2] = type71_ap_stock / 2
+				product[2] = type71_ap_stock * 0.5
 				break
 	return converted
 

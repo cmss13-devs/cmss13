@@ -58,8 +58,7 @@
 
 /obj/item/clothing/under/marine/post_vendor_spawn_hook(mob/living/carbon/human/user)
 	. = ..()
-	var/datum/game_mode/bug_hunt/mode = SSticker.mode
-	if(istype(mode) && mode.human_faction == FACTION_MARINE)
+	if(SSticker.mode?.human_faction == FACTION_MARINE)
 		add_forecon_patches(user)
 
 /obj/item/clothing/under/marine/proc/add_forecon_patches(mob/user)

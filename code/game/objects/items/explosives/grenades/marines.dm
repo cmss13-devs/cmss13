@@ -160,19 +160,21 @@
 /obj/item/explosive/grenade/high_explosive/airburst/launch_impact(atom/hit_atom)
 	var/detonate = should_detonate_on_impact(hit_atom)
 	..()
-	if(detonate)
-		if(ismob(hit_atom))
-			var/mob/M = hit_atom
-			create_shrapnel(loc, min(direct_hit_shrapnel, shrapnel_count), last_move_dir , dispersion_angle ,shrapnel_type, cause_data, FALSE, 100)
-			M.apply_effect(3.0, SUPERSLOW)
-			shrapnel_count -= direct_hit_shrapnel
-		if(shrapnel_count)
-			create_shrapnel(loc, shrapnel_count, last_move_dir , dispersion_angle ,shrapnel_type, cause_data, FALSE, 0)
-			sleep(2) //so that mobs are not knocked down before being hit by shrapnel. shrapnel might also be getting deleted by explosions?
-		apply_explosion_overlay()
-		if(explosion_power)
-			cell_explosion(loc, explosion_power, explosion_falloff, falloff_mode, last_move_dir, cause_data)
-		qdel(src)
+	if(!detonate)
+		return
+	if(ismob(hit_atom))
+		var/mob/victim = hit_atom
+		var/direct_hits = min(direct_hit_shrapnel, shrapnel_count)
+		create_shrapnel(loc, direct_hits, last_move_dir, dispersion_angle, shrapnel_type, cause_data, on_hit_coefficient = 100)
+		victim.apply_effect(3, SUPERSLOW)
+		shrapnel_count -= direct_hits
+	if(shrapnel_count)
+		create_shrapnel(loc, shrapnel_count, last_move_dir, dispersion_angle, shrapnel_type, cause_data, on_hit_coefficient = 0)
+		sleep(0.2 SECONDS) // Let shrapnel hit before the blast knocks targets down.
+	apply_explosion_overlay()
+	if(explosion_power)
+		cell_explosion(loc, explosion_power, explosion_falloff, falloff_mode, last_move_dir, cause_data)
+	qdel(src)
 
 /obj/item/explosive/grenade/high_explosive/airburst/hornet_shell
 	name = "\improper M74 AGM-H 40mm Hornet Shell"
@@ -232,18 +234,15 @@
 /obj/item/explosive/grenade/incendiary/impact/launch_impact(atom/hit_atom)
 	var/detonate = should_detonate_on_impact(hit_atom)
 	..()
-	if(detonate)
-		var/angle = dir2angle(last_move_dir)
-		var/turf/target = locate(x + sin(angle)*radius, y + cos(angle)*radius, z)
-		if(target)
-			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flame_radius), cause_data, radius, get_turf(src), flame_level, burn_level, flameshape, target)
-		else
-			//Not stellar, but if we can't find a direction, fall back to HIDP behaviour.
-			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flame_radius), cause_data, radius, get_turf(src), flame_level, burn_level, FLAMESHAPE_DEFAULT, target)
-		playsound(src, 'sound/weapons/gun_flamethrower2.ogg', 35, 1, 4)
-		if(explosion_power)
-			cell_explosion(loc, explosion_power, explosion_falloff, falloff_mode, last_move_dir, cause_data)
-		qdel(src)
+	if(!detonate)
+		return
+	var/angle = dir2angle(last_move_dir)
+	var/turf/target = locate(x + sin(angle) * radius, y + cos(angle) * radius, z)
+	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flame_radius), cause_data, radius, get_turf(src), flame_level, burn_level, target ? flameshape : FLAMESHAPE_DEFAULT, target)
+	playsound(src, 'sound/weapons/gun_flamethrower2.ogg', 35, TRUE, 4)
+	if(explosion_power)
+		cell_explosion(loc, explosion_power, explosion_falloff, falloff_mode, last_move_dir, cause_data)
+	qdel(src)
 
 /obj/item/explosive/grenade/high_explosive/impact //omega hell killer grenade of doom from hell
 	name = "\improper 40mm HE grenade"
@@ -282,12 +281,13 @@
 /obj/item/explosive/grenade/high_explosive/impact/launch_impact(atom/hit_atom)
 	var/detonate = should_detonate_on_impact(hit_atom)
 	..()
-	if(detonate)
-		if(explosion_power)
-			cell_explosion(loc, explosion_power, explosion_falloff, falloff_mode, last_move_dir, cause_data)
-		if(shrapnel_count)
-			create_shrapnel(loc, shrapnel_count, shrapnel_type = shrapnel_type, cause_data = cause_data)
-		qdel(src)
+	if(!detonate)
+		return
+	if(explosion_power)
+		cell_explosion(loc, explosion_power, explosion_falloff, falloff_mode, last_move_dir, cause_data)
+	if(shrapnel_count)
+		create_shrapnel(loc, shrapnel_count, shrapnel_type = shrapnel_type, cause_data = cause_data)
+	qdel(src)
 
 /obj/item/explosive/grenade/high_explosive/airburst/upp
 	name = "\improper VShG-80 assault grenade"

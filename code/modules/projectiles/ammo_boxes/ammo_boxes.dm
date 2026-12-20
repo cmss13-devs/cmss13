@@ -50,7 +50,6 @@
 /obj/item/ammo_box/proc/remaining_capacity()
 	return 0
 
-/// Units supplied by one vendor item, or zero if it doesn't fit this box.
 /obj/item/ammo_box/proc/refill_pack_size(product_type)
 	return 0
 
@@ -66,7 +65,9 @@
 	if(!do_after(user, 1.5 SECONDS, INTERRUPT_ALL, BUSY_ICON_FRIENDLY, vendor))
 		to_chat(user, SPAN_NOTICE("You stop filling \the [src]."))
 		return FALSE
-	return !burning && remaining_capacity() > 0
+	if(QDELETED(src) || QDELETED(vendor) || burning)
+		return FALSE
+	return max(0, remaining_capacity())
 
 /obj/item/ammo_box/proc/play_refill_sound()
 	playsound(src, pick('sound/weapons/handling/mag_refill_1.ogg', 'sound/weapons/handling/mag_refill_2.ogg', 'sound/weapons/handling/mag_refill_3.ogg'), 20, TRUE, 6)
@@ -182,10 +183,8 @@
 		AM.max_rounds = num_of_magazines
 		AM.current_rounds = empty ? 0 : num_of_magazines
 	else if(!empty)
-		var/i = 0
-		while(i < num_of_magazines)
+		for(var/i in 1 to num_of_magazines)
 			new magazine_type(src)
-			i++
 	update_icon()
 
 /obj/item/ammo_box/magazine/update_icon()

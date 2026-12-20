@@ -507,7 +507,7 @@
 	starting_attachment_types = list(/obj/item/attachable/attached_gun/grenade/mk1/recon, /obj/item/attachable/stock/rifle/collapsible)
 
 /obj/item/weapon/gun/rifle/m41aMK1/forecon/Initialize()
-	attachable_allowed = attachable_allowed + /obj/item/attachable/attached_gun/grenade/mk1/recon
+	attachable_allowed += /obj/item/attachable/attached_gun/grenade/mk1/recon
 	return ..()
 
 /obj/item/weapon/gun/rifle/m41aMK1/forecon/ap

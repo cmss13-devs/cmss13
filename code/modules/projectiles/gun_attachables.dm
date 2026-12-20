@@ -2425,7 +2425,6 @@ Defined in conflicts.dm of the #defines folder.
 	collapse_delay = 0.5 SECONDS
 	flags_attach_features = ATTACH_REMOVABLE|ATTACH_ACTIVATION
 	attachment_action_type = /datum/action/item_action/toggle/stock
-	var/base_icon = "m41_folding"
 
 /obj/item/attachable/stock/rifle/collapsible/New()
 	..()
@@ -2453,8 +2452,8 @@ Defined in conflicts.dm of the #defines folder.
 		scatter_unwielded_mod = SCATTER_AMOUNT_TIER_8
 		aim_speed_mod = CONFIG_GET(number/slowdown_med)
 		hud_offset_mod = 5
-		icon_state = "[base_icon]_on"
-		attach_icon = "[base_icon]_a_on"
+		icon_state = "[initial(icon_state)]_on"
+		attach_icon = "[initial(attach_icon)]_on"
 		wield_delay_mod = WEAPON_DELAY_VERY_FAST //added 0.2 seconds for wield, basic solid stock adds 0.4
 
 	else
@@ -2467,8 +2466,8 @@ Defined in conflicts.dm of the #defines folder.
 		scatter_unwielded_mod = 0
 		aim_speed_mod = 0
 		hud_offset_mod = 3
-		icon_state = base_icon
-		attach_icon = "[base_icon]_a"
+		icon_state = initial(icon_state)
+		attach_icon = initial(attach_icon)
 		wield_delay_mod = WEAPON_DELAY_NONE //stock is folded so no wield delay
 
 	gun.recalculate_attachment_bonuses()
@@ -2479,7 +2478,6 @@ Defined in conflicts.dm of the #defines folder.
 	desc = "The AG80's standard polymer extendable stock. When extended, it improves scatter, accuracy and recoil at the cost of handling."
 	icon_state = "ag80_folding"
 	attach_icon = "ag80_folding_a"
-	base_icon = "ag80_folding"
 	flags_attach_features = ATTACH_ACTIVATION
 
 /obj/item/attachable/stock/rifle/collapsible/ak4047
@@ -3197,16 +3195,12 @@ Defined in conflicts.dm of the #defines folder.
 	slot = "under"
 	fire_sound = 'sound/weapons/gun_m92_attachable.ogg'
 	flags_attach_features = ATTACH_REMOVABLE|ATTACH_ACTIVATION|ATTACH_RELOADABLE|ATTACH_WEAPON
-	var/grenade_pass_flags
+	var/grenade_pass_flags = PASS_HIGH_OVER|PASS_MOB_THRU
 	var/list/loaded_grenades //list of grenade types loaded in the UGL
 	var/breech_open = FALSE // is the UGL open for loading?
 	var/cocked = TRUE // has the UGL been cocked via opening and closing the breech?
 	var/open_sound = 'sound/weapons/handling/ugl_open.ogg'
 	var/close_sound = 'sound/weapons/handling/ugl_close.ogg'
-
-/obj/item/attachable/attached_gun/grenade/Initialize()
-	. = ..()
-	grenade_pass_flags = PASS_HIGH_OVER|PASS_MOB_THRU|PASS_OVER
 
 /obj/item/attachable/attached_gun/grenade/New()
 	..()
@@ -3372,9 +3366,6 @@ Defined in conflicts.dm of the #defines folder.
 	max_range = 14
 	pixel_shift_x = 20
 	pixel_shift_y = 13
-
-/obj/item/attachable/attached_gun/grenade/ag80/Initialize()
-	. = ..()
 	grenade_pass_flags = NO_FLAGS
 
 /obj/item/attachable/attached_gun/grenade/mk1/recon
@@ -3390,11 +3381,7 @@ Defined in conflicts.dm of the #defines folder.
 	max_rounds = 1
 	max_range = 14
 	attachment_firing_delay = 5 //one shot, so if you can reload fast you can shoot fast
-
-/obj/item/attachable/attached_gun/grenade/m203/Initialize()
-	. = ..()
 	grenade_pass_flags = NO_FLAGS
-
 
 /obj/item/attachable/attached_gun/grenade/u1rmc
 	name = "\improper H34 underslung grenade launcher"

@@ -165,6 +165,9 @@ GLOBAL_LIST_INIT(cm_vending_clothing_marine_bug_hunt, list(
 	return forecon_products
 
 /obj/structure/machinery/cm_vending/sorted/uniform_supply/squad_prep/bug_hunt/populate_product_list(scale)
+	if(vendor_theme == VENDOR_THEME_UPP)
+		listed_products = bug_hunt_upp_uniforms(scale)
+		return
 	..()
 	listed_products = list(
 		list("FORECON EQUIPMENT", -1, null, null),
@@ -184,25 +187,35 @@ GLOBAL_LIST_INIT(cm_vending_clothing_marine_bug_hunt, list(
 	desc = "An automated gear rack for the FORECON platoon sergeant."
 
 /obj/structure/machinery/cm_vending/gear/leader/bug_hunt/get_listed_products(mob/user)
-	var/list/products = deep_copy_list(..(user))
-	for(var/list/product as anything in products)
-		if(product[3] == /obj/item/storage/box/kit/m41aMK1_kit)
-			product[3] = /obj/item/storage/box/kit/m41aMK1_kit/forecon
-			products.Insert(products.Find(product) + 1, list(list("Dual VP78M6 Pistol Kit", 0, /obj/item/storage/box/kit/dual_vp78, MARINE_CAN_BUY_KIT, VENDOR_ITEM_REGULAR)))
-		else if(product[3] == /obj/item/clothing/gloves/marine/insulated/black)
-			product[2] = 0
-			product[4] = MARINE_CAN_BUY_GLOVES
+	var/static/list/products
+	if(!products)
+		products = forecon_gear(..())
 	return products
 
 /obj/structure/machinery/cm_vending/gear/executive_officer/bug_hunt/get_listed_products(mob/user)
-	var/list/products = deep_copy_list(..(user))
-	for(var/list/product as anything in products)
-		if(product[3] == /obj/item/storage/box/guncase/m41aMK1AP)
-			product[3] = /obj/item/storage/box/guncase/m41aMK1AP/forecon
-		else if(product[3] == /obj/item/clothing/gloves/marine/insulated/black)
-			product[2] = 0
-			product[4] = MARINE_CAN_BUY_GLOVES
+	var/static/list/products
+	if(!products)
+		products = forecon_gear(..())
 	return products
+
+/obj/structure/machinery/cm_vending/gear/proc/forecon_gear(list/products)
+	var/list/forecon_products = list()
+	for(var/list/product as anything in products)
+		switch(product[3])
+			if(/obj/item/storage/box/kit/m41aMK1_kit)
+				product = product.Copy()
+				product[3] = /obj/item/storage/box/kit/m41aMK1_kit/forecon
+				forecon_products += list(product, list("Dual VP78M6 Pistol Kit", 0, /obj/item/storage/box/kit/dual_vp78, MARINE_CAN_BUY_KIT, VENDOR_ITEM_REGULAR))
+				continue
+			if(/obj/item/storage/box/guncase/m41aMK1AP)
+				product = product.Copy()
+				product[3] = /obj/item/storage/box/guncase/m41aMK1AP/forecon
+			if(/obj/item/clothing/gloves/marine/insulated/black)
+				product = product.Copy()
+				product[2] = 0
+				product[4] = MARINE_CAN_BUY_GLOVES
+		forecon_products += list(product)
+	return forecon_products
 
 /obj/structure/machinery/cm_vending/gear/commanding_officer/bug_hunt/get_listed_products(mob/user)
 	var/datum/equipment_preset/uscm_co/preset = GLOB.equipment_presets.gear_path_presets_list[/datum/equipment_preset/uscm_co]
@@ -223,7 +236,10 @@ GLOBAL_LIST_INIT(cm_vending_clothing_marine_bug_hunt, list(
 	headset_type = /obj/item/device/radio/headset/distress/forecon/bug_hunt
 
 /obj/structure/machinery/cm_vending/clothing/engi/bug_hunt/get_listed_products(mob/user)
-	return add_recon_armor(..(user))
+	var/static/list/products
+	if(!products)
+		products = add_recon_armor(..())
+	return products
 
 /obj/structure/machinery/cm_vending/clothing/proc/add_recon_armor(list/products)
 	products = products.Copy()
@@ -238,8 +254,11 @@ GLOBAL_LIST_INIT(cm_vending_clothing_marine_bug_hunt, list(
 	name = "\improper ColMarTech FORECON Vehicle Crewman Equipment Rack"
 
 /obj/structure/machinery/cm_vending/clothing/vehicle_crew/bug_hunt/get_listed_products(mob/user)
-	var/list/products = ..(user)
-	products = products.Copy()
+	var/static/list/products
+	if(products)
+		return products
+	var/list/crew_products = ..()
+	products = crew_products.Copy()
 	products.Insert(2, list(list("Crewman Uniform and Boots", 0, list(/obj/item/clothing/under/marine/officer/tanker, /obj/item/clothing/shoes/marine/knife), MARINE_CAN_BUY_UNIFORM, VENDOR_ITEM_MANDATORY)))
 	return products
 
@@ -250,7 +269,10 @@ GLOBAL_LIST_INIT(cm_vending_clothing_marine_bug_hunt, list(
 	headset_type = /obj/item/device/radio/headset/distress/forecon/bug_hunt
 
 /obj/structure/machinery/cm_vending/clothing/medic/bug_hunt/get_listed_products(mob/user)
-	return add_recon_armor(..(user))
+	var/static/list/products
+	if(!products)
+		products = add_recon_armor(..())
+	return products
 
 GLOBAL_LIST_INIT(cm_vending_clothing_tl_bug_hunt, list(
 		list("STANDARD EQUIPMENT (TAKE ALL)", 0, null, null, null),
@@ -394,7 +416,10 @@ GLOBAL_LIST_INIT(cm_vending_gear_tl_bug_hunt, list(
 	return GLOB.cm_vending_gear_tl_bug_hunt
 
 /obj/structure/machinery/cm_vending/clothing/commanding_officer/bug_hunt/get_listed_products(mob/user)
-	return forecon_uniforms(..(user))
+	var/static/list/products
+	if(!products)
+		products = forecon_uniforms(..())
+	return products
 
 /obj/structure/machinery/cm_vending/clothing/senior_officer/bug_hunt
 	gloves_type = /obj/item/clothing/gloves/marine/insulated/black
@@ -408,14 +433,19 @@ GLOBAL_LIST_INIT(cm_vending_gear_tl_bug_hunt, list(
 	gloves_type = /obj/item/clothing/gloves/marine/insulated/black
 
 /obj/structure/machinery/cm_vending/clothing/smartgun/bug_hunt/get_listed_products(mob/user)
-	var/list/products = deep_copy_list(..(user))
-	for(var/list/product as anything in products.Copy())
+	var/static/list/products
+	if(products)
+		return products
+	products = list()
+	for(var/list/product as anything in ..())
+		if(product[3] == /obj/item/clothing/head/cmcap/boonie)
+			continue
 		if(product[4] == MARINE_CAN_BUY_UNIFORM)
+			product = product.Copy()
 			product[1] = "Standard FORECON Apparel"
 			var/list/apparel = product[3]
-			apparel -= /obj/item/device/radio/headset/almayer/marine
-		else if(product[3] == /obj/item/clothing/head/cmcap/boonie)
-			products -= list(product)
+			product[3] = apparel - /obj/item/device/radio/headset/almayer/marine
+		products += list(product)
 	return products
 
 /obj/structure/machinery/cm_vending/gear/smartgun/bug_hunt
@@ -426,12 +456,13 @@ GLOBAL_LIST_INIT(cm_vending_gear_tl_bug_hunt, list(
 	name = "\improper ColMarTech FORECON Synthetic Equipment Rack"
 
 /obj/structure/machinery/cm_vending/clothing/synth/bug_hunt/get_listed_products(mob/user)
-	var/list/products = ..(user)
-	products = products.Copy()
-	for(var/list/product as anything in products)
-		if(product[3] == /obj/item/device/radio/headset/almayer/mcom/synth)
-			products -= list(product)
-			break
+	var/static/list/products
+	if(products)
+		return products
+	products = list()
+	for(var/list/product as anything in ..())
+		if(product[3] != /obj/item/device/radio/headset/almayer/mcom/synth)
+			products += list(product)
 	return products
 
 /obj/structure/machinery/cm_vending/gear/synth/bug_hunt

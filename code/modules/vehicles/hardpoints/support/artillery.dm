@@ -25,27 +25,15 @@
 		is_active = FALSE
 		return
 
-	var/atom/holder = owner
-	for(var/obj/item/hardpoint/holder/tank_turret/T in owner.hardpoints)
-		holder = T
-		break
-
+	var/obj/item/hardpoint/holder/tank_turret/turret = locate() in owner.hardpoints
 	user.client.change_view(view_buff, owner)
 	is_active = TRUE
+	offset_view(user.client, turret ? turret.dir : owner.dir)
 
-	switch(holder.dir)
-		if(NORTH)
-			user.client.set_pixel_x(0)
-			user.client.set_pixel_y(view_tile_offset * 32)
-		if(SOUTH)
-			user.client.set_pixel_x(0)
-			user.client.set_pixel_y(-1 * view_tile_offset * 32)
-		if(EAST)
-			user.client.set_pixel_x(view_tile_offset * 32)
-			user.client.set_pixel_y(0)
-		if(WEST)
-			user.client.set_pixel_x(-1 * view_tile_offset * 32)
-			user.client.set_pixel_y(0)
+/obj/item/hardpoint/support/artillery_module/proc/offset_view(client/gunner, direction)
+	var/offset = view_tile_offset * world.icon_size
+	gunner.set_pixel_x(direction == EAST ? offset : (direction == WEST ? -offset : 0))
+	gunner.set_pixel_y(direction == NORTH ? offset : (direction == SOUTH ? -offset : 0))
 
 /obj/item/hardpoint/support/artillery_module/deactivate()
 	if(!is_active)

@@ -821,6 +821,8 @@ GLOBAL_LIST_EMPTY(vending_products)
 	return platoon_products || get_listed_products(user)
 
 /obj/structure/machinery/cm_vending/proc/check_vend_space(mob/user, turf/output)
+	if(!output)
+		return FALSE
 	if(!(vend_flags & VEND_CLUTTER_PROTECTION) || length(output.contents) <= 25)
 		return TRUE
 	to_chat(user, SPAN_WARNING("The floor is too cluttered, make some space."))
@@ -1060,8 +1062,7 @@ GLOBAL_LIST_EMPTY(vending_products)
 		return ..()
 	if(!ishuman(user))
 		return FALSE
-	var/turf/output = get_appropriate_vend_turf(user)
-	if(!can_refill_box(user, output))
+	if(!can_refill_box(user, get_appropriate_vend_turf(user)))
 		return FALSE
 
 	var/obj/item/ammo_box/box = item
@@ -1076,9 +1077,12 @@ GLOBAL_LIST_EMPTY(vending_products)
 			matches.Insert(1, list(product)) // Use loose stock before emptying magazines.
 		matches[product] = pack_size
 
-	if(!box.start_vendor_refill(src, user, matches) || !can_refill_box(user, output))
+	var/space = box.start_vendor_refill(src, user, matches)
+	if(!space)
 		return TRUE
-	var/space = box.remaining_capacity()
+	var/turf/output = get_appropriate_vend_turf(user)
+	if(!can_refill_box(user, output))
+		return TRUE
 	for(var/list/product as anything in matches)
 		if(product[2] <= 0)
 			continue

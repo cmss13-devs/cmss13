@@ -3,20 +3,16 @@ import { useBackend } from 'tgui/backend';
 import { Box, Button, NoticeBox, Section, Stack } from 'tgui/components';
 import { Window } from 'tgui/layouts';
 
-type Target = {
-  name: string;
-  id: string;
-};
-
 type Data = {
   inflight: BooleanLike;
   ready: BooleanLike;
   first_drop: BooleanLike;
-  targets: Target[];
+  targets: Record<string, string>;
 };
 
 export const PersonnelDropPod = () => {
   const { act, data } = useBackend<Data>();
+  const targets = Object.entries(data.targets);
 
   return (
     <Window width={520} height={440}>
@@ -51,20 +47,20 @@ export const PersonnelDropPod = () => {
               laser to land on clear ground nearby.
             </Box>
           )}
-          {!!data.ready && !data.targets.length && (
+          {!!data.ready && !targets.length && (
             <NoticeBox>No groundside targets are available.</NoticeBox>
           )}
           <Stack vertical>
-            {data.targets.map((target) => (
-              <Stack.Item key={target.id}>
+            {targets.map(([id, name]) => (
+              <Stack.Item key={id}>
                 <Stack align="center">
-                  <Stack.Item grow>{target.name}</Stack.Item>
+                  <Stack.Item grow>{name}</Stack.Item>
                   <Stack.Item>
                     <Button.Confirm
                       icon="arrow-down"
                       color="good"
                       disabled={!data.ready}
-                      onClick={() => act('launch', { target: target.id })}
+                      onClick={() => act('launch', { target: id })}
                     >
                       Launch
                     </Button.Confirm>

@@ -1157,10 +1157,7 @@
 			return FALSE
 	else if(candidate.client.get_total_xeno_playtime() >= KING_PLAYTIME_HOURS && skip_playtime)
 		return FALSE // We do this under the assumption we tried it the other way already so don't ask twice
-	for(var/mob_name in hive.banished_ckeys)
-		if(hive.banished_ckeys[mob_name] == candidate.ckey)
-			return FALSE
-	return TRUE
+	return !hive.is_banished(candidate.ckey)
 
 /**
  * Returns TRUE if a valid candidate accepts a TGUI alert asking them to be King.
@@ -1267,9 +1264,10 @@
 			return
 
 	// Then observers
-	var/list/observer_list_copy = shuffle(get_alien_candidates(hive))
+	var/list/observers = get_alien_candidates(hive, sorted = FALSE)
+	shuffle_inplace(observers)
 
-	for(var/mob/candidate in observer_list_copy)
+	for(var/mob/dead/observer/candidate as anything in observers)
 		if(try_roll_candidate(hive, candidate, playtime_restricted = TRUE))
 			chosen_candidate = candidate.client
 			rolling_candidates = FALSE
@@ -1282,7 +1280,7 @@
 			rolling_candidates = FALSE
 			return
 
-	for(var/mob/candidate in observer_list_copy)
+	for(var/mob/dead/observer/candidate as anything in observers)
 		if(try_roll_candidate(hive, candidate, playtime_restricted = FALSE))
 			chosen_candidate = candidate.client
 			rolling_candidates = FALSE

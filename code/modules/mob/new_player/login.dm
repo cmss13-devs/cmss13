@@ -74,11 +74,16 @@
 	if(lobby_confirmation_message)
 		.["confirmation_delay"] = ceil(COOLDOWN_SECONDSLEFT(src, lobby_confirmation_cooldown))
 
-	if(istype(SSticker?.mode, /datum/game_mode/bug_hunt))
-		var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	var/datum/game_mode/bug_hunt/mode = SSticker?.mode
+	if(istype(mode))
 		.["human_faction"] = mode.human_faction
 		if(SSticker.current_state == GAME_STATE_PLAYING)
-			.["xeno_join_warning"] = mode.get_xeno_join_warning()
+			var/static/warning_tick
+			var/static/join_warning
+			if(warning_tick != world.time)
+				join_warning = mode.get_xeno_join_warning()
+				warning_tick = world.time
+			.["xeno_join_warning"] = join_warning
 	else if(!SSticker?.mode && GLOB.master_mode == GAMEMODE_BUG_HUNT)
 		.["human_faction"] = SSticker?.get_bug_hunt_platoon()
 	.["upp_enabled"] = GLOB.master_mode == /datum/game_mode/extended/faction_clash/cm_vs_upp::name
@@ -159,18 +164,17 @@
 					return FALSE
 
 			late_join_ui.faction = action == "late_join_upp" ? FACTION_UPP : FACTION_NEUTRAL
-			if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
-				var/datum/game_mode/bug_hunt/mode = SSticker.mode
-				if(mode.get_xeno_join_warning())
-					lobby_confirmation_message = list(
-						"The teams will be unbalanced.",
-						"Are you sure you want to join as a marine?",
-					)
-					var/const/confirm_delay = 3 SECONDS
-					COOLDOWN_START(src, lobby_confirmation_cooldown, confirm_delay)
-					addtimer(CALLBACK(ui, TYPE_PROC_REF(/datum/tgui, send_update)), confirm_delay, TIMER_UNIQUE|TIMER_OVERRIDE)
-					execute_on_confirm = CALLBACK(late_join_ui, TYPE_PROC_REF(/datum/late_join, tgui_interact), src)
-					return TRUE
+			var/datum/game_mode/bug_hunt/mode = SSticker.mode
+			if(istype(mode) && mode.get_xeno_join_warning())
+				lobby_confirmation_message = list(
+					"The teams will be unbalanced.",
+					"Are you sure you want to join the [mode.human_faction]?",
+				)
+				var/const/confirm_delay = 3 SECONDS
+				COOLDOWN_START(src, lobby_confirmation_cooldown, confirm_delay)
+				addtimer(CALLBACK(ui, TYPE_PROC_REF(/datum/tgui, send_update)), confirm_delay, TIMER_UNIQUE|TIMER_OVERRIDE)
+				execute_on_confirm = CALLBACK(late_join_ui, TYPE_PROC_REF(/datum/late_join, tgui_interact), src)
+				return TRUE
 			late_join_ui.tgui_interact(src)
 			return TRUE
 
@@ -267,11 +271,12 @@
 			return TRUE
 
 		if("confirm")
-			if(COOLDOWN_TIMELEFT(src, lobby_confirmation_cooldown))
+			if(!execute_on_confirm || COOLDOWN_TIMELEFT(src, lobby_confirmation_cooldown))
 				return FALSE
+			var/datum/callback/confirmed_action = execute_on_confirm
 			lobby_confirmation_message = null
-			execute_on_confirm?.Invoke()
 			execute_on_confirm = null
+			confirmed_action.Invoke()
 			return TRUE
 
 		if("unconfirm")

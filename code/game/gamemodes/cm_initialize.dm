@@ -89,6 +89,8 @@ Additional game mode variables.
 	//Role Authority set up.
 	/// List of role titles to override to different roles when starting game
 	var/list/role_mappings
+	var/human_faction
+	var/list/chain_of_command
 
 	/// Current amount of survivors by type
 	var/list/survivors_by_type_amounts = list()
@@ -695,10 +697,9 @@ Additional game mode variables.
 						to_chat(xeno_candidate, SPAN_WARNING("You must wait at least [XENO_JOIN_DEAD_LARVA_TIME / 600] minute\s before rejoining the game as a buried larva!"))
 						return FALSE
 
-				for(var/mob_name in picked_hive.banished_ckeys)
-					if(picked_hive.banished_ckeys[mob_name] == xeno_candidate.ckey)
-						to_chat(xeno_candidate, SPAN_WARNING("You are banished from \the [picked_hive], you may not rejoin unless the Queen re-admits you or dies."))
-						return FALSE
+				if(picked_hive.is_banished(xeno_candidate.ckey))
+					to_chat(xeno_candidate, SPAN_WARNING("You are banished from \the [picked_hive], you may not rejoin unless the Queen re-admits you or dies."))
+					return FALSE
 
 				if(isnewplayer(xeno_candidate))
 					var/mob/new_player/noob = xeno_candidate
@@ -747,14 +748,13 @@ Additional game mode variables.
 			return FALSE
 
 	if(istype(new_xeno) && xeno_candidate?.client)
+		if(new_xeno.hive.is_banished(xeno_candidate.ckey))
+			to_chat(xeno_candidate, SPAN_WARNING("You are banished from this hive. You may not rejoin unless the Queen re-admits you or dies."))
+			return FALSE
 		if(isnewplayer(xeno_candidate))
 			var/mob/new_player/noob = xeno_candidate
 			noob.close_spawn_windows()
 			noob.spawning = TRUE
-		for(var/mob_name in new_xeno.hive.banished_ckeys)
-			if(new_xeno.hive.banished_ckeys[mob_name] == xeno_candidate.ckey)
-				to_chat(xeno_candidate, SPAN_WARNING("You are banished from this hive, You may not rejoin unless the Queen re-admits you or dies."))
-				return FALSE
 		if(transfer_xeno(xeno_candidate, new_xeno))
 			return TRUE
 	to_chat(xeno_candidate, "JAS01: Something went wrong, tell a coder.")
@@ -1194,8 +1194,8 @@ Additional game mode variables.
 //===================================================\\
 
 //We do NOT want to initialize the gear before everyone is properly spawned in
-/datum/game_mode/proc/initialize_post_marine_gear_list(faction = FACTION_MARINE)
-	init_gear_scale(faction)
+/datum/game_mode/proc/initialize_post_marine_gear_list()
+	init_gear_scale()
 
 	//Set up attachment vendor contents related to Marine count
 	for(var/obj/structure/machinery/cm_vending/sorted/vendor as anything in GLOB.cm_vending_vendors)
@@ -1211,8 +1211,9 @@ Additional game mode variables.
 	GLOB.supply_controller.points += floor(GLOB.supply_controller.points_scale * gear_scale)
 
 ///Returns a multiplier to the amount of gear that is to be distributed roundstart, stored in [/datum/game_mode/var/gear_scale]
-/datum/game_mode/proc/init_gear_scale(faction)
+/datum/game_mode/proc/init_gear_scale()
 	//We take the number of marine players, deduced from other lists, and then get a scale multiplier from it, to be used in arbitrary manners to distribute equipment
+	var/faction = human_faction || FACTION_MARINE
 	var/marine_pop_size = 0
 	var/personnel_count = 0
 	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)

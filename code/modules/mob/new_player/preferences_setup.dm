@@ -284,11 +284,11 @@
 			return /datum/equipment_preset/uscm/engineer/bug_hunt/equipped
 		if(JOB_RECON_CREWMAN)
 			return /datum/equipment_preset/uscm/tank/bug_hunt/equipped
-		if(JOB_RECON_SMARTGUNNER)
+		if(JOB_FORECON_SMARTGUNNER)
 			return /datum/equipment_preset/uscm/sg/bug_hunt/equipped
-		if(JOB_RECON_RIFLEMAN)
+		if(JOB_FORECON_RIFLEMAN)
 			return /datum/equipment_preset/uscm/pfc/bug_hunt/equipped
-		if(JOB_RECON_SYNTHETIC)
+		if(JOB_FORECON_SYN)
 			return /datum/equipment_preset/synth/uscm/bug_hunt/equipped
 		// USCM JOBS
 		if(JOB_SQUAD_MARINE)

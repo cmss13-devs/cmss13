@@ -51,7 +51,7 @@
 	// The vendor builds boxes from loose stock and dispenses the rifles and incinerators empty.
 	var/obj/item/ammo_box/magazine/rifle_box = upp_platoon_catalog ? /obj/item/ammo_box/magazine/type71 : /obj/item/ammo_box/magazine
 	var/obj/item/ammo_box/magazine/mk1_box = upp_platoon_catalog ? /obj/item/ammo_box/magazine/type71 : /obj/item/ammo_box/magazine/mk1
-	var/obj/item/ammo_box/magazine/shotgun/shell_box = upp_platoon_catalog ? /obj/item/ammo_box/magazine/shotgun/upp : /obj/item/ammo_box/magazine/shotgun
+	var/datum/item_box_pairing/shell_box = GLOB.item_to_box_mapping.get_box_to_item_mapping(upp_platoon_catalog ? /obj/item/ammo_box/magazine/shotgun/upp : /obj/item/ammo_box/magazine/shotgun)
 	var/list/bgel_tank = list("M240 Incinerator Tank (B-Gel)", /obj/item/ammo_box/magazine/flamer/bgel::num_of_magazines, /obj/item/ammo_magazine/flamer_tank/gellied, VENDOR_ITEM_REGULAR)
 	for(var/list/product as anything in listed_products)
 		switch(product[3])
@@ -64,7 +64,7 @@
 			if(/obj/item/ammo_magazine/pistol)
 				product[2] += /obj/item/ammo_box/magazine/m4a3::num_of_magazines
 			if(/obj/item/ammo_magazine/shotgun/buckshot, /obj/item/ammo_magazine/shotgun/slugs)
-				product[2] += GLOB.item_to_box_mapping.get_box_to_item_mapping(shell_box).items_in_box
+				product[2] += shell_box.items_in_box
 			if(/obj/item/ammo_magazine/flamer_tank)
 				product[2] += /obj/item/ammo_box/magazine/flamer::num_of_magazines + 4
 				if(upp_platoon_catalog)

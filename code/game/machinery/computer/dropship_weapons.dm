@@ -84,8 +84,8 @@
 	. = ..()
 
 /obj/structure/machinery/computer/dropship_weapons/allowed(mob/user)
-	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
-		var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
 		return mode.can_use_dropship(user)
 	return ..()
 
@@ -265,7 +265,8 @@
 
 /obj/structure/machinery/computer/dropship_weapons/ui_status(mob/user, datum/ui_state/state)
 	. = ..()
-	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) && !allowed(user))
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode) && !mode.can_use_dropship(user))
 		return UI_CLOSE
 	if(inoperable())
 		return UI_CLOSE

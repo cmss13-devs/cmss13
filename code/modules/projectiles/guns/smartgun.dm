@@ -404,22 +404,20 @@
 		set_mouse_pointer(user)
 
 /obj/item/weapon/gun/smartgun/able_to_fire(mob/living/user)
-	. = ..()
-	if(.)
-		if(!ishuman(user))
-			return FALSE
-		var/mob/living/carbon/human/H = user
-		if(!skillcheckexplicit(user, SKILL_SPEC_WEAPONS, required_specialist_skill) && !skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL))
-			balloon_alert(user, "insufficient skills")
-			return FALSE
-		if(requires_harness)
-			if(!H.wear_suit || !(H.wear_suit.flags_inventory & SMARTGUN_HARNESS))
-				balloon_alert(user, "harness required")
-				return FALSE
-		if(cover_open)
-			to_chat(H, SPAN_WARNING("You can't fire \the [src] with the feed cover open! (alt-click to close)"))
-			balloon_alert(user, "cannot fire; feed cover open")
-			return FALSE
+	if(!..() || !ishuman(user))
+		return FALSE
+	var/mob/living/carbon/human/human = user
+	if(!skillcheckexplicit(user, SKILL_SPEC_WEAPONS, required_specialist_skill) && !skillcheckexplicit(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL))
+		balloon_alert(user, "insufficient skills")
+		return FALSE
+	if(requires_harness && !(human.wear_suit?.flags_inventory & SMARTGUN_HARNESS))
+		balloon_alert(user, "harness required")
+		return FALSE
+	if(cover_open)
+		to_chat(user, SPAN_WARNING("You can't fire \the [src] with the feed cover open! (alt-click to close)"))
+		balloon_alert(user, "cannot fire; feed cover open")
+		return FALSE
+	return TRUE
 
 /obj/item/weapon/gun/smartgun/unique_action(mob/user)
 	if(isobserver(usr) || isxeno(usr))
@@ -545,7 +543,8 @@
 	return FALSE
 
 /obj/item/weapon/gun/smartgun/proc/toggle_aim_assist(mob/user, silent)
-	if(!(/datum/action/item_action/smartgun/toggle_aim_assist in actions_types))
+	var/datum/action/item_action/smartgun/toggle_aim_assist/aim_assist_action = locate() in actions
+	if(!aim_assist_action)
 		return
 	if(!silent)
 		to_chat(user, "[icon2html(src, user)] You [aim_assist ? "<B>disable</b>" : "<B>enable</b>"] \the [src]'s aim assist.[aim_assist ? "" : " This substantially increases battery drain."]")
@@ -553,20 +552,8 @@
 		playsound(loc,'sound/machines/click.ogg', 25, 1)
 
 	aim_assist = !aim_assist
-
 	if(aim_assist)
-		enable_auto_aim(user)
-	else
-		disable_auto_aim(user)
-
-/obj/item/weapon/gun/smartgun/proc/enable_auto_aim(mob/user)
-	START_PROCESSING(SSobj, src)
-	var/datum/action/item_action/smartgun/toggle_aim_assist/aim_assist_action = locate(/datum/action/item_action/smartgun/toggle_aim_assist) in actions
-	aim_assist_action.update_icon()
-	recalculate_attachment_bonuses()
-
-/obj/item/weapon/gun/smartgun/proc/disable_auto_aim(mob/user)
-	var/datum/action/item_action/smartgun/toggle_aim_assist/aim_assist_action = locate(/datum/action/item_action/smartgun/toggle_aim_assist) in actions
+		START_PROCESSING(SSobj, src)
 	aim_assist_action.update_icon()
 	recalculate_attachment_bonuses()
 
@@ -1066,7 +1053,6 @@
 	name = "\improper RFVS37 smartgun"
 	desc = "The actual firearm in the 2-piece RFVS37 Smartgun System. This experimental variant is used by the Union of Progressive Peoples units."
 	desc_lore = "Seeing the successful use of the M56 and L56 by the UA and 3WE Militaries during military conflicts such as the Linna 349 campaign and the australia wars, the UPP SOF saw a need for a similar self aiming LMG for their own units, following extensive trials the NORCOMM RFVS-37 was chosen, fulfilling all of the SOF's criteria."
-	flags_gun_features = GUN_SPECIALIST|GUN_WIELDED_FIRING_ONLY
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/machineguns.dmi'
 	icon_state = "rfvs37"
 	item_state = "rfvs37"

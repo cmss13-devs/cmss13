@@ -471,7 +471,7 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 		return
 	var/list/available_squads = list()
 	var/datum/equipment_preset/job_preset = GLOB.equipment_presets.gear_path_presets_list[job.gear_preset]
-	for(var/datum/squad/squad in squads)
+	for(var/datum/squad/squad as anything in squads)
 		if(!squad.roundstart || !squad.usable || squad.name == "Root" || squad.faction != job_preset?.faction)
 			continue
 		var/squad_name = squad.equivalent_name || squad.name

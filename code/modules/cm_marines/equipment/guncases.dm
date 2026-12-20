@@ -88,16 +88,15 @@
 	desc = "A gun case containing the M41A pulse rifle MK1 loaded with AP rounds. It can only use proprietary MK1 magazines."
 	storage_slots = 3
 	can_hold = list(/obj/item/weapon/gun/rifle/m41aMK1, /obj/item/ammo_magazine/rifle/m41aMK1)
+	var/rifle_type = /obj/item/weapon/gun/rifle/m41aMK1/ap
 
 /obj/item/storage/box/guncase/m41aMK1AP/fill_preset_inventory()
-	new /obj/item/weapon/gun/rifle/m41aMK1/ap(src)
+	new rifle_type(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1/ap(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1/ap(src)
 
-/obj/item/storage/box/guncase/m41aMK1AP/forecon/fill_preset_inventory()
-	new /obj/item/weapon/gun/rifle/m41aMK1/forecon/ap(src)
-	new /obj/item/ammo_magazine/rifle/m41aMK1/ap(src)
-	new /obj/item/ammo_magazine/rifle/m41aMK1/ap(src)
+/obj/item/storage/box/guncase/m41aMK1AP/forecon
+	rifle_type = /obj/item/weapon/gun/rifle/m41aMK1/forecon/ap
 
 //------------
 //M85A1 grenade launcher

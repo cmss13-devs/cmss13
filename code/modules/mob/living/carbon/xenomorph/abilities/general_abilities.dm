@@ -35,6 +35,7 @@
 
 /datum/action/xeno_action/onclick/plant_weeds/predrop
 	ability_primacy = XENO_NOT_PRIMARY_ACTION
+	plasma_cost = 0
 
 /datum/action/xeno_action/onclick/autoweeding_toggle
 	ability_description = "Toggle automatic weed planting as you move."
@@ -154,6 +155,7 @@
 
 /datum/action/xeno_action/activable/secrete_resin/predrop
 	ability_primacy = XENO_TECH_SECRETE_RESIN
+	plasma_cost = 0
 
 //resin marker
 /datum/action/xeno_action/activable/info_marker
@@ -637,14 +639,32 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 /mob/living/carbon/xenomorph/proc/add_predrop_building()
 	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt) || SSobjectives.first_drop_complete || tier < 1 || tier > 3)
 		return
-	if(!get_action(src, /datum/action/xeno_action/onclick/plant_weeds))
+	var/has_weeds = FALSE
+	var/has_resin = FALSE
+	for(var/datum/action/xeno_action/action in actions)
+		if(istype(action, /datum/action/xeno_action/onclick/plant_weeds))
+			has_weeds = TRUE
+		else if(istype(action, /datum/action/xeno_action/activable/secrete_resin))
+			has_resin = TRUE
+		else
+			continue
+		action.plasma_cost = 0
+
+	if(!has_weeds)
 		give_action(src, /datum/action/xeno_action/onclick/plant_weeds/predrop)
-	if(!get_action(src, /datum/action/xeno_action/activable/secrete_resin))
+	if(!has_resin)
 		give_action(src, /datum/action/xeno_action/onclick/choose_resin/predrop)
 		give_action(src, /datum/action/xeno_action/activable/secrete_resin/predrop)
+
+/mob/living/carbon/xenomorph/proc/remove_predrop_building()
 	for(var/datum/action/xeno_action/action in actions)
-		if(istype(action, /datum/action/xeno_action/onclick/plant_weeds) || istype(action, /datum/action/xeno_action/activable/secrete_resin))
-			action.plasma_cost = 0
+		if(action.type == /datum/action/xeno_action/activable/secrete_resin/predrop)
+			QDEL_NULL_LIST(current_building_nodes)
+			qdel(action)
+		else if(action.type == /datum/action/xeno_action/onclick/plant_weeds/predrop || action.type == /datum/action/xeno_action/onclick/choose_resin/predrop)
+			qdel(action)
+		else if(istype(action, /datum/action/xeno_action/onclick/plant_weeds) || istype(action, /datum/action/xeno_action/activable/secrete_resin))
+			action.plasma_cost = initial(action.plasma_cost)
 
 
 /datum/action/xeno_action/onclick/toggle_seethrough

@@ -479,14 +479,16 @@
 /mob/living/carbon/xenomorph/queen/bug_hunt/dismount_ovipositor(instant_dismount)
 	return
 
-/mob/living/carbon/xenomorph/queen/bug_hunt/proc/on_first_landing()
+/mob/living/carbon/xenomorph/queen/bug_hunt/remove_predrop_building()
+	..()
 	QDEL_NULL_LIST(current_building_nodes)
 	set_resin_build_order(list(/datum/resin_construction/resin_turf/wall, /datum/resin_construction/resin_obj/door))
 	var/datum/action/xeno_action/onclick/choose_resin/choose_resin = locate() in actions
-	choose_resin.update_button_icon(selected_resin)
-	choose_resin.update_static_data(src)
+	choose_resin?.update_button_icon(selected_resin)
+	choose_resin?.update_static_data(src)
 	var/datum/action/xeno_action/activable/secrete_resin/remote/queen/projected_resin = locate() in actions
-	projected_resin.thick = FALSE
+	if(projected_resin)
+		projected_resin.thick = FALSE
 	qdel(get_action(src, /datum/action/xeno_action/activable/place_construction))
 
 /mob/living/carbon/xenomorph/queen/bug_hunt/can_build_resin(turf/build_turf, resin_type)
@@ -517,13 +519,14 @@
 	for(var/turf/tile as anything in build_area)
 		UnregisterSignal(tile, COMSIG_TURF_ENTERED)
 
-	if(build_blocked_by_human)
-		build_blocked_by_human = FALSE
-		if(alien_weeds && QDELETED(alien_weeds))
-			REMOVE_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
-			return SECRETE_RESIN_INTERRUPT
-		to_chat(src, SPAN_XENOWARNING("A tallhost moved too close to our construction!"))
-		return SECRETE_RESIN_FAIL
+	if(!build_blocked_by_human)
+		return .
+	build_blocked_by_human = FALSE
+	if(alien_weeds && QDELETED(alien_weeds))
+		REMOVE_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
+		return SECRETE_RESIN_INTERRUPT
+	to_chat(src, SPAN_XENOWARNING("A tallhost moved too close to our construction!"))
+	return SECRETE_RESIN_FAIL
 
 /mob/living/carbon/xenomorph/queen/bug_hunt/proc/on_build_area_entered(turf/source, mob/living/carbon/human/human)
 	SIGNAL_HANDLER
@@ -958,8 +961,9 @@
 	ovipositor = TRUE
 
 	// Change the existing nodes to be YELLOW.
-	for(var/obj/effect/alien/resin/building_node/build_node in current_building_nodes)
+	for(var/obj/effect/alien/resin/building_node/build_node as anything in current_building_nodes)
 		build_node.ovi_node = TRUE
+		QDEL_NULL_LIST(build_node.fill_spots)
 		build_node.create_node_image(src)
 
 	set_resin_build_order(GLOB.resin_build_order_ovipositor) // This needs to occur before we update the abilities so we can update the choose resin icon
@@ -1084,8 +1088,10 @@
 			minimap_action.action_activate()
 
 	// Adapt the nodes to be normal building nodes.
-	for(var/obj/effect/alien/resin/building_node/build_node in current_building_nodes)
+	for(var/obj/effect/alien/resin/building_node/build_node as anything in current_building_nodes)
 		build_node.ovi_node = FALSE
+		if(!build_node.temp_disable)
+			build_node.setup_fill_spots()
 		build_node.create_node_image(src)
 
 	SEND_SIGNAL(src, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR, instant_dismount)

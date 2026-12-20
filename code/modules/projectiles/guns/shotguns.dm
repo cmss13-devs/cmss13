@@ -1332,16 +1332,14 @@ can cause issues with ammo types getting mixed up during the burst.
 		/obj/item/attachable/stock/shotgun,
 	)
 	map_specific_decoration = TRUE
+	var/corp_label = /datum/element/corp_label/armat
 
 /obj/item/weapon/gun/shotgun/pump/Initialize(mapload, spawn_empty)
 	. = ..()
 	pump_delay = FIRE_DELAY_TIER_5*2
 	additional_fire_group_delay += pump_delay
 
-	if(istype(src, /obj/item/weapon/gun/shotgun/pump/dual_tube/cmb))
-		AddElement(/datum/element/corp_label/henjin_garcia)
-	else
-		AddElement(/datum/element/corp_label/armat)
+	AddElement(corp_label)
 
 /obj/item/weapon/gun/shotgun/pump/set_gun_attachment_offsets()
 	attachable_offset = list("muzzle_x" = 32, "muzzle_y" = 19,"rail_x" = 10, "rail_y" = 20, "under_x" = 20, "under_y" = 14, "stock_x" = 20, "stock_y" = 14)
@@ -1441,12 +1439,11 @@ can cause issues with ammo types getting mixed up during the burst.
 	starting_attachment_types = list(/obj/item/attachable/stock/type23/wood)
 	map_specific_decoration = FALSE
 	gauge = "8g"
+	corp_label = /datum/element/corp_label/norcomm
 
 /obj/item/weapon/gun/shotgun/pump/type23/Initialize(mapload, spawn_empty)
 	. = ..()
 	additional_fire_group_delay = FIRE_DELAY_TIER_9 // Keep the 1.75-second cooldown when switching shotguns.
-	RemoveElement(/datum/element/corp_label/armat)
-	AddElement(/datum/element/corp_label/norcomm)
 
 /obj/item/weapon/gun/shotgun/pump/type23/set_gun_attachment_offsets()
 	attachable_offset = list("rail_x" = 10, "rail_y" = 20, "under_x" = 20, "under_y" = 14, "stock_x" = 16, "stock_y" = 15)
@@ -1622,6 +1619,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	item_state = "hg3712"
 	fire_sound = 'sound/weapons/gun_shotgun_small.ogg'
 	current_mag = /obj/item/ammo_magazine/internal/shotgun/cmb
+	corp_label = /datum/element/corp_label/henjin_garcia
 	attachable_allowed = list(
 		/obj/item/attachable/reddot,
 		/obj/item/attachable/reflex,

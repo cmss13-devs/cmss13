@@ -40,8 +40,7 @@ SUBSYSTEM_DEF(minimaps)
 	var/list/update_targets = list()
 	///Nonassoc list of updaters we want to have their overlays reapplied
 	var/list/datum/minimap_updater/update_targets_unsorted = list()
-	///Assoc list of removal callbacks to invoke to remove images from the raw lists
-	var/list/datum/callback/removal_cbs = list()
+	var/list/marker_flags = list()
 	///list of holders for data relating to tracked zlevel and tracked atum
 	var/list/datum/minimap_updater/updaters_by_datum = list()
 	///assoc list of hash = image of images drawn by players
@@ -76,7 +75,7 @@ SUBSYSTEM_DEF(minimaps)
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/minimaps/stat_entry(msg)
-	msg = "Upd:[length(update_targets_unsorted)] Mark:[length(removal_cbs)]"
+	msg = "Upd:[length(update_targets_unsorted)] Mark:[length(images_by_source)]"
 	return ..()
 
 /datum/controller/subsystem/minimaps/Recover()
@@ -84,7 +83,7 @@ SUBSYSTEM_DEF(minimaps)
 	images_by_source = SSminimaps.images_by_source
 	update_targets = SSminimaps.update_targets
 	update_targets_unsorted = SSminimaps.update_targets_unsorted
-	removal_cbs = SSminimaps.removal_cbs
+	marker_flags = SSminimaps.marker_flags
 	updaters_by_datum = SSminimaps.updaters_by_datum
 	drawn_images = SSminimaps.drawn_images
 	fire_support_warnings = SSminimaps.fire_support_warnings
@@ -422,17 +421,9 @@ SUBSYSTEM_DEF(minimaps)
 		LAZYREMOVE(update_targets[key], holder)
 	update_targets_unsorted -= holder
 
-/**
- * Holder datum for a zlevels data, concerning the overlays and the drawn level itself
- * The individual image trackers have a raw and a normal list
- * raw lists just store the images, while the normal ones are assoc list of [tracked_atom] = image
- * the raw lists are to speed up the Fire() of the subsystem so we don't have to filter through
- */
 /datum/hud_displays
 	///Actual icon of the drawn zlevel with all of its atoms
 	var/icon/hud_image
-	///Assoc list of updating images; list("[flag]" = list([source] = blip)
-	var/list/images_assoc = list()
 	///Raw list containing updating images by flag; list("[flag]" = list(blip))
 	var/list/images_raw = list()
 	///drawing image of the map
@@ -455,9 +446,7 @@ SUBSYSTEM_DEF(minimaps)
 /datum/hud_displays/New()
 	..()
 	for(var/flag in GLOB.all_minimap_flags)
-		images_assoc["[flag]"] = list()
 		images_raw["[flag]"] = list()
-		images_assoc["[flag]label"] = list()
 		images_raw["[flag]label"] = list()
 
 /**
@@ -491,8 +480,6 @@ SUBSYSTEM_DEF(minimaps)
 	if(!hud_flags || !blip)
 		CRASH("Invalid marker added to subsystem")
 
-	// Legacy behavior: track mobs one level in
-	var/turf/target_turf = get_turf(target)
 	var/z = target.z
 	if(ismob(target) && !z && target.loc)
 		z = target.loc.z
@@ -510,22 +497,25 @@ SUBSYSTEM_DEF(minimaps)
 		RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(remove_earlyadd), override = TRUE) //Override required for late z-level loading to prevent hard dels where an atom is initiated during z load, but is qdel'd before it finishes
 		return
 
+	var/turf/target_turf = get_turf(target)
 	blip.pixel_x = MINIMAP_PIXEL_FROM_WORLD(target_turf.x) + minimap.x_offset + image_x
 	blip.pixel_y = MINIMAP_PIXEL_FROM_WORLD(target_turf.y) + minimap.y_offset + image_y
 
 	images_by_source[target] = blip
-	for(var/flag in bitfield2list(hud_flags))
-		if(is_label)
-			flag = "[flag]label"
-		minimap.images_assoc["[flag]"][target] = blip
-		minimap.images_raw["[flag]"] += blip
-		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]"])
+	var/list/flags = bitfield2list(hud_flags)
+	marker_flags[target] = flags
+	for(var/i in 1 to length(flags))
+		var/flag = is_label ? "[flags[i]]label" : "[flags[i]]"
+		flags[i] = flag
+		minimap.images_raw[flag] += blip
+		for(var/datum/minimap_updater/updater as anything in update_targets[flag])
 			if(target_turf.z == updater.ztarget)
 				updater.raw_blips += blip
 	if(ismovableatom(target))
 		RegisterSignal(target, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
 		blip.RegisterSignal(target, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
-	removal_cbs[target] = CALLBACK(src, PROC_REF(removeimage), blip, target, hud_flags)
+		if(ismovableatom(target.loc))
+			blip.RegisterSignal(target.loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
 	RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(remove_marker), override = TRUE) //override for atoms that were on a late loaded z-level, overrides the remove_earlyadd above
 
 ///Removes the object from the earlyadds list, in case it was qdel'd before the z-level was fully loaded
@@ -542,28 +532,6 @@ SUBSYSTEM_DEF(minimaps)
 		UnregisterSignal(source, COMSIG_PARENT_QDELETING)
 		return
 
-/**
- * removes an image from raw tracked lists, invoked by callback
- */
-/datum/controller/subsystem/minimaps/proc/removeimage(image/blip, atom/target, hud_flags)
-	var/turf/target_turf = get_turf(target)
-	for(var/flag in bitfield2list(hud_flags))
-		minimaps_by_z["[target_turf.z]"].images_raw["[flag]"] -= blip
-		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]"])
-			if(updater.ztarget == target_turf.z)
-				updater.raw_blips -= blip
-		minimaps_by_z["[target_turf.z]"].images_raw["[flag]label"] -= blip
-		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]label"])
-			if(updater.ztarget == target_turf.z)
-				updater.raw_blips -= blip
-	blip.UnregisterSignal(target, COMSIG_MOVABLE_MOVED)
-	removal_cbs -= target
-
-/**
- * Called on zlevel change of a blip-atom so we can update the image lists as needed
- *
- * TODO gross amount of assoc usage and unneeded ALL FLAGS iteration
- */
 /datum/controller/subsystem/minimaps/proc/on_z_change(atom/movable/source, oldz, newz)
 	SIGNAL_HANDLER
 
@@ -571,91 +539,67 @@ SUBSYSTEM_DEF(minimaps)
 	if(!blip)
 		CRASH("Blip for [source] is lost (transition from [oldz] to [newz])!")
 
-	if(ismovableatom(source.loc))
-		blip.UnregisterSignal(source.loc, COMSIG_MOVABLE_MOVED)
 	blip.minimap_on_move(source)
 
 	var/datum/hud_displays/new_z_map = minimaps_by_z["[newz]"]
 	var/datum/hud_displays/old_z_map = minimaps_by_z["[oldz]"]
 
-	// Assumption: Never would a label be attached to a moveable atom
-	for(var/flag in GLOB.all_minimap_flags)
-		if(!old_z_map?.images_assoc["[flag]"][source])
-			continue
-
-		// todo maybe make update_targets also sort by zlevel?
-		for(var/datum/minimap_updater/updater as anything in update_targets["[flag]"])
+	for(var/flag in marker_flags[source])
+		for(var/datum/minimap_updater/updater as anything in update_targets[flag])
 			if(updater.ztarget == oldz)
 				updater.raw_blips -= blip
 			else if(updater.ztarget == newz)
 				updater.raw_blips += blip
 
+		if(old_z_map)
+			old_z_map.images_raw[flag] -= blip
 		if(new_z_map)
-			new_z_map.images_assoc["[flag]"][source] = blip
-			new_z_map.images_raw["[flag]"] += blip
-		old_z_map.images_assoc["[flag]"] -= source
-		old_z_map.images_raw["[flag]"] -= blip
+			new_z_map.images_raw[flag] += blip
 
-/**
- * Updates overlay position on the map when a atom moves, even when inside another atom (1 depth)
- */
 /image/proc/minimap_on_move(atom/movable/source, oldloc)
 	SIGNAL_HANDLER
 
-	if(oldloc && !isturf(oldloc))
+	if(ismovableatom(oldloc))
 		UnregisterSignal(oldloc, COMSIG_MOVABLE_MOVED)
 
-	if(source.z)
-		// Typical handling
-		var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[source.z]"]
+	if(!source.z)
+		if(!ismovableatom(source.loc))
+			return
+		if(SSminimaps.images_by_source[source] == src)
+			RegisterSignal(source.loc, COMSIG_MOVABLE_MOVED, PROC_REF(minimap_on_move), override = TRUE)
+		source = source.loc
+	var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[source.z]"]
+	if(minimap)
 		pixel_x = MINIMAP_PIXEL_FROM_WORLD(source.x) + minimap.x_offset
 		pixel_y = MINIMAP_PIXEL_FROM_WORLD(source.y) + minimap.y_offset
-		return
-
-	// Inside some other atom handling
-	var/atom/movable/movable_loc = source.loc
-	RegisterSignal(movable_loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
-	var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[movable_loc.z]"]
-	if(minimap)
-		pixel_x = MINIMAP_PIXEL_FROM_WORLD(movable_loc.x) + minimap.x_offset
-		pixel_y = MINIMAP_PIXEL_FROM_WORLD(movable_loc.y) + minimap.y_offset
 
 /**
  * Removes an atom and it's blip from the subsystem
  */
 /datum/controller/subsystem/minimaps/proc/remove_marker(atom/source)
 	SIGNAL_HANDLER
-	if(!removal_cbs[source]) //already removed
+	var/image/blip = images_by_source[source]
+	if(!blip)
 		return
 	UnregisterSignal(source, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_Z_CHANGED))
-	var/turf/source_turf = get_turf(source)
-	var/datum/hud_displays/minimap = minimaps_by_z["[source_turf.z]"]
+	blip.UnregisterSignal(source, COMSIG_MOVABLE_MOVED)
 	if(ismovableatom(source.loc))
-		images_by_source[source].UnregisterSignal(source.loc, COMSIG_MOVABLE_MOVED)
-	for(var/flag in GLOB.all_minimap_flags)
-		minimap.images_assoc["[flag]"] -= source
-		minimap.images_assoc["[flag]label"] -= source
+		blip.UnregisterSignal(source.loc, COMSIG_MOVABLE_MOVED)
+	var/turf/source_turf = get_turf(source)
+	var/datum/hud_displays/minimap = minimaps_by_z["[source_turf?.z]"]
+	for(var/flag in marker_flags[source])
+		if(minimap)
+			minimap.images_raw[flag] -= blip
+		else if(!source_turf)
+			// Moving to nullspace does not signal a z-level change.
+			for(var/z in minimaps_by_z)
+				var/datum/hud_displays/old_map = minimaps_by_z[z]
+				old_map.images_raw[flag] -= blip
+		for(var/datum/minimap_updater/updater as anything in update_targets[flag])
+			if(!source_turf || updater.ztarget == source_turf.z)
+				updater.raw_blips -= blip
+	marker_flags -= source
 	images_by_source -= source
-	removal_cbs[source].Invoke()
-	removal_cbs -= source
-
-/// Checks if the source has a marker already set
-/datum/controller/subsystem/minimaps/proc/has_marker(atom/source)
-	var/turf/turf_gotten = get_turf(source)
-
-	if(!turf_gotten)
-		return
-
-	var/z_level = turf_gotten.z
-
-	if(minimaps_by_z["[z_level]"])
-		for(var/flag in GLOB.all_minimap_flags)
-			if(source in minimaps_by_z["[z_level]"].images_assoc["[flag]"])
-				return TRUE
-			if(source in minimaps_by_z["[z_level]"].images_assoc["[flag]label"])
-				return TRUE
-
-	return FALSE
 
 /**
  * Fetches a /atom/movable/screen/minimap instance or creates one if none exists

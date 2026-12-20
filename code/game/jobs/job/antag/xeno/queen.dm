@@ -1,12 +1,16 @@
 /datum/job/antag/xenos/queen
 	title = JOB_XENOMORPH_QUEEN
-	gamemode_display_titles = list(GAMEMODE_BUG_HUNT = "Queen (Perma Ovi / Off-map)")
 	role_ban_alternative = "Queen"
 	supervisors = "Queen Mother"
 	selection_class = "job_xeno_queen"
 	total_positions = 1
 	spawn_positions = 1
 	scaled = FALSE
+
+/datum/job/antag/xenos/queen/get_display_title()
+	if(GLOB.master_mode == GAMEMODE_BUG_HUNT)
+		return "Queen (Perma Ovi / Off-map)"
+	return ..()
 
 /datum/job/antag/xenos/queen/set_spawn_positions(count)
 	spawn_positions = initial(spawn_positions)

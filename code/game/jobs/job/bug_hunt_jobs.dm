@@ -13,17 +13,14 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 
 // The lobby needs the preset before the round's jobs have been configured.
 /datum/job/proc/get_bug_hunt_upp_preset()
-	var/faction
 	if(SSticker.mode && SSticker.current_state >= GAME_STATE_PLAYING)
-		var/datum/game_mode/bug_hunt/mode = SSticker.mode
-		if(!istype(mode))
+		if(SSticker.mode.human_faction != FACTION_UPP)
 			return
-		faction = mode.human_faction
-	else if(GLOB.master_mode == GAMEMODE_BUG_HUNT)
-		faction = SSticker.get_bug_hunt_platoon()
-	if(faction == FACTION_UPP)
-		var/list/mappings = GLOB.gamemode_role_mappings[GAMEMODE_BUG_HUNT]
-		return GLOB.equipment_presets.gear_path_presets_list[GLOB.bug_hunt_upp_presets[mappings[type] || title]]
+	else if(GLOB.master_mode != GAMEMODE_BUG_HUNT || SSticker.get_bug_hunt_platoon() != FACTION_UPP)
+		return
+	var/list/mappings = GLOB.gamemode_role_mappings[GAMEMODE_BUG_HUNT]
+	var/preset = GLOB.bug_hunt_upp_presets[mappings[type] || title]
+	return GLOB.equipment_presets.gear_path_presets_list[preset]
 
 /datum/job/proc/get_bug_hunt_upp_briefing(role)
 	switch(role)
@@ -47,9 +44,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 /datum/job/command/commander/bug_hunt
 	title = JOB_PLATOON_COMMANDER
 	role_ban_alternative = JOB_CO
-	total_positions = 1
-	spawn_positions = 1
-	flags_startup_parameters = ROLE_ADD_TO_DEFAULT|ROLE_ADMIN_NOTIFY|ROLE_WHITELISTED|ROLE_ADD_TO_SQUAD
+	flags_startup_parameters = parent_type::flags_startup_parameters|ROLE_ADD_TO_SQUAD
 	gear_preset = /datum/equipment_preset/uscm_co/bug_hunt
 
 /datum/job/command/commander/bug_hunt/get_whitelist_status(client/player)
@@ -58,9 +53,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 /datum/job/command/executive/bug_hunt
 	title = JOB_OPERATIONS_OFFICER
 	role_ban_alternative = JOB_XO
-	total_positions = 1
-	spawn_positions = 1
-	flags_startup_parameters = ROLE_ADD_TO_DEFAULT|ROLE_ADMIN_NOTIFY|ROLE_ADD_TO_SQUAD
+	flags_startup_parameters = parent_type::flags_startup_parameters|ROLE_ADD_TO_SQUAD
 	gear_preset = /datum/equipment_preset/uscm_ship/xo/bug_hunt
 	supervisors = "the platoon commander"
 
@@ -115,7 +108,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 	total_positions = 1
 	spawn_positions = 1
 	scaled = FALSE
-	flags_startup_parameters = ROLE_ADD_TO_DEFAULT|ROLE_ADD_TO_SQUAD
+	flags_startup_parameters = parent_type::flags_startup_parameters|ROLE_ADD_TO_SQUAD
 	gear_preset = /datum/equipment_preset/uscm/tank/bug_hunt
 	supervisors = "the platoon commander and operations officer"
 
@@ -123,7 +116,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 	return latejoin ? total_positions : spawn_positions
 
 /datum/job/marine/smartgunner/bug_hunt
-	title = JOB_RECON_SMARTGUNNER
+	title = JOB_FORECON_SMARTGUNNER
 	role_ban_alternative = JOB_SQUAD_SMARTGUN
 	total_positions = 2
 	spawn_positions = 2
@@ -135,7 +128,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 	return latejoin ? total_positions : spawn_positions
 
 /datum/job/marine/standard/bug_hunt
-	title = JOB_RECON_RIFLEMAN
+	title = JOB_FORECON_RIFLEMAN
 	role_ban_alternative = JOB_SQUAD_MARINE
 	gear_preset = /datum/equipment_preset/uscm/pfc/bug_hunt
 	supervisors = "the platoon sergeant and your section leader"
@@ -144,12 +137,11 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 	return
 
 /datum/job/civilian/synthetic/bug_hunt
-	title = JOB_RECON_SYNTHETIC
+	title = JOB_FORECON_SYN
 	role_ban_alternative = JOB_SYNTH
 	total_positions = 1
-	spawn_positions = 1
 	scaled = FALSE
-	flags_startup_parameters = ROLE_ADD_TO_DEFAULT|ROLE_ADMIN_NOTIFY|ROLE_WHITELISTED|ROLE_CUSTOM_SPAWN|ROLE_ADD_TO_SQUAD
+	flags_startup_parameters = parent_type::flags_startup_parameters|ROLE_ADD_TO_SQUAD
 	gear_preset = /datum/equipment_preset/synth/uscm/bug_hunt/equipped
 	supervisors = "the platoon commander and operations officer"
 
@@ -160,17 +152,20 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 	return latejoin ? total_positions : spawn_positions
 
 /datum/game_mode/bug_hunt/proc/setup_platoon_roster()
-	for(var/job_path in role_mappings)
+	var/is_upp = human_faction == FACTION_UPP
+	var/list/recon_roles = list()
+	for(var/job_path, role in role_mappings)
 		var/datum/job/job = GLOB.RoleAuthority.roles_by_path[job_path]
 		job.gear_preset = initial(job.gear_preset)
-		job.disp_title = initial(job.disp_title) || job.title
-		if(human_faction != FACTION_UPP)
-			continue
-		var/datum/equipment_preset/marine_preset = GLOB.equipment_presets.gear_path_presets_list[job.gear_preset]
-		job.gear_preset = GLOB.bug_hunt_upp_presets[role_mappings[job_path]]
-		var/datum/equipment_preset/upp_preset = GLOB.equipment_presets.gear_path_presets_list[job.gear_preset]
-		job.disp_title = upp_preset.manifest_title
-		upp_preset.access = upp_preset.access|marine_preset.access
+		if(is_upp)
+			var/preset_type = GLOB.bug_hunt_upp_presets[role]
+			var/datum/equipment_preset/upp_preset = GLOB.equipment_presets.gear_path_presets_list[preset_type]
+			upp_preset.access |= job.get_access()
+			job.gear_preset = preset_type
+			job.disp_title = upp_preset.manifest_title
+		else
+			job.disp_title = initial(job.disp_title) || job.title
+		recon_roles += job.disp_title
 
 	for(var/datum/squad/squad as anything in GLOB.RoleAuthority.squads)
 		if(squad.faction != FACTION_MARINE && squad.faction != FACTION_UPP)
@@ -178,16 +173,17 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 		squad.lock_squad(TRUE)
 		squad.roundstart = FALSE
 	var/datum/squad/recon = GLOB.RoleAuthority.squads_by_type[/datum/squad/marine/alpha]
-	var/datum/squad/presentation = GLOB.RoleAuthority.squads_by_type[human_faction == FACTION_UPP ? /datum/squad/upp/one : /datum/squad/marine/forecon]
+	var/datum/squad/presentation = is_upp ? /datum/squad/upp/one : /datum/squad/marine/forecon
 	recon.name = "Recon"
+	GLOB.crew_manifest.departments[recon.name] = recon_roles
 	recon.faction = human_faction
 	recon.prepend_squad_name_to_assignment = FALSE
-	recon.radio_freq = human_faction == FACTION_UPP ? UPP_FREQ : SOF_FREQ
-	recon.equipment_color = human_faction == FACTION_UPP ? "#3D6F43" : initial(presentation.equipment_color)
+	recon.radio_freq = is_upp ? UPP_FREQ : SOF_FREQ
+	recon.equipment_color = is_upp ? "#3D6F43" : initial(presentation.equipment_color)
 	recon.chat_color = initial(presentation.chat_color)
 	recon.minimap_color = initial(presentation.minimap_color)
 	recon.background_icon = initial(presentation.background_icon)
 	recon.omni_squad_vendor = TRUE
-	recon.roles_cap[JOB_SQUAD_SMARTGUN] = 2
+	recon.roles_cap[JOB_SQUAD_SMARTGUN] = /datum/job/marine/smartgunner/bug_hunt::total_positions
 	recon.roundstart = TRUE
 	recon.engage_squad(TRUE)

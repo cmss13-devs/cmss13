@@ -488,22 +488,18 @@
 /obj/item/storage/box/kit/m41aMK1_kit
 	name = "\improper M41A Mk1 Rifle Kit"
 	pro_case_overlay = "pursuit"
+	var/rifle_type = /obj/item/weapon/gun/rifle/m41aMK1
 
 /obj/item/storage/box/kit/m41aMK1_kit/fill_preset_inventory()
-	new /obj/item/weapon/gun/rifle/m41aMK1(src)
+	new rifle_type(src)
 	new /obj/item/attachable/attached_gun/shotgun(src)
 	new /obj/item/attachable/suppressor(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1/ap(src)
 
-/obj/item/storage/box/kit/m41aMK1_kit/forecon/fill_preset_inventory()
-	new /obj/item/weapon/gun/rifle/m41aMK1/forecon(src)
-	new /obj/item/attachable/attached_gun/shotgun(src)
-	new /obj/item/attachable/suppressor(src)
-	new /obj/item/ammo_magazine/rifle/m41aMK1(src)
-	new /obj/item/ammo_magazine/rifle/m41aMK1(src)
-	new /obj/item/ammo_magazine/rifle/m41aMK1/ap(src)
+/obj/item/storage/box/kit/m41aMK1_kit/forecon
+	rifle_type = /obj/item/weapon/gun/rifle/m41aMK1/forecon
 
 /obj/item/storage/box/kit/heavy_support
 	name = "\improper Forward HPR Shield Kit"

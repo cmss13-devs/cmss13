@@ -8,7 +8,6 @@
 
 	camera_model = "ZSL-68"
 	vehicle_faction = FACTION_UPP
-	techpod_faction_requirement = FACTION_UPP
 	minimap_flags = MINIMAP_FLAG_UPP
 	vehicle_light_range = 7
 
@@ -54,19 +53,15 @@
 	to_chat(user, SPAN_NOTICE("You control both the vehicle and its weapons. Alt-click to turn the turret. Use Change Active Hardpoint to select a weapon, then click to fire."))
 
 /obj/vehicle/multitile/apc/command/movierecon/upp/crew_mousedown(datum/source, atom/object, turf/location, control, params)
-	SIGNAL_HANDLER
 	var/list/modifiers = params2list(params)
 	if(!modifiers[ALT_CLICK] || !modifiers[LEFT_CLICK] || modifiers[SHIFT_CLICK] || modifiers[CTRL_CLICK])
 		return ..()
 
-	if(source == seats[VEHICLE_DRIVER] && location?.z == z)
-		INVOKE_ASYNC(src, PROC_REF(aim_turret), source, get_cardinal_dir(src, location))
-	return COMSIG_MOB_CLICK_HANDLED
+	if(source != seats[VEHICLE_DRIVER] || location?.z != z)
+		return COMSIG_MOB_CLICK_HANDLED
 
-/obj/vehicle/multitile/apc/command/movierecon/upp/proc/aim_turret(mob/user, direction)
 	var/obj/item/hardpoint/holder/tank_turret/turret = locate() in hardpoints
-	if(!turret || !direction || direction == turret.dir)
-		return
-
-	turret.user_rotation(user, turning_angle(turret.dir, direction))
-	update_icon()
+	var/direction = get_cardinal_dir(src, location)
+	if(turret && direction && direction != turret.dir)
+		INVOKE_ASYNC(turret, TYPE_PROC_REF(/obj/item/hardpoint/holder/tank_turret, user_rotation), source, turning_angle(turret.dir, direction))
+	return COMSIG_MOB_CLICK_HANDLED

@@ -1113,6 +1113,16 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		if("Cancel")
 			return
 
+/mob/dead/observer/proc/is_alien_candidate(datum/hive_status/hive)
+	if(!(client?.prefs?.be_special & BE_ALIEN) || client.inactivity > XENO_JOIN_AFK_TIME_LIMIT)
+		return FALSE
+	var/mob/living/carbon/human/body = mind?.original
+	if(istype(body) && body.check_tod() && body.is_revivable())
+		return FALSE
+	if(admin_larva_protection && check_client_rights(client, R_MOD, FALSE))
+		return FALSE
+	return !hive?.is_banished(ckey)
+
 /mob/dead/observer/proc/check_xeno_respawn_delay(respawn_delay = SSticker.mode.get_xeno_respawn_delay(), silent = FALSE, allow_admin_bypass = TRUE)
 	var/time_left = timeofdeath + respawn_delay - world.time
 	if(time_left <= 0 || bypass_time_of_death_checks || (allow_admin_bypass && check_client_rights(client, R_ADMIN, FALSE)))

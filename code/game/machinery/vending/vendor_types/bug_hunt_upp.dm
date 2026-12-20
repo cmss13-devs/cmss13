@@ -70,7 +70,6 @@
 		if(/obj/structure/machinery/cm_vending/sorted/uniform_supply/squad_prep/bug_hunt)
 			name = "\improper UnionAraratCorp Surplus Uniform Vendor"
 			desc = "A supply rack of spare UPP uniforms and field equipment."
-			upp_platoon_catalog = GLOBAL_PROC_REF(bug_hunt_upp_uniforms)
 		else
 			return
 	vendor_theme = VENDOR_THEME_UPP

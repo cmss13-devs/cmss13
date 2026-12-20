@@ -3,50 +3,15 @@
 		return bug_hunt_upp_command_gear()
 	if(type == /obj/structure/machinery/cm_vending/clothing/commanding_officer/bug_hunt)
 		return bug_hunt_upp_command_clothing()
-	var/list/products
-	if(type == /obj/structure/machinery/cm_vending/clothing/senior_officer/bug_hunt)
-		products = deep_copy_list(GLOB.cm_vending_clothing_xo)
-		for(var/list/ops_product as anything in products.Copy())
-			if(ops_product[4] == MARINE_CAN_BUY_SECONDARY || ops_product[1] == "PERSONAL WEAPON (CHOOSE 1)" || ops_product[1] == "Formal Uniform")
-				products -= list(ops_product)
-				continue
-			var/original_type = ops_product[3]
-			switch(original_type)
-				if(/obj/item/clothing/head/marine/peaked/service)
-					ops_product[1] = "UL3 Armored UPP Peaked Cap"
-					ops_product[3] = /obj/item/clothing/head/uppcap/peaked
-					products.Insert(products.Find(ops_product) + 1, list(list("UPP Officer Beret", 0, /obj/item/clothing/head/ivanberet, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_REGULAR)))
-					continue
-				if(/obj/item/storage/belt/gun/utility/full)
-					ops_product[3] = /obj/item/storage/belt/utility/full
-				if(/obj/item/storage/belt/security/MP/full)
-					ops_product[3] = /obj/item/storage/belt/security/MP/UPP/full
-				if(/obj/item/storage/belt/marine)
-					products.Insert(products.Find(ops_product) + 1, list(list("Type 47 Pistol Holster Rig (Empty)", 0, /obj/item/storage/belt/gun/type47, MARINE_CAN_BUY_BELT, VENDOR_ITEM_REGULAR)))
-				if(/obj/item/clothing/accessory/patch/falcon)
-					ops_product[3] = /obj/item/clothing/accessory/patch/upp/airborne
-				if(/obj/item/clothing/accessory/patch/falconalt)
-					ops_product[3] = /obj/item/clothing/accessory/patch/upp/naval
-				if(/obj/item/clothing/accessory/patch/uscmlarge, /obj/item/clothing/accessory/patch/uscmpatch)
-					ops_product[1] = "UPP Patch (Right Shoulder)"
-					ops_product[3] = /obj/item/clothing/accessory/patch/upp
-					continue
-				if(/obj/item/clothing/accessory/patch/ua, /obj/item/clothing/accessory/patch/uasquare)
-					ops_product[1] = "UPP Patch (Left Shoulder)"
-					ops_product[3] = /obj/item/clothing/accessory/patch/upp/alt
-					continue
-			if(ops_product[3] != original_type)
-				var/atom/replacement = ops_product[3]
-				ops_product[1] = initial(replacement.name)
-	else
-		products = deep_copy_list(get_listed_products())
+	var/list/products = type == /obj/structure/machinery/cm_vending/clothing/senior_officer/bug_hunt ? bug_hunt_upp_operations_clothing() : get_listed_products()
 
 	var/list/converted = list()
 	var/list/seen = list()
 	var/list/category
 	var/crew_rack = type == /obj/structure/machinery/cm_vending/clothing/vehicle_crew/bug_hunt
 	var/machinegunner_clothing = type == /obj/structure/machinery/cm_vending/clothing/smartgun/bug_hunt
-	for(var/list/product as anything in products)
+	for(var/list/source as anything in products)
+		var/list/product = source.Copy()
 		if(!product[3])
 			if(product[1] == "SMARTGUN SET (MANDATORY)")
 				product[1] = "MACHINEGUN SET (CHOOSE 1)"
@@ -136,8 +101,8 @@
 				product[1] = "Type 71 Rifle Kit"
 		if(ispath(product[3]))
 			var/key = "[product[3]]:[product[4]]"
-			if(key in seen)
-				var/list/previous = seen[key]
+			var/list/previous = seen[key]
+			if(previous)
 				previous[2] = min(previous[2], product[2])
 				continue
 			seen[key] = product
@@ -263,17 +228,57 @@
 		list("Suppressor", 15, /obj/item/attachable/suppressor, null, VENDOR_ITEM_REGULAR),
 	)
 
+/proc/bug_hunt_upp_operations_clothing()
+	var/list/products = list()
+	for(var/list/product as anything in GLOB.cm_vending_clothing_xo)
+		if(product[4] == MARINE_CAN_BUY_SECONDARY || product[1] == "PERSONAL WEAPON (CHOOSE 1)" || product[1] == "Formal Uniform")
+			continue
+		var/atom/replacement
+		var/label
+		switch(product[3])
+			if(/obj/item/clothing/head/marine/peaked/service)
+				replacement = /obj/item/clothing/head/uppcap/peaked
+				label = "UL3 Armored UPP Peaked Cap"
+			if(/obj/item/storage/belt/gun/utility/full)
+				replacement = /obj/item/storage/belt/utility/full
+			if(/obj/item/storage/belt/security/MP/full)
+				replacement = /obj/item/storage/belt/security/MP/UPP/full
+			if(/obj/item/storage/belt/marine)
+				products += list(product, list("Type 47 Pistol Holster Rig (Empty)", 0, /obj/item/storage/belt/gun/type47, MARINE_CAN_BUY_BELT, VENDOR_ITEM_REGULAR))
+				continue
+			if(/obj/item/clothing/accessory/patch/falconalt)
+				replacement = /obj/item/clothing/accessory/patch/upp/naval
+			if(/obj/item/clothing/accessory/patch/uscmlarge, /obj/item/clothing/accessory/patch/uscmpatch)
+				replacement = /obj/item/clothing/accessory/patch/upp
+				label = "UPP Patch (Right Shoulder)"
+			if(/obj/item/clothing/accessory/patch/ua, /obj/item/clothing/accessory/patch/uasquare)
+				replacement = /obj/item/clothing/accessory/patch/upp/alt
+				label = "UPP Patch (Left Shoulder)"
+			else
+				products += list(product)
+				continue
+		product = product.Copy()
+		product[1] = label || initial(replacement.name)
+		product[3] = replacement
+		products += list(product)
+		if(replacement == /obj/item/clothing/head/uppcap/peaked)
+			products += list(list("UPP Officer Beret", 0, /obj/item/clothing/head/ivanberet, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_REGULAR))
+	return products
+
 /proc/bug_hunt_upp_command_clothing()
-	var/list/products = deep_copy_list(GLOB.cm_vending_clothing_upp_commanding_officer)
-	products.Insert(1, list(
+	var/list/products = list(
 		list("UNIFORM (CHOOSE ONE)", 0, null, null, null),
 		list("UPP Officer Fatigues", 0, /obj/item/clothing/under/marine/veteran/UPP/officer, MARINE_CAN_BUY_UNIFORM, VENDOR_ITEM_RECOMMENDED),
 		list("UPP Operations Boilersuit", 0, /obj/item/clothing/under/marine/veteran/UPP/boiler, MARINE_CAN_BUY_UNIFORM, VENDOR_ITEM_REGULAR),
 		list("HATS (CHOOSE 1)", 0, null, null, null),
 		list("UL3 Armored UPP Peaked Cap", 0, /obj/item/clothing/head/uppcap/peaked, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_RECOMMENDED),
 		list("UPP Officer Beret", 0, /obj/item/clothing/head/ivanberet, MARINE_CAN_BUY_HELMET, VENDOR_ITEM_REGULAR),
-	))
-	for(var/list/product as anything in products.Copy())
+	)
+	for(var/list/source as anything in GLOB.cm_vending_clothing_upp_commanding_officer)
+		if(source[3] == /obj/item/clothing/accessory/storage/black_vest/waistcoat)
+			continue
+		var/list/product = source.Copy()
+		products += list(product)
 		if(product[1] == "COMMANDING OFFICER ESSENTIALS KIT (TAKE ALL)")
 			product[1] = "PLATOON COMMANDER ESSENTIALS KIT (TAKE ALL)"
 		switch(product[3])
@@ -299,12 +304,10 @@
 				product[1] = "6B82 Command Helmet"
 				product[3] = /obj/item/clothing/head/helmet/marine/veteran/UPP/naval/command
 				product[4] = MARINE_CAN_BUY_COMBAT_HELMET
-			if(/obj/item/clothing/accessory/storage/black_vest/waistcoat)
-				products -= list(product)
 			if(/obj/item/storage/backpack/satchel/lockable)
-				products.Insert(products.Find(product) + 1, list(list("R-559 'Bagulnik' Radio Telephone Pack", 0, /obj/item/storage/backpack/marine/satchel/rto/upp_net, MARINE_CAN_BUY_BACKPACK, VENDOR_ITEM_REGULAR)))
+				products += list(list("R-559 'Bagulnik' Radio Telephone Pack", 0, /obj/item/storage/backpack/marine/satchel/rto/upp_net, MARINE_CAN_BUY_BACKPACK, VENDOR_ITEM_REGULAR))
 			if(/obj/item/storage/belt/marine/upp)
-				products.Insert(products.Find(product) + 1, list(list("UPP Lifesaver Bag (Full)", 0, /obj/item/storage/belt/medical/lifesaver/upp/full, MARINE_CAN_BUY_BELT, VENDOR_ITEM_REGULAR)))
+				products += list(list("UPP Lifesaver Bag (Full)", 0, /obj/item/storage/belt/medical/lifesaver/upp/full, MARINE_CAN_BUY_BELT, VENDOR_ITEM_REGULAR))
 	products += list(
 		list("MASK (CHOOSE 1)", 0, null, null, null),
 		list("ShMB/4 Gas Mask", 0, /obj/item/clothing/mask/gas/upp_pfb, MARINE_CAN_BUY_MASK, VENDOR_ITEM_REGULAR),
@@ -336,11 +339,15 @@
 /proc/bug_hunt_upp_role_item(item, datum/equipment_preset/preset)
 	if(islist(item))
 		var/list/bundle = item
+		bundle = bundle.Copy()
 		for(var/index in 1 to length(bundle))
 			bundle[index] = bug_hunt_upp_role_item(bundle[index], preset)
 		return bundle
 	if(!ispath(item))
 		return item
+	var/replacement = GLOB.bug_hunt_upp_shared_items[item]
+	if(replacement)
+		return replacement
 	var/role = preset.job_title
 	if(item == /obj/item/clothing/under/marine/officer/boiler)
 		return /obj/item/clothing/under/marine/veteran/UPP/boiler
@@ -405,8 +412,6 @@
 		return /obj/item/storage/belt/gun/type47/np92
 	if(ispath(item, /obj/item/storage/belt/gun/m39) || ispath(item, /obj/item/storage/belt/gun/m10))
 		return /obj/item/storage/belt/gun/m39/upp
-	if(item == /obj/item/storage/belt/gun/m4a3 || item == /obj/item/storage/belt/gun/m44)
-		return /obj/item/storage/belt/gun/type47
 	if(ispath(item, /obj/item/storage/belt/gun/m4a3))
 		return /obj/item/storage/belt/gun/type47/np92
 	if(ispath(item, /obj/item/storage/belt/gun/m44))
@@ -415,8 +420,6 @@
 		return /obj/item/storage/pouch/bayonet/upp
 	if(ispath(item, /obj/item/storage/box/mre))
 		return /obj/item/storage/box/mre/upp
-	if(item in GLOB.bug_hunt_upp_shared_items)
-		return GLOB.bug_hunt_upp_shared_items[item]
 	if(item == /obj/item/device/defibrillator/synthetic)
 		return /obj/item/device/defibrillator/synthetic/hyperdyne
 	if(ispath(item, /obj/item/device/encryptionkey))
@@ -441,11 +444,7 @@
 		return list(/obj/item/weapon/gun/rifle/type71, /obj/item/ammo_magazine/rifle/type71/ap, /obj/item/ammo_magazine/rifle/type71/ap, /obj/item/ammo_magazine/rifle/type71/ap)
 	if(item == /obj/item/storage/box/kit/m41a_kit)
 		return list(/obj/item/weapon/gun/rifle/type71, /obj/item/ammo_magazine/rifle/type71, /obj/item/ammo_magazine/rifle/type71, /obj/item/ammo_magazine/rifle/type71)
-	if(item == /obj/item/storage/box/guncase/m2c)
-		return /obj/item/storage/box/guncase/t37
-	if(item == /obj/item/storage/box/guncase/m85a1)
-		return /obj/item/storage/box/guncase/og74
-	if(ispath(item, /obj/item/ammo_magazine/rifle/m41aMK1/ap) || item == /obj/item/ammo_magazine/rifle/ap)
+	if(ispath(item, /obj/item/ammo_magazine/rifle/m41aMK1/ap))
 		return /obj/item/ammo_magazine/rifle/type71/ap
 	if(ispath(item, /obj/item/ammo_magazine/smartgun))
 		return /obj/item/ammo_magazine/smartgun/upp

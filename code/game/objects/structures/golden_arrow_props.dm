@@ -123,7 +123,7 @@
 	name = "cups cabinet"
 
 /obj/item/storage/cabinet/cups/fill_preset_inventory()
-	for(var/i in 1 to 12)
+	for(var/i in 1 to storage_slots)
 		new /obj/item/reagent_container/food/drinks/coffee/marine(src)
 
 /obj/item/storage/cabinet/cups/flip
@@ -133,7 +133,7 @@
 	name = "utensils cabinet"
 
 /obj/item/storage/cabinet/utensils/fill_preset_inventory()
-	for(var/i in 1 to 12)
+	for(var/i in 1 to storage_slots)
 		new /obj/item/tool/kitchen/utensil/fork(src)
 
 /obj/item/storage/cabinet/utensils/flip

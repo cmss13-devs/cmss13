@@ -18,7 +18,8 @@
 	var/list/data = list()
 
 	data["EvacInitiated"] = (SShijack?.evac_status == EVACUATION_STATUS_INITIATED)
-	data["SquadPreferences"] = get_squad_preferences()
+	var/list/squad_preferences = list("Character preference", "None")
+	data["SquadPreferences"] = squad_preferences
 	data["PreferredSquad"] = user.latejoin_preferred_squad || "Character preference"
 
 	var/list/active_by_role = list()
@@ -42,11 +43,12 @@
 		var/list/available_squads = GLOB.RoleAuthority.get_latejoin_squads(mode_job)
 		if(available_squads)
 			squad_data = list()
+			var/role_open_slots = max(0, total_positions - mode_job.current_positions)
 			for(var/squad_name in available_squads)
+				squad_preferences |= squad_name
 				var/datum/squad/squad = available_squads[squad_name]
 				var/open_slots = squad.get_joinable_role_slots(default_role)
 				if(total_positions != -1)
-					var/role_open_slots = max(0, total_positions - mode_job.current_positions)
 					open_slots = isnull(open_slots) ? role_open_slots : min(open_slots, role_open_slots)
 				squad_data += list(list("Name" = squad_name, "Color" = squad.equipment_color, "Open" = open_slots))
 
@@ -69,10 +71,7 @@
 
 	LAZYADD(data["Categories"], categorized_roles)
 	data["UPPEnabled"] = (GLOB.master_mode == /datum/game_mode/extended/faction_clash/cm_vs_upp::name)
-	data["Faction"] = faction
-	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
-		var/datum/game_mode/bug_hunt/mode = SSticker.mode
-		data["Faction"] = mode.human_faction
+	data["Faction"] = SSticker.mode?.human_faction || faction
 
 	return data
 

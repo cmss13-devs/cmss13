@@ -42,13 +42,13 @@
 	if(is_mainship_level(z))
 		switch(type)
 			if(/obj/structure/machinery/cm_vending/sorted/medical, /obj/structure/machinery/cm_vending/sorted/medical/blood, /obj/structure/machinery/cm_vending/sorted/medical/chemistry, /obj/structure/machinery/cm_vending/sorted/tech/comp_storage, /obj/structure/machinery/cm_vending/sorted/tech/tool_storage, /obj/structure/machinery/cm_vending/sorted/tech/electronics_storage)
-				var/list/roles = /datum/game_mode/bug_hunt::role_mappings
+				var/list/roles = GLOB.gamemode_role_mappings[GAMEMODE_BUG_HUNT]
 				vendor_role = list()
-				for(var/job_path in roles)
-					var/datum/job/job = GLOB.RoleAuthority.roles_by_path[job_path]
+				for(var/job_path, role in roles)
+					var/datum/job/job = job_path
 					var/datum/equipment_preset/preset = GLOB.equipment_presets.gear_path_presets_list[initial(job.gear_preset)]
 					if(check_access_list(preset.access))
-						vendor_role += roles[job_path]
+						vendor_role += role
 	vendor_theme = VENDOR_THEME_UPP
 	return TRUE
 

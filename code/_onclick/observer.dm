@@ -69,18 +69,18 @@
 				do_observe(target)
 				return TRUE
 
-			if(xeno.hive)
-				for(var/mob_name in xeno.hive.banished_ckeys)
-					if(xeno.hive.banished_ckeys[mob_name] == ckey)
-						to_chat(src, SPAN_WARNING("You are banished from the [xeno.hive], you may not rejoin unless the Queen re-admits you or dies."))
-						do_observe(target)
-						return TRUE
+			if(xeno.hive?.is_banished(ckey))
+				to_chat(src, SPAN_WARNING("You are banished from the [xeno.hive], you may not rejoin unless the Queen re-admits you or dies."))
+				do_observe(target)
+				return TRUE
 
 			if(tgui_alert(src, "Are you sure you want to transfer yourself into [xeno]?", "Confirm Transfer", list("Yes", "No")) != "Yes")
 				do_observe(target)
 				return TRUE
 
-			if(QDELETED(xeno) || xeno.away_timer < required_leave_time || xeno.stat == DEAD || !(xeno in GLOB.living_xeno_list)) // Do it again, just in case
+			if(!client || !SSticker.mode.check_xeno_late_join(src))
+				return TRUE
+			if(QDELETED(xeno) || xeno.away_timer < required_leave_time || xeno.stat == DEAD || xeno.health <= 0 || xeno.aghosted || !(xeno in GLOB.living_xeno_list) || xeno.hive?.is_banished(ckey))
 				to_chat(src, SPAN_WARNING("That xenomorph can no longer be controlled. Please try another."))
 				return TRUE
 

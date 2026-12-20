@@ -69,8 +69,7 @@
 	pixel_x = -5
 	hud_offset = -5
 	var/rounds = 0
-	var/rounds_max = 125
-	var/deployed_type = /obj/structure/machinery/m56d_hmg/auto
+	var/obj/structure/machinery/m56d_hmg/auto/deployed_type = /obj/structure/machinery/m56d_hmg/auto
 	var/overheat_value = 0
 	var/anti_cadehugger_range = 1
 	var/broken_gun = FALSE
@@ -81,22 +80,19 @@
 	. = ..()
 	update_icon()
 
-/obj/item/device/m2c_gun/update_icon() //Lets generate the icon based on how much ammo it has.
+/obj/item/device/m2c_gun/update_icon()
 	var/icon_name = initial(icon_state)
 	if(broken_gun)
 		icon_name += "_broken"
-		if(!rounds)
-			icon_name += "_e"
-
-	else if(!broken_gun && !rounds)
+	if(!rounds)
 		icon_name += "_e"
 
 	icon_state = icon_name
 
-/obj/item/device/m2c_gun/get_examine_text(mob/user) //Let us see how much ammo we got in this thing.
+/obj/item/device/m2c_gun/get_examine_text(mob/user)
 	. = ..()
 	if(rounds && (ishuman(user) || HAS_TRAIT(user, TRAIT_OPPOSABLE_THUMBS)))
-		. += SPAN_NOTICE("It has [rounds] round\s out of [rounds_max] rounds.")
+		. += SPAN_NOTICE("It has [rounds] round\s out of [initial(deployed_type.rounds_max)] rounds.")
 
 /obj/item/device/m2c_gun/proc/check_can_setup(mob/user, turf/rotate_check, turf/open/OT, list/ACR)
 	if(!ishuman(user) && !HAS_TRAIT(user, TRAIT_OPPOSABLE_THUMBS))
@@ -216,7 +212,6 @@
 	desc = "The disassembled UPP T37 medium machine gun, with its tripod folded up and unable to fire."
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/hmg.dmi'
 	icon_state = "t37"
-	rounds_max = 150
 	deployed_type = /obj/structure/machinery/m56d_hmg/auto/t37
 
 /obj/item/device/m2c_gun/t37/update_icon()

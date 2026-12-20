@@ -55,7 +55,7 @@
 	var/smoke_screen_name = "M34A2-A Turret Smoke Screen"
 
 	// How long the windup is before the turret rotates
-	var/rotation_windup = 15
+	var/rotation_windup = 1.5 SECONDS
 	// Used during the windup
 	var/rotating = FALSE
 
@@ -69,29 +69,16 @@
 	extra_delay = 13.0 SECONDS
 
 /obj/item/hardpoint/holder/tank_turret/update_icon()
-	var/broken = (health <= 0)
-	icon_state = "[disp_icon_state]_[broken]"
-
-	if(health <= initial(health))
-		var/image/damage_overlay = image(icon, icon_state = "damaged_turret")
-		damage_overlay.alpha = 255 * (1 - (health / initial(health)))
-		overlays += damage_overlay
-
+	icon_state = "[disp_icon_state]_[health <= 0]"
 	..()
 
 /obj/item/hardpoint/holder/tank_turret/get_icon_image(x_offset, y_offset, new_dir)
-	var/icon_state_suffix = "0"
-	if(health <= 0)
-		icon_state_suffix = "1"
-
-	var/image/I = image(icon = disp_icon, icon_state = "[disp_icon_state]_[icon_state_suffix]", pixel_x = x_offset, pixel_y = y_offset, dir = new_dir)
-
-	if(health <= initial(health))
+	var/image/turret = image(icon = disp_icon, icon_state = "[disp_icon_state]_[health <= 0]", pixel_x = x_offset, pixel_y = y_offset, dir = new_dir)
+	if(health < initial(health))
 		var/image/damage_overlay = image(icon, icon_state = "damaged_turret")
 		damage_overlay.alpha = 255 * (1 - (health / initial(health)))
-		I.overlays += damage_overlay
-
-	return I
+		turret.overlays += damage_overlay
+	return turret
 
 // no picking this big beast up
 /obj/item/hardpoint/holder/tank_turret/attack_hand(mob/user)
@@ -116,21 +103,16 @@
 
 
 /obj/item/hardpoint/holder/tank_turret/get_tgui_info()
-	var/list/data = list()
-
-	data += list(list( // turret smokescreen data
+	var/list/data = ..()
+	data.Insert(1, list(list(
 		"name" = smoke_screen_name,
 		"health" = health <= 0 ? null : floor(get_integrity_percent()),
 		"uses_ammo" = TRUE,
 		"current_rounds" = ammo.current_rounds / 2,
-		"max_rounds"= ammo.max_rounds / 2,
+		"max_rounds" = ammo.max_rounds / 2,
 		"mags" = LAZYLEN(backup_clips),
 		"max_mags" = max_clips,
-	))
-
-	for(var/obj/item/hardpoint/H in hardpoints)
-		data += list(H.get_tgui_info())
-
+	)))
 	return data
 
 //gyro ON locks the turret in one direction, OFF will make turret turning when tank turns
@@ -153,12 +135,13 @@
 	rotating = TRUE
 	to_chat(user, SPAN_NOTICE("You begin rotating the turret towards the [dir2text(turn(dir,deg))]."))
 
-	if(!do_after(user, rotation_windup, INTERRUPT_ALL, BUSY_ICON_GENERIC))
-		rotating = FALSE
-		return
+	var/completed = do_after(user, rotation_windup, INTERRUPT_ALL, BUSY_ICON_GENERIC, src, INTERRUPT_DIFF_LOC)
 	rotating = FALSE
+	if(!completed || health <= 0 || !owner?.get_mob_seat(user))
+		return
 
-	rotate(deg, TRUE)
+	rotate(deg, override_gyro = TRUE)
+	owner.update_icon()
 
 /obj/item/hardpoint/holder/tank_turret/rotate(deg, override_gyro = FALSE)
 	if(gyro && !override_gyro)
@@ -167,24 +150,12 @@
 	..(deg)
 
 	var/obj/item/hardpoint/support/artillery_module/artillery = locate() in owner.hardpoints
-	if(artillery?.is_active)
-		var/mob/user = owner.seats[VEHICLE_GUNNER]
-		if(user && user.client)
-			user.client.change_view(artillery.view_buff, src)
-
-			switch(dir)
-				if(NORTH)
-					user.client.set_pixel_x(0)
-					user.client.set_pixel_y(artillery.view_tile_offset * 32)
-				if(SOUTH)
-					user.client.set_pixel_x(0)
-					user.client.set_pixel_y(-1 * artillery.view_tile_offset * 32)
-				if(EAST)
-					user.client.set_pixel_x(artillery.view_tile_offset * 32)
-					user.client.set_pixel_y(0)
-				if(WEST)
-					user.client.set_pixel_x(-1 * artillery.view_tile_offset * 32)
-					user.client.set_pixel_y(0)
+	if(!artillery?.is_active)
+		return
+	var/mob/gunner = owner.seats[VEHICLE_GUNNER]
+	if(gunner?.client)
+		gunner.client.change_view(artillery.view_buff, src)
+		artillery.offset_view(gunner.client, dir)
 
 /obj/item/hardpoint/holder/tank_turret/try_fire(atom/target, mob/living/user, params)
 	var/turf/L

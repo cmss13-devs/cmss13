@@ -232,9 +232,9 @@ GLOBAL_LIST_EMPTY_TYPED(total_vending_machines, /obj/structure/machinery/vending
 			var/pack_size = box.refill_pack_size(product.product_path)
 			if(pack_size)
 				matches[product] = pack_size
-		if(!box.start_vendor_refill(src, user, matches) || !can_refill_box(user))
+		var/space = box.start_vendor_refill(src, user, matches)
+		if(!space || !can_refill_box(user))
 			return TRUE
-		var/space = box.remaining_capacity()
 		for(var/datum/data/vending_product/product as anything in matches)
 			if(product.price || product.amount <= 0)
 				continue

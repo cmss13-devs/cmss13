@@ -3,6 +3,7 @@
  */
 
 #define TUNNEL_COLLAPSING_TIME (60 SECONDS)
+#define TUNNEL_CAPACITY 3
 
 /obj/structure/tunnel
 	name = "tunnel"
@@ -140,56 +141,44 @@
 	if(isxeno(usr) && (usr.loc == src))
 		exit_tunnel(usr)
 
-/obj/structure/tunnel/proc/pick_tunnel(mob/living/carbon/xenomorph/X)
-	. = FALSE //For peace of mind when it comes to dealing with unintended proc failures
-	if(!istype(X) || X.is_mob_incapacitated(TRUE) || !isfriendly(X) || !hive)
+/obj/structure/tunnel/proc/pick_tunnel(mob/living/carbon/xenomorph/xeno)
+	if(!istype(xeno) || xeno.loc != src || xeno.is_mob_incapacitated(TRUE) || !isfriendly(xeno) || !hive)
 		return FALSE
-	if(X in contents)
-		var/list/input_tunnels = list()
 
-		var/list/sorted_tunnels = sort_list_dist(hive.tunnels, get_turf(X))
-		for(var/obj/structure/tunnel/T in sorted_tunnels)
-			if(T == src)
-				continue
-			if(!is_ground_level(T.z))
-				continue
+	var/list/input_tunnels = list()
+	for(var/obj/structure/tunnel/tunnel as anything in sort_list_dist(hive.tunnels, get_turf(xeno)))
+		if(tunnel != src && is_ground_level(tunnel.z))
+			input_tunnels[tunnel.tunnel_desc] = tunnel
 
-			input_tunnels += list(T.tunnel_desc = T)
-		if(!length(input_tunnels))
-			to_chat(X, SPAN_WARNING("There are no other tunnels to travel to."))
-			return FALSE
-		var/pick = tgui_input_list(X, "Which tunnel would you like to move to?", "Tunnel", input_tunnels, theme = "hive_status")
-		if(!pick)
-			return FALSE
+	if(!length(input_tunnels))
+		to_chat(xeno, SPAN_WARNING("There are no other tunnels to travel to."))
+		return FALSE
+	var/choice = tgui_input_list(xeno, "Which tunnel would you like to move to?", "Tunnel", input_tunnels, theme = "hive_status")
+	if(!choice || xeno.loc != src)
+		return FALSE
 
-		if(!(X in contents))
-			//Xeno moved out of the tunnel before they picked a destination
-			//No teleporting!
-			return FALSE
+	to_chat(xeno, SPAN_XENONOTICE("We begin moving to our destination."))
 
-		to_chat(X, SPAN_XENONOTICE("We begin moving to our destination."))
+	var/tunnel_time = TUNNEL_MOVEMENT_XENO_DELAY
+	if(xeno.mob_size >= MOB_SIZE_BIG)
+		tunnel_time = TUNNEL_MOVEMENT_BIG_XENO_DELAY
+	else if(islarva(xeno))
+		tunnel_time = TUNNEL_MOVEMENT_LARVA_DELAY
 
-		var/tunnel_time = TUNNEL_MOVEMENT_XENO_DELAY
+	if(!do_after(xeno, tunnel_time, INTERRUPT_NO_NEEDHAND, target = src))
+		return FALSE
 
-		if(X.mob_size >= MOB_SIZE_BIG) //Big xenos take WAY longer
-			tunnel_time = TUNNEL_MOVEMENT_BIG_XENO_DELAY
-		else if(islarva(X)) //Larva can zip through near-instantly, they are wormlike after all
-			tunnel_time = TUNNEL_MOVEMENT_LARVA_DELAY
+	var/obj/structure/tunnel/destination = input_tunnels[choice]
+	if(QDELETED(destination) || !destination.loc)
+		to_chat(xeno, SPAN_WARNING("The tunnel has collapsed before we reached its exit!"))
+		return FALSE
+	if(length(destination.contents) >= TUNNEL_CAPACITY)
+		to_chat(xeno, SPAN_WARNING("The tunnel is too crowded, wait for others to exit!"))
+		return FALSE
 
-		if(!do_after(X, tunnel_time, INTERRUPT_NO_NEEDHAND, 0))
-			return FALSE
-
-		var/obj/structure/tunnel/destination = input_tunnels[pick]
-		if(QDELETED(destination) || !destination.loc)
-			to_chat(X, SPAN_WARNING("The tunnel has collapsed before we reached its exit!"))
-			return FALSE
-		if(length(destination.contents) >= 3)
-			to_chat(X, SPAN_WARNING("The tunnel is too crowded, wait for others to exit!"))
-			return FALSE
-
-		X.forceMove(destination)
-		to_chat(X, SPAN_XENONOTICE("We have reached our destination."))
-		return TRUE
+	xeno.forceMove(destination)
+	to_chat(xeno, SPAN_XENONOTICE("We have reached our destination."))
+	return TRUE
 
 /obj/structure/tunnel/proc/exit_tunnel(mob/living/carbon/xenomorph/X)
 	. = FALSE //For peace of mind when it comes to dealing with unintended proc failures
@@ -260,7 +249,7 @@
 		to_chat(user, SPAN_WARNING("[src] doesn't seem to lead anywhere."))
 		return XENO_NO_DELAY_ACTION
 
-	if(length(contents) > 2)
+	if(length(contents) >= TUNNEL_CAPACITY)
 		to_chat(user, SPAN_WARNING("The tunnel is too crowded, wait for others to exit!"))
 		return XENO_NO_DELAY_ACTION
 
@@ -298,7 +287,7 @@
 		user.balloon_alert(user, "we're hauling someone!", text_color = "#7d32bb", delay = 1 SECONDS)
 		return XENO_NO_DELAY_ACTION
 
-	if(length(contents) >= 3)
+	if(length(contents) >= TUNNEL_CAPACITY)
 		to_chat(user, SPAN_WARNING("The tunnel is too crowded, wait for others to exit!"))
 		return XENO_NO_DELAY_ACTION
 
@@ -323,6 +312,9 @@
 
 /obj/structure/tunnel/hive_core/ex_act(severity)
 	return
+
+#undef TUNNEL_CAPACITY
+#undef TUNNEL_COLLAPSING_TIME
 
 /obj/structure/tunnel/maint_tunnel
 	name = "\improper Maintenance Hatch"

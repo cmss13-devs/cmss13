@@ -13,7 +13,7 @@
 	var/cover_range = WEED_RANGE_PYLON
 	var/node_type = /obj/effect/alien/weeds/node/pylon
 	var/obj/effect/alien/weeds/node/node
-	var/linked_turfs = list()
+	var/list/linked_turfs
 
 	var/damaged = FALSE
 	var/plasma_stored = 0
@@ -45,20 +45,21 @@
 		return
 
 	node = place_node()
-	for(var/turf/A as anything in RANGE_TURFS(floor(cover_range*PYLON_COVERAGE_MULT), loc))
-		LAZYADD(A.linked_pylons, src)
-		linked_turfs += A
+	var/radius = floor(cover_range * PYLON_COVERAGE_MULT)
+	linked_turfs = RANGE_TURFS(radius, loc)
+	for(var/turf/tile as anything in linked_turfs)
+		LAZYADD(tile.linked_pylons, src)
 
 	if(light_range)
 		set_light(light_range)
 
 /obj/effect/alien/resin/special/pylon/Destroy()
-	for(var/turf/A as anything in linked_turfs)
-		LAZYREMOVE(A.linked_pylons, src)
+	for(var/turf/tile as anything in linked_turfs)
+		LAZYREMOVE(tile.linked_pylons, src)
+	linked_turfs = null
 
-	if(node)
-		QDEL_NULL(node)
-	. = ..()
+	QDEL_NULL(node)
+	return ..()
 
 /obj/effect/alien/resin/special/pylon/process(delta_time)
 	if(lesser_drone_spawns < lesser_drone_spawn_limit)
@@ -78,9 +79,7 @@
 	if(!lesser_drone_spawn_limit || (!isobserver(user) && !isxeno(user)))
 		return
 
-	var/lesser_count = 0
-	for(var/mob/living/carbon/xenomorph/lesser_drone/lesser in linked_hive.totalXenos)
-		lesser_count++
+	var/lesser_count = count_by_type(linked_hive.totalXenos, /mob/living/carbon/xenomorph/lesser_drone)
 
 	. += "Currently holding [SPAN_NOTICE("[floor(lesser_drone_spawns)]")]/[SPAN_NOTICE("[lesser_drone_spawn_limit]")] lesser drones."
 	. += "There are currently [SPAN_NOTICE("[lesser_count]")] lesser drones in the hive. The hive can support a total of [SPAN_NOTICE("[linked_hive.lesser_drone_limit]")] lesser drones at present."
@@ -100,7 +99,7 @@
 	return TRUE
 
 /obj/effect/alien/resin/special/pylon/proc/do_repair(mob/living/carbon/xenomorph/xeno)
-	if(!istype(xeno) || !xeno.plasma_max || !can_repair(xeno))
+	if(!xeno.plasma_max || !can_repair(xeno))
 		return
 
 	var/time_left = xeno.creation_time + repair_spawn_delay - world.time
@@ -260,7 +259,7 @@
 	lesser_drone_spawn_limit = 0
 	repair_spawn_delay = 20 SECONDS
 	repair_cutoff = 0.33
-	cover_range = WEED_RANGE_CORE * 1.5
+	cover_range = /obj/effect/alien/weeds/node/pylon/core/bug_hunt::node_range
 	node_type = /obj/effect/alien/weeds/node/pylon/core/bug_hunt
 	var/attack_announced = FALSE
 	var/obj/structure/tunnel/hive_core/tunnel
@@ -299,6 +298,8 @@
 	return XENO_NO_DELAY_ACTION
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/clicked(mob/user, list/mods)
+	if(QDELETED(tunnel))
+		return ..()
 	if(user.loc == tunnel && (mods[ALT_CLICK] || mods[CTRL_CLICK]))
 		return tunnel.clicked(user, mods)
 	var/mob/living/carbon/xenomorph/xeno = user
@@ -367,7 +368,7 @@
 		hud_flags |= get_minimap_flag_for_faction(mode.human_faction)
 	SSminimaps.add_marker(src, hud_flags, image('icons/ui_icons/map_blips.dmi', null, "core"))
 
-/obj/effect/alien/resin/special/pylon/core/process()
+/obj/effect/alien/resin/special/pylon/core/process(delta_time)
 	. = ..()
 
 	// Handle spawning larva if core is connected to a hive
@@ -381,11 +382,12 @@
 					linked_hive.hive_ui.update_burrowed_larva()
 				qdel(worm)
 
+	if(linked_hive?.allow_core_larva_spawning)
 		var/count_spawned = 0
-		var/spawning_larva = can_spawn_larva() && (last_larva_time + spawn_cooldown) < world.time
+		var/spawning_larva = last_larva_time + spawn_cooldown < world.time && can_spawn_larva()
 		if(spawning_larva)
 			last_larva_time = world.time
-		if(spawning_larva || (linked_hive.allow_core_larva_spawning && last_larva_pool_time + spawn_cooldown * 4 < world.time))
+		if(spawning_larva || last_larva_pool_time + spawn_cooldown * 4 < world.time)
 			last_larva_pool_time = world.time
 			var/list/players_with_xeno_pref = get_alien_candidates(linked_hive)
 			if(spawning_larva)

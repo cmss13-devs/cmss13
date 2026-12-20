@@ -3,7 +3,7 @@
 	desc = "A single-use orbital insertion pod. Drag yourself onto the open pod to board, then select a deployment target on its control panel."
 	icon = 'icons/obj/structures/droppod_64x96.dmi'
 	icon_state = "drop_pod"
-	layer = 5.1
+	layer = FLY_LAYER + 0.1
 	pixel_x = -16
 	climbable = FALSE
 	wrenchable = FALSE
@@ -28,7 +28,7 @@
 	door.icon = icon
 	door.icon_state = "pod_door_open"
 	door.pixel_y = 24
-	door.layer = 5.8
+	door.layer = FLY_LAYER + 0.8
 	door.vis_flags = VIS_INHERIT_ID|VIS_INHERIT_PLANE
 	vis_contents += door
 	update_icon()
@@ -36,7 +36,7 @@
 /obj/structure/droppod/container/personnel/Destroy()
 	if(reservation)
 		forceMove(get_turf(warning_zone))
-	for(var/atom/movable/content in contents)
+	for(var/atom/movable/content as anything in contents)
 		content.forceMove(get_turf(src))
 	QDEL_NULL(reservation)
 	QDEL_NULL(door)
@@ -46,8 +46,11 @@
 	return T20C
 
 /obj/structure/droppod/container/personnel/update_icon()
+	var/static/image/pod_overlay
+	if(!pod_overlay)
+		pod_overlay = image(icon, icon_state = "pod_overlay", layer = FLY_LAYER + 0.4)
 	overlays.Cut()
-	overlays += image(icon, null, "pod_overlay", 5.4)
+	overlays += pod_overlay
 	var/door_offset = droppod_flags & DROPPOD_OPEN ? 24 : 0
 	if(door.pixel_y != door_offset)
 		door.icon_state = "pod_door_open"
@@ -55,12 +58,12 @@
 		if(!door_offset)
 			animate(icon_state = "pod_door", time = 0)
 	if(!(droppod_flags & DROPPOD_DROPPED))
-		var/image/chute = image(icon, null, droppod_flags & DROPPOD_DROPPING ? "chute_open" : "chute", 5.7)
+		var/image/chute = image(icon, null, droppod_flags & DROPPOD_DROPPING ? "chute_open" : "chute", FLY_LAYER + 0.7)
 		if(droppod_flags & DROPPOD_DROPPING)
 			chute.pixel_y = 32
 		overlays += chute
 	if(occupant)
-		var/image/occupant_image = image(occupant.appearance, layer = 5.2)
+		var/image/occupant_image = image(occupant.appearance, layer = FLY_LAYER + 0.2)
 		occupant_image.pixel_x = 16
 		occupant_image.pixel_y = 10
 		occupant_image.dir = SOUTH
@@ -142,34 +145,30 @@
 			continue
 		var/turf/location = SSinterior.get_exterior_turf(carrier)
 		if(is_ground_level(location?.z))
-			targets[carrier] = "RTO: [carrier.real_name] ([get_area_name(location)])"
+			targets[REF(carrier)] = "RTO: [carrier.real_name] ([get_area_name(location)])"
 	for(var/obj/vehicle/multitile/apc/apc in GLOB.all_multi_vehicles)
 		if(is_ground_level(apc.z))
-			targets[apc] = "APC: [apc.name] ([get_area_name(apc)])"
+			targets[REF(apc)] = "APC: [apc.name] ([get_area_name(apc)])"
 	var/datum/cas_iff_group/cas_group = GLOB.cas_groups[occupant?.faction]
-	for(var/datum/cas_signal/signal in cas_group?.cas_signals)
-		if(!signal.valid_signal() || signal.obstructed_signal())
+	for(var/datum/cas_signal/signal as anything in cas_group?.cas_signals)
+		var/obj/target = signal.signal_loc
+		if(!istype(target, /obj/item/device/flashlight/flare/signal) && !istype(target, /obj/effect/overlay/temp/laser_target))
 			continue
-		if(!istype(signal.signal_loc, /obj/item/device/flashlight/flare/signal) && !istype(signal.signal_loc, /obj/effect/overlay/temp/laser_target))
+		if(!is_ground_level(target.z) || !signal.valid_signal() || signal.obstructed_signal())
 			continue
-		var/turf/location = get_turf(signal.signal_loc)
-		if(is_ground_level(location.z))
-			targets[signal.signal_loc] = signal.get_name()
+		targets[REF(target)] = signal.get_name()
 	return targets
 
 /obj/structure/droppod/container/personnel/ui_data(mob/user)
-	var/list/data = list()
-	data["inflight"] = !(droppod_flags & DROPPOD_DROPPED)
-	data["ready"] = can_deploy()
-	data["first_drop"] = SSobjectives.first_drop_complete
-	data["targets"] = list()
-	var/list/targets = get_targets()
-	for(var/atom/target as anything in targets)
-		data["targets"] += list(list("name" = targets[target], "id" = REF(target)))
-	return data
+	return list(
+		"inflight" = !(droppod_flags & DROPPOD_DROPPED),
+		"ready" = can_deploy(),
+		"first_drop" = SSobjectives.first_drop_complete,
+		"targets" = get_targets(),
+	)
 
 /obj/structure/droppod/container/personnel/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
-	if(..())
+	if(..() || usr != occupant)
 		return
 	switch(action)
 		if("exit")
@@ -177,9 +176,7 @@
 				open(usr)
 				return TRUE
 		if("launch")
-			var/atom/target = locate(params["target"]) in get_targets()
-			if(target)
-				return start_launch_pod(SSinterior.get_exterior_turf(target))
+			return start_launch_pod(params["target"])
 
 /obj/structure/droppod/container/personnel/proc/can_deploy()
 	return occupant && !spent && can_be_opened && is_mainship_level(z) && SSobjectives.first_drop_complete
@@ -198,19 +195,24 @@
 	return TRUE
 
 /obj/structure/droppod/container/personnel/proc/find_landing_site(turf/center)
-	for(var/turf/candidate in shuffle(RANGE_TURFS(landing_scatter, center)))
+	var/list/candidates = RANGE_TURFS(landing_scatter, center)
+	shuffle_inplace(candidates)
+	for(var/turf/candidate as anything in candidates)
 		if(can_land(candidate))
 			return candidate
 
-/obj/structure/droppod/container/personnel/proc/start_launch_pod(turf/target)
-	if(!can_deploy())
+/obj/structure/droppod/container/personnel/proc/start_launch_pod(target_ref)
+	if(!can_deploy() || !(target_ref in get_targets()))
 		return FALSE
-	var/turf/landing = find_landing_site(target)
+	var/atom/target = locate(target_ref)
+	var/turf/landing = find_landing_site(SSinterior.get_exterior_turf(target))
 	if(!landing)
 		to_chat(occupant, SPAN_WARNING("No clear landing site is available near that target."))
 		return FALSE
 	can_be_opened = FALSE
-	reservation = SSmapping.request_turf_block_reservation(17, 17, turf_type_override = /turf/open/space/transit/south)
+	var/const/transit_radius = 8
+	var/const/transit_size = transit_radius * 2 + 1
+	reservation = SSmapping.request_turf_block_reservation(transit_size, transit_size, turf_type_override = /turf/open/space/transit/south)
 	can_be_opened = TRUE
 	if(QDELETED(src) || !occupant)
 		QDEL_NULL(reservation)
@@ -223,7 +225,7 @@
 	set_density(FALSE)
 	launch(landing)
 	var/turf/bottom_left = reservation.bottom_left_turfs[1]
-	forceMove(locate(bottom_left.x + 8, bottom_left.y + 8, bottom_left.z))
+	forceMove(locate(bottom_left.x + transit_radius, bottom_left.y + transit_radius, bottom_left.z))
 	invisibility = 0
 	playsound_client(occupant.client, 'sound/effects/escape_pod_launch.ogg', null, 70)
 	occupant.client?.soundOutput?.update_ambience(ambience_override = 'sound/ambience/shuttle_fly_loop.ogg')
@@ -232,7 +234,7 @@
 	return TRUE
 
 /obj/structure/droppod/container/personnel/proc/play_travel_sound()
-	playsound_client(occupant?.client, 'sound/effects/odst_pod/pod_jet.ogg', null, 50)
+	playsound_client(occupant?.client, landing_sound, null, 50)
 
 /obj/structure/droppod/container/personnel/drop_on_target(turf/target)
 	forceMove(target)

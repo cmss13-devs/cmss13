@@ -65,8 +65,8 @@ SUBSYSTEM_DEF(mapping)
 
 	SSticker.load_mode()
 	if(GLOB.master_mode == GAMEMODE_BUG_HUNT)
-		configs[SHIP_MAP] = load_map_config("maps/golden_arrow.json")
-	else if(configs[SHIP_MAP].map_path == "map_files/Golden_Arrow")
+		configs[SHIP_MAP] = global.config.maplist?[SHIP_MAP]?[MAP_GOLDEN_ARROW] || load_map_config("maps/golden_arrow.json")
+	else if(configs[SHIP_MAP].map_name == MAP_GOLDEN_ARROW)
 		configs[SHIP_MAP] = global.config.defaultmaps[SHIP_MAP]
 	world.name = "[CONFIG_GET(string/title)] - [configs[SHIP_MAP].map_name]"
 	loadWorld()

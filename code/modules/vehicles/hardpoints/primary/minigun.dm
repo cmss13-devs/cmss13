@@ -36,7 +36,6 @@
 	activation_sounds = list('sound/weapons/gun_minigun.ogg')
 	/// Active firing time to reach max spin_stage.
 	var/spinup_time = 10 SECONDS
-	/// Whether the grouping tightens as the barrels spin up.
 	var/reduce_scatter_on_spinup = TRUE
 	/// Grace period before losing spin_stage.
 	var/spindown_grace_time = 2 SECONDS
@@ -46,7 +45,7 @@
 	/// Index of stage_rate.
 	var/spin_stage = 1
 	/// Shots fired per fire_delay at a particular spin_stage.
-	var/list/stage_rate = list(1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5)
+	var/static/list/stage_rate = list(1, 1, 2, 2, 3, 3, 3, 4, 4, 4, 5)
 	/// Fire delay multiplier for current spin_stage.
 	var/stage_delay_mult = 1
 	/// When it was last fired, related to world.time.

@@ -12,13 +12,16 @@ export interface ButtonProps {
 export type LazeTarget = {
   target_name: string;
   target_tag: number;
+  ceiling_protection_tier?: number;
 };
 
 export type TargetContext = {
   targets_data: Array<LazeTarget>;
+  camera_target?: number | null;
   firemission_x_offset: number;
   firemission_y_offset: number;
   firemission_max_offset: number;
+  offset_ceiling_protection_tier?: number | null;
 };
 
 export type FultonProps = {
@@ -61,6 +64,10 @@ export type MedevacContext = {
 export type FiremissionContext = {
   firemission_data: Array<CasFiremission>;
   firemission_max_length: number;
+  firemission_state?: number;
+  firemission_initiate_time?: number;
+  firemission_execution_start?: number;
+  firemission_cooldown_period?: number;
 };
 
 export type SentrySpec = {
@@ -111,6 +118,7 @@ export type CasFiremission = {
   mission_length: number;
   records: Array<CasFiremissionStage>;
   mission_tag: number;
+  can_interact?: boolean | 0 | 1;
 };
 
 export type MapProps = {

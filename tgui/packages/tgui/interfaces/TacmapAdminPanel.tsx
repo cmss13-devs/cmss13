@@ -137,7 +137,7 @@ export const TacmapAdminPanel = (props) => {
                   icon="chevron-left"
                   width={3}
                   onClick={() => handleAdjustment(-1)}
-                  disabled={currentZ === 0}
+                  disabled={currentZ === 0 || ground_zs.length < 2}
                   textAlign="left"
                 />
               </Flex.Item>
@@ -146,7 +146,9 @@ export const TacmapAdminPanel = (props) => {
                   icon="chevron-right"
                   width={3}
                   onClick={() => handleAdjustment(1)}
-                  disabled={currentZ === ground_zs.length - 1}
+                  disabled={
+                    currentZ === ground_zs.length - 1 || ground_zs.length < 2
+                  }
                   textAlign="right"
                 />
               </Flex.Item>

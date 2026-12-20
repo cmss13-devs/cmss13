@@ -1,0 +1,8 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - bugfix: "Fixed tacmap blips getting added to all factions on Z change"
+  - bugfix: "Fixed xeno tacmaps not updating automatically on queen death/ovi/deovi/etc"
+  - bugfix: "Fixed blips & locators not working correctly in pipes/closets"
+  - bugfix: "Ctrl clicking minimap as an observer now teleports you to the correct Z"
+  - maptweak: "Added overwatch, squad distribution, and some pipes/vents to USS Runtime"

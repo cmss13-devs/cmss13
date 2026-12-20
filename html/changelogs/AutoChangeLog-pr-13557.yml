@@ -1,0 +1,5 @@
+author: "Puckaboo2"
+delete-after: True
+changes:
+  - spellcheck: "Adds missing periods to a bunch of sentences."
+  - bugfix: "Fixes a 'The flares in the flare are used' bug. It's now 'The flares in flare box are used.'"

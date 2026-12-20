@@ -1,0 +1,4 @@
+author: "Puckaboo2"
+delete-after: True
+changes:
+  - qol: "When scanning a container with a solution, advanced reagent scanners will tell you how many total units the solution is and the units of each reagent constituting it."

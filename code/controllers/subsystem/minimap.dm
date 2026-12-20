@@ -1487,7 +1487,7 @@ SUBSYSTEM_DEF(minimaps)
 /// SIGNAL_HANDLER for COMSIG_MINIMAP_SCREEN_CLICKED to jump to a coordinate
 /datum/action/minimap/observer/proc/on_map_click(atom/movable/screen/minimap/minimap, mob/user, list/mods, world_x, world_y, world_z)
 	SIGNAL_HANDLER
-	if(!mods[CTRL_CLICK])
+	if(user != owner || !mods[CTRL_CLICK])
 		return
 	var/turf/clicked_turf = locate(world_x, world_y, world_z)
 	if(!clicked_turf)

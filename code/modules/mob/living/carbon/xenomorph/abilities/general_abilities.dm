@@ -490,14 +490,22 @@ XENO_ABILITY_STATS(activable_transfer_plasma, datum/action/xeno_action/activable
 		if(!(SEND_SIGNAL(xeno, COMSIG_LIVING_SHIMMY_LAYER) & COMSIG_LIVING_SHIMMY_LAYER_CANCEL))
 			return TRUE
 
-/// remove hide and apply modified attack cooldown
-/datum/action/xeno_action/onclick/xenohide/proc/post_attack()
+/// remove Hide's callbacks before the action loses its owner.
+/datum/action/xeno_action/onclick/xenohide/remove_from(mob/target_mob)
+	stop_hiding()
+	return ..()
+
+/datum/action/xeno_action/onclick/xenohide/proc/stop_hiding()
 	var/mob/living/carbon/xenomorph/xeno = owner
+	if(QDELETED(xeno) || !xeno.xeno_hide_active)
+		return
 	UnregisterSignal(xeno, list(COMSIG_MOB_STATCHANGE, COMSIG_LIVING_PRE_DOAFTER))
-	if(xeno.xeno_hide_active)
-		xeno.xeno_hide_active = FALSE
-		button.icon_state = "template_xeno"
-		xeno.update_xeno_hide_layer()
+	xeno.xeno_hide_active = FALSE
+	button.icon_state = "template_xeno"
+	xeno.update_xeno_hide_layer()
+
+/datum/action/xeno_action/onclick/xenohide/proc/post_attack()
+	stop_hiding()
 	apply_cooldown(4) //2 second cooldown after attacking
 
 /datum/action/xeno_action/onclick/xenohide/give_to(mob/living/living_mob)

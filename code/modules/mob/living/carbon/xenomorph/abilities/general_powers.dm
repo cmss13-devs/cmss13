@@ -863,7 +863,7 @@
 
 /datum/action/xeno_action/onclick/xenohide/use_ability(atom/target_atom)
 	var/mob/living/carbon/xenomorph/xeno = owner
-	if(!xeno.check_state(TRUE))
+	if(QDELETED(xeno))
 		return
 	XENO_ACTION_CHECK(xeno)
 	if(xeno.action_busy)
@@ -874,12 +874,10 @@
 		button.icon_state = "template_active"
 		RegisterSignal(xeno, COMSIG_MOB_STATCHANGE, PROC_REF(unhide_on_stat))
 		RegisterSignal(xeno, COMSIG_LIVING_PRE_DOAFTER, PROC_REF(unhide_on_action))
+		xeno.update_xeno_hide_layer()
 	else
-		xeno.xeno_hide_active = FALSE
+		stop_hiding()
 		to_chat(xeno, SPAN_NOTICE("We have stopped hiding."))
-		button.icon_state = "template_xeno"
-		UnregisterSignal(xeno, list(COMSIG_MOB_STATCHANGE, COMSIG_LIVING_PRE_DOAFTER))
-	xeno.update_xeno_hide_layer()
 	apply_cooldown()
 	return ..()
 

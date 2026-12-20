@@ -45,13 +45,20 @@
 		return
 	UnregisterSignal(mover, list(COMSIG_MOVABLE_PRE_MOVE, COMSIG_MOVABLE_MOVED))
 
+/// Check when leaving the tile because a mob can grab or release a wall on the stairs.
+/mob/proc/should_use_stairs(obj/structure/stairs/multiz/stairs)
+	return stairs.not_ramp || !buckled
+
+/mob/living/carbon/xenomorph/should_use_stairs(obj/structure/stairs/multiz/stairs)
+	return ..() && !is_wall_clinging_here()
+
 /obj/structure/stairs/multiz/proc/on_premove(atom/movable/mover, atom/new_location)
 	SIGNAL_HANDLER
-	var/mob/rider = mover
-	if(!not_ramp && istype(rider) && rider.buckled)
+	if((direction == UP && get_dir(src, new_location) != dir) || (direction == DOWN && get_dir(src, new_location) != REVERSE_DIR(dir)))
 		return
 
-	if((direction == UP && get_dir(src, new_location) != dir) || (direction == DOWN && get_dir(src, new_location) != REVERSE_DIR(dir)))
+	var/mob/rider = mover
+	if(istype(rider) && !rider.should_use_stairs(src))
 		return
 
 	var/turf/target_turf = get_step(src, direction == UP ? dir : REVERSE_DIR(dir))

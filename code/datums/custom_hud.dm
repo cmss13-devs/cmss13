@@ -90,7 +90,7 @@
 	return "hud:[coords_x[2]]:[text2num(coords_x[3])+A.hud_offset],[coords[2]]"
 
 /datum/custom_hud/alien
-	ui_style_icon = 'icons/mob/hud/alien_standard.dmi'
+	ui_style_icon = 'icons/mob/hud/cm_hud/cm_hud_xeno_buttons.dmi'
 
 	var/ui_alien_nightvision = "hud:4:28,7:62"
 	var/ui_queen_locator = "hud:4:30,5:62"
@@ -108,9 +108,15 @@
 	var/ui_alien_evo_display = "hud:2:-7,10:41"
 
 /datum/custom_hud/ghost
-	ui_style_icon = 'icons/mob/hud/alien_standard.dmi'
+	ui_style_icon = 'icons/mob/hud/cm_hud/cm_hud_ghost_buttons.dmi'
 	var/ui_ghost_orbit = "hud:1:-21,11:-4"
 	var/ui_ghost_return_to_body = "hud:1:12,10:12"
-	var/ui_ghost_fax_machine = "hud:1,1"
 	var/ui_ghost_moveupdown = "hud:3:43,11:-5"
 	var/ui_ghost_hud_prefs = "hud:3:-6,3:4"
+	var/ui_ghost_join_as_joe = "hud:1:-20,3:-9"
+	var/ui_ghost_join_as_pred = "hud:3:15,3:-21"
+	var/ui_ghost_join_as_xeno = "hud:1:-6,7:3"
+	var/ui_ghost_join_as_responder = "hud:3:-17,11:2"
+	var/ui_ghost_join_as_hugger = "hud:1:-2,6:8"
+	var/ui_ghost_view_hive_status = "hud:2:8,12:6"
+	var/ui_ghost_view_crew_manifest = "hud:1:7,12:6"

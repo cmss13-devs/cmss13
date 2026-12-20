@@ -751,7 +751,6 @@
 
 /atom/movable/screen/mark_locator
 	name = "mark locator"
-	icon = 'icons/mob/hud/alien_standard.dmi'
 	icon_state = "marker"
 
 /atom/movable/screen/mark_locator/clicked(mob/living/carbon/xenomorph/user, mods)
@@ -780,7 +779,6 @@
 
 /atom/movable/screen/queen_locator
 	name = "queen locator"
-	icon = 'icons/mob/hud/alien_standard.dmi'
 	icon_state = "trackoff"
 	/// A weak reference to the atom currently being tracked.
 	/// (Note: This is null for `TRACKER_QUEEN` and `TRACKER_HIVE`, as those are accessed through the user's hive datum.)
@@ -842,7 +840,6 @@
 	tracker_type = TRACKER_QUEEN
 
 /atom/movable/screen/xenonightvision
-	icon = 'icons/mob/hud/alien_standard.dmi'
 	name = "toggle night vision"
 	icon_state = "nightvision_full"
 

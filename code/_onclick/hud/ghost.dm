@@ -19,8 +19,8 @@
 	icon_state = "orbit"
 
 /atom/movable/screen/ghost/follow_ghosts/Click()
-	var/mob/dead/observer/G = usr
-	G.follow()
+	var/mob/dead/observer/ghost = usr
+	ghost.follow()
 
 /atom/movable/screen/ghost/reenter_corpse
 	name = "Reenter corpse"
@@ -97,6 +97,34 @@
 	using.screen_loc = ghost_ui_datum.ui_ghost_moveupdown
 	static_inventory += using
 
+	using = new /atom/movable/screen/ghost/join_as_joe()
+	using.screen_loc = ghost_ui_datum.ui_ghost_join_as_joe
+	static_inventory += using
+
+	using = new /atom/movable/screen/ghost/join_as_pred()
+	using.screen_loc = ghost_ui_datum.ui_ghost_join_as_pred
+	static_inventory += using
+
+	using = new /atom/movable/screen/ghost/join_as_xeno()
+	using.screen_loc = ghost_ui_datum.ui_ghost_join_as_xeno
+	static_inventory += using
+
+	using = new /atom/movable/screen/ghost/join_as_responder()
+	using.screen_loc = ghost_ui_datum.ui_ghost_join_as_responder
+	static_inventory += using
+
+	using = new /atom/movable/screen/ghost/join_as_hugger()
+	using.screen_loc = ghost_ui_datum.ui_ghost_join_as_hugger
+	static_inventory += using
+
+	using = new /atom/movable/screen/ghost/view_crew_manifest()
+	using.screen_loc = ghost_ui_datum.ui_ghost_view_crew_manifest
+	static_inventory += using
+
+	using = new /atom/movable/screen/ghost/view_hive_status()
+	using.screen_loc = ghost_ui_datum.ui_ghost_view_hive_status
+	static_inventory += using
+
 	draw_backhud(ui_datum)
 	draw_screen_border(ui_datum)
 
@@ -125,3 +153,70 @@
 		screenmob.client.remove_from_screen(static_inventory)
 	else
 		screenmob.client.add_to_screen(static_inventory)
+
+/atom/movable/screen/ghost/join_as_joe
+	name = "Join as Working Joe"
+	icon_state = "join_as_joe"
+
+/atom/movable/screen/ghost/join_as_joe/Click()
+	var/mob/dead/observer/ghost = usr
+	ghost.join_as_joe()
+
+/atom/movable/screen/ghost/join_as_pred
+	name = "Join the Hunt"
+	icon_state = "join_as_pred"
+
+/atom/movable/screen/ghost/join_as_pred/Click()
+	var/mob/dead/observer/ghost = usr
+	ghost.join_as_yautja()
+
+/atom/movable/screen/ghost/join_as_xeno
+	name = "Join as Xeno"
+	icon_state = "join_as_xeno"
+
+/atom/movable/screen/ghost/join_as_xeno/Click()
+	var/mob/dead/observer/ghost = usr
+
+	. = ..()
+	if(!ghost.client)
+		return
+
+	if(SSticker.current_state < GAME_STATE_PLAYING || !SSticker.mode)
+		to_chat(ghost, SPAN_BOLDNOTICE("The game hasn't started yet!"))
+		ghost.balloon_alert(ghost, "game must start!")
+		return
+
+	if(SSticker.mode.check_xeno_late_join(ghost))
+		SSticker.mode.attempt_to_join_as_xeno(ghost)
+
+/atom/movable/screen/ghost/join_as_responder
+	name = "Join as a Fax Responder"
+	icon_state = "join_as_faxrspnd"
+
+/atom/movable/screen/ghost/join_as_responder/Click()
+	var/mob/dead/observer/ghost = usr
+	ghost.join_as_responder()
+
+/atom/movable/screen/ghost/join_as_hugger
+	name = "Join as a Facehugger"
+	icon_state = "join_as_hugger"
+
+/atom/movable/screen/ghost/join_as_hugger/Click()
+	var/mob/dead/observer/ghost = usr
+	ghost.join_as_facehugger()
+
+/atom/movable/screen/ghost/view_hive_status
+	name = "View Hive Status"
+	icon_state = "hive_status"
+
+/atom/movable/screen/ghost/view_hive_status/Click()
+	var/mob/dead/observer/ghost = usr
+	ghost.hive_status()
+
+/atom/movable/screen/ghost/view_crew_manifest
+	name = "View Crew Manifest"
+	icon_state = "crew_manifest"
+
+/atom/movable/screen/ghost/view_crew_manifest/Click()
+	var/mob/dead/observer/ghost = usr
+	GLOB.crew_manifest.open_ui(ghost)

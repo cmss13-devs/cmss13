@@ -46,16 +46,6 @@
 	var/mob/dead/observer/activator = owner
 	activator.do_join_response_team()
 
-/datum/action/join_predator
-	name = "Join the Hunt"
-	action_icon_state = "join_pred"
-	listen_signal = COMSIG_KB_OBSERVER_JOIN_PREDATOR
-
-/datum/action/join_predator/action_activate()
-	. = ..()
-	var/mob/dead/observer/activator = owner
-	activator.join_as_yautja()
-
 /datum/action/join_colony_joe
 	name = "Join as a Colony Working Joe"
 	action_icon_state = "join_joe"
@@ -103,7 +93,16 @@
 /datum/action/observer_action/join_lesser_drone
 	name = "Join as Lesser Drone"
 	action_icon_state = "join_lesser_drone"
+	icon_file = 'icons/mob/hud/cm_hud/cm_hud_ghost_buttons.dmi'
 	listen_signal = COMSIG_KB_OBSERVER_JOIN_LESSER_DRONE
+
+/datum/action/observer_action/join_lesser_drone/New()
+	. = ..()
+	update_button_icon()
+
+/datum/action/observer_action/join_lesser_drone/update_button_icon()
+	button.overlays.Cut()
+	button.overlays += image('icons/mob/hud/cm_hud/cm_hud_ghost_buttons.dmi', button, action_icon_state)
 
 /datum/action/observer_action/join_lesser_drone/action_activate()
 	. = ..()

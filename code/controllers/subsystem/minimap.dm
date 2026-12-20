@@ -1501,7 +1501,7 @@ SUBSYSTEM_DEF(minimaps)
 /atom/movable/screen/exit_map
 	name = "Close Minimap"
 	desc = "Close the minimap."
-	icon = 'icons/ui_icons/minimap_buttons.dmi'
+	icon = 'icons/mob/hud/cm_hud/cm_hud_minimap_buttons.dmi'
 	icon_state = "close"
 	screen_loc = "RIGHT,TOP"
 	plane = ABOVE_TACMAP_PLANE
@@ -1529,7 +1529,7 @@ SUBSYSTEM_DEF(minimaps)
 	return TRUE
 
 /atom/movable/screen/minimap_tool
-	icon = 'icons/ui_icons/minimap_buttons.dmi'
+	icon = 'icons/mob/hud/cm_hud/cm_hud_minimap_buttons.dmi'
 	layer = TACMAP_LAYER
 	plane = ABOVE_TACMAP_PLANE
 	///x offset of the minimap icon for this zlevel. mostly used for shorthand

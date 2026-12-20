@@ -32,6 +32,7 @@
 	button.name = name
 	if(button_icon_state)
 		button.icon_state = button_icon_state
+	button.icon = icon_file
 	button.overlays += image(icon_file, button, override_icon_state || action_icon_state)
 
 /datum/action/Destroy()

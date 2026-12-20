@@ -337,7 +337,8 @@
 	if(!can_spawn_xeno())
 		to_chat(xeno_candidate, SPAN_WARNING("That hive core isn't ready."))
 		return FALSE
-	COOLDOWN_START(src, xeno_spawn_cooldown, 5 SECONDS)
+	var/spawn_delay = linked_hive.has_special_structure(XENO_STRUCTURE_CORE) == 1 ? 10 SECONDS : 5 SECONDS
+	COOLDOWN_START(src, xeno_spawn_cooldown, spawn_delay)
 	return TRUE
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/healthcheck()

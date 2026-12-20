@@ -12,18 +12,37 @@
 	vis_flags = VIS_INHERIT_PLANE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
+/// A fuel's floor fire lifetime is independent of how many stacks remain on resin.
+/datum/resin_fire_fuel
+	var/datum/reagent/fuel
+	var/datum/cause_data/cause
+	var/variant
+	var/level
+	var/per_pat
+
+/datum/resin_fire_fuel/New(obj/flamer_fire/fire)
+	..()
+	fuel = fire.tied_reagent
+	cause = fire.weapon_cause_data
+	variant = fire.fire_variant
+	level = fire.firelevel
+	per_pat = fire.firelevel_per_pat
+
+/datum/resin_fire_fuel/proc/pat(stacks)
+	var/previous_level = level
+	level = max(0, level - per_pat)
+	if(!level)
+		return 0
+	return stacks * level / previous_level
+
 /datum/component/resin_fire
 	dupe_mode = COMPONENT_DUPE_UNIQUE_PASSARGS
 	var/fire_stacks = 0
 	/// BGel stacks burn first and deal double damage.
 	var/gel_stacks = 0
-	/// Each fuel keeps its own stacks when both are on the same structure.
-	var/gel_level = 0
-	var/gel_per_pat = 0
-	var/ordinary_level = 0
-	var/ordinary_per_pat = 0
+	var/datum/resin_fire_fuel/gel
+	var/datum/resin_fire_fuel/ordinary
 	var/ordinary_sprite
-	var/ordinary_color
 	var/atom/movable/vis_obj/resin_fire/flames
 
 /datum/component/resin_fire/Initialize(obj/flamer_fire/fire)
@@ -43,10 +62,14 @@
 /datum/component/resin_fire/RegisterWithParent()
 	. = ..()
 	RegisterSignal(parent, COMSIG_ATOM_ACID_SPRAY, PROC_REF(extinguish_gel))
+	if(isturf(parent))
+		RegisterSignal(parent, COMSIG_PRE_TURF_CHANGE, PROC_REF(on_wall_change))
+	else
+		RegisterSignal(parent, COMSIG_PARENT_QDELETING, PROC_REF(on_door_destroyed))
 
 /datum/component/resin_fire/UnregisterFromParent()
 	. = ..()
-	UnregisterSignal(parent, COMSIG_ATOM_ACID_SPRAY)
+	UnregisterSignal(parent, list(COMSIG_ATOM_ACID_SPRAY, COMSIG_PRE_TURF_CHANGE, COMSIG_PARENT_QDELETING))
 
 /datum/component/resin_fire/InheritComponent(datum/component/component, i_am_original, obj/flamer_fire/fire)
 	add_fuel(fire)
@@ -55,21 +78,22 @@
 	var/datum/reagent/fuel = fire.tied_reagent
 	fire_stacks = min(RESIN_FIRE_STACK_LIMIT, fire_stacks + RESIN_FIRE_STACKS_PER_HIT)
 	if(fuel.fire_type == FIRE_VARIANT_TYPE_B)
+		gel = new(fire)
 		gel_stacks = min(fire_stacks, gel_stacks + RESIN_FIRE_STACKS_PER_HIT)
-		gel_level = fire.firelevel
-		gel_per_pat = fire.firelevel_per_pat
 	else
-		ordinary_level = fire.firelevel
-		ordinary_per_pat = fire.firelevel_per_pat
+		ordinary = new(fire)
 		switch(fuel.burn_sprite)
 			if("red", "green", "blue")
 				ordinary_sprite = fuel.burn_sprite
 			else
 				ordinary_sprite = "dynamic"
-		ordinary_color = fuel.burncolor
-	update_flames()
+	update_fuels()
 
-/datum/component/resin_fire/proc/update_flames()
+/datum/component/resin_fire/proc/update_fuels()
+	if(!gel_stacks)
+		gel = null
+	if(fire_stacks == gel_stacks)
+		ordinary = null
 	var/palette = gel_stacks > 0 ? "green" : ordinary_sprite
 	var/state = "resin_burning"
 	if(fire_stacks <= RESIN_FIRE_LOW_THRESHOLD)
@@ -77,7 +101,25 @@
 	else if(fire_stacks <= RESIN_FIRE_EMBER_THRESHOLD)
 		state = "resin_embers"
 	flames.icon_state = "[state]_[palette]"
-	flames.color = palette == "dynamic" ? ordinary_color : null
+	flames.color = palette == "dynamic" ? ordinary.fuel.burncolor : null
+
+/// The component is deleted before the replacement turf exists.
+/datum/component/resin_fire/proc/on_wall_change(turf/source, path, list/new_baseturfs, flags, list/post_change_callbacks)
+	SIGNAL_HANDLER
+	if(ispath(path, /turf/open))
+		post_change_callbacks += CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(spill_resin_fire), gel, ordinary)
+
+/datum/component/resin_fire/proc/on_door_destroyed(obj/structure/mineral_door/resin/source)
+	SIGNAL_HANDLER
+	spill_resin_fire(gel, ordinary, get_turf(source))
+
+/proc/spill_resin_fire(datum/resin_fire_fuel/gel, datum/resin_fire_fuel/ordinary, turf/tile)
+	if(!istype(tile, /turf/open))
+		return
+	if(gel?.level > 0)
+		new /obj/flamer_fire/residual(tile, gel, ordinary)
+	else if(ordinary?.level > 0)
+		new /obj/flamer_fire/residual(tile, ordinary)
 
 /datum/component/resin_fire/proc/extinguish_gel(atom/source)
 	SIGNAL_HANDLER
@@ -85,36 +127,30 @@
 		remove_stacks(gel_stacks)
 
 /datum/component/resin_fire/proc/pat()
-	// Pats reduces every type of fire on a resin structure
-	var/ordinary_stacks = stacks_after_pat(fire_stacks - gel_stacks, ordinary_level, ordinary_per_pat)
-	var/remaining_gel = stacks_after_pat(gel_stacks, gel_level, gel_per_pat)
-	ordinary_level = max(0, ordinary_level - ordinary_per_pat)
-	gel_level = max(0, gel_level - gel_per_pat)
+	var/ordinary_stacks = ordinary ? ordinary.pat(fire_stacks - gel_stacks) : 0
+	var/remaining_gel = gel ? gel.pat(gel_stacks) : 0
 	set_stacks(ordinary_stacks + remaining_gel, remaining_gel)
-
-/datum/component/resin_fire/proc/stacks_after_pat(stacks, level, per_pat)
-	if(!stacks || level <= per_pat)
-		return 0
-	return stacks * (level - per_pat) / level
 
 /datum/component/resin_fire/proc/remove_stacks(amount)
 	set_stacks(max(0, fire_stacks - amount), max(0, gel_stacks - amount))
 
-/datum/component/resin_fire/proc/set_stacks(total, gel)
+/datum/component/resin_fire/proc/set_stacks(total, remaining_gel)
 	fire_stacks = total
-	gel_stacks = gel
+	gel_stacks = remaining_gel
 	if(!fire_stacks)
 		qdel(src)
 		return
-	update_flames()
+	update_fuels()
 
 /datum/component/resin_fire/process(delta_time)
 	var/atom/structure = parent
 	var/burn_time = min(fire_stacks * RESIN_FIRE_SECONDS_PER_STACK, delta_time)
 	var/bonus_time = min(gel_stacks * RESIN_FIRE_SECONDS_PER_STACK, burn_time)
-	var/weather_strength = get_fire_smothering_strength(structure)
-	gel_level = max(0, gel_level - FIRE_LEVEL_DECAY(bonus_time, weather_strength))
-	ordinary_level = max(0, ordinary_level - FIRE_LEVEL_DECAY(burn_time - bonus_time, weather_strength))
+	var/decay = FIRE_LEVEL_DECAY(burn_time, get_fire_smothering_strength(structure))
+	if(gel)
+		gel.level = max(0, gel.level - decay)
+	if(ordinary)
+		ordinary.level = max(0, ordinary.level - decay)
 	remove_stacks(burn_time * (1 / RESIN_FIRE_SECONDS_PER_STACK))
 	var/damage = (burn_time + bonus_time) * RESIN_FIRE_DAMAGE_PER_SECOND * RESIN_FIRE_DAMAGE_MULTIPLIER
 	if(isturf(structure))

@@ -89,7 +89,7 @@
 		if(istype(atm, /obj/flamer_fire))
 			var/obj/flamer_fire/flame = atm
 			if(flame.fire_variant == FIRE_VARIANT_TYPE_B || flame.tied_reagent?.fire_type == FIRE_VARIANT_TYPE_B)
-				qdel(flame)
+				flame.extinguish_active_fuel()
 			else if(duplicate_spray)
 				continue
 			else if(flame.firelevel > fire_level_to_extinguish)

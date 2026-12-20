@@ -612,20 +612,60 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 
 	var/weather_smothering_strength = 0
 
-/obj/flamer_fire/Initialize(mapload, datum/cause_data/cause_data, datum/reagent/R, fire_spread_amount = 0, datum/reagents/obj_reagents = null, new_flameshape = FLAMESHAPE_DEFAULT, atom/target = null, datum/callback/C, fuel_pressure = 1, fire_type = null)
+/// A burning structure collapsed. Keep its remaining fuel without another direct hit.
+/obj/flamer_fire/residual
+	initial_burst = FALSE
+
+	/// Gel burns first.
+	var/datum/resin_fire_fuel/underlying_fuel
+
+/obj/flamer_fire/residual/Initialize(mapload, datum/resin_fire_fuel/active, datum/resin_fire_fuel/underlying)
+	firelevel = active.level
+	firelevel_per_pat = active.per_pat
+	underlying_fuel = underlying
+	. = ..(mapload, active.cause, active.fuel)
+	fire_variant = active.variant
+
+/obj/flamer_fire/residual/process(delta_time)
+	if(underlying_fuel)
+		underlying_fuel.level -= FIRE_LEVEL_DECAY(delta_time, weather_smothering_strength)
+		if(underlying_fuel.level <= 0)
+			underlying_fuel = null
 	. = ..()
-	if(!R)
-		R = new /datum/reagent/napalm/ut()
+	if(!QDELETED(src) && firelevel <= 0)
+		extinguish_active_fuel()
 
-	if(!tied_reagents)
-		create_reagents(100) // So that the expanding flames are all linked together by 1 tied_reagents object
-		tied_reagents = reagents
-		tied_reagents.locked = TRUE
+/obj/flamer_fire/proc/pat()
+	firelevel -= firelevel_per_pat
+	if(firelevel <= 0)
+		extinguish_active_fuel()
+	else
+		update_flame()
 
-	flameshape = new_flameshape
+/obj/flamer_fire/residual/pat()
+	if(underlying_fuel)
+		underlying_fuel.level -= underlying_fuel.per_pat
+	return ..()
 
-	fire_variant = isnull(fire_type) ? R.fire_type : fire_type
+/obj/flamer_fire/proc/extinguish_active_fuel()
+	qdel(src)
 
+/obj/flamer_fire/residual/extinguish_active_fuel()
+	if(!underlying_fuel || underlying_fuel.level <= 0)
+		return ..()
+	firelevel = underlying_fuel.level
+	firelevel_per_pat = underlying_fuel.per_pat
+	fire_variant = underlying_fuel.variant
+	weapon_cause_data = underlying_fuel.cause
+	color = null
+	particles = null
+	flame_icon = initial(flame_icon)
+	set_flame_fuel(underlying_fuel.fuel)
+	underlying_fuel = null
+	update_flame()
+
+/obj/flamer_fire/proc/set_flame_fuel(datum/reagent/R)
+	burnlevel = R.intensityfire
 	//non-dynamic flame is already colored
 	if(R.burn_sprite == "dynamic")
 		color = R.burncolor
@@ -641,6 +681,22 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 	tied_reagent = new R.type() // Can't get deleted this way
 	tied_reagent.make_alike(R)
 
+/obj/flamer_fire/Initialize(mapload, datum/cause_data/cause_data, datum/reagent/R, fire_spread_amount = 0, datum/reagents/obj_reagents = null, new_flameshape = FLAMESHAPE_DEFAULT, atom/target = null, datum/callback/C, fuel_pressure = 1, fire_type = null)
+	. = ..()
+	if(!R)
+		R = new /datum/reagent/napalm/ut()
+
+	if(!tied_reagents)
+		create_reagents(100) // So that the expanding flames are all linked together by 1 tied_reagents object
+		tied_reagents = reagents
+		tied_reagents.locked = TRUE
+
+	flameshape = new_flameshape
+
+	fire_variant = isnull(fire_type) ? R.fire_type : fire_type
+
+	set_flame_fuel(R)
+
 	if(obj_reagents)
 		tied_reagents = obj_reagents
 
@@ -655,14 +711,12 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 
 	icon_state = "[flame_icon]_2"
 
-	//Fire duration increases with fuel usage
-	firelevel = R.durationfire + fuel_pressure*R.durationmod
-	// Bgel takes 2 pats to extinguish
-	if(R.fire_type == FIRE_VARIANT_TYPE_B)
-		firelevel_per_pat = firelevel * 0.5
-	else if(fire_variant == FIRE_VARIANT_TYPE_B)
-		firelevel_per_pat = 10
-	burnlevel = R.intensityfire
+	if(initial_burst)
+		firelevel = R.durationfire + fuel_pressure*R.durationmod
+		if(R.fire_type == FIRE_VARIANT_TYPE_B)
+			firelevel_per_pat = firelevel * 0.5
+		else if(fire_variant == FIRE_VARIANT_TYPE_B)
+			firelevel_per_pat = 10
 
 	if(tied_reagents && !tied_reagents.locked)
 		if(tied_reagents.remove_reagent(tied_reagent.id, tied_reagent.fuel_per_flame * fuel_pressure))
@@ -676,8 +730,12 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 
 	update_flame()
 
-	addtimer(CALLBACK(src, PROC_REF(un_burst_flame)), 0.5 SECONDS)
 	START_PROCESSING(SSobj, src)
+	RegisterSignal(SSdcs, COMSIG_GLOB_WEATHER_CHANGE, PROC_REF(update_in_weather_status))
+	if(!initial_burst)
+		return
+
+	addtimer(CALLBACK(src, PROC_REF(un_burst_flame)), 0.5 SECONDS)
 
 	to_call = C
 
@@ -767,8 +825,6 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 			if(istype(SM))
 				SM.track_shot_hit(weapon_cause_data.cause_name)
 
-	RegisterSignal(SSdcs, COMSIG_GLOB_WEATHER_CHANGE, PROC_REF(update_in_weather_status))
-
 	var/turf/current_turf = get_turf(src)
 	if(istype(current_turf, /turf/open_space))
 		var/turf/open_space/current_open_turf = current_turf
@@ -782,7 +838,7 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 		return TRUE
 
 	for(var/obj/structure/mineral_door/resin/door in tile)
-		if(!door.density)
+		if(QDELETED(door) || !door.density)
 			continue
 		if(door.health < INFINITY)
 			door.AddComponent(/datum/component/resin_fire, src)

@@ -86,11 +86,7 @@
 			if(!(fire_immunity & FIRE_IMMUNITY_NO_DAMAGE) || penetrating)
 				var/firedamage = max(fire.burnlevel - check_fire_intensity_resistance(), 0) * 0.5
 				apply_damage(firedamage, BURN, fire)
-			if(fire.firelevel > fire.firelevel_per_pat)
-				fire.firelevel -= fire.firelevel_per_pat
-				fire.update_flame()
-			else
-				qdel(fire)
+			fire.pat()
 	xeno_miss_delay(src)
 	animation_attack_on(target)
 	playsound(loc, 'sound/weapons/alien_claw_swipe.ogg', 10, 1)

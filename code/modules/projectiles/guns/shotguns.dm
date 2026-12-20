@@ -999,6 +999,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	var/max_rounds = 3
 	var/current_rounds = 0
 	COOLDOWN_DECLARE(breach_action_cooldown)
+	var/mou_cooldown = 0.7 SECONDS
 
 /obj/item/weapon/gun/shotgun/double/mou53/set_gun_attachment_offsets()
 	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 18,"rail_x" = 11, "rail_y" = 21, "under_x" = 17, "under_y" = 15, "stock_x" = 10, "stock_y" = 9) //Weird stock values, make sure any new stock matches the old sprite placement in the .dmi
@@ -1027,11 +1028,8 @@ can cause issues with ammo types getting mixed up during the burst.
 	if(!COOLDOWN_FINISHED(src, breach_action_cooldown))
 		to_chat(user, SPAN_WARNING("You must wait before [current_mag.chamber_closed ? "opening" : "closing"] the chamber again."))
 		return
-	COOLDOWN_START(src, breach_action_cooldown, MOU_ACTION_COOLDOWN)
+	COOLDOWN_START(src, breach_action_cooldown, mou_cooldown)
 	. = ..()
-
-
-
 
 //TWO BORE - Van Bandolier's ginormous elephant gun.
 /datum/action/item_action/specialist/twobore_brace

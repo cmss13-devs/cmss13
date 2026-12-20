@@ -58,16 +58,27 @@ GLOBAL_LIST_INIT(droppod_target_mode, list(
 
 	var/turf/old_location
 
-/datum/admin_podlauncher/New(user)
-	if(user)
-		setup(user)
+/datum/admin_podlauncher/New(mob/user)
+	ASSERT(user, "Cannot open a admin_podlauncher for '[user]'!")
+	setup(user)
 
-/datum/admin_podlauncher/proc/setup(user)
-	if(isclient(user))
-		holder = user
-	else
-		var/mob/M = user
-		holder = M.client
+/datum/admin_podlauncher/Destroy(force, ...)
+	holder?.clear_map(map_name)
+	holder = null
+	bay = null
+	ordered_area = null
+	launch_list = null
+	old_location = null
+	QDEL_NULL(temp_pod)
+	QDEL_NULL(cam_screen)
+	QDEL_NULL(cam_background)
+	QDEL_LIST_ASSOC_VAL(cam_plane_masters)
+	cam_plane_masters?.Cut()
+	return ..()
+
+/datum/admin_podlauncher/proc/setup(mob/user)
+	holder = user.client
+
 	var/area/pod_storage_area = locate(/area/admin/droppod/holding) in GLOB.sorted_areas
 	temp_pod = new(pick(get_area_turfs(pod_storage_area))) //Create a new temp_pod in the podStorage area on centcom (so users are free to look at it and change other variables if needed)
 	init_map()
@@ -129,6 +140,7 @@ GLOBAL_LIST_INIT(droppod_target_mode, list(
 /datum/admin_podlauncher/proc/init_map()
 	if(map_name)
 		holder.clear_map(map_name)
+		QDEL_LIST_ASSOC_VAL(cam_plane_masters)
 
 	map_name = "admin_supplypod_bay_[REF(src)]_map"
 	// Initialize map objects
@@ -149,12 +161,16 @@ GLOBAL_LIST_INIT(droppod_target_mode, list(
 	for(var/plane in subtypesof(/atom/movable/screen/plane_master) - /atom/movable/screen/plane_master/blackness)
 		var/atom/movable/screen/plane_master/instance = new plane()
 		add_plane(instance)
+	var/atom/movable/screen/plane_master/lighting/lighting = cam_plane_masters["[LIGHTING_PLANE]"]
+	if(lighting) // TODO: Figure out why cameras are ignoring base lighting
+		lighting.alpha = LIGHTING_PLANE_ALPHA_SOMEWHAT_INVISIBLE
 
-	refresh_view()
 	holder.register_map_obj(cam_screen)
 	holder.register_map_obj(cam_background)
 	for(var/plane_id in cam_plane_masters)
 		holder.register_map_obj(cam_plane_masters[plane_id])
+
+	refresh_view()
 
 /datum/admin_podlauncher/proc/add_plane(atom/movable/screen/plane_master/instance)
 	instance.assigned_map = map_name
@@ -336,7 +352,6 @@ GLOBAL_LIST_INIT(droppod_target_mode, list(
 			. = TRUE
 		if("refresh_view")
 			init_map()
-			refresh_view()
 		if("clear_dropoff")
 			temp_pod.dropoff_point = null
 			custom_dropoff = FALSE
@@ -429,12 +444,13 @@ GLOBAL_LIST_INIT(droppod_target_mode, list(
 			. = TRUE
 
 /datum/admin_podlauncher/proc/clear_bay()
-	for (var/obj/O in bay.GetAllContents())
-		qdel(O)
-	for (var/mob/M in bay.GetAllContents())
-		qdel(M)
-	for (var/bayturf in bay)
-		var/turf/turf_to_clear = bayturf
+	for(var/atom/thing as anything in bay.GetAllContents())
+		if(!ismob(thing) && !ismob(thing))
+			continue
+		if(isobserver(thing))
+			continue
+		qdel(thing)
+	for(var/turf/turf_to_clear as anything in bay)
 		turf_to_clear.ChangeTurf(/turf/open/floor/plating)
 
 /datum/admin_podlauncher/ui_state(mob/user)
@@ -449,9 +465,4 @@ GLOBAL_LIST_INIT(droppod_target_mode, list(
 
 /datum/admin_podlauncher/ui_close(mob/user)
 	set_target_mode(TARGET_MODE_NONE)
-	QDEL_NULL(temp_pod)
-	user.client?.clear_map(map_name)
-	QDEL_NULL(cam_screen)
-	QDEL_NULL(cam_background)
-	QDEL_LIST_ASSOC_VAL(cam_plane_masters)
 	qdel(src)

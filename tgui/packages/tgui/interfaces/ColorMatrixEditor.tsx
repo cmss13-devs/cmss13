@@ -75,6 +75,7 @@ export const ColorMatrixEditor = (props) => {
           </Stack.Item>
           <Stack.Item grow>
             <ByondUi
+              key={mapRef}
               winsetParams={{
                 id: mapRef,
                 type: 'map',

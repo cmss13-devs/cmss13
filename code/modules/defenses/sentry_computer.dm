@@ -74,7 +74,6 @@
 
 /obj/item/device/sentry_computer/Destroy()
 	. = ..()
-	UnregisterSignal(src, COMSIG_CAMERA_MAPNAME_ASSIGNED)
 	QDEL_NULL(cell)
 	QDEL_NULL(transceiver)
 	QDEL_NULL(voice)
@@ -86,6 +85,7 @@
 	paired_sentry = null
 
 /obj/item/device/sentry_computer/proc/camera_mapname_update(source, value)
+	SIGNAL_HANDLER
 	camera_map_name = value
 
 /obj/item/device/sentry_computer/Move(NewLoc, direct)

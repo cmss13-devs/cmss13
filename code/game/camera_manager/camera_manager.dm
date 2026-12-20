@@ -72,6 +72,7 @@
 	hide_pilot_camera()
 	cas_hud_overlays = null
 	QDEL_LIST_ASSOC_VAL(cam_plane_masters)
+	cam_plane_masters?.Cut()
 	QDEL_NULL(cam_background)
 	QDEL_NULL(cam_screen)
 	if(current)

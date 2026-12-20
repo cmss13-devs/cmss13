@@ -389,3 +389,9 @@
   antlersss:
   - code_imp: icon2base64 now uses external rust-g calls instead of slow native /savefile
       calls.
+2026-12-20:
+  ComboTombo:
+  - spellcheck: Management no longer gets pinged when you copy-paste the hidden ERT
+      radio static message into discord
+  Puckaboo2:
+  - spellcheck: Adds missing periods to sentences.

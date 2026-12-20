@@ -851,23 +851,16 @@ Additional game mode variables.
 		hive = GLOB.hive_datum[last_active_hive]
 
 	var/list/selection_list = list()
-	var/list/selection_list_structure = list()
-
-	if(hive.hive_location?.lesser_drone_spawns >= 1)
-		selection_list += "hive core"
-		selection_list_structure += hive.hive_location
-
-	for(var/obj/effect/alien/resin/special/pylon/cycled_pylon as anything in hive.hive_structures[XENO_STRUCTURE_PYLON])
-		if(cycled_pylon.lesser_drone_spawns >= 1)
-			var/pylon_number = 1
-			var/pylon_name = "[cycled_pylon.name] at [get_area(cycled_pylon)]"
-			//For renaming the pylon if we have duplicates
-			var/pylon_selection_name = pylon_name
-			while(pylon_selection_name in selection_list)
-				pylon_selection_name = "[pylon_name] ([pylon_number])"
-				pylon_number++
-			selection_list += pylon_selection_name
-			selection_list_structure += cycled_pylon
+	var/list/name_counts = list()
+	for(var/structure_type in list(XENO_STRUCTURE_CORE, XENO_STRUCTURE_PYLON))
+		var/list/structures = hive.hive_structures[structure_type]
+		for(var/obj/effect/alien/resin/special/pylon/structure as anything in structures)
+			if(structure.lesser_drone_spawns < 1)
+				continue
+			var/label = structure.name
+			if(structure_type == XENO_STRUCTURE_PYLON || length(structures) > 1)
+				label += " at [get_area_name(structure)]"
+			selection_list[avoid_assoc_duplicate_keys(label, name_counts)] = structure
 
 	if(!length(selection_list))
 		to_chat(xeno_candidate, SPAN_WARNING("The selected hive does not have enough power for a lesser drone at any hive core or pylon!"))
@@ -877,11 +870,11 @@ Additional game mode variables.
 	if(!prompt)
 		return FALSE
 
-	var/obj/effect/alien/resin/special/pylon/selected_structure = selection_list_structure[selection_list.Find(prompt)]
-
-	selected_structure.spawn_lesser_drone(xeno_candidate)
-
-	return TRUE
+	var/obj/effect/alien/resin/special/pylon/selected_structure = selection_list[prompt]
+	if(QDELETED(selected_structure))
+		to_chat(xeno_candidate, SPAN_WARNING("That spawn point is no longer available."))
+		return FALSE
+	return selected_structure.spawn_lesser_drone(xeno_candidate)
 
 /datum/game_mode/proc/transfer_xeno(xeno_candidate, mob/living/carbon/xenomorph/new_xeno)
 	if(!xeno_candidate || !isxeno(new_xeno) || QDELETED(new_xeno))

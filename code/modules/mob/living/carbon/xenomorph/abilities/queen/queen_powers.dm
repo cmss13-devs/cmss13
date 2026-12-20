@@ -887,7 +887,8 @@
 	if(!check_and_use_plasma_owner())
 		return
 
-	new /obj/effect/alien/weeds(turf_to_get, node, FALSE, node.can_regrow)
+	var/restore_core_weeds = istype(node, /obj/effect/alien/weeds/node/pylon/core/bug_hunt) && node.z == turf_to_get.z && node.is_in_range(turf_to_get)
+	new /obj/effect/alien/weeds(turf_to_get, node, restore_core_weeds, node.can_regrow || restore_core_weeds)
 	playsound(turf_to_get, "alien_resin_build", 35)
 	recently_built_turfs += turf_to_get
 	addtimer(CALLBACK(src, PROC_REF(reset_turf_cooldown), turf_to_get), turf_build_cooldown)

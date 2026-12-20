@@ -82,11 +82,11 @@
 	var/lesser_count = count_by_type(linked_hive.totalXenos, /mob/living/carbon/xenomorph/lesser_drone)
 
 	. += "Currently holding [SPAN_NOTICE("[floor(lesser_drone_spawns)]")]/[SPAN_NOTICE("[lesser_drone_spawn_limit]")] lesser drones."
-	. += "There are currently [SPAN_NOTICE("[lesser_count]")] lesser drones in the hive. The hive can support a total of [SPAN_NOTICE("[linked_hive.lesser_drone_limit]")] lesser drones at present."
+	. += "There are currently [SPAN_NOTICE("[lesser_count]")] lesser drones in the hive. The hive can support a total of [SPAN_NOTICE("[linked_hive.get_lesser_drone_limit()]")] lesser drones at present."
 
 /obj/effect/alien/resin/special/pylon/attack_ghost(mob/dead/observer/user)
 	. = ..()
-	if(lesser_drone_spawn_limit)
+	if(!istype(src, /obj/effect/alien/resin/special/pylon/core/bug_hunt))
 		spawn_lesser_drone(user)
 
 /obj/effect/alien/resin/special/pylon/proc/can_repair(mob/living/carbon/xenomorph/xeno)
@@ -138,6 +138,9 @@
 	pylon_node.resin_parent = src
 	return pylon_node
 
+/obj/effect/alien/resin/special/pylon/proc/claim_spawn(mob/xeno_candidate)
+	return TRUE
+
 /obj/effect/alien/resin/special/pylon/proc/spawn_lesser_drone(mob/xeno_candidate)
 	if(!linked_hive.can_spawn_as_lesser_drone(xeno_candidate, src))
 		return FALSE
@@ -145,7 +148,7 @@
 	if(tgui_alert(xeno_candidate, "Are you sure you want to become a lesser drone?", "Confirmation", list("Yes", "No")) != "Yes")
 		return FALSE
 
-	if(QDELETED(src) || !linked_hive.can_spawn_as_lesser_drone(xeno_candidate, src))
+	if(QDELETED(src) || !linked_hive.can_spawn_as_lesser_drone(xeno_candidate, src) || !claim_spawn(xeno_candidate))
 		return FALSE
 
 	var/mob/living/carbon/xenomorph/lesser_drone/new_drone = new(loc, null, linked_hive.hivenumber)
@@ -256,7 +259,6 @@
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt
 	health = 6000
-	lesser_drone_spawn_limit = 0
 	repair_spawn_delay = 20 SECONDS
 	repair_cutoff = 0.33
 	cover_range = /obj/effect/alien/weeds/node/pylon/core/bug_hunt::node_range
@@ -283,7 +285,9 @@
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/get_examine_text(mob/user)
 	. = ..()
-	if(isxeno(user) || isobserver(user))
+	if(isobserver(user))
+		. += SPAN_XENONOTICE("Click the core to spawn as a Drone, or use the 'Join as Lesser Drone' button on your HUD.")
+	else if(isxeno(user))
 		. += SPAN_XENONOTICE("Alt-click to enter or exit the tunnel.")
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/attack_ghost(mob/dead/observer/user)
@@ -331,12 +335,11 @@
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/proc/can_spawn_xeno()
 	return health > 0 && !COOLDOWN_TIMELEFT(src, xeno_spawn_cooldown)
 
-/obj/effect/alien/resin/special/pylon/core/bug_hunt/proc/claim_spawn(mob/xeno_candidate)
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/claim_spawn(mob/xeno_candidate)
 	if(!can_spawn_xeno())
 		to_chat(xeno_candidate, SPAN_WARNING("That hive core isn't ready."))
 		return FALSE
-	var/spawn_delay = linked_hive.has_special_structure(XENO_STRUCTURE_CORE) == 1 ? 10 SECONDS : 5 SECONDS
-	COOLDOWN_START(src, xeno_spawn_cooldown, spawn_delay)
+	COOLDOWN_START(src, xeno_spawn_cooldown, 5 SECONDS)
 	return TRUE
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/healthcheck()

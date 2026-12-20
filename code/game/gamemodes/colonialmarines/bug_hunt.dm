@@ -222,23 +222,34 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 /datum/game_mode/bug_hunt/proc/get_xeno_population_limit(human_count, initial_slots = INFINITY)
 	return job_slot_formula(human_count, 3, 0, 2, max(2, initial_slots)) + floor(human_count * 0.1)
 
-/datum/game_mode/bug_hunt/proc/is_platoon_survivor(mob/living/carbon/human/human)
+/datum/game_mode/bug_hunt/proc/is_platoon_member(mob/living/carbon/human/human)
 	return human.faction == human_faction && !iszombie(human) && !human.hivenumber && !HAS_TRAIT(human, TRAIT_NESTED)
+
+/datum/game_mode/bug_hunt/proc/in_xeno_cap_area(mob/person, list/counted_levels)
+	var/turf/location = SSinterior.get_exterior_turf(person)
+	return (location?.z in counted_levels) && !istype(location, /turf/open/space)
 
 /datum/game_mode/bug_hunt/proc/count_humans_for_xeno_cap()
 	var/static/list/predrop_traits = list(ZTRAIT_GROUND, ZTRAIT_MARINE_MAIN_SHIP, ZTRAIT_RESERVED)
 	var/list/counted_levels = SSobjectives.first_drop_complete ? SSmapping.levels_by_trait(ZTRAIT_GROUND) : SSmapping.levels_by_any_trait(predrop_traits)
-	var/human_count = 0
-	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
-		if(!is_platoon_survivor(human))
+	var/living = 0
+	var/dead = 0
+	for(var/mob/living/carbon/human/human as anything in GLOB.human_mob_list)
+		if(human.spawned_corpse || issynth(human) || isyautja(human) || !is_platoon_member(human))
 			continue
-		var/turf/location = SSinterior.get_exterior_turf(human)
-		if((location?.z in counted_levels) && !istype(location, /turf/open/space))
-			human_count++
-	return human_count
+		if(!in_xeno_cap_area(human, counted_levels))
+			continue
+		if(human.stat == DEAD)
+			dead++
+		else
+			living++.
+	for(var/mob/dead/mob_marker/marker as anything in GLOB.marker_mob_list)
+		if(!marker.from_spawned_corpse && marker.faction == human_faction && in_xeno_cap_area(marker, counted_levels))
+			dead++
+	return list("living" = living, "dead" = dead, "weighted" = living + dead * 0.5)
 
 /datum/game_mode/bug_hunt/proc/get_xeno_join_warning()
-	var/human_count = count_humans_for_xeno_cap()
+	var/human_count = count_humans_for_xeno_cap()["living"]
 	if(!human_count)
 		return
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
@@ -250,7 +261,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 
 /datum/game_mode/bug_hunt/get_xeno_respawn_delay(mob/living/carbon/xenomorph/xeno)
 	var/datum/hive_status/hive = GLOB.hive_datum[XENO_HIVE_NORMAL]
-	var/xeno_limit = get_xeno_population_limit(count_humans_for_xeno_cap())
+	var/xeno_limit = get_xeno_population_limit(count_humans_for_xeno_cap()["weighted"])
 	var/occupancy = min(1, hive.get_real_total_xeno_count() / xeno_limit)
 	var/delay = round((xeno_respawn_delay - destroyed_hive_cores * 20 SECONDS) * occupancy)
 	var/core_delay = 10 SECONDS - destroyed_hive_cores * 2.5 SECONDS
@@ -294,12 +305,13 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		recipient.evolution_stored += share
 
 /datum/game_mode/bug_hunt/proc/has_xeno_slot(mob/dead/observer/observer, datum/hive_status/hive)
-	var/human_count = count_humans_for_xeno_cap()
+	var/list/humans = count_humans_for_xeno_cap()
 	var/xeno_count = hive.get_real_total_xeno_count()
-	var/xeno_limit = get_xeno_population_limit(human_count)
+	var/xeno_limit = get_xeno_population_limit(humans["weighted"])
 	if(xeno_count >= xeno_limit)
 		var/location = SSobjectives.first_drop_complete ? "on the ground" : "in the platoon"
-		to_chat(observer, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorphs for [human_count] living [human_faction == FACTION_UPP ? "UPP personnel" : "marines"] [location]."))
+		var/personnel = human_faction == FACTION_UPP ? "UPP personnel" : "marines"
+		to_chat(observer, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorphs for [humans["living"]] living and [humans["dead"]] dead [personnel] [location]. The dead count at 50%."))
 		return FALSE
 	for(var/mob/dead/observer/pending as anything in xeno_join_reservations)
 		if(!pending?.client || xeno_join_reservations[pending] <= world.time)
@@ -485,7 +497,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 
 	var/surviving_humans = 0
 	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
-		if(!is_platoon_survivor(human))
+		if(!is_platoon_member(human))
 			continue
 		if(cores_remaining && is_on_ground(human))
 			return

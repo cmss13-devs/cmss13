@@ -138,8 +138,6 @@
 	/// This number divides the total xenos counted for slots to give the max number of facehuggers
 	var/playable_hugger_max_divisor = 4
 
-	/// How many lesser drones the hive can support
-	var/lesser_drone_limit = 0
 	/// Slots available for lesser drones will never go below this number
 	var/lesser_drone_minimum = 2
 	/// This number divides the total xenos counted for slots to give the max number of lesser drones
@@ -1102,6 +1100,9 @@
 	hugger.timeofdeath = user.timeofdeath // Keep old death time
 	msg_admin_niche("[key_name(hugger)] has joined as a facehugger at ([A.x],[A.y],[A.z]).")
 
+/datum/hive_status/proc/get_lesser_drone_limit()
+	return max(floor(get_real_total_xeno_count() / playable_lesser_drones_max_divisor), lesser_drone_minimum)
+
 /datum/hive_status/proc/can_spawn_as_lesser_drone(mob/dead/observer/user, obj/effect/alien/resin/special/pylon/spawning_pylon)
 	if(!check_spawn_requirements(user, XENO_CASTE_LESSER_DRONE, JOIN_AS_LESSER_DRONE_DELAY))
 		return FALSE
@@ -1114,7 +1115,7 @@
 		to_chat(user, SPAN_WARNING("The selected core or pylon does not have enough power for a lesser drone!"))
 		return FALSE
 
-	lesser_drone_limit = max(floor(get_real_total_xeno_count() / playable_lesser_drones_max_divisor), lesser_drone_minimum)
+	var/lesser_drone_limit = get_lesser_drone_limit()
 	var/current_lesser_drone_count = count_by_type(totalXenos, /mob/living/carbon/xenomorph/lesser_drone)
 	if(current_lesser_drone_count >= lesser_drone_limit)
 		to_chat(user, SPAN_WARNING("[src] cannot support more lesser drones! Limit: <b>[current_lesser_drone_count]/[lesser_drone_limit]</b>"))

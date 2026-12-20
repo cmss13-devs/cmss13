@@ -8,6 +8,7 @@
 	density = FALSE
 	anchored = TRUE
 	flags_atom = NO_ZFALL
+	var/from_spawned_corpse = FALSE
 
 /mob/dead/mob_marker/Initialize(mapload, mob/inheriting)
 	. = ..()
@@ -16,6 +17,9 @@
 		return INITIALIZE_HINT_QDEL
 	name = inheriting.name
 	faction = inheriting.faction
+	if(ishuman(inheriting))
+		var/mob/living/carbon/human/human = inheriting
+		from_spawned_corpse = human.spawned_corpse
 	GLOB.marker_mob_list += src
 
 /mob/dead/mob_marker/Destroy()

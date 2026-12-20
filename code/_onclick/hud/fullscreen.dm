@@ -323,6 +323,18 @@
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	plane = FULLSCREEN_PLANE
 
+/atom/movable/screen/border_beam
+	icon = 'icons/mob/hud/cm_hud/cm_hud_border_objects.dmi'
+	icon_state = "beam"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	plane = FULLSCREEN_PLANE
+
+/atom/movable/screen/border_corner
+	icon = 'icons/mob/hud/cm_hud/cm_hud_border_objects.dmi'
+	icon_state = "corner"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	plane = FULLSCREEN_PLANE
+
 /atom/movable/screen/fullscreen/pilot_camera/
 	icon_state = "CAS_Camera"
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT

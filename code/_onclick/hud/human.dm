@@ -82,7 +82,7 @@
 	draw_swaphand("swap", "hud:3:-4,8:17", ui_datum, 'icons/mob/hud/cm_hud/cm_hud_marine_buttons.dmi')
 	//warnings
 	draw_oxygen(ui_datum)
-	draw_healths(ui_datum)
+	draw_healths(ui_datum, 'icons/mob/hud/cm_hud/cm_hud_zone_sel_marine_damage.dmi')
 	draw_bodytemp(ui_datum)
 
 	draw_status_effects(ui_datum)
@@ -215,6 +215,7 @@
 		else
 			inv_box.icon = 'icons/mob/hud/cm_hud/cm_hud_marine_buttons.dmi'
 		inv_box.layer = HUD_LAYER
+		inv_box.hud = src
 
 		var/list/slot_data =  gear[gear_slot]
 		inv_box.name = gear_slot

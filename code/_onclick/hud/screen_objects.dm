@@ -69,10 +69,10 @@
 	inv_item.remove_outline()
 
 /atom/movable/proc/remove_outline()
-	usr.client.images -= usr.client.outlined_item[src]
-	usr.client.outlined_item -= src
+	usr.client.images -= usr.client.outlined_item
+	usr.client.outlined_item = null
 
-/client/var/list/image/outlined_item = list()
+/client/var/image/outlined_item
 
 /atom/movable/proc/apply_outline(color)
 	// if(anchored || !usr.client.prefs.outline_enabled)
@@ -83,19 +83,19 @@
 		return
 	if(!color)
 		color = COLOR_HUD_BLUE
-	if(usr.client.outlined_item[src])
+	if(usr.client.outlined_item == src)
 		return
 
-	if(usr.client.outlined_item.len)
+	if(usr.client.outlined_item)
 		remove_outline()
 
-	var/image/IMG = image(null, src, layer = layer, pixel_x = -pixel_x, pixel_y = -pixel_y)
+	var/image/IMG = image(null, src, layer = layer, pixel_x = -pixel_x, pixel_y = -pixel_y, pixel_z = -pixel_z)
 	IMG.appearance_flags |= KEEP_TOGETHER | RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM
 	IMG.vis_contents += src
 
 	IMG.filters += filter(type = "outline", size = 1, color = color)
 	usr.client.images |= IMG
-	usr.client.outlined_item[src] = IMG
+	usr.client.outlined_item = IMG
 
 /atom/movable/screen/inventory/update_icon()
 	if(!icon_empty)
@@ -495,6 +495,24 @@
 
 	return FALSE
 
+/atom/movable/screen/inventory/MouseDrop(atom/over)
+	if(!hud)
+		return
+	if(usr != hud.mymob)
+		return
+	var/obj/item/inv_item = hud.mymob.get_item_by_slot(slot_id)
+	if(inv_item)
+		inv_item.MouseDrop(over)
+
+/atom/movable/screen/inventory/MouseDrop_T(atom/dropping, mob/user)
+	if(!hud)
+		return
+	if(user != hud.mymob)
+		return
+	var/obj/item/inv_item = hud.mymob.get_item_by_slot(slot_id)
+	if(inv_item)
+		inv_item.MouseDrop_T(dropping, user)
+
 /atom/movable/screen/inventory/clicked(mob/user, list/mods, location, params)
 	if(..())
 		return TRUE
@@ -668,8 +686,20 @@
 
 /atom/movable/screen/healths
 	name = "health"
-	icon_state = "zone_sel"
-	icon = 'icons/mob/hud/cm_hud/cm_hud_zone_sel_marine.dmi'
+	icon = 'icons/mob/hud/cm_hud/cm_hud_zone_sel_marine_damage.dmi'
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	var/list/current_injuries = list()
+
+/atom/movable/screen/healths/proc/set_injury_icons(list/new_injuries, mob/user)
+	if(new_injuries ~= current_injuries)
+		return
+	current_injuries = new_injuries
+	update_icon(user)
+
+/atom/movable/screen/healths/update_icon(mob/user)
+	overlays.Cut()
+	for(var/state in current_injuries)
+		overlays += mutable_appearance(icon, state)
 
 /atom/movable/screen/healths/xeno
 	name = "health"

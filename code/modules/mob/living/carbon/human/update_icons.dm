@@ -724,8 +724,13 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 /mob/living/carbon/human/update_inv_r_hand()
 	remove_overlay(R_HAND_LAYER)
 	if(!r_hand)
+		if(client && hud_used && hud_used.hud_version != HUD_STYLE_NOHUD && hud_used.ui_datum)
+			if(length(hud_used.r_hand_hud_object.overlays))
+				return
+			hud_used.r_hand_hud_object.overlays += "hand_r"
 		return
 	if(client && hud_used && hud_used.hud_version != HUD_STYLE_NOHUD && hud_used.ui_datum)
+		hud_used.r_hand_hud_object.overlays.Cut()
 		client.add_to_screen(r_hand)
 		if(hud_used.r_hand_hud_object.icon_state == "hand_double")
 			r_hand.screen_loc = hud_used.ui_datum.ui_item_middle
@@ -742,8 +747,13 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 /mob/living/carbon/human/update_inv_l_hand()
 	remove_overlay(L_HAND_LAYER)
 	if(!l_hand)
+		if(client && hud_used && hud_used.hud_version != HUD_STYLE_NOHUD && hud_used.ui_datum)
+			if(length(hud_used.l_hand_hud_object.overlays))
+				return
+			hud_used.l_hand_hud_object.overlays += "hand_l"
 		return
 	if(client && hud_used && hud_used.hud_version != HUD_STYLE_NOHUD && hud_used.ui_datum)
+		hud_used.l_hand_hud_object.overlays.Cut()
 		client.add_to_screen(l_hand)
 		if(hud_used.l_hand_hud_object.icon_state == "hand_double")
 			l_hand.screen_loc = hud_used.ui_datum.ui_item_middle

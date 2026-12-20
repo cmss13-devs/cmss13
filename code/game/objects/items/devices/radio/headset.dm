@@ -334,7 +334,7 @@
 
 		if(minimap_type)
 			remove_minimap(wearer)
-			user?.hud_used.minimap_button.icon_state = "minimap_off"
+			user?.hud_used?.minimap_button?.icon_state = "minimap_off"
 		else
 			SSminimaps.remove_marker(wearer)
 	wearer = null

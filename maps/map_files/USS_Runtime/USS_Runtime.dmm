@@ -3,6 +3,77 @@
 /obj/effect/landmark/survivor_spawner,
 /turf/open/floor/almayer/plating,
 /area/event)
+"ab" = (
+/obj/structure/pipes/vents/pump{
+	dir = 8
+	},
+/turf/open/floor/almayer/plating,
+/area/event)
+"ac" = (
+/obj/structure/pipes/standard/simple/hidden,
+/turf/open/floor/almayer/plating,
+/area/event)
+"ad" = (
+/obj/structure/pipes/standard/manifold/hidden{
+	dir = 8
+	},
+/turf/open/floor/plating/plating_catwalk,
+/area/event)
+"ae" = (
+/obj/structure/machinery/computer/overwatch/almayer{
+	dir = 8;
+	pixel_y = -7;
+	layer = 2.99
+	},
+/obj/structure/machinery/computer/squad_changer{
+	dir = 4;
+	pixel_y = 10
+	},
+/obj/structure/surface/table/reinforced/almayer_B,
+/turf/open/floor/almayer/plating,
+/area/event)
+"af" = (
+/obj/structure/surface/table/reinforced/almayer_B,
+/turf/open/floor/almayer/plating,
+/area/event)
+"ag" = (
+/obj/structure/pipes/vents/scrubber,
+/turf/open/floor/almayer/plating,
+/area/event)
+"ah" = (
+/obj/structure/pipes/standard/manifold/hidden{
+	dir = 4
+	},
+/turf/open/floor/plating/plating_catwalk,
+/area/event)
+"ai" = (
+/obj/structure/pipes/standard/simple/hidden,
+/turf/open/floor/plating/plating_catwalk,
+/area/event)
+"aj" = (
+/obj/structure/pipes/standard/simple/hidden{
+	dir = 6
+	},
+/turf/open/floor/almayer/plating,
+/area/event)
+"ak" = (
+/obj/structure/pipes/standard/simple/hidden{
+	dir = 4
+	},
+/turf/open/floor/almayer/plating,
+/area/event)
+"al" = (
+/obj/structure/pipes/standard/manifold/fourway/hidden,
+/turf/open/floor/plating/plating_catwalk,
+/area/event)
+"am" = (
+/obj/structure/machinery/computer/overwatch/almayer,
+/turf/open/floor/almayer/sterile_green_side/west,
+/area/event/dynamic)
+"an" = (
+/obj/structure/machinery/prop/almayer/CICmap,
+/turf/open/floor/almayer/dark_sterile,
+/area/event/dynamic)
 "bk" = (
 /obj/structure/surface/table/almayer,
 /obj/structure/closet/secure_closet/surgical{
@@ -474,8 +545,8 @@ xA
 Rb
 kC
 lQ
-AN
-AN
+af
+ae
 Lf
 UL
 FW
@@ -754,26 +825,26 @@ br
 "}
 (17,1,1) = {"
 br
-AN
-AN
-AN
-AN
-AN
-AN
-AN
-AN
-AN
-AN
-AN
-AN
-AN
-AN
+aj
+ac
+ac
+ac
+ac
+ac
+ac
+ac
+ac
+ad
+ac
+ac
+ac
+ab
 AN
 br
 "}
 (18,1,1) = {"
 br
-AN
+ak
 AN
 AN
 AN
@@ -792,7 +863,7 @@ br
 "}
 (19,1,1) = {"
 br
-AN
+ak
 AN
 AN
 AN
@@ -811,7 +882,7 @@ br
 "}
 (20,1,1) = {"
 br
-AN
+ak
 AN
 AN
 AN
@@ -830,7 +901,7 @@ br
 "}
 (21,1,1) = {"
 br
-AN
+ak
 AN
 AN
 AN
@@ -849,7 +920,7 @@ br
 "}
 (22,1,1) = {"
 br
-AN
+ak
 AN
 AN
 AN
@@ -868,7 +939,7 @@ br
 "}
 (23,1,1) = {"
 br
-AN
+ak
 AN
 AN
 AN
@@ -887,7 +958,7 @@ br
 "}
 (24,1,1) = {"
 br
-AN
+ak
 AN
 AN
 AN
@@ -906,10 +977,10 @@ br
 "}
 (25,1,1) = {"
 br
-AN
-AN
-AN
-AN
+al
+ai
+ah
+ag
 AN
 AN
 AN
@@ -1234,7 +1305,7 @@ BF
 ta
 BL
 BL
-BL
+am
 BL
 BL
 mD
@@ -1253,7 +1324,7 @@ pX
 GS
 GS
 GS
-GS
+an
 GS
 GS
 ir

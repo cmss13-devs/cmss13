@@ -2031,9 +2031,11 @@ SUBSYSTEM_DEF(minimaps)
 	icon_state = initial(icon_state)
 
 /atom/movable/screen/minimap_tool/update/clicked(mob/user, list/mods)
+#ifndef RUNTIME_MAP
 	if(!is_ground_level(zlevel))
 		to_chat(user, SPAN_WARNING("Submitting a tacmap here is not possible!")) // Mostly just Z selectors in interfaces need to know what are relevant Zs
 		return
+#endif // USS Runtime mode currently sees the shipmap as pseudo groundmap so its whatever
 
 	var/time_left = get_cooldown_for_minimap_flag(minimap_flag) - world.time
 	if(time_left > 0)
@@ -2050,7 +2052,9 @@ SUBSYSTEM_DEF(minimaps)
 	announce(user)
 
 /atom/movable/screen/minimap_tool/update/proc/announce(mob/user)
+#ifndef RUNTIME_MAP
 	ASSERT(is_ground_level(zlevel), "Submitting a tacmap on a non-ground z is not currently implemented!") // Mostly just Z selectors in interfaces need to know what are relevant Zs
+#endif // USS Runtime mode currently sees the shipmap as pseudo groundmap so its whatever
 
 	var/flags = linked_map.minimap_flags
 	var/live = linked_map.live

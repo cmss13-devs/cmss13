@@ -66,14 +66,6 @@
 /obj/structure/pipes/standard/manifold/fourway/hidden,
 /turf/open/floor/plating/plating_catwalk,
 /area/event)
-"am" = (
-/obj/structure/machinery/computer/overwatch/almayer,
-/turf/open/floor/almayer/sterile_green_side/west,
-/area/event/dynamic)
-"an" = (
-/obj/structure/machinery/prop/almayer/CICmap,
-/turf/open/floor/almayer/dark_sterile,
-/area/event/dynamic)
 "bk" = (
 /obj/structure/surface/table/almayer,
 /obj/structure/closet/secure_closet/surgical{
@@ -1305,7 +1297,7 @@ BF
 ta
 BL
 BL
-am
+BL
 BL
 BL
 mD
@@ -1324,7 +1316,7 @@ pX
 GS
 GS
 GS
-an
+GS
 GS
 GS
 ir

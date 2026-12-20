@@ -48,19 +48,11 @@ GLOBAL_LIST_INIT(advance_cures, list(
  */
 
 /datum/disease/advance/New(process = 1, datum/disease/advance/D)
-
-	// Setup our dictionary if it hasn't already.
-	if(!length(GLOB.dictionary_symptoms))
-		for(var/symp in GLOB.list_symptoms)
-			var/datum/symptom/S = new symp
-			GLOB.dictionary_symptoms[S.id] = symp
-
 	if(!istype(D))
 		D = null
+
 	// Generate symptoms if we weren't given any.
-
 	if(!LAZYLEN(symptoms))
-
 		if(!D || !LAZYLEN(D.symptoms))
 			symptoms = GenerateSymptoms()
 		else
@@ -137,32 +129,31 @@ GLOBAL_LIST_INIT(advance_cures, list(
 
 // Will generate new unique symptoms, use this if there are none. Returns a list of symptoms that were generated.
 /datum/disease/advance/proc/GenerateSymptoms(type_level_limit = RANDOM_STARTING_LEVEL, amount_get = 0)
-
 	var/list/generated = list() // Symptoms we generated.
 
 	// Generate symptoms. By default, we only choose non-deadly symptoms.
 	var/list/possible_symptoms = list()
 	for(var/symp in GLOB.list_symptoms)
-		var/datum/symptom/S = new symp
-		if(S.level <= type_level_limit)
-			if(!HasSymptom(S))
-				possible_symptoms += S
+		var/datum/symptom/picked = new symp
+		if(picked.level <= type_level_limit && !HasSymptom(picked))
+			possible_symptoms += picked
 
-	if(!length(possible_symptoms))
+	var/possible_length = length(possible_symptoms)
+	if(!possible_length)
 		return
 		//error("Advance Disease - We weren't able to get any possible symptoms in GenerateSymptoms([type_level_limit], [amount_get])")
 
-	// Random chance to get more than one symptom
-	var/number_of = amount_get
-	if(!amount_get)
-		number_of = 1
-		while(prob(20))
-			number_of++
+	// Random chance to get more than one symptom (weighted on the lower end)
+	if(amount_get <= 0)
+		amount_get = 1
+		while(prob(20) && amount_get < possible_length)
+			amount_get++
+	else
+		amount_get = min(possible_length, amount_get)
 
-	for(var/i = 1; number_of >= i; i++)
-		var/datum/symptom/S = pick(possible_symptoms)
-		generated += S
-		possible_symptoms -= S
+	for(var/i in 1 to amount_get)
+		var/datum/symptom/picked = pick_n_take(possible_symptoms)
+		generated += picked
 
 	return generated
 

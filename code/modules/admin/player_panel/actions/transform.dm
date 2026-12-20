@@ -149,14 +149,23 @@ GLOBAL_LIST_INIT(pp_transformables, list(
 	list(
 	name = XENO_CASTE_KING,
 	key = /mob/living/carbon/xenomorph/king,
-	color="purple"
+	color = "purple"
 	)
 	),
-
-	"Miscellaneous" = list(
+	"Misc. (Animal)" = list(
 	list(
-	name = "Cat",
+	name = "Cat (Orange)",
 	key = /mob/living/simple_animal/small/cat,
+	color = "orange"
+	),
+	list(
+	name = "Cat (Black)",
+	key = /mob/living/simple_animal/small/cat/blackcat,
+	color = "orange" // pay no mind
+	),
+	list(
+	name = "Kitten",
+	key = /mob/living/simple_animal/small/cat/kitten,
 	color = "orange"
 	),
 	list(
@@ -170,9 +179,111 @@ GLOBAL_LIST_INIT(pp_transformables, list(
 	color = "orange"
 	),
 	list(
+	name = "Mouse",
+	key = /mob/living/simple_animal/small/mouse,
+	color = "orange"
+	),
+	list(
+	name = "Rat",
+	key = /mob/living/simple_animal/small/mouse/rat,
+	color = "orange"
+	),
+	list(
+	name = "Bunny",
+	key = /mob/living/simple_animal/small/bunny,
+	color = "orange"
+	),
+	list(
+	name = "Parrot",
+	key = /mob/living/simple_animal/small/parrot,
+	color = "orange"
+	),
+	list(
+	name = "lizard",
+	key = /mob/living/simple_animal/small/lizard,
+	color = "orange"
+	),
+	list(
+	name = "Chick",
+	key = /mob/living/simple_animal/small/chick,
+	color = "orange"
+	),
+	list(
+	name = "Chicken",
+	key = /mob/living/simple_animal/small/chicken,
+	color = "orange"
+	),
+	list(
+	name = "Cow",
+	key = /mob/living/simple_animal/big/cow,
+	color = "orange"
+	),
+	list(
+	name = "Bat",
+	key = /mob/living/simple_animal/small/bat,
+	color = "orange"
+	)
+	),
+	"Misc. (Hostile)" = list(
+	list(
+	name = "Goat",
+	key = /mob/living/simple_animal/hostile/retaliate/goat,
+	color = "red"
+	),
+	list(
+	name = "Bear",
+	key = /mob/living/simple_animal/hostile/bear,
+	color = "red"
+	),
+	list(
+	name = "Slug", // It's not hostile, but it's disgusting
+	key = /mob/living/simple_animal/small/alien_slug,
+	color = "red"
+	),
+	list(
+	name = "Spider", // Giant Enemy Spider weee weee wewewewewew ewewewe wewe n n n n n n nn
+	key = /mob/living/simple_animal/hostile/giant_spider,
+	color = "red"
+	),
+	list(
+	name = "Carp",
+	key = /mob/living/simple_animal/hostile/carp,
+	color = "red"
+	),
+	list(
+	name = "Tomato",
+	key = /mob/living/simple_animal/small/tomato,
+	color = "red"
+	),
+	list(
+	name = "Tree",
+	key = /mob/living/simple_animal/hostile/tree,
+	color = "red"
+	),
+	list(
+	name = "Creature",
+	key = /mob/living/simple_animal/hostile/creature,
+	color = "red"
+	),
+	list(
+	name = "Clown",
+	key = /mob/living/simple_animal/hostile/retaliate/clown,
+	color = "red"
+	),
+	list(
+	name = "Smartdisc", // ???
+	key = /mob/living/simple_animal/hostile/smartdisc,
+	color = "red"
+	),
+	list(
+	name = "Giant Lizard",
+	key = /mob/living/simple_animal/hostile/retaliate/giant_lizard,
+	color = "red"
+	),
+	list(
 	name = XENO_CASTE_HELLHOUND,
 	key = /mob/living/carbon/xenomorph/hellhound,
-	color = "orange"
+	color = "red"
 	)
 	)
 ))

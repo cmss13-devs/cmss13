@@ -89,51 +89,29 @@ const useQuickMode = (panelId: string) => {
   };
 };
 
-export const TargetLines = (props: { readonly panelId: string }) => {
-  const { data } = useBackend<
-    EquipmentContext & FiremissionContext & TargetContext
-  >();
-  const { targetOffset } = useTargetOffset(props.panelId);
-  return (
-    <>
-      {data.targets_data.length > targetOffset && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 210 l 20 0 l 20 -180 l 40 0"
-        />
-      )}
-      {data.targets_data.length > targetOffset + 1 && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 220 l 25 0 l 15 -90 l 40 0"
-        />
-      )}
-      {data.targets_data.length > targetOffset + 2 && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 230 l 20 0 l 20 0 l 40 0"
-        />
-      )}
+const targetLinePaths = [
+  'M 50 210 l 20 0 l 20 -180 l 40 0',
+  'M 50 220 l 25 0 l 15 -90 l 40 0',
+  'M 50 230 l 20 0 l 20 0 l 40 0',
+  'M 50 240 l 25 0 l 15 90 l 40 0',
+  'M 50 250 l 20 0 l 20 180 l 40 0',
+];
 
-      {data.targets_data.length > targetOffset + 3 && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 240 l 25 0 l 15 90 l 40 0"
-        />
-      )}
-      {data.targets_data.length > targetOffset + 4 && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 250 l 20 0 l 20 180 l 40 0"
-        />
-      )}
-    </>
-  );
+export const TargetLinePaths = ({
+  count,
+  color = '#00e94e',
+}: {
+  count: number;
+  color?: string;
+}) =>
+  targetLinePaths
+    .slice(0, Math.max(0, count))
+    .map((path) => <path key={path} fill="none" stroke={color} d={path} />);
+
+export const TargetLines = (props: { readonly panelId: string }) => {
+  const { data } = useBackend<TargetContext>();
+  const { targetOffset } = useTargetOffset(props.panelId);
+  return <TargetLinePaths count={data.targets_data.length - targetOffset} />;
 };
 
 const leftButtonGenerator = (
@@ -150,7 +128,9 @@ const leftButtonGenerator = (
   const { firemissionSelected, setFiremissionSelected } =
     useTargetFiremissionSelect();
   const { weaponSelected, setWeaponSelected } = useWeaponSelectedState();
-  const weapons = data.equipment_data.filter((x) => x.is_weapon);
+  const weapons = data.equipment_data.filter(
+    (x) => x.is_weapon && x.is_interactable,
+  );
   const firemission_mapper = (x: number) => {
     if (x === 0) {
       return {
@@ -308,28 +288,24 @@ const leftButtonGenerator = (
   return [];
 };
 
+export const getTargetCode = (name: string) => {
+  const [label, , , debugId] = name.split(' ');
+  if (name.includes('debug') && debugId) {
+    return `d-${debugId}`;
+  }
+  const [squad, number] = label.split('-');
+  return squad && number ? `${squad[0]}-${number}` : name;
+};
+
 export const lazeMapper = (offset) => {
   const { act, data } = useBackend<TargetContext>();
   const { setSelectedTarget } = useLazeTarget();
 
   const target =
     data.targets_data.length > offset ? data.targets_data[offset] : undefined;
-  const isDebug = target?.target_name.includes('debug');
-
-  const buttomLabel = () => {
-    if (isDebug) {
-      return 'd-' + target?.target_name.split(' ')[3];
-    }
-    const label = target?.target_name.split(' ')[0] ?? '';
-    const squad = label[0] ?? undefined;
-    const number = label.split('-')[1] ?? undefined;
-    return squad !== undefined && number !== undefined
-      ? `${squad}-${number}`
-      : target?.target_name;
-  };
 
   return {
-    children: buttomLabel(),
+    children: target ? getTargetCode(target.target_name) : undefined,
     onClick: target
       ? () => {
           setSelectedTarget(target.target_tag);
@@ -352,13 +328,7 @@ export const getLastTargetName = (data) => {
   if (isDebug) {
     return 'debug ' + target.target_name.split(' ')[3];
   }
-  const label = target?.target_name.split(' ')[0] ?? '';
-  const squad = label[0] ?? undefined;
-  const number = label.split('-')[1] ?? undefined;
-
-  return squad !== undefined && number !== undefined
-    ? `${squad}-${number}`
-    : target?.target_name;
+  return target ? getTargetCode(target.target_name) : undefined;
 };
 
 export const TargetAquisitionMfdPanel = (props: MfdProps) => {

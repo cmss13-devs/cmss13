@@ -151,6 +151,9 @@
 "ap" = (
 /turf/open/floor/corsat/plate,
 /area/caperiver/oob)
+"aq" = (
+/turf/open/space/basic,
+/area/caperiver/oob)
 "ar" = (
 /obj/structure/machinery/light/red{
 	light_color = "#BB3F3F";
@@ -567,6 +570,19 @@
 /obj/structure/blocker/invisible_wall,
 /turf/open/floor/almayer_hull/outerhull_dir/northeast,
 /area/caperiver/oob)
+"bp" = (
+/obj/structure/pipes/standard/simple/hidden/supply,
+/obj/structure/machinery/door/airlock/almayer/command/reinforced{
+	name = "\improper Combat Information Center";
+	dir = 2
+	},
+/obj/structure/machinery/door/poddoor/almayer/open{
+	dir = 2;
+	id = "CIC Interior Lockdown";
+	name = "\improper Internal Combat Information Center Blast Door"
+	},
+/turf/open/floor/hybrisa/metal/yellow_warning_floor,
+/area/forward_base/serica/command/cic)
 "bq" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "SW-out";
@@ -2237,14 +2253,17 @@
 /area/forward_base/serica/command/cic)
 "fp" = (
 /obj/structure/closet/secure_closet/guncabinet/red/cic_armory_shotgun{
-	pixel_x = -5
-	},
-/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_shotgun{
-	pixel_x = 15
+	pixel_x = -5;
+	wall_mounted = 1
 	},
 /obj/structure/machinery/light/red{
 	light_color = "#BB3F3F";
 	dir = 8
+	},
+/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_shotgun{
+	pixel_x = 15;
+	wall_mounted = 1;
+	density = 0
 	},
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/command/cic_equipment)
@@ -2368,15 +2387,18 @@
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/forward_base/serica/engineering)
 "fC" = (
-/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle_ap{
-	pixel_x = -5
-	},
-/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle_ap{
-	pixel_x = 15
-	},
 /obj/structure/machinery/light/red{
 	light_color = "#BB3F3F";
 	dir = 8
+	},
+/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle{
+	pixel_x = -5;
+	wall_mounted = 1
+	},
+/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle{
+	pixel_x = 15;
+	wall_mounted = 1;
+	density = 0
 	},
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/command/cic_equipment)
@@ -3235,7 +3257,7 @@
 /obj/structure/window/framed/almayer/white,
 /obj/structure/machinery/door/firedoor/border_only/almayer,
 /obj/structure/machinery/door/poddoor/shutters/almayer{
-	id = "or1privacyshutter";
+	id = "or2privacyshutter";
 	name = "\improper Privacy Shutters";
 	dir = 4
 	},
@@ -4409,7 +4431,8 @@
 /area/template_noop)
 "kO" = (
 /obj/structure/machinery/door_control/cl/quarter/office_door{
-	pixel_x = -24
+	pixel_x = -24;
+	name = "Quarter Door Control"
 	},
 /obj/structure/machinery/vending/cigarette/wy{
 	pixel_x = -1
@@ -4421,6 +4444,13 @@
 	dir = 8;
 	pixel_x = -24;
 	pixel_y = 16
+	},
+/obj/structure/machinery/door_control{
+	id = "WY_conference";
+	name = "Meeting Room Shutters";
+	pixel_y = -6;
+	req_access_txt = "200";
+	pixel_x = -24
 	},
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/command/corporateliaison)
@@ -6011,99 +6041,15 @@
 	pixel_x = -1
 	},
 /obj/structure/surface/table/almayer,
-/obj/item/storage/box/syringes{
-	pixel_x = -7;
-	pixel_y = 8
-	},
-/obj/item/storage/box/gloves{
-	pixel_x = 7;
-	pixel_y = 8
-	},
-/obj/item/storage/box/syringes{
-	pixel_x = -7
-	},
-/obj/item/storage/box/masks{
-	pixel_x = 7
-	},
-/obj/item/device/reagent_scanner{
-	pixel_x = -3
-	},
-/obj/item/device/reagent_scanner{
-	pixel_x = 3
-	},
-/obj/item/roller/surgical,
-/obj/item/roller/surgical,
-/obj/item/roller/surgical,
-/obj/item/roller/surgical,
-/obj/item/roller{
-	pixel_y = 3;
-	pixel_x = 3
-	},
-/obj/item/roller{
-	pixel_y = 3;
-	pixel_x = 3
-	},
-/obj/item/roller{
-	pixel_y = 3;
-	pixel_x = 3
-	},
-/obj/item/roller{
-	pixel_y = 3;
-	pixel_x = 3
-	},
-/obj/item/roller{
-	pixel_y = 3;
-	pixel_x = 3
-	},
-/obj/item/roller{
-	pixel_y = 3;
-	pixel_x = 3
-	},
-/obj/item/roller{
-	pixel_y = 3;
-	pixel_x = 3
-	},
-/obj/item/roller{
-	pixel_y = 3;
-	pixel_x = 3
-	},
-/obj/item/roller/medevac{
-	pixel_x = 3;
-	pixel_y = 15
-	},
-/obj/item/roller/medevac{
-	pixel_x = 3;
-	pixel_y = 15
-	},
-/obj/item/roller/medevac{
-	pixel_x = 3;
-	pixel_y = 15
-	},
-/obj/item/roller/medevac{
-	pixel_x = 3;
-	pixel_y = 15
-	},
-/obj/item/roller/medevac{
-	pixel_x = 3;
-	pixel_y = 15
-	},
-/obj/item/roller/medevac{
-	pixel_x = 3;
-	pixel_y = 15
-	},
-/obj/item/roller/medevac{
-	pixel_x = 3;
-	pixel_y = 15
-	},
 /obj/structure/machinery/computer/med_data/laptop{
-	pixel_x = -17;
 	dir = 4;
-	pixel_y = 6
+	pixel_y = 6;
+	layer = 3
 	},
 /obj/structure/machinery/computer/crew/alt{
-	pixel_x = -17;
 	dir = 4;
-	pixel_y = -7
+	pixel_y = -7;
+	layer = 3.01
 	},
 /turf/open/floor/almayer/sterile_green_side/west,
 /area/forward_base/serica/medical/medical_lobby)
@@ -6205,8 +6151,6 @@
 /turf/open/desert/dirt/desert_transition_edge1/north,
 /area/template_noop)
 "oD" = (
-/obj/structure/reagent_dispensers/tank/fuel/custom,
-/obj/item/tool/wrench,
 /obj/structure/machinery/status_display{
 	pixel_y = 30
 	},
@@ -6305,7 +6249,8 @@
 	},
 /obj/structure/machinery/chem_dispenser/corpsman{
 	pixel_y = 19;
-	pixel_x = 19
+	pixel_x = 19;
+	density = 0
 	},
 /obj/structure/machinery/iv_drip,
 /turf/open/floor/almayer/dark_sterile,
@@ -6370,11 +6315,14 @@
 /turf/open/floor/almayer,
 /area/forward_base/serica/squads/upper)
 "pf" = (
-/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle_ap{
-	pixel_x = -5
+/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle{
+	pixel_x = -5;
+	wall_mounted = 1
 	},
-/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle_ap{
-	pixel_x = 15
+/obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle{
+	pixel_x = 15;
+	wall_mounted = 1;
+	density = 0
 	},
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/command/cic_equipment)
@@ -8397,17 +8345,16 @@
 /turf/open/floor/plating,
 /area/forward_base/serica/hallways/deck1)
 "tC" = (
-/obj/structure/machinery/recharge_station/alt{
-	dir = 8;
-	layer = 3.03
-	},
 /obj/structure/machinery/firealarm{
 	dir = 1;
 	pixel_y = -28;
 	pixel_x = -1
 	},
+/obj/structure/machinery/power/apc/almayer/east,
+/obj/structure/reagent_dispensers/tank/fuel/custom,
+/obj/item/tool/wrench,
 /turf/open/floor/almayer/dark_sterile,
-/area/forward_base/serica/medical/medical_lobby)
+/area/forward_base/serica/medical/chemistry)
 "tD" = (
 /turf/open/floor/almayer/flooredge/west,
 /area/forward_base/serica/command/corporateliaison)
@@ -8856,6 +8803,7 @@
 	pixel_x = 1
 	},
 /obj/structure/pipes/vents/pump,
+/obj/structure/machinery/iv_drip,
 /turf/open/floor/almayer/dark_sterile,
 /area/forward_base/serica/medical/medical_lobby)
 "uE" = (
@@ -9105,13 +9053,6 @@
 /obj/item/device/flashlight/lamp/on{
 	pixel_x = 9;
 	pixel_y = 9
-	},
-/obj/structure/transmitter{
-	dir = 4;
-	name = "Artillery Cannon Control Telephone";
-	phone_category = "Command";
-	phone_id = "Starboard Railgun Control";
-	pixel_x = -26
 	},
 /turf/open/floor/almayer/flooredge,
 /area/forward_base/serica/shipboard/weapon_room)
@@ -9458,7 +9399,7 @@
 	dir = 4;
 	pixel_x = -4;
 	pixel_y = 4;
-	layer = 2.97
+	layer = 3
 	},
 /obj/item/device/taperecorder{
 	pixel_x = 10;
@@ -9567,10 +9508,13 @@
 /area/forward_base/serica/hallways/deck2)
 "wm" = (
 /obj/structure/closet/secure_closet/guncabinet/red/cic_armory_shotgun{
-	pixel_x = -5
+	pixel_x = -5;
+	wall_mounted = 1
 	},
 /obj/structure/closet/secure_closet/guncabinet/red/cic_armory_shotgun{
-	pixel_x = 15
+	pixel_x = 15;
+	wall_mounted = 1;
+	density = 0
 	},
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/command/cic_equipment)
@@ -10273,7 +10217,8 @@
 	},
 /obj/structure/machinery/door_control/cl/quarter/office_door{
 	pixel_x = 6;
-	pixel_y = 5
+	pixel_y = 5;
+	name = "Quarter Door Control"
 	},
 /obj/structure/machinery/computer/wy_intranet{
 	security_system_id = "CL_Security";
@@ -10337,6 +10282,7 @@
 	pixel_x = 20;
 	density = 0
 	},
+/obj/structure/machinery/iv_drip,
 /turf/open/floor/almayer/dark_sterile,
 /area/forward_base/serica/medical/medical_lobby)
 "yd" = (
@@ -12047,7 +11993,8 @@
 	density = 0
 	},
 /obj/structure/machinery/chem_dispenser/corpsman{
-	pixel_y = 36
+	pixel_y = 36;
+	density = 0
 	},
 /turf/open/floor/almayer,
 /area/forward_base/serica/squads/lower)
@@ -12528,9 +12475,6 @@
 /obj/item/paper/liaison_brief{
 	pixel_y = 8;
 	pixel_x = -4
-	},
-/obj/structure/machinery/light/blue{
-	dir = 8
 	},
 /turf/open/floor/carpet,
 /area/forward_base/serica/command/corporateliaison)
@@ -15265,6 +15209,13 @@
 "Jn" = (
 /obj/effect/decal/hybrisa/dirt,
 /obj/structure/platform/metal/almayer,
+/obj/structure/transmitter{
+	dir = 4;
+	name = "Artillery Cannon Control Telephone";
+	phone_category = "Command";
+	phone_id = "Starboard Railgun Control";
+	pixel_x = -26
+	},
 /turf/open/floor/almayer/tcomms,
 /area/forward_base/serica/shipboard/weapon_room)
 "Jo" = (
@@ -15789,7 +15740,6 @@
 	throw_range = 15;
 	pixel_x = -26
 	},
-/obj/structure/machinery/power/apc/almayer/south,
 /turf/open/floor/almayer/sterile_green_corner/west,
 /area/forward_base/serica/medical/chemistry)
 "Kl" = (
@@ -16934,7 +16884,6 @@
 /area/caperiver/oob)
 "Nc" = (
 /obj/structure/machinery/door/airlock/almayer/command/reinforced{
-	closeOtherId = "ciclobby_n";
 	name = "\improper Combat Information Center";
 	dir = 2
 	},
@@ -16955,11 +16904,6 @@
 /area/forward_base/serica/squads/lower)
 "Ne" = (
 /obj/structure/window/framed/almayer/hull/hijack_bustable,
-/obj/structure/machinery/door/poddoor/almayer/open{
-	dir = 2;
-	id = "CIC Interior Lockdown";
-	name = "\improper Internal Combat Information Center Blast Door"
-	},
 /turf/open/floor/plating,
 /area/forward_base/serica/command/cic)
 "Nf" = (
@@ -18871,7 +18815,8 @@
 "Sw" = (
 /obj/structure/machinery/cm_vending/sorted/medical/blood{
 	pixel_x = 10;
-	pixel_y = -30
+	pixel_y = -30;
+	density = 0
 	},
 /obj/structure/machinery/cm_vending/sorted/medical{
 	pixel_x = -12;
@@ -18919,10 +18864,6 @@
 /area/forward_base/serica/squads/lower)
 "SH" = (
 /obj/structure/bed/chair/office/dark,
-/obj/structure/sign/safety/bridge{
-	pixel_y = 25;
-	pixel_x = 7
-	},
 /turf/open/floor/almayer/red/north,
 /area/forward_base/serica/command/cic)
 "SK" = (
@@ -21026,12 +20967,11 @@
 /turf/open/shuttle/escapepod,
 /area/forward_base/serica/hallways/deck1)
 "ZC" = (
+/obj/structure/pipes/standard/simple/hidden/supply,
 /obj/structure/machinery/door/airlock/almayer/command/reinforced{
-	closeOtherId = "ciclobby_n";
 	name = "\improper Combat Information Center";
 	dir = 2
 	},
-/obj/structure/pipes/standard/simple/hidden/supply,
 /obj/structure/machinery/door/poddoor/almayer/open{
 	dir = 2;
 	id = "CIC Lockdown";
@@ -84974,7 +84914,7 @@ qv
 BH
 Xr
 Sw
-aH
+aq
 aH
 Qs
 "}
@@ -124299,7 +124239,7 @@ cB
 xv
 Wr
 oS
-sY
+xX
 SH
 GK
 oS
@@ -124497,7 +124437,7 @@ Mv
 MM
 MM
 Mp
-Nc
+bp
 Hu
 Ai
 ub

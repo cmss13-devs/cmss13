@@ -15,6 +15,12 @@ import {
   mfdState,
 } from './stateManagers';
 import type { CasFiremission, FiremissionContext } from './types';
+import {
+  firemissionPreviewOffsets,
+  getFiremissionPreviewTiles,
+  getMountPointLabel,
+  parseFiremissionLength,
+} from './weaponConsoleData';
 
 const sortWeapons = (a: DropshipEquipment, b: DropshipEquipment) => {
   return (a?.mount_point ?? 0) < (b?.mount_point ?? 0) ? -1 : 1;
@@ -23,9 +29,12 @@ const sortWeapons = (a: DropshipEquipment, b: DropshipEquipment) => {
 const CreateFiremissionPanel = (props: {
   readonly fmName: string;
   readonly setFmName: React.Dispatch<React.SetStateAction<string>>;
+  readonly fmLength: string;
+  readonly setFmLength: React.Dispatch<React.SetStateAction<string>>;
+  readonly onCreate: () => void;
 }) => {
-  const { act } = useBackend();
-  const { fmName, setFmName } = props;
+  const { fmName, setFmName, fmLength, setFmLength, onCreate } = props;
+
   return (
     <Stack align="center" vertical>
       <Stack.Item>
@@ -36,16 +45,16 @@ const CreateFiremissionPanel = (props: {
         <Input
           value={fmName}
           onInput={(e, value) => setFmName(value)}
-          onEnter={() => {
-            if (fmName === '') {
-              return;
-            }
-            act('firemission-create', {
-              firemission_name: fmName,
-              firemission_length: 12,
-            });
-            setFmName('');
-          }}
+          onEnter={onCreate}
+        />
+      </Stack.Item>
+      <Stack.Item>
+        Input FM Length{' '}
+        <Input
+          value={fmLength}
+          type="number"
+          onInput={(e, value) => setFmLength(value)}
+          onEnter={onCreate}
         />
       </Stack.Item>
     </Stack>
@@ -73,14 +82,37 @@ const FiremissionList = (props) => {
 const FiremissionMfdHomePage = (props: MfdProps) => {
   const { setSelectedFm } = fmState(props.panelStateId);
   const [fmName, setFmName] = useState<string>('');
+  const [fmLength, setFmLength] = useState<string>('');
   const { data, act } = useBackend<FiremissionContext>();
   const { setPanelState } = mfdState(props.panelStateId);
+  const parsedLength = parseFiremissionLength(
+    fmLength,
+    data.firemission_max_length,
+  );
+  const canCreate = !!fmName.trim() && parsedLength !== undefined;
+  const handleCreate = () => {
+    if (!canCreate) {
+      return;
+    }
+    act('firemission-create', {
+      firemission_name: fmName.trim(),
+      firemission_length: parsedLength,
+    });
+    setFmName('');
+    setFmLength('');
+  };
 
   const firemission_mapper = (x: number) => {
     const firemission =
       data.firemission_data.length > x ? data.firemission_data[x] : undefined;
     return {
-      children: firemission ? <div>FM {x + 1}</div> : undefined,
+      children: firemission ? (
+        <div>
+          {firemission.name.length > 7
+            ? firemission.name.substring(0, 7) + '...'
+            : firemission.name}
+        </div>
+      ) : undefined,
       onClick: () => setSelectedFm(firemission?.name),
     };
   };
@@ -100,29 +132,19 @@ const FiremissionMfdHomePage = (props: MfdProps) => {
       leftButtons={left_firemissions}
       rightButtons={right_firemissions}
       topButtons={[
-        {},
-        {},
-        fmName
-          ? {
-              children: 'SAVE',
-              onClick: () => {
-                act('firemission-create', {
-                  firemission_name: fmName,
-                  firemission_length: 12,
-                });
-                setFmName('');
-              },
-            }
-          : {},
-        {},
         {
           children: fmOffset > 0 ? <Icon name="arrow-up" /> : undefined,
-          onClick: () => {
-            if (fmOffset > 0) {
-              setFmOffset(fmOffset - 1);
-            }
-          },
+          onClick: () => setFmOffset(Math.max(0, fmOffset - 1)),
         },
+        {},
+        canCreate
+          ? {
+              children: 'SAVE',
+              onClick: handleCreate,
+            }
+          : {},
+
+        {},
       ]}
       bottomButtons={[
         {
@@ -151,7 +173,13 @@ const FiremissionMfdHomePage = (props: MfdProps) => {
           <Stack.Item width="300px">
             <Stack vertical align="center">
               <Stack.Item>
-                <CreateFiremissionPanel fmName={fmName} setFmName={setFmName} />
+                <CreateFiremissionPanel
+                  fmName={fmName}
+                  setFmName={setFmName}
+                  fmLength={fmLength}
+                  setFmLength={setFmLength}
+                  onCreate={handleCreate}
+                />
               </Stack.Item>
               <Stack.Item>
                 <FiremissionList />
@@ -174,33 +202,136 @@ interface GimbalInfo {
 const ViewFiremissionMfdPanel = (
   props: MfdProps & { readonly firemission: CasFiremission },
 ) => {
-  const { data, act } = useBackend<DropshipProps>();
+  const { data, act } = useBackend<DropshipProps & FiremissionContext>();
   const { setPanelState } = mfdState(props.panelStateId);
   const { setSelectedFm } = fmState(props.panelStateId);
   const { editFm, setEditFm } = fmEditState(props.panelStateId);
   const { editFmWeapon, setEditFmWeapon } = fmWeaponEditState(
     props.panelStateId,
   );
+  const firemission = props.firemission;
+  const [firemissionLength, setFiremissionLength] = useState(
+    `${firemission.mission_length}`,
+  );
+
+  const saveLength = (value: string) => {
+    const parsedLength = parseFiremissionLength(
+      value,
+      data.firemission_max_length,
+    );
+    if (parsedLength === undefined) {
+      return;
+    }
+    act('firemission-set-length', {
+      firemission_tag: firemission.mission_tag,
+      firemission_length: parsedLength,
+    });
+  };
+
+  const parsedLength = parseFiremissionLength(
+    firemissionLength,
+    data.firemission_max_length,
+  );
+  const canSaveLength =
+    parsedLength !== undefined && parsedLength !== firemission.mission_length;
+
+  const [showGrid, setShowGrid] = useState(false);
+
+  const [requestedStepScroll, setStepScroll] = useState(0);
+  const [requestedGridStepScroll, setGridStepScroll] = useState(0);
+  const visibleSteps = 12;
+  const visibleGridSteps = 12;
+  const stepCount = data.firemission_max_length;
+  const maxStepScroll = Math.max(0, stepCount - visibleSteps);
+  const maxGridStepScroll = Math.max(0, stepCount - visibleGridSteps);
+  const stepScroll = Math.min(requestedStepScroll, maxStepScroll);
+  const gridStepScroll = Math.min(requestedGridStepScroll, maxGridStepScroll);
+  const lengthControl = editFm ? (
+    <Input
+      value={firemissionLength}
+      type="number"
+      width="50px"
+      onInput={(event, value) => setFiremissionLength(value)}
+      onEnter={(event, value) => saveLength(value)}
+    />
+  ) : (
+    firemission.mission_length
+  );
+
+  const leftButtons = showGrid
+    ? [
+        {
+          children: <Icon name="arrow-up" />,
+          disabled: gridStepScroll <= 0,
+          onClick: () => setGridStepScroll(Math.max(0, gridStepScroll - 1)),
+        },
+        {
+          children: <Icon name="arrow-down" />,
+          disabled: gridStepScroll >= maxGridStepScroll,
+          onClick: () =>
+            setGridStepScroll(Math.min(maxGridStepScroll, gridStepScroll + 1)),
+        },
+      ]
+    : [
+        {
+          children: <Icon name="arrow-up" />,
+          disabled: stepScroll <= 0,
+          onClick: () => setStepScroll(Math.max(0, stepScroll - 1)),
+        },
+        {
+          children: <Icon name="arrow-down" />,
+          disabled: stepScroll + visibleSteps >= stepCount,
+          onClick: () => setStepScroll(Math.min(maxStepScroll, stepScroll + 1)),
+        },
+      ];
 
   const rightButtons = [
     editFmWeapon === undefined
       ? {}
-      : { children: 'BACK', onClick: () => setEditFmWeapon(undefined) },
+      : {
+          children: 'BACK',
+          onClick: () => {
+            setEditFmWeapon(undefined);
+            setShowGrid(false);
+          },
+        },
     ...data.equipment_data
       .filter((x) => x.is_weapon === 1)
-      .sort((a, b) => (a.mount_point < b.mount_point ? -1 : 1))
-      .map((x) => {
+      .sort((a, b) => {
+        // Custom sort order for visual QoL, L1, L2, R1, R2
+        const getDisplayOrder = (mountPoint: number) => {
+          switch (mountPoint) {
+            case 2:
+              return 1;
+            case 1:
+              return 2;
+            case 3:
+              return 3;
+            case 4:
+              return 4;
+            default:
+              return mountPoint;
+          }
+        };
+        return getDisplayOrder(a.mount_point) - getDisplayOrder(b.mount_point);
+      })
+      .map((weapon) => {
         return {
-          children: `${x.shorthand} ${x.mount_point}`,
-          onClick: () => setEditFmWeapon(x.mount_point),
+          children: `${weapon.shorthand} ${getMountPointLabel(weapon)}`,
+          borderColor:
+            editFmWeapon === weapon.mount_point ? '#ff0000' : undefined,
+          onClick: () => {
+            setEditFmWeapon(weapon.mount_point);
+            setShowGrid(false);
+          },
         };
       }),
   ];
 
-  const firemission = props.firemission;
   return (
     <MfdPanel
       panelStateId={props.panelStateId}
+      leftButtons={leftButtons}
       topButtons={[
         {
           children: 'DELETE',
@@ -209,12 +340,37 @@ const ViewFiremissionMfdPanel = (
               firemission_name: firemission.mission_tag,
             });
             setSelectedFm(undefined);
+            setShowGrid(false);
           },
         },
-        { children: 'F-MISS', onClick: () => setSelectedFm(undefined) },
+        {
+          children: 'F-MISS',
+          onClick: () => {
+            setSelectedFm(undefined);
+            setShowGrid(false);
+          },
+        },
         editFm
-          ? { children: 'VIEW', onClick: () => setEditFm(false) }
-          : { children: 'EDIT', onClick: () => setEditFm(true) },
+          ? {
+              children: 'VIEW',
+              onClick: () => {
+                setEditFm(false);
+                setShowGrid(false);
+              },
+            }
+          : {
+              children: 'EDIT',
+              onClick: () => {
+                setEditFm(true);
+                setShowGrid(false);
+              },
+            },
+        !showGrid && editFm && canSaveLength
+          ? {
+              children: 'SAVE',
+              onClick: () => saveLength(firemissionLength),
+            }
+          : {},
       ]}
       bottomButtons={[
         {
@@ -224,56 +380,195 @@ const ViewFiremissionMfdPanel = (
             setPanelState('');
           },
         },
+        {},
+        {
+          children: 'GRID',
+          borderColor: showGrid ? '#ff0000' : undefined,
+          onClick: () => setShowGrid(!showGrid),
+        },
+        {},
+        {},
       ]}
       rightButtons={editFm === true ? rightButtons : []}
     >
       <Box className="NavigationMenu">
-        <Stack>
-          <Stack.Item width="10px" />
-          <Stack.Item width="480px">
-            <Stack vertical align="center">
-              <Stack.Item>
-                <Stack>
-                  <Stack.Item>
-                    <h3>Firemission:</h3>
-                  </Stack.Item>
-                  <Stack.Item>
-                    <h3>{firemission.name}</h3>
-                  </Stack.Item>
-                </Stack>
-              </Stack.Item>
-              <Stack.Item width="100%">
-                <FiremissionView
-                  panelStateId={props.panelStateId}
-                  fm={firemission}
-                />
-              </Stack.Item>
-            </Stack>
-          </Stack.Item>
-          <Stack.Item width="10px" />
-        </Stack>
+        {showGrid ? (
+          <FiremissionGridView
+            fm={firemission}
+            stepScroll={gridStepScroll}
+            visibleSteps={visibleGridSteps}
+          />
+        ) : (
+          <Stack>
+            <Stack.Item width="10px" />
+            <Stack.Item width="480px">
+              <Stack vertical align="center">
+                <Stack.Item>
+                  <Stack>
+                    <Stack.Item>
+                      <h3>Firemission:</h3>
+                    </Stack.Item>
+                    <Stack.Item>
+                      <h3>{firemission.name}</h3>
+                    </Stack.Item>
+                  </Stack>
+                </Stack.Item>
+                <Stack.Item>
+                  <Stack align="center">
+                    <Stack.Item>Length:</Stack.Item>
+                    <Stack.Item>{lengthControl}</Stack.Item>
+                  </Stack>
+                </Stack.Item>
+                <Stack.Item width="100%">
+                  <FiremissionView
+                    panelStateId={props.panelStateId}
+                    fm={firemission}
+                    stepScroll={stepScroll}
+                    visibleSteps={visibleSteps}
+                  />
+                </Stack.Item>
+              </Stack>
+            </Stack.Item>
+            <Stack.Item width="10px" />
+          </Stack>
+        )}
       </Box>
     </MfdPanel>
   );
 };
 
-const FiremissionView = (props: MfdProps & { readonly fm: CasFiremission }) => {
+const FiremissionGridView = (props: {
+  readonly fm: CasFiremission;
+  readonly stepScroll: number;
+  readonly visibleSteps: number;
+}) => {
   const { data } = useBackend<DropshipProps & FiremissionContext>();
+  const weapons = new Set(
+    data.equipment_data
+      .filter((equipment) => equipment.is_weapon === 1)
+      .map((equipment) => equipment.mount_point),
+  );
+  const tiles = getFiremissionPreviewTiles(
+    props.fm.records.filter((record) => weapons.has(record.weapon)),
+    data.firemission_max_length,
+    props.fm.mission_length,
+    props.stepScroll,
+    props.visibleSteps,
+  );
 
+  return (
+    <div className="FiremissionPreview">
+      <div className="FiremissionPreview__header">
+        <strong className="FiremissionPreview__name" title={props.fm.name}>
+          {props.fm.name}
+        </strong>
+        <span className="FiremissionPreview__length">
+          Length: {props.fm.mission_length} tiles
+        </span>
+      </div>
+      <div className="FiremissionPreview__plot">
+        <table aria-label="Firemission preview: tile, firing step, and lateral offset">
+          <thead>
+            <tr>
+              <th
+                scope="col"
+                title="Flight direction"
+                className="FiremissionPreview__tileHeading"
+              >
+                Tile <Icon name="arrow-up" />
+              </th>
+              <th scope="col" className="FiremissionPreview__stepHeading">
+                Step
+              </th>
+              {firemissionPreviewOffsets.map((offset) => (
+                <th
+                  key={offset}
+                  scope="col"
+                  data-center={offset === 0 || undefined}
+                >
+                  {offset > 0 ? `+${offset}` : offset}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          {tiles.map(({ tile, rows }) => (
+            <tbody key={tile}>
+              {rows.map(({ step, shots }, rowIndex) => (
+                <tr key={step}>
+                  {rowIndex === 0 && (
+                    <th scope="rowgroup" rowSpan={rows.length}>
+                      T{tile}
+                    </th>
+                  )}
+                  <th scope="row">{step}</th>
+                  {shots.map((mounts, column) => {
+                    const offset = firemissionPreviewOffsets[column];
+                    return (
+                      <td key={offset} data-center={offset === 0 || undefined}>
+                        {mounts.length > 0 && (
+                          <span
+                            className="FiremissionPreview__shots"
+                            data-overlap={mounts.length > 1 || undefined}
+                          >
+                            {mounts.map((mount) => (
+                              <span
+                                key={mount}
+                                data-mount={mount}
+                                className="FiremissionPreview__shot"
+                              >
+                                {mount}
+                              </span>
+                            ))}
+                          </span>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          ))}
+        </table>
+      </div>
+    </div>
+  );
+};
+
+const FiremissionView = (
+  props: MfdProps & {
+    readonly fm: CasFiremission;
+    readonly stepScroll: number;
+    readonly visibleSteps: number;
+  },
+) => {
+  const { data } = useBackend<DropshipProps & FiremissionContext>();
   const { editFm } = fmEditState(props.panelStateId);
-
   const { editFmWeapon } = fmWeaponEditState(props.panelStateId);
-
   const weaponData = props.fm.records
     .map((x) => data.equipment_data.find((y) => y.mount_point === x.weapon))
     .filter((x) => x !== undefined)
     .sort(sortWeapons) as Array<DropshipEquipment>;
-
   const selectedWeapon = weaponData.find((x) => x.mount_point === editFmWeapon);
   const displayDetail = editFm;
+  const stepCount = data.firemission_max_length;
+  const { stepScroll, visibleSteps } = props;
+
+  const offsetsForWeapon = (weapon: DropshipEquipment) => {
+    const weaponFm = props.fm.records.find(
+      (x) => x.weapon === weapon.mount_point,
+    );
+    if (!weaponFm) {
+      return [];
+    }
+    return weaponFm.offsets.map((offset) => {
+      const numOffset = parseInt(offset, 10);
+      return isNaN(numOffset) ? offset : numOffset;
+    });
+  };
+
   return (
     <Stack>
-      <Stack.Item>
+      <Stack.Item style={{ marginTop: '-15px' }}>
         <Stack vertical>
           <Stack.Item className="FireMissionTitle">Weapon</Stack.Item>
           <Stack.Item className="FireMissionTitle">Ammunition</Stack.Item>
@@ -290,15 +585,59 @@ const FiremissionView = (props: MfdProps & { readonly fm: CasFiremission }) => {
               <Stack.Item className="FireMissionTitle">Offset</Stack.Item>
             </>
           )}
-
           <Stack.Item>
             <Divider />
           </Stack.Item>
-          {range(1, 13).map((x) => (
-            <Stack.Item className="FireMissionTitle" key={x}>
-              {x}
+          {/* Step header and offsets */}
+          <Stack>
+            <Stack vertical>
+              {range(
+                stepScroll + 1,
+                Math.min(stepScroll + visibleSteps, stepCount) + 1,
+              ).map((x) => (
+                <Stack.Item className="FireMissionTitle" key={x}>
+                  {x}
+                </Stack.Item>
+              ))}
+            </Stack>
+            <Stack.Item>
+              <Divider vertical />
+              <Divider vertical />
             </Stack.Item>
-          ))}
+            {/* Render offsets for each weapon vertically, aligned with step numbers */}
+            {!editFm &&
+              weaponData.map((x) => (
+                <Stack vertical key={x.mount_point}>
+                  {offsetsForWeapon(x)
+                    .slice(stepScroll, stepScroll + visibleSteps)
+                    .map((val, i) => (
+                      <Stack.Item
+                        key={i + stepScroll}
+                        className="FireMissionOffsetLabel"
+                      >
+                        {val}
+                      </Stack.Item>
+                    ))}
+                </Stack>
+              ))}
+            {editFm && selectedWeapon === undefined && (
+              <Stack.Item>Select weapon on right panel</Stack.Item>
+            )}
+            {editFm && selectedWeapon && (
+              <Stack vertical key={selectedWeapon.mount_point}>
+                {offsetsForWeapon(selectedWeapon)
+                  .slice(stepScroll, stepScroll + visibleSteps)
+                  .map((val, i) => (
+                    <Stack.Item
+                      key={i + stepScroll}
+                      className="FireMissionOffsetLabel"
+                    >
+                      {val}
+                    </Stack.Item>
+                  ))}
+              </Stack>
+            )}
+          </Stack>
         </Stack>
       </Stack.Item>
       <Stack.Item>
@@ -313,6 +652,8 @@ const FiremissionView = (props: MfdProps & { readonly fm: CasFiremission }) => {
               fm={props.fm}
               panelStateId={props.panelStateId}
               equipment={x}
+              stepScroll={stepScroll}
+              visibleSteps={visibleSteps}
             />
           </Stack.Item>
         ))}
@@ -332,6 +673,8 @@ const FiremissionView = (props: MfdProps & { readonly fm: CasFiremission }) => {
             fm={props.fm}
             panelStateId={props.panelStateId}
             equipment={selectedWeapon}
+            stepScroll={stepScroll}
+            visibleSteps={visibleSteps}
           />
         </Stack.Item>
       )}
@@ -353,6 +696,8 @@ const OffsetOverview = (
     readonly equipment: DropshipEquipment;
   },
 ) => {
+  const positionLabel = getMountPointLabel(props.equipment);
+
   const weaponFm = props.fm.records.find(
     (x) => x.weapon === props.equipment.mount_point,
   );
@@ -369,7 +714,7 @@ const OffsetOverview = (
   return (
     <>
       <Stack.Item className="FireMissionOffsetLabel">
-        {props.equipment.shorthand} {props.equipment.mount_point}
+        {props.equipment.shorthand} {positionLabel}
       </Stack.Item>
       <Stack.Item className="FireMissionOffsetLabel">{ammoReadout}</Stack.Item>
       <Stack.Item className="FireMissionOffsetLabel">
@@ -385,6 +730,8 @@ const OffsetDetailed = (
     readonly equipment: DropshipEquipment;
   },
 ) => {
+  const positionLabel = getMountPointLabel(props.equipment);
+
   const availableGimbals = gimbals[props.equipment.mount_point] ?? gimbals[0];
   const weaponFm = props.fm.records.find(
     (x) => x.weapon === props.equipment.mount_point,
@@ -410,7 +757,7 @@ const OffsetDetailed = (
   return (
     <>
       <Stack.Item className="FireMissionOffsetLabel">
-        {props.equipment.shorthand} {props.equipment.mount_point}
+        {props.equipment.shorthand} {positionLabel}
       </Stack.Item>
       <Stack.Item className="FireMissionOffsetLabel">{ammoReadout}</Stack.Item>
       <Stack.Item className="FireMissionOffsetLabel">
@@ -463,29 +810,26 @@ const FMOffsetStack = (
     readonly fm: CasFiremission;
     readonly equipment: DropshipEquipment;
     readonly displayDetail?: boolean;
+    readonly stepScroll?: number;
+    readonly visibleSteps?: number;
   },
 ) => {
-  const { fm } = props;
+  const { fm, stepScroll = 0, visibleSteps = 12 } = props;
   const { act } = useBackend<DropshipProps & FiremissionContext>();
   const offsets = props.fm.records.find(
     (x) => x.weapon === props.equipment.mount_point,
   )?.offsets;
-
   const { editFm } = fmEditState(props.panelStateId);
   const availableGimbals = gimbals[props.equipment.mount_point] ?? gimbals[0];
-
   const firemissionOffsets = props.equipment.firemission_delay ?? 0;
-
   if (firemissionOffsets === 0) {
     return <FMOffsetError {...props} />;
   }
-
-  const availableMap = range(0, 13).map((_) => true);
+  const availableMap = offsets ? range(0, offsets.length).map((_) => true) : [];
   offsets?.forEach((x, index) => {
     if (x === undefined || x === '-') {
       return;
     }
-    // if offset is 0 then not allowed on strike.
     if (firemissionOffsets === 0) {
       range(0, availableMap.length - 1).forEach(
         (value) => (availableMap[value] = false),
@@ -499,7 +843,6 @@ const FMOffsetStack = (
     );
     range(indexMin, indexMax).forEach((value) => (availableMap[value] = false));
   });
-
   return (
     <Stack vertical className="FireMissionStack">
       {props.displayDetail ? (
@@ -516,7 +859,7 @@ const FMOffsetStack = (
         />
       )}
       <Stack.Item>
-        <Stack height="20px">
+        <Stack height="1px">
           {editFm &&
             availableGimbals.values.map((x) => (
               <Stack.Item key={x} className="FireMissionOffset">
@@ -530,25 +873,24 @@ const FMOffsetStack = (
       </Stack.Item>
       {editFm === false &&
         offsets &&
-        offsets.map((x, i) => (
-          <Stack.Item key={i} className="FireMissionOffsetLabel">
+        offsets.slice(stepScroll, stepScroll + visibleSteps).map((x, i) => (
+          <Stack.Item key={i + stepScroll} className="FireMissionOffsetLabel">
             {x}
           </Stack.Item>
         ))}
-
       {editFm === true &&
         offsets &&
-        offsets.map((x, i) => {
-          if (availableMap[i] === false && x === '-') {
+        offsets.slice(stepScroll, stepScroll + visibleSteps).map((x, i) => {
+          if (availableMap[i + stepScroll] === false && x === '-') {
             return (
-              <Stack.Item key={i}>
+              <Stack.Item key={i + stepScroll}>
                 <Box className="FiremissionBadStep">WEAPON BUSY</Box>
               </Stack.Item>
             );
           }
           if (props.equipment.firemission_delay === 0) {
             return (
-              <Stack.Item key={i}>
+              <Stack.Item key={i + stepScroll}>
                 <Box className="FiremissionBadStep">
                   Ammo unusable for firemissions
                 </Box>
@@ -556,7 +898,7 @@ const FMOffsetStack = (
             );
           }
           return (
-            <Stack.Item key={i}>
+            <Stack.Item key={i + stepScroll}>
               <Stack>
                 {availableGimbals.values.map((y) => {
                   const is_selected = x.toString() === y;
@@ -573,7 +915,7 @@ const FMOffsetStack = (
                           act('firemission-edit', {
                             tag: `${fm.mission_tag}`,
                             weapon_id: `${props.equipment.mount_point}`,
-                            offset_id: `${i}`,
+                            offset_id: `${i + stepScroll}`,
                             offset_value: `${y}`,
                           });
                         }}
@@ -602,6 +944,7 @@ export const FiremissionMfdPanel = (props: MfdProps) => {
   }
   return (
     <ViewFiremissionMfdPanel
+      key={firemission.mission_tag}
       panelStateId={props.panelStateId}
       firemission={firemission}
     />

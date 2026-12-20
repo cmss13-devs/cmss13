@@ -11,13 +11,17 @@
 
 from PIL import Image
 from os import listdir, path
-import winreg
+import sys
+if sys.platform == "win32":
+    import winreg
+else:
+    winreg = None
 
 # Selection of Input/Output directories
 defaultrawimgdir = path.expanduser("~/Documents/BYOND/screenshots") # default windows
 if not path.exists(defaultrawimgdir):
     defaultrawimgdir = path.expanduser("~/BYOND/screenshots") # default lutris?
-    if not path.exists(defaultrawimgdir):
+    if not path.exists(defaultrawimgdir) and winreg:
         try:
             # look up registry key on windows for where the default Documents folder is changed to
             documentskey = winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders")
@@ -28,28 +32,33 @@ if not path.exists(defaultrawimgdir):
             pass
 rawimgdir = ""
 if path.exists(defaultrawimgdir):
-    rawimgdir = str(input("Directory of RAW images (leave blank to use BYOND/screenshots directory): "))
+    print("Directory of RAW images (leave blank to use BYOND/screenshots directory): ")
+    rawimgdir = input()
     if rawimgdir == "":
         rawimgdir = defaultrawimgdir
 else:
-    rawimgdir = str(input("Directory of RAW images: "))
+    print("Directory of RAW images: ")
+    rawimgdir = input()
 if not path.exists(rawimgdir):
     print("Directory could not be found!")
     exit(1)
 
-imgdir = str(input("Directory for output image (leave blank to use RAW image directory): "))
+print("Directory for output image (leave blank to use RAW image directory): ")
+imgdir = input()
 if imgdir == "":
     imgdir = rawimgdir
 elif not path.exists(imgdir):
     print("Directory could not be found!")
     exit(1)
 
-exportfilename = str(input("Filename for Full Image (E.g. LV624_Complete): "))
+print("Filename for Full Image (E.g. LV624_Complete): ")
+exportfilename = input()
 if exportfilename == "":
     print("Filename is invalid!")
     exit(1)
 
-gamearguments = str(input("Values provided after using the Mass-Screenshot verb: "))
+print("Values provided after using the Mass-Screenshot verb: ")
+gamearguments = input()
 gamearguments = gamearguments.split()
 if len(gamearguments) != 4:
     print("Invalid arguments!")
@@ -68,14 +77,14 @@ halfchunksize *= pixelsize
 # Function for saving the image (params: name=Filename, export=Image IMG variable)
 def func_exportfullimage(name, export):
     print("SAVING IMAGE")
-    file = (imgdir+"\\"+name+".png")
+    file = path.join(imgdir, name+".png")
     print(file)
     file = open(file, "wb")
     export.save(file)
 
 # Where the magic happens, Creates a canvas and pastes RAWimages in a grid fashion
 masterexport = Image.new("RGBA", (width,height), color=(0,0,0,255))
-imagelist = [file for file in sorted(listdir(rawimgdir), key=lambda x: path.getmtime(rawimgdir+"\\"+x)) if file.endswith('.png')]
+imagelist = [file for file in sorted(listdir(rawimgdir), key=lambda x: path.getmtime(path.join(rawimgdir, x))) if file.endswith('.png')]
 imagecount = len(imagelist)
 chunksize = halfchunksize * 2 - pixelsize
 x = fc = 0
@@ -83,7 +92,7 @@ y = height - chunksize
 
 # For loop stitches RAw images together
 for p in imagelist:
-    file = (rawimgdir+"\\"+p)
+    file = path.join(rawimgdir, p)
     photo = Image.open(file).convert("RGBA")
     #Verbose mode [Iteration]   [Image Coords]  [RAW Filename]
     #print("iter: " f"{fc : >2}", "IMG XY: " f"{x : >4}", f"{y : >4}", "FILE: " f"{p : >13}")

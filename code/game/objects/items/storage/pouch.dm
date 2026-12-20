@@ -60,7 +60,6 @@
 		/obj/item/storage/firstaid,
 		/obj/item/storage/toolkit,
 		/obj/item/storage/bible,
-		/obj/item/storage/box,
 	)
 	storage_slots = null
 	max_storage_space = 2
@@ -963,7 +962,7 @@
 	storage_flags = STORAGE_FLAGS_POUCH
 	icon_state = "construction"
 	desc = "It's specifically made to hold engineering items. Requires engineering skills to use effectively."
-	storage_slots = 6
+	storage_slots = 8
 	can_hold_skill = list(
 		/obj/item/circuitboard = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 		/obj/item/device/flashlight = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
@@ -978,6 +977,10 @@
 		/obj/item/stock_parts = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 		/obj/item/explosive/plastic = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 		/obj/item/device/defibrillator/synthetic = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
+		/obj/item/stack/sandbags_empty = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
+		/obj/item/tool/shovel/etool/folded = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
+		/obj/item/device/sentry_computer = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
+		/obj/item/device/lightreplacer = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 	)
 	can_hold_skill_only = TRUE
 
@@ -1335,19 +1338,23 @@
 	else
 		. = "No reagents"
 
-/obj/item/storage/pouch/pressurized_reagent_canister/verb/flush_container()
-	set category = "Weapons"
-	set name = "Flush Container"
-	set desc = "Forces the container to empty its reagents."
+/obj/item/storage/pouch/pressurized_reagent_canister/verb/flush_canister()
+	set category = "Object"
+	set name = "Flush Canister In Pouch"
+	set desc = "Forces the reagent canister inside the pouch to empty its reagents."
 	set src in usr
 	if(!inner)
-		to_chat(usr, SPAN_WARNING("There is no container inside this pouch!"))
+		to_chat(usr, SPAN_WARNING("There is no canister inside [src]!"))
+		return
+	if(inner.reagents.total_volume <= 0)
+		to_chat(usr, SPAN_NOTICE("[src] is already empty."))
 		return
 
 	to_chat(usr, SPAN_NOTICE("You hold down the emergency flush button. Wait 3 seconds..."))
 	if(do_after(usr, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
 		if(inner)
-			to_chat(usr, SPAN_NOTICE("You flush [src]."))
+			playsound(src.loc, 'sound/effects/slosh.ogg', 25, 1, 3)
+			to_chat(usr, SPAN_WARNING("You work the flush valve and successfully flush [inner]'s contents!"))
 			inner.reagents.clear_reagents()
 			update_icon()
 
@@ -1753,7 +1760,7 @@
 
 /obj/item/storage/pouch/cassette/Initialize()
 	. = ..()
-	AddElement(/datum/element/corp_label/synsound)
+	AddElement(/datum/element/corp_label/seegson)
 
 /obj/item/storage/pouch/cassette/update_icon()
 	underlays.Cut()
@@ -1786,7 +1793,7 @@
 	item_state = "machete_holster"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
 	)
 	max_w_class = SIZE_LARGE
 	storage_flags = STORAGE_FLAGS_POUCH|STORAGE_USING_DRAWING_METHOD|STORAGE_ALLOW_QUICKDRAW|STORAGE_ALLOW_WHILE_HAULED

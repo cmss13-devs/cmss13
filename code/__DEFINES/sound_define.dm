@@ -20,6 +20,7 @@
 #define SOUND_CLAN_SWORD_HIT list('sound/weapons/clan_sword_hit_1.ogg', 'sound/weapons/clan_sword_hit_2.ogg')
 #define SOUND_SLAM list('sound/effects/slam1.ogg','sound/effects/slam2.ogg','sound/effects/slam3.ogg', SOUND_SLAM_RARE)
 #define SOUND_SLAM_RARE list('sound/effects/slam_rare_1.ogg')
+#define SOUND_PIPE_CRASH list('sound/effects/slam_rare_1.ogg')
 #define SOUND_PAGETURN list('sound/effects/pageturn1.ogg', 'sound/effects/pageturn2.ogg','sound/effects/pageturn3.ogg')
 #define SOUND_TERMINAL_BUTTON list('sound/machines/terminal_button01.ogg', 'sound/machines/terminal_button02.ogg', 'sound/machines/terminal_button03.ogg','sound/machines/terminal_button04.ogg', 'sound/machines/terminal_button05.ogg', 'sound/machines/terminal_button06.ogg', 'sound/machines/terminal_button07.ogg', 'sound/machines/terminal_button08.ogg')
 #define SOUND_KEYBOARD list('sound/machines/keyboard1.ogg', 'sound/machines/keyboard2.ogg','sound/machines/keyboard3.ogg')
@@ -30,6 +31,7 @@
 #define SOUND_PRY list('sound/effects/pry1.ogg', 'sound/effects/pry2.ogg','sound/effects/pry3.ogg','sound/effects/pry4.ogg')
 #define SOUND_METALBANG list('sound/effects/thud1.ogg','sound/effects/thud2.ogg','sound/effects/thud3.ogg')
 #define SOUND_PAPER_WRITING list('sound/items/writing_noises/paper_writing_1.wav', 'sound/items/writing_noises/paper_writing_2.wav', 'sound/items/writing_noises/paper_writing_3.wav', 'sound/items/writing_noises/paper_writing_4.ogg')
+#define SOUND_GUM_POP list('sound/effects/gumpop1.ogg','sound/effects/gumpop2.ogg','sound/effects/gumpop3.ogg','sound/effects/gumpop4.ogg','sound/effects/gumpop5.ogg')
 
 // Weapons/bullets
 #define SOUND_SHELL_LOAD list('sound/weapons/shell_load1.ogg','sound/weapons/shell_load2.ogg','sound/weapons/shell_load3.ogg','sound/weapons/shell_load4.ogg')
@@ -62,10 +64,14 @@
 #define SOUND_GUN_SHOTGUN_TACTICAL list('sound/weapons/gun_shotgun_tactical_1.ogg','sound/weapons/gun_shotgun_tactical_2.ogg','sound/weapons/gun_shotgun_tactical_3.ogg','sound/weapons/gun_shotgun_tactical_4.ogg')
 #define SOUND_M4A3 list('sound/weapons/gun_m4a3_1.ogg','sound/weapons/gun_m4a3_2.ogg','sound/weapons/gun_m4a3_3.ogg','sound/weapons/gun_m4a3_4.ogg','sound/weapons/gun_m4a3_5.ogg')
 #define SOUND_88M4 list('sound/weapons/gun_88m4_v7.ogg')
-#define SOUND_GUN_CASING_SHOTGUN list('sound/bullets/bulletcasing_shotgun_fall1.ogg')
 #define SOUND_GUN_NSG23 list('sound/weapons/gun_nsg23_1.ogg','sound/weapons/gun_nsg23_2.ogg')
 #define SOUND_GUN_PKD list('sound/weapons/gun_pkd_fire01.ogg','sound/weapons/gun_pkd_fire02.ogg','sound/weapons/gun_pkd_fire03.ogg')
 #define SOUND_GUN_L64 list('sound/weapons/gun_l64_1.ogg','sound/weapons/gun_l64_2.ogg','sound/weapons/gun_l64_3.ogg')
+
+// casings
+#define SOUND_GUN_CASING_GENERIC list('sound/bullets/bullet_casings/bullet_casing_generic_fall1.ogg')
+#define SOUND_GUN_CASING_RIFLE list('sound/bullets/bullet_casings/bullet_casing_rifle_fall1.ogg', 'sound/bullets/bullet_casings/bullet_casing_rifle_fall2.ogg')
+#define SOUND_GUN_CASING_SHOTGUN list ('sound/bullets/bullet_casings/bullet_casing_shotgun_fall1.ogg')
 
 // Xeno
 #define SOUND_ACID_HIT list('sound/bullets/acid_impact1.ogg')
@@ -78,6 +84,7 @@
 #define SOUND_ALIEN_CLAW_METAL list('sound/weapons/alien_claw_metal1.ogg','sound/weapons/alien_claw_metal2.ogg','sound/weapons/alien_claw_metal3.ogg')
 #define SOUND_ALIEN_BITE list('sound/weapons/alien_bite1.ogg','sound/weapons/alien_bite2.ogg')
 #define SOUND_ALIEN_FOOTSTEP_LARGE list('sound/effects/alien_footstep_large1.ogg','sound/effects/alien_footstep_large2.ogg','sound/effects/alien_footstep_large3.ogg')
+#define SOUND_ALIEN_FOOTSTEP_LARGE_WATER list('sound/effects/alien_footstep_large_water1.ogg','sound/effects/alien_footstep_large_water2.ogg','sound/effects/alien_footstep_large_water3.ogg')
 #define SOUND_ALIEN_FOOTSTEP_MEDIUM list('sound/effects/alien_footstep_medium1.ogg','sound/effects/alien_footstep_medium2.ogg','sound/effects/alien_footstep_medium3.ogg')
 #define SOUND_ALIEN_CHARGE list('sound/effects/alien_footstep_charge1.ogg','sound/effects/alien_footstep_charge2.ogg','sound/effects/alien_footstep_charge3.ogg')
 #define SOUND_ALIEN_RESIN_BUILD list('sound/effects/alien_resin_build1.ogg','sound/effects/alien_resin_build2.ogg','sound/effects/alien_resin_build3.ogg')
@@ -143,3 +150,15 @@
 #define SOUND_WY_DROID_PAIN list('sound/voice/wy_droid/wy_droid_pain1.ogg', 'sound/voice/wy_droid/wy_droid_pain2.ogg', 'sound/voice/wy_droid/wy_droid_pain3.ogg', 'sound/voice/wy_droid/wy_droid_pain4.ogg', 'sound/voice/wy_droid/wy_droid_pain5.ogg')
 #define SOUND_WY_DROID_DEATH list('sound/voice/wy_droid/wy_droid_death1.ogg', 'sound/voice/wy_droid/wy_droid_death2.ogg', 'sound/voice/wy_droid/wy_droid_death3.ogg', 'sound/voice/wy_droid/wy_droid_death4.ogg', 'sound/voice/wy_droid/wy_droid_death5.ogg', 'sound/voice/wy_droid/wy_droid_death6.ogg', 'sound/voice/wy_droid/wy_droid_death7.ogg')
 #define SOUND_WY_DROID_CLOAKER_DEATH list('sound/voice/wy_droid/wy_stealth_droid_death1.ogg', 'sound/voice/wy_droid/wy_stealth_droid_death2.ogg')
+#define SOUND_BROKEN_VEHICLE list('sound/vehicles/broken_move1.ogg','sound/vehicles/broken_move2.ogg','sound/vehicles/broken_move3.ogg','sound/vehicles/broken_move4.ogg','sound/vehicles/broken_move5.ogg','sound/vehicles/broken_move6.ogg')
+#define SOUND_TIRE_SCREECH list('sound/vehicles/tire_screech1.ogg', 'sound/vehicles/tire_screech2.ogg','sound/vehicles/tire_screech3.ogg','sound/vehicles/tire_screech4.ogg')
+#define SOUND_WHEELLESS list('sound/vehicles/wheelless_move1.ogg', 'sound/vehicles/wheelless_move2.ogg','sound/vehicles/wheelless_move3.ogg')
+
+//items
+#define SOUND_MAP_FOLD list('sound/items/map_fold1.ogg', 'sound/items/map_fold2.ogg', 'sound/items/map_fold3.ogg', 'sound/items/map_fold4.ogg')
+#define SOUND_MAP_UNFOLD list('sound/items/map_unfold1.ogg', 'sound/items/map_unfold2.ogg', 'sound/items/map_unfold3.ogg')
+
+//water sounds
+#define SOUND_SHALLOW_WADING list('sound/effects/water/shallowwading1.ogg','sound/effects/water/shallowwading2.ogg','sound/effects/water/shallowwading3.ogg','sound/effects/water/shallowwading4.ogg','sound/effects/water/shallowwading5.ogg','sound/effects/water/shallowwading6.ogg')
+#define SOUND_WADING list('sound/effects/water/wading1.ogg','sound/effects/water/wading2.ogg','sound/effects/water/wading3.ogg')
+#define SOUND_DEEP_WADING list('sound/effects/water/deepwading1.ogg','sound/effects/water/deepwading2.ogg','sound/effects/water/deepwading3.ogg','sound/effects/water/deepwading4.ogg')

@@ -56,6 +56,8 @@
 #define COMSIG_XENO_DEAL_ACID_DAMAGE "xeno_deal_acid_damage"
 /// From /mob/living/carbon/xenomorph/proc/recalculate_speed()
 #define COMSIG_XENO_RECALCULATE_SPEED "xeno_recalculate_speed"
+/// From /mob/living/carbon/xenomorph/proc/set_hive_and_update(): (mob/living/carbon/xenomorph/xeno, datum/hive_status/old_hive, datum/hive_status/new_hive)
+#define COMSIG_XENO_SET_HIVE "xeno_set_hive_and_update"
 
 /// From /mob/living/carbon/xenomorph/queen/proc/mount_ovipositor
 #define COMSIG_QUEEN_MOUNT_OVIPOSITOR "queen_mount_ovipositor"
@@ -101,3 +103,13 @@
 #define COMSIG_XENO_BURSTED "xeno_burst"
 
 #define COMSIG_XENO_ORGAN_REMOVED "xeno_organ_removed"
+
+///from /datum/action/xeno_action/activable/pounce/use_ability()
+#define COMSIG_XENO_POUNCE_STARTED "xeno_pounce_start"
+
+#define COMSIG_XENO_FINISH_BUILDING "xeno_finish_building"
+#define COMSIG_XENO_CREATE_BUILDING_NODE "xeno_create_building_node"
+// Broken from lack of weeds
+#define COMSIG_XENO_BUILDING_NODE_DESTROYED "xeno_building_node_destroyed"
+// Manually cleared
+#define COMSIG_XENO_BUILDING_NODE_CLEARED "xeno_building_node_cleared"

@@ -204,7 +204,7 @@
 		"l_leg",
 		"l_foot",
 		"r_leg",
-		"r_foot"
+		"r_foot",
 	)
 
 /obj/effect/alien/resin/spike/Initialize(mapload, hive)
@@ -271,6 +271,7 @@
 	icon = 'icons/mob/hud/xeno_markers.dmi'
 	icon_state = "marker_nub"
 	health = HEALTH_RESIN_XENO_SPIKE
+	var/minimap_icon = "marker_node"
 	var/list/xenos_tracking = list()
 	var/datum/xeno_mark_define/mark_meaning = null
 	var/image/seenMeaning //this needs to be a static image because it needs to be dynamically added/removed from xenos' huds as resin marks are created/destroyed
@@ -302,7 +303,7 @@
 
 	for(var/mob/living/carbon/xenomorph/XX in X.hive.totalXenos)
 		XX.hud_set_marks() //this should be a hud thing, but that code is too confusing so I am doing it here
-
+	update_minimap_icon()
 	addtimer(CALLBACK(src, PROC_REF(check_for_weeds)), 30 SECONDS, TIMER_UNIQUE)
 
 /obj/effect/alien/resin/marker/Destroy()
@@ -321,6 +322,10 @@
 		for(var/mob/living/carbon/xenomorph/X in xenos_tracking) //no floating references :0)
 			X.stop_tracking_resin_mark(TRUE)
 	return ..()
+
+/obj/effect/alien/resin/marker/proc/update_minimap_icon()
+	SSminimaps.remove_marker(src)
+	SSminimaps.add_marker(src, get_minimap_flag_for_faction(hivenumber), image('icons/UI_icons/map_blips.dmi', null, minimap_icon))
 
 /obj/effect/alien/resin/marker/proc/check_for_weeds()
 	var/turf/T = get_turf(src)
@@ -366,13 +371,13 @@
 
 	flags_obj = OBJ_ORGANIC
 	layer = DOOR_CLOSED_LAYER
-	tiles_with = list(/obj/structure/mineral_door/resin)
+	tiles_with = list(/turf/closed/wall/resin, /obj/structure/mineral_door/resin)
 
 /obj/structure/mineral_door/resin/Initialize(mapload, hive)
 	. = ..()
 	relativewall()
 	relativewall_neighbours()
-	for(var/turf/closed/wall/W in orange(1))
+	for(var/turf/closed/wall/W in orange(1, src))
 		W.update_connections()
 		W.update_icon()
 
@@ -454,7 +459,7 @@
 	layer = DOOR_OPEN_LAYER
 	addtimer(CALLBACK(src, PROC_REF(close)), close_delay, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 
-/obj/structure/mineral_door/resin/proc/close_blocked()
+/obj/structure/mineral_door/resin/proc/close_blocked(already_closing)
 	for(var/turf/turf in locs)
 		for(var/mob/living/living_mob in turf)
 			if(living_mob.stat == DEAD)
@@ -467,7 +472,7 @@
 	if(!open || !loc || isSwitchingStates)
 		return //already closed or changing
 	//Can't close if someone is blocking it
-	if(close_blocked())
+	if(close_blocked(already_closing=FALSE))
 		addtimer(CALLBACK(src, PROC_REF(close)), close_delay, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 		return
 
@@ -486,7 +491,7 @@
 	isSwitchingStates = FALSE
 	layer = DOOR_CLOSED_LAYER
 
-	if(close_blocked())
+	if(close_blocked(already_closing=TRUE))
 		open()
 
 /obj/structure/mineral_door/resin/Dismantle(devastated = 0)
@@ -568,12 +573,66 @@
 		set_hive_data(src, XENO_HIVE_FORSAKEN)
 
 	UnregisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)
+
 /obj/structure/mineral_door/resin/thick
 	name = "thick resin door"
 	icon_state = "thick resin"
 	health = HEALTH_DOOR_XENO_THICK
 	hardness = 2
 	mineralType = "thick resin"
+
+/obj/structure/mineral_door/resin/bone_resin
+	name = "skeletal resin door"
+	icon_state = "bone resin"
+	health = INFINITY
+	hardness = INFINITY
+	mineralType = "bone resin"
+	tiles_with = list(/turf/closed/wall/mineral/bone_resin, /obj/structure/mineral_door/resin/bone_resin)
+
+/obj/structure/mineral_door/resin/bone_resin/attack_alien(mob/living/carbon/xenomorph/xeno)
+	var/turf/cur_loc = xeno.loc
+	if(!istype(cur_loc))
+		return XENO_NO_DELAY_ACTION
+
+	TryToSwitchState(xeno)
+	return XENO_NONCOMBAT_ACTION
+
+/obj/structure/mineral_door/resin/bone_resin/close_blocked(already_closing)
+	var/list/crushables = list()
+	for(var/turf/turf in locs)
+		for(var/mob/living/living_mob in turf)
+			if(living_mob.stat == DEAD)
+				continue
+			if(!HAS_TRAIT(living_mob, TRAIT_MERGED_WITH_WEEDS))
+				if(!already_closing && ishuman(living_mob))
+					if(!HAS_TRAIT(living_mob, TRAIT_HAULED))
+						crushables += living_mob
+					continue
+				return TRUE
+
+	for(var/mob/living/carbon/human/victim as anything in crushables)
+		victim.apply_damage(15, BRUTE)
+		victim.emote("pain")
+		victim.Stun(1)
+		victim.KnockDown(1)
+		visible_message(SPAN_DANGER("[src] crushes [victim]!"))
+	return FALSE
+
+/obj/structure/mineral_door/resin/bone_resin/attackby(obj/item/W, mob/living/user)
+	return attack_hand(user)
+
+/obj/structure/mineral_door/resin/bone_resin/ex_act(severity)
+	return
+
+/obj/structure/mineral_door/resin/bone_resin/healthcheck()
+	return
+
+/obj/structure/mineral_door/resin/bone_resin/Dismantle(devastated)
+	return
+
+/obj/structure/mineral_door/resin/bone_resin/get_examine_text(mob/user)
+	. = ..()
+	. += SPAN_WARNING("This cannot be damaged by anything available.")
 
 /obj/effect/alien/resin/acid_pillar
 	name = "acid pillar"
@@ -1024,19 +1083,7 @@
 		STOP_PROCESSING(SSobj, src)
 		return
 
-	var/groundside_humans = 0
-	for(var/mob/living/carbon/human/current_human as anything in GLOB.alive_human_list)
-		if(!(isspecieshuman(current_human) || isspeciessynth(current_human)))
-			continue
-
-		var/turf/turf = get_turf(current_human)
-		if(is_ground_level(turf?.z))
-			groundside_humans += 1
-
-			if(groundside_humans > 12)
-				break
-
-	if(groundside_humans < 12)
+	if(get_groundside_marine_weight_ratio() < XENO_BOON_REQUIRED_DANGER)
 		// Too few marines are now groundside, hatch immediately
 		start_vote()
 		addtimer(CALLBACK(src, PROC_REF(roll_candidates)), 20 SECONDS)

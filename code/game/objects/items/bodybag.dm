@@ -98,13 +98,13 @@
 		else
 			name = "[bag_name] (empty)"
 
-/obj/structure/closet/bodybag/attackby(obj/item/W, mob/user)
-	if(HAS_TRAIT(W, TRAIT_TOOL_PEN))
+/obj/structure/closet/bodybag/attackby(obj/item/tool, mob/user)
+	if(HAS_TRAIT(tool, TRAIT_TOOL_PEN))
 		var/prior_label_text
 		var/datum/component/label/labelcomponent = GetComponent(/datum/component/label)
 		if(labelcomponent && labelcomponent.has_label())
 			prior_label_text = labelcomponent.label_name
-		var/tmp_label = tgui_input_text(user, "Enter a label for [src]", "Label", prior_label_text, MAX_NAME_LEN, ui_state=GLOB.not_incapacitated_state)
+		var/tmp_label = tgui_input_text(user, "Enter a label for [src].", "Label", prior_label_text, MAX_NAME_LEN, ui_state=GLOB.not_incapacitated_state)
 		if(isnull(tmp_label))
 			return // Canceled
 		if(!tmp_label)
@@ -124,7 +124,7 @@
 		playsound(src, SOUND_PAPER_WRITING, 15, TRUE)
 		return
 
-	else if(HAS_TRAIT(W, TRAIT_TOOL_WIRECUTTERS))
+	else if(HAS_TRAIT(tool, TRAIT_TOOL_WIRECUTTERS))
 		overlays.Cut()
 		var/datum/component/label/labelcomponent = GetComponent(/datum/component/label)
 		if(labelcomponent && labelcomponent.has_label())
@@ -134,7 +134,7 @@
 			labelcomponent.clear_label()
 		return
 
-	else if(istype(W, /obj/item/weapon/zombie_claws))
+	else if(istype(tool, /obj/item/weapon/zombie_claws))
 		open(user)
 
 /obj/structure/closet/bodybag/store_mobs(stored_units) // overriding this

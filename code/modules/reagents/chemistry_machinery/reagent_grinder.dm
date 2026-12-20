@@ -84,13 +84,13 @@
 	return
 
 
-/obj/structure/machinery/reagentgrinder/attackby(obj/item/O, mob/living/user)
-	if(istype(O,/obj/item/reagent_container/glass) || istype(O,/obj/item/reagent_container/food/drinks/drinkingglass) || istype(O,/obj/item/reagent_container/food/drinks/shaker))
+/obj/structure/machinery/reagentgrinder/attackby(obj/item/insertable, mob/living/user)
+	if(istype(insertable,/obj/item/reagent_container/glass) || istype(insertable,/obj/item/reagent_container/food/drinks/drinkingglass) || istype(insertable,/obj/item/reagent_container/food/drinks/shaker))
 		var/obj/item/old_beaker = beaker
-		beaker = O
-		user.drop_inv_item_to_loc(O, src)
+		beaker = insertable
+		user.drop_inv_item_to_loc(insertable, src)
 		if(old_beaker)
-			to_chat(user, SPAN_NOTICE("You swap out \the [old_beaker] for \the [O]."))
+			to_chat(user, SPAN_NOTICE("You swap out \the [old_beaker] for \the [insertable]."))
 			user.put_in_hands(old_beaker)
 		update_icon()
 		SStgui.update_uis(src)
@@ -99,45 +99,45 @@
 	if(LAZYLEN(holdingitems) >= limit)
 		to_chat(user, SPAN_WARNING("The machine cannot hold any more items."))
 		return TRUE
-	if (istype(O, /obj/item/research_upgrades/grinderspeed))
+	if (istype(insertable, /obj/item/research_upgrades/grinderspeed))
 		if(limit == 16)
 			grind_duration = 3 SECONDS
 			limit = 25
-			to_chat(user, SPAN_NOTICE("You insert [O] into [src]"))
-			qdel(O)
+			to_chat(user, SPAN_NOTICE("You insert [insertable] into [src]."))
+			qdel(insertable)
 			return TRUE
 		else
-			to_chat(user, SPAN_WARNING("[src] already contains [O], and already has extended capacity and speed."))
+			to_chat(user, SPAN_WARNING("[src] already contains [insertable], and already has extended capacity and speed."))
 			return TRUE
-	if(istype(O,/obj/item/storage))
-		var/obj/item/storage/B = O
-		if(length(B.contents) > 0)
-			to_chat(user, SPAN_NOTICE("You start dumping the contents of [B] into [src]."))
+	if(istype(insertable,/obj/item/storage))
+		var/obj/item/storage/box = insertable
+		if(length(box.contents) > 0)
+			to_chat(user, SPAN_NOTICE("You start dumping the contents of [box] into [src]."))
 			if(!do_after(user, 15, INTERRUPT_ALL, BUSY_ICON_GENERIC))
 				return
-			for(var/obj/item/I in B)
+			for(var/obj/item/ingredient in box)
 				if(LAZYLEN(holdingitems) >= limit)
 					to_chat(user, SPAN_WARNING("The machine cannot hold any more items."))
 					break
 				else
-					if(!is_type_in_list(I, blend_items) && !is_type_in_list(I, juice_items))
-						to_chat(user, SPAN_WARNING("Cannot refine [I] into a reagent."))
+					if(!is_type_in_list(ingredient, blend_items) && !is_type_in_list(ingredient, juice_items))
+						to_chat(user, SPAN_WARNING("Cannot refine [ingredient] into a reagent."))
 						break
 					else
-						user.drop_inv_item_to_loc(I, src)
-						holdingitems += I
+						user.drop_inv_item_to_loc(ingredient, src)
+						holdingitems += ingredient
 			playsound(user.loc, SOUND_RUSTLE, 15, 1, 6)
 			return FALSE
 
 		else
-			to_chat(user, SPAN_WARNING("[B] is empty."))
+			to_chat(user, SPAN_WARNING("[box] is empty."))
 			return TRUE
 
-	else if(!is_type_in_list(O, blend_items) && !is_type_in_list(O, juice_items))
+	else if(!is_type_in_list(insertable, blend_items) && !is_type_in_list(insertable, juice_items))
 		to_chat(user, SPAN_WARNING("Cannot refine into a reagent."))
 		return TRUE
-	user.drop_inv_item_to_loc(O, src)
-	holdingitems += O
+	user.drop_inv_item_to_loc(insertable, src)
+	holdingitems += insertable
 	SStgui.update_uis(src)
 	return FALSE
 
@@ -251,7 +251,12 @@
 /obj/structure/machinery/reagentgrinder/proc/connect_smartfridge()
 	if(linked_storage || tether_range <= 0)
 		return
-	linked_storage = locate(/obj/structure/machinery/smartfridge/chemistry) in range(tether_range, src)
+	var/closest_distance = tether_range + 1
+	for(var/obj/structure/machinery/smartfridge/chemistry/storage in range(tether_range, src))
+		var/distance = get_dist(src, storage)
+		if(distance < closest_distance || (distance == closest_distance && get_area(storage) == get_area(src)))
+			linked_storage = storage
+			closest_distance = distance
 	if(linked_storage)
 		RegisterSignal(linked_storage, COMSIG_PARENT_QDELETING, PROC_REF(cleanup), override = TRUE)
 		visible_message(SPAN_NOTICE("<b>The [src] beeps:</b> Smartfridge connected."))

@@ -12,6 +12,7 @@ BSQL_PROTECT_DATUM(/datum/entity/player_time)
 /datum/entity_meta/player_time
 	entity_type = /datum/entity/player_time
 	table_name = "player_playtime"
+	key_field = "player_id"
 	field_types = list(
 		"player_id" = DB_FIELDTYPE_BIGINT,
 		"role_id" = DB_FIELDTYPE_STRING_LARGE,
@@ -103,14 +104,14 @@ BSQL_PROTECT_DATUM(/datum/entity/player_time)
 			"job" = "Xenomorph",
 			"playtime" = round(owning_client.get_total_xeno_playtime() DECISECONDS_TO_HOURS, 0.1),
 			"bgcolor" = "#3a3a3a",
-			"textcolor" = "#FFFFFF"
+			"textcolor" = "#FFFFFF",
 		)
 
 		var/list/marine_playtime = list(
 			"job" = "Human",
 			"playtime" = round(owning_client.get_total_human_playtime() DECISECONDS_TO_HOURS, 0.1),
 			"bgcolor" = "#3a3a3a",
-			"textcolor" = "#FFFFFF"
+			"textcolor" = "#FFFFFF",
 		)
 
 		LAZYADD(xeno_playtimes, list(xeno_playtime))

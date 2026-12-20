@@ -625,7 +625,7 @@
 	icon = 'icons/obj/items/chemistry.dmi'
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/equipment/medical_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/equipment/medical_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/equipment/medical_righthand.dmi',
 	)
 	item_state = "pill_canister"
 	w_class = SIZE_SMALL
@@ -799,7 +799,7 @@
 		var/fix_time = 0
 		var/surgery_skill = user.skills.get_skill_level(SKILL_SURGERY)
 		switch (surgery_skill) // Having precise hands helps with bending fiddly plastic
-			if (SKILL_SURGERY_NOVICE)
+			if (SKILL_SURGERY_NOVICE, SKILL_SURGERY_ASSISTANT)
 				fix_time = 4 SECONDS
 				user.visible_message(SPAN_NOTICE("[user] fiddles with [src] for a moment, before bending the rim back into place with [inhand]."), SPAN_NOTICE("After fiddling with it for a moment, you grip the end of the bent lid of [src] with [inhand] and begin bending the plastic rim into useable form."))
 			if (SKILL_SURGERY_TRAINED)
@@ -814,7 +814,7 @@
 			broken = FALSE
 			update_icon()
 			if (surgery_skill < SKILL_MEDICAL_MASTER)
-				user.visible_message(SPAN_NOTICE("[user] successfully bends the rim of [src] back into place, fixing it."), SPAN_NOTICE("You succeed in fixing the [src]."))
+				user.visible_message(SPAN_NOTICE("[user] successfully bends the rim of [src] back into place, fixing it."), SPAN_NOTICE("You succeed in fixing [src]."))
 		else
 			to_chat(user, "You stop fixing [src].")
 		return

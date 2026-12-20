@@ -3019,7 +3019,10 @@
 /turf/open/asphalt/cement_sunbleached,
 /area/template_noop)
 "hj" = (
-/obj/structure/machinery/cm_vending/sorted/cargo_ammo/cargo,
+/obj/structure/machinery/cm_vending/sorted/cargo_ammo/cargo{
+	vend_dir = 2;
+	vend_dir_whitelist = list(10,6)
+	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/req)
 "hk" = (
@@ -3183,7 +3186,10 @@
 /turf/open/floor/almayer/sterile_green_side/north,
 /area/forward_base/serica/medical/medical_science)
 "hD" = (
-/obj/structure/machinery/cm_vending/sorted/attachments,
+/obj/structure/machinery/cm_vending/sorted/attachments{
+	vend_dir = 2;
+	vend_dir_whitelist = list(9,5)
+	},
 /turf/closed/wall/almayer{
 	opacity = 0
 	},
@@ -5724,6 +5730,12 @@
 	req_access_txt = "28";
 	pixel_x = 24
 	},
+/obj/structure/filingcabinet/research{
+	density = 0;
+	pixel_y = 20;
+	pixel_x = -1;
+	explo_proof = 1
+	},
 /turf/open/floor/almayer/sterile_green_side/east,
 /area/forward_base/serica/medical/medical_science)
 "nI" = (
@@ -7009,7 +7021,10 @@
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/lower)
 "qL" = (
-/obj/structure/machinery/cm_vending/sorted/cargo_guns/cargo,
+/obj/structure/machinery/cm_vending/sorted/cargo_guns/cargo{
+	vend_dir = 2;
+	vend_dir_whitelist = list(8,4)
+	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/req)
 "qM" = (
@@ -9713,6 +9728,13 @@
 	},
 /turf/open/floor/almayer/plating_striped/west,
 /area/forward_base/serica/hallways/deck1)
+"wE" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	id = "caperiver-fb-hangar";
+	name = "LZ2: USS Serica Hanger"
+	},
+/turf/open_space,
+/area/forward_base/serica/underdeck/hangar)
 "wF" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/almayer/flooredge/west,
@@ -14240,8 +14262,6 @@
 "GR" = (
 /obj/structure/machinery/cm_vending/clothing/senior_officer{
 	density = 0;
-	req_access = list();
-	req_access_txt = "6";
 	pixel_x = -32
 	},
 /obj/structure/reagent_dispensers/peppertank{
@@ -14869,17 +14889,6 @@
 /obj/structure/pipes/standard/simple/hidden/supply,
 /turf/open/floor/almayer/green/east,
 /area/forward_base/serica/hallways/deck2)
-"Io" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	id = "caperiver-fb-hangar";
-	name = "LZ2: USS Serica Hanger";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
-	},
-/turf/open/floor/plating,
-/area/forward_base/serica/underdeck/hangar)
 "Ip" = (
 /obj/structure/pipes/standard/simple/hidden/supply,
 /turf/open/floor/almayer/plate,
@@ -83100,7 +83109,7 @@ mO
 mO
 mO
 mO
-Io
+mO
 mO
 mO
 mO
@@ -124309,7 +124318,7 @@ go
 go
 go
 go
-go
+wE
 go
 go
 go

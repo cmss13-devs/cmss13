@@ -20,6 +20,7 @@
 	var/plasma_required_to_repair = 1000
 	var/repair_spawn_delay = 0
 	var/repair_cutoff = 0
+	var/regrow_weeds_on_repair = TRUE
 
 	protection_level = TURF_PROTECTION_CAS
 
@@ -124,7 +125,7 @@
 	plasma_stored = 0
 	health = initial(health)
 
-	if(node)
+	if(regrow_weeds_on_repair && node)
 		for(var/obj/effect/alien/weeds/weed as anything in node.children)
 			if(istype(weed, /obj/effect/alien/weeds/weedwall) || get_dist(node, weed) >= node.node_range)
 				continue
@@ -259,6 +260,7 @@
 	lesser_drone_spawn_limit = 0
 	repair_spawn_delay = 20 SECONDS
 	repair_cutoff = 0.33
+	regrow_weeds_on_repair = FALSE
 	cover_range = /obj/effect/alien/weeds/node/pylon/core/bug_hunt::node_range
 	node_type = /obj/effect/alien/weeds/node/pylon/core/bug_hunt
 	var/attack_announced = FALSE

@@ -661,7 +661,8 @@
 		return
 
 	var/obj/effect/alien/resin/special/pylon/parent_pylon = resin_parent
-	parent_pylon.damaged = TRUE
+	if(parent_pylon.regrow_weeds_on_repair)
+		parent_pylon.damaged = TRUE
 
 /obj/effect/alien/weeds/node/pylon/core
 	node_range = WEED_RANGE_CORE

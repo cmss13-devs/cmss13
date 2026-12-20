@@ -372,7 +372,7 @@ directive is properly returned.
 
 //Xeno Abilities Proc's.
 /atom/proc/acid_spray_act()
-	return
+	SEND_SIGNAL(src, COMSIG_ATOM_ACID_SPRAY)
 
 /atom/proc/corrosive_acid_act()
 	return

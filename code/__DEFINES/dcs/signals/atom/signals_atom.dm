@@ -1,3 +1,6 @@
+/// From /atom/proc/acid_spray_act when a xeno spray hits the atom.
+#define COMSIG_ATOM_ACID_SPRAY "atom_acid_spray"
+
 /// From /atom/proc/Decorate
 #define COMSIG_ATOM_DECORATED "atom_decorated"
 //from SSatoms InitAtom - Only if the  atom was not deleted or failed initialization and has a loc

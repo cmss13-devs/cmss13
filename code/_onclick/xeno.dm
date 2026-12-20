@@ -56,6 +56,14 @@
 					return FALSE
 
 	target = target.handle_barriers(src, , (PASS_MOB_THRU_XENO|PASS_TYPE_CRAWLER)) // Checks if target will be attacked by the current alien OR if the blocker will be attacked
+	if(!tile_attack && a_intent == INTENT_HELP && !islarva(src) && (istype(target, /turf/closed/wall/resin) || istype(target, /obj/structure/mineral_door/resin)))
+		var/datum/component/resin_fire/burning_resin = target.GetComponent(/datum/component/resin_fire)
+		var/turf/resin_turf = get_turf(target)
+		if(burning_resin || (locate(/obj/flamer_fire) in resin_turf))
+			burning_resin?.pat()
+			pat_flames(target, TRUE)
+			return TRUE
+
 	switch(target.attack_alien(src))
 		if(XENO_ATTACK_ACTION)
 			xeno_attack_delay(src)
@@ -64,41 +72,34 @@
 		if(XENO_NO_DELAY_ACTION)
 			next_move = world.time
 		else
-			if(!tile_attack) // Patting flames for Xenos
-				var/firepatted = FALSE
-				if(src.a_intent == INTENT_HELP)
-					var/fire_level_to_extinguish = 5
-					var/turf/target_turf = target
-					for(var/obj/flamer_fire/fire in target_turf)
-						firepatted = TRUE
-						var/penetrating = fire.tied_reagent?.fire_penetrating && !(fire_immunity & FIRE_IMMUNITY_IGNORE_PEN)
-						if(!(fire_immunity & FIRE_IMMUNITY_NO_DAMAGE) || penetrating)
-							var/firedamage = max(fire.burnlevel - check_fire_intensity_resistance(), 0) * 0.5
-							apply_damage(firedamage, BURN, fire)
-						if((fire.firelevel > fire_level_to_extinguish) && (!fire.fire_variant)) //If fire_variant = 0, default fire extinguish behavior.
-							fire.firelevel -= fire_level_to_extinguish
-							fire.update_flame()
-						else
-							switch(fire.fire_variant)
-								if(FIRE_VARIANT_TYPE_B) //Armor Shredding Greenfire, extinguishes faster.
-									if(fire.firelevel > 2*fire_level_to_extinguish)
-										firepatted = TRUE
-										fire.firelevel -= 2*fire_level_to_extinguish
-										fire.update_flame()
-									else
-										qdel(fire)
-								else
-									qdel(fire)
-				xeno_miss_delay(src)
-				animation_attack_on(target)
-				playsound(loc, 'sound/weapons/alien_claw_swipe.ogg', 10, 1) //Quiet to limit spam/nuisance.
-				if(firepatted)
-					src.visible_message(SPAN_DANGER("\The [src] pats at the fire!"),
-					SPAN_DANGER("We pat the fire!"), null, 5, CHAT_TYPE_XENO_COMBAT)
-				else
-					src.visible_message(SPAN_DANGER("\The [src] swipes at \the [target]!"),
-					SPAN_DANGER("We swipe at \the [target]!"), null, 5, CHAT_TYPE_XENO_COMBAT)
+			if(!tile_attack)
+				pat_flames(target)
 	return TRUE
+
+/mob/living/carbon/xenomorph/proc/pat_flames(atom/target, patting_resin = FALSE)
+	var/fire_patted = patting_resin
+	if(a_intent == INTENT_HELP)
+		var/atom/fire_location = patting_resin ? get_turf(target) : target
+		for(var/obj/flamer_fire/fire in fire_location)
+			fire_patted = TRUE
+			var/penetrating = fire.tied_reagent?.fire_penetrating && !(fire_immunity & FIRE_IMMUNITY_IGNORE_PEN)
+			if(!(fire_immunity & FIRE_IMMUNITY_NO_DAMAGE) || penetrating)
+				var/firedamage = max(fire.burnlevel - check_fire_intensity_resistance(), 0) * 0.5
+				apply_damage(firedamage, BURN, fire)
+			if(fire.firelevel > fire.firelevel_per_pat)
+				fire.firelevel -= fire.firelevel_per_pat
+				fire.update_flame()
+			else
+				qdel(fire)
+	xeno_miss_delay(src)
+	animation_attack_on(target)
+	playsound(loc, 'sound/weapons/alien_claw_swipe.ogg', 10, 1)
+	if(fire_patted)
+		visible_message(SPAN_DANGER("\The [src] pats at the fire!"),
+			SPAN_DANGER("We pat the fire!"), null, 5, CHAT_TYPE_XENO_COMBAT)
+	else
+		visible_message(SPAN_DANGER("\The [src] swipes at \the [target]!"),
+			SPAN_DANGER("We swipe at \the [target]!"), null, 5, CHAT_TYPE_XENO_COMBAT)
 
 /mob/living/carbon/xenomorph/RangedAttack(atom/A)
 	. = ..()

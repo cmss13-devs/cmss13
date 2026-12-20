@@ -75,29 +75,31 @@
 	if(hive)
 		hivenumber = hive
 
-	// check what's in our turf
+	if(istype(loc, /turf/closed/wall/resin))
+		loc.acid_spray_act()
+
+	var/duplicate_spray = FALSE
 	for(var/atom/atm in loc)
-
-		// Other acid sprays? delete ourself
-		if (atm != src && istype(atm, /obj/effect/xenomorph/spray))
-			return INITIALIZE_HINT_QDEL
-
-		// Flamer fire?
+		if(atm != src && istype(atm, /obj/effect/xenomorph/spray))
+			duplicate_spray = TRUE
+			continue
+		if(istype(atm, /obj/structure/mineral_door/resin))
+			atm.acid_spray_act()
+			continue
 		if(istype(atm, /obj/flamer_fire))
-			var/obj/flamer_fire/FF = atm
-			if((FF.firelevel > fire_level_to_extinguish) && (!FF.fire_variant)) //If fire_variant = 0, default fire extinguish behavior.
-				FF.firelevel -= fire_level_to_extinguish
-				FF.update_flame()
+			var/obj/flamer_fire/flame = atm
+			if(flame.fire_variant == FIRE_VARIANT_TYPE_B || flame.tied_reagent?.fire_type == FIRE_VARIANT_TYPE_B)
+				qdel(flame)
+			else if(duplicate_spray)
+				continue
+			else if(flame.firelevel > fire_level_to_extinguish)
+				flame.firelevel -= fire_level_to_extinguish
+				flame.update_flame()
 			else
-				switch(FF.fire_variant)
-					if(FIRE_VARIANT_TYPE_B) //Armor Shredding Greenfire, extinguishes faster.
-						if(FF.firelevel > 3*fire_level_to_extinguish)
-							FF.firelevel -= 3*fire_level_to_extinguish
-							FF.update_flame()
-						else
-							qdel(atm)
-					else
-						qdel(atm)
+				qdel(flame)
+			continue
+
+		if(duplicate_spray)
 			continue
 
 		if (istype(atm, /obj/structure/barricade))
@@ -145,6 +147,9 @@
 			var/turf/open/scorch_turf_target = loc
 			if(scorch_turf_target.scorchable)
 				scorch_turf_target.scorch(initial_hit_damage)
+
+	if(duplicate_spray)
+		return INITIALIZE_HINT_QDEL
 
 	START_PROCESSING(SSobj, src)
 	addtimer(CALLBACK(src, PROC_REF(die)), time_to_live)

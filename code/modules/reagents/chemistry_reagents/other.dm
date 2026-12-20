@@ -814,6 +814,7 @@
 /datum/reagent/napalm/gel
 	name = "Napalm B-Gel"
 	id = "napalmgel"
+	fuel_per_flame = FLAME_REAGENT_USE_AMOUNT * 3
 	description = "Unlike its liquid contemporaries, this gelled variant of napalm is easily extinguished, but shoots far and lingers on the ground in a viscous mess, while reacting with inorganic materials to ignite them."
 	flameshape = FLAMESHAPE_LINE
 	color = COLOR_GREEN
@@ -845,6 +846,7 @@
 /datum/reagent/napalm/green
 	name = "Napalm B"
 	id = "napalmb"
+	fuel_per_flame = FLAME_REAGENT_USE_AMOUNT * 3
 	description = "A special variant of napalm that's unable to cling well to anything, but disperses over a wide area while burning slowly. The composition reacts with inorganic materials to ignite them, causing severe damage."
 	flameshape = FLAMESHAPE_TRIANGLE
 	color = COLOR_GREEN

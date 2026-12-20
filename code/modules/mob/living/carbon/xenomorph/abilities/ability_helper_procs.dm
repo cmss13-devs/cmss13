@@ -226,7 +226,7 @@
 	for(var/i in 0 to range - 1)
 		var/turf/next_turf = get_step(turf, facing)
 		var/atom/movable/temp = new/obj/effect/xenomorph/spray()
-		var/atom/movable/AM = LinkBlocked(temp, turf, next_turf)
+		var/atom/AM = LinkBlocked(temp, turf, next_turf)
 		qdel(temp)
 		if(AM)
 			AM.acid_spray_act(src)
@@ -294,15 +294,15 @@
 			prev_turf = get_turf(src)
 			continue //So we don't burn the tile we be standin on
 
-		if(turf.density || istype(turf, /turf/open/space))
-			break
-		if(distance > distance_max)
+		if(distance > distance_max || istype(turf, /turf/open/space))
 			break
 		var/atom/movable/temp = new spray_path()
-		var/atom/movable/blocker = LinkBlocked(temp, prev_turf, turf)
+		var/atom/blocker = LinkBlocked(temp, prev_turf, turf)
 		qdel(temp)
 		if(blocker)
 			blocker.acid_spray_act(src)
+			break
+		if(turf.density)
 			break
 
 		prev_turf = turf

@@ -1142,9 +1142,6 @@
 /turf/closed/wall/resin/make_girder()
 	return
 
-/turf/closed/wall/resin/flamer_fire_act(dam = BURN_LEVEL_TIER_1)
-	take_damage(dam)
-
 //this one is only for map use
 /turf/closed/wall/resin/ondirt
 	baseturfs = /turf/open/gm/dirt

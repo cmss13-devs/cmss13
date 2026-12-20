@@ -65,7 +65,7 @@ Xenomorphs can spit acid at claymores to activate them early - and if a marine i
 As a Xenomorph, if you're aware that a marine has a Motion Detector, you can hold still while behind a door to get the drop on them!
 As a Queen, in the hive status window you can adjust health levels, so you only see those you need to heal.
 As a Xenomorph, you can crawl along the floor when in Stalk intent if you're small enough. This lets you pass through mobs, hide under things and evade some bullets!
-As a Xenomorph, you can cling against a wall when crawling by click dragging yourself onto it. You can climb up or down a level by clicking on the wall afterwards in help intent. You can traverse past fire and only shots directly targeting you will hit!
+As a Xenomorph, you can cling against a wall when crawling by clicking it on Grab intent or click dragging yourself onto it. You can climb up or down a level by clicking on the wall afterwards in Help intent. You can traverse past fire and only shots directly targeting you will hit!
 As a Xenomorph, a shadow will be visible underneath you as you're wall clinging. It becomes more transparent when remaining still, but more opaque when moving. Time your movements wisely to not alert attentive marines!
 As a Xenomorph, you can release yourself from a wall cling by resisting or switching to Hunt mode. If you happen to land on a marine underneath you, they will be pounced and knocked down. Use this to your advantage!
 

@@ -547,7 +547,7 @@
 
 /datum/hivebuff/game_ender_caste/on_engage(obj/effect/alien/resin/special/pylon/purchased_pylon)
 	var/turf/spawn_turf
-	for(var/turf/potential_turf in ORANGE_TURFS(5, hive.hive_location))
+	for(var/turf/potential_turf as anything in ORANGE_TURFS(5, hive.hive_location))
 		if(check_placement(potential_turf))
 			spawn_turf = potential_turf
 			break

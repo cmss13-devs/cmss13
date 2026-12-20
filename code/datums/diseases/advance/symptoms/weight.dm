@@ -70,7 +70,7 @@ Bonus
 		var/mob/living/M = A.affected_mob
 		switch(A.stage)
 			if(1, 2, 3, 4)
-				to_chat(M, SPAN_NOTICE("[pick("You feel hungry.", "You crave for food.")]"))
+				to_chat(M, SPAN_NOTICE("[pick("You feel hungry.", "You crave food.")]"))
 			else
 				to_chat(M, SPAN_NOTICE("Your stomach rumbles."))
 				M.nutrition = max(M.nutrition - 100, 0)

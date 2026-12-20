@@ -18,36 +18,27 @@
 /obj/deployer/shuttle/dropship/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	. = ..()
 
-	if(is_reserved_level(src.z))
-		if(length(linked_items))
-			for(var/obj/items in linked_items)
-				items.moveToNullspace()
-			return FALSE
-
-	if(linked_dropship?.is_hijacked)
-		if(length(linked_items))
-			for(var/obj/items in linked_items)
-				items.moveToNullspace()
-			return FALSE
+	if(length(linked_items) && (is_reserved_level(z) || linked_dropship?.is_hijacked))
+		hide_linked_items()
+		return FALSE
 
 	return TRUE
 
 /obj/deployer/shuttle/dropship/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
 
-	if(is_reserved_level(src.z))
-		if(length(linked_items))
-			for(var/obj/items in linked_items)
-				items.moveToNullspace()
-			return FALSE
-
-	if(linked_dropship.is_hijacked)
-		if(length(linked_items))
-			for(var/obj/items in linked_items)
-				items.moveToNullspace()
-			return FALSE
+	if(length(linked_items) && (is_reserved_level(z) || linked_dropship?.is_hijacked))
+		hide_linked_items()
+		return FALSE
 
 	return TRUE
+
+/obj/deployer/shuttle/dropship/proc/hide_linked_items()
+	for(var/obj/item in linked_items)
+		if(!item.loc)
+			continue
+		item.moveToNullspace()
+		item.update_light()
 
 /obj/deployer/shuttle/dropship/ramp_button
 	var/obj/structure/machinery/door_control/dropship_ramp_dummy/linked_button
@@ -118,6 +109,12 @@
 	deployable = /obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/midway
 	deployable2 = /obj/structure/shuttle/part/dropship_mohawk/landing_hatch_big/midway
 
+/obj/deployer/shuttle/dropship/landing_gear/Destroy()
+	QDEL_LIST(linked_items)
+	land_gear = null
+	hatch_big = null
+	return ..()
+
 /obj/deployer/shuttle/dropship/landing_gear/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
 	if(.)
@@ -169,6 +166,8 @@
 				linked_point.alpha = 225
 				linked_point.pixel_x = offset_x
 				linked_point.pixel_y = offset_y
+	else
+		linked_point?.installed_equipment?.moveToNullspace()
 
 /obj/deployer/shuttle/dropship/hardpoints
 	icon_state = "deployer_gun"
@@ -240,14 +239,13 @@
 	icon = 'icons/turf/floors/floors.dmi'
 	icon_state = "noop"
 	var/mode = ""
+	var/lowered = FALSE
 	opacity = FALSE
 	density = FALSE
 	invisibility = 101
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	can_block_movement = FALSE
 	flags_atom = NO_ZFALL
 
-	var/stored_icon_state
 	var/obj/structure/linked_deployable
 	var/deployable2
 	var/cached_icon
@@ -277,6 +275,7 @@
 
 /obj/deployer/shuttle/dropship/dummy_part/omaha/adjustable_fifth
 	mode = "fifth"
+	flags_atom = NO_ZFALL|ON_BORDER
 	deployable = /turf/closed/shuttle/dropship_omaha/wall_mid_52
 	deployable2 = /obj/structure/stairs/multiz/down/dropship_ramp/omaha
 
@@ -306,17 +305,18 @@
 
 /obj/deployer/shuttle/dropship/dummy_part/midway/adjustable_fifth
 	mode = "fifth"
+	flags_atom = NO_ZFALL|ON_BORDER
 	deployable = /turf/closed/shuttle/dropship_midway/wall_mid_52
 	deployable2 = /obj/structure/stairs/multiz/down/dropship_ramp/midway
 
 /obj/deployer/shuttle/dropship/m90_minigun
 	icon = 'icons/obj/structures/machinery/midway/misc_96x96.dmi'
 	icon_state = "m90_minigun_deployer"
-	deployable = /obj/structure/dropship_equipment/weapon/m90_minigun
+	deployable = /obj/structure/dropship_equipment/weapon/heavygun/m90_minigun
 	var/deployable2 = /obj/effect/attach_point/weapon/dropship_midway/nose
 	invisibility = 0
 	layer = UNDER_TURF_LAYER
-	var/obj/structure/dropship_equipment/weapon/m90_minigun/linked_m90
+	var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/linked_m90
 	var/obj/effect/attach_point/weapon/dropship_midway/nose/linked_nose
 
 /obj/deployer/shuttle/dropship/m90_minigun/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
@@ -391,6 +391,8 @@
 			var/turf/our_loc
 			for(var/obj/faux_turf/open/dropship/roof/fauxie in linked_fauxes)
 				our_loc = fauxie.loc
+				if(!our_loc)
+					continue
 				our_loc.ScrapeAway()
 				fauxie.saved_turf = fauxie.loc
 				fauxie.moveToNullspace()

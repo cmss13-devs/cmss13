@@ -97,6 +97,19 @@ GLOBAL_REAL(SSentity_manager, /datum/controller/subsystem/entity_manager)
 			adapter.sync_index("keyfield_index_[EM.key_field]", EM.table_name, list(EM.key_field), TRUE, TRUE)
 
 
+/datum/controller/subsystem/entity_manager/stat_entry(msg)
+	var/to_select = 0
+	var/to_insert = 0
+	var/to_update = 0
+	var/to_delete = 0
+	for(var/datum/entity_meta/current as anything in tables_unsorted)
+		to_select += length(current.to_read)
+		to_insert += length(current.to_insert)
+		to_update += length(current.to_update)
+		to_delete += length(current.to_delete)
+	msg = "CR:[length(currentrun)]/[length(tables_unsorted)]; S:[to_select]; I:[to_insert]; U:[to_update]; D:[to_delete]"
+	return ..()
+
 /datum/controller/subsystem/entity_manager/fire(resumed = FALSE)
 	if (!resumed)
 		currentrun = tables_unsorted.Copy()
@@ -128,6 +141,10 @@ GLOBAL_REAL(SSentity_manager, /datum/controller/subsystem/entity_manager)
 
 /datum/controller/subsystem/entity_manager/proc/after_insert(datum/entity_meta/meta, list/datum/entity/inserted_entities, first_id)
 	var/currid = text2num("[first_id]")
+	if(currid == -1)
+		for(var/datum/entity/IE in inserted_entities)
+			IE.status = DB_ENTITY_STATE_BROKEN
+		CRASH("insert failed for table [meta?.table_name]!")
 	meta.inserting = list()
 	// order between those two has to be same
 	for(var/datum/entity/IE in inserted_entities)
@@ -215,6 +232,11 @@ GLOBAL_REAL(SSentity_manager, /datum/controller/subsystem/entity_manager)
 /datum/controller/subsystem/entity_manager/proc/after_filter(datum/db/filter, datum/entity_meta/meta, datum/callback/CB, quid, list/results)
 	var/list/datum/entity/resultset
 
+	if(!islist(results))
+		for(var/datum/entity/managed as anything in meta?.managed)
+			managed.status = DB_ENTITY_STATE_BROKEN
+		CRASH("filter_then failed for table [meta?.table_name]!")
+
 	if(meta.hints & DB_TABLEHINT_LOCAL)
 		resultset = results
 	else
@@ -262,6 +284,12 @@ GLOBAL_REAL(SSentity_manager, /datum/controller/subsystem/entity_manager)
 	return ET
 
 /datum/controller/subsystem/entity_manager/proc/after_select_by_key(datum/entity/ET, datum/entity_meta/meta, quid, list/results)
+	if(!islist(results))
+		ET.status = DB_ENTITY_STATE_BROKEN
+		for(var/datum/entity/managed as anything in meta?.managed)
+			managed.status = DB_ENTITY_STATE_BROKEN
+		CRASH("select_by_key failed for table [meta?.table_name]!")
+
 	var/r_len = length(results)
 	if(!r_len) // safe to insert
 		meta.to_insert |= ET

@@ -913,6 +913,10 @@
 "adi" = (
 /turf/open/floor/shiva/yellowcorners/north,
 /area/shiva/interior/colony/research_hab)
+"adj" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1,
+/turf/open_space,
+/area/sky)
 "adk" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/prison/kitchen,
@@ -2408,6 +2412,12 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
 /area/shiva/interior/colony/medseceng)
+"aic" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Research Landing Zone"
+	},
+/turf/open_space,
+/area/sky)
 "aii" = (
 /obj/structure/machinery/power/smes/buildable{
 	name = "colony distribution SMES"
@@ -6792,10 +6802,6 @@
 /obj/structure/machinery/space_heater,
 /turf/open/auto_turf/snow/layer2,
 /area/shiva/exterior/junkyard)
-"boD" = (
-/obj/docking_port/stationary/marine_dropship/lz1,
-/turf/open/floor/plating,
-/area/shiva/exterior/lz1_valley)
 "boT" = (
 /obj/structure/largecrate/random/mini/wooden{
 	pixel_y = 6
@@ -15685,12 +15691,6 @@
 /obj/item/device/flashlight,
 /turf/open/auto_turf/ice/layer0,
 /area/shiva/interior/caves/s_lz2)
-"mlX" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: Research Landing Zone"
-	},
-/turf/open/floor/plating,
-/area/shiva/exterior/lz2_fortress)
 "mnD" = (
 /turf/open/floor/shiva/radiator_tile2,
 /area/shiva/exterior/lz2_fortress)
@@ -28838,7 +28838,7 @@ gkY
 gkY
 gkY
 gkY
-mlX
+gkY
 gkY
 gkY
 gkY
@@ -29109,7 +29109,7 @@ cQW
 cQW
 cQW
 cQW
-boD
+cQW
 cQW
 cQW
 cQW
@@ -65247,7 +65247,7 @@ vLw
 vLw
 vLw
 vLw
-vLw
+aic
 vLw
 vLw
 vLw
@@ -65518,7 +65518,7 @@ vLw
 vLw
 vLw
 vLw
-vLw
+adj
 vLw
 vLw
 vLw

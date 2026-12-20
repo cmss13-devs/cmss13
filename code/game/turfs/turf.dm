@@ -227,6 +227,9 @@
 /turf/proc/update_vis_contents()
 	if(!istransparentturf(src))
 		return
+	if(SSatoms.initialized == INITIALIZATION_INSSATOMS)
+		SSatoms.late_loaders |= src
+		return
 
 	vis_contents.Cut()
 	for(var/obj/vis_contents_holder/holder in src)
@@ -267,7 +270,7 @@
 	changing_turf = FALSE
 	for(var/cleanable_type in cleanables)
 		var/obj/effect/decal/cleanable/C = cleanables[cleanable_type]
-		C.cleanup_cleanable()
+		C.cleanup_cleanable(override=TRUE)
 
 	var/turf/above = SSmapping.get_turf_above(src)
 	var/turf/below = SSmapping.get_turf_below(src)
@@ -351,7 +354,8 @@
 	if(isobserver(mover) || istype(mover, /obj/projectile))
 		return TRUE
 
-	var/fdir = get_dir(mover, src)
+	var/atom/movement_origin = oldloc == mover.loc ? mover : oldloc
+	var/fdir = get_dir(movement_origin, src)
 	if (!fdir)
 		return TRUE
 
@@ -378,7 +382,7 @@
 	if(!mover.move_intentionally)
 		// Check objects in adjacent turf EAST/WEST
 		if(fd1 && fd1 != fdir)
-			var/turf/T = get_step(mover, fd1)
+			var/turf/T = get_step(movement_origin, fd1)
 			if (T.BlockedExitDirs(mover, fd2) || T.BlockedPassDirs(mover, fd1))
 				blocking_dir |= fd1
 				if ((!fd1 || blocking_dir & fd1) && (!fd2 || blocking_dir & fd2))
@@ -395,7 +399,7 @@
 
 		// Check for borders in adjacent turf NORTH/SOUTH
 		if(fd2 && fd2 != fdir)
-			var/turf/T = get_step(mover, fd2)
+			var/turf/T = get_step(movement_origin, fd2)
 			if (T.BlockedExitDirs(mover, fd1) || T.BlockedPassDirs(mover, fd2))
 				blocking_dir |= fd2
 				if ((!fd1 || blocking_dir & fd1) && (!fd2 || blocking_dir & fd2))
@@ -439,7 +443,7 @@
 
 	// Let explosions know that the atom entered
 	if(OldLoc != src)
-		for(var/datum/automata_cell/explosion/cell as anything in autocells)
+		for(var/datum/automata_cell/explosion/cell in autocells)
 			cell.on_turf_entered(entered_movable)
 
 /turf/proc/is_plating()
@@ -1027,4 +1031,3 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 /turf/proc/is_signal_obstructed()
 	var/area/laser_area = get_area(src)
 	return !istype(laser_area) || CEILING_IS_PROTECTED(laser_area.ceiling, CEILING_PROTECTION_TIER_2)
-

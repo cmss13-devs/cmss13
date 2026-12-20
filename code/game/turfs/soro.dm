@@ -243,6 +243,9 @@
 	water_type = /turf/open/gm/river/soro
 	turf_flags = TURF_WATER
 
+/turf/open/gm/river/soro/shallow
+	depth = WATER_DEPTH_COAST_INTERMEDIATE
+
 /turf/open/gm/river/tyrargo
 	icon = 'icons/turf/floors/tyrargo_map_dirt.dmi'
 	icon_state = "forestseashallow"

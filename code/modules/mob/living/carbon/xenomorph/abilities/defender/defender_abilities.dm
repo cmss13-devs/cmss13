@@ -78,6 +78,9 @@ XENO_ABILITY_STATS(tail_sweep, datum/action/xeno_action/onclick/tail_sweep)
 	ability_primacy = XENO_PRIMARY_ACTION_4
 	xeno_cooldown = 5 SECONDS
 
+	var/armor_buff = 30
+	var/explosion_res = 60
+
 	/// Extra armor when fortified and facing bullets.
 	var/frontal_armor = 5
 	cooldown_message = "We have regained enough stamina to curl up and take damage for our sisters."
@@ -90,6 +93,10 @@ XENO_ABILITY_STATS(activable_fortify, datum/action/xeno_action/activable/fortify
 /datum/action/xeno_action/activable/fortify/steel_crest
 	ability_description = "Brace for increased protection while retaining the ability to move slowly and headbutt."
 	frontal_armor = 15
+	armor_buff = 10
+	explosion_res = 60
+
+	var/walk_speed = 3
 
 /datum/action/xeno_action/activable/tail_stab/slam
 	ability_description = "Smash a nearby target with a blunt tail strike."

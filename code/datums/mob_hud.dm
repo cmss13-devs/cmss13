@@ -297,12 +297,12 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 	if(length(registered_dropship_areas))
 		return
 	registered_dropship_areas = list()
-	var/static/list/dropship_area_typecache = typecacheof(list(/area/shuttle/drop1, /area/shuttle/drop2))
+	var/static/list/dropship_area_typecache = typecacheof(list(/area/shuttle/drop1, /area/shuttle/drop2, /area/shuttle/multiz/drop_omaha, /area/shuttle/multiz/drop_midway))
 	for(var/area/checked_area as anything in GLOB.all_areas)
 		if(!is_type_in_typecache(checked_area, dropship_area_typecache))
 			continue
 		registered_dropship_areas += checked_area
-		RegisterSignal(checked_area, list(COMSIG_AREA_MOB_ENTERED, COMSIG_AREA_MOB_EXITED), PROC_REF(on_dropship_area_changed))
+		RegisterSignal(checked_area, list(COMSIG_MOVABLE_ENTERED_AREA, COMSIG_AREA_MOB_EXITED), PROC_REF(on_dropship_area_changed))
 
 /datum/mob_hud/dropship/proc/on_dropship_area_changed(datum/source, mob/living/changed_mob)
 	SIGNAL_HANDLER
@@ -310,12 +310,28 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 		return
 	changed_mob.refresh_dropship_hud()
 
+/// Return the currently visible IFF icon without granting the viewer the dropship HUD.
+/datum/mob_hud/dropship/proc/get_iff_image(mob/living/target)
+	if(target.is_in_dropship_hud_area())
+		return null
+	if(ishuman(target) && target.faction == FACTION_MARINE)
+		var/state = target.stat == DEAD ? DROPSHIP_OVERLAY_FRIENDLY_DEAD : DROPSHIP_OVERLAY_FRIENDLY
+		var/image/friendly = target.hud_list?[state]
+		if(friendly?.icon_state && friendly.icon_state != "hudblank")
+			return friendly
+	if(isxeno(target))
+		var/static/list/xeno_states = list(DROPSHIP_OVERLAY_ENEMY_LIGHT, DROPSHIP_OVERLAY_ENEMY_MEDIUM, DROPSHIP_OVERLAY_ENEMY_HEAVY, DROPSHIP_OVERLAY_ENEMY_DEAD)
+		for(var/state in xeno_states)
+			var/image/hostile = target.hud_list?[state]
+			if(hostile?.icon_state && hostile.icon_state != "hudblank")
+				return hostile
+	return null
+
 /datum/mob_hud/dropship/add_to_single_hud(mob/user, mob/living/carbon/xenomorph/target)
 	var/client/user_client = user.client
 	if(!user_client || user == target)
 		return
-	// Only show HUD if user is in either the Alamo or Normandy
-	var/static/list/allowed_areas = list(/area/shuttle/drop1, /area/shuttle/drop2)
+	var/static/list/allowed_areas = list(/area/shuttle/drop1, /area/shuttle/drop2, /area/shuttle/multiz/drop_omaha, /area/shuttle/multiz/drop_midway)
 	if(!is_type_in_list(get_area(user), allowed_areas))
 		return
 	// Do not show overlays if the target is also in a dropship area
@@ -333,21 +349,7 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 		var/static/list/xeno_states = list(DROPSHIP_OVERLAY_ENEMY_LIGHT, DROPSHIP_OVERLAY_ENEMY_MEDIUM, DROPSHIP_OVERLAY_ENEMY_HEAVY, DROPSHIP_OVERLAY_ENEMY_DEAD)
 		for(var/state in xeno_states)
 			if(state in target.hud_list)
-				var/image/overlay = target.hud_list[state]
-				// Center overlay for large xenos
-				if(target.caste_type == XENO_CASTE_LURKER || target.caste_type == XENO_CASTE_SENTINEL || target.caste_type == XENO_CASTE_DRONE)
-					overlay.pixel_x = 12
-					overlay.pixel_y = 0
-				else if(target.caste_type == XENO_CASTE_QUEEN)
-					overlay.pixel_x = 29
-					overlay.pixel_y = 0
-				else if(target.caste_type == XENO_CASTE_CRUSHER)
-					overlay.pixel_x = 16
-					overlay.pixel_y = 3
-				else
-					overlay.pixel_x = 16
-					overlay.pixel_y = 0
-				user.client.images |= overlay
+				user_client.images |= target.hud_list[state]
 		return
 
 /datum/mob_hud/dropship/remove_from_single_hud(mob/user, mob/target)
@@ -691,7 +693,6 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 						holder2.icon_state = "huddeaddefib"
 						holder3.icon_state = "huddead"
 						holder2_set = 1
-				update_minimap_icon()
 			else
 				if(is_heart_broken()) // broken heart icon
 					holder.icon_state = "huddeadheart"
@@ -1150,18 +1151,22 @@ GLOBAL_DATUM_INIT(hud_icon_new_player_3, /image, image('icons/mob/hud/hud.dmi', 
 		hud_list[DROPSHIP_OVERLAY_FRIENDLY].icon_state = "friendly"
 
 /mob/living/carbon/xenomorph/proc/init_dropship_hud_overlays()
-	if(!(DROPSHIP_OVERLAY_ENEMY_LIGHT in hud_list))
-		hud_list[DROPSHIP_OVERLAY_ENEMY_LIGHT] = image('icons/mob/hud/hud.dmi', src, "enemy_light")
-	if(!(DROPSHIP_OVERLAY_ENEMY_MEDIUM in hud_list))
-		hud_list[DROPSHIP_OVERLAY_ENEMY_MEDIUM] = image('icons/mob/hud/hud.dmi', src, "enemy_medium")
-	if(!(DROPSHIP_OVERLAY_ENEMY_HEAVY in hud_list))
-		hud_list[DROPSHIP_OVERLAY_ENEMY_HEAVY] = image('icons/mob/hud/hud.dmi', src, "enemy_heavy")
-	if(!(DROPSHIP_OVERLAY_ENEMY_DEAD in hud_list))
-		hud_list[DROPSHIP_OVERLAY_ENEMY_DEAD] = image('icons/mob/hud/hud.dmi', src, "enemy_dead")
-	hud_list[DROPSHIP_OVERLAY_ENEMY_LIGHT].icon_state = "hudblank"
-	hud_list[DROPSHIP_OVERLAY_ENEMY_MEDIUM].icon_state = "hudblank"
-	hud_list[DROPSHIP_OVERLAY_ENEMY_HEAVY].icon_state = "hudblank"
-	hud_list[DROPSHIP_OVERLAY_ENEMY_DEAD].icon_state = "hudblank"
+	var/static/list/overlay_states = list(DROPSHIP_OVERLAY_ENEMY_LIGHT, DROPSHIP_OVERLAY_ENEMY_MEDIUM, DROPSHIP_OVERLAY_ENEMY_HEAVY, DROPSHIP_OVERLAY_ENEMY_DEAD)
+	for(var/state in overlay_states)
+		var/image/overlay = hud_list[state]
+		if(!overlay)
+			overlay = image('icons/mob/hud/hud.dmi', src, state)
+			// Center the same icon for both the eyepiece and camera.
+			overlay.pixel_x = 16
+			switch(caste_type)
+				if(XENO_CASTE_LURKER, XENO_CASTE_SENTINEL, XENO_CASTE_DRONE)
+					overlay.pixel_x = 12
+				if(XENO_CASTE_QUEEN)
+					overlay.pixel_x = 29
+				if(XENO_CASTE_CRUSHER)
+					overlay.pixel_y = 3
+			hud_list[state] = overlay
+		overlay.icon_state = "hudblank"
 	if(stat == DEAD && src.tier > 0)
 		hud_list[DROPSHIP_OVERLAY_ENEMY_DEAD].icon_state = "enemy_dead"
 	else
@@ -1176,7 +1181,7 @@ GLOBAL_DATUM_INIT(hud_icon_new_player_3, /image, image('icons/mob/hud/hud.dmi', 
 			hud_list[icon_state].icon_state = icon_state
 
 /mob/living/proc/is_in_dropship_hud_area(atom/location = src)
-	var/static/list/allowed_areas = list(/area/shuttle/drop1, /area/shuttle/drop2)
+	var/static/list/allowed_areas = list(/area/shuttle/drop1, /area/shuttle/drop2, /area/shuttle/multiz/drop_omaha, /area/shuttle/multiz/drop_midway)
 	return is_type_in_list(get_area(location), allowed_areas)
 
 /mob/living/proc/refresh_dropship_hud()

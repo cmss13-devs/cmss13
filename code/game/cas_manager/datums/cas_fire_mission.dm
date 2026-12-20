@@ -218,6 +218,38 @@
 		return "Weapon [weapon_string] has not enough ammunition to complete this Fire Mission."
 	return "Unknown Error"
 
+/// rectangle minimap area for firemission
+/datum/cas_fire_mission/proc/get_tacmap_rectangle(direction)
+	if(mission_length < 1 || !(direction in GLOB.cardinals))
+		return null
+	var/min_gimbal
+	var/max_gimbal
+	for(var/datum/cas_fire_mission_record/record as anything in records)
+		var/active = FALSE
+		for(var/offset in record.offsets)
+			if(isnum(offset))
+				active = TRUE
+				break
+		if(!active)
+			continue
+		var/list/limits = record.get_offsets()
+		if(!limits)
+			continue
+		min_gimbal = isnull(min_gimbal) ? limits["min"] : min(min_gimbal, limits["min"])
+		max_gimbal = isnull(max_gimbal) ? limits["max"] : max(max_gimbal, limits["max"])
+	if(isnull(min_gimbal))
+		return null
+	var/last_tile = mission_length - 1
+	switch(direction)
+		if(NORTH)
+			return list("min_x" = min_gimbal, "max_x" = max_gimbal, "min_y" = 0, "max_y" = last_tile)
+		if(SOUTH)
+			return list("min_x" = -max_gimbal, "max_x" = -min_gimbal, "min_y" = -last_tile, "max_y" = 0)
+		if(EAST)
+			return list("min_x" = 0, "max_x" = last_tile, "min_y" = -max_gimbal, "max_y" = -min_gimbal)
+		if(WEST)
+			return list("min_x" = -last_tile, "max_x" = 0, "min_y" = min_gimbal, "max_y" = max_gimbal)
+
 /// Returns a list of all turfs that will be targeted by this firemission, before any shots are fired
 /datum/cas_fire_mission/proc/get_all_target_turfs(initial_turf, direction, steps)
 	if(!initial_turf || !steps || !length(records))
@@ -257,6 +289,16 @@
 				target_turfs += shootloc
 	return target_turfs
 
+/// Ignore mounted weapons with no scheduled shots
+/datum/cas_fire_mission/proc/can_fire_during_transport()
+	for(var/datum/cas_fire_mission_record/record as anything in records)
+		for(var/offset in record.offsets)
+			if(isnull(offset) || offset == "-")
+				continue
+			if(!record.weapon?.transport_firemission_allowed)
+				return FALSE
+	return TRUE
+
 /datum/cas_fire_mission/proc/execute_firemission(obj/structure/machinery/computer/dropship_weapons/linked_console, turf/initial_turf, direction = NORTH, steps = 12, step_delay = 3, datum/cas_fire_envelope/envelope = null, mob/user)
 	if(initial_turf == null || check(linked_console) != FIRE_MISSION_ALL_GOOD)
 		return FIRE_MISSION_NOT_EXECUTABLE
@@ -293,6 +335,9 @@
 			sy = 1
 	var/step = 1
 	for(step = 1; step<=steps; step++)
+		if(envelope?.transport_deadline && !envelope.can_continue_transport_firemission(src))
+			clear_firemission_reticles(all_firemission_reticles)
+			return FIRE_MISSION_NOT_EXECUTABLE
 		if(step > next_step)
 			current_turf = get_step(current_turf, direction)
 			next_step += tally_step

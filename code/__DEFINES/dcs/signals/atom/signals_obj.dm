@@ -30,6 +30,10 @@
 /// From /obj/effect/alien/weeds/proc/on_weed_expand()
 #define COMSIG_WEEDNODE_CANNOT_EXPAND_FURTHER "weednode_cannot_expand_further"
 
+/// From /obj/effect/alien/weeds/Destroy()
+#define COMSIG_TURF_WEED_DESTROYED "turf_weed_destroyed"
+// Sent to all contents in a turf when it's destroyed
+
 /// shuttle mode change
 #define COMSIG_SHUTTLE_SETMODE "shuttle_setmode"
 
@@ -93,3 +97,6 @@
 
 #define COMSIG_DOOR_OPEN "comsig_door_open"
 #define COMSIG_DOOR_CLOSE "comsig_door_close"
+
+// From /obj/effect/ebeam/laser/Crossed(atom/movable/AM)
+#define COMSIG_BEAM_LASER_CROSSED "comsig_beam_laser_crossed"

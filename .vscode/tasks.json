@@ -292,6 +292,19 @@
             ],
             "group": "build",
             "label": "tgui: rebuild tgfont"
+        },
+        {
+            "label": "Compile OpenDream Project",
+            "type": "process",
+            "command": "${config:opendream.sourcePath}/bin/DMCompiler/DMCompiler.exe",
+            "args": [
+                "${workspaceFolder}/colonialmarines.dme"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "problemMatcher": ["$openDreamCompiler"]
         }
     ]
 }

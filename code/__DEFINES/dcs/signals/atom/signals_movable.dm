@@ -1,6 +1,9 @@
 //from base of atom/movable/onTransitZ(): (old_z, new_z)
 #define COMSIG_MOVABLE_Z_CHANGED "movable_ztransit"
 
+//from base of /area/Entered(): (/atom, old_area, new_area)
+#define COMSIG_MOVABLE_ENTERED_AREA "movable_entered_area"
+
 /// From /atom/movable/proc/launch_towards
 #define COMSIG_MOVABLE_PRE_THROW "movable_pre_throw"
 	#define COMPONENT_CANCEL_THROW (1<<0)
@@ -52,3 +55,6 @@
 
 ///from /turf/proc/launched_landing(atom/movable/launched)
 #define COMSIG_MOVABLE_LAUNCHED_LANDED "movable_launched_landed"
+
+//from /atom/movable/screen/minimap/clicked(): (minimap, mob/user, list/mods, world_x, world_y, world_z)
+#define COMSIG_MINIMAP_SCREEN_CLICKED "minimap_screen_clicked"

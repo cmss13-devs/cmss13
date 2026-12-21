@@ -117,6 +117,10 @@
 	using.screen_loc = ghost_ui_datum.ui_ghost_join_as_hugger
 	static_inventory += using
 
+	using = new /atom/movable/screen/ghost/join_as_colony_joe()
+	using.screen_loc = ghost_ui_datum.ui_ghost_join_as_colony_joe
+	static_inventory += using
+
 	using = new /atom/movable/screen/ghost/view_crew_manifest()
 	using.screen_loc = ghost_ui_datum.ui_ghost_view_crew_manifest
 	static_inventory += using
@@ -196,6 +200,14 @@
 /atom/movable/screen/ghost/join_as_responder/Click()
 	var/mob/dead/observer/ghost = usr
 	ghost.join_as_responder()
+
+/atom/movable/screen/ghost/join_as_colony_joe
+	name = "Join as a Colony Synth"
+	icon_state = "join_as_synth"
+
+/atom/movable/screen/ghost/join_as_colony_joe/Click()
+	var/mob/dead/observer/ghost = usr
+	ghost.join_as_colony_joe()
 
 /atom/movable/screen/ghost/join_as_hugger
 	name = "Join as a Facehugger"

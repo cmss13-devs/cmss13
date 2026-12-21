@@ -118,5 +118,6 @@
 	var/ui_ghost_join_as_xeno = "hud:1:-6,7:3"
 	var/ui_ghost_join_as_responder = "hud:3:-17,11:2"
 	var/ui_ghost_join_as_hugger = "hud:1:-2,6:8"
+	var/ui_ghost_join_as_colony_joe = "hud:2:-20,3:-9"
 	var/ui_ghost_view_hive_status = "hud:2:8,12:6"
 	var/ui_ghost_view_crew_manifest = "hud:1:7,12:6"

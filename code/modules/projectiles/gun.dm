@@ -255,7 +255,7 @@
 	var/temp_icon = null
 
 	/// if the gun should have alternative large slot on the hud
-	var/large_hud_slot = FALSE
+	var/large_hud_slot = TRUE
 
 	/// for referencing the timer subsystem, such as the wield queue timer
 	var/gun_timer_id

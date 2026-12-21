@@ -1604,6 +1604,10 @@
 	current_mag = /obj/item/ammo_magazine/rifle/ag80
 	attachable_allowed = list(
 		/obj/item/attachable/suppressor,
+		/obj/item/attachable/bayonet/upp,
+		/obj/item/attachable/extended_barrel,
+		/obj/item/attachable/extended_barrel/vented,
+		/obj/item/attachable/heavy_barrel,
 		/obj/item/attachable/reddot,
 		/obj/item/attachable/reflex,
 		/obj/item/attachable/flashlight,
@@ -1611,14 +1615,23 @@
 		/obj/item/attachable/scope,
 		/obj/item/attachable/scope/mini,
 		/obj/item/attachable/stock/rifle/collapsible/ag80,
+		/obj/item/attachable/verticalgrip,
+		/obj/item/attachable/angledgrip,
+		/obj/item/attachable/lasersight,
+		/obj/item/attachable/flashlight/grip,
+		/obj/item/attachable/flashlight/under_barrel,
+		/obj/item/attachable/gyro,
+		/obj/item/attachable/bipod,
 		/obj/item/attachable/attached_gun/grenade/ag80,
+		/obj/item/attachable/attached_gun/flamer,
+		/obj/item/attachable/attached_gun/extinguisher,
 	)
 	flags_gun_features = GUN_AUTO_EJECTOR|GUN_CAN_POINTBLANK|GUN_AMMO_COUNTER
 	starting_attachment_types = list(/obj/item/attachable/stock/rifle/collapsible/ag80, /obj/item/attachable/attached_gun/grenade/ag80)
 	start_automatic = TRUE
 
 /obj/item/weapon/gun/rifle/ag80/set_gun_attachment_offsets()
-	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 20, "rail_x" = 12, "rail_y" = 22, "under_x" = 21, "under_y" = 14, "stock_x" = 22, "stock_y" = 14)
+	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 20, "rail_x" = 12, "rail_y" = 22, "under_x" = 21, "under_y" = 14, "stock_x" = 24, "stock_y" = 14)
 
 /obj/item/weapon/gun/rifle/ag80/set_gun_config_values()
 	..()

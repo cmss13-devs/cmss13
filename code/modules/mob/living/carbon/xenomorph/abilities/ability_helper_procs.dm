@@ -1,5 +1,8 @@
 //Corrosive acid is consolidated -- it checks for specific castes for strength now, but works identically to each other.
 //The acid items are stored in XenoProcs.
+/mob/living/carbon/xenomorph/proc/can_melt_instantly(atom/target)
+	return istype(SSticker.mode, /datum/game_mode/bug_hunt) && !SSobjectives.first_drop_complete && !istype(target, /obj/vehicle/multitile)
+
 /mob/living/carbon/xenomorph/proc/corrosive_acid(atom/acided_thing, acid_type, plasma_cost)
 	if(!check_state())
 		return
@@ -97,7 +100,8 @@
 		to_chat(src, SPAN_WARNING("We cannot dissolve [acided_thing]."))
 		return
 
-	if(!do_after(src, wait_time, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE))
+	var/instant = can_melt_instantly(acided_thing)
+	if(!do_after(src, instant ? 0 : wait_time, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE))
 		return
 
 	// AGAIN BECAUSE SOMETHING COULD'VE ACIDED THE PLACE
@@ -159,6 +163,8 @@
 	visible_message(SPAN_XENOWARNING("[src] vomits globs of vile stuff all over [acided_thing]. It begins to sizzle and melt under the bubbling mess of acid!"),
 	SPAN_XENOWARNING("We vomit globs of vile stuff all over [acided_thing]. It begins to sizzle and melt under the bubbling mess of acid!"), null, 5)
 	playsound(loc, "sound/bullets/acid_impact1.ogg", 25)
+	if(instant)
+		new_acid.finish_melting()
 
 /proc/unroot_human(mob/living/carbon/H, trait_source)
 	if (!isxeno_human(H))

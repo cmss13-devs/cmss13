@@ -817,6 +817,45 @@
 	spawn_priority = SPAWN_PRIORITY_VERY_HIGH
 	archetype = INSERT_SYNTH
 
+// LV-1021 - Operation Falcon's Fury
+
+#define SNAKE_EATERS_INTRO list(\
+	"<h2>You are with the Snake Eaters, USCM FORECON!</h2>",\
+	"<span class='notice'>You ARE aware of the xenomorph threat.</span>",\
+)
+#define SNAKE_EATERS_STORY "Third Fleet sent your squad to LV-1021 to find a landing zone for the Falling Falcons. Their orders for Operation Falcon's Fury are to destroy the CLF training camp that sent fighters and weapons to Tychon.<br><br>You found two landing zones and cleared the CLF from LZ1, northwest of the camp. When you moved in from the west, the CLF had their backs to you. They were firing into the eastern jungle.<br><br>Now you know why. Xenomorphs have overrun the camp. Regroup with your squad and get your people out alive."
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_tech/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_marksman/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_smartgunner/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_sniper/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_squad_leader/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_major/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_synth/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+#undef SNAKE_EATERS_INTRO
+#undef SNAKE_EATERS_STORY
+
 // Trijent UPP insert
 
 /obj/effect/landmark/survivor_spawner/upp

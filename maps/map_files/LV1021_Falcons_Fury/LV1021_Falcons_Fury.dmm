@@ -29032,6 +29032,7 @@
 "cdv" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/trash/eat,
+/obj/effect/landmark/survivor_spawner/lv522_forecon_tech/lv1021,
 /turf/open/floor/interior/wood,
 /area/lv1021/indoors/clf_camp/ancil_n)
 "cdG" = (
@@ -29417,6 +29418,7 @@
 /turf/open/floor/interior/wood,
 /area/lv1021/outdoors/jungle/jungleC_clf_n)
 "cIU" = (
+/obj/effect/landmark/survivor_spawner/lv522_forecon_squad_leader/lv1021,
 /turf/open/floor/interior/wood/damage_1,
 /area/lv1021/indoors/clf_camp/ancil_n)
 "cIV" = (
@@ -30224,6 +30226,7 @@
 /area/lv1021/outdoors/jungle/jungleC_clf_n)
 "dVH" = (
 /obj/item/trash/cigbutt,
+/obj/effect/landmark/survivor_spawner/lv522_forecon_synth/lv1021,
 /turf/open/floor/interior/wood/damage_5,
 /area/lv1021/indoors/clf_camp/ancil_n)
 "dWe" = (
@@ -32283,6 +32286,7 @@
 /area/lv1021/outdoors/jungle/jungleC_mid)
 "gID" = (
 /obj/item/weapon/twohanded/folded_metal_chair,
+/obj/effect/landmark/survivor_spawner/lv522_forecon_smartgunner/lv1021,
 /turf/open/floor/interior/wood,
 /area/lv1021/indoors/clf_camp/ancil_n)
 "gIJ" = (
@@ -32580,6 +32584,7 @@
 	name = "dirt"
 	},
 /obj/item/trash/cigbutt,
+/obj/effect/landmark/survivor_spawner/lv522_forecon_sniper/lv1021,
 /turf/open/floor/interior/wood/damage_5,
 /area/lv1021/indoors/clf_camp/ancil_n)
 "hha" = (
@@ -34462,6 +34467,7 @@
 "keS" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/item/trash/cigbutt,
+/obj/effect/landmark/survivor_spawner/lv522_forecon_marksman/lv1021,
 /turf/open/floor/interior/wood,
 /area/lv1021/indoors/clf_camp/ancil_n)
 "kfB" = (
@@ -34508,6 +34514,7 @@
 	name = "rubber mat";
 	dir = 1
 	},
+/obj/effect/landmark/survivor_spawner/lv522_forecon_major/lv1021,
 /turf/open/floor/interior/wood,
 /area/lv1021/indoors/clf_camp/coordinator)
 "khv" = (

@@ -11,6 +11,10 @@
 	var/client/queen_client
 	var/image/private_indicator
 
+/obj/effect/overlay/temp/tent_deployment_area/queen/anchor
+	start_on_spawn = FALSE
+	color = "#228822"
+
 /obj/effect/overlay/temp/tent_deployment_area/queen/proc/show_to_queen(client/C)
 	if(!C)
 		return

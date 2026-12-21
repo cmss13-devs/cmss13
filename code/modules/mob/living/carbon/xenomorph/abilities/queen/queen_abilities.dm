@@ -290,22 +290,31 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	var/hive_patch_radius = 2
 	/// Lines use two clicks, their origin, then their cardinal direction.
 	var/line_targeting = FALSE
-	/// Auto routing when selecting a weed tile instead of a wall.
-	var/automatic_line_targeting = FALSE
 	var/line_length = 5
 	var/hive_line_length = 7
 	var/turf/line_origin
+	var/obj/effect/overlay/temp/tent_deployment_area/queen/anchor/anchor_marker
+	var/list/image/direction_arrows
+	var/client/indicator_viewer
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/clear_line_selection()
+	line_origin = null
+	QDEL_NULL(anchor_marker)
+	if(indicator_viewer)
+		indicator_viewer.images -= direction_arrows
+		indicator_viewer = null
+	QDEL_LIST(direction_arrows)
 
 /datum/action/xeno_action/activable/queen_weed_ability/Destroy()
-	line_origin = null
+	clear_line_selection()
 	return ..()
 
-/datum/action/xeno_action/activable/queen_weed_ability/action_deselect()
-	line_origin = null
+/datum/action/xeno_action/activable/queen_weed_ability/on_deselect(mob/user)
+	clear_line_selection()
 	return ..()
 
 /datum/action/xeno_action/activable/queen_weed_ability/hide_from(mob/living/target)
-	line_origin = null
+	clear_line_selection()
 	return ..()
 
 /datum/action/xeno_action/activable/queen_weed_ability/can_use_action()
@@ -319,7 +328,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 /datum/action/xeno_action/activable/queen_weed_ability/use_ability_wrapper(...)
 	var/turf/previous_line_origin = line_origin
 	. = ..()
-	if(. || (line_targeting && !previous_line_origin && line_origin))
+	if(. || previous_line_origin != line_origin)
 		return .
 	var/mob/living/carbon/xenomorph/queen/queen = owner
 	if(istype(queen))
@@ -355,11 +364,27 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 /datum/action/xeno_action/activable/queen_weed_ability/proc/valid_selection(turf/target)
 	return line_targeting && (!line_origin || line_origin == target) ? valid_origin(target) : valid_target(target)
 
-/datum/action/xeno_action/activable/queen_weed_ability/proc/find_line_origin(turf/target)
+/// Return endpoints mapped to the first selectable tile, or null for manual targeting.
+/datum/action/xeno_action/activable/queen_weed_ability/proc/line_directions(turf/origin)
 	return null
 
-/datum/action/xeno_action/activable/queen_weed_ability/proc/find_line_route(turf/target)
-	return list(find_line_origin(target), target)
+/datum/action/xeno_action/activable/queen_weed_ability/proc/resolve_line_endpoint(turf/target)
+	return target
+
+/datum/action/xeno_action/activable/queen_weed_ability/proc/show_direction_arrows(list/routes)
+	if(!owner.client || !length(routes))
+		return
+	indicator_viewer = owner.client
+	for(var/turf/endpoint as anything in routes)
+		var/turf/indicator_tile = routes[endpoint]
+		var/image/arrow = image('icons/mob/hud/screen1.dmi', indicator_tile, "centred_arrow", ABOVE_LIGHTING_LAYER, get_dir(line_origin, indicator_tile))
+		arrow.plane = ABOVE_LIGHTING_PLANE
+		arrow.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+		// Map the cyan arrow's blue channel to violet while preserving its shading.
+		arrow.color = list(0, 0, 0, 0, 0, 0, 0.9, 0.5, 1.3)
+		arrow.transform = matrix().Scale(1.7)
+		LAZYADD(direction_arrows, arrow)
+	indicator_viewer.images += direction_arrows
 
 /datum/action/xeno_action/activable/queen_weed_ability/use_ability(atom/target)
 	if(!can_use_action() || !action_cooldown_check())
@@ -368,23 +393,34 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	if(!queen.check_state())
 		return FALSE
 	var/turf/target_turf = get_turf(target)
-	var/valid = valid_selection(target_turf)
-	var/turf/line_endpoint = target_turf
-	if(automatic_line_targeting && !line_origin && !valid_origin(target_turf))
-		var/list/route = valid ? find_line_route(target_turf) : null
-		line_origin = route?.len ? route[1] : null
-		line_endpoint = route?.len >= 2 ? route[2] : null
-		valid = !!line_origin
-	show_placement(target_turf, valid)
+	if(line_origin && target_turf == line_origin)
+		clear_line_selection()
+		return FALSE
+	var/turf/line_endpoint = line_origin ? resolve_line_endpoint(target_turf) : target_turf
+	var/valid = valid_selection(line_endpoint)
+	var/list/routes
+	if(line_targeting && !line_origin && valid)
+		routes = line_directions(target_turf)
+		if(!isnull(routes) && !length(routes))
+			show_placement(target_turf, FALSE)
+			to_chat(owner, SPAN_XENOWARNING("There is no clear direction for the lattice to grow."))
+			return FALSE
 	if(!valid)
+		show_placement(target_turf, FALSE)
 		to_chat(owner, SPAN_XENOWARNING(target_warning))
 		return FALSE
 	if(line_targeting && !line_origin)
 		line_origin = target_turf
-		to_chat(owner, SPAN_XENONOTICE(line_prompt))
-		return FALSE
+		if(length(routes) != 1)
+			anchor_marker = new(line_origin)
+			anchor_marker.show_to_queen(queen.client)
+			show_direction_arrows(routes)
+			to_chat(owner, SPAN_XENONOTICE(line_prompt))
+			return FALSE
+		line_endpoint = routes[1]
+	show_placement(target_turf, TRUE)
 	var/turf/center = line_targeting ? line_origin : target_turf
-	line_origin = null
+	clear_line_selection()
 	if(!valid_origin(center) || (line_targeting && center == line_endpoint))
 		return FALSE
 	var/direction = line_targeting ? get_cardinal_dir(center, line_endpoint) : NORTH
@@ -474,12 +510,11 @@ XENO_ABILITY_STATS(queen_weeds/weed_ripple, datum/action/xeno_action/activable/q
 	plasma_cost = 200
 	xeno_cooldown = 25 SECONDS
 	action_icon_state = "closing_bloom"
-	ability_description = "Grow a temporary barrier from a resin structure or a weeded wall toward a selected tile. Xenos, prone mobs, and projectiles can pass through. Has more range and health on Hive weeds."
+	ability_description = "Grow a temporary barrier from a resin structure or a weeded wall towards a selected direction. Xenos, prone mobs, and projectiles can pass through. Has more range and health on Hive weeds."
 	field_type = /obj/effect/queen_weed_field/closing_bloom
-	target_warning = "select a weeded tile or resin structure"
-	line_prompt = "Select an aligned tile to grow the resin lattice chain. Select the first anchor again to cancel."
+	target_warning = "select a resin structure, weeded wall or window"
+	line_prompt = "Select a purple arrow or any tile in that direction to grow the resin lattice chain. Select the anchor again to cancel."
 	line_targeting = TRUE
-	automatic_line_targeting = TRUE
 	line_length = 5
 	hive_line_length = 7
 
@@ -501,93 +536,68 @@ XENO_ABILITY_STATS(queen_weeds/closing_bloom, datum/action/xeno_action/activable
 /datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/valid_selection(turf/target)
 	if(!visible_target(target))
 		return FALSE
-	if(!line_origin || line_origin == target)
-		return valid_origin(target) || valid_target(target)
+	if(!line_origin)
+		return valid_origin(target)
 	if(target.x != line_origin.x && target.y != line_origin.y)
 		return FALSE
 	return valid_origin(target) || valid_target(target)
-
-/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/find_line_origin(turf/target)
-	var/list/route = find_line_route(target)
-	return length(route) ? route[1] : null
-
-/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/find_line_route(turf/target)
-	if(!target)
-		return null
-	var/max_distance = hive_line_length + 1
-	var/list/routes = list()
-	for(var/list/axis in list(list(NORTH, SOUTH), list(EAST, WEST)))
-		var/turf/first = closing_bloom_anchor_in_direction(target, axis[1], max_distance)
-		var/turf/second = closing_bloom_anchor_in_direction(target, axis[2], max_distance)
-		if(!first || !second)
-			continue
-		var/max_length = closing_bloom_max_length(first)
-		if(get_dist(first, second) - 1 > max_length || !closing_bloom_path_clear(first, second, TRUE))
-			continue
-		routes += list(list(first, second))
-
-	if(length(routes))
-		var/list/shortest_route = routes[1]
-		for(var/list/route as anything in routes)
-			if(get_dist(route[1], route[2]) < get_dist(shortest_route[1], shortest_route[2]))
-				shortest_route = route
-		return shortest_route
-
-	for(var/distance in 1 to max_distance)
-		for(var/direction in GLOB.cardinals)
-			var/turf/candidate = target
-			for(var/step in 1 to distance)
-				candidate = get_step(candidate, direction)
-				if(!candidate)
-					break
-			if(!candidate || candidate == target || !valid_origin(candidate))
-				continue
-			if(get_dist(candidate, target) != distance)
-				continue
-			var/endpoint_is_anchor = valid_origin(target)
-			var/path_length = distance - (endpoint_is_anchor ? 1 : 0)
-			var/max_length = closing_bloom_max_length(candidate)
-			if(path_length < 1 || path_length > max_length)
-				continue
-			if(closing_bloom_path_clear(candidate, target, endpoint_is_anchor))
-				return list(candidate, target)
-	return null
-
-/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/proc/closing_bloom_anchor_in_direction(turf/target, direction, max_distance)
-	var/turf/candidate = target
-	for(var/distance in 1 to max_distance)
-		candidate = get_step(candidate, direction)
-		if(!candidate)
-			return null
-		if(valid_origin(candidate))
-			return candidate
-	return null
 
 /datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/proc/closing_bloom_max_length(turf/origin)
 	var/mob/living/carbon/xenomorph/queen/caster = owner
 	return origin.weeds?.hivenumber == caster.hivenumber && origin.weeds.weed_strength >= WEED_LEVEL_HIVE ? hive_line_length : line_length
 
-/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/proc/closing_bloom_path_clear(turf/origin, turf/target, endpoint_is_anchor)
-	var/direction = get_cardinal_dir(origin, target)
-	var/turf/next_turf = origin
-	for(var/step in 1 to get_dist(origin, target))
-		next_turf = get_step(next_turf, direction)
-		if(!next_turf)
-			return FALSE
-		if(next_turf == target && endpoint_is_anchor)
-			return TRUE
-		if(!visible_target(next_turf) || !next_turf.can_grow_closing_bloom())
-			return FALSE
-		if(step > 1)
-			var/turf/previous = get_step(next_turf, GLOB.reverse_dir[direction])
-			var/list/ignored_mobs = list()
-			for(var/mob/occupant in previous)
-				ignored_mobs += occupant
-			for(var/mob/occupant in next_turf)
-				ignored_mobs += occupant
-			if(LinkBlocked(owner, previous, next_turf, ignored_mobs))
-				return FALSE
-	return TRUE
+/// The second click picks a direction. Recheck the lane in case an obstacle appeared.
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/resolve_line_endpoint(turf/target)
+	if(!visible_target(target) || !valid_origin(line_origin))
+		return null
+	var/direction = get_dir(line_origin, target)
+	if(!(direction in GLOB.cardinals))
+		return null
+	var/list/routes = line_directions(line_origin, direction)
+	return length(routes) ? routes[1] : null
+
+/// Find the furthest selectable endpoint in each lane.
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/line_directions(turf/origin, selected_direction)
+	var/list/routes = list()
+	var/max_length = closing_bloom_max_length(origin)
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	for(var/direction in GLOB.cardinals)
+		if(selected_direction && direction != selected_direction)
+			continue
+		var/turf/previous = origin
+		var/turf/endpoint
+		var/turf/first_choice
+		for(var/distance in 1 to (max_length + 1))
+			var/turf/next_turf = get_step(previous, direction)
+			if(!visible_target(next_turf))
+				break
+			if(next_turf.closing_bloom_anchor(queen.hivenumber))
+				if(distance > 1)
+					endpoint = next_turf
+				break
+			if(distance > max_length || !can_extend_lattice(next_turf, distance > 1 ? previous : null))
+				break
+			if(next_turf.weeds?.hivenumber == queen.hivenumber)
+				endpoint = next_turf
+				if(!first_choice)
+					first_choice = next_turf
+			previous = next_turf
+		if(endpoint)
+			routes[endpoint] = first_choice || endpoint
+	return routes
+
+/// The first segment grows out of an anchor. Ignore mobs between subsequent segments.
+/datum/action/xeno_action/activable/queen_weed_ability/closing_bloom/proc/can_extend_lattice(turf/target, turf/previous)
+	if(!target.can_grow_closing_bloom())
+		return FALSE
+	if(!previous)
+		return TRUE
+	var/list/ignored_mobs = list()
+	for(var/mob/occupant in previous)
+		ignored_mobs += occupant
+	for(var/mob/occupant in target)
+		ignored_mobs += occupant
+	return !LinkBlocked(owner, previous, target, ignored_mobs)
 
 /datum/action/xeno_action/activable/queen_weed_ability/proc/show_placement(turf/target, valid)
 	if(!target || !visible_target(target))
@@ -617,19 +627,10 @@ XENO_ABILITY_STATS(queen_weeds/closing_bloom, datum/action/xeno_action/activable
 	for(var/index in 1 to max_length)
 		if(second_anchor && next_turf == endpoint)
 			break
-		if(!visible_target(next_turf) || !next_turf.can_grow_closing_bloom())
+		var/turf/previous = length(turfs) ? turfs[length(turfs)] : null
+		if(!visible_target(next_turf) || !can_extend_lattice(next_turf, previous))
 			show_placement(next_turf, FALSE)
 			return second_anchor ? list() : turfs
-		if(length(turfs))
-			var/turf/previous = turfs[length(turfs)]
-			var/list/ignored_mobs = list()
-			for(var/mob/occupant in previous)
-				ignored_mobs += occupant
-			for(var/mob/occupant in next_turf)
-				ignored_mobs += occupant
-			if(LinkBlocked(owner, previous, next_turf, ignored_mobs))
-				show_placement(next_turf, FALSE)
-				return second_anchor ? list() : turfs
 		turfs += next_turf
 		show_placement(next_turf, TRUE)
 		next_turf = get_step(next_turf, direction)

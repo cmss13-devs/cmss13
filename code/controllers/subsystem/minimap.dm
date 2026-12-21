@@ -1468,6 +1468,7 @@ SUBSYSTEM_DEF(minimaps)
 	marker_flags = NONE
 	live = TRUE
 	drawing = FALSE
+	icon_file = 'icons/mob/hud/cm_hud/cm_hud_ghost_buttons.dmi'
 
 /datum/action/minimap/observer/toggle_minimap(force_state)
 	. = ..()

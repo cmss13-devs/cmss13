@@ -68,17 +68,9 @@
 
 	var/atom/movable/screen/using
 
-	// using = new /atom/movable/screen/backhud/ghost()
-	// using.screen_loc = ui_datum.ui_backhud
-	// static_inventory += backhud
-
 	using = new /atom/movable/screen/ghost/follow_ghosts()
 	using.screen_loc = ghost_ui_datum.ui_ghost_orbit
 	static_inventory += using
-
-	// using = new /atom/movable/screen/ghost/follow_human()
-	// using.screen_loc = ui_ghost_slot3
-	// static_inventory += using
 
 	using = new /atom/movable/screen/ghost/reenter_corpse()
 	using.screen_loc = ghost_ui_datum.ui_ghost_return_to_body

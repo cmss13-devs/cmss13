@@ -609,4 +609,6 @@
 /obj/item/weapon/gun/rifle/sniper/svd/iff
 	name = "\improper FPA-299 designated marksman rifle (IFF)"
 	desc = /obj/item/weapon/gun/rifle/sniper/svd::desc + " This model is fitted with a toggleable IFF system."
+	unacidable = TRUE
+	explo_proof = TRUE
 	actions_types = list(/datum/action/item_action/toggle_iff)

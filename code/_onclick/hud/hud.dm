@@ -132,8 +132,11 @@
 		for(var/thing in infodisplay)
 			qdel(thing)
 		infodisplay.Cut()
+
 	if(length(inventory_by_slot))
 		QDEL_LIST_ASSOC_VAL(inventory_by_slot)
+	if(length(screen_border))
+		QDEL_LIST(screen_border)
 
 	mymob = null
 	qdel(hide_actions_toggle)
@@ -186,6 +189,8 @@
 
 	surgery_mode = null
 	minimap_button = null
+
+	backhud = null
 
 	QDEL_LIST_ASSOC_VAL(plane_masters)
 	QDEL_LIST_ASSOC_VAL(plane_master_controllers)

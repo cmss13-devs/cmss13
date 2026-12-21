@@ -115,6 +115,10 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 /datum/job/command/tank_crew/bug_hunt/get_total_positions(latejoin)
 	return latejoin ? total_positions : spawn_positions
 
+AddTimelock(/datum/job/command/tank_crew/bug_hunt, list(
+	JOB_SQUAD_ROLES = 5 HOURS
+))
+
 /datum/job/marine/smartgunner/bug_hunt
 	title = JOB_FORECON_SMARTGUNNER
 	role_ban_alternative = JOB_SQUAD_SMARTGUN

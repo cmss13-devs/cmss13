@@ -1,10 +1,7 @@
 /obj/structure/droppod/container/personnel
 	name = "\improper DDR-E3 Dead Drop Re-Entry Insertion Vehicle"
 	desc = "A single-use orbital insertion pod. Drag yourself onto the open pod to board, then select a deployment target on its control panel."
-	icon = 'icons/obj/structures/droppod_64x96.dmi'
-	icon_state = "drop_pod"
-	layer = FLY_LAYER + 0.1
-	pixel_x = -16
+	icon_state = "techpod_open"
 	climbable = FALSE
 	wrenchable = FALSE
 	droppod_flags = DROPPOD_DROPPED|DROPPOD_OPEN
@@ -20,18 +17,6 @@
 	var/spent = FALSE
 	var/mob/living/carbon/human/occupant
 	var/datum/turf_reservation/reservation
-	var/atom/movable/overlay/door
-
-/obj/structure/droppod/container/personnel/Initialize(mapload)
-	. = ..()
-	door = new
-	door.icon = icon
-	door.icon_state = "pod_door_open"
-	door.pixel_y = 24
-	door.layer = FLY_LAYER + 0.8
-	door.vis_flags = VIS_INHERIT_ID|VIS_INHERIT_PLANE
-	vis_contents += door
-	update_icon()
 
 /obj/structure/droppod/container/personnel/Destroy()
 	if(reservation)
@@ -39,44 +24,15 @@
 	for(var/atom/movable/content as anything in contents)
 		content.forceMove(get_turf(src))
 	QDEL_NULL(reservation)
-	QDEL_NULL(door)
 	return ..()
 
 /obj/structure/droppod/container/personnel/return_temperature()
 	return T20C
 
-/obj/structure/droppod/container/personnel/update_icon()
-	var/static/image/pod_overlay
-	if(!pod_overlay)
-		pod_overlay = image(icon, icon_state = "pod_overlay", layer = FLY_LAYER + 0.4)
-	overlays.Cut()
-	overlays += pod_overlay
-	var/door_offset = droppod_flags & DROPPOD_OPEN ? 24 : 0
-	if(door.pixel_y != door_offset)
-		door.icon_state = "pod_door_open"
-		animate(door, pixel_y = door_offset, time = open_time, easing = SINE_EASING)
-		if(!door_offset)
-			animate(icon_state = "pod_door", time = 0)
-	if(!(droppod_flags & DROPPOD_DROPPED))
-		var/image/chute = image(icon, null, droppod_flags & DROPPOD_DROPPING ? "chute_open" : "chute", FLY_LAYER + 0.7)
-		if(droppod_flags & DROPPOD_DROPPING)
-			chute.pixel_y = 32
-		overlays += chute
-	if(occupant)
-		var/image/occupant_image = image(occupant.appearance, layer = FLY_LAYER + 0.2)
-		occupant_image.pixel_x = 16
-		occupant_image.pixel_y = 10
-		occupant_image.dir = SOUTH
-		if(occupant.body_position == LYING_DOWN)
-			occupant_image.transform = occupant.transform.Turn(-90)
-		overlays += occupant_image
-
 /obj/structure/droppod/container/personnel/open(mob/user)
 	if(!can_be_opened || (droppod_flags & DROPPOD_OPEN))
 		return
 	can_be_opened = FALSE
-	door.icon_state = "pod_door_open"
-	animate(door, pixel_y = 24, time = open_time, easing = SINE_EASING)
 	sleep(open_time)
 	if(QDELETED(src))
 		return
@@ -119,7 +75,6 @@
 	if(gone == occupant)
 		occupant.client?.soundOutput?.update_ambience()
 		occupant = null
-		update_icon()
 
 /obj/structure/droppod/container/personnel/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -241,7 +196,6 @@
 	occupant?.client?.soundOutput?.update_ambience()
 	QDEL_NULL(reservation)
 	..()
-	update_icon()
 
 /obj/structure/droppod/container/personnel/land(turf/target)
 	if(!can_land(target))

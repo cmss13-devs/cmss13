@@ -26,6 +26,9 @@
 	start_semiauto = FALSE
 	start_automatic = TRUE
 
+	var/const/spinup_time = 0.5 SECONDS
+	var/spinup_end = 0
+
 /obj/item/weapon/gun/minigun/Initialize(mapload, spawn_empty)
 	. = ..()
 	if(current_mag && current_mag.current_rounds > 0)
@@ -42,6 +45,39 @@
 	damage_mult = BASE_BULLET_DAMAGE_MULT
 	recoil = RECOIL_AMOUNT_TIER_5
 	recoil_buildup_limit = RECOIL_AMOUNT_TIER_3 / RECOIL_BUILDUP_VIEWPUNCH_MULTIPLIER
+
+/obj/item/weapon/gun/minigun/proc/spin_up(mob/living/user)
+	playsound(user, 'sound/weapons/minigun_windup.ogg', firesound_volume)
+	spinup_end = world.time + spinup_time
+
+/obj/item/weapon/gun/minigun/handle_fire(atom/target, mob/living/user, params, reflex = FALSE, dual_wield, check_for_attachment_fire, akimbo, fired_by_akimbo)
+	if(!fa_firing && has_ammunition())
+		spin_up(user)
+
+	// Keep tracking the trigger and aim without firing a round during spin-up.
+	if(world.time < spinup_end)
+		return TRUE
+	return ..()
+
+// Point-blank attacks fire their first round outside the autofire loop.
+/obj/item/weapon/gun/minigun/attack(mob/living/attacked_mob, mob/living/user, dual_wield)
+	if((user.a_intent != INTENT_HARM && user.a_intent != INTENT_DISARM) || (attacked_mob == user && user.zone_selected == "mouth") || !has_ammunition())
+		return ..()
+	if(fa_firing || user.action_busy || !able_to_fire(user))
+		return ATTACKBY_HINT_NO_AFTERATTACK|ATTACKBY_HINT_UPDATE_NEXT_MOVE
+
+	var/trigger_held = user.client?.holding_click
+	spin_up(user)
+	if(!do_after(user, spinup_time, INTERRUPT_ALL_OUT_OF_RANGE, BUSY_ICON_HOSTILE, attacked_mob, NONE))
+		return ATTACKBY_HINT_NO_AFTERATTACK|ATTACKBY_HINT_UPDATE_NEXT_MOVE
+	if(fa_firing || (trigger_held && !user.client?.holding_click))
+		return ATTACKBY_HINT_NO_AFTERATTACK|ATTACKBY_HINT_UPDATE_NEXT_MOVE
+
+	. = ..()
+	if(!user.client?.holding_click)
+		stop_fire()
+	else if(last_fired == world.time)
+		set_auto_firing(TRUE)
 
 /obj/item/weapon/gun/minigun/handle_starting_attachment()
 	..()

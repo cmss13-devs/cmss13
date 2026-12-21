@@ -234,6 +234,8 @@
 		var/turf/T = get_step(src, dirn)
 		if(!istype(T))
 			continue
+		if(node.grown_turfs?[T])
+			continue
 		if(!T.is_weedable)
 			continue
 		if(!spread_on_semiweedable && T.is_weedable < FULLY_WEEDABLE)
@@ -508,6 +510,8 @@
 	var/static/staticnode
 	var/overlay_node = TRUE
 	var/can_regrow = TRUE
+	/// Nodes that grow only once must skip cleared tiles even while their initial spread is still running.
+	var/list/grown_turfs
 
 	// Which weeds are being kept alive by this node?
 	var/list/obj/effect/alien/weeds/children = list()
@@ -517,6 +521,8 @@
 		return
 	weed.parent = src
 	children += weed
+	if(!can_regrow)
+		LAZYSET(grown_turfs, weed.loc, TRUE)
 
 /obj/effect/alien/weeds/node/proc/remove_child(obj/effect/alien/weeds/weed)
 	if(!weed || !istype(weed) || !(weed in children))

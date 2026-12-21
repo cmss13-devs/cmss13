@@ -35,6 +35,7 @@
 	var/atom/movable/screen/pulse_line
 
 	var/atom/movable/screen/slowed_icon
+	var/atom/movable/screen/fracture_icon
 	var/atom/movable/screen/bleeding_icon
 	var/atom/movable/screen/transfusion_icon
 	var/atom/movable/screen/shrapnel_icon
@@ -159,6 +160,7 @@
 
 	slowed_icon = null
 	shrapnel_icon = null
+	fracture_icon = null
 	bleeding_icon = null
 	transfusion_icon = null
 	tethering_icon = null

@@ -227,7 +227,7 @@
 		hud_used.fracture_icon.name = "fracture"
 		hud_used.fracture_icon.icon_state = "status_fracture"
 
-		hud_used.fracture_icon.screen_loc = "hud:3:-7,13"
+		hud_used.fracture_icon.screen_loc = "hud:3:-7,12:31"
 		status_effect_placement++
 	else
 		hud_used.fracture_icon.name = ""

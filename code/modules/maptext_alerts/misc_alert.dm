@@ -93,18 +93,17 @@
 #define MAX_NON_COMMTITLE_LEN 9
 
 /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot/Initialize(mapload, datum/hud/hud_owner, mob/living/mugshottee)
-	if(!mugshottee)
-		return
 	. = ..()
+	if(!mugshottee)
+		overlays = list()
+		return
 	var/atom/movable/holding_movable = new
 	holding_movable.appearance_flags = APPEARANCE_UI|KEEP_TOGETHER
 	holding_movable.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/mutable_appearance/mugshot = mutable_appearance()
-	if(!mugshottee)
-		//debug_log("Mob based HUD portrait alert was called without a mob.")
-		mugshot.appearance = image('icons/mob/mob.dmi', "spook")
-	else
-		mugshot.appearance = mugshottee.appearance
+
+
+	mugshot.appearance = mugshottee.appearance
 	mugshot.pixel_x = image_to_play_offset_x + 17
 	mugshot.pixel_y = image_to_play_offset_y + 1 //scale shittery meant this didn't line up exactly without the 2
 	mugshot.layer = layer+0.1
@@ -119,8 +118,7 @@
 
 	mugshot.overlays += alphafilter
 	mugshot.filters += filter(arglist(alpha_mask_filter(0, 0, null, "*mugshots")))
-	if(mugshottee)
-		holding_movable.overlays += mugshot
+	holding_movable.overlays += mugshot
 
 	var/image/static_overlay = image('icons/UI_Icons/screen_alert_images.dmi', icon_state = image_to_play+"_static", pixel_y = image_to_play_offset_y, pixel_x = image_to_play_offset_x)
 	static_overlay.appearance_flags = APPEARANCE_UI
@@ -155,8 +153,8 @@
 			nametouse = "UNKNOWN"*/
 		user_name = trim(mugshottee.get_paygrade(1)  + " " + nametouse)
 	mugshot_name.maptext = "<span class='langchat' style='font-size:6px; color: [COLOR_HUD_BLUE]; text-align:center;'>[user_name]</span>"
-	if(mugshottee)
-		holding_movable.overlays += mugshot_name
+	holding_movable.overlays += mugshot_name
+
 
 	vis_contents += holding_movable
 

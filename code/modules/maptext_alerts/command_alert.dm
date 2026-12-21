@@ -178,7 +178,7 @@ GLOBAL_LIST_INIT(ROLES_GLOBAL_FACTION_MESSAGE_EXCEPTION, list(JOB_WO_CO, JOB_WO_
 		announcement_title = "[human_owner.job]'s Announcement"
 	var/text
 	if(length(squads_being_overwatched_by_me))
-		text = tgui_input_text(human_owner, "HUD Message", "Send message to [choice ? choice : squads_being_overwatched_by_me[0]]",  max_length = MAX_COMMAND_MESSAGE_LEN, multiline = TRUE)
+		text = tgui_input_text(human_owner, "HUD Message", "Send message to [choice ? choice : squads_being_overwatched_by_me[1]]",  max_length = MAX_COMMAND_MESSAGE_LEN, multiline = TRUE)
 	else
 		text = tgui_input_text(human_owner, "HUD Message", "Send message to [human_owner.assigned_fireteam]",  max_length = MAX_COMMAND_MESSAGE_LEN, multiline = TRUE)
 	if(!text)

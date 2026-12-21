@@ -220,7 +220,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 			deployer.linked_button.req_one_access = null
 
 /datum/game_mode/bug_hunt/proc/get_xeno_population_limit(human_count, initial_slots = INFINITY)
-	return job_slot_formula(human_count, 3, 0, 2, max(2, initial_slots)) + floor(human_count * 0.1)
+	return job_slot_formula(human_count, 3, 0, 1, max(1, initial_slots))
 
 /datum/game_mode/bug_hunt/proc/is_platoon_member(mob/living/carbon/human/human)
 	return human.faction == human_faction && !iszombie(human) && !human.hivenumber && !HAS_TRAIT(human, TRAIT_NESTED)
@@ -311,7 +311,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	if(xeno_count >= xeno_limit)
 		var/location = SSobjectives.first_drop_complete ? "on the ground" : "in the platoon"
 		var/personnel = human_faction == FACTION_UPP ? "UPP personnel" : "marines"
-		to_chat(observer, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorphs for [humans["living"]] living and [humans["dead"]] dead [personnel] [location]. The dead count at 50%."))
+		to_chat(observer, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorph\s for [humans["living"]] living and [humans["dead"]] dead [personnel] [location]. The dead count at 50%."))
 		return FALSE
 	for(var/mob/dead/observer/pending as anything in xeno_join_reservations)
 		if(!pending?.client || xeno_join_reservations[pending] <= world.time)

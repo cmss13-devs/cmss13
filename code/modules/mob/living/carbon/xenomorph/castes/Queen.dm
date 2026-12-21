@@ -376,6 +376,7 @@
 
 	var/breathing_counter = 0
 	var/ovipositor = FALSE //whether the Queen is attached to an ovipositor
+	var/ovi_timer = 20 SECONDS
 	var/queen_ability_cooldown = 0
 	var/egg_amount = 0 //amount of eggs inside the queen
 	var/screech_sound_effect_list = list('sound/voice/alien_queen_screech.ogg') //the noise the Queen makes when she screeches. Done this way for VV purposes.
@@ -393,6 +394,55 @@
 	/// Whether the queen does some basics in life because its a mindless roundstart queen
 	var/auto_queen = FALSE
 	COOLDOWN_DECLARE(auto_queen_action)
+
+/mob/living/carbon/xenomorph/queen/handle_death(cause, gibbed)
+	playsound(loc, 'sound/voice/alien_queen_died.ogg', 75, 0)
+
+	if(ovipositor)
+		dismount_ovipositor(TRUE)
+
+	if(GLOB.hive_datum[hivenumber].stored_larva)
+		GLOB.hive_datum[hivenumber].stored_larva = floor(GLOB.hive_datum[hivenumber].stored_larva * 0.5) //Lose half on dead queen
+
+		var/list/players_with_xeno_pref = get_alien_candidates(GLOB.hive_datum[hivenumber])
+		if(players_with_xeno_pref && istype(GLOB.hive_datum[hivenumber].hive_location, /obj/effect/alien/resin/special/pylon/core))
+			var/turf/larva_spawn = get_turf(GLOB.hive_datum[hivenumber].hive_location)
+			var/count = 0
+			while(GLOB.hive_datum[hivenumber].stored_larva > 0 && count < length(players_with_xeno_pref)) // still some left
+				var/mob/xeno_candidate = players_with_xeno_pref[++count]
+				var/mob/living/carbon/xenomorph/larva/new_xeno = new /mob/living/carbon/xenomorph/larva(larva_spawn)
+				new_xeno.set_hive_and_update(hivenumber)
+
+				new_xeno.generate_name()
+				if(!SSticker.mode.transfer_xeno(xeno_candidate, new_xeno))
+					qdel(new_xeno)
+					break
+
+				new_xeno.visible_message(SPAN_XENODANGER("A larva suddenly burrows out of the ground!"),
+				SPAN_XENODANGER("You burrow out of the ground after feeling an immense tremor through the hive, which quickly fades into complete silence..."))
+
+				GLOB.hive_datum[hivenumber].stored_larva--
+				GLOB.hive_datum[hivenumber].hive_ui.update_burrowed_larva()
+			if(count)
+				message_alien_candidates(players_with_xeno_pref, dequeued = count)
+
+	if(hive && hive.living_xeno_queen == src)
+		notify_ghosts(header = "Queen Death", message = "The Queen has been slain!", source = src, action = NOTIFY_ORBIT)
+		SScmtv.spectate_event("Queen Death", src)
+		xeno_message(SPAN_XENOANNOUNCE("A sudden tremor ripples through the hive... the Queen has been slain! Vengeance!"), 3, hivenumber)
+		if(!hive.hive_flags_locked)
+			hive.hive_flags = initial(hive.hive_flags)
+		hive.set_living_xeno_queen(null)
+		//on the off chance there was somehow two queen alive
+		for(var/mob/living/carbon/xenomorph/queen/other_queen in GLOB.living_xeno_list)
+			if(!QDELETED(other_queen) && other_queen != src && other_queen.hivenumber == hivenumber)
+				hive.set_living_xeno_queen(other_queen)
+				break
+		hive.on_queen_death()
+		hive.handle_xeno_leader_pheromones()
+		if(SSticker.mode)
+			INVOKE_ASYNC(SSticker.mode, TYPE_PROC_REF(/datum/game_mode, check_queen_status), hivenumber)
+			LAZYADD(SSticker.mode.dead_queens, "<br>[!isnull(full_designation) ? full_designation : "?"] was [src] [SPAN_BOLDNOTICE("(DIED)")]")
 
 /obj/item/organ/xeno/queen
 	name = "queen heart"
@@ -884,12 +934,6 @@
 
 	xeno_message(SPAN_XENOANNOUNCE("The Queen has grown an ovipositor, evolution progress resumed."), 3, hivenumber)
 
-	// If minimap was open before going on ovi, switch to drawing tools version
-	var/datum/action/minimap/minimap_action = locate() in actions
-	if(minimap_action?.minimap_displayed)
-		minimap_action.toggle_minimap(FALSE)
-		tacmap?.show_tacmap(src)
-
 	START_PROCESSING(SShive_status, hive.hive_ui)
 
 	SEND_SIGNAL(src, COMSIG_QUEEN_MOUNT_OVIPOSITOR)
@@ -941,18 +985,6 @@
 
 	if(!instant_dismount)
 		xeno_message(SPAN_XENOANNOUNCE("The Queen has shed her ovipositor, evolution progress paused."), 3, hivenumber)
-
-	// Close tacmap drawing tools if open, and reopen the regular minimap
-	var/had_tacmap_open = FALSE
-	if(tacmap && (src in tacmap.interactees))
-		tacmap.on_unset_interaction(src)
-		tacmap.close_popout_tacmaps(src)
-		had_tacmap_open = TRUE
-
-	if(had_tacmap_open)
-		var/datum/action/minimap/minimap_action = locate() in actions
-		if(minimap_action && !minimap_action.minimap_displayed)
-			minimap_action.action_activate()
 
 	// Adapt the nodes to be normal building nodes.
 	for(var/obj/effect/alien/resin/building_node/build_node in current_building_nodes)

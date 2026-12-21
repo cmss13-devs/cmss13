@@ -547,29 +547,8 @@
 
 /datum/hivebuff/game_ender_caste/on_engage(obj/effect/alien/resin/special/pylon/purchased_pylon)
 	var/turf/spawn_turf
-	for(var/turf/potential_turf in orange(5, hive.hive_location))
-		var/failed = FALSE
-		for(var/x_offset in -1 to 1)
-			for(var/y_offset in -1 to 1)
-				var/turf/turf_to_check = locate(potential_turf.x + x_offset, potential_turf.y + y_offset, potential_turf.z)
-				if(turf_to_check.density)
-					failed = TRUE
-					break
-				if(!turf_to_check.is_weedable)
-					failed = TRUE
-					break
-				var/area/target_area = get_area(turf_to_check)
-				if(target_area.flags_area & AREA_NOBURROW)
-					failed = TRUE
-					break
-				for(var/obj/structure/struct in turf_to_check)
-					if(struct.density)
-						failed = TRUE
-						break
-				for(var/obj/effect/alien/resin/special in turf_to_check)
-					failed = TRUE
-					break
-		if(!failed)
+	for(var/turf/potential_turf as anything in ORANGE_TURFS(5, hive.hive_location))
+		if(check_placement(potential_turf))
 			spawn_turf = potential_turf
 			break
 
@@ -583,6 +562,26 @@
 
 	new /obj/effect/alien/resin/king_cocoon(spawn_turf, hive.hivenumber)
 
+	return TRUE
+
+/datum/hivebuff/game_ender_caste/proc/check_placement(turf/potential_turf)
+	for(var/x_offset in -1 to 1)
+		for(var/y_offset in -1 to 1)
+			var/turf/turf_to_check = locate(potential_turf.x + x_offset, potential_turf.y + y_offset, potential_turf.z)
+			if(!turf_to_check)
+				return FALSE
+			if(turf_to_check.density)
+				return FALSE
+			if(!turf_to_check.is_weedable)
+				return FALSE
+			var/area/target_area = get_area(turf_to_check)
+			if(target_area.flags_area & AREA_NOBURROW)
+				return FALSE
+			for(var/obj/structure/struct in turf_to_check)
+				if(struct.density)
+					return FALSE
+			for(var/obj/effect/alien/resin/special in turf_to_check)
+				return FALSE
 	return TRUE
 
 /datum/hivebuff/fire

@@ -83,6 +83,6 @@
 
 /obj/effect/decal/cleanable/blood/tracks/dragged
 	name = "drag prints"
-	desc = "Some poor sod seem to have been dragged here."
+	desc = "Some poor sod seems to have been dragged around here."
 	coming_state = "drag1"
 	going_state  = "drag2"

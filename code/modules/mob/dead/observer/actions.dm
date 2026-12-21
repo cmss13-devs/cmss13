@@ -55,41 +55,6 @@
 	var/mob/dead/observer/activator = owner
 	activator.join_as_colony_joe()
 
-/datum/action/observer_action/view_crew_manifest
-	name = "View Crew Manifest"
-	action_icon_state = "view_crew_manifest"
-
-/datum/action/observer_action/view_crew_manifest/action_activate()
-	. = ..()
-	GLOB.crew_manifest.open_ui(owner)
-
-/datum/action/observer_action/view_hive_status
-	name = "View Hive Status"
-	action_icon_state = "view_hive_status"
-
-/datum/action/observer_action/view_hive_status/action_activate()
-	. = ..()
-	var/mob/dead/observer/activator = owner
-	activator.hive_status()
-
-/datum/action/observer_action/join_xeno
-	name = "Join as Xeno"
-	action_icon_state = "join_xeno"
-	listen_signal = COMSIG_KB_OBSERVER_JOIN_XENO
-
-/datum/action/observer_action/join_xeno/action_activate()
-	. = ..()
-	if(!owner.client)
-		return
-
-	if(SSticker.current_state < GAME_STATE_PLAYING || !SSticker.mode)
-		to_chat(owner, SPAN_BOLDNOTICE("The game hasn't started yet!"))
-		owner.balloon_alert(owner, "game must start!")
-		return
-
-	if(SSticker.mode.check_xeno_late_join(owner))
-		SSticker.mode.attempt_to_join_as_xeno(owner)
-
 /datum/action/observer_action/join_lesser_drone
 	name = "Join as Lesser Drone"
 	action_icon_state = "join_lesser_drone"

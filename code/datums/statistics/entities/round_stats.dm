@@ -418,6 +418,7 @@
 
 /datum/action/show_round_statistics
 	name = "View End-Round Statistics"
+	icon_file = 'icons/mob/hud/cm_hud/cm_hud_ghost_buttons.dmi'
 
 /datum/action/show_round_statistics/can_use_action()
 	if(!..())

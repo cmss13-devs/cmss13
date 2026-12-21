@@ -70,6 +70,7 @@
 
 	var/list/static_inventory = list() //the screen objects which are static
 	var/list/toggleable_inventory = list() //the screen objects which can be hidden
+	var/alist/inventory_by_slot = alist() // slot => inventory icon object
 	var/list/atom/movable/screen/hotkeybuttons = list() //the buttons that can be used via hotkeys
 	var/list/infodisplay = list() //the screen objects that display mob info (health, alien plasma, etc...)
 
@@ -130,6 +131,8 @@
 		for(var/thing in infodisplay)
 			qdel(thing)
 		infodisplay.Cut()
+	if(length(inventory_by_slot))
+		QDEL_LIST_ASSOC_VAL(inventory_by_slot)
 
 	mymob = null
 	qdel(hide_actions_toggle)

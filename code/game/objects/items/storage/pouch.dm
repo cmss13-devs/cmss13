@@ -1779,8 +1779,9 @@
 
 /obj/item/storage/pouch/magnetic/get_examine_text(mob/user)
 	. = ..()
-	if(slung_item && slung_item.loc != src)
+	if(slung_item)
 		. += SPAN_HELPFUL("\The [slung_item] is attached to the [retrieval_name].")
+	if(slung_item?.loc != src)
 		. += SPAN_NOTICE("You can use the [name] in-hand to safely detach [slung_item].")
 
 	else if(!slung_item)

@@ -1,0 +1,4 @@
+author: "Mary-Marilyn"
+delete-after: True
+changes:
+  - ui: "Added a readied up roles panel to the pregame lobby that shows how many players are interested in each role."

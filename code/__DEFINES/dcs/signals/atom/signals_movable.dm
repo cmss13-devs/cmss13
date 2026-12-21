@@ -24,6 +24,7 @@
 
 #define COMSIG_MOVABLE_PRE_PICKUP "movable_pre_pickup"
 	#define COMPONENT_PICKUP_CANCELED_ACID (1<<0)
+	#define COMPONENT_PICKUP_CANCELED_TETHER (1<<1)
 
 #define COMSIG_MOVABLE_PULLED "movable_pulled"
 	#define COMPONENT_IGNORE_ANCHORED (1<<0)
@@ -55,3 +56,6 @@
 
 ///from /turf/proc/launched_landing(atom/movable/launched)
 #define COMSIG_MOVABLE_LAUNCHED_LANDED "movable_launched_landed"
+
+//from /atom/movable/screen/minimap/clicked(): (minimap, mob/user, list/mods, world_x, world_y, world_z)
+#define COMSIG_MINIMAP_SCREEN_CLICKED "minimap_screen_clicked"

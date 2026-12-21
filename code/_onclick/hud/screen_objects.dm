@@ -27,12 +27,12 @@
 	icon_state = "intro_ship"
 
 /atom/movable/screen/inventory
+	///The indentifier for the slot. It has nothing to do with ID cards.
 	var/slot_id
-	//The indentifier for the slot. It has nothing to do with ID cards.
+	/// Icon when doesn't contain an item
 	var/icon_empty
 	/// Icon when contains an item. For now used only by humans.
 	var/icon_full
-	/// The overlay when hovering over with an item in your hand
 
 /atom/movable/screen/inventory/Initialize(mapload, ...)
 	. = ..()

@@ -223,6 +223,7 @@
 		inv_box.slot_id =  slot_data["slot"]
 		inv_box.icon_state =  slot_data["state"]
 		inv_box.icon_full = "template"
+		inv_box.update_icon()
 
 		if(slot_data["dir"])
 			inv_box.setDir(slot_data["dir"])
@@ -231,6 +232,8 @@
 			toggleable_inventory += inv_box
 		else
 			static_inventory += inv_box
+		if(inv_box.slot_id)
+			inventory_by_slot[inv_box.slot_id] = inv_box
 
 /datum/hud/human/proc/draw_oxygen(datum/custom_hud/ui_datum)
 	oxygen_icon = new /atom/movable/screen/oxygen()

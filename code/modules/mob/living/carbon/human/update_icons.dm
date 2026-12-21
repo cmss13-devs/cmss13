@@ -385,6 +385,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_w_uniform()
 	remove_overlay(UNIFORM_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_BODY]
+		if(inv_box)
+			inv_box.update_icon()
 	if(w_uniform)
 		if(client && hud_used && hud_used.hud_shown && hud_used.inventory_shown && hud_used.ui_datum)
 			client.add_to_screen(w_uniform)
@@ -404,6 +408,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_wear_id()
 	remove_overlay(ID_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_ID]
+		if(inv_box)
+			inv_box.update_icon()
 	if(!wear_id)
 		return
 	if(client && hud_used && hud_used.hud_shown && hud_used.ui_datum)
@@ -423,6 +431,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_gloves()
 	remove_overlay(GLOVES_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_HANDS]
+		if(inv_box)
+			inv_box.update_icon()
 	var/image/I
 	if(gloves)
 		if(client && hud_used && hud_used.hud_shown && hud_used.inventory_shown && hud_used.ui_datum)
@@ -446,6 +458,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_glasses()
 	remove_overlay(GLASSES_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_EYES]
+		if(inv_box)
+			inv_box.update_icon()
 	if(glasses)
 		if(client && hud_used &&  hud_used.hud_shown && hud_used.inventory_shown && hud_used.ui_datum)
 			client.add_to_screen(glasses)
@@ -461,6 +477,14 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_ears()
 	remove_overlay(EARS_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_L_EAR]
+		if(inv_box)
+			inv_box.update_icon()
+		inv_box = hud_used.inventory_by_slot[WEAR_R_EAR]
+		if(inv_box)
+			inv_box.update_icon()
+
 	if(wear_l_ear || wear_r_ear)
 		if(client && hud_used && hud_used.hud_shown && hud_used.inventory_shown && hud_used.ui_datum)
 			if(wear_l_ear)
@@ -483,6 +507,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_shoes()
 	remove_overlay(SHOES_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_FEET]
+		if(inv_box)
+			inv_box.update_icon()
 	var/image/I
 	if(shoes)
 		if(client && hud_used && hud_used.hud_shown && hud_used.inventory_shown && hud_used.ui_datum)
@@ -505,6 +533,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_s_store()
 	remove_overlay(SUIT_STORE_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_J_STORE]
+		if(inv_box)
+			inv_box.update_icon()
 	if(s_store)
 		if(client && hud_used && hud_used.hud_shown && hud_used.ui_datum)
 			client.add_to_screen(s_store)
@@ -523,6 +555,11 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 	remove_overlay(HEAD_SQUAD_LAYER)
 	for(var/i in HEAD_GARB_LAYER to (HEAD_GARB_LAYER + MAX_HEAD_GARB_LAYERS - 1))
 		remove_overlay(i)
+
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_HEAD]
+		if(inv_box)
+			inv_box.update_icon()
 
 	if(!head)
 		return
@@ -577,6 +614,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_belt()
 	remove_overlay(BELT_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_WAIST]
+		if(inv_box)
+			inv_box.update_icon()
 	if(!belt)
 		return
 	if(client && hud_used && hud_used.hud_shown && hud_used.ui_datum)
@@ -597,6 +638,11 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 	remove_overlay(SUIT_LAYER)
 	remove_overlay(SUIT_SQUAD_LAYER)
 	remove_overlay(SUIT_GARB_LAYER)
+
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_JACKET]
+		if(inv_box)
+			inv_box.update_icon()
 
 	if(wear_suit)
 		if(client && hud_used && hud_used.hud_shown && hud_used.inventory_shown && hud_used.ui_datum)
@@ -649,6 +695,13 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 
 /mob/living/carbon/human/update_inv_pockets()
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_L_STORE]
+		if(inv_box)
+			inv_box.update_icon()
+		inv_box = hud_used.inventory_by_slot[WEAR_R_STORE]
+		if(inv_box)
+			inv_box.update_icon()
 	if(!(client && hud_used && hud_used.hud_shown && hud_used.ui_datum))
 		return
 
@@ -665,6 +718,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_wear_mask()
 	remove_overlay(FACEMASK_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_FACE]
+		if(inv_box)
+			inv_box.update_icon()
 	if(!wear_mask)
 		return
 	if(client && hud_used && hud_used.hud_shown && hud_used.inventory_shown && hud_used.ui_datum)
@@ -682,6 +739,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 /mob/living/carbon/human/update_inv_back()
 	remove_overlay(BACK_LAYER)
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv_box = hud_used.inventory_by_slot[WEAR_BACK]
+		if(inv_box)
+			inv_box.update_icon()
 	if(!back)
 		return
 	if(client && hud_used && hud_used.hud_shown && hud_used.ui_datum)

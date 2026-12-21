@@ -28,7 +28,11 @@ GLOBAL_DATUM_INIT(tacmap_viewer, /datum/tacmap_viewer, new)
 
 /datum/tacmap_viewer/ui_static_data(mob/user)
 	. = list()
+#ifndef RUNTIME_MAP
 	.["ground_zs"] = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+#else
+	.["ground_zs"] = SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
+#endif
 
 /datum/tacmap_viewer/ui_data(mob/user)
 	var/list/data = list()
@@ -41,6 +45,8 @@ GLOBAL_DATUM_INIT(tacmap_viewer, /datum/tacmap_viewer, new)
 		factions += "Hive"
 
 	data["factions"] = factions
+	data["fire_support_warnings"] = list()
+	data["personal_points"] = list()
 
 	// Assumption: Length of flat_tacmap_data is the same as drawing_tacmap_data
 	data["uscm_maps"] = null
@@ -57,6 +63,16 @@ GLOBAL_DATUM_INIT(tacmap_viewer, /datum/tacmap_viewer, new)
 			var/list/selected_drawings = list()
 			for(var/current_z in selected_flat_data)
 				selected_flats += selected_flat_data[current_z].flat_tacmap
+				if(("USCM" in factions) || isobserver(user))
+					data["fire_support_warnings"] += list(SSminimaps.fire_support_warning_data(current_z, user))
+				if("USCM" in factions)
+					var/mob/living/carbon/human/marine = user
+					var/list/points = marine.personal_tacmap_points(current_z)
+					var/list/floor_points = list()
+					for(var/label in points)
+						var/image/marker = points[label]
+						floor_points += list(list("label" = label, "x" = marker.pixel_x + 3.5, "y" = MINIMAP_PIXEL_SIZE - marker.pixel_y - 3.5))
+					data["personal_points"] += list(floor_points)
 			for(var/current_z in selected_drawing_data)
 				selected_drawings += selected_drawing_data[current_z].draw_data
 			data["uscm_maps"] = selected_flats

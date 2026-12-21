@@ -262,7 +262,7 @@
 	if(!user.is_holding(src) || user.action_busy)
 		return
 
-	user.visible_message(SPAN_NOTICE("[user] starts planting [src]"), SPAN_NOTICE("You start planting [src]"))
+	user.visible_message(SPAN_NOTICE("[user] starts planting [src]."), SPAN_NOTICE("You start planting [src]."))
 	if(!do_after(user, 3 SECONDS, show_busy_icon = TRUE, target = target))
 		return
 
@@ -340,7 +340,7 @@
 		eyes_color = list(
 			H.r_eyes ? H.r_eyes : 0,
 			H.g_eyes ? H.g_eyes : 0,
-			H.b_eyes ? H.b_eyes : 0
+			H.b_eyes ? H.b_eyes : 0,
 			)
 
 		// Leave bloody red pits behind!

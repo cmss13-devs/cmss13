@@ -185,16 +185,19 @@ const CameraPanel = () => {
   const { data } = useBackend<CameraPanelContext>();
   return (
     <Box className="NavigationMenu">
-      <ByondUi
-        key={data.camera_map_ref}
-        winsetParams={{
-          id: data.camera_map_ref,
-          type: 'map',
-        }}
-        boxProps={{
-          className: 'CameraPanel',
-        }}
-      />
+      <CameraView mapRef={data.camera_map_ref} />
     </Box>
   );
 };
+
+export const CameraView = ({
+  mapRef,
+}: {
+  readonly mapRef: CameraProps['camera_map_ref'];
+}) => (
+  <ByondUi
+    key={mapRef}
+    winsetParams={{ id: mapRef, type: 'map' }}
+    boxProps={{ className: 'CameraPanel' }}
+  />
+);

@@ -6,7 +6,7 @@
 	icon_state = "backpack_sprayer"
 	item_state = "backpack_sprayer"
 	item_icons = list(
-		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/sprayers.dmi'
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/sprayers.dmi',
 	)
 	w_class = SIZE_LARGE
 	flags_equip_slot = SLOT_BACK
@@ -194,7 +194,7 @@
 		return FALSE
 	if(ishuman(user))
 		var/mob/living/carbon/human/human_user = user
-		if(!human_user.allow_gun_usage && tank.reagents.contains_harmful_substances())
+		if(HAS_TRAIT_FROM(human_user, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES) && tank.reagents.contains_harmful_substances())
 			to_chat(user, SPAN_WARNING("Your programming prevents you from using this!"))
 			return FALSE
 		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))

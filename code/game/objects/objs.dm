@@ -346,3 +346,64 @@
 /// override for subtypes that require extra behaviour when spawned from a vendor
 /obj/proc/post_vendor_spawn_hook(mob/living/carbon/human/user)
 	return
+
+/// Removes all xenos from the provided list of xeno weakrefs from tacmap sensors
+/obj/proc/remove_xenos_on_sensors(list/datum/weakref/already_added)
+	for(var/datum/weakref/xeno_weakref as anything in already_added)
+		var/mob/living/carbon/xenomorph/current_xeno = xeno_weakref.resolve()
+		current_xeno?.add_minimap_marker() // Resets their flags
+	already_added.Cut()
+
+/// Adds/Removes xenos to/from the provided list of xeno weakrefs on tacmap sensors if they should be tracked by sensors
+/obj/proc/update_xenos_on_sensors(list/datum/weakref/already_added, new_faction_minimap_flag=MINIMAP_FLAG_USCM)
+	var/turf/my_turf = get_turf(src)
+	var/is_ground = is_ground_level(my_turf.z)
+	if(!is_ground && !is_mainship_level(my_turf.z))
+		remove_xenos_on_sensors(already_added)
+		return
+
+	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
+		var/turf/xeno_turf = get_turf(current_xeno)
+		var/datum/weakref/xeno_weakref = WEAKREF(current_xeno)
+		var/matching_z = xeno_turf && is_ground ? is_ground_level(xeno_turf.z) : is_mainship_level(xeno_turf.z)
+		if(matching_z)
+			var/area/xeno_area = xeno_turf.loc
+			matching_z = !(xeno_area.flags_area & AREA_AVOID_SENSORS)
+		if(!matching_z)
+			if(xeno_weakref in already_added)
+				current_xeno.add_minimap_marker() // Resets their flags
+				already_added -= xeno_weakref
+			continue
+
+		if(xeno_weakref in already_added)
+			continue
+
+		current_xeno.add_minimap_marker(new_faction_minimap_flag|get_minimap_flag_for_faction(current_xeno.hivenumber))
+		already_added += xeno_weakref
+
+/// Adds/Removes xenos to/from the provided list of xeno weakrefs on tacmap sensors if they should be tracked by sensors
+/obj/proc/update_xenos_on_sensors_within(list/datum/weakref/already_added, sensor_range, new_faction_minimap_flag=MINIMAP_FLAG_USCM)
+	var/turf/my_turf = get_turf(src)
+	var/is_ground = is_ground_level(my_turf.z)
+	if(!is_ground && !is_mainship_level(my_turf.z))
+		remove_xenos_on_sensors(already_added)
+		return
+
+	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
+		var/turf/xeno_turf = get_turf(current_xeno)
+		var/datum/weakref/xeno_weakref = WEAKREF(current_xeno)
+		var/matching_z = xeno_turf && is_ground ? is_ground_level(xeno_turf.z) : is_mainship_level(xeno_turf.z)
+		if(matching_z)
+			var/area/xeno_area = xeno_turf.loc
+			matching_z = !(xeno_area.flags_area & AREA_AVOID_SENSORS)
+		if(!matching_z || get_dist(current_xeno, my_turf) > sensor_range) // Only difference in this variant
+			if(xeno_weakref in already_added)
+				current_xeno.add_minimap_marker() // Resets their flags
+				already_added -= xeno_weakref
+			continue
+
+		if(xeno_weakref in already_added)
+			continue
+
+		current_xeno.add_minimap_marker(new_faction_minimap_flag|get_minimap_flag_for_faction(current_xeno.hivenumber))
+		already_added += xeno_weakref

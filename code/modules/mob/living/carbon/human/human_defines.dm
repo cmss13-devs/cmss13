@@ -138,12 +138,11 @@
 
 	/// color of the blood on our hands if there's any.
 	var/hands_blood_color = ""
-	var/hands_blood_amt = 0
+
 	/// color of the blood on our feet if there's any
 	var/feet_blood_color = ""
-	//var/feet_blood_amt = 0 // this has never even been used
 
-	//taken from random files
+	/// taken from random files, according to legacy, but all this shit does is allow you to bite off your fucking hands when restrained
 	var/last_chew = 0
 
 	//taken from human.dm

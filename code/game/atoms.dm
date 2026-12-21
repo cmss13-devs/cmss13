@@ -330,13 +330,16 @@ directive is properly returned.
 
 
 //put blood on stuff we touched
-/atom/proc/blood_touch(mob/living/carbon/human/M)
-	if(M.gloves)
-		var/obj/item/clothing/gloves/G = M.gloves
-		if(G.gloves_blood_amt && add_blood(G.blood_color)) //only reduces the bloodiness of our gloves if the item wasn't already bloody
-			G.gloves_blood_amt--
-	else if(M.hands_blood_amt && add_blood(M.hands_blood_color))
-		M.hands_blood_amt--
+/atom/proc/blood_touch(mob/living/carbon/human/moblin)
+	var/blood_color = moblin.gloves ? moblin.gloves.blood_color : moblin.hands_blood_color
+	if(!blood_color)
+		return
+
+	if(ishuman(src))
+		var/mob/living/carbon/human/toucher = src
+		toucher.add_blood(blood_color, BLOOD_HANDS)
+	else
+		add_blood(blood_color)
 
 
 

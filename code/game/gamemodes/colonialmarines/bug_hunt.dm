@@ -481,6 +481,20 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	xeno_briefing += "\n\nEvery sister can summon weeds and walls prior to the talls arrival for free. Prepare your killing grounds."
 	xeno_announcement(xeno_briefing, XENO_HIVE_NORMAL, QUEEN_MOTHER_ANNOUNCE)
 
+/datum/game_mode/bug_hunt/process()
+	for(var/mob/player as anything in GLOB.player_list)
+		if(player.stat != DEAD || isnewplayer(player))
+			continue
+		var/datum/player_details/details = GLOB.player_details[player.persistent_ckey]
+		if(details?.human_spawns != 1 || details.human_respawn_notified)
+			continue
+		var/time_left = player.get_respawn_time_left()
+		if(isnull(time_left) || time_left > 0)
+			continue
+
+		details.human_respawn_notified = TRUE
+		to_chat(player, SPAN_BOLDNOTICE("Your human respawn is ready. Use OOC > Respawn to return to the lobby."))
+
 /datum/game_mode/bug_hunt/proc/is_on_ground(mob/living/carbon/human/human)
 	var/turf/location = SSinterior.get_exterior_turf(human)
 	return is_ground_level(location?.z) || is_reserved_level(location?.z)

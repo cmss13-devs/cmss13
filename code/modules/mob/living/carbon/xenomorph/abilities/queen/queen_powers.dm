@@ -830,11 +830,11 @@
 		return
 
 	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
-		var/const/weed_clearance = 2
+		var/const/weed_clearance = 1
 		for(var/mob/living/carbon/human/human in range(weed_clearance, turf_to_get))
 			if(human.stat == DEAD)
 				continue
-			to_chat(xeno, SPAN_XENOWARNING("We cannot plant weeds within [weed_clearance] tiles of a tallhost."))
+			to_chat(xeno, SPAN_XENOWARNING("We cannot plant weeds within [weed_clearance] tile\s of a tallhost."))
 			return
 
 	var/obj/effect/alien/weeds/located_weeds = locate() in turf_to_get

@@ -7,6 +7,7 @@ GLOBAL_LIST_EMPTY(player_details) // ckey -> /datum/player_details
 	var/list/post_logout_callbacks = list()
 	var/list/played_names = list() //List of names this key played under this round
 	var/human_spawns = 0
+	var/human_respawn_notified = FALSE
 	var/observer_respawn_available = TRUE
 	var/orientation_leaflet_opened = FALSE
 	var/byond_version = "Unknown"

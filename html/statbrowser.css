@@ -64,6 +64,10 @@ img {
 	flex-wrap: wrap;
 }
 
+#end-menu {
+	flex-shrink: 0;
+}
+
 .button {
 	display: inline-table;
 	cursor: pointer;
@@ -92,6 +96,7 @@ img {
 	margin-left: 0;
 	margin-right: 0;
 	flex-grow: 1;
+	white-space: nowrap;
 
 	height: 16px;
 }
@@ -108,13 +113,22 @@ img {
 }
 
 
-@media only screen and (min-width: 430px) {
+@media only screen and (max-width: 375px) {
+	.top-button {
+		padding-left: 0.1em;
+		padding-right: 0.1em;
+	}
+}
+
+@media only screen and (min-width: 465px) {
+	.top-button-text>i {
+		display: inline;
+	}
+}
+
+@media only screen and (min-width: 510px) {
 	.top-button-text {
 		font-size: 24px;
-
-		&>i {
-			display: inline;
-		}
 	}
 }
 

@@ -265,6 +265,7 @@
 	var/atom/movable/screen/gun/eject_magazine/eject_mag_hud = hud_used.eject_mag
 	eject_mag_hud?.update_hud(src)
 	var/atom/movable/screen/gun_ammo_counter/counter = hud_used.gun_ammo_counter
+	counter?.update_hud(src)
 	..()
 	if(hud_used.l_hand_hud_object && hud_used.r_hand_hud_object)
 		if(hand) //This being 1 means the left hand is in use

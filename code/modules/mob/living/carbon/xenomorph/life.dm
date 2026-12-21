@@ -309,7 +309,6 @@
 					hud_used.alien_evo_display.icon_state = "evo_[amount]"
 			else
 				hud_used.alien_evo_display.icon_state = "evo_0"
-		else
 
 	if(hud_used.alien_health_doll)
 		if(stat != DEAD)

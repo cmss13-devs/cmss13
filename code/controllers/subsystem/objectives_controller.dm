@@ -84,10 +84,10 @@ SUBSYSTEM_DEF(objectives)
 	SIGNAL_HANDLER
 	first_drop_complete = TRUE
 
-	for(var/hivenumber in 1 to GLOB.hive_datum.len)	//Refunds all xenos who died prior to first drop
-		GLOB.hive_datum[hivenumber].stored_larva += GLOB.hive_datum[hivenumber].stored_death
-		GLOB.hive_datum[hivenumber].stored_death = 0
-		GLOB.hive_datum[hivenumber].hive_ui.update_burrowed_larva()
+	for(var/datum/hive_status/hive as anything in GLOB.hive_datum)	//Refunds all xenos who died prior to first drop
+		hive.stored_larva += hive.stored_death
+		hive.stored_death = 0
+		hive.hive_ui.update_burrowed_larva()
 
 	UnregisterSignal(SSdcs, COMSIG_GLOB_DS_FIRST_LANDED)
 

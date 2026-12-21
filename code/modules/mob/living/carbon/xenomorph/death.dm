@@ -134,7 +134,7 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 		GLOB.hive_datum[hivenumber].stored_larva++
 		GLOB.hive_datum[hivenumber].hive_ui.update_burrowed_larva()
 	else if(!SSobjectives.first_drop_complete && SSticker.mode.refund_early_xeno_death && refunds_larva_if_banished)
-		GLOB.hive_datum[hivenumber].stored_death++
+		GLOB.hive_datum[hivenumber].stored_death += 0.5;	//I'd rather not hardcode this value but I don't know where they'd want me to put this.
 
 
 	if(hardcore)

@@ -469,7 +469,7 @@
 	counts_for_roundend = FALSE
 	gib_on_ghost = FALSE
 
-	var/const/build_clearance = 4
+	var/const/build_clearance = 3
 	var/list/build_area
 	var/build_blocker
 

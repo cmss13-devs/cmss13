@@ -389,3 +389,67 @@
   antlersss:
   - code_imp: icon2base64 now uses external rust-g calls instead of slow native /savefile
       calls.
+2026-12-20:
+  ComboTombo:
+  - spellcheck: Management no longer gets pinged when you copy-paste the hidden ERT
+      radio static message into discord
+  Puckaboo2:
+  - spellcheck: Adds missing periods to sentences.
+2026-12-21:
+  Drathek:
+  - bugfix: Fixed tacmap blips getting added to all factions on Z change
+  - bugfix: Fixed xeno tacmaps not updating automatically on queen death/ovi/deovi/etc
+  - bugfix: Fixed blips & locators not working correctly in pipes/closets
+  - bugfix: Ctrl clicking minimap as an observer now teleports you to the correct
+      Z
+  - maptweak: Added overwatch, squad distribution, and some pipes/vents to USS Runtime
+  Puckaboo2:
+  - qol: When scanning a container with a solution, advanced reagent scanners will
+      tell you how many total units the solution is and the units of each reagent
+      constituting it.
+  - spellcheck: Adds missing periods to a bunch of sentences.
+  - bugfix: Fixes a 'The flares in the flare are used' bug. It's now 'The flares in
+      flare box are used.'
+  TrollerNoob:
+  - rscadd: The USCM's aerofleet expansion program has finalized its last systems
+      update. Pilots are expected to achieve a higher degree of performance.
+  - qol: Weapon Console UI Action buttons now grey themselves out when the action
+      can not be taken.
+  - qol: Weapon Console UI Action buttons are now outlined in red when selected.
+  - qol: Firemission cooldown and execution time are now viewable in the Weapon Console.
+  - qol: Ammo indicators visually change color as ammo depletes.
+  - qol: Firemission names are now on the buttons instead of generic indicators.
+  - qol: Improved the description of laser designators to better explain their mechanics.
+  - qol: Made the M707 Tripod able to be walked through when deployed.
+  - qol: Firemission Camera no longer fades to static when a firemission ends, letting
+      you properly see the aftermath.
+  - qol: Firemission Camera now properly follows a locked on target when they move.
+  - qol: Added ceiling reader to the TARGET panel, giving information on what type
+      of strikes will work for the ceiling level.
+  - qol: Dropship Part Fabricator now has an easier to read description for both equipment
+      and ammo.
+  - qol: Quick mode added to Direct Fire panel, displaying all weapons as buttons
+      on the left and right. Simply press the weapon's button to fire it at the currently
+      selected target.
+  - qol: Grid preview option added to Firemission creation, allowing pilots to preview
+      how their Firemission setup looks like.
+  - qol: You can now manually input the X and Y when offsetting.
+  - qol: Examining a Dropship Equipment now lets you view the combat statistics of
+      its installed ammo.
+  - qol: Added more relevant information to Dropship Ammo descriptions.
+  - qol: The AN/AAQ-178 Weapon Targeting System starts on when installed.
+  - ui: Dropship Weapon Camera now has an arrow depicting which direction the firemission
+      vector is on.
+  - imageadd: Added a directional arrow CAS Camera HUD.
+  - bugfix: Unbuckling and rebuckling into a pilot seat with a Weapon Console open
+      now permits movement key offsetting again.
+  - bugfix: Meson Computer's overlay now only appears when you're viewing into an
+      obstructed roof.
+  - bugfix: Fixed movement keys not offsetting the Weapon Camera when buckled into
+      the Midway/Omaha's pilot seat.
+  - bugfix: Fixed being unable to examine the terrain in the Gunner Console's Camera.
+  - bugfix: Fixed being unable to unload the M90 rotary cannons by hand.
+  - bugfix: Fixed being unable to fire into metal ceilings with PGU-27A1 Multi-Purpose
+      35mm ammo crate.
+  cuberound:
+  - imageadd: Adds tacmap icon to resin marks

@@ -55,3 +55,6 @@
 
 ///from /turf/proc/launched_landing(atom/movable/launched)
 #define COMSIG_MOVABLE_LAUNCHED_LANDED "movable_launched_landed"
+
+//from /atom/movable/screen/minimap/clicked(): (minimap, mob/user, list/mods, world_x, world_y, world_z)
+#define COMSIG_MINIMAP_SCREEN_CLICKED "minimap_screen_clicked"

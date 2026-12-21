@@ -310,6 +310,11 @@
 	slowed_icon.icon_state = "status_0"
 	infodisplay += slowed_icon
 
+	fracture_icon = new /atom/movable/screen()
+	fracture_icon.icon = ui_datum.ui_style_icon
+	fracture_icon.icon_state = "status_0"
+	infodisplay += fracture_icon
+
 	bleeding_icon = new /atom/movable/screen()
 	bleeding_icon.icon = ui_datum.ui_style_icon
 	bleeding_icon.icon_state = "status_0"

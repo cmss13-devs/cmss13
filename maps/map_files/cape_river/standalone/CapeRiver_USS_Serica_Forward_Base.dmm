@@ -151,6 +151,9 @@
 "ap" = (
 /turf/open/floor/corsat/plate,
 /area/caperiver/oob)
+"aq" = (
+/turf/open/desert/dirt/desert_transition_edge1/west,
+/area/caperiver/outdoors/scrublands/south)
 "ar" = (
 /obj/structure/machinery/light/red{
 	light_color = "#BB3F3F";
@@ -2592,7 +2595,7 @@
 	name = "\improper Ship landing gear"
 	},
 /turf/open/desert/rock,
-/area/template_noop)
+/area/caperiver/outdoors/scrublands/south)
 "gg" = (
 /obj/structure/bed/stool,
 /turf/open/floor/almayer/sterile_green_side/west,
@@ -6617,7 +6620,7 @@
 	dir = 1
 	},
 /turf/open/desert/dirt/desert_transition_edge1/west,
-/area/template_noop)
+/area/caperiver/outdoors/scrublands/south)
 "pR" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "SE-out"
@@ -6828,7 +6831,7 @@
 	dir = 1
 	},
 /turf/open/desert/dirt/desert_transition_edge1/west,
-/area/template_noop)
+/area/caperiver/outdoors/scrublands/south)
 "qm" = (
 /obj/effect/decal/large_stain{
 	pixel_y = -30;
@@ -6836,7 +6839,7 @@
 	dir = 1
 	},
 /turf/open/desert/rock,
-/area/template_noop)
+/area/caperiver/outdoors/scrublands/south)
 "qn" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "E"
@@ -6893,7 +6896,7 @@
 	dir = 1
 	},
 /turf/open/desert/rock,
-/area/template_noop)
+/area/caperiver/outdoors/scrublands/south)
 "qs" = (
 /obj/structure/machinery/door_control{
 	id = "Check3";
@@ -6932,7 +6935,7 @@
 	dir = 5
 	},
 /turf/open/desert/rock,
-/area/template_noop)
+/area/caperiver/outdoors/scrublands/south)
 "qz" = (
 /obj/structure/machinery/door/firedoor/border_only/almayer{
 	dir = 2
@@ -9860,6 +9863,9 @@
 	},
 /turf/open/floor/almayer/dark_sterile,
 /area/forward_base/serica/living/dorms)
+"wW" = (
+/turf/open/desert/rock,
+/area/caperiver/outdoors/scrublands/south)
 "wX" = (
 /obj/vehicle/powerloader{
 	dir = 8
@@ -9928,7 +9934,7 @@
 	dir = 1
 	},
 /turf/open/desert/rock,
-/area/template_noop)
+/area/caperiver/outdoors/scrublands/south)
 "xf" = (
 /turf/open/floor/almayer/plating,
 /area/forward_base/serica/underdeck/hangar)
@@ -15688,6 +15694,10 @@
 	},
 /turf/open/floor/almayer/sterile_green_side/west,
 /area/forward_base/serica/medical/medical_lobby)
+"JT" = (
+/obj/structure/flora/grass/tallgrass/desert,
+/turf/open/desert/rock,
+/area/caperiver/outdoors/scrublands/south)
 "JU" = (
 /obj/structure/window/framed/almayer/hull/hijack_bustable,
 /obj/structure/machinery/door/poddoor/shutters/almayer/open{
@@ -15741,7 +15751,7 @@
 	name = "\improper Ship landing gear"
 	},
 /turf/open/desert/rock,
-/area/template_noop)
+/area/caperiver/outdoors/scrublands/south)
 "JY" = (
 /obj/structure/cargo_container/uscm/chinook/left,
 /turf/open/floor/almayer/cargo,
@@ -15778,6 +15788,14 @@
 	},
 /turf/open/floor/almayer/plating_striped/west,
 /area/forward_base/serica/hallways/deck1)
+"Kd" = (
+/obj/item/storage/backpack/marine,
+/obj/item/storage/backpack/marine,
+/obj/item/storage/backpack/industrial,
+/obj/item/storage/backpack/industrial,
+/obj/structure/closet/crate,
+/turf/open/floor/almayer/cargo,
+/area/forward_base/serica/squads/req)
 "Ke" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/almayer/orange/west,
@@ -19143,15 +19161,11 @@
 /turf/open/floor/almayer/plate,
 /area/forward_base/serica/squads/lower)
 "TD" = (
-/obj/structure/closet/crate,
-/obj/item/storage/backpack/industrial,
-/obj/item/storage/backpack/industrial,
-/obj/item/storage/backpack/marine,
-/obj/item/storage/backpack/marine,
 /obj/structure/machinery/firealarm{
 	pixel_y = 28
 	},
-/turf/open/floor/almayer/cargo,
+/obj/structure/machinery/computer/supply/asrs,
+/turf/open/floor/almayer/mono,
 /area/forward_base/serica/squads/req)
 "TF" = (
 /obj/structure/window/framed/almayer/white,
@@ -41900,11 +41914,11 @@ qS
 qS
 qS
 qS
-AW
-AW
+aq
+aq
 ql
 pQ
-AW
+aq
 qS
 qS
 qS
@@ -42104,11 +42118,11 @@ qS
 qS
 qS
 qS
-ZN
+wW
 xe
 JX
 gf
-ZN
+wW
 qS
 qS
 qS
@@ -42308,11 +42322,11 @@ qS
 qS
 qS
 qS
-ZN
+wW
 qr
 qm
-ZN
-ZN
+wW
+wW
 qS
 qS
 qS
@@ -42511,12 +42525,12 @@ qS
 qS
 qS
 qS
-qS
+JT
 qy
-ZN
-ZN
-ZN
-ZN
+wW
+wW
+wW
+wW
 qS
 qS
 qS
@@ -42715,10 +42729,10 @@ qS
 qS
 qS
 qS
+JT
 qS
-qS
-qS
-qS
+wW
+wW
 qS
 qS
 qS
@@ -84132,7 +84146,7 @@ IX
 sN
 qc
 Dw
-aj
+Kd
 hA
 wf
 wf

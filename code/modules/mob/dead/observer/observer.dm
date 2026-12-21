@@ -1397,9 +1397,10 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	if(alert("Do you want to go DNR?", "Choose to go DNR", "Yes", "No") == "Yes")
 		can_reenter_corpse = FALSE
 		var/ref
-		var/mob/living/carbon/human/H = mind.original
-		if(istype(H))
-			ref = WEAKREF(H)
+		var/mob/living/carbon/human/body = mind.original
+		if(istype(body))
+			ref = WEAKREF(body)
+			body.update_minimap_icon()
 		GLOB.data_core.manifest_modify(name, ref, null, null, "Deceased")
 
 

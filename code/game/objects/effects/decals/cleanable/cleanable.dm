@@ -99,10 +99,17 @@ GLOBAL_LIST_EMPTY(cleanable_decal_cache)
 	overlayed_image = image(overlay_icon, icon_state = overlay_icon_state)
 	if(pixel_x)
 		overlayed_image.pixel_x = pixel_x
+
 	if(pixel_y)
 		overlayed_image.pixel_y = pixel_y
+
 	if(color)
 		overlayed_image.color = color
+
+	if(transform)
+		overlayed_image.transform = transform
+
+	overlayed_image.layer = layer
 
 	cleanable_turf.overlays += overlayed_image
 	moveToNullspace() // This obj should not be on the turf for performance

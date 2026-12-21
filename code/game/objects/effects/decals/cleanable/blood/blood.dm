@@ -45,19 +45,19 @@
 		var/additive = amount
 		amount = rand(1 + additive, 4 + additive)
 
-	if(drying_time)
-		if(mapload) // Don't use timer at all in mapload - as deleting long running timers during MC init causes issues (see /tg/ issue #56292)
-			dry()
-			return
-		dry_start_time = world.time
-		addtimer(CALLBACK(src, PROC_REF(dry)), drying_time * (amount+1))
-
 	if(randomized)
 		pixel_x = rand(-16, 16)
 		pixel_y = rand(-16, 16)
 		var/matrix/rotate = matrix()
 		rotate.Turn(rand(0, 359))
 		apply_transform(rotate)
+
+	if(drying_time)
+		if(mapload) // Don't use timer at all in mapload - as deleting long running timers during MC init causes issues (see /tg/ issue #56292)
+			dry()
+			return
+		dry_start_time = world.time
+		addtimer(CALLBACK(src, PROC_REF(dry)), drying_time * (amount+1))
 
 /obj/effect/decal/cleanable/blood/cleanup_cleanable(cleaning_reagent, override)
 	. = ..()
@@ -99,7 +99,7 @@
 /obj/effect/decal/cleanable/blood/proc/dry()
 	amount = 0
 	if(cleanable_turf)
-		create_overlay() // there might be some weird behaviour associated with blood drying and randomized blood, let me know if its actually the case - nihi
+		create_overlay()
 	else
 		cleanup_cleanable(override=TRUE)
 

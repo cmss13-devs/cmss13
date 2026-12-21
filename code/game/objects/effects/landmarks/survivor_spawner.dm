@@ -823,7 +823,7 @@
 	"<h2>You are with the Snake Eaters, USCM FORECON!</h2>",\
 	"<span class='notice'>You ARE aware of the xenomorph threat.</span>",\
 )
-#define SNAKE_EATERS_STORY "Third Fleet sent your squad to LV-1021 to find a landing zone for the Falling Falcons. Their orders for Operation Falcon's Fury are to destroy the CLF training camp that sent fighters and weapons to Tychon.<br><br>You found two landing zones and cleared the CLF from LZ1, northwest of the camp. When you moved in from the west, the CLF had their backs to you. They were firing into the eastern jungle.<br><br>Now you know why. Xenomorphs have overrun the camp. Regroup with your squad and get your people out alive."
+#define SNAKE_EATERS_STORY "Third Fleet sent your squad to LV-1021 to scout landing zones for the Falling Falcons. Their orders for Operation Falcon's Fury are to destroy the CLF training camp that sent fighters and weapons to Tychon.<br><br>You cleared LZ1, scouted LZ2 to the south and pulled back to your rally point north of the camp. Your platoon commander sent the report to Third Fleet. Minutes later, the CLF opened fire into the eastern jungle.<br><br>Xenomorphs overran the camp and cut off your route to extraction. You haven't been able to reach Third Fleet since. Regroup with your squad and get your people out alive."
 
 /obj/effect/landmark/survivor_spawner/lv522_forecon_tech/lv1021
 	intro_text = SNAKE_EATERS_INTRO

@@ -55,6 +55,7 @@
 
 /datum/game_mode/colonialmarines/forward_base/pre_setup()
 	. = ..()
+	GLOB.supply_controller.dropship_points -= 2000
 	SSradio.include_reserved_in_available = TRUE
 	SSradio.update_cache()
 	for(var/obj/structure/machinery/computer/shuttle/dropship/flight/console in GLOB.machines)

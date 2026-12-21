@@ -313,9 +313,9 @@
 	if(hud_used.alien_health_doll)
 		if(stat != DEAD)
 			var/amount = 0
-			amount = (255 - (round(health * 255 / caste.max_health, 25)))
-			if(health < caste.max_health)
-				hud_used.alien_health_doll.overlays.Cut()
+			amount = (255 - (round(health * 255 / maxHealth, 25)))
+			hud_used.alien_health_doll.overlays.Cut()
+			if(health < maxHealth)
 				hud_used.alien_health_doll.overlays += mutable_appearance('icons/mob/hud/cm_hud/cm_hud_xeno_health_doll.dmi', "grayscale_overlay", layer = HUD_LAYER, alpha = amount + 25)
 				hud_used.alien_health_doll.overlays += mutable_appearance('icons/mob/hud/cm_hud/cm_hud_xeno_health_doll.dmi', "damage_color_overlay", layer = ABOVE_HUD_LAYER, alpha = amount)
 

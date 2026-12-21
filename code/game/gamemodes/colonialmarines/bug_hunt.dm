@@ -246,7 +246,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	for(var/mob/dead/mob_marker/marker as anything in GLOB.marker_mob_list)
 		if(!marker.from_spawned_corpse && marker.faction == human_faction && in_xeno_cap_area(marker, counted_levels))
 			dead++
-	return list("living" = living, "dead" = dead, "weighted" = living + dead * 0.5)
+	return list("living" = living, "dead" = dead, "weighted" = living + dead * 0.75)
 
 /datum/game_mode/bug_hunt/proc/get_xeno_join_warning()
 	var/human_count = count_humans_for_xeno_cap()["living"]
@@ -311,7 +311,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	if(xeno_count >= xeno_limit)
 		var/location = SSobjectives.first_drop_complete ? "on the ground" : "in the platoon"
 		var/personnel = human_faction == FACTION_UPP ? "UPP personnel" : "marines"
-		to_chat(observer, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorph\s for [humans["living"]] living and [humans["dead"]] dead [personnel] [location]. The dead count at 50%."))
+		to_chat(observer, SPAN_WARNING("The hive has reached its population limit of [xeno_limit] xenomorph\s for [humans["living"]] living and [humans["dead"]] dead [personnel] [location]. The dead count at 75%."))
 		return FALSE
 	for(var/mob/dead/observer/pending as anything in xeno_join_reservations)
 		if(!pending?.client || xeno_join_reservations[pending] <= world.time)

@@ -269,7 +269,7 @@
 	name = "\improper VPG-77 AP grenade"
 	desc = "A UPP 40mm armor-piercing launcher round. Its concentrated blast needs a direct hit and produces no fragments."
 	icon_state = "grenade_40mm_upp_ap"
-	explosion_power = 110
+	explosion_power = 150
 	explosion_falloff = 900
 	shrapnel_count = 0
 	falloff_mode = EXPLOSION_FALLOFF_SHAPE_EXPONENTIAL

@@ -596,6 +596,11 @@
 	// turf-targeted projectiles are fired without scatter, because proc would raytrace them further away
 	var/ammo_flags = projectile_to_fire.ammo.flags_ammo_behavior | projectile_to_fire.projectile_override_flags
 	if(!HAS_FLAG(ammo_flags, AMMO_HITS_TARGET_TURF))
+		// Keeps the clicked xeno as the intended target so scatter doesn't make shots pass over it
+		var/mob/living/carbon/xenomorph/target_xeno = target
+		if(istype(target_xeno) && target_xeno.body_position == LYING_DOWN && istype(SSticker.mode, /datum/game_mode/bug_hunt))
+			projectile_to_fire.original = target_xeno
+
 		projectile_to_fire.scatter = scatter
 		target = simulate_scatter(projectile_to_fire, target, origin_turf, get_turf(target), user)
 

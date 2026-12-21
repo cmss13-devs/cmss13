@@ -1316,6 +1316,8 @@ SUBSYSTEM_DEF(minimaps)
 	minimap_flags = MINIMAP_FLAG_XENO
 	live = FALSE
 	drawing = TRUE
+	icon_file = 'icons/mob/hud/actions_xeno.dmi'
+	button_icon_state = "template_xeno"
 
 /datum/action/minimap/xeno/see_humans
 	minimap_flags = MINIMAP_FLAG_CLF|MINIMAP_FLAG_USCM|MINIMAP_FLAG_WY|MINIMAP_FLAG_PMC|MINIMAP_FLAG_UPP

@@ -121,6 +121,10 @@
 	using.screen_loc = ghost_ui_datum.ui_ghost_view_hive_status
 	static_inventory += using
 
+	using = new /atom/movable/screen/ghost/join_ert()
+	using.screen_loc = ghost_ui_datum.ui_ghost_join_ert
+	static_inventory += using
+
 	draw_backhud(ui_datum)
 	draw_screen_border(ui_datum)
 
@@ -224,3 +228,11 @@
 /atom/movable/screen/ghost/view_crew_manifest/Click()
 	var/mob/dead/observer/ghost = usr
 	GLOB.crew_manifest.open_ui(ghost)
+
+/atom/movable/screen/ghost/join_ert
+	name = "Join Response Team"
+	icon_state = "join_as_ert"
+
+/atom/movable/screen/ghost/join_ert/Click()
+	var/mob/dead/observer/ghost = usr
+	ghost.JoinResponseTeam()

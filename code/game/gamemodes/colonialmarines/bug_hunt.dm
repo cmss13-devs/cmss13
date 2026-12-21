@@ -523,7 +523,13 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 			round_finished = MODE_INFESTATION_M_MINOR
 		else
 			round_finished = MODE_INFESTATION_M_MAJOR
-	else if(destroyed_hive_cores >= 2 || (human_participants?.value > 0 && surviving_humans >= human_participants.value * 0.5))
+		return
+
+	var/two_cores_destroyed = destroyed_hive_cores >= 2
+	var/half_survived = human_participants?.value > 0 && surviving_humans >= human_participants.value * 0.5
+	if(two_cores_destroyed && half_survived)
+		round_finished = MODE_BATTLEFIELD_DRAW_STALEMATE
+	else if(two_cores_destroyed || half_survived)
 		round_finished = MODE_INFESTATION_X_MINOR
 	else
 		round_finished = MODE_INFESTATION_X_MAJOR
@@ -535,15 +541,19 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 /datum/game_mode/bug_hunt/declare_completion()
 	var/result = get_round_result()
 	announce_ending(result)
-	var/winner = "xeno"
+	var/victory = (round_finished == MODE_INFESTATION_M_MINOR || round_finished == MODE_INFESTATION_X_MINOR) ? "minor" : "major"
+	var/end_icon = "xeno_[victory]"
 	var/musical_track = 'sound/theme/sad_loss1.ogg'
 	switch(result)
 		if(MODE_FACTION_CLASH_UPP_MAJOR, MODE_FACTION_CLASH_UPP_MINOR)
-			winner = "upp"
+			end_icon = "upp_[victory]"
 			musical_track = 'sound/theme/lastmanstanding_upp.ogg'
 		if(MODE_INFESTATION_M_MAJOR, MODE_INFESTATION_M_MINOR)
-			winner = "marine"
+			end_icon = "marine_[victory]"
 			musical_track = 'sound/theme/winning_triumph1.ogg'
+		if(MODE_BATTLEFIELD_DRAW_STALEMATE)
+			end_icon = "draw"
+			musical_track = 'sound/theme/neutral_hopeful2.ogg'
 	send_end_round_music(musical_track)
 	if(GLOB.round_statistics)
 		GLOB.round_statistics.game_mode = name
@@ -552,8 +562,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		GLOB.round_statistics.end_round_player_population = length(GLOB.clients)
 		GLOB.round_statistics.log_round_statistics()
 	calculate_end_statistics()
-	var/minor_victory = round_finished == MODE_INFESTATION_M_MINOR || round_finished == MODE_INFESTATION_X_MINOR
-	show_end_statistics("[winner]_[minor_victory ? "minor" : "major"]")
+	show_end_statistics(end_icon)
 	declare_fun_facts()
 	GLOB.round_statistics?.save()
 

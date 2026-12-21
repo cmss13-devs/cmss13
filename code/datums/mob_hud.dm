@@ -691,17 +691,25 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 					holder3.icon_state = "huddead"
 					holder2_set = TRUE
 		else // revive_enabled is FALSE
-			if(is_heart_broken()) // broken heart icon
+			var/hardcore = HAS_TRAIT(src, TRAIT_HARDCORE) || MODE_HAS_MODIFIER(/datum/gamemode_modifier/permadeath)
+			if(hardcore)
+				holder.icon_state = "hudhcdead"
+				if(!holder2_set)
+					holder2.icon_state = "hudhcdead"
+					holder3.icon_state = "huddead"
+					holder2_set = TRUE
+			else if(is_heart_broken()) // broken heart icon
 				holder.icon_state = "huddeadheart"
 				if(!holder2_set)
 					holder2.icon_state = "huddeadheart"
 					holder3.icon_state = "huddead"
 					holder2_set = TRUE
-
-			holder.icon_state = HAS_TRAIT(src, TRAIT_HARDCORE) || MODE_HAS_MODIFIER(/datum/gamemode_modifier/permadeath) ? "hudhcdead" : "huddead"
-			holder2.icon_state = holder.icon_state
-			holder3.icon_state = "huddead"
-			holder2_set = TRUE
+			else
+				holder.icon_state = "huddead"
+				if(!holder2_set)
+					holder2.icon_state = "huddead"
+					holder3.icon_state = "huddead"
+					holder2_set = TRUE
 
 		update_minimap_icon()
 		return

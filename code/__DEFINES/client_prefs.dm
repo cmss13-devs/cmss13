@@ -59,14 +59,16 @@
 #define TOGGLE_LATE_JOIN_CURRENT_SLOT (1<<17)
 ///This toggles whether selecting the same ability again can toggle it off
 #define TOGGLE_ABILITY_DEACTIVATION_OFF (1<<18)
-///limit how often the ammo is displayed when using semi-automatic fire
-#define TOGGLE_AUTO_SHOVE_OFF (1<<19)
+/// (limit how often the ammo is displayed when using semi-automatic fire) DEPRECATED, YOU MAY REUSE THIS BUT HONESTLY ITS ABOUT TIME WE REORGANIZE THIS ANYWAY- nihi
+#define TOGGLE_AMMO_DISPLAY_TYPE (1<<19) //DEPRECATED!!!!!!!!
+///Toggles between automatically shoving xenomorphs in the way as Queen.
+#define TOGGLE_AUTO_SHOVE_OFF (1<<20)
 ///Toggles whether activating marine leader orders will be spoken or not
-#define TOGGLE_LEADERSHIP_SPOKEN_ORDERS (1<<20)
+#define TOGGLE_LEADERSHIP_SPOKEN_ORDERS (1<<21)
 ///Toggles the wield assist system for guns
-#define TOGGLE_WIELD_ASSIST (1<<21)
+#define TOGGLE_WIELD_ASSIST (1<<22)
 /// Toggle alt screenshake (Daze, slow, inability to shoot, slash, or use abilities)
-#define TOGGLE_ALT_SCREENSHAKE (1<<22)
+#define TOGGLE_ALT_SCREENSHAKE (1<<23)
 
 // oh no!!!!!!
 // NOTE: Don't add flags past 1<<23, it'll break things due to BYOND limitations.

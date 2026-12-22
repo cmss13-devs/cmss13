@@ -24,6 +24,8 @@
 
 /datum/action/ghost/xeno
 	action_icon_state = "ghost_xeno"
+	icon_file = 'icons/mob/hud/actions_xeno.dmi'
+	button_icon_state = "template_xeno_big"
 
 /datum/action/join_ert
 	name = "Join ERT"

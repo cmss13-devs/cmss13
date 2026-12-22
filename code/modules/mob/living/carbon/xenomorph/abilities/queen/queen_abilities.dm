@@ -113,6 +113,20 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	care_about_adjacency = FALSE
 	build_speed_mod = 1.2
 
+	var/boosted = FALSE
+
+/datum/action/xeno_action/activable/secrete_resin/remote/queen/use_ability(atom/target_atom, mods)
+	if(boosted)
+		var/area/target_area = get_area(target_atom)
+		if(!target_area)
+			return
+
+		if(target_area.linked_lz && istype(SSticker.mode, /datum/game_mode/colonialmarines))
+			to_chat(owner, SPAN_XENONOTICE("It's too early to spread the hive this far."))
+			return
+
+	return ..()
+
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/give_to(mob/L)
 	. = ..()
 	SSticker.OnRoundstart(CALLBACK(src, PROC_REF(apply_queen_build_boost)))
@@ -167,6 +181,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	if(SSticker.round_start_time)
 		boost_duration = (30 MINUTES) - (world.time - SSticker.round_start_time)
 	if(boost_duration > 0)
+		boosted = TRUE
 		xeno_cooldown = 0
 		xeno_cooldown_interrupt_penalty = 3 SECONDS // still punish the queen when interrupted
 		plasma_cost = 0
@@ -179,6 +194,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	xeno_cooldown = 3 SECONDS
 	xeno_cooldown_interrupt_penalty = 1 SECONDS // lower the penalty as we now have cooldown applied as well
 	plasma_cost = 100
+	boosted = FALSE
 	thick = FALSE
 	UnregisterSignal(owner, COMSIG_XENO_THICK_RESIN_BYPASS)
 

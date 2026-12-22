@@ -398,7 +398,7 @@
 		new /obj/effect/overlay/temp/point(turf_pointed_at, src, pointed_at)
 	else
 		recently_pointed_to = world.time + 10
-		var/outline_color = "#282d8f" // Default color for people with command skill but no squad
+		var/outline_color = "#66cc00" // Default color for people with command skill but no squad
 		if(isnull(squad)) //If they get the big arrow but aren't in a squad, they get the default green arrow
 			new /obj/effect/overlay/temp/point/big(turf_pointed_at, src, pointed_at)
 		else

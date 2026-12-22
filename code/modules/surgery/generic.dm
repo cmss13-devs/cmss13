@@ -557,6 +557,15 @@
 	return TRUE
 
 /datum/surgery_step/open_encased_step/preop(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[surgery.affected_limb.encased] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
 	if(surgery.affected_limb.name == "head")
 		user.affected_message(target,
 			SPAN_NOTICE("You begin to carefully lift and remove the bone flap from [target]'s [surgery.affected_limb.encased] with [tool]."),
@@ -574,17 +583,26 @@
 	log_interact(user, target, "[key_name(user)] began opening [key_name(target)]'s [surgery.affected_limb.encased], possibly beginning [surgery].")
 
 /datum/surgery_step/open_encased_step/success(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[surgery.affected_limb.encased] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
 	if(surgery.affected_limb.name == "head")
 		user.affected_message(target,
-			SPAN_NOTICE("You use [tool] to finish moving the bone flap on [target]'s [surgery.affected_limb.encased], exposing \his brain."),
+			SPAN_NOTICE("You use [tool] to finish moving the bone flap on [target]'s [surgery.affected_limb.encased], exposing [h_his] brain."),
 			SPAN_NOTICE("[user] uses [tool] to finish moving the bone flap on your [surgery.affected_limb.encased], exposing your brain."),
-			SPAN_NOTICE("[user] uses [tool] to moving the bone flap on [target]'s [surgery.affected_limb.encased], exposing \his brain."))
+			SPAN_NOTICE("[user] uses [tool] to moving the bone flap on [target]'s [surgery.affected_limb.encased], exposing [h_his] brain."))
 
 	else if(prob(10) && surgery.affected_limb.name == "chest") //RNG break chance for chest only, since you're only nudging a bone cap from the skull.
 		user.affected_message(target,
-			SPAN_NOTICE("[target]'s [surgery.affected_limb.encased] couldn't take the strain and fractured as you exposed \his vital organs with [tool]!"),
+			SPAN_NOTICE("[target]'s [surgery.affected_limb.encased] couldn't take the strain and fractured as you exposed [h_his] vital organs with [tool]!"),
 			SPAN_NOTICE("Your [surgery.affected_limb.encased] couldn't take the strain and fractured as [user] exposed your vital organs with [tool]!"),
-			SPAN_NOTICE("[target]'s [surgery.affected_limb.encased] couldn't take the strain and fractured as [user] exposed \his vital organs with [tool]!"))
+			SPAN_NOTICE("[target]'s [surgery.affected_limb.encased] couldn't take the strain and fractured as [user] exposed [h_his] vital organs with [tool]!"))
 
 		surgery.affected_limb.fracture(100)
 		if(target.stat == CONSCIOUS)
@@ -592,9 +610,9 @@
 				target.emote("scream") //AWWW FUCK MY RIBS!
 	else
 		user.affected_message(target,
-			SPAN_NOTICE("You use [tool] to hold [target]'s [surgery.affected_limb.encased] open, exposing \his vital organs."),
+			SPAN_NOTICE("You use [tool] to hold [target]'s [surgery.affected_limb.encased] open, exposing [h_his] vital organs."),
 			SPAN_NOTICE("[user] uses [tool] to hold your [surgery.affected_limb.encased] open, exposing your vital organs."),
-			SPAN_NOTICE("[user] uses [tool] to hold [target]'s [surgery.affected_limb.encased] open, exposing \his vital organs."))
+			SPAN_NOTICE("[user] uses [tool] to hold [target]'s [surgery.affected_limb.encased] open, exposing [h_his] vital organs."))
 
 	surgery.affected_limb.surgery_status &= ~INCISION_BONE_CLOSED
 	surgery.affected_limb.surgery_status |= INCISION_BONE_OPENED
@@ -643,19 +661,28 @@
 	failure_sound = 'sound/surgery/organ1.ogg'
 
 /datum/surgery_step/open_encased_step/groin/preop(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[internals_type] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
 	var/internals_type = issynth(target) ? "hydraulic systems" : "internal organs"
 
 	user.affected_message(target,
-		SPAN_NOTICE("You begin to gently move [target]'s [internals_type] away from \his [surgery.affected_limb.cavity] with [tool]."),
+		SPAN_NOTICE("You begin to gently move [target]'s [internals_type] away from [h_his] [surgery.affected_limb.cavity] with [tool]."),
 		SPAN_NOTICE("[user] begins to gently move your [internals_type] away from your [surgery.affected_limb.cavity] with [tool]."),
-		SPAN_NOTICE("[user] begins to gently move [target]'s [internals_type] away from \his [surgery.affected_limb.cavity] open with [tool]."))
+		SPAN_NOTICE("[user] begins to gently move [target]'s [internals_type] away from [h_his] [surgery.affected_limb.cavity] open with [tool]."))
 
 	target.custom_pain("The pressure of your [internals_type] moving around in your lower abdomen is excruciating!", 1)
 	log_interact(user, target, "[key_name(user)] began moving organs in [key_name(target)]'s [surgery.affected_limb.cavity], possibly beginning [surgery].")
 
 /datum/surgery_step/open_encased_step/groin/success(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
 	var/internals_type = issynth(target) ? "hydraulic systems" : "internal organs"
-	var/h_his = "their" //[tool] doesn't have a gender.
+	var/h_his = "their" //[tool] and [internals_type] do not have a gender.
 	switch(target.gender)
 		if(MALE)
 			h_his = "his"
@@ -665,9 +692,9 @@
 			h_his = "their"
 
 	user.affected_message(target,
-		SPAN_NOTICE("You hold [target]'s [internals_type] away from \his [surgery.affected_limb.cavity] with [tool], exposing [h_his] pelvic bones."),
+		SPAN_NOTICE("You hold [target]'s [internals_type] away from [h_his] [surgery.affected_limb.cavity] with [tool], exposing [h_his] pelvic bones."),
 		SPAN_NOTICE("[user] holds your [internals_type] away from [surgery.affected_limb.cavity] with [tool], exposing your pelvic bones."),
-		SPAN_NOTICE("[user] holds [target]'s [internals_type] away from \his [surgery.affected_limb.cavity] with [tool], exposing [h_his] pelvic bones."))
+		SPAN_NOTICE("[user] holds [target]'s [internals_type] away from [h_his] [surgery.affected_limb.cavity] with [tool], exposing [h_his] pelvic bones."))
 
 	surgery.affected_limb.surgery_status &= ~INCISION_PELVIS_HIDDEN
 	surgery.affected_limb.surgery_status |= INCISION_PELVIS_EXPOSED
@@ -677,11 +704,20 @@
 	log_interact(user, target, "[key_name(user)] moved organs away from [key_name(target)]'s [surgery.affected_limb.cavity], ending [surgery].")
 
 /datum/surgery_step/open_encased_step/groin/failure(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[internals_type] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
 	var/internals_type = issynth(target) ? "hydraulic systems" : "internal organs"
 	user.affected_message(target,
-		SPAN_WARNING("Your hand slips, bruising [target]'s [internals_type] and contaminating \his lower abdomen!"),
+		SPAN_WARNING("Your hand slips, bruising [target]'s [internals_type] and contaminating [h_his] lower abdomen!"),
 		SPAN_WARNING("[user]'s hand slips, bruising your [internals_type] and contaminating your lower abdomen!"),
-		SPAN_WARNING("[user]'s hand slips, bruising [target]'s [internals_type] and contaminating \his lower abdomen!"))
+		SPAN_WARNING("[user]'s hand slips, bruising [target]'s [internals_type] and contaminating [h_his] lower abdomen!"))
 
 	if(target.stat == CONSCIOUS)
 		if(target.pain.reduction_pain < surgery.pain_reduction_required)
@@ -795,6 +831,16 @@
 	failure_sound = 'sound/surgery/organ1.ogg'
 
 /datum/surgery_step/close_encased_step/groin/preop(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[internals_type] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
+
 	var/internals_type
 	if(issynth(target))
 		internals_type = "hydraulic systems"
@@ -802,14 +848,23 @@
 		internals_type = "internal organs"
 
 	user.affected_message(target,
-		SPAN_NOTICE("You begin to gently move [target]'s [internals_type] in \his [surgery.affected_limb.cavity] back into place with [tool]."),
+		SPAN_NOTICE("You begin to gently move [target]'s [internals_type] in [h_his] [surgery.affected_limb.cavity] back into place with [tool]."),
 		SPAN_NOTICE("[user] begins to gently move your [internals_type] in your [surgery.affected_limb.cavity] back into place with [tool]."),
-		SPAN_NOTICE("[user] begins to gently move [target]'s [internals_type] in \his [surgery.affected_limb.cavity] back into place with [tool]."))
+		SPAN_NOTICE("[user] begins to gently move [target]'s [internals_type] in [h_his] [surgery.affected_limb.cavity] back into place with [tool]."))
 
 	target.custom_pain("You feel a crushing pressure in your [surgery.affected_limb.display_name]!", 1)
 	log_interact(user, target, "[key_name(user)] began moving [internals_type] back into place in [key_name(target)]'s [surgery.affected_limb.cavity], attempting to begin [surgery].")
 
 /datum/surgery_step/close_encased_step/groin/success(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[internals_type] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
 	var/internals_type
 	if(issynth(target))
 		internals_type = "hydraulic systems"
@@ -817,9 +872,9 @@
 		internals_type = "internal organs"
 
 	user.affected_message(target,
-		SPAN_NOTICE("You move [target]'s [internals_type] in \his [surgery.affected_limb.encased] back into place."),
+		SPAN_NOTICE("You move [target]'s [internals_type] in [h_his] [surgery.affected_limb.encased] back into place."),
 		SPAN_NOTICE("[user] moves your [internals_type] in your [surgery.affected_limb.cavity] back into place."),
-		SPAN_NOTICE("[user] moves [target]'s [internals_type] in \his [surgery.affected_limb.cavity] back into place."))
+		SPAN_NOTICE("[user] moves [target]'s [internals_type] in [h_his] [surgery.affected_limb.cavity] back into place."))
 
 	surgery.affected_limb.surgery_status &= ~INCISION_PELVIS_EXPOSED
 	surgery.affected_limb.surgery_status |= INCISION_PELVIS_HIDDEN
@@ -829,6 +884,15 @@
 	log_interact(user, target, "[key_name(user)] moved [internals_type] back in place into [key_name(target)]'s [surgery.affected_limb.cavity], beginning [surgery].")
 
 /datum/surgery_step/close_encased_step/groin/failure(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[internals_type] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
 	var/internals_type
 	if(issynth(target))
 		internals_type = "hydraulic systems"
@@ -836,9 +900,9 @@
 		internals_type = "internal organs"
 
 	user.affected_message(target,
-		SPAN_WARNING("Your hand slips, bruising [target]'s [internals_type] and contaminating \his [surgery.affected_limb.cavity]!"),
+		SPAN_WARNING("Your hand slips, bruising [target]'s [internals_type] and contaminating [h_his] [surgery.affected_limb.cavity]!"),
 		SPAN_WARNING("[user]'s hand slips, bruising your [internals_type] and contaminating your [surgery.affected_limb.cavity]!"),
-		SPAN_WARNING("[user]'s hand slips, bruising [target]'s [internals_type] and contaminating \his [surgery.affected_limb.cavity]!"))
+		SPAN_WARNING("[user]'s hand slips, bruising [target]'s [internals_type] and contaminating [h_his] [surgery.affected_limb.cavity]!"))
 
 	if(target.stat == CONSCIOUS)
 		if(target.pain.reduction_pain < surgery.pain_reduction_required)

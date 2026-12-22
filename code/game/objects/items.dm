@@ -1198,19 +1198,8 @@
 	SHOULD_CALL_PARENT(TRUE)
 	. = ..()
 	apply_outline()
-	var/client/client = usr.client
-	if(client.prefs?.hide_statusbar){
-		winset(client, "mapwindow.status_bar", "is-visible=false")
-		return
-	}
-	winset(client, "mapwindow.status_bar", "text=\"[name]\"")
 
 /obj/item/MouseExited()
 	SHOULD_CALL_PARENT(TRUE)
 	. = ..()
 	remove_outline()
-	var/client/client = usr.client
-	if(client.prefs?.hide_statusbar){
-		return
-	}
-	winset(client, "mapwindow.status_bar", "text=\"\"")

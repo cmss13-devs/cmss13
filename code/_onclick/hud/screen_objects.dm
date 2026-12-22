@@ -50,8 +50,9 @@
 	remove_stored_outline()
 
 /atom/movable/screen/inventory/proc/add_stored_outline()
-	// if(!slot_id || !usr.client.prefs.outline_enabled)
-	// 	return
+	if(!slot_id || !usr?.client)
+		return
+
 	var/obj/item/inv_item = usr.get_item_by_slot(slot_id)
 	if(!inv_item)
 		return
@@ -61,33 +62,55 @@
 		inv_item.apply_outline()
 
 /atom/movable/screen/inventory/proc/remove_stored_outline()
-	if(!slot_id)
+	if(!slot_id || !usr?.client)
 		return
+
 	var/obj/item/inv_item = usr.get_item_by_slot(slot_id)
 	if(!inv_item)
 		return
 	inv_item.remove_outline()
 
 /atom/movable/proc/remove_outline()
-	usr.client.images -= usr.client.outlined_item
-	usr.client.outlined_item = null
+	var/client/user_client = usr?.client
+
+	if(!user_client || user_client.outlined_item?.loc != src)
+		return
+
+	user_client.clear_outlined_item()
 
 /client/var/image/outlined_item
 
+/client/var/datum/weakref/outlined_target_ref
+
+/client/proc/clear_outlined_item()
+	SIGNAL_HANDLER
+	var/atom/movable/target = outlined_target_ref?.resolve()
+
+	if(target)
+		UnregisterSignal(target, COMSIG_PARENT_QDELETING)
+
+	outlined_target_ref = null
+
+	if(outlined_item)
+		images -= outlined_item
+		outlined_item.vis_contents.Cut()
+		outlined_item.loc = null
+		outlined_item = null
+
 /atom/movable/proc/apply_outline(color)
-	// if(anchored || !usr.client.prefs.outline_enabled)
-	// 	return
-	// if(!color)
-	// 	color = usr.client.prefs.outline_color || COLOR_BLUE_LIGHT
-	if(anchored)
-		return
-	if(!color)
-		color = COLOR_HUD_BLUE
-	if(usr.client.outlined_item == src)
+	var/client/user_client = usr?.client
+
+	if(!user_client || anchored)
 		return
 
-	if(usr.client.outlined_item)
-		remove_outline()
+	if(!color)
+		color = COLOR_HUD_BLUE
+
+	if(user_client.outlined_item?.loc == src)
+		return
+
+	if(user_client.outlined_item)
+		user_client.clear_outlined_item()
 
 	var/image/IMG
 	// Keep together hates flares and everything that glows behind walls
@@ -107,9 +130,14 @@
 		IMG.vis_contents += src
 
 	IMG.appearance_flags |= KEEP_APART | KEEP_TOGETHER | RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM
-	IMG.filters += filter(type = "outline", size = 1, color = color)
-	usr.client.images |= IMG
-	usr.client.outlined_item = IMG
+
+	IMG.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+	IMG.filters += outline_filter(1, color)
+	user_client.images |= IMG
+	user_client.outlined_item = IMG
+	user_client.outlined_target_ref = WEAKREF(src)
+	user_client.RegisterSignal(src, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/client, clear_outlined_item))
 
 /atom/movable/screen/inventory/update_icon()
 	if(!icon_empty)

@@ -15,6 +15,11 @@
 	var/deployable
 	var/list/linked_items = list()
 
+/obj/deployer/shuttle/dropship/Destroy(force)
+	linked_dropship = null
+	QDEL_LIST(linked_items)
+	return ..()
+
 /obj/deployer/shuttle/dropship/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	. = ..()
 
@@ -49,15 +54,19 @@
 /obj/deployer/shuttle/dropship/ramp_button/midway
 	deployable = /obj/structure/machinery/door_control/dropship_ramp_dummy/midway_aft
 
+/obj/deployer/shuttle/dropship/ramp_button/Destroy(force)
+	linked_button = null
+	return ..()
+
 /obj/deployer/shuttle/dropship/ramp_button/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	. = ..()
 	if(.)
 		if(linked_button)
-			linked_button.forceMove(SSmapping.get_turf_below(src.loc))
+			linked_button.forceMove(SSmapping.get_turf_below(loc))
 			linked_button.pixel_y = 16
 		else
-			for(var/obj/structure/machinery/door_control/shuttle_ramp/original_button in range(8, src.loc))
-				linked_button = new deployable(SSmapping.get_turf_below(src.loc))
+			for(var/obj/structure/machinery/door_control/shuttle_ramp/original_button in range(8, loc))
+				linked_button = new deployable(SSmapping.get_turf_below(loc))
 				linked_items += linked_button
 				linked_button.pixel_y = 16
 				linked_button.layer = FLY_LAYER
@@ -77,10 +86,14 @@
 /obj/deployer/shuttle/dropship/belly/midway
 	deployable = /obj/structure/shuttle/part/fuel_lines/midway
 
+/obj/deployer/shuttle/dropship/belly/Destroy(force)
+	lines = null
+	return ..()
+
 /obj/deployer/shuttle/dropship/belly/lateShuttleMove()
-	.=..()
+	. = ..()
 	if(.)
-		var/turf/target_turf = locate(src.x-5, src.y, src.z)
+		var/turf/target_turf = locate(x-5, y, z)
 		if(target_turf)
 			var/turf/final_turf = SSmapping.get_turf_below(target_turf)
 			if(final_turf)
@@ -110,7 +123,6 @@
 	deployable2 = /obj/structure/shuttle/part/dropship_mohawk/landing_hatch_big/midway
 
 /obj/deployer/shuttle/dropship/landing_gear/Destroy()
-	QDEL_LIST(linked_items)
 	land_gear = null
 	hatch_big = null
 	return ..()
@@ -118,7 +130,7 @@
 /obj/deployer/shuttle/dropship/landing_gear/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
 	if(.)
-		var/turf/open/t_below = SSmapping.get_turf_below(src.loc)
+		var/turf/open/t_below = SSmapping.get_turf_below(loc)
 		if(t_below)
 			var/turf/open/final_turf = locate(t_below.x + map_offset_x, t_below.y +map_offset_y, t_below.z)
 			if(final_turf)
@@ -127,13 +139,13 @@
 				else
 					land_gear = new deployable(final_turf, linked_dropship, vent_id)
 					linked_items += land_gear
-					land_gear.setDir(src.dir)
+					land_gear.setDir(dir)
 				if(hatch_big)
 					hatch_big.forceMove(final_turf)
 				else
 					hatch_big = new deployable2(final_turf)
 					linked_items += hatch_big
-					hatch_big.setDir(src.dir)
+					hatch_big.setDir(dir)
 					hatch_big.pixel_x = offset_x
 					hatch_big.pixel_y = offset_y
 
@@ -150,10 +162,14 @@
 /obj/deployer/shuttle/dropship/fuel_attachment_point/midway
 	deployable = /obj/effect/attach_point/fuel/dropship_midway
 
+/obj/deployer/shuttle/dropship/fuel_attachment_point/Destroy(force)
+	linked_point = null
+	return ..()
+
 /obj/deployer/shuttle/dropship/fuel_attachment_point/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
 	if(.)
-		var/turf/open/t_below = SSmapping.get_turf_below(src.loc)
+		var/turf/open/t_below = SSmapping.get_turf_below(loc)
 		if(t_below)
 			if(linked_point)
 				linked_point.forceMove(t_below)
@@ -183,10 +199,14 @@
 /obj/deployer/shuttle/dropship/hardpoints/midway
 	deployable = /obj/effect/attach_point_dummy/midway
 
+/obj/deployer/shuttle/dropship/hardpoints/Destroy(force)
+	linked_bottom = null
+	return ..()
+
 /obj/deployer/shuttle/dropship/hardpoints/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	. = ..()
 	if(.)
-		var/turf/open/t_below =  SSmapping.get_turf_below(src.loc)
+		var/turf/open/t_below =  SSmapping.get_turf_below(loc)
 		if(t_below)
 			var/turf/open/target_turf = locate(loc.x + map_offset_x, loc.y + map_offset_y, t_below.z)
 			if(linked_bottom)
@@ -195,7 +215,7 @@
 				linked_bottom = new deployable(target_turf)
 				linked_items += linked_bottom
 				linked_bottom.layer = FLY_LAYER + 0.01
-				for(var/obj/effect/attach_point/attachie in src.loc)
+				for(var/obj/effect/attach_point/attachie in loc)
 					linked_bottom.linked_attach_point = attachie
 					linked_bottom.name = linked_bottom.linked_attach_point.name
 					attachie.linked_bottom_point = linked_bottom
@@ -255,26 +275,26 @@
 	deployable = /turf/open_space
 
 /obj/deployer/shuttle/dropship/dummy_part/omaha/adjustable_first
-	mode = "first"
+	mode = SHUTTLE_RAMP_FIRST
 	deployable = /turf/open_space
 
 /obj/deployer/shuttle/dropship/dummy_part/omaha/adjustable_second
-	mode = "second"
+	mode = SHUTTLE_RAMP_SECOND
 	deployable = /turf/open_space
 	deployable2 = /obj/structure/shuttle/part/dropship_omaha/structure_ramp
 
 /obj/deployer/shuttle/dropship/dummy_part/omaha/adjustable_third
-	mode = "third"
+	mode = SHUTTLE_RAMP_THIRD
 	deployable = /turf/open_space
 	deployable2 = /obj/structure/shuttle/part/dropship_omaha/structure_ramp
 
 /obj/deployer/shuttle/dropship/dummy_part/omaha/adjustable_fourth
-	mode = "fourth"
+	mode = SHUTTLE_RAMP_FOURTH
 	deployable = /turf/open_space
 	deployable2 = /obj/structure/stairs/multiz/up/dropship_ramp/omaha
 
 /obj/deployer/shuttle/dropship/dummy_part/omaha/adjustable_fifth
-	mode = "fifth"
+	mode = SHUTTLE_RAMP_FIFTH
 	flags_atom = NO_ZFALL|ON_BORDER
 	deployable = /turf/closed/shuttle/dropship_omaha/wall_mid_52
 	deployable2 = /obj/structure/stairs/multiz/down/dropship_ramp/omaha
@@ -285,26 +305,26 @@
 //// midway ////
 
 /obj/deployer/shuttle/dropship/dummy_part/midway/adjustable_first
-	mode = "first"
+	mode = SHUTTLE_RAMP_FIRST
 	deployable = /turf/open_space
 
 /obj/deployer/shuttle/dropship/dummy_part/midway/adjustable_second
-	mode = "second"
+	mode = SHUTTLE_RAMP_SECOND
 	deployable = /turf/open_space
 	deployable2 = /obj/structure/shuttle/part/dropship_midway/structure_ramp
 
 /obj/deployer/shuttle/dropship/dummy_part/midway/adjustable_third
-	mode = "third"
+	mode = SHUTTLE_RAMP_THIRD
 	deployable = /turf/open_space
 	deployable2 = /obj/structure/shuttle/part/dropship_midway/structure_ramp
 
 /obj/deployer/shuttle/dropship/dummy_part/midway/adjustable_fourth
-	mode = "fourth"
+	mode = SHUTTLE_RAMP_FOURTH
 	deployable = /turf/open_space
 	deployable2 = /obj/structure/stairs/multiz/up/dropship_ramp/midway
 
 /obj/deployer/shuttle/dropship/dummy_part/midway/adjustable_fifth
-	mode = "fifth"
+	mode = SHUTTLE_RAMP_FIFTH
 	flags_atom = NO_ZFALL|ON_BORDER
 	deployable = /turf/closed/shuttle/dropship_midway/wall_mid_52
 	deployable2 = /obj/structure/stairs/multiz/down/dropship_ramp/midway
@@ -319,16 +339,21 @@
 	var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/linked_m90
 	var/obj/effect/attach_point/weapon/dropship_midway/nose/linked_nose
 
+/obj/deployer/shuttle/dropship/m90_minigun/Destroy(force)
+	linked_m90 = null
+	linked_nose = null
+	return ..()
+
 /obj/deployer/shuttle/dropship/m90_minigun/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
-	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
+	var/turf/turf_below = SSmapping.get_turf_below(loc)
 	if(turf_below)
 		if(linked_m90)
 			linked_m90.forceMove(turf_below)
 		else
 			linked_m90 = new deployable(turf_below)
 			linked_nose = new deployable2(turf_below)
-			linked_m90.linked_shuttle = src.linked_dropship
+			linked_m90.linked_shuttle = linked_dropship
 
 			linked_nose.install_equipment(linked_m90)
 

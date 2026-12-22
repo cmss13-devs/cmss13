@@ -48,12 +48,11 @@
 	var/forward_base_lz
 	var/obj/structure/machinery/computer/shuttle/dropship/flight/forward_base_console
 	var/faction = FACTION_MARINE
-	var/list/obj_shuttle_contents = list()
 
 /obj/docking_port/mobile/marine_dropship/Initialize(mapload)
 	. = ..()
 	door_control = new()
-	for(var/place in shuttle_areas)
+	for(var/area/place as anything in shuttle_areas)
 		for(var/obj/structure/machinery/door/air in place)
 			switch(air.id)
 				if("starboard_door")
@@ -63,41 +62,41 @@
 				if("aft_door")
 					door_control.add_door(air, "aft")
 
-			var/obj/structure/machinery/door/airlock/multi_tile/almayer/dropshiprear/hatch = air
-			if(istype(hatch))
+			if(istype(air, /obj/structure/machinery/door/airlock/multi_tile/almayer/dropshiprear))
+				var/obj/structure/machinery/door/airlock/multi_tile/almayer/dropshiprear/hatch = air
 				hatch.linked_dropship = src
-			var/obj/structure/machinery/door/airlock/hatch/side_hatch/side_door = air
-			if(istype(side_door))
-				hatch.linked_dropship = src
+			else if(istype(air, /obj/structure/machinery/door/airlock/hatch/side_hatch))
+				var/obj/structure/machinery/door/airlock/hatch/side_hatch/side_door = air
+				side_door.linked_dropship = src
 
 	RegisterSignal(src, COMSIG_DROPSHIP_ADD_EQUIPMENT, PROC_REF(add_equipment))
 	RegisterSignal(src, COMSIG_DROPSHIP_REMOVE_EQUIPMENT, PROC_REF(remove_equipment))
 	RegisterSignal(src, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_dir_change))
 
-
 /obj/docking_port/mobile/marine_dropship/multiz/Initialize(mapload)
-	.=..()
-	for(var/area/areas in shuttle_areas)
-		for(var/obj/thing in areas)
+	. = ..()
+
+	var/list/obj_shuttle_contents = list()
+	for(var/area/place as anything in shuttle_areas)
+		for(var/obj/thing in place)
 			obj_shuttle_contents += thing
 
-	var/obj/structure/machinery/door_control/shuttle_ramp/ramp_button = locate(/obj/structure/machinery/door_control/shuttle_ramp) in obj_shuttle_contents
-	if(ramp_button)
-		if(ramp_button.id == "aft_ramp")
-			ramp_button.linked_dropship = src
-			door_control.add_ramp(ramp_button, "aft")
+	var/obj/structure/machinery/door_control/shuttle_ramp/ramp_button = locate() in obj_shuttle_contents
+	if(ramp_button?.id == "aft_ramp")
+		door_control.add_ramp(ramp_button, "aft")
+		ramp_button.link_dropship(src, obj_shuttle_contents)
 
 	for(var/obj/structure/machinery/door_control/side_hatch/hatch_button in obj_shuttle_contents)
-		hatch_button.linked_dropship = src
+		hatch_button.link_dropship(src, obj_shuttle_contents)
 
 	for(var/obj/deployer/shuttle/dropship/deployerino in obj_shuttle_contents)
 		deployerino.linked_dropship = src
 
-	var/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/console = locate(/obj/structure/machinery/computer/cameras/dropship/midway/gunnery) in obj_shuttle_contents
+	var/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/console = locate() in obj_shuttle_contents
 	if(console)
 		console.linked_dropship = src
 
-		/// cache each asset/configuration/direction combination
+/// cache each asset/configuration/direction combination
 /obj/docking_port/mobile/marine_dropship/proc/get_cas_shadow_icon(direction)
 	if(!cas_shadow_icon || cas_shadow_scale <= 0 || !(direction in GLOB.cardinals) || !(cas_shadow_nose_direction in GLOB.cardinals))
 		return
@@ -141,11 +140,11 @@
 	return silhouette
 
 /obj/docking_port/mobile/marine_dropship/Destroy(force)
-	. = ..()
-	qdel(door_control)
-	UnregisterSignal(src, COMSIG_DROPSHIP_ADD_EQUIPMENT)
-	UnregisterSignal(src, COMSIG_DROPSHIP_REMOVE_EQUIPMENT)
-	UnregisterSignal(src, COMSIG_ATOM_DIR_CHANGE)
+	QDEL_NULL(door_control)
+	paradrop_signal = null
+	paradrop_console = null
+	forward_base_console = null
+	return ..()
 
 /obj/docking_port/mobile/marine_dropship/proc/send_for_flyby()
 	in_flyby = TRUE
@@ -367,13 +366,6 @@
 
 	if(mode == SHUTTLE_CRASHED)
 		return
-
-	var/obj/docking_port/stationary/marine_dropship/dropzone = destination
-	if(mode == SHUTTLE_PREARRIVAL && dropzone && !dropzone.landing_lights_on)
-		if(istype(destination, /obj/docking_port/stationary/marine_dropship))
-			dropzone.turn_on_landing_lights()
-		playsound(dropzone.return_center_turf(), landing_sound, 60, 0)
-		playsound(return_center_turf(), landing_sound, 60, 0)
 
 	automated_check()
 

@@ -80,8 +80,8 @@
 
 /// Returns a list(x0,y0, x1,y1) where points 0 and 1 are bounding corners of the projected rectangle
 /// Can also return null if upper_level TRUE but there is not an upper level specified
-/obj/docking_port/proc/return_coords(_x, _y, _dir, upper_level=FALSE)
-	if(upper_level && (!dwidth_upper || !dheight_upper))
+/obj/docking_port/proc/return_coords(_x, _y, _dir, upper_level)
+	if(upper_level && (!width_upper || !height_upper))
 		return null
 
 	if(_dir == null)
@@ -120,27 +120,62 @@
 			_y + (-dwidth_upper+width_upper-1)*sin + (-dheight_upper+height_upper-1)*cos,
 		)
 
+/obj/docking_port/mobile/return_coords(_x, _y, _dir, upper_level)
+	if(isnull(upper_level)) // Unspecified upper_level for mobile means we fallback to whether we're "multiz"
+		return ..(_x, _y, _dir, multiz_ship)
+	return ..()
+
 /// Return number of turfs
-/obj/docking_port/proc/return_number_of_turfs(include_upper_level=TRUE)
-	var/list/coords = return_coords()
-	var/count = (coords[3]-coords[1]) * (coords[4]-coords[2])
-	if(include_upper_level)
-		coords = return_coords(TRUE)
-		if(coords)
-			count += (coords[3]-coords[1]) * (coords[4]-coords[2])
-	return count
+/obj/docking_port/proc/return_number_of_turfs(upper_level)
+	var/list/coords = return_coords(upper_level=upper_level)
+	if(!coords)
+		return 0
+	return (coords[3]-coords[1]) * (coords[4]-coords[2])
 
 /// Returns turfs within our projected rectangle in no particular order
-/obj/docking_port/proc/return_turfs(upper_level=FALSE)
-	var/list/coords = return_coords(upper_level)
+/obj/docking_port/proc/return_turfs(upper_level)
+	var/list/coords = return_coords(upper_level=upper_level)
 	if(!coords)
 		return list()
-	var/_z = upper_level ? z+1: z
+
+	var/_z = z
+	if(upper_level)
+		var/turf/upper_turf = SSmapping.get_turf_above(loc)
+		_z = upper_turf.z
+
 	return block(coords[1], coords[2], _z, coords[3], coords[4], _z)
 
+/obj/docking_port/mobile/return_turfs(upper_level)
+	var/list/coords = return_coords(upper_level=upper_level)
+	if(!coords)
+		return list()
+
+	if(isnull(upper_level) || !multiz_ship)
+		// upper_level is default at this point for mobile since the port is always on the top most Z because they're fake multiz
+		upper_level = TRUE
+
+	var/_z = z
+	if(!upper_level)
+		var/turf/lower_turf = SSmapping.get_turf_below(loc)
+		if(!lower_turf)
+			return list()
+		_z = lower_turf.z
+
+	return block(coords[1], coords[2], _z, coords[3], coords[4], _z)
+
+/// Returns turfs within our projected rectangle in no particular order including the lower level if there is one.
+/// Generally not useful during initialization because the lower Z might not be a thing yet.
+/obj/docking_port/proc/return_all_turfs()
+	return return_turfs(FALSE) + return_turfs(TRUE)
+
+/obj/docking_port/mobile/return_all_turfs()
+	// null for special handling of mobile depending on multiz_ship
+	// return_turfs(FALSE) is unlikely to return anything unless its "multiz"
+	return return_turfs(FALSE) + return_turfs(null)
+
 /// Returns the center turf
-/obj/docking_port/proc/return_center_turf(upper_level=FALSE)
-	var/list/coords = return_coords(upper_level)
+/obj/docking_port/proc/return_center_turf(upper_level)
+	var/list/coords = return_coords(upper_level=upper_level)
 	if(!coords)
 		return null
 
@@ -164,11 +199,44 @@
 	else
 		var/_x = coords[1] + (floor(width_upper/2))*cos - (floor(height_upper/2))*sin
 		var/_y = coords[2] + (floor(width_upper/2))*sin + (floor(height_upper/2))*cos
-		return locate(_x, _y, z+1)
+		var/turf/upper_turf = SSmapping.get_turf_above(loc)
+		return locate(_x, _y, upper_turf.z)
 
-/// Returns turfs within our projected rectangle in a specific order.
-/// This ensures that turfs are copied over in the same order, regardless of any rotation
-/obj/docking_port/proc/return_ordered_turfs(_x, _y, _z, _dir, upper_level=FALSE)
+/obj/docking_port/mobile/return_center_turf(upper_level)
+	var/list/coords = return_coords(upper_level=upper_level)
+	if(!coords)
+		return null
+
+	if(isnull(upper_level) || !multiz_ship)
+		// upper_level is default at this point for mobile since the port is always on the top most Z because they're fake multiz
+		upper_level = TRUE
+
+	var/cos = 1
+	var/sin = 0
+	switch(dir)
+		if(WEST)
+			cos = 0
+			sin = 1
+		if(SOUTH)
+			cos = -1
+			sin = 0
+		if(EAST)
+			cos = 0
+			sin = -1
+
+	if(!upper_level)
+		var/_x = coords[1] + (floor(width/2))*cos - (floor(height/2))*sin
+		var/_y = coords[2] + (floor(width/2))*sin + (floor(height/2))*cos
+		var/turf/lower_turf = SSmapping.get_turf_below(loc)
+		return locate(_x, _y, lower_turf.z)
+	else
+		var/_x = coords[1] + (floor(width_upper/2))*cos - (floor(height_upper/2))*sin
+		var/_y = coords[2] + (floor(width_upper/2))*sin + (floor(height_upper/2))*cos
+		return locate(_x, _y, z)
+
+/// Returns turfs in an associative list (turf=NONE) within our projected rectangle in a specific order.
+/// This ensures that turfs are copied over in the same order, regardless of any rotation.
+/obj/docking_port/proc/return_ordered_turfs(_x, _y, _z, _dir, upper_level)
 	var/cos = 1
 	var/sin = 0
 	switch(_dir)
@@ -190,19 +258,42 @@
 				var/compY = dy-dheight
 				var/turf/current = locate(_x + compX*cos - compY*sin, _y + compY*cos + compX*sin, _z)
 				turfs[current] = NONE
-	else if(dwidth_upper && dheight_upper)
+	else if(width_upper && height_upper)
 		for(var/dx in 0 to width_upper-1)
 			var/compX = dx-dwidth_upper
 			for(var/dy in 0 to height_upper-1)
 				var/compY = dy-dheight_upper
-				var/turf/current = locate(_x + compX*cos - compY*sin, _y + compY*cos + compX*sin, _z+1)
-				.[current] = NONE
+				var/turf/current = locate(_x + compX*cos - compY*sin, _y + compY*cos + compX*sin, _z)
+				turfs[current] = NONE
 	return turfs
+
+/obj/docking_port/mobile/return_ordered_turfs(_x, _y, _z, _dir, upper_level)
+	if(isnull(upper_level)) // Unspecified upper_level for mobile means we fallback to whether we're "multiz"
+		return ..(_x, _y, _z, _dir, multiz_ship)
+	return ..()
 
 #ifdef DOCKING_PORT_HIGHLIGHT
 ///Debug proc used to highlight bounding area
 /obj/docking_port/proc/highlight(_color)
-	for(var/turf/current as anything in (return_turfs() + return_turfs(TRUE)))
+	for(var/turf/current as anything in (return_all_turfs()))
+		current.color = _color
+		current.maptext = null
+	if(_color)
+		var/list/coords = return_coords(FALSE)
+		var/turf/corner = locate(L[1], L[2], z)
+		corner.color = "#0f0"
+		corner = locate(L[3], L[4], z)
+		corner.color = "#00f"
+		coords = return_coords(TRUE)
+		if(coords)
+			var/turf/turf_above = SSmapping.get_turf_above(loc)
+			corner = locate(L[1], L[2], turf_above.z)
+			corner.color = "#0f0"
+			corner = locate(L[3], L[4], turf_above.z)
+			corner.color = "#00f"
+
+/obj/docking_port/mobile/highlight(_color)
+	for(var/turf/current as anything in (return_all_turfs()))
 		current.color = _color
 		current.maptext = null
 	if(_color)
@@ -211,11 +302,12 @@
 		corner.color = "#0f0"
 		corner = locate(L[3], L[4], z)
 		corner.color = "#00f"
-		coords = return_coords(TRUE)
+		coords = return_coords(FALSE)
 		if(coords)
-			corner = locate(L[1], L[2], z+1)
+			var/turf/turf_below = SSmapping.get_turf_below(loc)
+			corner = locate(L[1], L[2], turf_below.z)
 			corner.color = "#0f0"
-			corner = locate(L[3], L[4], z+1)
+			corner = locate(L[3], L[4], turf_below.z)
 			corner.color = "#00f"
 #endif
 
@@ -223,7 +315,7 @@
 /obj/docking_port/proc/get_docked()
 	return locate(/obj/docking_port/stationary) in loc
 
-/obj/docking_port/mobile/proc/get_docked_id()
+/obj/docking_port/proc/get_docked_id()
 	var/obj/docking_port/port = get_docked()
 	return port?.id
 
@@ -233,8 +325,9 @@
 	var/turf/target_turf = get_turf(target)
 	if(!target_turf)
 		return FALSE
+
 	if(target_turf.z == z)
-		var/list/bounds = return_coords()
+		var/list/bounds = return_coords(upper_level=FALSE)
 		var/x0 = bounds[1]
 		var/y0 = bounds[2]
 		var/x1 = bounds[3]
@@ -244,8 +337,10 @@
 		if(!ISINRANGE(target_turf.y, min(y0, y1), max(y0, y1)))
 			return FALSE
 		return TRUE
-	if(target_turf.z == z+1)
-		var/list/bounds = return_coords(TRUE)
+
+	var/turf/turf_above_me = SSmapping.get_turf_above(loc)
+	if(target_turf.z == turf_above_me?.z)
+		var/list/bounds = return_coords(upper_level=TRUE)
 		if(!bounds)
 			return FALSE
 		var/x0 = bounds[1]
@@ -257,6 +352,43 @@
 		if(!ISINRANGE(target_turf.y, min(y0, y1), max(y0, y1)))
 			return FALSE
 		return TRUE
+
+	return FALSE
+
+/obj/docking_port/mobile/is_in_shuttle_bounds(atom/target)
+	if(!target)
+		return FALSE
+	var/turf/target_turf = get_turf(target)
+	if(!target_turf)
+		return FALSE
+
+	if(target_turf.z == z)
+		var/list/bounds = return_coords()
+		var/x0 = bounds[1]
+		var/y0 = bounds[2]
+		var/x1 = bounds[3]
+		var/y1 = bounds[4]
+		if(!ISINRANGE(target_turf.x, min(x0, x1), max(x0, x1)))
+			return FALSE
+		if(!ISINRANGE(target_turf.y, min(y0, y1), max(y0, y1)))
+			return FALSE
+		return TRUE
+
+	var/turf/turf_below_me = SSmapping.get_turf_below(loc)
+	if(target_turf.z == turf_below_me?.z)
+		var/list/bounds = return_coords(upper_level=FALSE)
+		if(!bounds)
+			return FALSE
+		var/x0 = bounds[1]
+		var/y0 = bounds[2]
+		var/x1 = bounds[3]
+		var/y1 = bounds[4]
+		if(!ISINRANGE(target_turf.x, min(x0, x1), max(x0, x1)))
+			return FALSE
+		if(!ISINRANGE(target_turf.y, min(y0, y1), max(y0, y1)))
+			return FALSE
+		return TRUE
+
 	return FALSE
 
 /obj/docking_port/stationary
@@ -362,6 +494,9 @@
 		turn_on_landing_lights()
 		if(landing_sound)
 			playsound(return_center_turf(), landing_sound, 60, 0, falloff=4)
+			var/turf/upper = return_center_turf(TRUE)
+			if(upper)
+				playsound(upper, landing_sound, 60, 0, falloff=4)
 
 /// Called when a new shuttle arrives
 /obj/docking_port/stationary/proc/on_arrival(obj/docking_port/mobile/arriving_shuttle)
@@ -391,16 +526,24 @@
 
 /obj/docking_port/stationary/proc/link_landing_lights(scan_range=3)
 	landing_lights.Cut()
-	var/list/coords = return_coords()
-	var/list/upper_coords = return_coords(TRUE)
+
+	var/upper_z = 0
+	var/list/coords = return_coords(upper_level=FALSE)
+	var/list/upper_coords = return_coords(upper_level=TRUE)
 	if(!upper_coords)
 		upper_coords = list(INFINITY, INFINITY, 0, 0)
+	else
+		var/turf/upper_turf = SSmapping.get_turf_above(loc)
+		upper_z = upper_turf.z
 	var/x0 = min(coords[1], upper_coords[1]) - scan_range
 	var/y0 = min(coords[2], upper_coords[2]) - scan_range
 	var/x1 = max(coords[3], upper_coords[3]) + scan_range
 	var/y1 = max(coords[4], upper_coords[4]) + scan_range
 
-	var/list/turfs = block(x0, y0, z, x1, y1, z) + block(x0, y0, z+1, x1, y1, z+1)
+	var/list/turfs = block(x0, y0, z, x1, y1, z)
+	if(upper_z)
+		turfs += block(x0, y0, upper_z, x1, y1, upper_z)
+
 	for(var/turf/search_spot as anything in turfs)
 		for(var/obj/structure/machinery/landinglight/light in search_spot)
 			if(light.loc == search_spot) // To only get the real loc if has bound_x/bound_y
@@ -500,7 +643,7 @@
 	var/shuttle_flags = NONE
 	var/dock_failures = 0
 
-	///Does this shuttle have a second Z above us?
+	///Does this shuttle have a second Z below us?
 	var/multiz_ship = FALSE
 
 #define WORLDMAXX_CUTOFF (world.maxx + 1)
@@ -575,6 +718,8 @@
 		if(width > 6 && height > 6)
 			width -= 6
 			height -= 6
+			port_x_offset -= 3
+			port_y_offset -= 3
 
 			if(dir in list(EAST, WEST))
 				src.width = height
@@ -633,12 +778,12 @@
 		name = "shuttle[length(SSshuttle.mobile)]"
 
 	shuttle_areas = list()
-	var/list/all_turfs = return_ordered_turfs(x, y, z, dir)
-	for(var/i in 1 to length(all_turfs))
-		var/turf/curT = all_turfs[i]
-		var/area/cur_area = get_area(curT)
+	for(var/turf/current_turf as anything in return_turfs())
+		var/area/cur_area = current_turf.loc
 		if(istype(cur_area, area_type))
 			shuttle_areas[cur_area] = TRUE
+	if(!length(shuttle_areas))
+		stack_trace("No areas found for [src] ([src.type])!")
 
 	initial_engines = count_engines()
 	current_engines = initial_engines
@@ -697,7 +842,7 @@
 
 /obj/docking_port/mobile/get_docked()
 	if(multiz_ship)
-		var/port = locate(/obj/docking_port/stationary) in loc // TODO: Remove this?
+		var/port = locate(/obj/docking_port/stationary) in loc // This will generally only occur for previews
 		if(!port)
 			var/turf/lower_turf = SSmapping.get_turf_below(loc)
 			port = locate(/obj/docking_port/stationary) in lower_turf
@@ -726,6 +871,19 @@
 
 	if(height-dheight > S.height-S.dheight)
 		return SHUTTLE_HEIGHT_TOO_LARGE
+
+	if(multiz_ship)
+		if(dwidth_upper > S.dwidth_upper)
+			return SHUTTLE_DWIDTH_TOO_LARGE
+
+		if(width_upper-dwidth_upper > S.width_upper-S.dwidth_upper)
+			return SHUTTLE_WIDTH_TOO_LARGE
+
+		if(dheight_upper > S.dheight_upper)
+			return SHUTTLE_DHEIGHT_TOO_LARGE
+
+		if(height_upper-dheight_upper > S.height_upper-S.dheight_upper)
+			return SHUTTLE_HEIGHT_TOO_LARGE
 
 	//check the dock isn't occupied
 	var/currently_docked = S.get_docked()
@@ -800,19 +958,22 @@
 
 // called on entering the igniting state
 /obj/docking_port/mobile/proc/on_ignition()
-	var/obj/docking_port/stationary/S = get_docked()
-	S?.on_dock_ignition(src)
+	var/obj/docking_port/stationary/docked = get_docked()
+	docked?.on_dock_ignition(src)
 	if(ignition_sound)
 		playsound(return_center_turf(), ignition_sound, 60, 0, falloff=4)
-	return
+		if(multiz_ship) // Also get a lower turf if its a multiz_ship
+			playsound(return_center_turf(FALSE), ignition_sound, 60, 0, falloff=4)
 
 /obj/docking_port/mobile/proc/on_start_prearrival()
 	if(destination)
 		if(destination.landing_lights_on)
 			return //Return early if the lights are on, something went wrong and called twice.
 		destination.on_prearrival(src, landing_sound)
-	playsound(return_center_turf(), landing_sound, 60, 0)
-	return
+	if(landing_sound)
+		playsound(return_center_turf(), landing_sound, 60, 0)
+		if(multiz_ship) // Also get a lower turf if its a multiz_ship
+			playsound(return_center_turf(FALSE), landing_sound, 60, 0)
 
 /obj/docking_port/mobile/proc/on_prearrival()
 	return
@@ -868,33 +1029,30 @@
 	if(current_dock && current_dock.area_type)
 		underlying_area_type = current_dock.area_type
 
-	var/list/old_turfs = return_ordered_turfs(x, y, z, dir)
-
 	var/area/underlying_area = GLOB.areas_by_type[underlying_area_type]
 	if(!underlying_area)
 		underlying_area = new underlying_area_type(null)
 
-	for(var/i in 1 to length(old_turfs))
-		var/turf/oldT = old_turfs[i]
-		if(!oldT || !istype(oldT.loc, area_type))
+	for(var/turf/old_turf as anything in return_all_turfs())
+		if(!old_turf || !istype(old_turf.loc, area_type))
 			continue
-// var/area/old_area = oldT.loc
-		underlying_area.contents += oldT
-		//oldT.change_area(old_area, underlying_area) //lighting
-		oldT.empty(FALSE)
+		// var/area/old_area = old_turf.loc
+		underlying_area.contents += old_turf
+		//old_turf.change_area(old_area, underlying_area) //lighting
+		old_turf.empty(FALSE)
 
 		// Here we locate the bottomost shuttle boundary and remove all turfs above it
-		var/list/baseturf_cache = oldT.baseturfs
+		var/list/baseturf_cache = old_turf.baseturfs
 		for(var/k in 1 to length(baseturf_cache))
 			if(ispath(baseturf_cache[k], /turf/baseturf_skipover/shuttle))
-				oldT.ScrapeAway(length(baseturf_cache) - k + 1)
+				old_turf.ScrapeAway(length(baseturf_cache) - k + 1)
 				break
 
 	qdel(src, force=TRUE)
 
 /obj/docking_port/mobile/proc/intoTheSunset()
 	// Loop over mobs
-	for(var/turf/turf as anything in return_turfs())
+	for(var/turf/turf as anything in return_all_turfs())
 		for(var/mob/living/mob in turf.GetAllContents())
 			// Ghostize them and put them in nullspace stasis (for stat & possession checks)
 			//mob.notransform = TRUE
@@ -925,9 +1083,9 @@
 
 	var/turf/target_turf = locate(our_dock.x - dwidth, our_dock.y - dheight, our_dock.z)
 	ripples += new shuttle_shadow(target_turf, animate_time)
-	//if(is_hijacked)
-	var/turf/turf_above = SSmapping.get_turf_above(target_turf)
-	ripples += new shuttle_shadow(turf_above, animate_time)
+	//if(is_hijacked) // TODO: Is hijacked different?
+	var/turf/turf_below = SSmapping.get_turf_below(target_turf)
+	ripples += new shuttle_shadow(turf_below, animate_time)
 	//else
 		//var/turf/turf_below = SSmapping.get_turf_below(target_turf)
 		//ripples += new shuttle_shadow(turf_below, animate_time)
@@ -937,23 +1095,22 @@
 /obj/docking_port/mobile/marine_dropship/multiz/remove_ripples()
 	QDEL_LIST(ripples)
 
-/obj/docking_port/mobile/proc/ripple_area(obj/docking_port/stationary/S1)
-	if(!S1)
+/obj/docking_port/mobile/proc/ripple_area(obj/docking_port/stationary/our_dock)
+	if(!our_dock)
 		return list()
-	var/list/L0 = return_ordered_turfs(x, y, z, dir)
-	var/list/L1 = return_ordered_turfs(S1.x, S1.y, S1.z, S1.dir)
+
+	var/list/shuttle_turfs = return_ordered_turfs(x, y, z, dir)
+	var/list/dock_lower_turfs = return_ordered_turfs(our_dock.x, our_dock.y, our_dock.z, our_dock.dir)
 
 	var/list/ripple_turfs = list()
-
-	for(var/i in 1 to length(L0))
-		var/turf/T0 = L0[i]
-		var/turf/T1 = L1[i]
-		if(!T0 || !T1)
+	for(var/i in 1 to length(shuttle_turfs))
+		var/turf/shuttle_turf = shuttle_turfs[i]
+		var/turf/dock_turf = dock_lower_turfs[i]
+		if(!shuttle_turf || !dock_turf)
 			continue  // out of bounds
-		if(!istype(T0.loc, area_type) || istype(T0.loc, /area/shuttle/transit))
+		if(!istype(shuttle_turf.loc, area_type) || istype(shuttle_turf.loc, /area/shuttle/transit))
 			continue  // not part of the shuttle
-		ripple_turfs += T1
-
+		ripple_turfs += dock_turf
 	return ripple_turfs
 
 /obj/docking_port/mobile/proc/dock_id(id)

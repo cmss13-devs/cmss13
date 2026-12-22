@@ -28,8 +28,19 @@
 		The bitflag contains the data for what inhabitants of that coordinate should be moved to the new location
 		The bitflags can be found in __DEFINES/shuttles.dm
 	*/
-	var/list/old_turfs = return_ordered_turfs(x, y, z, dir)
-	var/list/new_turfs = return_ordered_turfs(new_dock.x, new_dock.y, new_dock.z, new_dock.dir)
+	var/list/old_turfs
+	var/list/new_turfs
+	if(multiz_ship)
+		var/turf/turf_above_dock = SSmapping.get_turf_above(new_dock.loc)
+		old_turfs = return_ordered_turfs(x, y, z, dir, TRUE)
+		new_turfs = return_ordered_turfs(turf_above_dock.x, turf_above_dock.y, turf_above_dock.z, new_dock.dir, TRUE)
+		//var/turf/turf_below_ship = SSmapping.get_turf_below(loc)
+		//if(turf_below_ship) // Presently there is no need to move the lower turfs
+			//old_turfs += return_ordered_turfs(x, y, turf_below_ship.z, dir, FALSE)
+			//new_turfs += return_ordered_turfs(new_dock.x, new_dock.y, new_dock.z, new_dock.dir, FALSE)
+	else
+		old_turfs = return_ordered_turfs(x, y, z, dir, FALSE)
+		new_turfs = return_ordered_turfs(new_dock.x, new_dock.y, new_dock.z, new_dock.dir, FALSE)
 	CHECK_TICK
 	/**************************************************************************************************************/
 

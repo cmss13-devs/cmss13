@@ -601,6 +601,12 @@
 	var/datum/door_controller/single/linked_single_controller
 	var/direction
 
+/obj/structure/machinery/door_control/side_hatch/Destroy()
+	linked_hatch = null
+	linked_dropship = null
+	linked_single_controller = null
+	return ..()
+
 /obj/structure/machinery/door_control/side_hatch/omaha_hatch_left
 	name = "Port Hatch Access"
 	id = "port_door"
@@ -627,18 +633,18 @@
 	dir = EAST
 	direction = "starboard"
 
-/obj/structure/machinery/door_control/side_hatch/beforeShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
-	. = ..()
-	if(!linked_single_controller)
-		for(var/direction in linked_dropship.door_control.door_controllers)
-			var/datum/door_controller/single/controller = linked_dropship.door_control.door_controllers[direction]
-			if(direction == src.direction)
-				linked_single_controller = controller
-	if(!linked_hatch)
-		for(var/obj/structure/machinery/door/airlock/hatch/side_hatch/target_hatch in range(1, src.loc))
-			if(target_hatch.id == id)
-				linked_hatch = target_hatch
-				break
+/obj/structure/machinery/door_control/side_hatch/proc/link_dropship(obj/docking_port/mobile/marine_dropship/dropship, list/obj_shuttle_contents)
+	linked_dropship = dropship
+
+	for(var/direction in linked_dropship.door_control.door_controllers)
+		var/datum/door_controller/single/controller = linked_dropship.door_control.door_controllers[direction]
+		if(direction == src.direction)
+			linked_single_controller = controller
+
+	for(var/obj/structure/machinery/door/airlock/hatch/side_hatch/target_hatch in range(1, loc))
+		if(target_hatch.id == id)
+			linked_hatch = target_hatch
+			break
 
 /obj/structure/machinery/door_control/side_hatch/attack_hand(mob/living/user)
 	add_fingerprint(user)
@@ -805,7 +811,7 @@
 		var/turf/lower_turf = SSmapping.get_turf_below(cabin_turf)
 		clear_ramp_warning(ramp_part)
 		QDEL_NULL(ramp_part.linked_deployable)
-		if(ramp_part.mode == "fifth")
+		if(ramp_part.mode == SHUTTLE_RAMP_FIFTH)
 			lower_turf.ScrapeAway()
 		else
 			cabin_turf = cabin_turf.ScrapeAway()
@@ -904,7 +910,7 @@
 			ramp_part.cached_icon = cabin_turf.icon
 			ramp_part.cached_icon_state = "[cabin_turf.icon_state]-low"
 
-		if(ramp_part.mode == "fifth")
+		if(ramp_part.mode == SHUTTLE_RAMP_FIFTH)
 			move_ramp_riders(lower_turf, cabin_turf)
 			var/list/preserved_baseturfs = list()
 			preserved_baseturfs.Add(lower_turf.baseturfs)
@@ -914,7 +920,7 @@
 		else
 			if(istype(lower_turf, /turf/open/space/transit) || istype(lower_turf, /turf/open_space))
 				lower_turf = lower_turf.place_on_top(/turf/open/shuttle/dropship/ramp_support)
-				if(ramp_part.mode == "first")
+				if(ramp_part.mode == SHUTTLE_RAMP_FIRST)
 					lower_turf.icon = cabin_turf.icon
 					lower_turf.icon_state = cabin_turf.icon_state
 			if(ramp_part.deployable2)
@@ -936,30 +942,29 @@
 			ramp_part.linked_deployable.icon = ramp_part.cached_icon
 			ramp_part.linked_deployable.icon_state = ramp_part.cached_icon_state
 
-/obj/structure/machinery/door_control/shuttle_ramp/beforeShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
-	. = ..()
-	if(!length(first_ramps))
-		for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part in linked_dropship.obj_shuttle_contents)
-			switch(ramp_part.mode)
-				if("first")
-					first_ramps += ramp_part
-				if("second")
-					second_ramps += ramp_part
-				if("third")
-					third_ramps += ramp_part
-				if("fourth")
-					fourth_ramps += ramp_part
-				if("fifth")
-					fifth_ramps += ramp_part
+/obj/structure/machinery/door_control/shuttle_ramp/proc/link_dropship(obj/docking_port/mobile/marine_dropship/dropship, list/obj_shuttle_contents)
+	linked_dropship = dropship
 
-	if(!linked_single_controller)
-		linked_single_controller = linked_dropship.door_control.door_controllers[direction]
-	if(!linked_shadow)
-		linked_shadow = locate(/obj/effect/drosphip_ramp_shadow) in linked_dropship.obj_shuttle_contents
-	if(!length(linked_railings))
-		for(var/obj/structure/machinery/door/poddoor/railing/railing in linked_dropship.obj_shuttle_contents)
-			if(railing.id == dropship_id)
-				linked_railings += railing
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part in obj_shuttle_contents)
+		switch(ramp_part.mode)
+			if(SHUTTLE_RAMP_FIRST)
+				first_ramps += ramp_part
+			if(SHUTTLE_RAMP_SECOND)
+				second_ramps += ramp_part
+			if(SHUTTLE_RAMP_THIRD)
+				third_ramps += ramp_part
+			if(SHUTTLE_RAMP_FOURTH)
+				fourth_ramps += ramp_part
+			if(SHUTTLE_RAMP_FIFTH)
+				fifth_ramps += ramp_part
+
+	for(var/obj/structure/machinery/door/poddoor/railing/railing in obj_shuttle_contents)
+		if(railing.id == dropship_id)
+			linked_railings += railing
+
+	linked_single_controller = linked_dropship.door_control.door_controllers[direction]
+
+	linked_shadow = locate(/obj/effect/drosphip_ramp_shadow) in obj_shuttle_contents
 
 /obj/structure/machinery/door_control/shuttle_ramp/attackby(obj/item/item, mob/user)
 	if(HAS_TRAIT(item, TRAIT_TOOL_MULTITOOL))
@@ -1015,6 +1020,12 @@
 	var/datum/door_controller/single/linked_single_controller
 	var/direction = "aft"
 	var/broken = FALSE
+
+/obj/structure/machinery/door_control/dropship_ramp_dummy/Destroy()
+	linked_dropship = null
+	linked_ramp_control = null
+	linked_single_controller = null
+	return ..()
 
 /obj/structure/machinery/door_control/dropship_ramp_dummy/omaha_aft
 	name = "Ramp Access"

@@ -199,9 +199,9 @@
 	var/left = marine_dropship.x - marine_dropship.dwidth - 2
 	var/right = marine_dropship.x + marine_dropship.dwidth + 2
 	var/z = marine_dropship.z
-	if(marine_dropship.multiz_ship)
-		var/turf/landing_surface = SSmapping.get_turf_below(get_turf(marine_dropship))
-		z = landing_surface.z
+	//if(marine_dropship.multiz_ship)
+		//var/turf/landing_surface = SSmapping.get_turf_below(get_turf(marine_dropship))
+		//z = landing_surface.z
 
 	var/dropship_type = marine_dropship.type
 

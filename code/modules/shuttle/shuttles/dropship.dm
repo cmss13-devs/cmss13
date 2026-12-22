@@ -295,7 +295,6 @@
 
 /obj/docking_port/mobile/marine_dropship/multiz
 	multiz_ship = TRUE
-	use_ripples = FALSE
 	var/shuttle_shadow
 
 /obj/docking_port/mobile/marine_dropship/multiz/omaha
@@ -307,7 +306,6 @@
 	height = 24
 	dwidth = 8
 	dheight = 12
-	zdepth = 1
 	shuttle_shadow = /obj/effect/abstract/ripple/shadow/dropship_shadow/omaha
 	cas_shadow_icon_state = "mohawk_shadow"
 
@@ -331,7 +329,6 @@
 	height = 24
 	dwidth = 8
 	dheight = 12
-	zdepth = 1
 	shuttle_shadow = /obj/effect/abstract/ripple/shadow/dropship_shadow/midway
 	cas_shadow_icon_state = "mohawk_shadow"
 
@@ -591,11 +588,10 @@
 	auto_open = TRUE
 
 /obj/docking_port/stationary/marine_dropship/multiz
-	width = 17
-	height = 24
-	dwidth = 8
-	dheight = 12
-	multiz_ship = TRUE
+	width_upper = 17
+	height_upper = 24
+	dwidth_upper = 8
+	dheight_upper = 12
 	auto_open = TRUE
 
 /obj/docking_port/stationary/marine_dropship/multiz/lz1
@@ -670,7 +666,10 @@
 		dwidth = ds.dwidth
 		height = ds.height
 		width = ds.width
-		zdepth = ds.zdepth
+		dheight_upper = ds.dheight_upper
+		dwidth_upper = ds.dwidth_upper
+		height_upper = ds.height_upper
+		width_upper = ds.width_upper
 		ds.hijack.crash_landing()
 
 /obj/docking_port/stationary/marine_dropship/crash_site/on_arrival(obj/docking_port/mobile/arriving_shuttle)

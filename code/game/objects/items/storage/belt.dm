@@ -104,6 +104,8 @@
 	bypass_w_limit = list(
 		/obj/item/tool/shovel/etool,
 		/obj/item/device/lightreplacer,
+		/obj/item/stack/sheet,
+		/obj/item/stack/sandbags_empty,
 	)
 	storage_slots = 12
 
@@ -2936,6 +2938,7 @@
 	bypass_w_limit = list(
 		/obj/item/tool/shovel/etool,
 		/obj/item/device/lightreplacer,
+
 	)
 	holster_slots = list(
 		"1" = list(

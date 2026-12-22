@@ -6,11 +6,6 @@
 	if(!istype(grill))
 		return
 
-	if(!on)
-		if(grill.stored_wood <= 0)
-			to_chat(user, SPAN_NOTICE("There is no wood in the grill. Insert some planks first."))
-			return
-
 	return ..()
 
 /obj/effect/grill_hopper
@@ -33,9 +28,6 @@
 		/obj/item/reagent_container/cooking/grill_grate,
 	)
 
-	var/stored_wood = 0
-	var/wood_maximum = 30
-	var/wood_consumption_rate = 0.025
 	var/obj/effect/grill_hopper/hopper_overlay
 
 /obj/structure/machinery/cooking/grill/Initialize(mapload)
@@ -54,19 +46,7 @@
 
 /obj/structure/machinery/cooking/grill/get_examine_text(mob/user)
 	. = ..()
-	. += SPAN_NOTICE("It contains [round(stored_wood, 0.01)]/[wood_maximum] units of charcoal.")
 	. += SPAN_NOTICE("<b>Ctrl-Click</b> on a surface to set its timer, temperature, and toggle it on or off.")
-
-/obj/structure/machinery/cooking/grill/process()
-	. = ..()
-
-	for(var/datum/cooking_surface/surface in surfaces)
-		if(surface.on)
-			if(!stored_wood)
-				SEND_SIGNAL(surface.container, COMSIG_COOK_GRILL_NO_FUEL)
-				surface.turn_off()
-			else
-				stored_wood = max(0, stored_wood - wood_consumption_rate)
 
 #define ICON_SPLIT_X 16
 
@@ -79,23 +59,6 @@
 		return 2
 
 #undef ICON_SPLIT_X
-
-/obj/structure/machinery/cooking/grill/attackby(obj/item/used, mob/living/user, list/modifiers)
-	if(istype(used, /obj/item/stack/sheet/wood))
-		var/obj/item/stack/sheet/wood/stack = used
-		var/used_sheets = min(stack.get_amount(), (wood_maximum - stored_wood))
-		if(!used_sheets)
-			to_chat(user, SPAN_NOTICE("The grill's hopper is full."))
-			return
-		to_chat(user, SPAN_NOTICE("You add [used_sheets] wood plank\s into [src]'s hopper."))
-		if(!stack.use(used_sheets))
-			qdel(stack)	// Protects against weirdness
-		stored_wood += used_sheets
-
-		flick("wood_load", hopper_overlay)
-		return
-
-	return ..()
 
 /obj/structure/machinery/cooking/grill/attack_hand(mob/user, params)
 	var/input = clickpos_to_surface(params)

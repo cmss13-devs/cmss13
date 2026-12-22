@@ -155,14 +155,14 @@ XENO_ABILITY_STATS(onclick_reflective_shield, datum/action/xeno_action/onclick/r
 	var/base_damage = 15
 	var/damage_variance = 5
 	var/stamina_damage = 50
-	var/slowing_amount = 2
+	var/slowing_amount = 2 SECONDS
 
 XENO_ABILITY_STATS(bludgeon, datum/action/xeno_action/activable/bludgeon)
 	return list(
 		XENO_STAT_BRUTE(base_damage, "Base brute damage"),
 		XENO_STAT_BRUTE(damage_variance, "Damage variance"),
 		XENO_STAT_BURN(stamina_damage, "Stamina damage"), // close enough
-		XENO_STAT_CONTROL_DURATION(slowing_amount SECONDS, "Slowdown"),
+		XENO_STAT_CONTROL_DURATION(slowing_amount, "Slowdown"),
 	)
 
 /datum/action/xeno_action/activable/fling/bash

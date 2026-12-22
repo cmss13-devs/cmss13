@@ -172,6 +172,7 @@
 
 				if(ishuman_strict(target))
 					target.apply_effect(slowing_amount, SLOW)
+					new /datum/effects/xeno_slow(target, xeno, ttl = slowing_amount)
 					target.apply_stamina_damage(stamina_damage, limb_to_target, ARMOR_ENERGY) // what the fuck
 
 			target.apply_armoured_damage(get_xeno_damage_slash(target, damage), ARMOR_MELEE, BRUTE, limb_to_target ? limb_to_target.name : "chest")

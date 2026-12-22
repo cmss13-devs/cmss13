@@ -745,6 +745,27 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 
 
 
+/// Pass maintained_by for indefinite actions like lasing
+/proc/show_busy_indicator(atom/movable/holder, busy_type, duration, datum/maintained_by)
+	var/image/indicator = get_busy_icon(busy_type)
+	if(!indicator)
+		return
+
+	switch(busy_type)
+		if(BUSY_ICON_GENERIC, BUSY_ICON_BUILD, BUSY_ICON_FRIENDLY, BUSY_ICON_HOSTILE)
+			var/obj/effect/overlay/busy_ring/ring = new(null, indicator, duration, maintained_by)
+			holder.vis_contents += ring
+			return ring
+
+	holder.overlays += indicator
+	return indicator
+
+/proc/hide_busy_indicator(atom/movable/holder, datum/indicator)
+	if(istype(indicator, /obj/effect/overlay/busy_ring))
+		qdel(indicator)
+	else if(holder && indicator)
+		holder.overlays -= indicator
+
 /*
  * do_after handles timed actions
  * The flags indicate which actions from the user and a target (if there is a target) interrupt a given action.
@@ -754,11 +775,16 @@ GLOBAL_DATUM(action_purple_power_up, /image)
  * numticks: If a value is given, denotes how often the timed action checks for interrupting actions. By default, there are 5 checks every delay/5 deciseconds.
  * Note: 'delay' should be divisible by numticks in order for the timing to work as intended. numticks should also be a whole number.
  */
-/proc/do_after(mob/user, delay, user_flags = INTERRUPT_ALL, show_busy_icon, atom/movable/target, target_flags = INTERRUPT_MOVED, show_target_icon, max_dist = 1, status_effect = null, \
+/proc/do_after(mob/living/busy_user, delay, user_flags = INTERRUPT_ALL, show_busy_icon, atom/movable/target, target_flags = INTERRUPT_MOVED, show_target_icon, max_dist = 1, status_effect = null, \
 		show_remaining_time = FALSE, numticks = DA_DEFAULT_NUM_TICKS) // These args should primarily be named args, since you only modify them in niche situations
-	if(!istype(user) || delay < 0)
+	// Only living mobs can perform timed actions.
+	if(!istype(busy_user) || delay < 0)
 		return FALSE
 
+	// This should never exist HERE, get it outta here
+	REMOVE_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER, null)
+
+	SEND_SIGNAL(busy_user, COMSIG_LIVING_PRE_DOAFTER, delay)
 	if(delay == 0) // Nothing to wait for, so action passes
 		return TRUE
 
@@ -767,28 +793,21 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 	if(istype(target))
 		has_target = TRUE
 
-	// Only living mobs can perform timed actions.
-	var/mob/living/busy_user = user
-	if(!istype(busy_user))
-		return FALSE
-
 	// This var will only be used for checks that require target to be living.
 	var/mob/living/T = target
 	var/target_is_mob = FALSE
 	if(has_target && istype(T))
 		target_is_mob = TRUE
 
-	var/image/busy_icon
+	var/delayfraction = ceil(delay/numticks)
+	var/expected_total_time = delayfraction*numticks
+	var/datum/busy_icon
 	if(show_busy_icon)
-		busy_icon = get_busy_icon(show_busy_icon)
-		if(busy_icon)
-			busy_user.overlays += busy_icon
+		busy_icon = show_busy_indicator(busy_user, show_busy_icon, expected_total_time)
 
-	var/image/target_icon
-	if(show_target_icon) //putting a busy overlay on top of the target
-		target_icon = get_busy_icon(show_target_icon)
-		if(target_icon)
-			target.overlays += target_icon
+	var/datum/target_icon
+	if(has_target && show_target_icon)
+		target_icon = show_busy_indicator(target, show_target_icon, expected_total_time)
 
 	if(user_flags & BEHAVIOR_IMMOBILE)
 		busy_user.status_flags |= IMMOBILE_ACTION
@@ -806,7 +825,6 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 
 	var/cur_user_zone_sel = busy_user.zone_selected
 	var/cur_target_zone_sel
-	var/delayfraction = ceil(delay/numticks)
 	var/user_orig_loc = busy_user.loc
 	var/user_orig_turf = get_turf(busy_user)
 	var/target_orig_loc
@@ -818,7 +836,6 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 	var/obj/target_holding
 	var/cur_user_lying = busy_user.body_position
 	var/cur_target_lying
-	var/expected_total_time = delayfraction*numticks
 	var/time_remaining = expected_total_time
 
 	if(has_target && istype(T))
@@ -834,6 +851,10 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 			. = FALSE
 			break
 		if(has_target && (QDELETED(target) || !istype(target))) // Checks if the target exists and is not destroyed
+			. = FALSE
+			break
+		if(HAS_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER))
+			REMOVE_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER, null)
 			. = FALSE
 			break
 		if(user_flags & INTERRUPT_DIFF_LOC && busy_user.loc != user_orig_loc || \
@@ -937,10 +958,10 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 			. = FALSE
 			break
 
-	if(busy_user && busy_icon)
-		busy_user.overlays -= busy_icon
-	if(target && target_icon)
-		target.overlays -= target_icon
+	if(busy_icon)
+		hide_busy_indicator(busy_user, busy_icon)
+	if(target_icon)
+		hide_busy_indicator(target, target_icon)
 
 	busy_user.action_busy--
 	busy_user.resisting = FALSE
@@ -1291,11 +1312,12 @@ GLOBAL_LIST_INIT(WALLITEMS, list(
  * * start_atom - starting point of the line
  * * end_atom - ending point of the line
  * * include_start_atom - when truthy includes start_atom in the list, default TRUE
+ * * z_level_transitions - prevent diagonal avoidance of obstacles, only needed for actual object traversal, default FALSE
  *
  * Returns:
  * list - turfs from start_atom (in/exclusive) to end_atom (inclusive)
  */
-/proc/get_line(atom/start_atom, atom/end_atom, include_start_atom = TRUE)
+/proc/get_line(atom/start_atom, atom/end_atom, include_start_atom = TRUE, z_level_transitions = FALSE)
 	var/turf/start_turf = get_turf(start_atom)
 	var/turf/end_turf = get_turf(end_atom)
 	var/turf/end_turf_fall = end_turf //in case we are going cross fake z levels we store here the end tile to fall to
@@ -1335,6 +1357,51 @@ GLOBAL_LIST_INIT(WALLITEMS, list(
 		line += locate(x, y, start_z)
 
 	line += end_turf_fall
+
+	if(!reservation && z_level_transitions)
+		var/list/mutli_z_cross_points = list()
+		if(start_turf.z == end_turf.z)
+			return line
+		if(!SSmapping.same_z_map(start_atom.z, end_turf.z))
+			line.Cut()
+			line = list(start_turf) //We're trying to throw things accross maps somehow. Let's not.
+			return line
+
+		//Throwing accross Z levels on the same map. Fill in the vertical swapping over points so we're not diagnonally avoiding obstacle turfs.
+		var/turf/comparing_turf = start_turf
+		var/path_position = 0
+		if(length(line) > 1)
+			for(var/turf/turf_cross_point in line)
+				path_position++
+				if(comparing_turf.z == turf_cross_point.z)
+					comparing_turf = turf_cross_point
+					continue
+				else
+					mutli_z_cross_points += turf_cross_point
+					mutli_z_cross_points[turf_cross_point] = path_position
+					comparing_turf = turf_cross_point
+		else
+			path_position++ //Only one position in line and it's immediately into another Z.
+			mutli_z_cross_points += line[1]
+			mutli_z_cross_points[line[1]] = path_position
+
+		var/offset = SSmapping.level_trait(start_turf.z, ZTRAIT_UP)
+		var/turf/first_cross_point = mutli_z_cross_points[1]
+		if(first_cross_point.z != start_turf.z + offset)
+			offset = 0 // We only need to offset if we're entering from a lower Z.
+
+		for(var/turf/crossing_point in mutli_z_cross_points)
+			var/turf/switching_cross_point
+			switching_cross_point = locate(crossing_point.x, crossing_point.y, start_turf.z + offset)
+			if(offset > 0) //If we're ending up with multiple cross points, we're throwing across multiple Zs - This is probably only going to happen for throwing down, but just incase.
+				offset = offset + SSmapping.level_trait(switching_cross_point.z, ZTRAIT_UP)
+			else //So we need to adjust the offset for the next cross point.
+				offset = offset + SSmapping.level_trait(switching_cross_point.z, ZTRAIT_DOWN)
+			line.Insert(mutli_z_cross_points[crossing_point], switching_cross_point)
+
+			if(!istype(switching_cross_point, /turf/open_space))
+				line.Cut(max(1, mutli_z_cross_points[crossing_point] + 1), length(line) + 1) //Hit a non open_space turf. Shouldn't go through anything else. Stop here.
+				break
 
 	return line
 
@@ -1814,3 +1881,27 @@ GLOBAL_LIST_INIT(duplicate_forbidden_vars,list(
 		return TRUE
 	else
 		return FALSE
+
+/datum/matching_paths
+	var/datum/highest_matching
+	var/list/datum/matching
+
+/datum/matching_paths/New()
+	. = ..()
+	highest_matching = null
+	matching = list()
+
+/proc/get_matching_paths(datum/to_check, list/typepaths)
+	RETURN_TYPE(/datum/matching_paths)
+	var/datum/matching_paths/matching_paths = new /datum/matching_paths
+	ASSERT(matching_paths.highest_matching == null, "matching_paths.highest_matching should be null on creation")
+	ASSERT(!isnull(matching_paths.matching), "matching_paths.matching should be a list on creation")
+	ASSERT(length(matching_paths.matching) == 0, "matching_paths.matching should be empty on creation")
+	for (var/path in typepaths)
+		if (ispath(path) && istype(to_check, path))
+			// to_check is going to be of type `path` and `highest_matching`, so check whether
+			// `highest_matching` is a parent of `path` (lower in the type tree)
+			if (isnull(matching_paths.highest_matching) || !ispath(matching_paths.highest_matching, path))
+				matching_paths.highest_matching = path
+			matching_paths.matching += path
+	return matching_paths

@@ -374,24 +374,24 @@
 		return FALSE
 	return ..()
 
-/mob/living/simple_animal/attackby(obj/item/O as obj, mob/user as mob)  //Marker -Agouri
-	if(istype(O, /obj/item/stack/medical))
+/mob/living/simple_animal/attackby(obj/item/interacting_object as obj, mob/user as mob)  //Marker -Agouri
+	if(istype(interacting_object, /obj/item/stack/medical))
 
 		if(stat != DEAD)
-			var/obj/item/stack/medical/MED = O
+			var/obj/item/stack/medical/MED = interacting_object
 			if(health < maxHealth)
 				if(MED.get_amount() >= 1)
 					apply_damage(-12, BRUTE)
 					MED.use(1)
-					for(var/mob/M as anything in viewers(src, null))
-						if ((M.client && !( M.blinded )))
-							M.show_message(SPAN_NOTICE("[user] applies [MED] on [src]"), SHOW_MESSAGE_VISIBLE)
+					for(var/mob/viewer as anything in viewers(src, null))
+						if ((viewer.client && !(viewer.blinded)))
+							viewer.show_message(SPAN_NOTICE("[user] applies [MED] on [src]."), SHOW_MESSAGE_VISIBLE)
 					return
 		else
 			to_chat(user, SPAN_NOTICE("[src] is dead, medical items won't bring it back to life."))
 			return
 	if(meat_type && (stat == DEAD)) //if the animal has a meat, and if it is dead.
-		if(istype(O, /obj/item/tool/kitchen/knife) || istype(O, /obj/item/tool/kitchen/knife/butcher))
+		if(istype(interacting_object, /obj/item/tool/kitchen/knife) || istype(interacting_object, /obj/item/tool/kitchen/knife/butcher))
 			new meat_type (get_turf(src))
 			if(prob(95))
 				qdel(src)
@@ -418,7 +418,6 @@
 		return
 
 	apply_damage(severity, BRUTE, enviro=enviro)
-	updatehealth()
 
 	var/knock_value = min( round( severity*0.1 ,1) ,10)
 	if(knock_value > 0)

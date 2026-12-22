@@ -16,6 +16,7 @@
 	unacidable = TRUE   //NOPE.jpg
 	needs_power = FALSE
 	idle_power_usage = 1000
+	tacmap_icon = "sensor_tower"
 	is_on = FALSE  //Is this damn thing on or what?
 	var/buildstate = SENSORTOWER_BUILDSTATE_BLOWTORCH //What state of building it are we on, 0-3, 1 is "broken", the default
 	var/fail_rate = 15 //% chance of failure each fail_tick check
@@ -25,58 +26,44 @@
 
 	/// weakrefs of xenos temporarily added to the marine minimap
 	var/list/minimap_added = list()
+	var/base_icon = "sensor_"
 
-/obj/structure/machinery/sensortower/Initialize(mapload, ...)
-	. = ..()
-	SSminimaps.add_marker(src, MINIMAP_FLAG_ALL, image('icons/UI_icons/map_blips.dmi', null, "sensor_tower"))
+/obj/structure/machinery/sensortower/Destroy()
+	remove_xenos_on_sensors(minimap_added)
+	minimap_added = null
+	return ..()
 
 /obj/structure/machinery/sensortower/update_icon()
 	..()
 	if(!buildstate && is_on)
 		desc = "A tower with a lot of delicate sensors made to track weather conditions. This one has been adjusted to track biosignatures. It looks like it is online."
-		icon_state = "sensor_"
+		icon_state = "[base_icon]"
 	else if (!buildstate && !is_on)
 		desc = "A tower with a lot of delicate sensors made to track weather conditions. This one has been adjusted to track biosignatures. It looks like it is offline."
-		icon_state = "sensor_off"
+		icon_state = "[base_icon]off"
 	else if(buildstate == SENSORTOWER_BUILDSTATE_BLOWTORCH)
 		desc = "A tower with a lot of delicate sensors made to track weather conditions. This one has been adjusted to track biosignatures. This one is heavily damaged. Use a blowtorch, wirecutters, then a wrench to repair it."
-		icon_state = "sensor_broken"
+		icon_state = "[base_icon]broken"
 	else if(buildstate == SENSORTOWER_BUILDSTATE_WIRECUTTERS)
 		desc = "A tower with a lot of delicate sensors made to track weather conditions. This one has been adjusted to track biosignatures. This one is heavily damaged. Use wirecutters, then a wrench to repair it."
-		icon_state = "sensor_broken"
+		icon_state = "[base_icon]broken"
 	else if(buildstate == SENSORTOWER_BUILDSTATE_WRENCH)
 		desc = "A tower with a lot of delicate sensors made to track weather conditions. This one has been adjusted to track biosignatures. This one is heavily damaged. Use a wrench to repair it."
-		icon_state = "sensor_broken"
+		icon_state = "[base_icon]broken"
 
 /obj/structure/machinery/sensortower/process()
 	if(!is_on || buildstate || !anchored) //Default logic checking
-		remove_xenos_from_minimap()
+		remove_xenos_on_sensors(minimap_added)
 		return FALSE
 	if(inoperable())
-		remove_xenos_from_minimap()
+		remove_xenos_on_sensors(minimap_added)
 		return FALSE
-	checkfailure()
-	add_xenos_to_minimap()
+	if(checkfailure())
+		return FALSE
+	update_xenos_on_minimap()
 
-/obj/structure/machinery/sensortower/stop_processing()
-	. = ..()
-	remove_xenos_from_minimap()
-
-/obj/structure/machinery/sensortower/proc/remove_xenos_from_minimap()
-	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
-		if(WEAKREF(current_xeno) in minimap_added)
-			SSminimaps.remove_marker(current_xeno)
-			current_xeno.add_minimap_marker()
-			minimap_added -= WEAKREF(current_xeno)
-
-/obj/structure/machinery/sensortower/proc/add_xenos_to_minimap()
-	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
-		if(WEAKREF(current_xeno) in minimap_added)
-			continue
-
-		SSminimaps.remove_marker(current_xeno)
-		current_xeno.add_minimap_marker(MINIMAP_FLAG_USCM|get_minimap_flag_for_faction(current_xeno.hivenumber))
-		minimap_added += WEAKREF(current_xeno)
+/obj/structure/machinery/sensortower/proc/update_xenos_on_minimap()
+	update_xenos_on_sensors(minimap_added)
 
 /obj/structure/machinery/sensortower/proc/checkfailure()
 	cur_tick++
@@ -95,7 +82,8 @@
 		is_on = FALSE
 		update_icon()
 		cur_tick = 0
-		stop_processing()
+		STOP_PROCESSING(SSslowobj, src)
+		remove_xenos_on_sensors(minimap_added)
 		return TRUE
 	return FALSE
 
@@ -129,13 +117,13 @@
 		cur_tick = 0
 		update_icon()
 		STOP_PROCESSING(SSslowobj, src)
-		remove_xenos_from_minimap()
+		remove_xenos_on_sensors(minimap_added)
 		return TRUE
 	visible_message("[icon2html(src, viewers(src))] [SPAN_WARNING("<b>\The [src]</b> lights up as [usr] turns the power on.")]")
 	is_on = TRUE
 	cur_tick = 0
 	update_icon()
-	add_xenos_to_minimap()
+	update_xenos_on_minimap()
 	START_PROCESSING(SSslowobj, src)
 	return TRUE
 
@@ -229,7 +217,8 @@
 		if(is_on)
 			is_on = FALSE
 			cur_tick = 0
-			stop_processing()
+			STOP_PROCESSING(SSslowobj, src)
+			remove_xenos_on_sensors(minimap_added)
 		update_icon()
 		msg_admin_niche("[key_name(M)] has destroyed the sensor tower.")
 		M.visible_message(SPAN_DANGER("[M] pulls apart \the [src]'s panels and breaks all its internal wiring and tubing!"),
@@ -259,8 +248,19 @@ Higher severity explosion will damage the sensor tower more
 	if(is_on)
 		is_on = FALSE
 		cur_tick = 0
-		stop_processing()
+		STOP_PROCESSING(SSslowobj, src)
+		remove_xenos_on_sensors(minimap_added)
 	update_icon()
+
+/obj/structure/machinery/sensortower/short_range
+	desc = "This tower does not look that powerful, it detects only in a short range."
+	icon_state = "sensors_tower_small_broken"
+	var/sensor_radius = 30
+	base_icon = "sensors_tower_small_"
+	tacmap_icon = "sensor_tower_small"
+
+/obj/structure/machinery/sensortower/short_range/update_xenos_on_minimap()
+	update_xenos_on_sensors_within(minimap_added, sensor_radius)
 
 #undef SENSORTOWER_BUILDSTATE_WORKING
 #undef SENSORTOWER_BUILDSTATE_WRENCH

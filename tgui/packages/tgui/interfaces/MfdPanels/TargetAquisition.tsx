@@ -3,25 +3,26 @@ import { useState } from 'react';
 import { useBackend, useSharedState } from 'tgui/backend';
 import { Box, Icon, Stack } from 'tgui/components';
 
+import type { DropshipEquipment } from '../DropshipWeaponsConsole';
 import { MfdPanel, type MfdProps } from './MultifunctionDisplay';
-import {
-  mfdState,
-  useFiremissionXOffsetValue,
-  useFiremissionYOffsetValue,
-  useLazeTarget,
-} from './stateManagers';
+import { mfdState, useLazeTarget } from './stateManagers';
 import type {
   CasFiremission,
   EquipmentContext,
   FiremissionContext,
   TargetContext,
 } from './types';
+import {
+  FiremissionState,
+  getRoofProtection,
+  getWeaponCooldownSeconds,
+} from './weaponConsoleData';
 
-const directionLookup = new Map<string, number>();
-directionLookup['SOUTH'] = 2;
-directionLookup['NORTH'] = 1;
-directionLookup['WEST'] = 8;
-directionLookup['EAST'] = 4;
+export const directionLookup = new Map<string, number>();
+directionLookup.set('SOUTH', 2);
+directionLookup.set('NORTH', 1);
+directionLookup.set('WEST', 8);
+directionLookup.set('EAST', 4);
 
 const useStrikeMode = () => {
   const [data, set] = useSharedState<string | undefined>(
@@ -34,7 +35,7 @@ const useStrikeMode = () => {
   };
 };
 
-const useStrikeDirection = () => {
+export const useStrikeDirection = () => {
   const [data, set] = useSharedState<string | undefined>(
     'strike-direction',
     undefined,
@@ -94,50 +95,114 @@ const useQuickMode = (panelId: string) => {
   };
 };
 
-export const TargetLines = (props: { readonly panelId: string }) => {
-  const { data } = useBackend<
-    EquipmentContext & FiremissionContext & TargetContext
-  >();
-  const { targetOffset } = useTargetOffset(props.panelId);
-  return (
-    <>
-      {data.targets_data.length > targetOffset && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 210 l 20 0 l 20 -180 l 40 0"
-        />
-      )}
-      {data.targets_data.length > targetOffset + 1 && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 220 l 25 0 l 15 -90 l 40 0"
-        />
-      )}
-      {data.targets_data.length > targetOffset + 2 && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 230 l 20 0 l 20 0 l 40 0"
-        />
-      )}
+const FiremissionCountdownBar = (props: { readonly color: string }) => {
+  const { data } = useBackend<FiremissionContext & { worldtime: number }>();
+  const state = data.firemission_state ?? FiremissionState.Idle;
+  const initiateTime = data.firemission_initiate_time ?? 0;
+  const executionDelay = data.firemission_execution_start ?? 0;
+  const cooldownPeriod = data.firemission_cooldown_period ?? 0;
 
-      {data.targets_data.length > targetOffset + 3 && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 240 l 25 0 l 15 90 l 40 0"
-        />
-      )}
-      {data.targets_data.length > targetOffset + 4 && (
-        <path
-          fillOpacity="0"
-          stroke="#00e94e"
-          d="M 50 250 l 20 0 l 20 180 l 40 0"
-        />
-      )}
-    </>
+  if (state === FiremissionState.Idle || !initiateTime || !executionDelay) {
+    return null;
+  }
+
+  const elapsed = data.worldtime - initiateTime;
+  const isCooldownPhase = state >= FiremissionState.Firing;
+
+  let progress: number;
+  let remainingSec: number;
+  let stateLabel: string;
+  let barColor: string;
+
+  if (!isCooldownPhase) {
+    // Pre fire phase, counting down to firing
+    progress = Math.min(1, Math.max(0, elapsed / executionDelay));
+    remainingSec = Math.max(0, Math.ceil((executionDelay - elapsed) / 10));
+    stateLabel =
+      state === FiremissionState.InTransit ? 'IN TRANSIT' : 'ON TARGET';
+    barColor = progress < 0.75 ? props.color : '#ff4444';
+  } else {
+    // Cooldown phase
+    const cooldownDuration = cooldownPeriod - executionDelay;
+    const cooldownElapsed = elapsed - executionDelay;
+    progress =
+      cooldownDuration > 0
+        ? Math.min(1, Math.max(0, cooldownElapsed / cooldownDuration))
+        : 1;
+    remainingSec = Math.max(0, Math.ceil((cooldownPeriod - elapsed) / 10));
+    stateLabel =
+      state === FiremissionState.Firing
+        ? 'FIRING'
+        : state === FiremissionState.OffTarget
+          ? 'OFF TARGET'
+          : 'COOLDOWN';
+    barColor = '#ffaa00';
+  }
+
+  return (
+    <Stack.Item>
+      <Box mt={1}>
+        <h3 style={{ textAlign: 'center', margin: '0 0 4px 0' }}>
+          {stateLabel} - {remainingSec}s
+        </h3>
+        <Box
+          style={{
+            border: `1px solid ${props.color}`,
+            height: '12px',
+            width: '100%',
+            position: 'relative',
+          }}
+        >
+          <Box
+            style={{
+              background: barColor,
+              height: '100%',
+              width: `${(1 - progress) * 100}%`,
+              transition: 'width 0.1s linear',
+            }}
+          />
+        </Box>
+      </Box>
+    </Stack.Item>
+  );
+};
+
+const targetLinePaths = [
+  'M 50 210 l 20 0 l 20 -180 l 40 0',
+  'M 50 220 l 25 0 l 15 -90 l 40 0',
+  'M 50 230 l 20 0 l 20 0 l 40 0',
+  'M 50 240 l 25 0 l 15 90 l 40 0',
+  'M 50 250 l 20 0 l 20 180 l 40 0',
+];
+
+export const TargetLinePaths = ({
+  count,
+  color = '#00e94e',
+}: {
+  count: number;
+  color?: string;
+}) =>
+  targetLinePaths
+    .slice(0, Math.max(0, count))
+    .map((path) => <path key={path} fill="none" stroke={color} d={path} />);
+
+export const TargetLines = (props: {
+  readonly panelId: string;
+  readonly color?: string;
+}) => {
+  const { data } = useBackend<TargetContext>();
+  const { targetOffset } = useTargetOffset(props.panelId);
+  const color =
+    props.color === 'blue'
+      ? '#5fb3f0'
+      : props.color === 'yellow'
+        ? '#ffff00'
+        : '#00e94e';
+  return (
+    <TargetLinePaths
+      count={data.targets_data.length - targetOffset}
+      color={color}
+    />
   );
 };
 
@@ -155,7 +220,9 @@ const leftButtonGenerator = (
   const { firemissionSelected, setFiremissionSelected } =
     useTargetFiremissionSelect();
   const { weaponSelected, setWeaponSelected } = useWeaponSelectedState();
-  const weapons = data.equipment_data.filter((x) => x.is_weapon);
+  const weapons = data.equipment_data.filter(
+    (x) => x.is_weapon && x.is_interactable,
+  );
   const firemission_mapper = (x: number) => {
     if (x === 0) {
       return {
@@ -171,10 +238,24 @@ const leftButtonGenerator = (
     const firemission =
       data.firemission_data.length > x ? data.firemission_data[x] : undefined;
     return {
-      children: firemission ? <div>FM {x + 1}</div> : undefined,
+      children: firemission ? (
+        <div>
+          {firemission.name.length > 7
+            ? firemission.name.substring(0, 7) + '...'
+            : firemission.name}
+        </div>
+      ) : undefined,
+      borderColor:
+        quickMode &&
+        firemission &&
+        firemissionSelected?.mission_tag === firemission?.mission_tag
+          ? '#ff0000'
+          : undefined,
       onClick: () => {
-        setFiremissionSelected(data.firemission_data[x]);
-        setLeftButtonMode(undefined);
+        if (firemission) {
+          setFiremissionSelected(data.firemission_data[x]);
+          setLeftButtonMode(undefined);
+        }
       },
     };
   };
@@ -193,8 +274,16 @@ const leftButtonGenerator = (
       ];
       return weaponButtons.concat(
         weapons.map((x) => {
+          const hasAmmo = x.ammo !== null && x.ammo !== undefined && x.ammo > 0;
+          const isSelected = weaponSelected === x.eqp_tag;
           return {
-            children: x.shorthand,
+            children: hasAmmo ? x.shorthand : `${x.shorthand} EMPTY`,
+            borderColor: isSelected
+              ? '#ff0000'
+              : hasAmmo
+                ? undefined
+                : '#ff0000',
+            disabled: !hasAmmo,
             onClick: () => {
               setWeaponSelected(x.eqp_tag);
               setStrikeMode('weapon');
@@ -204,10 +293,7 @@ const leftButtonGenerator = (
       );
     }
 
-    const fmButtons = range(
-      0,
-      Math.min(5, data.firemission_data.length + 1),
-    ).map(firemission_mapper);
+    const fmButtons = range(fmOffset, fmOffset + 5).map(firemission_mapper);
     fmButtons[0] = {
       children: 'F-MISS',
       onClick: () => {
@@ -313,38 +399,31 @@ const leftButtonGenerator = (
   return [];
 };
 
+export const getTargetCode = (name: string) => {
+  const [label, , , debugId] = name.split(' ');
+  if (name.includes('debug') && debugId) {
+    return `d-${debugId}`;
+  }
+  const [squad, number] = label.split('-');
+  return squad && number ? `${squad[0]}-${number}` : name;
+};
+
 export const lazeMapper = (offset) => {
   const { act, data } = useBackend<TargetContext>();
-  const { setSelectedTarget } = useLazeTarget();
+  const { selectedTarget, setSelectedTarget } = useLazeTarget();
 
-  const { fmXOffsetValue } = useFiremissionXOffsetValue();
-  const { fmYOffsetValue } = useFiremissionYOffsetValue();
-
-  const target =
-    data.targets_data.length > offset ? data.targets_data[offset] : undefined;
-  const isDebug = target?.target_name.includes('debug');
-
-  const buttomLabel = () => {
-    if (isDebug) {
-      return 'd-' + target?.target_name.split(' ')[3];
-    }
-    const label = target?.target_name.split(' ')[0] ?? '';
-    const squad = label[0] ?? undefined;
-    const number = label.split('-')[1] ?? undefined;
-    return squad !== undefined && number !== undefined
-      ? `${squad}-${number}`
-      : target?.target_name;
-  };
-
+  const target = data.targets_data?.[offset];
   return {
-    children: buttomLabel(),
+    children: target ? getTargetCode(target.target_name) : undefined,
+    borderColor:
+      target && selectedTarget === target.target_tag ? '#ff0000' : undefined,
     onClick: target
       ? () => {
           setSelectedTarget(target.target_tag);
           act('firemission-dual-offset-camera', {
             target_id: target.target_tag,
-            x_offset_value: fmXOffsetValue,
-            y_offset_value: fmYOffsetValue,
+            x_offset_value: data.firemission_x_offset,
+            y_offset_value: data.firemission_y_offset,
           });
         }
       : () => {
@@ -360,28 +439,227 @@ export const getLastTargetName = (data) => {
   if (isDebug) {
     return 'debug ' + target.target_name.split(' ')[3];
   }
-  const label = target?.target_name.split(' ')[0] ?? '';
-  const squad = label[0] ?? undefined;
-  const number = label.split('-')[1] ?? undefined;
+  return target ? getTargetCode(target.target_name) : undefined;
+};
 
-  return squad !== undefined && number !== undefined
-    ? `${squad}-${number}`
-    : target?.target_name;
+const getStrikeReady = ({
+  strikeMode,
+  strikeDirection,
+  selectedTarget,
+  cameraTarget,
+  weapon,
+  firemission,
+  firemissionState,
+  isOnCooldown,
+}: {
+  strikeMode?: string;
+  strikeDirection?: string;
+  selectedTarget?: number;
+  cameraTarget?: number | null;
+  weapon?: DropshipEquipment;
+  firemission?: CasFiremission;
+  firemissionState: FiremissionState;
+  isOnCooldown: boolean;
+}) => {
+  if (selectedTarget === undefined) {
+    return false;
+  }
+  if (strikeMode === 'weapon') {
+    return (
+      cameraTarget === selectedTarget &&
+      (weapon?.ammo ?? 0) > 0 &&
+      !isOnCooldown &&
+      (firemissionState === FiremissionState.Idle ||
+        firemissionState === FiremissionState.Cooldown)
+    );
+  }
+  return (
+    strikeMode === 'firemission' &&
+    strikeDirection !== undefined &&
+    !!firemission?.can_interact &&
+    firemissionState === FiremissionState.Idle
+  );
+};
+
+const getFireButtonState = (
+  strikeMode: string | undefined,
+  isOnCooldown: boolean,
+  isFiremissionActive: boolean,
+  strikeReady: boolean,
+) => {
+  let fireButtonText = 'FIRE';
+  let fireButtonDisabled = false;
+
+  if (strikeMode === 'weapon' && isOnCooldown) {
+    fireButtonText = 'COOLING';
+    fireButtonDisabled = true;
+  } else if (strikeMode === 'firemission' && isFiremissionActive) {
+    fireButtonText = 'ACTIVE';
+    fireButtonDisabled = true;
+  } else if (!strikeReady) {
+    fireButtonDisabled = true;
+  }
+
+  return { fireButtonText, fireButtonDisabled };
+};
+
+// Helper function to handle fire action
+const handleFireAction = (
+  act: ReturnType<typeof useBackend>['act'],
+  strikeMode: string | undefined,
+  fireButtonDisabled: boolean,
+  firemissionSelected: CasFiremission | undefined,
+  strikeDirection: string | undefined,
+  selectedTarget: number | undefined,
+  fmXOffsetValue: number,
+  fmYOffsetValue: number,
+  weaponSelected: number | undefined,
+) => {
+  if (strikeMode === undefined || fireButtonDisabled) {
+    return;
+  }
+  if (strikeMode === 'firemission') {
+    act('firemission-execute', {
+      tag: firemissionSelected?.mission_tag,
+      direction: strikeDirection ? directionLookup.get(strikeDirection) : 0,
+      target_id: selectedTarget,
+      offset_x_value: fmXOffsetValue,
+      offset_y_value: fmYOffsetValue,
+    });
+  }
+  if (strikeMode === 'weapon') {
+    act('fire-weapon', { eqp_tag: weaponSelected });
+  }
+};
+
+type TargetAcquisitionContext = EquipmentContext &
+  FiremissionContext &
+  TargetContext & { worldtime: number };
+
+const TargetStatus = (props: {
+  readonly data: TargetAcquisitionContext;
+  readonly firemissionSelected?: CasFiremission;
+  readonly fmXOffsetValue: number;
+  readonly fmYOffsetValue: number;
+  readonly quickMode: boolean;
+  readonly selectedTarget?: number;
+  readonly strikeConfigLabel?: string;
+  readonly strikeDirection?: string;
+  readonly strikeMode?: string;
+  readonly strikeReady: boolean;
+  readonly themeColor: string;
+}) => {
+  const {
+    data,
+    firemissionSelected,
+    fmXOffsetValue,
+    fmYOffsetValue,
+    quickMode,
+    selectedTarget,
+    strikeConfigLabel,
+    strikeDirection,
+    strikeMode,
+    strikeReady,
+    themeColor,
+  } = props;
+  const roof = getRoofProtection(data.offset_ceiling_protection_tier);
+
+  return (
+    <Stack vertical align="center">
+      <Stack.Item height="50px">
+        <svg width="500px" height="50px" overflow="visible">
+          <path
+            stroke={themeColor}
+            strokeWidth="1"
+            fillOpacity="0"
+            d="M -1 0 l 50 50 l 392 0 l 50 -50"
+          />
+        </svg>
+      </Stack.Item>
+      <Stack.Item>
+        <h1>Target Acquisition</h1>
+      </Stack.Item>
+      <Stack.Item>
+        <h3>Strike mode: {strikeMode?.toUpperCase() ?? 'NONE'}</h3>
+      </Stack.Item>
+      <Stack.Item>
+        <h3>Strike configuration {strikeConfigLabel}</h3>
+      </Stack.Item>
+      {firemissionSelected !== undefined && (
+        <Stack.Item>
+          <h3>
+            Firemission Length: {firemissionSelected.mission_length ?? 'N/A'}
+          </h3>
+        </Stack.Item>
+      )}
+      <Stack.Item className="TargetText">
+        <h3>
+          Target selected:{' '}
+          {data.targets_data.find(
+            (target) => target.target_tag === selectedTarget,
+          )?.target_name ?? 'NONE'}
+        </h3>
+      </Stack.Item>
+      <Stack.Item>
+        <h3>Target mode: {quickMode ? 'QUICK' : 'STANDARD'}</h3>
+      </Stack.Item>
+      <Stack.Item>
+        <h3>Attack Vector {strikeDirection ?? 'NONE'}</h3>
+      </Stack.Item>
+      <Stack.Item>
+        <h3>
+          Offset {fmXOffsetValue},{fmYOffsetValue}
+        </h3>
+      </Stack.Item>
+      <Stack.Item>
+        <h3>
+          Roof Protection:{' '}
+          <strong style={{ color: roof.color }}>{roof.label}</strong>
+        </h3>
+      </Stack.Item>
+      <Stack.Item>
+        <h3>Guidance computer {strikeReady ? 'READY' : 'INCOMPLETE'}</h3>
+      </Stack.Item>
+      <FiremissionCountdownBar color={themeColor} />
+    </Stack>
+  );
 };
 
 export const TargetAquisitionMfdPanel = (props: MfdProps) => {
   const { panelStateId } = props;
 
-  const { act, data } = useBackend<
-    EquipmentContext & FiremissionContext & TargetContext
-  >();
+  const getColorHex = (color?: string) => {
+    switch (color) {
+      case 'blue':
+        return '#5fb3f0';
+      case 'yellow':
+        return '#ffff00';
+      case 'green':
+        return '#00e94e';
+      default:
+        return '#00e94e';
+    }
+  };
+
+  const themeColor = getColorHex(props.color);
+
+  const { act, data } = useBackend<TargetAcquisitionContext>();
 
   const { setPanelState } = mfdState(panelStateId);
-  const { selectedTarget, setSelectedTarget } = useLazeTarget();
+  const { selectedTarget: selectedTargetId } = useLazeTarget();
+  const selectedTarget = data.targets_data?.some(
+    (target) => target.target_tag === selectedTargetId,
+  )
+    ? selectedTargetId
+    : undefined;
   const { strikeMode, setStrikeMode } = useStrikeMode();
   const { strikeDirection, setStrikeDirection } = useStrikeDirection();
   const { weaponSelected } = useWeaponSelectedState();
-  const { firemissionSelected } = useTargetFiremissionSelect();
+  const { firemissionSelected: savedFiremission } =
+    useTargetFiremissionSelect();
+  const firemissionSelected = data.firemission_data?.find(
+    (mission) => mission.name === savedFiremission?.name,
+  );
   const { targetOffset, setTargetOffset } = useTargetOffset(panelStateId);
   const [fmOffset, setFmOffset] = useState(0);
   const { leftButtonMode, setLeftButtonMode } = useTargetSubmenu(
@@ -389,69 +667,80 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
   );
   const { quickMode, setQuickMode } = useQuickMode(props.panelStateId);
 
-  const { fmXOffsetValue } = useFiremissionXOffsetValue();
-  const { fmYOffsetValue } = useFiremissionYOffsetValue();
+  const {
+    firemission_x_offset: fmXOffsetValue,
+    firemission_y_offset: fmYOffsetValue,
+  } = data;
+
+  // Get weapon cooldown status
+  const selectedWeapon = data.equipment_data?.find(
+    (x) => x.eqp_tag === weaponSelected,
+  );
+  const isOnCooldown =
+    getWeaponCooldownSeconds(selectedWeapon, data.worldtime) > 0;
+  const firemissionState = data.firemission_state ?? FiremissionState.Idle;
+  const isFiremissionActive = firemissionState !== FiremissionState.Idle;
+
+  // Find targeting system equipment
+  const targetingSystem = data.equipment_data?.find(
+    (x) => x.shorthand === 'Targeting',
+  );
 
   const strikeConfigLabel =
     strikeMode === 'weapon'
-      ? data.equipment_data.find((x) => x.eqp_tag === weaponSelected)?.name
-      : firemissionSelected !== undefined
-        ? data.firemission_data.find(
-            (x) => x.mission_tag === firemissionSelected.mission_tag,
-          )?.name
-        : 'NONE';
+      ? selectedWeapon?.name
+      : (firemissionSelected?.name ?? 'NONE');
 
-  const strikeReady =
-    selectedTarget !== undefined &&
-    strikeDirection !== undefined &&
-    ((strikeMode === 'weapon' &&
-      weaponSelected !== undefined &&
-      data.equipment_data.find((x) => x.eqp_tag === weaponSelected)) ||
-      (strikeMode === 'firemission' && firemissionSelected !== undefined));
+  const strikeReady = getStrikeReady({
+    strikeMode,
+    strikeDirection,
+    selectedTarget,
+    cameraTarget: data.camera_target,
+    weapon: selectedWeapon,
+    firemission: firemissionSelected,
+    firemissionState,
+    isOnCooldown,
+  });
+
+  const { fireButtonText, fireButtonDisabled } = getFireButtonState(
+    strikeMode,
+    isOnCooldown,
+    isFiremissionActive,
+    strikeReady,
+  );
 
   const targets = range(targetOffset, targetOffset + 5).map((x) =>
     lazeMapper(x),
   );
 
-  if (
-    selectedTarget &&
-    data.targets_data.find((x) => `${x.target_tag}` === `${selectedTarget}`) ===
-      undefined
-  ) {
-    setSelectedTarget(undefined);
-  }
-
   return (
     <MfdPanel
       panelStateId={panelStateId}
+      color={props.color}
       topButtons={[
         {
-          children: 'FIRE',
+          children: fireButtonText,
+          disabled: fireButtonDisabled,
           onClick: () => {
-            if (strikeMode === undefined) {
-              return;
-            }
-            if (strikeMode === 'firemission') {
-              act('firemission-execute', {
-                tag: firemissionSelected?.mission_tag,
-                direction: strikeDirection
-                  ? directionLookup[strikeDirection]
-                  : 0,
-                target_id: selectedTarget,
-                offset_x_value: fmXOffsetValue,
-                offset_y_value: fmYOffsetValue,
-              });
-            }
-            if (strikeMode === 'weapon') {
-              act('fire-weapon', { eqp_tag: weaponSelected });
-            }
+            handleFireAction(
+              act,
+              strikeMode,
+              fireButtonDisabled,
+              firemissionSelected,
+              strikeDirection,
+              selectedTarget,
+              fmXOffsetValue,
+              fmYOffsetValue,
+              weaponSelected,
+            );
           },
         },
         {
           children:
-            leftButtonMode === 'STRIKE' &&
-            strikeMode === 'firemission' &&
-            firemissionSelected === undefined &&
+            ((leftButtonMode === 'STRIKE' &&
+              strikeMode === 'firemission' &&
+              firemissionSelected === undefined) ||
+              (quickMode && leftButtonMode === 'QUICK_FMISS')) &&
             fmOffset > 0 ? (
               <Icon name="arrow-up" />
             ) : undefined,
@@ -463,6 +752,7 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
         },
         {
           children: 'QUICK',
+          borderColor: quickMode ? '#ff0000' : undefined,
           onClick: () => {
             setQuickMode(!quickMode);
             if (!quickMode) {
@@ -475,7 +765,22 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
             }
           },
         },
-        {},
+        targetingSystem
+          ? {
+              children: 'WTS',
+              borderColor: targetingSystem?.data?.enabled
+                ? '#ff0000'
+                : undefined,
+              disabled: !targetingSystem,
+              onClick: () => {
+                if (targetingSystem) {
+                  act('deploy-equipment', {
+                    equipment_id: targetingSystem.mount_point,
+                  });
+                }
+              },
+            }
+          : {},
         {
           children: targetOffset > 0 ? <Icon name="arrow-up" /> : undefined,
           onClick: () => {
@@ -494,15 +799,17 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
         quickMode
           ? {
               children: 'NORTH',
+              borderColor: strikeDirection === 'NORTH' ? '#ff0000' : undefined,
               onClick: () => {
                 setStrikeDirection('NORTH');
               },
             }
           : {
               children:
-                leftButtonMode === 'STRIKE' &&
-                strikeMode === 'firemission' &&
-                firemissionSelected === undefined &&
+                ((leftButtonMode === 'STRIKE' &&
+                  strikeMode === 'firemission' &&
+                  firemissionSelected === undefined) ||
+                  (quickMode && leftButtonMode === 'QUICK_FMISS')) &&
                 fmOffset + 4 < data.firemission_data?.length ? (
                   <Icon name="arrow-down" />
                 ) : undefined,
@@ -515,6 +822,7 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
         quickMode
           ? {
               children: 'SOUTH',
+              borderColor: strikeDirection === 'SOUTH' ? '#ff0000' : undefined,
               onClick: () => {
                 setStrikeDirection('SOUTH');
               },
@@ -523,6 +831,7 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
         quickMode
           ? {
               children: 'EAST',
+              borderColor: strikeDirection === 'EAST' ? '#ff0000' : undefined,
               onClick: () => {
                 setStrikeDirection('EAST');
               },
@@ -531,6 +840,7 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
         quickMode
           ? {
               children: 'WEST',
+              borderColor: strikeDirection === 'WEST' ? '#ff0000' : undefined,
               onClick: () => {
                 setStrikeDirection('WEST');
               },
@@ -561,14 +871,14 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
                   markerHeight="7"
                   refX="0"
                   refY="3.5"
-                  fill="#00e94e"
+                  fill={themeColor}
                   orient="auto"
                 >
                   <polygon points="0 0, 10 3.5, 0 7" />
                 </marker>
               </defs>
               <path
-                stroke="#00e94e"
+                stroke={themeColor}
                 strokeWidth="1"
                 fillOpacity="0"
                 d="M 0 0 l 50 50 l 0 400 l -50 50"
@@ -576,56 +886,24 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
             </svg>
           </Stack.Item>
           <Stack.Item width="390px">
-            <Stack vertical align="center">
-              <Stack.Item height="50px">
-                <svg width="500px" height="50px" overflow="visible">
-                  <path
-                    stroke="#00e94e"
-                    strokeWidth="1"
-                    fillOpacity="0"
-                    d="M -1 0 l 50 50 l 392 0 l 50 -50"
-                  />
-                </svg>
-              </Stack.Item>
-              <Stack.Item>
-                <h1>Target Aquisition</h1>
-              </Stack.Item>
-              <Stack.Item>
-                <h3>Strike mode: {strikeMode?.toUpperCase() ?? 'NONE'}</h3>
-              </Stack.Item>
-              <Stack.Item>
-                <h3>Strike configuration {strikeConfigLabel}</h3>
-              </Stack.Item>
-              <Stack.Item className="TargetText">
-                <h3>
-                  Target selected:{' '}
-                  {data.targets_data.find(
-                    (x) => x?.target_tag === selectedTarget,
-                  )?.target_name ?? 'NONE'}
-                </h3>
-              </Stack.Item>
-              <Stack.Item>
-                <h3>Target mode: {quickMode ? 'QUICK' : 'STANDARD'}</h3>
-              </Stack.Item>
-              <Stack.Item>
-                <h3>Attack Vector {strikeDirection ?? 'NONE'}</h3>
-              </Stack.Item>
-              <Stack.Item>
-                <h3>
-                  Offset {fmXOffsetValue},{fmYOffsetValue}
-                </h3>
-              </Stack.Item>
-              <Stack.Item>
-                <h3>
-                  Guidance computer {strikeReady ? 'READY' : 'INCOMPLETE'}
-                </h3>
-              </Stack.Item>
-            </Stack>
+            <TargetStatus
+              data={data}
+              firemissionSelected={firemissionSelected}
+              fmXOffsetValue={fmXOffsetValue}
+              fmYOffsetValue={fmYOffsetValue}
+              quickMode={quickMode}
+              selectedTarget={selectedTarget}
+              strikeConfigLabel={strikeConfigLabel}
+              strikeDirection={strikeDirection}
+              strikeMode={strikeMode}
+              strikeReady={strikeReady}
+              themeColor={themeColor}
+            />
           </Stack.Item>
           <Stack.Item>
             <svg width="50px" height="500px" overflow="visible">
               <path
-                stroke="#00e94e"
+                stroke={themeColor}
                 strokeWidth="1"
                 fillOpacity="0"
                 d="M 40 0 l -50 50 l 0 400 l 50 50"
@@ -633,7 +911,7 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
               <g transform="translate(-60)">
                 {data.targets_data.length === 0 && (
                   <text
-                    stroke="#00e94e"
+                    stroke={themeColor}
                     x={-20}
                     y={210}
                     textAnchor="end"
@@ -646,7 +924,7 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
                   </text>
                 )}
                 {data.targets_data.length > 0 && (
-                  <text stroke="#00e94e" x={20} y={190} textAnchor="end">
+                  <text stroke={themeColor} x={20} y={190} textAnchor="end">
                     <tspan x={40} dy="1.2em">
                       SELECT
                     </tspan>
@@ -669,7 +947,7 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
                     )}
                   </text>
                 )}
-                <TargetLines panelId={props.panelStateId} />
+                <TargetLines panelId={props.panelStateId} color={props.color} />
               </g>
             </svg>
           </Stack.Item>
@@ -678,3 +956,5 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
     </MfdPanel>
   );
 };
+
+// Bellygun Target Acquisition Panel

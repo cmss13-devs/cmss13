@@ -82,13 +82,12 @@
 		f_loss += damage * 0.5
 		apply_damage(b_loss, BRUTE, enviro=enviro)
 		apply_damage(f_loss, BURN, enviro=enviro)
-		updatehealth()
 
 		var/powerfactor_value = round( damage * 0.05 ,1)
 		powerfactor_value = min(powerfactor_value,20)
 		if(powerfactor_value > 0 && small_explosives_stun)
 			KnockDown(powerfactor_value/5)
-			Stun(powerfactor_value/5) // Due to legacy knockdown being considered an impairement
+			Stun(powerfactor_value/5) // Due to legacy knockdown being considered an impairment
 			if(mob_size < MOB_SIZE_BIG)
 				Slow(powerfactor_value)
 				Superslow(powerfactor_value/2)
@@ -157,7 +156,7 @@
 	var/list/damage_data = list(
 		"bonus_damage" = 0,
 		"damage" = damage,
-		"enviro" = enviro
+		"enviro" = enviro,
 	)
 	SEND_SIGNAL(src, COMSIG_BONUS_DAMAGE, damage_data)
 	damage += damage_data["bonus_damage"]

@@ -82,6 +82,9 @@
 				return
 
 			shuttle.evac_launch()
+			if(!shuttle.launched)
+				to_chat(ui.user, SPAN_WARNING("The escape pod is not ready to launch."))
+				return
 			pod_state = STATE_LAUNCHING
 			. = TRUE
 		if("delay_launch")
@@ -165,7 +168,7 @@
 	if(occupant.real_name != injector_name)
 		go_out()
 	else
-		to_chat(usr, SPAN_WARNING("You are unable to leave [src] until evacuation completes, or is cancelled!."))
+		to_chat(usr, SPAN_WARNING("You are unable to leave [src] until evacuation completes, or is cancelled."))
 		return FALSE
 
 /obj/structure/machinery/cryopod/evacuation/go_out() //When the system ejects the occupant.

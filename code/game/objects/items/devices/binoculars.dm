@@ -82,7 +82,7 @@
 /obj/item/device/binoculars/range
 	name = "rangefinder"
 	gender = NEUTER
-	desc = "A pair of binoculars with a rangefinding function. Ctrl + Click turf to acquire its coordinates. Ctrl + Click rangefinder to stop lasing."
+	desc = "A pair of binoculars with a rangefinding function."
 	icon_state = "rangefinder"
 	item_state = "rangefinder"
 	var/laser_cooldown = 0
@@ -93,6 +93,7 @@
 	var/last_x = "UNKNOWN"
 	var/last_y = "UNKNOWN"
 	var/last_z = "UNKNOWN"
+	var/max_distance = 23
 
 	/// Normally used for the small green dot signifying coordinations-obtaining mode.
 	var/range_laser_overlay = "laser_range"
@@ -106,10 +107,12 @@
 	. = ..()
 
 /obj/item/device/binoculars/range/update_icon()
+	overlays.Cut()
 	overlays += range_laser_overlay
 
 /obj/item/device/binoculars/range/get_examine_text(mob/user)
 	. = ..()
+	. += SPAN_NOTICE("<b>Ctrl-click</b> a tile to acquire its coordinates. <b>Ctrl-click</b> the rangefinder to stop lasing.")
 	. += SPAN_NOTICE(FONT_SIZE_LARGE("The rangefinder reads: LONGITUDE [last_x], LATITUDE [last_y], HEIGHT [last_z]."))
 
 /obj/item/device/binoculars/range/verb/toggle_rangefinder_popup()
@@ -152,14 +155,20 @@
 			return FALSE
 		if(user.sight & SEE_TURFS)
 			var/list/turf/path = get_line(user, targeted_atom, include_start_atom = FALSE)
-			for(var/turf/T in path)
-				if(T.opacity)
-					to_chat(user, SPAN_WARNING("There is something in the way of the laser!"))
+			if(path.len > max_distance)
+				to_chat(user, SPAN_WARNING("Target is too far!"))
+				return FALSE
+			for(var/turf/turf in path)
+				if(turf.opacity)
+					to_chat(user, SPAN_WARNING("[turf] is in the way of the laser!"))
 					return FALSE
+				for(var/obj/blocker in turf.contents)
+					if(blocker.opacity)
+						to_chat(user, SPAN_WARNING("[blocker] is in the way of the laser!"))
+						return FALSE
 		acquire_target(targeted_atom, user)
 		return TRUE
 	return FALSE
-
 /obj/item/device/binoculars/range/proc/stop_targeting(mob/living/carbon/human/user)
 	if(coord)
 		QDEL_NULL(coord)
@@ -201,10 +210,11 @@
 	last_x = obfuscate_x(coord.x)
 	last_y = obfuscate_y(coord.y)
 	last_z = obfuscate_z(coord.z)
+	user.save_binocular_coordinate(get_turf(coord))
 	playsound(src, 'sound/effects/binoctarget.ogg', 35)
 	show_coords(user)
 	while(coord)
-		if(!do_after(user, 30, INTERRUPT_ALL, BUSY_ICON_GENERIC))
+		if(!do_after(user, 30, INTERRUPT_ALL, NO_BUSY_ICON))
 			QDEL_NULL(coord)
 			break
 
@@ -235,10 +245,11 @@
 //LASER DESIGNATOR with ability to acquire coordinates and CAS lasing support
 /obj/item/device/binoculars/range/designator
 	name = "laser designator"
-	desc = "A laser designator with two modes: target marking for CAS with IR laser and rangefinding. Ctrl + Click turf to target something. Ctrl + Click designator to stop lasing. Alt + Click designator to switch modes."
+	desc = "A laser designator for rangefinding and marking targets for close air support."
 	var/obj/effect/overlay/temp/laser_target/laser
 	var/range_mode = 0 //Able to be switched between modes, 0 for cas laser, 1 for finding coordinates.
 	var/tracking_id //a set tracking id used for CAS
+	COOLDOWN_DECLARE(cas_acknowledgment_cooldown) // c/d between feedback ping for the binos when the PO selects their lase
 
 	/// Normally used for the red CAS dot overlay.
 	var/cas_laser_overlay = "laser_cas"
@@ -253,6 +264,7 @@
 	. = ..()
 
 /obj/item/device/binoculars/range/designator/update_icon()
+	overlays.Cut()
 	if(range_mode)
 		overlays += range_laser_overlay
 	else
@@ -260,8 +272,11 @@
 
 /obj/item/device/binoculars/range/designator/get_examine_text(mob/user)
 	. = ..()
-	. += SPAN_NOTICE("Tracking ID for CAS: [tracking_id].")
-	. += SPAN_NOTICE("[src] is currently set to [range_mode ? "range finder" : "CAS marking"] mode.")
+	. += SPAN_NOTICE("<b>Tracking ID</b> for CAS: <b>[tracking_id]</b>.")
+	var/mode_label = range_mode ? SPAN_GREEN("range finder") : SPAN_RED("CAS marking")
+	. += SPAN_NOTICE("[src] is currently set to <b>[mode_label]</b> mode.")
+	. += SPAN_NOTICE("<b>Alt-click</b> the designator to switch between [SPAN_GREEN("rangefinding")] and [SPAN_RED("CAS marking")].")
+	. += SPAN_NOTICE("<b>Ctrl-click</b> a <b>tile</b> to lase it. <b>Ctrl-click</b> again to stop lasing.")
 
 /obj/item/device/binoculars/range/designator/clicked(mob/user, list/mods)
 	if(mods[ALT_CLICK])
@@ -361,16 +376,19 @@
 		last_x = obfuscate_x(coord.x)
 		last_y = obfuscate_y(coord.y)
 		last_z = obfuscate_z(coord.z)
+		user.save_binocular_coordinate(get_turf(coord))
 		show_coords(user)
 		playsound(src, 'sound/effects/binoctarget.ogg', 35)
 		while(coord)
-			if(!do_after(user, 30, INTERRUPT_ALL, BUSY_ICON_GENERIC))
+			if(!do_after(user, 30, INTERRUPT_ALL, NO_BUSY_ICON))
 				QDEL_NULL(coord)
 				break
 	else
 		to_chat(user, SPAN_NOTICE("TARGET ACQUIRED. LASER TARGETING IS ONLINE. DON'T MOVE."))
 		var/obj/effect/overlay/temp/laser_target/LT = new (TU, las_name, user, tracking_id)
 		laser = LT
+		if(LT.signal)
+			LT.signal.designator_ref = WEAKREF(src)
 		SEND_SIGNAL(src, COMSIG_DESIGNATOR_LASE)
 
 		msg_admin_niche("Laser target [las_name] has been designated by [key_name(user, 1)] at ([TU.x], [TU.y], [TU.z]). From:", user)
@@ -378,23 +396,109 @@
 
 		playsound(src, 'sound/effects/binoctarget.ogg', 35)
 		while(laser)
-			if(!do_after(user, 30, INTERRUPT_ALL, BUSY_ICON_GENERIC))
+			if(!do_after(user, 30, INTERRUPT_ALL, NO_BUSY_ICON))
 				QDEL_NULL(laser)
 				SEND_SIGNAL(src, COMSIG_DESIGNATOR_LASE_OFF)
 				break
 
+/obj/item/device/binoculars/range/designator/proc/acknowledge_cas_target(obj/structure/machinery/computer/dropship_weapons/console)
+	if(!COOLDOWN_FINISHED(src, cas_acknowledgment_cooldown) || !send_cas_target_feedback(src, laser, console))
+		return FALSE
+	COOLDOWN_START(src, cas_acknowledgment_cooldown, 1 SECONDS)
+	return TRUE
+
 //IMPROVED LASER DESIGNATER, faster cooldown, faster target acquisition, can be found only in scout spec kit
 /obj/item/device/binoculars/range/designator/scout
 	name = "scout laser designator"
-	desc = "An improved laser designator, issued to USCM scouts, with two modes: target marking for CAS with IR laser and rangefinding. Ctrl + Click turf to target something. Ctrl + Click designator to stop lasing. Alt + Click designator to switch modes."
+	desc = "An improved laser designator, issued to USCM scouts for rangefinding and marking targets for close air support."
 	unacidable = TRUE
 	explo_proof = TRUE
 	cooldown_duration = 80
 	target_acquisition_delay = 30
+	var/scout_band = "scout_overlay"
+	/// Prevents two people targeting the same target, and invalidate cancelled attempts.
+	var/acquiring_mark = FALSE
+	var/mark_acquisition_serial = 0
+
+/obj/item/device/binoculars/range/designator/scout/update_icon()
+	. = ..()
+	overlays += scout_band
+
+/obj/item/device/binoculars/range/designator/scout/get_examine_text(mob/user)
+	. = ..()
+	. += SPAN_NOTICE("<b>Ctrl-click</b> a <b>living target</b> in [SPAN_RED("CAS marking")] mode to track it as it moves. <b>IR laser guided</b> munitions home in on the tracked target.")
+
+/obj/item/device/binoculars/range/designator/scout/stop_targeting(mob/living/carbon/human/user)
+	mark_acquisition_serial++
+	return ..()
+
+/obj/item/device/binoculars/range/designator/scout/on_unset_interaction(mob/user)
+	mark_acquisition_serial++
+	if(istype(laser, /obj/effect/overlay/temp/laser_target/tactical/scout))
+		QDEL_NULL(laser)
+	return ..()
+
+/obj/item/device/binoculars/range/designator/scout/acquire_target(atom/targeted_atom, mob/living/carbon/human/user)
+	set waitfor = FALSE
+	if(acquiring_mark || istype(laser, /obj/effect/overlay/temp/laser_target/tactical/scout))
+		stop_targeting(user)
+		return
+	if(range_mode || !isliving(targeted_atom))
+		return ..()
+	if(laser || coord || user.action_busy)
+		return
+	if(world.time < laser_cooldown)
+		to_chat(user, SPAN_WARNING("[src]'s laser battery is recharging."))
+		return
+	if(!can_designate_target(targeted_atom, user))
+		to_chat(user, SPAN_WARNING("INVALID TARGET: keep the target in sight and visible from high altitude."))
+		return
+	acquiring_mark = TRUE
+	var/current_acquisition = ++mark_acquisition_serial
+	var/acquisition_time = target_acquisition_delay
+	if(user.skills)
+		acquisition_time = max(1.5 SECONDS, acquisition_time - (2.5 SECONDS) * user.skills.get_skill_level(SKILL_JTAC))
+	playsound(src, 'sound/effects/nightvision.ogg', 35)
+	to_chat(user, SPAN_NOTICE("Acquiring target. Stand still."))
+	var/acquired = do_after(user, acquisition_time, INTERRUPT_ALL, BUSY_ICON_GENERIC)
+	acquiring_mark = FALSE
+	if(!acquired || current_acquisition != mark_acquisition_serial || laser || coord || range_mode || world.time < laser_cooldown || !can_designate_target(targeted_atom, user))
+		return
+	var/laser_name = "[user.assigned_squad ? user.assigned_squad.name : "X"]-[tracking_id]"
+	laser = new /obj/effect/overlay/temp/laser_target/tactical/scout(get_turf(targeted_atom), laser_name, user, tracking_id, src, targeted_atom)
+	if(laser.signal)
+		laser.signal.designator_ref = WEAKREF(src)
+	SEND_SIGNAL(src, COMSIG_DESIGNATOR_LASE)
+	playsound(src, 'sound/effects/binoctarget.ogg', 35)
+	log_game("Scout laser [laser_name] designated by [key_name(user)] at ([targeted_atom.x], [targeted_atom.y], [targeted_atom.z]).")
+	to_chat(user, SPAN_NOTICE("Target acquired for direct CAS fire. Keep still and maintain sight of the target. Ctrl + Click again to stop tracking."))
+
+/obj/item/device/binoculars/range/designator/scout/proc/can_designate_target(mob/living/target, mob/living/carbon/human/user)
+	if(QDELETED(user) || !user.client || user.interactee != src || !zoom || range_mode || user.is_mob_incapacitated())
+		return FALSE
+	if(user.get_active_hand() != src || QDELETED(target) || !isturf(target.loc) || target.z != user.z || target == user)
+		return FALSE
+	if(target.stat == DEAD || HAS_TRAIT(target, TRAIT_ABILITY_BURROWED) || target.is_ventcrawling || target.invisibility > user.see_invisible)
+		return FALSE
+	var/turf/target_turf = get_turf(target)
+	if(!cas_direct_fire_visible(target) || protected_by_pylon(TURF_PROTECTION_CAS, target_turf))
+		return FALSE
+	var/list/view_dimensions = getviewsize(user.client.view)
+	var/center_x = user.x + user.client.get_pixel_x() / world.icon_size
+	var/center_y = user.y + user.client.get_pixel_y() / world.icon_size
+	if(abs(target.x - center_x) > (view_dimensions[1] - 1) / 2 || abs(target.y - center_y) > (view_dimensions[2] - 1) / 2)
+		return FALSE
+	for(var/turf/path_turf in get_line(user, target, include_start_atom = FALSE))
+		if(path_turf.opacity)
+			return FALSE
+		for(var/atom/blocker in path_turf)
+			if(blocker.opacity)
+				return FALSE
+	return TRUE
 
 /obj/item/device/binoculars/range/designator/spotter
 	name = "spotter's laser designator"
-	desc = "A specially-designed laser designator, issued to USCM spotters, with two modes: target marking for CAS with IR laser and rangefinding. Ctrl + Click turf to target something. Ctrl + Click designator to stop lasing. Alt + Click designator to switch modes. Additionally, a trained spotter can laze targets for a USCM marksman, increasing the speed of target acquisition. A targeting beam will connect the binoculars to the target, but it may inherit the user's cloak, if possible."
+	desc = "A specially-designed laser designator, issued to USCM spotters, for rangefinding and marking targets for close air support. A trained spotter can also mark targets for a USCM marksman, speeding up target acquisition. The targeting beam can inherit the user's cloak."
 	unacidable = TRUE
 	explo_proof = TRUE
 	var/is_spotting = FALSE
@@ -412,7 +516,12 @@
 	LAZYADD(actions_types, /datum/action/item_action/specialist/spotter_target)
 	return ..()
 
+/obj/item/device/binoculars/range/designator/spotter/get_examine_text(mob/user)
+	. = ..()
+	. += SPAN_NOTICE("With <b>Spot Target</b> selected, <b>Ctrl-click</b> a <b>living target</b> to spot it for a sniper, speeding up <b>Aimed Shot</b>.")
+
 /obj/item/device/binoculars/range/designator/spotter/update_icon()
+	overlays.Cut()
 	overlays += spotter_band
 	if(is_spotting)
 		overlays += spot_laser_overlay

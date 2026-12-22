@@ -10,7 +10,7 @@
 	ping = null //no bounce off.
 	sound_bounce = "rocket_bounce"
 	damage_falloff = 0
-	flags_ammo_behavior = AMMO_EXPLOSIVE|AMMO_ROCKET|AMMO_STRIKES_SURFACE
+	flags_ammo_behavior = AMMO_ROCKET|AMMO_STRIKES_SURFACE|AMMO_HITS_TARGET_TURF
 
 	accuracy = HIT_ACCURACY_TIER_2
 	accurate_range = 7
@@ -39,7 +39,7 @@
 /datum/ammo/rocket/ap
 	name = "anti-armor rocket"
 	damage_falloff = 0
-	flags_ammo_behavior = AMMO_EXPLOSIVE|AMMO_ROCKET
+	flags_ammo_behavior = AMMO_ROCKET|AMMO_HITS_TARGET_TURF
 
 	accuracy = HIT_ACCURACY_TIER_8
 	accuracy_var_low = PROJECTILE_VARIANCE_TIER_9
@@ -131,7 +131,7 @@
 /datum/ammo/rocket/ltb
 	name = "cannon round"
 	icon_state = "ltb"
-	flags_ammo_behavior = AMMO_EXPLOSIVE|AMMO_ROCKET|AMMO_STRIKES_SURFACE
+	flags_ammo_behavior = AMMO_ROCKET|AMMO_STRIKES_SURFACE|AMMO_HITS_TARGET_TURF
 
 	accuracy = HIT_ACCURACY_TIER_3
 	accurate_range = 32
@@ -157,7 +157,7 @@
 
 /datum/ammo/rocket/wp
 	name = "white phosphorous rocket"
-	flags_ammo_behavior = AMMO_ROCKET|AMMO_EXPLOSIVE|AMMO_STRIKES_SURFACE
+	flags_ammo_behavior = AMMO_ROCKET|AMMO_HITS_TARGET_TURF|AMMO_STRIKES_SURFACE
 	damage_type = BURN
 
 	accuracy_var_low = PROJECTILE_VARIANCE_TIER_6
@@ -196,8 +196,8 @@
 	drop_flame(get_turf(projectile), projectile.weapon_cause_data)
 
 /datum/ammo/rocket/wp/upp
-	name = "extreme-intensity incendiary rocket"
-	flags_ammo_behavior = AMMO_ROCKET|AMMO_EXPLOSIVE|AMMO_STRIKES_SURFACE
+	name = "thermobaric rocket"
+	flags_ammo_behavior = AMMO_ROCKET|AMMO_HITS_TARGET_TURF|AMMO_STRIKES_SURFACE
 	damage_type = BURN
 
 	accuracy_var_low = PROJECTILE_VARIANCE_TIER_6
@@ -221,15 +221,19 @@
 
 /datum/ammo/rocket/wp/upp/on_hit_mob(mob/mob, obj/projectile/projectile)
 	drop_flame(get_turf(mob), projectile.weapon_cause_data)
+	cell_explosion(get_turf(mob), 100, 75, EXPLOSION_FALLOFF_SHAPE_EXPONENTIAL_HALF, null, projectile.weapon_cause_data)
 
 /datum/ammo/rocket/wp/upp/on_hit_obj(obj/object, obj/projectile/projectile)
 	drop_flame(get_turf(object), projectile.weapon_cause_data)
+	cell_explosion(get_turf(object), 100, 75, EXPLOSION_FALLOFF_SHAPE_EXPONENTIAL_HALF, null, projectile.weapon_cause_data)
 
 /datum/ammo/rocket/wp/upp/on_hit_turf(turf/turf, obj/projectile/projectile)
 	drop_flame(turf, projectile.weapon_cause_data)
+	cell_explosion(get_turf(turf), 100, 75, EXPLOSION_FALLOFF_SHAPE_EXPONENTIAL_HALF, null, projectile.weapon_cause_data)
 
 /datum/ammo/rocket/wp/upp/do_at_max_range(obj/projectile/projectile)
 	drop_flame(get_turf(projectile), projectile.weapon_cause_data)
+	cell_explosion(get_turf(projectile), 100, 75, EXPLOSION_FALLOFF_SHAPE_EXPONENTIAL_HALF, null, projectile.weapon_cause_data)
 
 /datum/ammo/rocket/wp/quad
 	name = "thermobaric rocket"

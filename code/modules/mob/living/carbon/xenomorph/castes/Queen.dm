@@ -5,7 +5,38 @@
 #define YOUNG_QUEEN_HEALTH_MULTIPLIER 0.5
 
 /datum/caste_datum/queen
+	var/screech_close_range = 4
+	var/screech_range = 7
+	var/screech_close_stun = 4
+	var/screech_far_stun = 3
+	/// Abilities gained after maturing
+	var/list/mature_actions = list(
+		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
+		/datum/action/xeno_action/activable/xeno_spit/queen_macro, //third macro
+		/datum/action/xeno_action/onclick/shift_spits, //second macro
+	)
 	caste_type = XENO_CASTE_QUEEN
+	playstyle = "Direct the hive with orders and pheromones. Grow an ovipositor to lay eggs and use overwatch to heal sisters and build resin around them. Weak while immature, gain more health and unlock the powerful Screech and Spit abilities once mature."
+	base_actions = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
+		/datum/action/xeno_action/onclick/xeno_resting,
+		/datum/action/xeno_action/onclick/release_haul,
+		/datum/action/xeno_action/watch_xeno,
+		/datum/action/xeno_action/activable/tail_stab,
+		/datum/action/xeno_action/activable/place_construction/not_primary, //normally fifth macro but not as important for queen
+		/datum/action/xeno_action/activable/corrosive_acid,
+		/datum/action/xeno_action/onclick/emit_pheromones,
+		/datum/action/xeno_action/activable/gut,
+		/datum/action/xeno_action/onclick/plant_weeds, //first macro, and fits near the resin structure buttons
+		/datum/action/xeno_action/onclick/choose_resin/queen_macro, //fourth macro
+		/datum/action/xeno_action/activable/secrete_resin/queen_macro, //fifth macro
+		/datum/action/xeno_action/onclick/grow_ovipositor,
+		/datum/action/xeno_action/onclick/queen_word,
+		/datum/action/xeno_action/onclick/manage_hive,
+		/datum/action/xeno_action/onclick/send_thoughts,
+		/datum/action/xeno_action/activable/info_marker/queen,
+		/datum/action/xeno_action/onclick/autoweeding_toggle,
+	)
 	tier = 0
 
 	melee_damage_lower = XENO_DAMAGE_TIER_4
@@ -184,7 +215,7 @@
 
 	if(istype(crossing_turf, /turf/closed/wall))
 		var/turf/closed/wall/crossing_wall = crossing_turf
-		if(crossing_wall.turf_flags & TURF_HULL)
+		if(crossing_wall.turf_flags & TURF_HULL && !istype(crossing_wall, /turf/closed/wall/mineral/bone_resin/burrowable))
 			return COMPONENT_TURF_DENY_MOVEMENT
 
 	var/list/turf_area = range(3, crossing_turf)
@@ -290,6 +321,7 @@
 	pull_speed = 3 //screech/neurodragging is cancer, at the very absolute least get some runner to do it for teamwork
 	claw_type = CLAW_TYPE_VERY_SHARP
 	fire_immunity = FIRE_IMMUNITY_NO_DAMAGE|FIRE_IMMUNITY_NO_IGNITE
+	water_config = /datum/water_overlay_config/xeno/large
 
 	icon_xeno = 'icons/mob/xenos/castes/tier_4/queen.dmi'
 	icon_xenonid = 'icons/mob/xenonids/castes/tier_4/queen.dmi'
@@ -300,37 +332,13 @@
 	weed_food_states = list("Queen_1","Queen_2","Queen_3")
 	weed_food_states_flipped = list("Queen_1","Queen_2","Queen_3")
 
-	var/breathing_counter = 0
-	var/ovipositor = FALSE //whether the Queen is attached to an ovipositor
-	var/queen_ability_cooldown = 0
-	var/egg_amount = 0 //amount of eggs inside the queen
-	var/screech_sound_effect_list = list('sound/voice/alien_queen_screech.ogg') //the noise the Queen makes when she screeches. Done this way for VV purposes.
-	var/queen_ovipositor_icon
-	var/queen_standing_icon
-
 	tileoffset = 0
 	viewsize = 12
 
-	base_actions = list(
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/activable/place_construction/not_primary, //normally fifth macro but not as important for queen
-		/datum/action/xeno_action/activable/corrosive_acid,
-		/datum/action/xeno_action/onclick/emit_pheromones,
-		/datum/action/xeno_action/onclick/queen_word,
-		/datum/action/xeno_action/activable/gut,
-		/datum/action/xeno_action/onclick/plant_weeds, //first macro, and fits near the resin structure buttons
-		/datum/action/xeno_action/onclick/choose_resin/queen_macro, //fourth macro
-		/datum/action/xeno_action/activable/secrete_resin/queen_macro, //fifth macro
-		/datum/action/xeno_action/onclick/grow_ovipositor,
-		/datum/action/xeno_action/activable/info_marker/queen,
-		/datum/action/xeno_action/onclick/manage_hive,
-		/datum/action/xeno_action/onclick/send_thoughts,
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-	)
+	bubble_icon = "alienroyal"
+
+	skull = /obj/item/skull/queen
+	pelt = /obj/item/pelt/queen
 
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/claw_toggle,
@@ -343,39 +351,38 @@
 	)
 
 	var/list/mobile_abilities = list(
+		/datum/action/xeno_action/onclick/toggle_seethrough,
 		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/onclick/toggle_seethrough,
 		/datum/action/xeno_action/activable/tail_stab,
 		/datum/action/xeno_action/activable/place_construction/not_primary, //normally fifth macro but not as important for queen
 		/datum/action/xeno_action/activable/corrosive_acid,
 		/datum/action/xeno_action/onclick/emit_pheromones,
-		/datum/action/xeno_action/onclick/queen_word,
 		/datum/action/xeno_action/activable/gut,
 		/datum/action/xeno_action/onclick/plant_weeds, //first macro, and fits near the resin structure buttons
 		/datum/action/xeno_action/onclick/choose_resin/queen_macro, //fourth macro
 		/datum/action/xeno_action/activable/secrete_resin/queen_macro, //fifth macro
 		/datum/action/xeno_action/onclick/grow_ovipositor,
+		/datum/action/xeno_action/onclick/queen_word,
 		/datum/action/xeno_action/onclick/manage_hive,
 		/datum/action/xeno_action/onclick/send_thoughts,
 		/datum/action/xeno_action/activable/info_marker/queen,
 		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
 		/datum/action/xeno_action/activable/xeno_spit/queen_macro, //third macro
-		/datum/action/xeno_action/onclick/shift_spits,
-		//second macro
-	)
-
-	// Abilities they get when they've successfully aged.
-	var/mobile_aged_abilities = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
-		/datum/action/xeno_action/activable/xeno_spit/queen_macro, //third macro
 		/datum/action/xeno_action/onclick/shift_spits, //second macro
+		/datum/action/xeno_action/onclick/autoweeding_toggle,
 	)
 
-	skull = /obj/item/skull/queen
-	pelt = /obj/item/pelt/queen
+	var/breathing_counter = 0
+	var/ovipositor = FALSE //whether the Queen is attached to an ovipositor
+	var/ovi_timer = 20 SECONDS
+	var/queen_ability_cooldown = 0
+	var/egg_amount = 0 //amount of eggs inside the queen
+	var/screech_sound_effect_list = list('sound/voice/alien_queen_screech.ogg') //the noise the Queen makes when she screeches. Done this way for VV purposes.
+	var/queen_ovipositor_icon
+	var/queen_standing_icon
+	var/datum/component/tacmap/tacmap
 
 	/// Whether queen has completed normal maturity
 	var/queen_aged = FALSE
@@ -384,7 +391,58 @@
 	/// Temporary maturity timer
 	var/queen_age_temp_timer_id = TIMER_ID_NULL
 
-	bubble_icon = "alienroyal"
+	/// Whether the queen does some basics in life because its a mindless roundstart queen
+	var/auto_queen = FALSE
+	COOLDOWN_DECLARE(auto_queen_action)
+
+/mob/living/carbon/xenomorph/queen/handle_death(cause, gibbed)
+	playsound(loc, 'sound/voice/alien_queen_died.ogg', 75, 0)
+
+	if(ovipositor)
+		dismount_ovipositor(TRUE)
+
+	if(GLOB.hive_datum[hivenumber].stored_larva)
+		GLOB.hive_datum[hivenumber].stored_larva = floor(GLOB.hive_datum[hivenumber].stored_larva * 0.5) //Lose half on dead queen
+
+		var/list/players_with_xeno_pref = get_alien_candidates(GLOB.hive_datum[hivenumber])
+		if(players_with_xeno_pref && istype(GLOB.hive_datum[hivenumber].hive_location, /obj/effect/alien/resin/special/pylon/core))
+			var/turf/larva_spawn = get_turf(GLOB.hive_datum[hivenumber].hive_location)
+			var/count = 0
+			while(GLOB.hive_datum[hivenumber].stored_larva > 0 && count < length(players_with_xeno_pref)) // still some left
+				var/mob/xeno_candidate = players_with_xeno_pref[++count]
+				var/mob/living/carbon/xenomorph/larva/new_xeno = new /mob/living/carbon/xenomorph/larva(larva_spawn)
+				new_xeno.set_hive_and_update(hivenumber)
+
+				new_xeno.generate_name()
+				if(!SSticker.mode.transfer_xeno(xeno_candidate, new_xeno))
+					qdel(new_xeno)
+					break
+
+				new_xeno.visible_message(SPAN_XENODANGER("A larva suddenly burrows out of the ground!"),
+				SPAN_XENODANGER("You burrow out of the ground after feeling an immense tremor through the hive, which quickly fades into complete silence..."))
+
+				GLOB.hive_datum[hivenumber].stored_larva--
+				GLOB.hive_datum[hivenumber].hive_ui.update_burrowed_larva()
+			if(count)
+				message_alien_candidates(players_with_xeno_pref, dequeued = count)
+
+	if(hive && hive.living_xeno_queen == src)
+		notify_ghosts(header = "Queen Death", message = "The Queen has been slain!", source = src, action = NOTIFY_ORBIT)
+		SScmtv.spectate_event("Queen Death", src)
+		xeno_message(SPAN_XENOANNOUNCE("A sudden tremor ripples through the hive... the Queen has been slain! Vengeance!"), 3, hivenumber)
+		if(!hive.hive_flags_locked)
+			hive.hive_flags = initial(hive.hive_flags)
+		hive.set_living_xeno_queen(null)
+		//on the off chance there was somehow two queen alive
+		for(var/mob/living/carbon/xenomorph/queen/other_queen in GLOB.living_xeno_list)
+			if(!QDELETED(other_queen) && other_queen != src && other_queen.hivenumber == hivenumber)
+				hive.set_living_xeno_queen(other_queen)
+				break
+		hive.on_queen_death()
+		hive.handle_xeno_leader_pheromones()
+		if(SSticker.mode)
+			INVOKE_ASYNC(SSticker.mode, TYPE_PROC_REF(/datum/game_mode, check_queen_status), hivenumber)
+			LAZYADD(SSticker.mode.dead_queens, "<br>[!isnull(full_designation) ? full_designation : "?"] was [src] [SPAN_BOLDNOTICE("(DIED)")]")
 
 /obj/item/organ/xeno/queen
 	name = "queen heart"
@@ -472,8 +530,9 @@
 
 	AddComponent(/datum/component/footstep, 2 , 35, 11, 4, "alien_footstep_large")
 	if(hive.hivenumber == XENO_HIVE_NORMAL)
-		AddComponent(/datum/component/tacmap, has_drawing_tools=TRUE, minimap_flag=get_minimap_flag_for_faction(hive.hivenumber), has_update=TRUE, drawing=TRUE)
+		tacmap = AddComponent(/datum/component/tacmap, has_drawing_tools=TRUE, minimap_flag=get_minimap_flag_for_faction(hive.hivenumber), has_update=TRUE, drawing=TRUE)
 	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(check_block))
+	SSticker.mode?.on_queen_spawn(hive.hivenumber)
 
 /mob/living/carbon/xenomorph/queen/proc/check_block(mob/queen, turf/new_loc)
 	SIGNAL_HANDLER
@@ -591,7 +650,7 @@
 	UnregisterSignal(src, COMSIG_MOB_TAKE_DAMAGE)
 	refresh_combat_effective()
 
-/// When not on ovipositor, refreshes all mobile_abilities including mobile_aged_abilities if applicable
+/// When not on ovipositor, refreshes all mobile_abilities including mature_actions if applicable
 /mob/living/carbon/xenomorph/queen/proc/refresh_combat_abilities()
 	if(ovipositor)
 		return
@@ -606,7 +665,8 @@
 	var/list/abilities_to_give = mobile_abilities.Copy()
 
 	if(!queen_aged && queen_age_temp_timer_id == TIMER_ID_NULL)
-		abilities_to_give -= mobile_aged_abilities
+		var/datum/caste_datum/queen/queen_caste = caste
+		abilities_to_give -= queen_caste.mature_actions
 
 	for(var/path in abilities_to_give)
 		give_action(src, path)
@@ -621,6 +681,7 @@
 		health = maxHealth
 
 /mob/living/carbon/xenomorph/queen/Destroy()
+	tacmap = null
 	if(observed_xeno)
 		overwatch(observed_xeno, TRUE)
 
@@ -667,6 +728,47 @@
 				if(alert_time >= 0 && alert_time < delta_time SECONDS) // Only display once at a threshold within delta_time
 					balloon_alert(src, "our maturity wanes soon!", text_color = "#7d32bb")
 
+		// Perform some basics if clientless
+		if(!client && auto_queen)
+			INVOKE_ASYNC(src, PROC_REF(auto_behavior))
+
+/// Perform some basics automatically: Pheros, local weeds, ovi, and leaders
+/mob/living/carbon/xenomorph/queen/proc/auto_behavior()
+	if(action_busy)
+		return
+
+	if(!current_aura)
+		// Not emitting pheros
+		emit_pheromones(XENO_PHERO_RECOVERY)
+		return
+
+	if(!ovipositor)
+		var/turf/current_position = get_turf(src)
+		if(current_position && !current_position.weeds && loc == current_position)
+			// Not on weeds
+			var/datum/action/xeno_action/onclick/plant_weeds/weed_action = get_action(src, /datum/action/xeno_action/onclick/plant_weeds)
+			if(weed_action)
+				weed_action.use_ability()
+			return
+
+		// Not on ovi
+		var/datum/action/xeno_action/onclick/grow_ovipositor/ovi_action = get_action(src, /datum/action/xeno_action/onclick/grow_ovipositor)
+		if(ovi_action)
+			ovi_action.use_ability()
+		return
+
+	if(hive)
+		if(length(hive.open_xeno_leader_positions))
+			// Open leader slots
+			var/mob/living/carbon/xenomorph/xeno = SAFEPICK(GLOB.living_xeno_list)
+			if(xeno && xeno.hive_pos == NORMAL_XENO && xeno.tier > 0)
+				hive.add_hive_leader(xeno)
+			return
+
+/mob/living/carbon/xenomorph/queen/Login()
+	. = ..()
+	auto_queen = FALSE
+
 /mob/living/carbon/xenomorph/queen/get_status_tab_items()
 	. = ..()
 	var/stored_larvae = GLOB.hive_datum[hivenumber].stored_larva
@@ -685,7 +787,7 @@
 	return COMPONENT_SCREECH_ACT_CANCEL
 
 /mob/living/carbon/xenomorph/queen/proc/screech_ready()
-	to_chat(src, SPAN_WARNING("You feel your throat muscles vibrate. You are ready to screech again."))
+	to_chat(src, SPAN_WARNING("We feel our throat muscles vibrate. We are ready to screech again."))
 	for(var/Z in actions)
 		var/datum/action/A = Z
 		A.update_button_icon()
@@ -712,7 +814,7 @@
 	if(isxeno(victim))
 		var/mob/living/carbon/xenomorph/xeno = victim
 		if(hivenumber == xeno.hivenumber)
-			to_chat(src, SPAN_WARNING("You can't bring yourself to harm a fellow sister to this magnitude."))
+			to_chat(src, SPAN_WARNING("We can't bring ourselves to harm a fellow sister to this magnitude."))
 			return FALSE
 
 	var/turf/cur_loc = victim.loc
@@ -726,7 +828,7 @@
 		return FALSE
 
 	visible_message(SPAN_XENOWARNING("[src] begins slowly lifting [victim] into the air."),
-	SPAN_XENOWARNING("You begin focusing your anger as you slowly lift [victim] into the air."))
+	SPAN_XENOWARNING("We begin focusing our anger as we slowly lift [victim] into the air."))
 	if(do_after(src, 80, INTERRUPT_ALL, BUSY_ICON_HOSTILE, victim))
 		if(!victim)
 			return FALSE
@@ -738,7 +840,7 @@
 		use_plasma(200)
 
 		visible_message(SPAN_XENODANGER("[src] viciously smashes and wrenches [victim] apart!"),
-		SPAN_XENODANGER("You suddenly unleash pure anger on [victim], instantly wrenching \him apart!"))
+		SPAN_XENODANGER("We suddenly unleash pure anger on [victim], instantly wrenching \him apart!"))
 		emote("roar")
 
 		attack_log += text("\[[time_stamp()]\] <font color='red'>gibbed [key_name(victim)]</font>")
@@ -776,6 +878,11 @@
 	set_resting(FALSE)
 	ovipositor = TRUE
 
+	// Change the existing nodes to be YELLOW.
+	for(var/obj/effect/alien/resin/building_node/build_node in current_building_nodes)
+		build_node.ovi_node = TRUE
+		build_node.create_node_image(src)
+
 	set_resin_build_order(GLOB.resin_build_order_ovipositor) // This needs to occur before we update the abilities so we can update the choose resin icon
 	for(var/datum/action/xeno_action/action in actions)
 		action.hide_from(src)
@@ -786,12 +893,13 @@
 
 	var/list/immobile_abilities = list(
 		// These already have their placement locked in:
+		/datum/action/xeno_action/onclick/toggle_seethrough,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/place_construction/not_primary,
 		/datum/action/xeno_action/onclick/emit_pheromones,
-		/datum/action/xeno_action/onclick/queen_word,
 		/datum/action/xeno_action/onclick/choose_resin/queen_macro, //fourth macro
+		/datum/action/xeno_action/onclick/queen_word,
 		/datum/action/xeno_action/onclick/manage_hive,
 		/datum/action/xeno_action/onclick/send_thoughts,
 		/datum/action/xeno_action/activable/info_marker/queen,
@@ -825,14 +933,6 @@
 		leader.handle_xeno_leader_pheromones()
 
 	xeno_message(SPAN_XENOANNOUNCE("The Queen has grown an ovipositor, evolution progress resumed."), 3, hivenumber)
-
-	// If minimap was open before going on ovi, switch to drawing tools version
-	var/datum/action/minimap/minimap_action = locate() in actions
-	if(minimap_action?.minimap_displayed)
-		minimap_action.toggle_minimap(FALSE)
-		var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-		if(tacmap_component)
-			tacmap_component.show_tacmap(src)
 
 	START_PROCESSING(SShive_status, hive.hive_ui)
 
@@ -886,18 +986,10 @@
 	if(!instant_dismount)
 		xeno_message(SPAN_XENOANNOUNCE("The Queen has shed her ovipositor, evolution progress paused."), 3, hivenumber)
 
-	// Close tacmap drawing tools if open, and reopen the regular minimap
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	var/had_tacmap_open = FALSE
-	if(tacmap_component && (src in tacmap_component.interactees))
-		tacmap_component.on_unset_interaction(src)
-		tacmap_component.close_popout_tacmaps(src)
-		had_tacmap_open = TRUE
-
-	if(had_tacmap_open)
-		var/datum/action/minimap/minimap_action = locate() in actions
-		if(minimap_action && !minimap_action.minimap_displayed)
-			minimap_action.action_activate()
+	// Adapt the nodes to be normal building nodes.
+	for(var/obj/effect/alien/resin/building_node/build_node in current_building_nodes)
+		build_node.ovi_node = FALSE
+		build_node.create_node_image(src)
 
 	SEND_SIGNAL(src, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR, instant_dismount)
 
@@ -947,3 +1039,6 @@
 #undef XENO_QUEEN_TEMP_AGE_EXTENSION
 #undef XENO_QUEEN_DEATH_DELAY
 #undef YOUNG_QUEEN_HEALTH_MULTIPLIER
+
+/datum/caste_datum/queen/get_preview_actions()
+	return ..() | mature_actions

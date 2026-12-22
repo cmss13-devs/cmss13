@@ -91,9 +91,9 @@
 	..()
 	if(armed)
 		if(ishuman(AM))
-			var/mob/living/carbon/H = AM
-			triggered(H)
-			H.visible_message(SPAN_WARNING("[H] accidentally steps on [src]."),SPAN_WARNING("You accidentally step on [src]"))
+			var/mob/living/carbon/big_thing = AM
+			triggered(big_thing)
+			big_thing.visible_message(SPAN_WARNING("[big_thing] accidentally steps on [src]."),SPAN_WARNING("You accidentally step on [src]."))
 		if(ismouse(AM))
 			triggered(AM)
 
@@ -117,6 +117,8 @@
 	icon_state = "mousetraparmed"
 	armed = 1
 
+/obj/item/device/assembly/mousetrap/item_action_slot_check(mob/user, slot)
+	return FALSE // Do not add our verbs to mobs
 
 /obj/item/device/assembly/mousetrap/verb/hide_under()
 	set src in oview(1)

@@ -729,7 +729,7 @@
 			to_chat(usr, "This can only be used on instances of type /mob.")
 			return
 
-		var/speech = input("What will [key_name(M)] say?.", "Force speech", "")// Don't need to sanitize, since it does that in say(), we also trust our admins.
+		var/speech = input("What will [key_name(M)] say?", "Force speech", "")// Don't need to sanitize, since it does that in say(), we also trust our admins.
 		if(!speech)
 			return
 		M.say(speech)
@@ -846,7 +846,7 @@
 		if(!ismob(M))
 			to_chat(usr, "This can only be used on instances of type /mob.")
 
-		var/speech = input("What will [key_name(M)] emote?.", "Force emote", "")// Don't need to sanitize, since it does that in say(), we also trust our admins.
+		var/speech = input("What will [key_name(M)] emote?", "Force emote", "")// Don't need to sanitize, since it does that in say(), we also trust our admins.
 		if(!speech)
 			return
 		M.manual_emote(speech)
@@ -872,9 +872,7 @@
 
 		message_admins("[key_name(usr)] has sent [key_name(M)] back to the Lobby.")
 
-		var/mob/new_player/NP = new()
-		NP.ckey = M.ckey
-		qdel(M)
+		M.send_to_lobby()
 
 	else if(href_list["tdome1"])
 		if(!check_rights(R_ADMIN))
@@ -1119,6 +1117,9 @@
 			return
 		if(alert("Are you sure you want to cancel this OB?",,"Yes","No") != "Yes")
 			return
+		// so the minimap warning disappears if ob is canceled
+		var/obj/structure/ob_ammo/warhead/cancelled_warhead = GLOB.orbital_cannon_cancellation["[cancel_token]"]
+		cancelled_warhead?.clear_tacmap_warning()
 		GLOB.orbital_cannon_cancellation["[cancel_token]"] = null
 		message_admins("[src.owner] has cancelled the orbital strike.")
 

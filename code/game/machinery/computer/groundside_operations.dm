@@ -27,6 +27,7 @@
 	var/list/concurrent_users = list()
 
 	var/minimap_flag = MINIMAP_FLAG_USCM
+	var/datum/component/tacmap/tacmap
 
 /obj/structure/machinery/computer/groundside_operations/Initialize()
 	if(SSticker.mode && MODE_HAS_FLAG(MODE_FACTION_CLASH))
@@ -34,16 +35,16 @@
 	else if(SSticker.current_state < GAME_STATE_PLAYING)
 		RegisterSignal(SSdcs, COMSIG_GLOB_MODE_PRESETUP, PROC_REF(disable_pmc))
 
-	AddComponent(/datum/component/tacmap, has_drawing_tools = TRUE, minimap_flag = minimap_flag, has_update = TRUE)
+	tacmap = AddComponent(/datum/component/tacmap, has_drawing_tools = TRUE, minimap_flag = minimap_flag, has_update = TRUE)
 	return ..()
 
 /obj/structure/machinery/computer/groundside_operations/Destroy()
 	QDEL_NULL(cam)
 	current_squad = null
 	concurrent_users = null
-	if(!camera_holder)
-		return ..()
-	disconnect_holder()
+	tacmap = null
+	if(camera_holder)
+		disconnect_holder()
 	return ..()
 
 /obj/structure/machinery/computer/groundside_operations/proc/connect_holder(new_holder)
@@ -102,8 +103,9 @@
 	onclose(user, "groundside_operations")
 
 /obj/structure/machinery/computer/groundside_operations/ui_close(mob/user)
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.close_popout_tacmaps(user)
+	if(tacmap) // It could be destroyed now
+		tacmap.on_unset_interaction(user)
+		tacmap.close_popout_tacmaps(user)
 
 /obj/structure/machinery/computer/groundside_operations/proc/get_overwatch_info()
 	var/dat = ""
@@ -228,9 +230,9 @@
 	usr.set_interaction(src)
 	switch(href_list["operation"])
 		if("mapview")
-			var/mob/user = usr
-			var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-			tacmap_component.show_tacmap(user)
+			tacmap.close_popout_tacmaps(usr)
+			tacmap.show_tacmap(usr)
+
 		if("announce")
 			var/mob/living/carbon/human/human_user = usr
 			var/obj/item/card/id/idcard = human_user.get_active_hand()
@@ -320,7 +322,8 @@
 				else if(cam && cam == new_cam)//click the camera you're watching a second time to stop watching.
 					visible_message("[icon2html(src, viewers(src))] [SPAN_BOLDNOTICE("Stopping camera view of [cam_target].")]")
 					usr.UnregisterSignal(cam, COMSIG_PARENT_QDELETING)
-					disconnect_holder()
+					if(camera_holder)
+						disconnect_holder()
 					cam = null
 					usr.reset_view(null)
 				else if(usr.client.view != GLOB.world_view_size)
@@ -374,8 +377,7 @@
 /obj/structure/machinery/computer/groundside_operations/on_unset_interaction(mob/user)
 	..()
 
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.on_unset_interaction(user)
+	tacmap.on_unset_interaction(user)
 
 	if(!isRemoteControlling(user))
 		if(cam)
@@ -383,9 +385,8 @@
 		cam = null
 		user.reset_view(null)
 		concurrent_users -= WEAKREF(user)
-		if(!camera_holder)
-			return
-		disconnect_holder()
+		if(camera_holder)
+			disconnect_holder()
 
 /obj/structure/machinery/computer/groundside_operations/proc/transfer_talk(obj/item/camera, mob/living/sourcemob, message, verb = "says", datum/language/language, italics = FALSE, show_message_above_tv = FALSE)
 	SIGNAL_HANDLER

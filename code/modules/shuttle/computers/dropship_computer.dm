@@ -18,6 +18,7 @@
 
 	// Allows admins to var edit the time lock away.
 	var/skip_time_lock = FALSE
+	var/time_lock = SHUTTLE_TIME_LOCK // Used for Forward Base
 
 	// Landing zones which can be used
 	var/compatible_landing_zones = list()
@@ -39,6 +40,16 @@
 	icon_state = "console_upp"
 	req_one_access = list(ACCESS_UPP_FLIGHT)
 	faction = FACTION_UPP
+
+/obj/structure/machinery/computer/shuttle/dropship/flight/omaha
+	icon = 'icons/obj/structures/machinery/omaha/controls.dmi'
+	density = TRUE
+	layer = 3.01
+
+/obj/structure/machinery/computer/shuttle/dropship/flight/midway
+	icon = 'icons/obj/structures/machinery/midway/controls.dmi'
+	density = TRUE
+	layer = 3.01
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/Initialize(mapload, ...)
 	. = ..()
@@ -117,8 +128,8 @@
 		return UI_CLOSE
 	if(disabled)
 		return UI_UPDATE
-	if(!skip_time_lock && world.time < SSticker.mode.round_time_lobby + SHUTTLE_TIME_LOCK)
-		to_chat(user, SPAN_WARNING("The shuttle is still undergoing pre-flight fueling and cannot depart yet. Please wait another [floor((SSticker.mode.round_time_lobby + SHUTTLE_TIME_LOCK-world.time)/600)] minutes before trying again."))
+	if(!skip_time_lock && world.time < SSticker.mode.round_time_lobby + time_lock)
+		to_chat(user, SPAN_WARNING("The shuttle is still undergoing pre-flight fueling and cannot depart yet. Please wait another [floor((SSticker.mode.round_time_lobby + time_lock-world.time)/600)] minutes before trying again."))
 		return UI_CLOSE
 	if(dropship_control_lost)
 		var/remaining_time = timeleft(door_control_cooldown) / 10
@@ -201,7 +212,10 @@
 			to_chat(user, SPAN_WARNING("The shuttle is not responding due to an unauthorized access attempt."))
 			return
 		var/remaining_time = timeleft(door_control_cooldown) / 10
-		to_chat(user, SPAN_WARNING("The shuttle is not responding due to an unauthorized access attempt. In large text it says the lockout will be automatically removed in [remaining_time] seconds."))
+		if(shuttle.forward_base_lz)
+			to_chat(user, SPAN_WARNING("The navigation lockout is holding the dropship in flight. You have to restore the primary controls to return to the landing zone."))
+		else
+			to_chat(user, SPAN_WARNING("The shuttle is not responding due to an unauthorized access attempt. In large text it says the lockout will be automatically removed in [remaining_time] seconds."))
 		if(!skillcheck(user, SKILL_PILOT, SKILL_PILOT_EXPERT))
 			return
 		if(user.action_busy || override_being_removed)
@@ -222,7 +236,9 @@
 				door_control_cooldown = addtimer(CALLBACK(src, PROC_REF(remove_door_lock)), remaining_time SECONDS, TIMER_STOPPABLE|TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 	override_being_removed = FALSE
 	if(dropship_control_lost)
-		remove_door_lock()
+		remove_door_lock(TRUE)
+		if(dropship_control_lost)
+			return
 		to_chat(user, SPAN_NOTICE("You successfully removed the lockout!"))
 		playsound(loc, 'sound/machines/terminal_success.ogg', KEYBOARD_SOUND_VOLUME, 1)
 
@@ -238,7 +254,7 @@
 		to_chat(xeno, SPAN_NOTICE("This terminal is inactive."))
 		return
 
-	var/obj/docking_port/mobile/shuttle = SSshuttle.getShuttle(shuttleId)
+	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttleId)
 	if(linked_lz)
 		var/obj/docking_port/stationary/landing_zone = SSshuttle.getDock(linked_lz)
 		var/obj/docking_port/mobile/maybe_dropship = landing_zone.get_docked()
@@ -259,8 +275,10 @@
 
 		playsound(loc, 'sound/machines/terminal_success.ogg', KEYBOARD_SOUND_VOLUME, 1)
 		if(shuttle.mode == SHUTTLE_IDLE && !is_ground_level(shuttle.z))
+			shuttle.withdrawal_launch_override = SShijack.withdrawal_end_time && !SShijack.ground_claimed
 			var/result = SSshuttle.moveShuttle(shuttleId, linked_lz, TRUE)
 			if(result != DOCKING_SUCCESS)
+				shuttle.withdrawal_launch_override = FALSE
 				to_chat(xeno, SPAN_WARNING("The metal bird can not land here. It might be currently occupied!"))
 				return
 			to_chat(xeno, SPAN_NOTICE("You command the metal bird to come down. Clever girl."))
@@ -283,16 +301,27 @@
 
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/attack_alien(mob/living/carbon/xenomorph/xeno)
+	if(disabled)
+		return XENO_NONCOMBAT_ACTION
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base))
+		if(is_remote && istype(get_area(src), /area/forward_base) && xeno.caste_type == XENO_CASTE_QUEEN)
+			forward_base_alien_action(xeno)
+		return XENO_NONCOMBAT_ACTION
+
+	if(MODE_HAS_FLAG(MODE_SURVIVE))
+		to_chat(xeno, SPAN_NOTICE("Lights flash from the terminal but we can't comprehend their meaning."))
+		playsound(loc, 'sound/machines/terminal_error.ogg', KEYBOARD_SOUND_VOLUME, TRUE)
+		return XENO_NONCOMBAT_ACTION
+
 	// if the shuttleid is null or the shuttleid references a shuttle that has been removed from play, pick one
 	if(!shuttleId || !SSshuttle.getShuttle(shuttleId, FALSE))
 		var/list/alternatives = alternative_shuttles()
 		shuttleId = pick(alternatives)["id"]
 
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttleId)
-
-	// If the attacking xeno isn't the queen.
-	if(xeno.hive_pos != XENO_QUEEN)
-		// If the 'about to launch' alarm is playing, a xeno can whack the computer to stop it.
+	// If the attacking xeno isn't the queen, king or predalien.
+	if(!IS_XENO_DROPSHIP_CAPABLE(xeno))
+	// If the 'about to launch' alarm is playing, a xeno can whack the computer to stop it.
 		if(dropship.playing_launch_announcement_alarm)
 			stop_playing_launch_announcement_alarm()
 			xeno.animation_attack_on(src)
@@ -308,6 +337,10 @@
 		to_chat(xeno, SPAN_NOTICE("Lights flash from the terminal but you can't comprehend their meaning."))
 		playsound(loc, 'sound/machines/terminal_error.ogg', KEYBOARD_SOUND_VOLUME, TRUE)
 		return XENO_NONCOMBAT_ACTION
+
+	if(SShijack.ground_claimed)
+		to_chat(xeno, SPAN_XENONOTICE("The queen has chosen not to pursue the tallhosts to their skyhive."))
+		return
 
 	if(is_remote)
 		groundside_alien_action(xeno)
@@ -336,6 +369,11 @@
 		SScmtv.spectate_event("Dropship Locked", src)
 		return
 
+	// Only the queen should have the authority to start hijack.
+	if(xeno.caste_type != XENO_CASTE_QUEEN)
+		to_chat(xeno, SPAN_XENODANGER("We shouldn't be tampering with the controls any further."))
+		return
+
 	if(dropship_control_lost)
 		//keyboard
 		for(var/i = 0; i < 5; i++)
@@ -350,11 +388,53 @@
 		if(world.time < SHUTTLE_LOCK_TIME_LOCK)
 			to_chat(xeno, SPAN_XENODANGER("You can't mobilize the strength to hijack the shuttle yet. Please wait another [time_left_until(SHUTTLE_LOCK_TIME_LOCK, world.time, 1 MINUTES)] minutes before trying again."))
 			return
+		if(istype(SSticker.mode, /datum/game_mode/colonialmarines) && SSticker.current_state == GAME_STATE_PLAYING)
+			var/choice = tgui_alert(xeno, "Pursue the tallhosts to their skyhive, or ground the dropship and claim a grounside victory?", "Hive Victory", list("Hijack", "Claim ground victory", "Cancel"))
+			if(choice != "Hijack" && choice != "Claim ground victory")
+				return
+			if(choice == "Claim ground victory")
+				if(!is_ground_level(z))
+					return
+				if(!SShijack.is_groundside_clear())
+					to_chat(xeno, SPAN_XENODANGER("Too many tallhosts still live upon these lands. Drive them OUT!"))
+					return
+				if(SShijack.withdrawal_end_time)
+					to_chat(xeno, SPAN_XENONOTICE("The tallhosts are already fleeing with their skyhive."))
+					return
+				SShijack.withdrawal_available = TRUE
+				SShijack.start_withdrawal(automatic = TRUE)
+				return
 		hijack(xeno)
 		return
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/handle_tail_stab(mob/living/carbon/xenomorph/xeno, blunt_stab)
 	return TAILSTAB_COOLDOWN_NONE
+
+/obj/structure/machinery/computer/shuttle/dropship/flight/proc/forward_base_alien_action(mob/living/carbon/xenomorph/xeno)
+	if(SSticker.mode.active_lz != src)
+		to_chat(xeno, SPAN_XENONOTICE("This terminal is inactive."))
+		return
+	var/obj/docking_port/stationary/landing_zone = SSshuttle.getDock(linked_lz)
+	var/obj/docking_port/mobile/marine_dropship/shuttle = landing_zone?.get_docked()
+	if(!istype(shuttle) || shuttle.is_hijacked || shuttle.forward_base_lz || !(shuttle.mode in list(SHUTTLE_IDLE, SHUTTLE_RECHARGING)))
+		to_chat(xeno, SPAN_XENONOTICE("No metal bird is ready to launch from this nest."))
+		return
+	var/obj/structure/machinery/computer/shuttle/dropship/flight/primary = shuttle.getControlConsole()
+	if(!primary || primary.dropship_control_lost)
+		return
+	if(!do_after(xeno, 3 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
+		return
+	if(landing_zone.get_docked() != shuttle || primary.dropship_control_lost || !shuttle.start_forward_base_holding(primary))
+		return
+	shuttleId = shuttle.id
+	primary.dropship_control_lost = TRUE
+	primary.update_icon()
+	primary.door_control_cooldown = addtimer(CALLBACK(primary, PROC_REF(remove_door_lock)), SHUTTLE_LOCK_COOLDOWN, TIMER_STOPPABLE|TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
+	stop_playing_launch_announcement_alarm()
+	playsound(loc, 'sound/machines/terminal_success.ogg', KEYBOARD_SOUND_VOLUME, TRUE)
+	to_chat(xeno, SPAN_XENONOTICE("We command the metal bird to abandon the tallhost nest!"))
+	xeno_announcement("Our Queen has sent the metal bird away from the tallhost nest!", xeno.hivenumber, XENO_GENERAL_ANNOUNCE)
+	marine_announcement("WARNING. Unauthorized dropship launch detected. Restore the primary navigation controls aboard [shuttle.name] to return it to the landing zone.", "Dropship Alert", 'sound/AI/hijack.ogg', logging = ARES_LOG_SECURITY)
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/update_icon()
 	. = ..()
@@ -373,8 +453,13 @@
 		return
 	if(!user.Adjacent(source_turf) && !force)
 		return
-	if(dropship.is_hijacked)
+	if(dropship.is_hijacked || SShijack.ground_claimed)
 		return
+	if(!force)
+		if(!is_ground_level(z))
+			return
+		if(SSticker.current_state != GAME_STATE_PLAYING || SSticker.mode.round_finished || SShijack.hijack_status != HIJACK_OBJECTIVES_NOT_STARTED)
+			return
 
 	var/datum/dropship_hijack/almayer/hijack = new()
 	dropship.hijack = hijack
@@ -406,11 +491,22 @@
 	// Notify the yautja too so they stop the hunt
 	elder_overseer_message("The serpent Queen has commanded the landing shuttle to depart.")
 
-/obj/structure/machinery/computer/shuttle/dropship/flight/proc/remove_door_lock()
+/obj/structure/machinery/computer/shuttle/dropship/flight/proc/remove_door_lock(manual = FALSE)
+	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttleId)
+	if(shuttle?.forward_base_lz)
+		if(!manual)
+			if(door_control_cooldown)
+				deltimer(door_control_cooldown)
+			door_control_cooldown = null
+			return
+		if(src != shuttle.forward_base_console)
+			return
+		if(!shuttle.return_from_forward_base_holding())
+			visible_message(SPAN_WARNING("[src] cannot return the dropship. The original landing zone is unavailable."))
+			return
 	if(door_control_cooldown)
 		deltimer(door_control_cooldown)
 		door_control_cooldown = null
-	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttleId)
 	if(shuttle.is_hijacked)
 		return
 	playsound(loc, 'sound/machines/terminal_success.ogg', KEYBOARD_SOUND_VOLUME, 1)
@@ -424,7 +520,7 @@
 	.["shuttle_mode"] = shuttle?.mode
 	.["flight_time"] = shuttle?.timeLeft(0)
 	.["is_disabled"] = disabled
-	if(shuttle?.is_hijacked)
+	if(shuttle?.is_hijacked || shuttle?.forward_base_lz)
 		.["is_disabled"] = TRUE
 	.["locked_down"] = FALSE
 	.["can_fly_by"] = !is_remote
@@ -483,6 +579,9 @@
 				return set_shuttle(new_shuttle)
 		return
 	var/mob/user = ui.user
+	if(shuttle?.forward_base_lz)
+		to_chat(user, SPAN_WARNING("The dropship isn't responding to controls."))
+		return
 	if (shuttle)
 		var/obj/structure/machinery/computer/shuttle/dropship/flight/comp = shuttle.getControlConsole()
 		if(comp.dropship_control_lost)
@@ -496,6 +595,9 @@
 		if("move")
 			if(!shuttle)
 				return FALSE
+			if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && !shuttle.canMove())
+				to_chat(user, SPAN_WARNING("The flight console has shorted out. The dropship cannot take off."))
+				return TRUE
 			if(shuttle.mode != SHUTTLE_IDLE && (shuttle.mode != SHUTTLE_CALL && !shuttle.destination))
 				to_chat(user, SPAN_WARNING("You can't move to a new destination right now."))
 				return TRUE
@@ -685,3 +787,10 @@
 /obj/structure/machinery/computer/shuttle/dropship/flight/remote_control/upp
 	req_one_access = list(ACCESS_UPP_FLIGHT)
 	faction = FACTION_UPP
+
+/obj/structure/machinery/computer/shuttle/dropship/flight/toc
+	name = "dropship control screen"
+	desc = "A screen on the TOC computer for controlling the dropship linked to it. Has an abbreviated version of the flight controls and data."
+	icon = 'icons/obj/structures/machinery/computer.dmi'
+	icon_state = "toc_shuttle"
+	is_remote = TRUE

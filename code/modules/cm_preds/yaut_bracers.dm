@@ -5,7 +5,7 @@
 	icon = 'icons/obj/items/hunter/pred_bracers.dmi'
 	icon_state = "bracer"
 	item_icons = list(
-		WEAR_HANDS = 'icons/mob/humans/onmob/hunter/pred_bracers.dmi'
+		WEAR_HANDS = 'icons/mob/humans/onmob/hunter/pred_bracers.dmi',
 	)
 
 	siemens_coefficient = 0
@@ -103,6 +103,11 @@
 		charge = min(charge + charge_increase, charge_max)
 		var/perc_charge = (charge / charge_max * 100)
 		human_holder.update_power_display(perc_charge, material)
+
+	var/obj/item/clothing/suit/armor/yautja/hunter/full/locked_armor = human_holder.wear_suit
+	if(istype(locked_armor) && locked_armor.ap_ward_on)
+		if(!drain_power(human_holder, locked_armor.ap_ward_drain))
+			locked_armor.disable_ap_ward(human_holder)
 
 	//Non-Yautja have a chance to get stunned with each power drain
 	if(!HAS_TRAIT(human_holder, TRAIT_CLOAKED))
@@ -241,6 +246,8 @@
 	if(!ishuman(owner))
 		return
 
+	SSminimaps.remove_marker(owner)
+
 	var/mob/living/carbon/human/human_owner = owner
 	var/image/underlay = image('icons/ui_icons/map_blips.dmi', null, minimap_icon)
 	var/overlay_icon_state
@@ -251,9 +258,7 @@
 			overlay_icon_state = "defibbable"
 		var/image/overlay = image('icons/ui_icons/map_blips.dmi', null, overlay_icon_state)
 		underlay.overlays += overlay
-		SSminimaps.add_marker(owner, MINIMAP_FLAG_YAUTJA, underlay)
-	else
-		SSminimaps.add_marker(owner, MINIMAP_FLAG_YAUTJA, underlay)
+	SSminimaps.add_marker(owner, MINIMAP_FLAG_YAUTJA, underlay)
 
 /obj/item/clothing/gloves/yautja/hunter
 	name = "clan bracers"
@@ -300,7 +305,16 @@
 	var/smartdisc_enabled = TRUE
 
 	///A list of all intrinsic bracer actions
-	var/list/bracer_actions = list(/datum/action/predator_action/bracer/wristblade, /datum/action/predator_action/bracer/caster, /datum/action/predator_action/bracer/cloak, /datum/action/predator_action/bracer/thwei, /datum/action/predator_action/bracer/capsule, /datum/action/predator_action/bracer/translator, /datum/action/predator_action/bracer/self_destruct, /datum/action/predator_action/bracer/smartdisc)
+	var/list/bracer_actions = list(
+		/datum/action/predator_action/bracer/wristblade,
+		/datum/action/predator_action/bracer/caster,
+		/datum/action/predator_action/bracer/cloak,
+		/datum/action/predator_action/bracer/thwei,
+		/datum/action/predator_action/bracer/capsule,
+		/datum/action/predator_action/bracer/translator,
+		/datum/action/predator_action/bracer/self_destruct,
+		/datum/action/predator_action/bracer/smartdisc,
+		)
 
 	/// A list of networks the bracer is listening to for messages.
 	var/list/received_networks = list(YAUTJA_NET_HUNTING)
@@ -533,7 +547,7 @@
 		return ..()
 
 	if(!HAS_TRAIT(user, TRAIT_YAUTJA_TECH))
-		to_chat(user, SPAN_WARNING("You do not know how to attach the [attacking_item] to [src]."))
+		to_chat(user, SPAN_WARNING("You do not know how to attach [attacking_item] to [src]."))
 		return
 
 	if(blades_enabled == FALSE)
@@ -541,7 +555,7 @@
 
 	var/obj/item/bracer_attachments/bracer_attachment = attacking_item
 	if(!bracer_attachment.attached_weapon_type)
-		CRASH("[key_name(user)] attempted to attach the [bracer_attachment] to [src], with no valid attached_weapon.")
+		CRASH("[key_name(user)] attempted to attach [bracer_attachment] to [src], with no valid attached_weapon.")
 
 	if(left_bracer_attachment && right_bracer_attachment)
 		to_chat(user, SPAN_WARNING("You already have the maximum amount of bracer attachments on [src]."))
@@ -878,6 +892,7 @@
 	var/decloak_timer = (DECLOAK_STANDARD * force_multiplier)
 	if(forced)
 		cloak_malfunction = world.time + decloak_timer
+		playsound(user.loc, get_sfx("pred_decloak"), 60, 1, 10, falloff = 3)
 
 	REMOVE_TRAIT(user, TRAIT_CLOAKED, TRAIT_SOURCE_EQUIPMENT(WEAR_HANDS))
 	log_game("[key_name_admin(user)] has disabled their cloaking device.")

@@ -5241,13 +5241,6 @@
 	},
 /turf/open/auto_turf/lv_sand,
 /area/forward_base/lv624/tent_camp/lv1021)
-"ma" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	id = "falcons-fury-fb-hangar";
-	name = "LZ1: Forward Base Landing Zone"
-	},
-/turf/open_space,
-/area/template_noop)
 "mb" = (
 /obj/structure/surface/table/woodentable/poor,
 /obj/structure/machinery/door_control{
@@ -7303,6 +7296,13 @@
 	},
 /turf/open/auto_turf/lv_grass_weedable/layer0_mud,
 /area/forward_base/lv624/tent_camp/lv1021)
+"rg" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	id = "falcons-fury-fb-hangar";
+	name = "LZ1: Forward Base Landing Zone"
+	},
+/turf/open/gm/dirt/dark_brown,
+/area/forward_base/underdeck/hangar/lv1021)
 "ta" = (
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/underdeck/hangar/lv1021)
@@ -53480,7 +53480,7 @@ uC
 uC
 uC
 uC
-uC
+rg
 uC
 uC
 uC
@@ -93561,7 +93561,7 @@ aa
 aa
 aa
 aa
-ma
+aa
 aa
 aa
 aa

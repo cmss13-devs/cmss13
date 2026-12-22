@@ -31013,18 +31013,18 @@
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/floor/prison/ramptop/north,
 /area/caperiver/indoors/caves/se)
-"bNd" = (
+"bNf" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	name = "LZ2: Unknown Encampment"
 	},
-/turf/open_space,
-/area/sky)
-"bNe" = (
+/turf/open/floor/plating,
+/area/caperiver/outdoors/landing_zone_2)
+"bNg" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	name = "LZ1: Cargo Landing Zone"
 	},
-/turf/open_space,
-/area/sky)
+/turf/open/floor/plating/kutjevo,
+/area/caperiver/outdoors/landing_zone_1)
 "bNj" = (
 /obj/structure/flora/grass/desert/heavygrass_3,
 /turf/open/desert/dirt/desert_transition_edge1,
@@ -71385,7 +71385,7 @@ kGP
 kGP
 kGP
 kGP
-kGP
+bNg
 kGP
 kGP
 kGP
@@ -92813,7 +92813,7 @@ aNP
 aNP
 aNP
 aNP
-aNP
+bNf
 aNP
 aNP
 aNP
@@ -112594,7 +112594,7 @@ nIc
 nIc
 nIc
 nIc
-bNe
+nIc
 nIc
 nIc
 nIc
@@ -134022,7 +134022,7 @@ nIc
 nIc
 nIc
 nIc
-bNd
+nIc
 nIc
 nIc
 nIc

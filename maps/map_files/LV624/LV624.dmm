@@ -346,12 +346,6 @@
 /obj/effect/landmark/ert_spawns/groundside_xeno,
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/east_caves)
-"abF" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	name = "LZ1: Nexus Landing Zone"
-	},
-/turf/open_space,
-/area/sky)
 "abG" = (
 /obj/item/clothing/head/helmet/augment{
 	desc = "Part of a strange alien mask. It loosely fits on a human, but just barely.";
@@ -1057,12 +1051,6 @@
 /obj/item/weapon/gun/shotgun/pump/dual_tube/cmb,
 /turf/open/floor/wood,
 /area/lv624/ground/caves/north_central_caves)
-"aed" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2{
-	name = "LZ2: Robotics Landing Zone"
-	},
-/turf/open_space,
-/area/sky)
 "aee" = (
 /obj/structure/showcase/yautja/alt{
 	dir = 1
@@ -2577,6 +2565,12 @@
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/south_eastern_barrens)
+"akf" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Nexus Landing Zone"
+	},
+/turf/open/floor/plating,
+/area/lv624/lazarus/landing_zones/lz1)
 "akg" = (
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
 /turf/open/gm/dirt,
@@ -2831,6 +2825,12 @@
 /obj/structure/flora/bush/ausbushes/grassybush,
 /turf/open/gm/dirtgrassborder/grassdirt_corner/north_east,
 /area/lv624/ground/jungle/south_west_jungle)
+"alf" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Robotics Landing Zone"
+	},
+/turf/open/floor/plating,
+/area/lv624/lazarus/landing_zones/lz2)
 "alg" = (
 /obj/structure/ore_box,
 /turf/open/gm/dirt,
@@ -29963,7 +29963,7 @@ aRg
 aKO
 aRg
 aRg
-aRg
+alf
 aRg
 aRg
 aRg
@@ -56178,7 +56178,7 @@ ank
 ank
 ank
 ank
-ank
+akf
 ank
 ank
 ank
@@ -69164,7 +69164,7 @@ qht
 qht
 qht
 qht
-aed
+qht
 qht
 qht
 qht
@@ -95379,7 +95379,7 @@ qht
 qht
 qht
 qht
-abF
+qht
 qht
 qht
 qht

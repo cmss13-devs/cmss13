@@ -7105,6 +7105,12 @@
 	},
 /turf/open/auto_turf/tyrargo_grass/layer0,
 /area/lv1021/outdoors/jungle/jungleC_clf_n)
+"arX" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: South Landing Zone"
+	},
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/lv1021/landing_zone_2)
 "arY" = (
 /obj/structure/flora/jungle/plantbot1,
 /turf/open/auto_turf/tyrargo_grass/layer0,
@@ -28479,18 +28485,12 @@
 	},
 /turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
-"bsQ" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2{
-	name = "LZ2: South Landing Zone"
-	},
-/turf/open_space,
-/area/lv1021/oob)
-"bsR" = (
+"bsS" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	name = "LZ1: North-West Landing Zone"
 	},
-/turf/open_space,
-/area/lv1021/oob)
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/lv1021/landing_zone_1)
 "btS" = (
 /obj/structure/machinery/power/apc/power/north,
 /obj/structure/closet{
@@ -28833,11 +28833,9 @@
 /obj/structure/sign/banners/clf_worn{
 	pixel_y = 32
 	},
-/obj/item/attachable/scope{
-	pixel_y = 3
-	},
-/obj/item/weapon/gun/rifle/l42a{
-	pixel_y = -4
+/obj/item/weapon/gun/rifle/l42a,
+/obj/item/attachable/scope/variable_zoom/twe{
+	pixel_y = 6
 	},
 /turf/open/floor/interior/wood,
 /area/lv1021/outdoors/comms/west_2)
@@ -50476,7 +50474,7 @@ hci
 hci
 hci
 hci
-hci
+bsS
 hci
 hci
 hci
@@ -62946,7 +62944,7 @@ tCf
 tCf
 tCf
 tCf
-tCf
+arX
 tCf
 tCf
 tCf
@@ -90557,7 +90555,7 @@ hiw
 hiw
 hiw
 hiw
-bsR
+hiw
 hiw
 hiw
 hiw
@@ -103027,7 +103025,7 @@ hiw
 hiw
 hiw
 hiw
-bsQ
+hiw
 hiw
 hiw
 hiw

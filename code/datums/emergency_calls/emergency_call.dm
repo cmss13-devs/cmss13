@@ -240,6 +240,8 @@
 	if(!quiet_launch)
 		marine_announcement("A distress beacon has been launched from the [MAIN_SHIP_NAME].", "Priority Alert", 'sound/AI/distressbeacon.ogg', logging = ARES_LOG_SECURITY)
 
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_ERT_CALLED)
+
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/emergency_call, spawn_candidates), quiet_launch, announce_incoming, override_spawn_loc), 30 SECONDS)
 
 /datum/emergency_call/proc/remove_nonqualifiers(list/datum/mind/candidates_list)
@@ -250,6 +252,7 @@
 		SSticker.mode.picked_calls -= src
 
 	SEND_SIGNAL(src, COMSIG_ERT_SETUP)
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_ERT_SPAWNED)
 	candidates = remove_nonqualifiers(candidates)
 
 	if(length(candidates) < mob_min && !spawn_max_amount)

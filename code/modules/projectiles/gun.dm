@@ -1948,7 +1948,7 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 
 		if(ishuman(user))
 			var/mob/living/carbon/human/H = user
-			if(!H.allow_gun_usage)
+			if(HAS_TRAIT(H, TRAIT_HUMAN_DISABLE_GUNS))
 				if(issynth(user))
 					to_chat(user, SPAN_WARNING("Your programming does not allow you to use firearms."))
 				else if(isthrall(user))

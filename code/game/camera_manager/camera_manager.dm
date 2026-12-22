@@ -17,13 +17,20 @@
 	var/target_z
 	var/target_width
 	var/target_height
+	/// Tile offsets from the camera source, independent of its current location.
+	var/target_offset_x = 0
+	var/target_offset_y = 0
 	var/list/cam_plane_masters
 	var/list/cas_hud_overlays
+	/// Direction overlays are registered only on their viewer's camera map.
+	var/list/firemission_direction_overlays
 	var/isXRay = FALSE
 	var/render_mode = RENDER_MODE_TARGET
 	var/nvg_enabled = FALSE
 	/// Camera snapshots of pings detected by an installed radar
 	var/list/radar_contacts
+	/// World impact reticles mapped to their camera-only copies.
+	var/list/impact_reticles
 	/// Time remaining until the next pulse and contact cleanup
 	var/radar_pulse_remaining = 0
 	var/radar_reveal_remaining = 0
@@ -62,18 +69,18 @@
 /datum/component/camera_manager/Destroy(force, ...)
 	STOP_PROCESSING(SSobj, src)
 	clear_radar_contacts()
+	clear_impact_reticles()
 	clear_meson_contacts()
 	. = ..()
 	range_turfs = null
 	current_area = null
 	hide_pilot_camera()
+	QDEL_LIST_ASSOC_VAL(firemission_direction_overlays)
 	cas_hud_overlays = null
 	QDEL_LIST_ASSOC_VAL(cam_plane_masters)
 	QDEL_NULL(cam_background)
 	QDEL_NULL(cam_screen)
-	if(current)
-		UnregisterSignal(current, COMSIG_PARENT_QDELETING)
-	current = null
+	clear_camera_tracking()
 	last_camera_turf = null
 
 /datum/component/camera_manager/proc/add_plane(atom/movable/screen/plane_master/instance)
@@ -86,17 +93,20 @@
 	cam_plane_masters["[instance.plane]"] = instance
 
 /datum/component/camera_manager/proc/show_pilot_camera(mob/user)
-	if(!user || !istype(parent, /obj/structure/machinery/computer/dropship_weapons))
+	if(!user || length(cas_hud_overlays))
 		return
-	if(length(cas_hud_overlays))
+
+	var/overlay_type
+	if(istype(parent, /obj/structure/machinery/computer/dropship_weapons))
+		overlay_type = /atom/movable/screen/fullscreen/pilot_camera
+	else if(istype(parent, /obj/structure/machinery/computer/cameras/dropship/midway/gunnery))
+		overlay_type = /atom/movable/screen/fullscreen/pilot_camera/gunner
+	else
 		return
+
 	var/atom/movable/screen/plane_master/screen_plane = cam_plane_masters["[FULLSCREEN_PLANE]"]
-	var/atom/movable/screen/fullscreen/pilot_camera/pilot_overlay = new()
+	var/atom/movable/screen/fullscreen/pilot_camera/pilot_overlay = new overlay_type()
 	pilot_overlay.assigned_map = map_name
-	pilot_overlay.pixel_x = -224
-	pilot_overlay.pixel_y = -224
-	pilot_overlay.screen_loc = null
-	pilot_overlay.plane = FULLSCREEN_PLANE
 	screen_plane.vis_contents += pilot_overlay
 	cas_hud_overlays[pilot_overlay] = screen_plane
 	update_camera_layout(render_width, render_height)
@@ -109,7 +119,36 @@
 		var/atom/movable/screen/plane_master/plane = cam_plane_masters[plane_id]
 		plane.screen_loc = "[map_name]:[1 + (width - 1) * 0.5],[1 + (height - 1) * 0.5]"
 	for(var/atom/movable/screen/fullscreen/pilot_camera/frame as anything in cas_hud_overlays)
-		frame.transform = matrix(width / FULLSCREEN_OVERLAY_RESOLUTION_X, 0, 0, 0, height / FULLSCREEN_OVERLAY_RESOLUTION_Y, 0)
+		frame.transform = get_camera_frame_transform()
+	for(var/mob/viewer as anything in firemission_direction_overlays)
+		update_firemission_direction_layout(firemission_direction_overlays[viewer])
+
+/datum/component/camera_manager/proc/get_camera_frame_transform()
+	return matrix(render_width / FULLSCREEN_OVERLAY_RESOLUTION_X, 0, 0, 0, render_height / FULLSCREEN_OVERLAY_RESOLUTION_Y, 0)
+
+/datum/component/camera_manager/proc/update_firemission_direction_layout(atom/movable/screen/firemission_direction_anchor/anchor)
+	var/atom/movable/screen/plane_master/screen_plane = cam_plane_masters["[FULLSCREEN_PLANE]"]
+	anchor.screen_loc = screen_plane.screen_loc
+	anchor.direction_overlay.transform = get_camera_frame_transform()
+
+/datum/component/camera_manager/proc/set_firemission_direction(mob/viewer, direction)
+	var/client/viewer_client = viewer.client
+	if(!viewer_client)
+		return
+	var/atom/movable/screen/firemission_direction_anchor/anchor = LAZYACCESS(firemission_direction_overlays, viewer)
+	if(!(direction in GLOB.cardinals))
+		if(anchor)
+			anchor.direction_overlay.alpha = 0
+		return
+	if(!anchor)
+		anchor = new()
+		anchor.assigned_map = map_name
+		anchor.direction_overlay.assigned_map = map_name
+		LAZYSET(firemission_direction_overlays, viewer, anchor)
+		update_firemission_direction_layout(anchor)
+		viewer_client.register_map_obj(anchor)
+	anchor.direction_overlay.setDir(direction)
+	anchor.direction_overlay.alpha = 255
 
 /datum/component/camera_manager/proc/hide_pilot_camera()
 	if(!cas_hud_overlays)
@@ -142,7 +181,10 @@
 /datum/component/camera_manager/proc/unregister(source, mob/user)
 	SIGNAL_HANDLER
 	var/client/user_client = user.client
+	var/atom/movable/screen/firemission_direction_anchor/anchor = LAZYACCESS(firemission_direction_overlays, user)
+	LAZYREMOVE(firemission_direction_overlays, user)
 	if(!user_client)
+		qdel(anchor)
 		return
 	user_client.clear_map(map_name)
 	hide_pilot_camera()
@@ -174,17 +216,22 @@
 /datum/component/camera_manager/proc/clear_camera()
 	SIGNAL_HANDLER
 	clear_radar_contacts()
-	if(current)
-		UnregisterSignal(current, COMSIG_PARENT_QDELETING)
+	clear_camera_tracking()
 	clear_dropship_reticle()
 	current_area = null
-	current = null
 	target_x = null
 	target_y = null
 	target_z = null
 	target_width = null
 	target_height = null
 	show_camera_static()
+
+/datum/component/camera_manager/proc/clear_camera_tracking()
+	if(current)
+		UnregisterSignal(current, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED))
+	current = null
+	target_offset_x = 0
+	target_offset_y = 0
 
 /datum/component/camera_manager/proc/refresh_camera()
 	SIGNAL_HANDLER
@@ -193,25 +240,33 @@
 		return
 	update_target_camera()
 
-/datum/component/camera_manager/proc/set_camera(source, atom/target, w, h)
+/datum/component/camera_manager/proc/set_camera(source, atom/target, w, h, follow_movement = FALSE, offset_x = 0, offset_y = 0)
 	SIGNAL_HANDLER
 	clear_radar_contacts()
+	if(current != target)
+		clear_impact_reticles()
+	if(render_mode != RENDER_MODE_TARGET || current != target || target_offset_x != offset_x || target_offset_y != offset_y)
+		last_camera_turf = null
+	clear_camera_tracking()
 	render_mode = RENDER_MODE_TARGET
-	if(current)
-		UnregisterSignal(current, COMSIG_PARENT_QDELETING)
 	current = target
 	target_width = w
 	target_height = h
-	RegisterSignal(current, COMSIG_PARENT_QDELETING, PROC_REF(show_camera_static))
+	target_offset_x = offset_x
+	target_offset_y = offset_y
+	if(current)
+		RegisterSignal(current, COMSIG_PARENT_QDELETING, PROC_REF(show_camera_static))
+		if(follow_movement)
+			RegisterSignal(current, COMSIG_MOVABLE_MOVED, PROC_REF(refresh_camera))
 	update_target_camera()
 
 /datum/component/camera_manager/proc/set_camera_area(source, datum/shape/new_area, z)
 	SIGNAL_HANDLER
 	clear_radar_contacts()
+	clear_impact_reticles()
+	clear_camera_tracking()
+	last_camera_turf = null
 	render_mode = RENDER_MODE_AREA
-	if(current)
-		UnregisterSignal(current, COMSIG_PARENT_QDELETING)
-	current = null
 	current_area = new_area
 	target_x = current_area.center_x
 	target_y = current_area.center_y
@@ -250,7 +305,9 @@
 /datum/component/camera_manager/proc/show_camera_static()
 	SIGNAL_HANDLER
 	clear_radar_contacts()
+	clear_impact_reticles()
 	clear_meson_contacts()
+	meson_enabled = FALSE
 	cam_screen.vis_contents.Cut()
 	cam_screen.pixel_x = 0
 	cam_screen.pixel_y = 0
@@ -265,6 +322,12 @@
 	if(current)
 		return current.view_range
 	return "[DEFAULT_MAP_SIZE]x[DEFAULT_MAP_SIZE]"
+
+/// Keeps the offset relative to the source and in bounds as it moves.
+/datum/component/camera_manager/proc/get_offset_camera_turf(turf/center)
+	if(!center || (!target_offset_x && !target_offset_y))
+		return center
+	return locate(clamp(center.x + target_offset_x, 1, world.maxx), clamp(center.y + target_offset_y, 1, world.maxy), center.z)
 
 /datum/component/camera_manager/proc/update_target_camera()
 	// Show static if can't use the camera
@@ -286,13 +349,15 @@
 	// If we're not forcing an update for some reason and the cameras are in the same location,
 	// we don't need to update anything.
 	// Most security cameras will end here as they're not moving.
-	var/newturf = get_turf(cam_location)
+	var/turf/newturf = get_offset_camera_turf(get_turf(cam_location))
 	if(last_camera_turf == newturf)
 		return
 
 	clear_radar_contacts()
 	// Cameras that get here are moving, and are likely attached to some moving atom such as cyborgs.
-	last_camera_turf = get_turf(cam_location)
+	last_camera_turf = newturf
+	if(target_offset_x || target_offset_y)
+		cam_location = newturf
 
 	var/list/visible_things = current.isXRay() ? range(current.view_range, cam_location) : view(current.view_range, cam_location)
 	render_objects(visible_things)
@@ -331,10 +396,6 @@
 	var/allow_render = is_firemission_view_active()
 	var/cas_camera = (parent && istype(parent, /obj/structure/machinery/computer/dropship_weapons))
 
-	// Check if this is a dropship weapons console with an active firemission in ON_TARGET or FIRING state
-	if(cas_camera)
-		meson_enabled = !allow_render && !!get_advanced_computer(/obj/structure/dropship_equipment/adv_comp/meson)
-
 	if(render_mode == RENDER_MODE_AREA && current_area && target_z)
 		center_turf = locate(current_area.center_x, current_area.center_y, target_z)
 	else if(render_mode == RENDER_MODE_TARGET && last_camera_turf)
@@ -342,38 +403,33 @@
 	else
 		return
 
+	var/camera_blocked = cas_camera && !allow_render && is_camera_turf_obstructed(center_turf)
+	meson_enabled = camera_blocked && !!get_advanced_computer(/obj/structure/dropship_equipment/adv_comp/meson)
 	if(meson_enabled)
 		visible_turfs = list()
 		for(var/turf/meson_turf in range(get_camera_view_range(), center_turf))
 			visible_turfs += meson_turf
 
-	if(cas_camera && !allow_render && !meson_enabled)
-		var/area/laser_area = get_area(center_turf)
-		var/camera_blocked = !istype(laser_area) || CEILING_IS_PROTECTED(laser_area.ceiling, CEILING_PROTECTION_TIER_1)
-		if(!camera_blocked)
-			camera_blocked = center_turf.is_signal_obstructed()
-		if(camera_blocked)
-			// Try to raise camera to a higher Z level with a valid floor
-			var/turf/raised = raise_camera_z(center_turf)
-			if(!raised)
-				show_camera_static()
-				return
-			// Raise the camera view to the higher Z level
-			center_turf = raised
-			// Show visible turfs at the raised Z level
-			var/view_range = get_camera_view_range()
-			visible_turfs = list()
-			var/list/raised_visible = isXRay ? range(view_range, center_turf) : view(view_range, center_turf)
-			for(var/turf/raised_turf in raised_visible)
-				// Replace open turfs with the ground turfs below them
-				if(istransparentturf(raised_turf))
-					var/turf/below = raised_turf
-					while(below && istransparentturf(below))
-						below = SSmapping.get_turf_below(below)
-					if(below)
-						visible_turfs += below
-						continue
-				visible_turfs += raised_turf
+	else if(camera_blocked)
+		// Try to raise the camera to a higher Z level with a valid floor.
+		var/turf/raised = raise_camera_z(center_turf)
+		if(!raised)
+			show_camera_static()
+			return
+		center_turf = raised
+		var/view_range = get_camera_view_range()
+		visible_turfs = list()
+		var/list/raised_visible = isXRay ? range(view_range, center_turf) : view(view_range, center_turf)
+		for(var/turf/raised_turf in raised_visible)
+			// Replace open turfs with the ground turfs below them.
+			if(istransparentturf(raised_turf))
+				var/turf/below = raised_turf
+				while(below && istransparentturf(below))
+					below = SSmapping.get_turf_below(below)
+				if(below)
+					visible_turfs += below
+					continue
+			visible_turfs += raised_turf
 
 	// Spawn Dropship Reticle
 	if(cas_camera)
@@ -400,6 +456,8 @@
 		render_meson_tiles(visible_turfs, bbox)
 	else
 		cam_screen.vis_contents = visible_turfs
+	if(length(impact_reticles))
+		update_impact_reticles(visible_turfs, bbox)
 	cam_background.icon_state = "clear"
 	cam_background.fill_rect(1, 1, size_x, size_y)
 
@@ -428,7 +486,7 @@
 		tile.icon = null
 		tile.screen_loc = null
 		tile.vis_flags = NONE
-		if(is_radar_obstructed(terrain))
+		if(is_camera_turf_obstructed(terrain))
 			// Only sprite appearances are copied, no mobs
 			tile.appearance = copy_contact_appearance(terrain.appearance)
 			tile.plane = ABOVE_LIGHTING_PLANE
@@ -483,6 +541,48 @@
 	contact_plane.vis_contents += contact
 	return contact
 
+/// Mirror an impact marker into this feed without adding it to the viewer's HUD.
+/datum/component/camera_manager/proc/show_impact_reticle(obj/effect/overlay/temp/dropship_reticle/direct/reticle)
+	var/list/visible_turfs = cam_screen.vis_contents
+	var/turf/impact_turf = get_turf(reticle)
+	if(!impact_turf || !length(visible_turfs) || impact_reticles?[reticle])
+		return
+	var/atom/movable/screen/contact = create_camera_contact(reticle, impact_turf, reticle.layer)
+	LAZYSET(impact_reticles, reticle, contact)
+	RegisterSignal(reticle, COMSIG_PARENT_QDELETING, PROC_REF(remove_impact_reticle))
+	update_impact_reticles(visible_turfs, get_bbox_of_atoms(visible_turfs))
+
+/datum/component/camera_manager/proc/update_impact_reticles(list/visible_turfs, list/bounds)
+	// The camera's plane master is anchored to the center of its rendered bounds.
+	var/center_x = (bounds[1] + bounds[3]) * 0.5
+	var/center_y = (bounds[2] + bounds[4]) * 0.5
+	for(var/obj/effect/overlay/temp/dropship_reticle/direct/reticle as anything in impact_reticles)
+		var/atom/movable/screen/contact = impact_reticles[reticle]
+		var/turf/impact_turf = get_turf(reticle)
+		if(!(impact_turf in visible_turfs))
+			contact.alpha = 0
+			continue
+		contact.pixel_x = (impact_turf.x - center_x) * world.icon_size + reticle.pixel_x
+		contact.pixel_y = (impact_turf.y - center_y) * world.icon_size + reticle.pixel_y
+		contact.alpha = 255
+
+/datum/component/camera_manager/proc/remove_impact_reticle(obj/effect/overlay/temp/dropship_reticle/direct/reticle)
+	SIGNAL_HANDLER
+	var/atom/movable/screen/contact = impact_reticles?[reticle]
+	if(!contact)
+		return
+	UnregisterSignal(reticle, COMSIG_PARENT_QDELETING)
+	var/atom/movable/screen/plane_master/contact_plane = cam_plane_masters["[ABOVE_LIGHTING_PLANE]"]
+	contact_plane.vis_contents -= contact
+	LAZYREMOVE(impact_reticles, reticle)
+	qdel(contact)
+
+/datum/component/camera_manager/proc/clear_impact_reticles()
+	if(!length(impact_reticles))
+		return
+	for(var/obj/effect/overlay/temp/dropship_reticle/direct/reticle as anything in impact_reticles.Copy())
+		remove_impact_reticle(reticle)
+
 /// Keep radar pings on the camera's own plane
 /datum/component/camera_manager/proc/clear_radar_contacts()
 	clear_camera_contacts(radar_contacts, cam_plane_masters?["[ABOVE_LIGHTING_PLANE]"])
@@ -496,9 +596,9 @@
 		qdel(contact)
 	contacts.Cut()
 
-/datum/component/camera_manager/proc/is_radar_obstructed(turf/target)
+/datum/component/camera_manager/proc/is_camera_turf_obstructed(turf/target)
 	var/area/target_area = get_area(target)
-	return CEILING_IS_PROTECTED(target_area.ceiling, CEILING_PROTECTION_TIER_1) || target.is_signal_obstructed()
+	return !istype(target_area) || CEILING_IS_PROTECTED(target_area.ceiling, CEILING_PROTECTION_TIER_1) || target.is_signal_obstructed()
 
 /// Ordinary camera managers have no dropship equipment.
 /datum/component/camera_manager/proc/get_advanced_computer(computer_type)
@@ -506,6 +606,89 @@
 
 /datum/component/camera_manager/proc/is_firemission_view_active()
 	return FALSE
+
+/datum/component/camera_manager/gunner
+	/// Copies of the Pilot Eyepiece's icons, keyed by the mob in the feed.
+	var/list/iff_contacts
+
+/datum/component/camera_manager/gunner/Destroy(force, ...)
+	STOP_PROCESSING(SSfastobj, src)
+	clear_iff_contacts()
+	return ..()
+
+/datum/component/camera_manager/gunner/set_camera(source, atom/target, w, h)
+	if(current != target)
+		clear_iff_contacts()
+	return ..()
+
+/datum/component/camera_manager/gunner/update_target_camera()
+	. = ..()
+	if(last_camera_turf)
+		START_PROCESSING(SSfastobj, src)
+
+/datum/component/camera_manager/gunner/show_camera_static()
+	STOP_PROCESSING(SSfastobj, src)
+	clear_iff_contacts()
+	return ..()
+
+/datum/component/camera_manager/gunner/enable_nvg(source, power, matrixcol)
+	. = ..()
+	// Keep friendly and hostile colors readable through night vision.
+	var/atom/movable/screen/plane_master/iff_plane = cam_plane_masters["[HUD_PLANE]"]
+	iff_plane.remove_filter("nvg")
+
+/datum/component/camera_manager/gunner/process(delta_time)
+	update_target_camera()
+	if(last_camera_turf)
+		update_iff_contacts()
+
+/datum/component/camera_manager/gunner/proc/update_iff_contacts()
+	var/datum/mob_hud/dropship/dropship_hud = GLOB.huds[MOB_HUD_DROPSHIP]
+	var/atom/movable/screen/plane_master/iff_plane = cam_plane_masters["[HUD_PLANE]"]
+	var/list/visible_turfs = cam_screen.vis_contents
+	var/list/visible_targets = list()
+	var/list/bounds
+	var/center_x
+	var/center_y
+	for(var/turf/visible_turf as anything in visible_turfs)
+		for(var/mob/living/target in visible_turf)
+			if(target.invisibility || !target.alpha || HAS_TRAIT(target, TRAIT_CLOAKED))
+				continue
+			var/image/iff_icon = dropship_hud.get_iff_image(target)
+			if(!iff_icon)
+				continue
+			if(!bounds)
+				bounds = get_bbox_of_atoms(visible_turfs)
+				center_x = (bounds[1] + bounds[3]) * 0.5
+				center_y = (bounds[2] + bounds[4]) * 0.5
+			visible_targets += target
+			var/atom/movable/screen/contact = iff_contacts?[target]
+			if(!contact)
+				contact = new
+				contact.icon = iff_icon.icon
+				contact.plane = HUD_PLANE
+				contact.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+				iff_plane.vis_contents += contact
+				LAZYSET(iff_contacts, target, contact)
+			contact.icon_state = iff_icon.icon_state
+			contact.pixel_x = (visible_turf.x - center_x) * world.icon_size + target.pixel_x + iff_icon.pixel_x
+			contact.pixel_y = (visible_turf.y - center_y) * world.icon_size + target.pixel_y + iff_icon.pixel_y
+	if(length(iff_contacts))
+		for(var/mob/living/target as anything in iff_contacts - visible_targets)
+			remove_iff_contact(target)
+
+/datum/component/camera_manager/gunner/proc/remove_iff_contact(mob/living/target)
+	var/atom/movable/screen/contact = iff_contacts[target]
+	var/atom/movable/screen/plane_master/iff_plane = cam_plane_masters["[HUD_PLANE]"]
+	iff_plane.vis_contents -= contact
+	LAZYREMOVE(iff_contacts, target)
+	qdel(contact)
+
+/datum/component/camera_manager/gunner/proc/clear_iff_contacts()
+	if(!length(iff_contacts))
+		return
+	for(var/mob/living/target as anything in iff_contacts.Copy())
+		remove_iff_contact(target)
 
 /datum/component/camera_manager/dropship/is_firemission_view_active()
 	var/obj/structure/machinery/computer/dropship_weapons/console = parent
@@ -532,12 +715,16 @@
 	radar_pulse_remaining = max(0, radar_pulse_remaining - elapsed)
 	radar_reveal_remaining = max(0, radar_reveal_remaining - elapsed)
 	meson_refresh_remaining = max(0, meson_refresh_remaining - elapsed)
-	var/had_mesons = meson_enabled
-	meson_enabled = !is_firemission_view_active() && !!get_advanced_computer(/obj/structure/dropship_equipment/adv_comp/meson)
-	if(meson_enabled != had_mesons || (meson_enabled && !meson_refresh_remaining))
+	var/turf/center_turf = last_camera_turf
+	if(!center_turf)
+		if(render_mode == RENDER_MODE_AREA && current_area && target_z)
+			center_turf = locate(target_x, target_y, target_z)
+		else if(render_mode == RENDER_MODE_TARGET && current?.can_use())
+			center_turf = get_offset_camera_turf(get_turf(current))
+	var/obstructed_view = center_turf && !is_firemission_view_active() && is_camera_turf_obstructed(center_turf)
+	var/should_render_mesons = obstructed_view && !!get_advanced_computer(/obj/structure/dropship_equipment/adv_comp/meson)
+	if(should_render_mesons != meson_enabled || (meson_enabled && !meson_refresh_remaining))
 		// Refresh stationary views too, including flight transitions and equipment changes.
-		if(!meson_enabled)
-			clear_meson_contacts()
 		meson_refresh_remaining = 2 SECONDS
 		last_camera_turf = null
 		refresh_camera()
@@ -557,7 +744,7 @@
 	if(render_mode == RENDER_MODE_AREA && current_area && target_z)
 		center = locate(target_x, target_y, target_z)
 	else if(render_mode == RENDER_MODE_TARGET && current?.can_use())
-		center = get_turf(current)
+		center = get_offset_camera_turf(get_turf(current))
 	if(!center)
 		return
 	var/atom/movable/screen/plane_master/radar_plane = cam_plane_masters["[ABOVE_LIGHTING_PLANE]"]
@@ -571,7 +758,7 @@
 		if(target.stat == DEAD || !isturf(target.loc) || world.time > target.l_move_time + radar.pulse_interval)
 			continue
 		var/turf/target_turf = get_turf(target)
-		if(!is_radar_obstructed(target_turf))
+		if(!is_camera_turf_obstructed(target_turf))
 			continue
 		var/atom/movable/screen/contact = create_camera_contact(target, center, ABOVE_MOB_LAYER)
 		contact.name = "radar contact"

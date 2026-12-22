@@ -249,10 +249,6 @@
 /obj/effect/alien/resin/special/pylon/core/Initialize(mapload, datum/hive_status/hive_ref)
 	. = ..()
 
-	// Pick the closest xeno resource activator
-
-	update_minimap_icon()
-
 	if(hive_ref)
 		hive_ref.set_hive_location(src, linked_hive.hivenumber)
 
@@ -260,9 +256,12 @@
 	SSminimaps.remove_marker(src)
 	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/ui_icons/map_blips.dmi', null, "core"))
 
-/obj/effect/alien/resin/special/pylon/core/process()
+/obj/effect/alien/resin/special/pylon/core/set_hive_data(atom/focused_atom, hivenumber)
 	. = ..()
 	update_minimap_icon()
+
+/obj/effect/alien/resin/special/pylon/core/process()
+	. = ..()
 
 	// Handle spawning larva if core is connected to a hive
 	if(linked_hive)
@@ -435,8 +434,7 @@
 			xeno_message(SPAN_XENOANNOUNCE("Psychic pain storms throughout the hive as [src] is destroyed! We will no longer gain burrowed larva over time."), 3, linked_hive.hivenumber)
 			linked_hive.hijack_burrowed_surge = FALSE
 
-	SSminimaps.remove_marker(src)
-	. = ..()
+	return ..()
 
 /obj/effect/alien/resin/special/pylon/core/proc/startDestroying(mob/living/carbon/xenomorph/M)
 	xeno_message(SPAN_XENOANNOUNCE("[M] is destroying \the [src]!"), 3, linked_hive.hivenumber)

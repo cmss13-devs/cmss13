@@ -117,7 +117,3 @@
 	draw_alien_nightvision(ui_alien_datum)
 	draw_alien_locate_queen(ui_alien_datum)
 	draw_alien_locate_mark(ui_alien_datum)
-
-/mob/living/carbon/xenomorph/larva/create_hud()
-	if(!hud_used)
-		hud_used = new /datum/hud/larva(src)

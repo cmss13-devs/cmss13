@@ -949,9 +949,9 @@ As sniper rifles have both and weapon mods can change them as well. ..() deals w
 		else //Max level skill of firearms.
 			wield_time -= 2*2
 
-	var/atom/movable/screen/gun_ammo_counter/counter = user?.hud_used.gun_ammo_counter
-	counter.add_hud(user)
-	counter.update_hud(user)
+	var/atom/movable/screen/gun_ammo_counter/counter = user?.hud_used?.gun_ammo_counter
+	counter?.add_hud(user)
+	counter?.update_hud(user)
 	update_mouse_pointer(user, TRUE)
 	if(user.client)
 		RegisterSignal(user.client, COMSIG_CLIENT_RESET_VIEW, PROC_REF(handle_view))
@@ -965,17 +965,17 @@ As sniper rifles have both and weapon mods can change them as well. ..() deals w
 		if(user.client)
 			UnregisterSignal(user.client, COMSIG_CLIENT_RESET_VIEW)
 		slowdown = initial(slowdown)
-	var/atom/movable/screen/gun/toggle_firemode/firemode_hud = user?.hud_used.toggle_burst
-	firemode_hud.update_hud(user)
-	var/atom/movable/screen/gun/attachment/attachment_hud = user?.hud_used.use_attachment
-	attachment_hud.update_hud(user)
-	var/atom/movable/screen/gun/attachment/action_hud = user?.hud_used.unique_action
-	action_hud.update_hud(user)
-	var/atom/movable/screen/gun/eject_magazine/eject_mag_hud = user?.hud_used.eject_mag
-	eject_mag_hud.update_hud(user)
-	var/atom/movable/screen/gun_ammo_counter/counter = user?.hud_used.gun_ammo_counter
-	if(counter)
-		counter.remove_hud(user)
+	if(user?.hud_used)
+		var/atom/movable/screen/gun/toggle_firemode/firemode_hud = user.hud_used.toggle_burst
+		firemode_hud?.update_hud(user)
+		var/atom/movable/screen/gun/attachment/attachment_hud = user.hud_used.use_attachment
+		attachment_hud?.update_hud(user)
+		var/atom/movable/screen/gun/attachment/action_hud = user.hud_used.unique_action
+		action_hud?.update_hud(user)
+		var/atom/movable/screen/gun/eject_magazine/eject_mag_hud = user.hud_used.eject_mag
+		eject_mag_hud?.update_hud(user)
+		var/atom/movable/screen/gun_ammo_counter/counter = user.hud_used.gun_ammo_counter
+		counter?.remove_hud(user)
 
 /// SIGNAL_HANDLER for COMSIG_CLIENT_RESET_VIEW to ensure the mouse_pointer is set correctly
 /obj/item/weapon/gun/proc/handle_view(client/user, atom/target)

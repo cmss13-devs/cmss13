@@ -1864,7 +1864,10 @@ and you're good to go.
 
 			var/obj/limb/head = user.get_limb("head") // carnage
 			if(projectile_to_fire.ammo.bonus_projectiles_type || (projectile_to_fire.ammo.damage * damage_mult) >= 80)
-				user.visible_message(SPAN_HIGHDANGER(uppertext("[user]'s head explodes into a cloud of blood and bone by their [name], oh God.")))
+				if(issynth(user))
+					user.visible_message(SPAN_HIGHDANGER(uppertext("[user]'s head explodes into a cloud of white circulating fluids and carbon fiber by their [name]! Oh, God!")))
+				else
+					user.visible_message(SPAN_HIGHDANGER(uppertext("[user]'s head explodes into a cloud of blood and bone by their [name]! Oh, God!")))
 				head.droplimb(FALSE, TRUE)
 				user.spawn_gibs()
 			else

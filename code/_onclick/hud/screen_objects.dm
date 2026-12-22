@@ -133,7 +133,7 @@
 
 	IMG.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 
-	IMG.filters += outline_filter(1, color)
+	IMG.filters += filter(type = "outline", size = 1, color = color)
 	user_client.images |= IMG
 	user_client.outlined_item = IMG
 	user_client.outlined_target_ref = WEAKREF(src)

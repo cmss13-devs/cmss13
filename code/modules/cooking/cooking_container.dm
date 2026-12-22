@@ -62,7 +62,8 @@
 
 	if(length(contents))
 		. += get_content_info()
-	. += SPAN_NOTICE("Use <b>unique action</b> when in hand, or <b>Ctrl-click</b> when on a machine to remove all items and reagents from this.")
+	. += SPAN_NOTICE("Use <b>unique action</b> when in hand, or <b>Alt-Click</b> when on a machine to remove all items and reagents from this.")
+	. += SPAN_NOTICE("Use <b>Ctrl-Click</b> while on a machine to choose temperature, or enable/disable cooking.")
 
 	if(!reagents)
 		return

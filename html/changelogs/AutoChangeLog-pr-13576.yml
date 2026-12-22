@@ -1,0 +1,4 @@
+author: "Puckaboo2"
+delete-after: True
+changes:
+  - spellcheck: "Fixed a typo where 'We' was 'Wer' and a grammar error where \"our queen commands us to follow\" was \"the queen to follow\""

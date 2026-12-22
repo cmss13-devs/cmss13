@@ -1,0 +1,4 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - bugfix: "Fixed king cocoon placement failing if the hivelocation was near map edge"

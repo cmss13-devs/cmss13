@@ -56,6 +56,8 @@
 #define COMSIG_XENO_DEAL_ACID_DAMAGE "xeno_deal_acid_damage"
 /// From /mob/living/carbon/xenomorph/proc/recalculate_speed()
 #define COMSIG_XENO_RECALCULATE_SPEED "xeno_recalculate_speed"
+/// From /mob/living/carbon/xenomorph/proc/set_hive_and_update(): (mob/living/carbon/xenomorph/xeno, datum/hive_status/old_hive, datum/hive_status/new_hive)
+#define COMSIG_XENO_SET_HIVE "xeno_set_hive_and_update"
 
 /// From /mob/living/carbon/xenomorph/queen/proc/mount_ovipositor
 #define COMSIG_QUEEN_MOUNT_OVIPOSITOR "queen_mount_ovipositor"

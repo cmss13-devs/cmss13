@@ -620,6 +620,9 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 	var/datum/resin_fire_fuel/underlying_fuel
 
 /obj/flamer_fire/residual/Initialize(mapload, datum/resin_fire_fuel/active, datum/resin_fire_fuel/underlying)
+	if(!active?.fuel)
+		return ..(mapload)
+
 	firelevel = active.level
 	firelevel_per_pat = active.per_pat
 	underlying_fuel = underlying
@@ -684,6 +687,9 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 /obj/flamer_fire/Initialize(mapload, datum/cause_data/cause_data, datum/reagent/R, fire_spread_amount = 0, datum/reagents/obj_reagents = null, new_flameshape = FLAMESHAPE_DEFAULT, atom/target = null, datum/callback/C, fuel_pressure = 1, fire_type = null)
 	. = ..()
 	if(!R)
+		// Residual flames can only burn fuel left by a destroyed structure.
+		if(!initial_burst)
+			return INITIALIZE_HINT_QDEL
 		R = new /datum/reagent/napalm/ut()
 
 	if(!tied_reagents)
@@ -831,17 +837,17 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 		current_open_turf.check_fall(src)
 
 /// Stops fire from spawning underneath flamed resin walls and doors
-/obj/flamer_fire/proc/ignite_blocking_resin(turf/tile)
+/obj/flamer_fire/proc/ignite_blocking_resin(turf/tile, secondary = FALSE)
 	if(istype(tile, /turf/closed/wall/resin))
 		if(!(tile.turf_flags & TURF_HULL))
-			tile.AddComponent(/datum/component/resin_fire, src)
+			tile.AddComponent(/datum/component/resin_fire, src, secondary)
 		return TRUE
 
 	for(var/obj/structure/mineral_door/resin/door in tile)
 		if(QDELETED(door) || !door.density)
 			continue
 		if(door.health < INFINITY)
-			door.AddComponent(/datum/component/resin_fire, src)
+			door.AddComponent(/datum/component/resin_fire, src, secondary)
 		return TRUE
 	return FALSE
 

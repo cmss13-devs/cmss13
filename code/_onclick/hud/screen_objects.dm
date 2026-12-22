@@ -81,6 +81,8 @@
 	// 	color = usr.client.prefs.outline_color || COLOR_BLUE_LIGHT
 	if(anchored)
 		return
+	if(light_on)//BANDAID
+		return
 	if(!color)
 		color = COLOR_HUD_BLUE
 	if(usr.client.outlined_item == src)

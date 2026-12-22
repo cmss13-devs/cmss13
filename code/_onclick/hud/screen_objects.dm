@@ -91,10 +91,24 @@
 	if(usr.client.outlined_item)
 		remove_outline()
 
-	var/image/IMG = image(null, src, layer = layer, pixel_x = -pixel_x, pixel_y = -pixel_y, pixel_z = -pixel_z)
-	IMG.appearance_flags |= KEEP_TOGETHER | RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM
-	IMG.vis_contents += src
+	var/image/IMG
+	// Keep together hates flares and everything that glows behind walls
+	if(length(affected_movable_lights))
+		var/mutable_appearance/item_copy = new(src)
+		for(var/mutable_appearance/underlay as anything in item_copy.underlays)
+			if(underlay.plane == O_LIGHTING_VISUAL_PLANE)
+				item_copy.underlays -= underlay
+		item_copy.pixel_x = 0
+		item_copy.pixel_y = 0
+		item_copy.pixel_z = 0
+		item_copy.render_target = 0
+		IMG = image(null, src)
+		IMG.appearance = item_copy
+	else
+		IMG = image(null, src, layer = layer, pixel_x = -pixel_x, pixel_y = -pixel_y, pixel_z = -pixel_z)
+		IMG.vis_contents += src
 
+	IMG.appearance_flags |= KEEP_APART | KEEP_TOGETHER | RESET_COLOR | RESET_ALPHA | RESET_TRANSFORM
 	IMG.filters += filter(type = "outline", size = 1, color = color)
 	usr.client.images |= IMG
 	usr.client.outlined_item = IMG

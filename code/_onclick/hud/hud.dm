@@ -215,6 +215,7 @@
 	if(!screenmob.client)
 		return FALSE
 
+	screenmob.s_active?.storage_close(screenmob)
 	screenmob.client.clear_screen()
 	screenmob.client.apply_clickcatcher()
 

@@ -530,6 +530,7 @@ GLOBAL_LIST_INIT(whitelisted_client_procs, list(
 
 	enable_hardware_graphics()
 	winset(src, "map", "style=\"[MAP_STYLESHEET]\"")
+	winset(src, "hud", "style=\"[MAP_STYLESHEET]\"")
 
 	send_assets()
 

@@ -1,9 +1,9 @@
 /datum/xeno_strain/bruiser
 	name = WARRIOR_BRUISER
-	summary = "Pummel enemies with your abilities!"
-	description = "We trade most of our abilities for the power to discombobulate our enemies."
-	flavor_description = "You are the fist"
-	icon_state_prefix = "Bruiser"
+	summary = "Bludgeon, bash, and brutalize your enemies while stealing their life. Blitz into a swarm and do it all over again."
+	description = "We trade our single-target lunging and punching for a set of group damage abilities that chain into eachother for devastating effect. Our healing on slash is altered to grow stronger the weaker we are and the more foes we face."
+	flavor_description = "This one will scatter its focused malice into unbridled rage for everything it faces. And it will be so much stronger for it."
+	icon_state_prefix = "Old Normal" // DNM TM only
 	health_mod = XENO_HEALTH_MOD_SMALL
 	explosive_armor_mod = XENO_EXPLOSIVE_ARMOR_TIER_2
 	armor_mod = XENO_ARMOR_MOD_SMALL
@@ -66,6 +66,7 @@
 
 	for(var/mob/mob as anything in mobs_in_range)
 		if(final_lifesteal >= max_lifesteal)
+			final_lifesteal = max_lifesteal // hello ??? bro?? nivrak???
 			break
 
 		if(mob.stat == DEAD || HAS_TRAIT(mob, TRAIT_NESTED))
@@ -77,8 +78,8 @@
 		final_lifesteal++
 
 		if(final_lifesteal >= max_lifesteal)
-			bound_xeno.add_filter("empower_rage", 1, list("type" = "outline", "color" = color, "size" = 1, "alpha" = 90))
-			bound_xeno.visible_message(SPAN_DANGER("[bound_xeno.name] glows as it heals even more from its injuries!."), SPAN_XENODANGER("We glow as we heal even more from our injuries!"))
+			bound_xeno.add_filter("bruiser_lifesteal", 1, list("type" = "outline", "color" = color, "size" = 1, "alpha" = 90))
+			bound_xeno.visible_message(SPAN_DANGER("[bound_xeno.name] glows as it heals even more from its injuries!"), SPAN_XENODANGER("We glow as we heal even more from our injuries!"))
 			bound_xeno.flick_heal_overlay(2 SECONDS, "#00B800")
 
 		if(istype(bound_xeno) && world.time > emote_cooldown && bound_xeno)
@@ -87,10 +88,11 @@
 			emote_cooldown = world.time + 5 SECONDS
 		addtimer(CALLBACK(src, PROC_REF(lifesteal_lock)), lifesteal_lock_duration/2)
 
+	// like 25 hp when high hp, 75 when low
 	bound_xeno.gain_health(clamp(final_lifesteal / 100 * (bound_xeno.maxHealth - bound_xeno.health), 20, 40))
 
 /datum/behavior_delegate/warrior_bruiser/proc/lifesteal_lock()
-	bound_xeno.remove_filter("empower_rage")
+	bound_xeno.remove_filter("bruiser_lifesteal")
 
 /datum/behavior_delegate/warrior_bruiser/override_intent(mob/living/carbon/target_carbon)
 	. = ..()
@@ -99,7 +101,6 @@
 
 	if(dashing)
 		return INTENT_HARM
-
 
 // Bruiser Bludgeon
 /datum/action/xeno_action/activable/bludgeon/use_ability(atom/affected_atom)
@@ -162,6 +163,7 @@
 			var/damage = rand(base_damage, base_damage + damage_variance)
 
 			if(ishuman(target))
+				// lol
 				if((limb_to_target.status & LIMB_SPLINTED) && !(limb_to_target.status & LIMB_SPLINTED_INDESTRUCTIBLE))
 					limb_to_target.status &= ~LIMB_SPLINTED
 					playsound(get_turf(target), 'sound/items/splintbreaks.ogg', 20)
@@ -169,8 +171,8 @@
 					target.pain.apply_pain(PAIN_BONE_BREAK_SPLINTED)
 
 				if(ishuman_strict(target))
-					target.apply_effect(2, SLOW)
-					target.apply_stamina_damage(stamina_damage, limb_to_target, ARMOR_ENERGY)
+					target.apply_effect(slowing_amount, SLOW)
+					target.apply_stamina_damage(stamina_damage, limb_to_target, ARMOR_ENERGY) // what the fuck
 
 			target.apply_armoured_damage(get_xeno_damage_slash(target, damage), ARMOR_MELEE, BRUTE, limb_to_target ? limb_to_target.name : "chest")
 			shake_camera(target, 2, 1)
@@ -251,6 +253,7 @@
 		xeno.remove_filter("empowered_blitz")
 		resets = 0
 		unique_hits.Cut()
+		// ig if u dash itno enough ppl it refreshes cd
 
 	button.overlays.Cut()
 	action_icon_state = "blitz[resets + 1]"
@@ -302,7 +305,7 @@
 	xeno.visible_message(SPAN_XENOWARNING("[xeno] begins lifting [slammed] into the air."),
 	SPAN_XENOWARNING("You begin focusing your anger as you lift [slammed] into the air."))
 
-	if(!do_after(xeno, 5 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
+	if(!do_after(xeno, brutalize_timer, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
 		return
 
 	if(!slammed.Adjacent(xeno))
@@ -328,9 +331,8 @@
 	playsound(target, 'sound/effects/bang.ogg', 25, 0)
 	playsound(target,"slam", 50, 1)
 	animate(target, pixel_y = 0, time = 4, easing = BOUNCE_EASING)
-	target.apply_armoured_damage(get_xeno_damage_slash(target, 45), ARMOR_MELEE, BRUTE, "chest", 20)
+	target.apply_armoured_damage(get_xeno_damage_slash(target, brutalize_damage), ARMOR_MELEE, BRUTE, "chest", brutalize_ap)
 
-	if(!(HAS_TRAIT(target, TRAIT_KNOCKEDOUT) || target.stat == UNCONSCIOUS))
+	if(HAS_TRAIT(target, TRAIT_KNOCKEDOUT) || target.stat == UNCONSCIOUS)
+		target.death(create_cause_data("brutalize", owner))
 		return
-
-	target.death(create_cause_data("brutalize", owner))

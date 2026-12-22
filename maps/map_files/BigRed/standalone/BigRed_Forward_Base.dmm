@@ -2730,7 +2730,7 @@
 	pixel_x = 5;
 	pixel_y = 9
 	},
-/obj/item/book/manual/chef_recipes{
+/obj/item/chef_recipes{
 	pixel_x = 6;
 	pixel_y = 5
 	},

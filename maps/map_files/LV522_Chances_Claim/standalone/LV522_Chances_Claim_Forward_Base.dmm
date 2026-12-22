@@ -1622,7 +1622,7 @@
 /area/forward_base/chances/living/kitchen)
 "dV" = (
 /obj/structure/surface/table/reinforced/almayer_B,
-/obj/item/book/manual/chef_recipes,
+/obj/item/chef_recipes,
 /obj/structure/machinery/door/firedoor/border_only/almayer,
 /turf/open/floor/plating,
 /area/forward_base/chances/living/kitchen)

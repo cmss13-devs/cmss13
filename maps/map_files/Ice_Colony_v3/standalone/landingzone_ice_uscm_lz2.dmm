@@ -3,7 +3,7 @@
 /turf/open/floor/plating,
 /area/shiva/exterior/lz1_valley)
 "f" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	faction = "Yautja"
 	},
 /turf/open/floor/plating,

@@ -592,49 +592,36 @@
 	height_upper = 24
 	dwidth_upper = 8
 	dheight_upper = 12
-	auto_open = TRUE
 
 /obj/docking_port/stationary/marine_dropship/multiz/lz1
 	name = "LZ1 Landing Zone"
 	id = DROPSHIP_LZ1
+	auto_open = TRUE
 
 /obj/docking_port/stationary/marine_dropship/multiz/lz2
 	name = "LZ2 Landing Zone"
 	id = DROPSHIP_LZ2
+	auto_open = TRUE
 
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_1
+/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_1
 	name = "Almayer Hangar bay 1"
 	id = ALMAYER_DROPSHIP_LZ1
 	auto_open = TRUE
 	roundstart_template = /datum/map_template/shuttle/alamo
 
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_omaha
+/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_1/omaha
 	name = "Almayer Hangar bay 1"
-	id = ALMAYER_DROPSHIP_LZ1
-	auto_open = TRUE
 	roundstart_template = /datum/map_template/shuttle/omaha
 
-	width = 17
-	height = 24
-	dwidth = 8
-	dheight = 12
-
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_2
+/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_2
 	name = "Almayer Hangar bay 2"
 	id = ALMAYER_DROPSHIP_LZ2
 	auto_open = TRUE
 	roundstart_template = /datum/map_template/shuttle/normandy
 
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_midway
+/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_2/midway
 	name = "Almayer Hangar bay 2"
-	id = ALMAYER_DROPSHIP_LZ2
-	auto_open = TRUE
 	roundstart_template = /datum/map_template/shuttle/midway
-
-	width = 17
-	height = 24
-	dwidth = 8
-	dheight = 12
 
 /obj/docking_port/stationary/marine_dropship/upp/hangar_1
 	name = "Rostock Hangar bay 1"

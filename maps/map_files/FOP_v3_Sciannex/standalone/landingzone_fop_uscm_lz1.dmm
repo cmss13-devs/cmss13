@@ -581,7 +581,7 @@
 /turf/open/floor/prison,
 /area/fiorina/station/security/wardens)
 "BV" = (
-/obj/docking_port/stationary/marine_dropship/lz2,
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
 /turf/open/floor/plating/prison,
 /area/fiorina/lz/near_lzII)
 "CL" = (

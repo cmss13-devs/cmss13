@@ -1183,6 +1183,39 @@
 	walltype = WALL_PATHOGEN
 	hivenumber = XENO_HIVE_PATHOGEN
 
+/turf/closed/wall/resin/pathogen/Initialize(mapload)
+	. = ..()
+
+	for(var/obj/effect/alien/weeds/node/weed_node in contents)
+		qdel(weed_node)
+
+	set_hive_data(src, hivenumber)
+
+	if(hivenumber == XENO_HIVE_NORMAL)
+		RegisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING, PROC_REF(forsaken_handling))
+	RegisterSignal(SSdcs, COMSIG_GLOB_BOOST_XENOMORPH_WALLS, PROC_REF(enable_regeneration))
+	RegisterSignal(SSdcs, COMSIG_GLOB_STOP_BOOST_XENOMORPH_WALLS, PROC_REF(disable_regeneration))
+	if(!(turf_flags & TURF_HULL))
+		var/area/area = get_area(src)
+		if(area)
+			if(area.linked_lz)
+				AddComponent(/datum/component/resin_cleanup)
+			area.current_resin_count++
+	var/turf/above = SSmapping.get_turf_above(src)
+	if(above && istype(above,/turf/open_space) && should_grow_up)
+		above.place_on_top(/turf/closed/wall/resin/above/pathogen)
+		upper_wall = above
+
+/turf/closed/wall/resin/above/pathogen
+	flags_atom = NO_ZFALL
+	name = "mycelial high wall"
+	desc = "Weird mycelium solidified into a wall."
+	should_grow_up = FALSE
+	icon = 'icons/mob/pathogen/pathogen_structures.dmi'
+	icon_state = "mycelium"
+	walltype = WALL_PATHOGEN
+	hivenumber = XENO_HIVE_PATHOGEN
+
 /turf/closed/wall/resin/thick/pathogen
 	name = "thick mycelial wall"
 	desc = "Weird mycelium solidified into a thick wall."

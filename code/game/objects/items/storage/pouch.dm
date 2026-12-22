@@ -1065,9 +1065,7 @@
 	can_hold_skill_only = TRUE
 	bypass_w_limit = list(
 		/obj/item/tool/shovel/etool,
-		/obj/item/tool/shovel/etool/folded,
 		/obj/item/device/lightreplacer,
-		/obj/item/stack/sandbags_empty,
 	)
 	storage_slots = 12
 
@@ -1560,8 +1558,6 @@
 	bypass_w_limit = list(
 		/obj/item/tool/shovel/etool,
 		/obj/item/device/lightreplacer,
-		/obj/item/stack/sheet,
-		/obj/item/stack/sandbags_empty,
 	)
 
 /obj/item/storage/pouch/construction/full/fill_preset_inventory()

@@ -613,6 +613,12 @@ GLOBAL_LIST_INIT(cm_vending_clothing_synth, list(
 /datum/gear/synthetic/headwear/trucker_red
 	path = /obj/item/clothing/head/soft/trucker/red
 
+/datum/gear/synthetic/headwear/cowboy_hat
+	path = /obj/item/clothing/head/cowboy
+
+/datum/gear/synthetic/headwear/cowboy_hat/light
+	path = /obj/item/clothing/head/cowboy/light
+
 /datum/gear/synthetic/helmet
 	category = "Helmet"
 

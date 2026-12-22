@@ -2170,7 +2170,6 @@
 	pixel_y = 20;
 	density = 0
 	},
-/obj/structure/machinery/light,
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/grunt_rnr)
 "gt" = (
@@ -2410,11 +2409,22 @@
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/grunt_rnr)
 "gX" = (
-/obj/structure/machinery/processor{
-	pixel_x = -2
+/obj/structure/machinery/cooking/stovetop,
+/obj/structure/surface/table/reinforced/prison,
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6;
+	pixel_y = -2
 	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "cargo"
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 10
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/grunt_rnr)
@@ -3290,16 +3300,8 @@
 /turf/open/floor/prison/kitchen,
 /area/forward_base/living/grunt_rnr)
 "jo" = (
-/obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/microwave{
-	density = 0;
-	pixel_y = 7;
-	pixel_x = -2
-	},
-/obj/item/reagent_container/glass/rag{
-	pixel_x = -5;
-	pixel_y = 13
-	},
+/obj/structure/machinery/cooking/oven,
+/obj/item/reagent_container/cooking/oven,
 /turf/open/floor/prison/kitchen,
 /area/forward_base/living/grunt_rnr)
 "jp" = (
@@ -3653,7 +3655,6 @@
 	pixel_y = 20;
 	density = 0
 	},
-/obj/structure/machinery/light,
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/grunt_rnr)
 "ko" = (
@@ -8481,6 +8482,16 @@
 "wW" = (
 /turf/open/floor/kutjevo/plate,
 /area/kutjevo/exterior/telecomm/lz2_north)
+"wX" = (
+/obj/structure/machinery/light,
+/obj/effect/decal/warning_stripes{
+	icon_state = "cargo"
+	},
+/obj/structure/machinery/processor{
+	pixel_x = -2
+	},
+/turf/open/floor/almayer/plate,
+/area/forward_base/living/grunt_rnr)
 "wY" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	id = "kutjevo-fb-hangar";
@@ -8488,6 +8499,27 @@
 	},
 /turf/open_space,
 /area/template_noop)
+"wZ" = (
+/obj/structure/machinery/cooking/deepfryer,
+/obj/item/reagent_container/cooking/deep_basket,
+/obj/item/reagent_container/cooking/deep_basket,
+/turf/open/floor/almayer/plate,
+/area/forward_base/living/grunt_rnr)
+"xa" = (
+/obj/structure/machinery/light{
+	dir = 4
+	},
+/obj/structure/machinery/cooking/grill,
+/obj/item/reagent_container/cooking/grill_grate,
+/obj/item/reagent_container/cooking/grill_grate,
+/obj/structure/surface/table/reinforced/prison,
+/turf/open/floor/almayer/plate,
+/area/forward_base/living/grunt_rnr)
+"xb" = (
+/obj/structure/machinery/cooking/ice_cream_mixer,
+/obj/item/reagent_container/cooking/icecream_bowl,
+/turf/open/floor/almayer/plate,
+/area/forward_base/living/grunt_rnr)
 "zF" = (
 /turf/closed/wall/almayer/outer/internal,
 /area/sky)
@@ -17609,7 +17641,7 @@ aa
 (17,1,1) = {"
 aa
 ab
-dK
+gb
 fG
 fH
 fI
@@ -17776,7 +17808,7 @@ aa
 (18,1,1) = {"
 aa
 ab
-gb
+xb
 gb
 gc
 gd
@@ -17944,7 +17976,7 @@ aa
 aa
 ab
 gs
-gb
+wX
 gb
 gt
 gu
@@ -18946,7 +18978,7 @@ aa
 aa
 ab
 jN
-jO
+wZ
 gb
 hC
 ih
@@ -19113,7 +19145,7 @@ aa
 aa
 ab
 kn
-gb
+xa
 gb
 ko
 ih
@@ -19279,7 +19311,7 @@ aa
 (27,1,1) = {"
 aa
 ab
-gb
+jO
 gb
 fm
 kF

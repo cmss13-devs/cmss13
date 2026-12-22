@@ -137,7 +137,8 @@
 /obj/structure/machinery/light{
 	dir = 8
 	},
-/obj/structure/closet/crate/foodcart,
+/obj/structure/machinery/cooking/ice_cream_mixer,
+/obj/item/reagent_container/cooking/icecream_bowl,
 /turf/open/floor/prison/kitchen,
 /area/forward_base/chances/living/kitchen)
 "ax" = (
@@ -750,6 +751,9 @@
 /area/forward_base/chances/living/kitchen)
 "bW" = (
 /obj/structure/machinery/light,
+/obj/structure/closet/crate/foodcart{
+	pixel_y = 0
+	},
 /turf/open/floor/prison/kitchen,
 /area/forward_base/chances/living/kitchen)
 "bX" = (
@@ -1362,52 +1366,25 @@
 /turf/open/floor/prison/kitchen,
 /area/forward_base/chances/living/kitchen)
 "dq" = (
-/obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/microwave{
-	density = 0;
-	pixel_y = 7;
-	pixel_x = -2
-	},
-/obj/item/reagent_container/glass/rag{
-	pixel_x = -5;
-	pixel_y = 13
-	},
+/obj/structure/machinery/cooking/deepfryer,
+/obj/item/reagent_container/cooking/deep_basket,
+/obj/item/reagent_container/cooking/deep_basket,
 /turf/open/floor/prison/kitchen,
 /area/forward_base/chances/living/kitchen)
 "dr" = (
-/obj/structure/surface/table/reinforced/prison,
 /obj/structure/sign/nosmoking_1{
 	pixel_x = 25;
 	pixel_y = 8
 	},
-/obj/item/reagent_container/food/snacks/sliceable/cheesewheel/mature{
-	pixel_x = -1;
-	pixel_y = 7
-	},
-/obj/item/reagent_container/food/snacks/sliceable/cheesewheel/mature{
-	pixel_x = 1;
-	pixel_y = -5
-	},
+/obj/structure/machinery/cooking/oven,
+/obj/item/reagent_container/cooking/oven,
 /turf/open/floor/prison/kitchen,
 /area/forward_base/chances/living/kitchen)
 "ds" = (
 /obj/structure/surface/table/reinforced/prison,
-/obj/item/tool/kitchen/knife{
-	pixel_y = 5;
-	pixel_x = -5
-	},
-/obj/item/tool/kitchen/rollingpin{
-	pixel_x = -3;
-	pixel_y = 5
-	},
-/obj/item/folded_tent/mess{
-	pixel_x = 7;
-	pixel_y = -4;
-	layer = 5.21
-	},
-/obj/item/reagent_container/food/snacks/sliceable/bread{
-	pixel_y = 4
-	},
+/obj/structure/machinery/cooking/grill,
+/obj/item/reagent_container/cooking/grill_grate,
+/obj/item/reagent_container/cooking/grill_grate,
 /turf/open/floor/prison/kitchen,
 /area/forward_base/chances/living/kitchen)
 "dt" = (
@@ -1622,8 +1599,24 @@
 /area/forward_base/chances/living/kitchen)
 "dV" = (
 /obj/structure/surface/table/reinforced/almayer_B,
-/obj/item/chef_recipes,
 /obj/structure/machinery/door/firedoor/border_only/almayer,
+/obj/item/tool/kitchen/rollingpin{
+	pixel_x = -3;
+	pixel_y = 5
+	},
+/obj/item/tool/kitchen/knife{
+	pixel_y = 5;
+	pixel_x = -5
+	},
+/obj/item/reagent_container/food/snacks/sliceable/bread{
+	pixel_y = 4
+	},
+/obj/item/folded_tent/mess{
+	pixel_x = 7;
+	pixel_y = -4;
+	layer = 5.21
+	},
+/obj/item/chef_recipes,
 /turf/open/floor/plating,
 /area/forward_base/chances/living/kitchen)
 "dW" = (
@@ -4460,6 +4453,26 @@
 /obj/structure/closet/secure_closet/guncabinet/red/cic_armory_mk1_rifle,
 /turf/open/floor/almayer/cargo,
 /area/forward_base/chances/command/cic)
+"kr" = (
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/structure/machinery/cooking/stovetop,
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6;
+	pixel_y = -2
+	},
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 10
+	},
+/turf/open/floor/prison/kitchen,
+/area/forward_base/chances/living/kitchen)
 "ks" = (
 /turf/closed/wall/almayer/reinforced,
 /area/forward_base/chances/squads/lower)
@@ -5379,6 +5392,21 @@
 "mF" = (
 /turf/open/floor/almayer,
 /area/forward_base/chances/command/corporateliaison)
+"mG" = (
+/obj/structure/pipes/standard/simple/hidden/cyan{
+	dir = 4
+	},
+/obj/structure/surface/table/reinforced/prison,
+/obj/item/reagent_container/food/snacks/sliceable/cheesewheel/mature{
+	pixel_x = -1;
+	pixel_y = 7
+	},
+/obj/item/reagent_container/food/snacks/sliceable/cheesewheel/mature{
+	pixel_x = 1;
+	pixel_y = -5
+	},
+/turf/open/floor/prison/kitchen,
+/area/forward_base/chances/living/kitchen)
 "mK" = (
 /turf/open/asphalt/cement/cement2,
 /area/lv522/outdoors/colony_streets/central_streets)
@@ -19262,7 +19290,7 @@ bO
 bR
 bS
 bT
-bU
+mG
 bg
 bU
 bV
@@ -19675,7 +19703,7 @@ do
 do
 ac
 dp
-bg
+kr
 bg
 dq
 dr

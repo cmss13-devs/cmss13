@@ -5511,6 +5511,8 @@
 /obj/effect/decal/lv_decals/red_mud_corner{
 	dir = 5
 	},
+/obj/structure/machinery/cooking/ice_cream_mixer,
+/obj/item/reagent_container/cooking/icecream_bowl,
 /turf/open/auto_turf/lv_grass_weedable/layer0_mud,
 /area/forward_base/lv624/tent_camp/lv1021)
 "mH" = (
@@ -5596,10 +5598,8 @@
 /turf/open/floor/kutjevo/tan/alt_edge,
 /area/forward_base/squads/alpha_bravo_shared)
 "mU" = (
-/obj/structure/machinery/microwave{
-	pixel_y = 8
-	},
-/obj/structure/surface/table/woodentable/poor,
+/obj/structure/machinery/cooking/oven,
+/obj/item/reagent_container/cooking/oven,
 /turf/open/floor/wood/ship,
 /area/forward_base/living/grunt_rnr)
 "mV" = (
@@ -5731,20 +5731,10 @@
 /turf/open/floor/almayer/orange/east,
 /area/forward_base/squads/alpha_bravo_shared)
 "nm" = (
-/obj/item/folded_tent/mess{
-	pixel_x = -4;
-	pixel_y = -4;
-	layer = 5.21
-	},
-/obj/item/tool/kitchen/rollingpin{
-	pixel_x = -3;
-	pixel_y = 5
-	},
-/obj/item/tool/kitchen/knife{
-	pixel_y = 5;
-	pixel_x = -5
-	},
 /obj/structure/surface/table/woodentable/poor,
+/obj/structure/machinery/cooking/grill,
+/obj/item/reagent_container/cooking/grill_grate,
+/obj/item/reagent_container/cooking/grill_grate,
 /turf/open/floor/wood/ship,
 /area/forward_base/living/grunt_rnr)
 "nn" = (
@@ -5904,7 +5894,23 @@
 /turf/open/floor/almayer/blue/north,
 /area/forward_base/squads/alpha_bravo_shared)
 "nI" = (
-/obj/structure/reagent_dispensers/tank/water,
+/obj/structure/surface/table/woodentable/poor,
+/obj/structure/machinery/cooking/stovetop,
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6;
+	pixel_y = -2
+	},
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 10
+	},
 /turf/open/floor/wood/ship,
 /area/forward_base/living/grunt_rnr)
 "nJ" = (
@@ -7302,6 +7308,43 @@
 	pixel_y = 11
 	},
 /turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/forward_base/lv624/tent_camp/lv1021)
+"rg" = (
+/obj/effect/decal/lv_decals/red_mud_corner{
+	dir = 5
+	},
+/obj/structure/machinery/cooking/deepfryer,
+/obj/item/reagent_container/cooking/deep_basket,
+/obj/item/reagent_container/cooking/deep_basket,
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/forward_base/lv624/tent_camp/lv1021)
+"rh" = (
+/obj/effect/decal/lv_decals/red_mud_corner{
+	dir = 4
+	},
+/obj/structure/surface/rack,
+/obj/item/tool/kitchen/rollingpin{
+	pixel_x = -3;
+	pixel_y = 5
+	},
+/obj/item/tool/kitchen/knife{
+	pixel_y = 5;
+	pixel_x = -5
+	},
+/obj/item/folded_tent/mess{
+	pixel_x = -4;
+	pixel_y = -4;
+	layer = 5.21
+	},
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/forward_base/lv624/tent_camp/lv1021)
+"ri" = (
+/obj/structure/flora/bush/ausbushes/var3/sparsegrass{
+	pixel_x = -7;
+	pixel_y = -5
+	},
+/obj/structure/reagent_dispensers/tank/water,
+/turf/open/auto_turf/tyrargo_grass/layer0,
 /area/forward_base/lv624/tent_camp/lv1021)
 "ta" = (
 /turf/open/auto_turf/tyrargo_grass/layer1,
@@ -19909,9 +19952,9 @@ nI
 nJ
 nK
 nL
+rh
 nM
-nM
-iE
+rg
 er
 fc
 eG
@@ -20075,7 +20118,7 @@ jF
 nZ
 oa
 ob
-oc
+ri
 oc
 fG
 fG

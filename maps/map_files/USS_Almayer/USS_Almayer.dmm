@@ -35435,6 +35435,7 @@
 /obj/structure/machinery/cooking/grill,
 /obj/item/reagent_container/cooking/grill_grate,
 /obj/item/reagent_container/cooking/grill_grate,
+/obj/structure/surface/table/almayer,
 /turf/open/floor/prison/kitchen,
 /area/almayer/living/grunt_rnr)
 "bIK" = (
@@ -37181,6 +37182,7 @@
 	pixel_x = 7;
 	pixel_y = 10
 	},
+/obj/structure/surface/table/almayer,
 /turf/open/floor/prison/kitchen,
 /area/almayer/living/grunt_rnr)
 "bNx" = (

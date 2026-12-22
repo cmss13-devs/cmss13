@@ -107,3 +107,9 @@
 
 /// From /obj/structure/machinery/door_control/abyssal_lockdown/use_button(mob/living/user,force)
 #define COMSIG_GLOB_ABYSSAL_LOCKDOWN "!abyssal_lockdown"
+
+/// From /datum/emergency_call/proc/activate()
+#define COMSIG_GLOB_ERT_CALLED "!ert_called"
+
+/// From /datum/emergency_call/proc/spawn_candidates()
+#define COMSIG_GLOB_ERT_SPAWNED "!ert_spawned"

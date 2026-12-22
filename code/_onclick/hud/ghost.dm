@@ -233,6 +233,14 @@
 	name = "Join Response Team"
 	icon_state = "join_as_ert"
 
+/atom/movable/screen/ghost/join_ert/New()
+	. = ..()
+	RegisterSignal(SSdcs, list(COMSIG_GLOB_ERT_CALLED, COMSIG_GLOB_ERT_SPAWNED), PROC_REF(check_button))
+
+/atom/movable/screen/ghost/join_ert/proc/check_button()
+	SIGNAL_HANDLER
+	icon_state = length(SSticker.mode?.picked_calls) ? "join_as_ert_active" : "join_as_ert"
+
 /atom/movable/screen/ghost/join_ert/Click()
 	var/mob/dead/observer/ghost = usr
-	ghost.JoinResponseTeam()
+	ghost.do_join_response_team()

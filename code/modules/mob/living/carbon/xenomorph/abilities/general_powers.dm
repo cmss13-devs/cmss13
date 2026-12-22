@@ -119,7 +119,7 @@
 	RegisterSignal(xeno, COMSIG_MOB_DEATH, PROC_REF(use_ability))
 	auto_weeding = TRUE
 	step_count = 0
-	button.icon_state = "template_active"
+	button.icon_state = "template_xeno_active"
 	to_chat(xeno, SPAN_XENONOTICE("We will now automatically plant weeds."))
 
 	try_autoweed(xeno)
@@ -1313,4 +1313,3 @@
 
 	target_carbon.handle_blood_splatter(get_dir(owner.loc, target_carbon.loc))
 	return target_carbon
-

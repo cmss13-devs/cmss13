@@ -356,7 +356,7 @@
 	ADD_TRAIT(xeno, TRAIT_ABILITY_FORTIFY, TRAIT_SOURCE_ABILITY("fortify"))
 	to_chat(xeno, SPAN_XENOWARNING("We tuck ourselves into a defensive stance."))
 	if(xeno.selected_ability != src)
-		button.icon_state = "template_active"
+		button.icon_state = "template_xeno_active"
 
 	apply_modifiers(xeno, TRUE)
 	xeno.mob_size = MOB_SIZE_IMMOBILE //knockback immune

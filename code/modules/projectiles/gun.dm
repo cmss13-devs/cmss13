@@ -575,12 +575,12 @@ As sniper rifles have both and weapon mods can change them as well. ..() deals w
 			force_light(on = FALSE)
 			ADD_TRAIT(src, TRAIT_GUN_LIGHT_FORCE_DEACTIVATED, WEAKREF(user))
 
-	var/atom/movable/screen/gun/attachment/attachment_hud = user?.hud_used.use_attachment
-	attachment_hud.update_hud(user)
-	var/atom/movable/screen/gun/attachment/action_hud = user?.hud_used.unique_action
-	action_hud.update_hud(user)
-	var/atom/movable/screen/gun/attachment/eject_mag_hud = user?.hud_used.eject_mag
-	eject_mag_hud.update_hud(user)
+	var/atom/movable/screen/gun/attachment/attachment_hud = user?.hud_used?.use_attachment
+	attachment_hud?.update_hud(user)
+	var/atom/movable/screen/gun/attachment/action_hud = user?.hud_used?.unique_action
+	action_hud?.update_hud(user)
+	var/atom/movable/screen/gun/attachment/eject_mag_hud = user?.hud_used?.eject_mag
+	eject_mag_hud?.update_hud(user)
 	return ..()
 
 /obj/item/weapon/gun/proc/dim_rail_light(weapon_stowed)
@@ -1068,8 +1068,8 @@ User can be passed as null, (a gun reloading itself for instance), so we need to
 		if(!in_chamber)
 			load_into_chamber()
 
-	var/atom/movable/screen/gun/attachment/eject_mag_hud = user?.hud_used.eject_mag
-	eject_mag_hud.update_hud(user)
+	var/atom/movable/screen/gun/attachment/eject_mag_hud = user?.hud_used?.eject_mag
+	eject_mag_hud?.update_hud(user)
 	update_icon()
 	return TRUE
 
@@ -1109,8 +1109,8 @@ User can be passed as null, (a gun reloading itself for instance), so we need to
 		SPAN_NOTICE("You load [magazine] into [src]!"), null, 3, CHAT_TYPE_COMBAT_ACTION)
 	if(reload_sound)
 		playsound(user, reload_sound, 25, 1, 5)
-	var/atom/movable/screen/gun/attachment/eject_mag_hud = user?.hud_used.eject_mag
-	eject_mag_hud.update_hud(user)
+	var/atom/movable/screen/gun/attachment/eject_mag_hud = user?.hud_used?.eject_mag
+	eject_mag_hud?.update_hud(user)
 
 
 //Drop out the magazine. Keep the ammo type for next time so we don't need to replace it every time.
@@ -1136,7 +1136,7 @@ User can be passed as null, (a gun reloading itself for instance), so we need to
 	current_mag.update_icon()
 	current_mag = null
 	var/atom/movable/screen/gun/attachment/eject_mag_hud = user?.hud_used.eject_mag
-	eject_mag_hud.update_hud(user)
+	eject_mag_hud?.update_hud(user)
 
 	update_icon()
 	display_ammo(user)
@@ -2092,7 +2092,7 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 		return
 
 	if(flags_gun_features & GUN_AMMO_COUNTER)
-		var/atom/movable/screen/gun_ammo_counter/counter = user?.hud_used.gun_ammo_counter
+		var/atom/movable/screen/gun_ammo_counter/counter = user?.hud_used?.gun_ammo_counter
 		counter?.update_hud(user)
 
 //This proc applies some bonus effects to the shot/makes the message when a bullet is actually fired.

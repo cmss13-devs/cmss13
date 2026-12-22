@@ -89,14 +89,18 @@
 	if(!mymob || !ui_alien_datum)
 		return
 	var/mob/living/carbon/xenomorph/H = mymob
-	if(H.r_hand)
-		H.client.add_to_screen(H.r_hand)
-		H.r_hand.screen_loc = ui_alien_datum.hud_slot_offset(H.r_hand, ui_alien_datum.ui_rhand)
-		H.r_hand.icon = 'icons/mob/hud/cm_hud/cm_hud_xeno_buttons.dmi'
-	if(H.l_hand)
-		H.client.add_to_screen(H.l_hand)
-		H.l_hand.screen_loc = ui_alien_datum.hud_slot_offset(H.l_hand, ui_alien_datum.ui_lhand)
-		H.l_hand.icon = 'icons/mob/hud/cm_hud/cm_hud_xeno_buttons.dmi'
+	if(hud_version != HUD_STYLE_NOHUD)
+		if(H.r_hand)
+			H.client.add_to_screen(H.r_hand)
+			H.r_hand.screen_loc = ui_alien_datum.hud_slot_offset(H.r_hand, ui_alien_datum.ui_item_rhand)
+		if(H.l_hand)
+			H.client.add_to_screen(H.l_hand)
+			H.l_hand.screen_loc = ui_alien_datum.hud_slot_offset(H.l_hand, ui_alien_datum.ui_item_lhand)
+	else
+		if(H.r_hand)
+			H.r_hand.screen_loc = null
+		if(H.l_hand)
+			H.l_hand.screen_loc = null
 
 
 /mob/living/carbon/xenomorph/create_hud()
@@ -113,7 +117,3 @@
 	draw_alien_nightvision(ui_alien_datum)
 	draw_alien_locate_queen(ui_alien_datum)
 	draw_alien_locate_mark(ui_alien_datum)
-
-/mob/living/carbon/xenomorph/larva/create_hud()
-	if(!hud_used)
-		hud_used = new /datum/hud/larva(src)

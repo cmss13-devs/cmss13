@@ -2938,7 +2938,6 @@
 	bypass_w_limit = list(
 		/obj/item/tool/shovel/etool,
 		/obj/item/device/lightreplacer,
-
 	)
 	holster_slots = list(
 		"1" = list(

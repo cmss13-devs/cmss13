@@ -63,7 +63,7 @@
 
 	var/obj/item/storage/internal/pockets = get_pockets()
 	if(pockets && (pockets.storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE))
-		. += "\nCtrl + Click to swap storage drawing method."
+		. += SPAN_ORANGE("Ctrl + Click to swap storage drawing method.")
 
 /obj/item/clothing/unique_action(mob/user)
 	if(flags_obj & OBJ_IS_STYLISH)

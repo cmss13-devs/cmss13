@@ -34,10 +34,10 @@
 		var/turf/turf_above_dock = SSmapping.get_turf_above(new_dock.loc)
 		old_turfs = return_ordered_turfs(x, y, z, dir, TRUE)
 		new_turfs = return_ordered_turfs(turf_above_dock.x, turf_above_dock.y, turf_above_dock.z, new_dock.dir, TRUE)
-		//var/turf/turf_below_ship = SSmapping.get_turf_below(loc)
-		//if(turf_below_ship) // Presently there is no need to move the lower turfs
-			//old_turfs += return_ordered_turfs(x, y, turf_below_ship.z, dir, FALSE)
-			//new_turfs += return_ordered_turfs(new_dock.x, new_dock.y, new_dock.z, new_dock.dir, FALSE)
+		var/turf/turf_below_ship = SSmapping.get_turf_below(loc)
+		if(turf_below_ship) // Presently there doesn't seem to be a need for this but futureproofing I guess
+			old_turfs += return_ordered_turfs(turf_below_ship.x, turf_below_ship.y, turf_below_ship.z, dir, FALSE)
+			new_turfs += return_ordered_turfs(new_dock.x, new_dock.y, new_dock.z, new_dock.dir, FALSE)
 	else
 		old_turfs = return_ordered_turfs(x, y, z, dir, FALSE)
 		new_turfs = return_ordered_turfs(new_dock.x, new_dock.y, new_dock.z, new_dock.dir, FALSE)

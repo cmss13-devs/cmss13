@@ -751,6 +751,32 @@
 	else if(linked_single_controller.status == SHUTTLE_DOOR_LOCKED)
 		linked_single_controller.control_doors("open")
 
+/obj/structure/machinery/door_control/shuttle_ramp/use_button(mob/living/user, force = FALSE)
+	if(inoperable())
+		to_chat(user, SPAN_WARNING("[src] doesn't seem to be working."))
+		return
+
+	if(linked_dropship.is_hijacked && length(second_ramps) && !length(ramp_warnings) && !is_reserved_level(z))
+		if(tgui_alert(user, "The hatch is jammed shut. Pull the emergency eject lever?", "Door stuck!", list("Yes", "No")) == "Yes")
+			warn_ramp_movement(below=FALSE)
+			addtimer(CALLBACK(src, PROC_REF(blow_up_ramp)), 5 SECONDS)
+			return
+
+	..()
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/blow_up_ramp()
+	QDEL_LIST_ASSOC_VAL(ramp_warnings)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
+		var/turf/cabin_turf = get_turf(ramp_part)
+		if(cabin_turf)
+			if(prob(50))
+				cell_explosion(cabin_turf, 10, 10, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("ramp explosion"))
+			cabin_turf.ChangeTurf(/turf/open_space)
+		qdel(ramp_part)
+		second_ramps -= ramp_part
+		third_ramps -= ramp_part
+		fourth_ramps -= ramp_part
+
 /obj/structure/machinery/door_control/shuttle_ramp/proc/raise(forced = FALSE)
 	if(forced)
 		for(var/timer_id in ramp_timers)
@@ -845,16 +871,19 @@
 
 #undef RAMP_MOVEMENT_WARNING_DELAY
 
-/obj/structure/machinery/door_control/shuttle_ramp/proc/warn_ramp_movement(warning_message)
+/obj/structure/machinery/door_control/shuttle_ramp/proc/warn_ramp_movement(warning_message, below=TRUE)
 	warning_message = SPAN_HIGHDANGER(warning_message)
 	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
-		var/turf/lower_turf = SSmapping.get_turf_below(get_turf(ramp_part))
-		if(!lower_turf)
+		var/turf/target_turf = get_turf(ramp_part)
+		if(below)
+			target_turf = SSmapping.get_turf_below(target_turf)
+		if(!target_turf)
 			continue
-		ramp_warnings[ramp_part] = new /obj/effect/warning/dropship_ramp(lower_turf)
-		for(var/mob/living/rider in lower_turf)
-			if(!rider.anchored && !rider.buckled)
-				to_chat(rider, warning_message)
+		ramp_warnings[ramp_part] = new /obj/effect/warning/dropship_ramp(target_turf)
+		if(below)
+			for(var/mob/living/rider in target_turf)
+				if(!rider.anchored && !rider.buckled)
+					to_chat(rider, warning_message)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/clear_ramp_warning(obj/deployer/shuttle/dropship/dummy_part/ramp_part)
 	qdel(ramp_warnings[ramp_part])

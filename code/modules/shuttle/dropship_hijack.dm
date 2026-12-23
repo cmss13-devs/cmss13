@@ -89,8 +89,13 @@
 	target_ship_section = ship_section
 	var/turf/target = get_crashsite_turf(ship_section)
 	if(!target)
-		to_chat(usr, SPAN_WARNING("No area available."))
+		to_chat(usr, SPAN_WARNING("That area is not available."))
 		return
+	if(shuttle.multiz_ship)
+		target = SSmapping.get_turf_below(target)
+		if(!target)
+			to_chat(usr, SPAN_WARNING("That area is not available."))
+			return
 
 	var/obj/docking_port/stationary/marine_dropship/crash_site/target_site = new()
 	crash_site = target_site

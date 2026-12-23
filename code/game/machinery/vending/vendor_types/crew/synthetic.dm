@@ -953,7 +953,7 @@ GLOBAL_LIST_INIT(cm_vending_clothing_synth, list(
 GLOBAL_LIST_INIT(cm_vending_synth_tools, list(
 	list("EXPERIMENTAL GEAR (CHOOSE 1)", 0, null, null, null),
 	list("Breaching Hammer", 15, /obj/item/weapon/twohanded/breacher/synth, "synth_experimental", VENDOR_ITEM_REGULAR),
-    list("Compact Defibrillator", 15, /obj/item/device/defibrillator/compact, "synth_experimental", VENDOR_ITEM_REGULAR),
+	list("Compact Defibrillator", 15, /obj/item/device/defibrillator/compact, "synth_experimental", VENDOR_ITEM_REGULAR),
 	list("Pack Mule Ruck", 15, /obj/item/storage/backpack/marine/satchel/big/packmule, "synth_experimental", VENDOR_ITEM_REGULAR),
 	list("Improvised Advanced Defibrillator", 15, /obj/item/device/defibrillator/upgraded/synth_rigged, "synth_experimental", VENDOR_ITEM_REGULAR),
 

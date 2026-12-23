@@ -349,7 +349,7 @@ GLOBAL_LIST_EMPTY_TYPED(item_storage_box_cache, /datum/item_storage_box)
 			if(world.time <= user.next_move && !user_carried_master) //Click delay doesn't apply to clicking items in your first-layer inventory.
 				return TRUE
 			user.next_move = world.time
-			if(master.Adjacent(user)) //Throwing a storage item (or, possibly, other people pulling it away) doesn't close its screen.
+			if(master.Adjacent(user) || (ismob(master.loc) && master.loc.Adjacent(user)) || user_carried_master) //Throwing a storage item (or, possibly, other people pulling it away) doesn't close its screen.
 				user.click_adjacent(master, I, mods)
 			return TRUE
 

@@ -2051,7 +2051,7 @@
 		PATHOGEN_STRUCTURE_FOGGER = /datum/construction_template/xenomorph/fogger,
 	)
 
-	var/max_poppers = 8
+	var/max_poppers = 2
 	var/matriarch_enabled = FALSE
 	/// Ckey of the player who rolled Queen, so they don't need admin approval.
 	var/last_overmind

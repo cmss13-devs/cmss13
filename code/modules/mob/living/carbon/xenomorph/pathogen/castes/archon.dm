@@ -76,6 +76,7 @@
 	old_x = -16
 	tier = 0
 	claw_type = CLAW_TYPE_VERY_SHARP
+	can_gain_evo = FALSE
 
 	icon_xeno = 'icons/mob/pathogen/archon.dmi'
 	icon_xenonid = 'icons/mob/pathogen/archon.dmi'

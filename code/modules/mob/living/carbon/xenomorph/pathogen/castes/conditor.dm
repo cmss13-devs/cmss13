@@ -71,6 +71,7 @@
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
 	claw_type = CLAW_TYPE_SHARP
+	can_gain_evo = FALSE
 
 	tackle_min = 2
 	tackle_max = 6

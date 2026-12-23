@@ -1045,3 +1045,78 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 
 		stop_pulling()
 		return TRUE
+
+/datum/action/xeno_action/activable/absorb
+	name = "Absorb"
+	ability_description = "Absorb a dead mob, gaining evolution and enabling passive evolution gain."
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+	action_icon_state = "headbite"
+	macro_path = /datum/action/xeno_action/verb/verb_patho_absorb
+	action_type = XENO_ACTION_CLICK
+	ability_primacy = XENO_NOT_PRIMARY_ACTION
+	xeno_cooldown = 2.5 SECONDS
+	no_cooldown_msg = TRUE // Currently [14.6.25], every xeno that uses this save Boiler has a cooldown far too fast for messages to be worth it
+
+	var/absorb_damage = 50 //how much damage to apply to the body once absorbing is done
+
+/datum/action/xeno_action/activable/absorb/use_ability(atom/target_atom)
+	var/mob/living/carbon/xenomorph/xeno = owner
+
+	if(!iscarbon(target_atom))
+		return
+
+	var/mob/living/carbon/target_carbon = target_atom
+
+	XENO_ACTION_CHECK(xeno)
+
+	if(target_carbon.stat != DEAD)
+		to_chat(xeno, SPAN_XENODANGER("We must use this on a dead target."))
+		return
+
+	if(xeno.can_gain_evo)
+		to_chat(xeno, SPAN_XENODANGER("We have already absorbed a target, wait until we evolve."))
+		return
+
+	if(xeno.tier == 2 && target_carbon.status_flags & PERMANENTLY_DEAD)
+		to_chat(xeno, SPAN_XENODANGER("This host can no longer be revived, we must find a healthier one."))
+		return
+
+	if(xeno.action_busy)
+		return
+
+	if(target_carbon.status_flags & XENO_HOST)
+		for(var/obj/item/alien_embryo/embryo in target_carbon)
+			if(HIVE_ALLIED_TO_HIVE(xeno.hivenumber, embryo.hivenumber))
+				to_chat(xeno, SPAN_WARNING("We should not harm this host! It has a sister inside."))
+				return
+
+	xeno.visible_message(SPAN_DANGER("[xeno] grabs [target_carbon] aggressively. Their white body begins shifting..."),
+	SPAN_XENOWARNING("We grab [target_carbon] aggressively, and begin absorbing them."))
+
+	if(!do_after(xeno, 0.8 SECONDS, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE, numticks = 2)) // would be 0.75 but that doesn't really work with numticks
+		return
+
+	// To make sure that the headbite does nothing if the target is moved away.
+	if(!xeno.Adjacent(target_carbon))
+		to_chat(xeno, SPAN_XENOHIGHDANGER("We missed! Our target moved before we could finish headbiting them!"))
+		return
+
+	to_chat(xeno, SPAN_XENOHIGHDANGER("We tear into the host, adding their biomass onto our own. Our apotheosis is approaching."))
+	playsound(target_carbon,'sound/weapons/alien_bite2.ogg', 50, TRUE)
+	xeno.visible_message(SPAN_DANGER("[xeno] pierces [target_carbon]’s head with its inner jaw!"))
+	xeno.flick_attack_overlay(target_carbon, "headbite")
+	xeno.animation_attack_on(target_carbon, pixel_offset = 16)
+	if(xeno.tier == 1)
+		xeno.evolution_stored += 100
+		target_carbon.apply_armoured_damage(absorb_damage, ARMOR_MELEE, BRUTE, penetration = ARMOR_PENETRATION_TIER_1)
+	else if(xeno.tier == 2)
+		xeno.evolution_stored += 150
+		target_carbon.apply_armoured_damage(absorb_damage * 2, ARMOR_MELEE, BRUTE, penetration = ARMOR_PENETRATION_TIER_1)
+	xeno.can_gain_evo = TRUE
+	xeno.xeno_jitter(1 SECONDS)
+	xeno.flick_heal_overlay(3 SECONDS, "#00B800")
+	xeno.emote("roar")
+	log_attack("[key_name(target_carbon)] was absorbed by [key_name(xeno)].")
+	apply_cooldown()
+	return ..()

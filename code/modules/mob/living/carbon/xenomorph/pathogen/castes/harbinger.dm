@@ -59,6 +59,7 @@
 	old_x = -16
 	tier = 3
 	claw_type = CLAW_TYPE_VERY_SHARP
+	can_gain_evo = FALSE
 
 	tackle_min = 2
 	tackle_max = 5

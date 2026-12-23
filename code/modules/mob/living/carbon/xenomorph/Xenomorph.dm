@@ -119,6 +119,7 @@
 	var/plasma_gain = 5
 	var/cooldown_reduction_percentage = 0 // By what % cooldown are reduced by. 1 => No cooldown. Should normally be clamped at 50%
 
+
 	var/death_fontsize = 3
 
 	var/small_explosives_stun = TRUE // Have to put this here, otherwise it can't be strain specific
@@ -186,6 +187,9 @@
 
 	///Can the xeno rest and passively heal?
 	var/can_heal = TRUE
+
+	///Can the xeno gain evolution points?
+	var/can_gain_evo = TRUE
 
 	//Naming variables
 	var/caste_type = "Drone"

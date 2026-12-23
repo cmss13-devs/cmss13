@@ -369,8 +369,6 @@
 	if(!isturf(loc)) //qdel'd or moved into something
 		return
 
-	if(!can_evolve(castepick))
-		return
 	// subtract the threshold, keep the stored amount
 	evolution_stored -= evolution_threshold
 

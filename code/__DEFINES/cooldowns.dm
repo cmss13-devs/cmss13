@@ -5,6 +5,11 @@
 #define COOLDOWN_ITEM_HOOD_SOUND "item_hood_sound"
 #define COOLDOWN_LIGHT "cooldown_light"
 
+//cooldown for various objects that spawn popper cocoons
+#define COOLDOWN_POPPER_COCOON_SPAWN_CORE "popper_cocoon_spawn_core"
+#define COOLDOWN_POPPER_COCOON_SPAWN_PYLON "popper_cocoon_spawn_core"
+#define COOLDOWN_POPPER_COCOON_SPAWN_CLUSTER "popper_cocoon_spawn_core"
+
 #define COOLDOWN_PRINTER_ERROR "cooldown_printer_error"
 
 //Define for ship alt

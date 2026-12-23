@@ -40,6 +40,7 @@
 	var/surge_cooldown = 90 SECONDS
 	var/surge_incremental_reduction = 3 SECONDS
 	var/overwatching = FALSE //is someone on the core
+	var/cocoons = 0
 
 	/// Set to TRUE when being destroyed by the pathogen creatures for relocation.
 	var/blight_dissovling = FALSE
@@ -152,6 +153,51 @@
 	if(health < maxhealth && last_healed <= world.time)
 		health += min(heal_amount, maxhealth-health)
 		last_healed = world.time + heal_interval
+
+	cocoons = 0
+	for(var/obj/effect/alien/resin/special/popper_cocoon/growing_cocoons in orange(5, src.loc))
+		cocoons++
+
+	if(cocoons < 5)
+		if(!TIMER_COOLDOWN_CHECK(src, COOLDOWN_POPPER_COCOON_SPAWN_CORE))
+			return
+		spawn_popper_cocoon()
+		TIMER_COOLDOWN_START(src, COOLDOWN_POPPER_COCOON_SPAWN_CORE, 1 MINUTES)
+
+/obj/effect/alien/resin/special/pylon/pathogen_core/proc/spawn_popper_cocoon()
+	var/turf/spawn_turf
+	for(var/turf/potential_turf in orange(5, src.loc))
+		var/failed = FALSE
+		for(var/x_offset in -1 to 1)
+			for(var/y_offset in -1 to 1)
+				var/turf/turf_to_check = locate(potential_turf.x + x_offset, potential_turf.y + y_offset, potential_turf.z)
+				if(turf_to_check.density)
+					failed = TRUE
+					break
+				if(!turf_to_check.is_weedable)
+					failed = TRUE
+					break
+				var/area/target_area = get_area(turf_to_check)
+				if(target_area.flags_area & AREA_NOBURROW)
+					failed = TRUE
+					break
+				for(var/obj/structure/struct in turf_to_check)
+					if(struct.density)
+						failed = TRUE
+						break
+				for(var/obj/effect/alien/resin/special in turf_to_check)
+					failed = TRUE
+					break
+		if(!failed)
+			spawn_turf = potential_turf
+			break
+
+	if(isnull(spawn_turf))
+		log_debug("Unable to find a valid spawn position for a popper cocoon at a cluster.")
+		return FALSE
+
+	new /obj/effect/alien/resin/special/popper_cocoon(spawn_turf)
+	return TRUE
 
 /obj/effect/alien/resin/special/pylon/pathogen_core/proc/spawn_burrowed_burster(mob/xeno_candidate)
 	if(can_spawn_larva() && xeno_candidate)

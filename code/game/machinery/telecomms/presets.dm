@@ -227,6 +227,8 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 	/// Whether the announcement for time broadcasting has occured
 	var/announced_broadcasting_halfway = FALSE
 
+	var/obj/effect/alien/resin/special/cluster/pathogen/patho_cluster = null // pathogen cluster providing more popper slots, not pylon
+
 /obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/Initialize(mapload, ...)
 	. = ..()
 	// COMSIG_MOVABLE_TURF_ENTERED to handle ChangeTurf
@@ -235,6 +237,10 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 		register_with_turf()
 	if(MODE_HAS_FLAG(MODE_SURVIVE))
 		START_PROCESSING(SSslowobj, src)
+
+/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/Destroy() // should never happen in normal gameplay
+	. = ..()
+	QDEL_NULL(patho_cluster)
 
 /// Handler for callback of COMSIG_MOVABLE_TURF_ENTERED (turf changed)
 /obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/register_with_turf(atom/movable/source, turf/new_turf)
@@ -411,10 +417,10 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 		if(!effective_parent)
 			return
 
-	if(ROUND_TIME < XENO_COMM_ACQUISITION_TIME)
+	/*if(ROUND_TIME < XENO_COMM_ACQUISITION_TIME)
 		addtimer(CALLBACK(src, PROC_REF(handle_xeno_acquisition)), (XENO_COMM_ACQUISITION_TIME - ROUND_TIME), TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 		return
-
+	*/
 	if(!COOLDOWN_FINISHED(src, corruption_delay))
 		addtimer(CALLBACK(src, PROC_REF(handle_xeno_acquisition)), (COOLDOWN_TIMELEFT(src, corruption_delay)), TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 		return
@@ -425,6 +431,11 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 	var/cluster_loc = cluster_parent.loc
 	var/datum/hive_status/linked_hive = cluster_parent.linked_hive
 
+	// remove linked patho cluster if there is one
+	if(!isnull(patho_cluster))
+		patho_cluster.remove_link()
+		patho_cluster = null
+
 	// Delete the old (but don't touch our list)
 	effective_parent.children = list()
 	qdel(cluster_parent)
@@ -433,6 +444,8 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 	var/is_pathogen = FALSE
 	if(linked_hive.hivenumber == XENO_HIVE_PATHOGEN)
 		is_pathogen = TRUE
+		var/datum/hive_status/pathogen/patho_hive = linked_hive
+		patho_hive.max_poppers += 3
 
 	var/obj/effect/alien/resin/special/pylon/endgame/new_pylon
 	if(is_pathogen)
@@ -446,7 +459,7 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 		weed.spread_on_semiweedable = TRUE
 		weed.weed_expand()
 
-	RegisterSignal(new_pylon, COMSIG_PARENT_QDELETING, PROC_REF(uncorrupt))
+	RegisterSignal(new_pylon, COMSIG_PARENT_QDELETING, PROC_REF(uncorrupt), linked_hive)
 
 	corrupted = TRUE
 
@@ -463,8 +476,12 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 	new_pylon.comms_relay_connection()
 
 /// Handles removing corruption effects from the comms relay
-/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/uncorrupt(datum/deleting_datum)
+/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/uncorrupt(datum/hive_status/hive)
 	SIGNAL_HANDLER
+
+	if(hive.hivenumber == XENO_HIVE_PATHOGEN)
+		var/datum/hive_status/pathogen/patho_hive = hive
+		patho_hive.max_poppers -= 3
 
 	corrupted = FALSE
 	overlays -= corruption_image

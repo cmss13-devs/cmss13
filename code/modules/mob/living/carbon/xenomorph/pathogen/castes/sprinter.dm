@@ -19,6 +19,7 @@
 		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
 		/datum/action/xeno_action/onclick/release_haul/pathogen,
 		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/activable/absorb,
 		/datum/action/xeno_action/activable/tail_stab/pathogen,
 		/datum/action/xeno_action/onclick/xenohide/pathogen,
 		/datum/action/xeno_action/activable/pounce/runner/pathogen, // Macro 1
@@ -62,6 +63,7 @@
 	base_pixel_y = -20
 	pull_speed = -0.5
 	viewsize = 9
+	can_gain_evo = FALSE
 
 	mob_size = MOB_SIZE_XENO_SMALL
 

@@ -7,6 +7,7 @@
 		/datum/action/xeno_action/onclick/xeno_resting/pathogen,
 		/datum/action/xeno_action/onclick/release_haul/pathogen,
 		/datum/action/xeno_action/watch_xeno/pathogen,
+		/datum/action/xeno_action/activable/absorb,
 		/datum/action/xeno_action/activable/tail_stab/pathogen,
 		/datum/action/xeno_action/activable/pounce/lurker/pathogen, // Macro 1
 		/datum/action/xeno_action/onclick/lurker_invisibility/blight, // Macro 2
@@ -53,6 +54,7 @@
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
 	claw_type = CLAW_TYPE_SHARP
+	can_gain_evo = FALSE
 
 	tackle_min = 2
 	tackle_max = 6

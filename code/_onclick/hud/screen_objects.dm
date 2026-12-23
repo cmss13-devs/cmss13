@@ -165,14 +165,20 @@
 
 	return ..()
 
+/atom/movable/screen/inventory/mirror/proc/update_holder_offset() // just so we dont inline this shit constantly
+	if(!mirror_holder)
+		return
+
+	mirror_holder.pixel_x = item_offset_x - (mirrored_item ? mirrored_item.pixel_x : 0)
+	mirror_holder.pixel_y = item_offset_y - (mirrored_item ? mirrored_item.pixel_y : 0)
+
 /atom/movable/screen/inventory/mirror/proc/sync_item(obj/item/new_item)
 	if(QDELETED(new_item))
 		new_item = null
 
 	if(mirrored_item == new_item)
+		update_holder_offset()
 		return
-
-	vis_contents.Cut()
 
 	if(mirror_holder)
 		mirror_holder.vis_contents.Cut()
@@ -180,33 +186,21 @@
 	mirrored_item = new_item
 
 	if(mirrored_item)
-		if(item_offset_x || item_offset_y)
-			if(!mirror_holder)
-				mirror_holder = new /atom/movable/screen()
-				mirror_holder.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-				mirror_holder.plane = ABOVE_HUD_PLANE
-				mirror_holder.layer = ABOVE_HUD_LAYER
-				mirror_holder.pixel_x = item_offset_x
-				mirror_holder.pixel_y = item_offset_y
-
-			mirror_holder.vis_contents += mirrored_item
+		if(!mirror_holder)
+			mirror_holder = new /atom/movable/screen()
+			mirror_holder.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+			mirror_holder.plane = ABOVE_HUD_PLANE
+			mirror_holder.layer = ABOVE_HUD_LAYER
 			vis_contents += mirror_holder
-		else
-			vis_contents += mirrored_item
+		mirror_holder.vis_contents += mirrored_item
+		update_holder_offset()
 
 	update_icon()
 
 /atom/movable/screen/inventory/mirror/proc/set_item_offset(new_x, new_y)
 	item_offset_x = new_x
 	item_offset_y = new_y
-
-	if(mirror_holder)
-		mirror_holder.pixel_x = item_offset_x
-		mirror_holder.pixel_y = item_offset_y
-	else if(mirrored_item && (item_offset_x || item_offset_y))
-		var/obj/item/current_item = mirrored_item
-		mirrored_item = null
-		sync_item(current_item)
+	update_holder_offset()
 
 /atom/movable/screen/close
 	name = "close"

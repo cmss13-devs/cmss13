@@ -296,12 +296,17 @@
 
 // tldr a quickbar mirror of the equipment window
 /datum/hud/human/proc/draw_main_window_quickbar(datum/custom_hud/ui_datum, include_gear = TRUE)
+	var/list/enabled_slots = mymob?.client?.prefs?.quickbar_slots
+	if(isnull(enabled_slots))
+		enabled_slots = GLOB.quickbar_slot_options
+
 	if(include_gear)
-		var/list/mirror_gear = list(
-			"belt" = list("loc" = ui_datum.ui_main_belt, "slot" = WEAR_WAIST, "state" = "belt"),
-			"storage1" = list("loc" = ui_datum.ui_main_left_pouch, "slot" = WEAR_L_STORE, "state" = "pocket"),
-			"storage2" = list("loc" = ui_datum.ui_main_right_pouch, "slot" = WEAR_R_STORE, "state" = "pocket"),
-		)
+		var/list/mirror_gear = list()
+		if("Belt" in enabled_slots)
+			mirror_gear["belt"] = list("loc" = ui_datum.ui_main_belt, "slot" = WEAR_WAIST, "state" = "belt")
+		if("Pouches" in enabled_slots)
+			mirror_gear["storage1"] = list("loc" = ui_datum.ui_main_left_pouch, "slot" = WEAR_L_STORE, "state" = "pocket")
+			mirror_gear["storage2"] = list("loc" = ui_datum.ui_main_right_pouch, "slot" = WEAR_R_STORE, "state" = "pocket")
 
 		for(var/gear_slot in mirror_gear)
 			var/list/slot_data = mirror_gear[gear_slot]
@@ -318,37 +323,88 @@
 			static_inventory += inv_box
 			mirror_inventory_by_slot[inv_box.slot_id] = inv_box
 
-	var/atom/movable/screen/inventory/mirror/r_mirror = new()
+	if("Hands" in enabled_slots)
+		var/atom/movable/screen/inventory/mirror/r_mirror = new()
 
-	r_mirror.name = WEAR_R_HAND
-	r_mirror.icon = 'icons/mob/hud/cm_hud/cm_hud_marine_hands.dmi'
-	r_mirror.setDir(WEST)
-	r_mirror.screen_loc = ui_datum.ui_main_rhand
-	r_mirror.icon_state = (mymob && !mymob.hand) ? "hand_active" : "hand_inactive"
-	r_mirror.layer = HUD_LAYER
-	r_mirror.slot_id = WEAR_R_HAND
-	r_mirror.hud = src
-	// necessary stupid fucking item offset otherwise its gonna be off centre with the UI - nihi
-	r_mirror.item_offset_x = 5
-	r_mirror.item_offset_y = 4
-	r_hand_hud_mirror = r_mirror
-	static_inventory += r_mirror
+		r_mirror.name = WEAR_R_HAND
+		r_mirror.icon = 'icons/mob/hud/cm_hud/cm_hud_marine_hands.dmi'
+		r_mirror.setDir(WEST)
+		r_mirror.screen_loc = ui_datum.ui_main_rhand
+		r_mirror.icon_state = (mymob && !mymob.hand) ? "hand_active" : "hand_inactive"
+		r_mirror.layer = HUD_LAYER
+		r_mirror.slot_id = WEAR_R_HAND
+		r_mirror.hud = src
+		// necessary stupid fucking item offset otherwise its gonna be off centre with the UI - nihi
+		r_mirror.item_offset_x = 5
+		r_mirror.item_offset_y = 4
+		r_hand_hud_mirror = r_mirror
+		static_inventory += r_mirror
 
-	var/atom/movable/screen/inventory/mirror/l_mirror = new()
+		var/atom/movable/screen/inventory/mirror/l_mirror = new()
 
-	l_mirror.name = WEAR_L_HAND
-	l_mirror.icon = 'icons/mob/hud/cm_hud/cm_hud_marine_hands.dmi'
-	l_mirror.setDir(EAST)
-	l_mirror.screen_loc = ui_datum.ui_main_lhand
-	l_mirror.icon_state = (mymob && mymob.hand) ? "hand_active" : "hand_inactive"
-	l_mirror.layer = HUD_LAYER
-	l_mirror.slot_id = WEAR_L_HAND
-	l_mirror.hud = src
-	// ditto
-	l_mirror.item_offset_x = 4
-	l_mirror.item_offset_y = 4
-	l_hand_hud_mirror = l_mirror
-	static_inventory += l_mirror
+		l_mirror.name = WEAR_L_HAND
+		l_mirror.icon = 'icons/mob/hud/cm_hud/cm_hud_marine_hands.dmi'
+		l_mirror.setDir(EAST)
+		l_mirror.screen_loc = ui_datum.ui_main_lhand
+		l_mirror.icon_state = (mymob && mymob.hand) ? "hand_active" : "hand_inactive"
+		l_mirror.layer = HUD_LAYER
+		l_mirror.slot_id = WEAR_L_HAND
+		l_mirror.hud = src
+		// ditto
+		l_mirror.item_offset_x = 4
+		l_mirror.item_offset_y = 4
+		l_hand_hud_mirror = l_mirror
+		static_inventory += l_mirror
+
+/datum/hud/human/proc/refresh_main_window_quickbar()
+	var/client/owner_client = mymob?.client
+	if(!ui_datum)
+		return
+
+	for(var/slot_id in mirror_inventory_by_slot)
+		var/atom/movable/screen/inventory/mirror/mirror_box = mirror_inventory_by_slot[slot_id]
+		if(owner_client)
+			owner_client.remove_from_screen(mirror_box)
+		static_inventory -= mirror_box
+		qdel(mirror_box)
+	mirror_inventory_by_slot.Cut()
+
+	if(r_hand_hud_mirror)
+		if(owner_client)
+			owner_client.remove_from_screen(r_hand_hud_mirror)
+		static_inventory -= r_hand_hud_mirror
+		QDEL_NULL(r_hand_hud_mirror)
+
+	if(l_hand_hud_mirror)
+		if(owner_client)
+			owner_client.remove_from_screen(l_hand_hud_mirror)
+		static_inventory -= l_hand_hud_mirror
+		QDEL_NULL(l_hand_hud_mirror)
+
+	draw_main_window_quickbar(ui_datum)
+
+	if(r_hand_hud_mirror && r_hand_hud_object?.icon_state == "hand_double")
+		r_hand_hud_mirror.icon_state = "hand_double"
+		r_hand_hud_mirror.layer = HUD_UPPER_LAYER
+
+	if(l_hand_hud_mirror && l_hand_hud_object?.icon_state == "hand_double")
+		l_hand_hud_mirror.icon_state = "hand_double"
+		l_hand_hud_mirror.screen_loc = ui_datum.ui_main_rhand
+		l_hand_hud_mirror.layer = HUD_UPPER_LAYER
+
+	if(owner_client && hud_version != HUD_STYLE_NOHUD)
+		for(var/slot_id in mirror_inventory_by_slot)
+			owner_client.add_to_screen(mirror_inventory_by_slot[slot_id])
+		if(r_hand_hud_mirror)
+			owner_client.add_to_screen(r_hand_hud_mirror)
+		if(l_hand_hud_mirror)
+			owner_client.add_to_screen(l_hand_hud_mirror)
+
+	persistent_inventory_update(mymob)
+	if(ishuman(mymob))
+		var/mob/living/carbon/human/player_inv = mymob
+		player_inv.update_inv_r_hand()
+		player_inv.update_inv_l_hand()
 
 /datum/hud/human/proc/draw_oxygen(datum/custom_hud/ui_datum)
 	oxygen_icon = new /atom/movable/screen/oxygen()

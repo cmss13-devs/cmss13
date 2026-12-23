@@ -26,6 +26,12 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 	"King" = BE_KING,
 ))
 
+GLOBAL_LIST_INIT(quickbar_slot_options, list(
+	"Belt",
+	"Hands",
+	"Pouches",
+))
+
 /datum/preferences
 	/// The json savefile for this datum
 	var/datum/json_savefile/savefile
@@ -306,6 +312,9 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 
 	/// if this client has tooltips enabled
 	var/tooltips = TRUE
+
+	/// which slots are mirrored on the main window bottom quickbar
+	var/list/quickbar_slots = list("Belt", "Hands", "Pouches")
 
 	/// A list of tutorials that the client has completed, saved across rounds
 	var/list/completed_tutorials = list()
@@ -617,6 +626,9 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 			if(!no_radials_preference)
 				dat += "<b>Hide Radial Menu Labels:</b> <a href='byond://?_src_=prefs;preference=no_radial_labels_preference'><b>[no_radial_labels_preference ? "TRUE" : "FALSE"]</b></a><br>"
 			dat += "<b>Custom Cursors:</b> <a href='byond://?_src_=prefs;preference=customcursors'><b>[custom_cursors ? "Enabled" : "Disabled"]</b></a><br>"
+
+			var/quickbar_detail = length(quickbar_slots) ? jointext(quickbar_slots, ", ") : "Disabled"
+			dat += "<b>Quickbar Slots:</b> <a href='byond://?_src_=prefs;preference=quickbar_slots'><b>[quickbar_detail]</b></a><br>"
 
 			dat += "<h2><b><u>Chat Settings:</u></b></h2>"
 			if(CONFIG_GET(flag/ooc_country_flags))
@@ -2083,6 +2095,17 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 
 				if("customcursors")
 					owner?.do_toggle_custom_cursors(owner?.mob)
+
+				if("quickbar_slots")
+					var/new_quickbar_slots = tgui_input_checkboxes(user, "Choose which slots to display on the main window quickbar (uncheck all to disable).", "Quickbar Slots", GLOB.quickbar_slot_options, min_checked = 0)
+					if(isnull(new_quickbar_slots))
+						return
+					quickbar_slots = new_quickbar_slots
+					save_preferences()
+
+					if(istype(owner?.mob?.hud_used, /datum/hud/human))
+						var/datum/hud/human/human_hud = owner.mob.hud_used
+						human_hud.refresh_main_window_quickbar()
 
 				if("save")
 					if(save_cooldown > world.time)

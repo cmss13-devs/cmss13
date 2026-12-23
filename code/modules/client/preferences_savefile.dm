@@ -455,6 +455,7 @@
 	hotkeys = savefile.tree["hotkeys"]
 
 	custom_cursors = savefile.tree["custom_cursors"]
+	quickbar_slots = savefile.tree["quickbar_slots"]
 	auto_fit_viewport = savefile.tree["autofit_viewport"]
 	adaptive_zoom = savefile.tree["adaptive_zoom"]
 	tooltips = savefile.tree["tooltips"]
@@ -633,6 +634,7 @@
 	key_bindings = sanitize_keybindings(key_bindings)
 	hotkeys = sanitize_integer(hotkeys, FALSE, TRUE, TRUE)
 	custom_cursors = sanitize_integer(custom_cursors, FALSE, TRUE, TRUE)
+	quickbar_slots = islist(quickbar_slots) ? (quickbar_slots & GLOB.quickbar_slot_options) : GLOB.quickbar_slot_options.Copy()
 	pref_special_job_options = sanitize_islist(pref_special_job_options, list())
 	pref_job_slots = sanitize_islist(pref_job_slots, list())
 
@@ -771,6 +773,7 @@
 	savefile.tree["no_radials_preference"] = no_radials_preference
 	savefile.tree["no_radial_labels_preference"] = no_radial_labels_preference
 	savefile.tree["custom_cursors"] = custom_cursors
+	savefile.tree["quickbar_slots"] = quickbar_slots
 
 	savefile.tree["completed_tutorials"] = tutorial_list_to_savestring()
 

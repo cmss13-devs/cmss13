@@ -24,7 +24,7 @@
 	name = "nitroglycerin"
 	id = "nitroglycerin"
 	result = "nitroglycerin"
-	required_reagents = list("glycerol" = 1, "pacid" = 1, "sulphuric acid" = 1)
+	required_reagents = list("glycerol" = 1, "pacid" = 1, "sulfuric acid" = 1)
 	result_amount = 2
 	sensitivity_threshold = 5.001
 
@@ -78,7 +78,7 @@
 	name = "Iron Sulfate"
 	id = "iron_sulfate"
 	result = "iron_sulfate"
-	required_reagents = list("iron" = 1, "sulphuric acid" = 5)
+	required_reagents = list("iron" = 1, "sulfuric acid" = 5)
 	result_amount = 1
 
 /datum/chemical_reaction/iron_phoride_sulfate
@@ -91,8 +91,8 @@
 
 /datum/chemical_reaction/sacid
 	name = "Sulfuric acid"
-	id = "sulphuric acid"
-	result = "sulphuric acid"
+	id = "sulfuric acid"
+	result = "sulfuric acid"
 	required_reagents = list("hydrogen" = 2, "sulfur" = 1, "oxygen" = 4)
 	result_amount = 1
 
@@ -100,7 +100,7 @@
 	name = "Copper Sulfate"
 	id = "copper_sulfate"
 	result = "copper_sulfate"
-	required_reagents = list("copper" = 2, "sulphuric acid" = 5)
+	required_reagents = list("copper" = 2, "sulfuric acid" = 5)
 	reaction_type = parent_type::reaction_type | CHEM_REACTION_SMOKING
 	result_amount = 1
 
@@ -152,7 +152,7 @@
 	name = "Polytrinic acid"
 	id = "pacid"
 	result = "pacid"
-	required_reagents = list("sulphuric acid" = 1, "chlorine" = 1, "potassium" = 1)
+	required_reagents = list("sulfuric acid" = 1, "chlorine" = 1, "potassium" = 1)
 	result_amount = 3
 
 /datum/chemical_reaction/impedrezene
@@ -173,7 +173,7 @@
 	name = "Glycerol"
 	id = "glycerol"
 	result = "glycerol"
-	required_reagents = list("cornoil" = 3, "sulphuric acid" = 1)
+	required_reagents = list("cornoil" = 3, "sulfuric acid" = 1)
 	result_amount = 1
 
 /datum/chemical_reaction/flash_powder
@@ -210,7 +210,7 @@
 	name = "Napalm"
 	id = "napalm"
 	result = "napalm"
-	required_reagents = list("aluminum" = 1, "phoron" = 1, "sulphuric acid" = 1 )
+	required_reagents = list("aluminum" = 1, "phoron" = 1, "sulfuric acid" = 1 )
 	result_amount = 1
 
 /datum/chemical_reaction/chemfire/on_reaction(datum/reagents/holder, created_volume)
@@ -353,7 +353,7 @@
 	name = "Potassium Phorosulfate"
 	id = "potassium_phorosulfate"
 	result = "potassium_phorosulfate"
-	required_reagents = list("potassium_chlorophoride" = 1, "sulphuric acid" = 4)
+	required_reagents = list("potassium_chlorophoride" = 1, "sulfuric acid" = 4)
 	reaction_type = CHEM_REACTION_ENDOTHERMIC
 	result_amount = 1
 
@@ -427,14 +427,14 @@
 	name = "Foam surfactant"
 	id = "foam surfactant"
 	result = "fluorosurfactant"
-	required_reagents = list("fluorine" = 2, "carbon" = 2, "sulphuric acid" = 1)
+	required_reagents = list("fluorine" = 2, "carbon" = 2, "sulfuric acid" = 1)
 	result_amount = 5
 
 /datum/chemical_reaction/stablefoam
 	name = "Stabilized metallic foam"
 	id = "stablefoam"
 	result = "stablefoam"
-	required_reagents = list("fluorosurfactant" = 1, "iron" = 1, "sulphuric acid" = 1)
+	required_reagents = list("fluorosurfactant" = 1, "iron" = 1, "sulfuric acid" = 1)
 	result_amount = 1
 
 /datum/chemical_reaction/foam
@@ -512,7 +512,7 @@
 	name = "Dinitroaniline"
 	id = "dinitroaniline"
 	result = "dinitroaniline"
-	required_reagents = list("ammonia" = 1, "sulphuric acid" = 1, "nitrogen" = 1)
+	required_reagents = list("ammonia" = 1, "sulfuric acid" = 1, "nitrogen" = 1)
 	result_amount = 3
 
 /datum/chemical_reaction/plantbgone
@@ -547,5 +547,5 @@
 	name = "Saccharin"
 	id = "saccharin"
 	result = "saccharin"
-	required_reagents = list("sulphuric acid" = 1, "ammonia" = 1, "chlorine" = 1, "oxygen" = 1)
+	required_reagents = list("sulfuric acid" = 1, "ammonia" = 1, "chlorine" = 1, "oxygen" = 1)
 	result_amount = 2

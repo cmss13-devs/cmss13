@@ -542,11 +542,11 @@
 	update_icon()
 
 /obj/item/reagent_container/glass/beaker/sulphuric
-	name = "sulphuric acid beaker"
+	name = "sulfuric acid beaker"
 
 /obj/item/reagent_container/glass/beaker/sulphuric/Initialize()
 	. = ..()
-	reagents.add_reagent("sulphuric acid", 60)
+	reagents.add_reagent("sulfuric acid", 60)
 	update_icon()
 
 /obj/item/reagent_container/glass/beaker/ethanol

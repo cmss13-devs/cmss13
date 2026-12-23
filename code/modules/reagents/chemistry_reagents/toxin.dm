@@ -268,7 +268,7 @@
 /datum/reagent/toxin/potassium_phorosulfate
 	name = "Potassium Phorosulfate"
 	id = "potassium_phorosulfate"
-	description = "A chemical made from a violent reaction using sulphuric acid. Has specific industrial uses in sterilizing surfaces from biological contamination in non human accessible ares. Not used in other areas due to its long lasting corrosive effects unless treated."
+	description = "A chemical made from a violent reaction using sulfuric acid. Has specific industrial uses in sterilizing surfaces from biological contamination in non human accessible ares. Not used in other areas due to its long lasting corrosive effects unless treated."
 	reagent_state = SOLID
 	color = COLOR_WHITE
 	overdose = 10
@@ -288,8 +288,8 @@
 	properties = list(PROPERTY_ALCOHOLIC = 2, PROPERTY_TOXIC = 6)
 
 /datum/reagent/toxin/acid
-	name = "Sulphuric acid"
-	id = "sulphuric acid"
+	name = "Sulfuric acid"
+	id = "sulfuric acid"
 	description = "A common and very corrosive mineral acid used for many industrial purposes."
 	reagent_state = LIQUID
 	spray_warning = TRUE

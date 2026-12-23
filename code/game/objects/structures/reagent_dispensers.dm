@@ -168,10 +168,10 @@
 	chemical = "ammonia"
 
 /obj/structure/reagent_dispensers/tank/sacid
-	name = "sulphuric acid tank"
-	desc = "A tank filled with sulphuric acid."
+	name = "sulfuric acid tank"
+	desc = "A tank filled with sulfuric acid."
 	icon_state = "sacidtank"
-	chemical = "sulphuric acid"
+	chemical = "sulfuric acid"
 
 /obj/structure/reagent_dispensers/tank/pacid
 	name = "polytrinic acid tank"

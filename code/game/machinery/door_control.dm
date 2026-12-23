@@ -769,9 +769,6 @@
 		warn_ramp_movement("The dropship ramp is about to retract!")
 
 	playsound(src, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
-	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
-	if(turf_below)
-		playsound(turf_below, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 
 	if(forced)
 		start_raising_ramp(forced = TRUE)

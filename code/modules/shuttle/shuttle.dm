@@ -488,9 +488,6 @@
 		turn_on_landing_lights()
 		if(landing_sound)
 			playsound(return_center_turf(), landing_sound, 60, 0, falloff=4)
-			var/turf/upper = return_center_turf(TRUE)
-			if(upper)
-				playsound(upper, landing_sound, 60, 0, falloff=4)
 
 /// Called when a new shuttle arrives
 /obj/docking_port/stationary/proc/on_arrival(obj/docking_port/mobile/arriving_shuttle)
@@ -963,8 +960,6 @@
 	docked?.on_dock_ignition(src)
 	if(ignition_sound)
 		playsound(return_center_turf(), ignition_sound, 60, 0, falloff=4)
-		if(multiz_ship) // Also get a lower turf if its a multiz_ship
-			playsound(return_center_turf(FALSE), ignition_sound, 60, 0, falloff=4)
 
 /obj/docking_port/mobile/proc/on_start_prearrival()
 	if(destination)
@@ -973,8 +968,6 @@
 		destination.on_prearrival(src, landing_sound)
 	if(landing_sound)
 		playsound(return_center_turf(), landing_sound, 60, 0)
-		if(multiz_ship) // Also get a lower turf if its a multiz_ship
-			playsound(return_center_turf(FALSE), landing_sound, 60, 0)
 
 /obj/docking_port/mobile/proc/on_prearrival()
 	return

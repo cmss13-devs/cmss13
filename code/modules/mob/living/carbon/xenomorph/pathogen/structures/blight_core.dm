@@ -81,6 +81,7 @@
 	protection_level = TURF_PROTECTION_OB
 
 	lesser_drone_spawn_limit = 0
+	COOLDOWN_DECLARE(COOLDOWN_POPPER_COCOON_SPAWN_CORE)
 
 /obj/effect/alien/weeds/node/pylon/pathogen_core
 	node_range = WEED_RANGE_CORE
@@ -159,10 +160,10 @@
 		cocoons++
 
 	if(cocoons < 5)
-		if(!TIMER_COOLDOWN_CHECK(src, COOLDOWN_POPPER_COCOON_SPAWN_CORE))
+		if(!COOLDOWN_FINISHED(src, COOLDOWN_POPPER_COCOON_SPAWN_CORE))
 			return
 		spawn_popper_cocoon()
-		TIMER_COOLDOWN_START(src, COOLDOWN_POPPER_COCOON_SPAWN_CORE, 1 MINUTES)
+		COOLDOWN_START(src, COOLDOWN_POPPER_COCOON_SPAWN_CORE, 1 MINUTES)
 
 /obj/effect/alien/resin/special/pylon/pathogen_core/proc/spawn_popper_cocoon()
 	var/turf/spawn_turf

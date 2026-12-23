@@ -37,6 +37,7 @@
 	node_type = /obj/effect/alien/weeds/node/pylon/cluster/pathogen
 	var/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/linked_to = null //comms relay we are linked to if we are providing popper slots
 	var/cocoons = 0
+	COOLDOWN_DECLARE(COOLDOWN_POPPER_COCOON_SPAWN_CLUSTER)
 
 /obj/effect/alien/resin/special/cluster/pathogen/Initialize(mapload, hive_ref)
 	. = ..()
@@ -67,10 +68,10 @@
 			cocoons++
 
 		if(cocoons < 2)
-			if(!TIMER_COOLDOWN_CHECK(src, COOLDOWN_POPPER_COCOON_SPAWN_CLUSTER))
+			if(!COOLDOWN_FINISHED(src, COOLDOWN_POPPER_COCOON_SPAWN_CLUSTER))
 				return
 			spawn_popper_cocoon()
-			TIMER_COOLDOWN_START(src, COOLDOWN_POPPER_COCOON_SPAWN_CLUSTER, 1 MINUTES)
+			COOLDOWN_START(src, COOLDOWN_POPPER_COCOON_SPAWN_CLUSTER, 1 MINUTES)
 
 /obj/effect/alien/resin/special/cluster/pathogen/proc/spawn_popper_cocoon()
 	var/turf/spawn_turf
@@ -129,6 +130,7 @@
 	forced_hive = TRUE
 	hivenumber = XENO_HIVE_PATHOGEN
 	var/cocoons = 0
+	COOLDOWN_DECLARE(COOLDOWN_POPPER_COCOON_SPAWN_PYLON)
 	lesser_drone_spawn_limit = 0
 
 /obj/effect/alien/resin/special/pylon/endgame/pathogen/process()
@@ -138,10 +140,10 @@
 		cocoons++
 
 	if(cocoons < 3)
-		if(!TIMER_COOLDOWN_CHECK(src, COOLDOWN_POPPER_COCOON_SPAWN_PYLON))
+		if(!COOLDOWN_FINISHED(src, COOLDOWN_POPPER_COCOON_SPAWN_PYLON))
 			return
 		spawn_popper_cocoon()
-		TIMER_COOLDOWN_START(src, COOLDOWN_POPPER_COCOON_SPAWN_PYLON, 1 MINUTES)
+		COOLDOWN_START(src, COOLDOWN_POPPER_COCOON_SPAWN_PYLON, 1 MINUTES)
 
 /obj/effect/alien/resin/special/pylon/endgame/pathogen/proc/spawn_popper_cocoon()
 	var/turf/spawn_turf

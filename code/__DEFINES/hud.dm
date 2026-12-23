@@ -20,3 +20,5 @@
 #define INHERENT_HUD_NEW_PLAYER "new"
 
 #define HUD_MENTOR_SIGHT "New Player Markers"
+
+#define SCREEN_BORDER_WIDTH 6

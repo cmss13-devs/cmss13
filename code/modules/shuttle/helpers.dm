@@ -119,7 +119,7 @@
 					INVOKE_ASYNC(ramp_control, TYPE_PROC_REF(/obj/structure/machinery/door_control/shuttle_ramp, lower))
 				else
 					CRASH("Unknown door command [action]")
-	else if(!is_ramp)
+	else // !is_ramp (This really ought to have instead just been a subtype)
 		for(var/D in doors)
 			var/obj/structure/machinery/door/door = D
 			var/is_external = door.borders_space()

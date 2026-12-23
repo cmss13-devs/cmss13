@@ -1075,9 +1075,8 @@
 	if(!use_ripples)
 		return FALSE
 
-	var/turf/target_turf = locate(our_dock.x - dwidth, our_dock.y - dheight, our_dock.z)
+	var/turf/target_turf = locate(our_dock.x - dwidth_upper, our_dock.y - dheight_upper, our_dock.z)
 	ripples += new shuttle_shadow(target_turf, animate_time)
-	// TODO: Is hijacked different?
 	var/turf/turf_above = SSmapping.get_turf_above(target_turf)
 	ripples += new shuttle_shadow(turf_above, animate_time)
 

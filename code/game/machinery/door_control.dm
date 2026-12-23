@@ -520,6 +520,9 @@
 	linked_ladder = null
 	return ..()
 
+/obj/structure/machinery/door_control/hatch_ladder/inoperable(additional_flags)
+	return (stat & (BROKEN|additional_flags)) // Power not required
+
 /obj/structure/machinery/door_control/hatch_ladder/omaha
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
 	id = "omaha_cockpit_ladder"
@@ -1052,6 +1055,9 @@
 	linked_ramp_control = null
 	linked_single_controller = null
 	return ..()
+
+/obj/structure/machinery/door_control/dropship_ramp_dummy/inoperable(additional_flags)
+	return (stat & (BROKEN|additional_flags)) // Power not required
 
 /obj/structure/machinery/door_control/dropship_ramp_dummy/omaha_aft
 	name = "Ramp Access"

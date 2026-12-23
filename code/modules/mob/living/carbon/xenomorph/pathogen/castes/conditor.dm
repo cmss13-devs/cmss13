@@ -27,7 +27,6 @@
 		/datum/action/xeno_action/onclick/choose_resin/pathogen/not_primary,
 		/datum/action/xeno_action/activable/secrete_resin/pathogen/thick, // Macro 3 // Shared macro with Neomorph
 		/datum/action/xeno_action/onclick/pathogen_paralyze, // Macro 4
-		//Macro 5
 	)
 
 	attack_delay = 2

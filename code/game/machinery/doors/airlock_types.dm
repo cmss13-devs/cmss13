@@ -1002,6 +1002,9 @@
 	openspeed = 5
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
 
+/obj/structure/machinery/door/airlock/hatch/side_hatch/borders_space()
+	return !!(locate(/turf/open/space) in range(2, src))
+
 /obj/structure/machinery/door/airlock/hatch/side_hatch/omaha
 	icon = 'icons/obj/structures/machinery/omaha/dropship_door.dmi'
 	icon_state = "door_closed"

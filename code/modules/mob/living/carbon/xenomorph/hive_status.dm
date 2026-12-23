@@ -2123,7 +2123,10 @@
 					if(struct.density)
 						failed = TRUE
 						break
-				for(var/obj/effect/alien/resin/special in turf_to_check)
+				for(var/obj/effect/alien/resin/special/struct in turf_to_check)
+					if(istype(struct, /obj/effect/alien/resin/special/popper_cocoon))
+						qdel(struct)
+						break
 					failed = TRUE
 					break
 		if(!failed)

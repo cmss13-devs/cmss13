@@ -1184,13 +1184,15 @@
 	hivenumber = XENO_HIVE_PATHOGEN
 
 /turf/closed/wall/resin/pathogen/Initialize(mapload)
-	. = ..()
-
 	for(var/obj/effect/alien/weeds/node/weed_node in contents)
 		qdel(weed_node)
 
 	set_hive_data(src, hivenumber)
 
+	if(hivenumber == XENO_HIVE_NORMAL)
+		RegisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING, PROC_REF(forsaken_handling))
+	RegisterSignal(SSdcs, COMSIG_GLOB_BOOST_XENOMORPH_WALLS, PROC_REF(enable_regeneration))
+	RegisterSignal(SSdcs, COMSIG_GLOB_STOP_BOOST_XENOMORPH_WALLS, PROC_REF(disable_regeneration))
 	if(!(turf_flags & TURF_HULL))
 		var/area/area = get_area(src)
 		if(area)

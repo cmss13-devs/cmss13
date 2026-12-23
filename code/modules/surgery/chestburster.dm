@@ -1,4 +1,3 @@
-
 //Procedures in this file: larva removal surgery
 //////////////////////////////////////////////////////////////////
 // LARVA SURGERY //
@@ -271,7 +270,7 @@
 
 /datum/surgery_step/remove_larva/failure(mob/living/carbon/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
 	var/h_his = "their"
-	switch(user.gender)
+	switch(target.gender)
 		if(MALE)
 			h_his = "his"
 		if(FEMALE)

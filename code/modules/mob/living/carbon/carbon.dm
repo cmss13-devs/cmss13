@@ -271,9 +271,13 @@
 		if(hand) //This being 1 means the left hand is in use
 			hud_used.l_hand_hud_object.icon_state = "hand_active"
 			hud_used.r_hand_hud_object.icon_state = "hand_inactive"
+			hud_used.l_hand_hud_mirror?.icon_state = "hand_active"
+			hud_used.r_hand_hud_mirror?.icon_state = "hand_inactive"
 		else
 			hud_used.l_hand_hud_object.icon_state = "hand_inactive"
 			hud_used.r_hand_hud_object.icon_state = "hand_active"
+			hud_used.l_hand_hud_mirror?.icon_state = "hand_inactive"
+			hud_used.r_hand_hud_mirror?.icon_state = "hand_active"
 	if(l_hand)
 		l_hand.hands_swapped(src)
 	if(r_hand)

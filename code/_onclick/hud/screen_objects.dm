@@ -147,6 +147,67 @@
 		icon_state = hud.mymob.get_item_by_slot(slot_id) ? icon_full : icon_empty
 	return ..()
 
+// mirroring for main window quickbar
+/atom/movable/screen/inventory/mirror
+	var/obj/item/mirrored_item
+	var/item_offset_x = 0
+	var/item_offset_y = 0
+	var/atom/movable/screen/mirror_holder
+
+/atom/movable/screen/inventory/mirror/Destroy()
+	vis_contents.Cut()
+
+	if(mirror_holder)
+		mirror_holder.vis_contents.Cut()
+		QDEL_NULL(mirror_holder)
+
+	mirrored_item = null
+
+	return ..()
+
+/atom/movable/screen/inventory/mirror/proc/sync_item(obj/item/new_item)
+	if(QDELETED(new_item))
+		new_item = null
+
+	if(mirrored_item == new_item)
+		return
+
+	vis_contents.Cut()
+
+	if(mirror_holder)
+		mirror_holder.vis_contents.Cut()
+
+	mirrored_item = new_item
+
+	if(mirrored_item)
+		if(item_offset_x || item_offset_y)
+			if(!mirror_holder)
+				mirror_holder = new /atom/movable/screen()
+				mirror_holder.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+				mirror_holder.plane = ABOVE_HUD_PLANE
+				mirror_holder.layer = ABOVE_HUD_LAYER
+				mirror_holder.pixel_x = item_offset_x
+				mirror_holder.pixel_y = item_offset_y
+
+			mirror_holder.vis_contents += mirrored_item
+			vis_contents += mirror_holder
+		else
+			vis_contents += mirrored_item
+
+	update_icon()
+
+/atom/movable/screen/inventory/mirror/proc/set_item_offset(new_x, new_y)
+	item_offset_x = new_x
+	item_offset_y = new_y
+
+	if(mirror_holder)
+		mirror_holder.pixel_x = item_offset_x
+		mirror_holder.pixel_y = item_offset_y
+	else if(mirrored_item && (item_offset_x || item_offset_y))
+		var/obj/item/current_item = mirrored_item
+		mirrored_item = null
+		sync_item(current_item)
+
 /atom/movable/screen/close
 	name = "close"
 	icon_state = "close"

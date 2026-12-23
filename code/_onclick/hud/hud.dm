@@ -17,6 +17,8 @@
 
 	var/atom/movable/screen/r_hand_hud_object
 	var/atom/movable/screen/l_hand_hud_object
+	var/atom/movable/screen/inventory/mirror/r_hand_hud_mirror
+	var/atom/movable/screen/inventory/mirror/l_hand_hud_mirror
 	var/atom/movable/screen/action_intent
 	var/atom/movable/screen/backhud
 	var/atom/movable/screen/mov_intent/move_intent
@@ -72,6 +74,7 @@
 	var/list/static_inventory = list() //the screen objects which are static
 	var/list/toggleable_inventory = list() //the screen objects which can be hidden
 	var/alist/inventory_by_slot = alist() // slot => inventory icon object
+	var/alist/mirror_inventory_by_slot = alist() // quickbar mirror for the main window
 	var/list/atom/movable/screen/hotkeybuttons = list() //the buttons that can be used via hotkeys
 	var/list/infodisplay = list() //the screen objects that display mob info (health, alien plasma, etc...)
 
@@ -135,6 +138,7 @@
 
 	if(length(inventory_by_slot))
 		QDEL_LIST_ASSOC_VAL(inventory_by_slot)
+	mirror_inventory_by_slot.Cut()
 	if(length(screen_border))
 		QDEL_LIST(screen_border)
 
@@ -144,6 +148,8 @@
 
 	r_hand_hud_object = null
 	l_hand_hud_object = null
+	r_hand_hud_mirror = null
+	l_hand_hud_mirror = null
 	action_intent = null
 	move_intent = null
 	alien_plasma_display = null

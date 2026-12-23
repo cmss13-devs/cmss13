@@ -70,9 +70,15 @@
 			if(!user.hand)
 				user.hud_used?.r_hand_hud_object.icon_state = "hand_double"
 				user.hud_used?.r_hand_hud_object.layer = HUD_UPPER_LAYER
+				user.hud_used?.r_hand_hud_mirror?.icon_state = "hand_double"
+				user.hud_used?.r_hand_hud_mirror?.layer = HUD_UPPER_LAYER
 			else
 				user.hud_used?.l_hand_hud_object.icon_state = "hand_double"
 				user.hud_used?.l_hand_hud_object.screen_loc = user.hud_used?.ui_datum.ui_rhand
+				user.hud_used?.l_hand_hud_mirror?.icon_state = "hand_double"
+				user.hud_used?.l_hand_hud_mirror?.screen_loc = user.hud_used?.ui_datum.ui_main_rhand
+				user.hud_used?.l_hand_hud_mirror?.layer = HUD_UPPER_LAYER
+
 	offhand.name = "[item_name] - offhand"
 	offhand.desc = "Your second grip on the [item_name]."
 	offhand.flags_item |= WIELDED
@@ -92,9 +98,15 @@
 			if(!user.hand)
 				user.hud_used?.r_hand_hud_object.icon_state = "hand_active"
 				user.hud_used?.r_hand_hud_object.layer = HUD_LAYER
+				user.hud_used?.r_hand_hud_mirror?.icon_state = "hand_active"
+				user.hud_used?.r_hand_hud_mirror?.layer = HUD_LAYER
 			else
 				user.hud_used?.l_hand_hud_object.screen_loc = user.hud_used?.ui_datum.ui_lhand
 				user.hud_used?.l_hand_hud_object.icon_state = "hand_active"
+				user.hud_used?.l_hand_hud_mirror?.screen_loc = user.hud_used?.ui_datum.ui_main_lhand
+				user.hud_used?.l_hand_hud_mirror?.icon_state = "hand_active"
+				user.hud_used?.l_hand_hud_mirror?.layer = HUD_LAYER
+
 	if(istype(offhand))
 		offhand.unwield(user)
 	user.update_inv_l_hand(0)

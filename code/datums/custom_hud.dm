@@ -73,6 +73,13 @@
 	//Screen border
 	var/ui_screen_border = "1,1"
 
+	//main window bottom quickbar
+	var/ui_main_belt = "CENTER-2:-4,1:9"
+	var/ui_main_rhand = "CENTER-1:-2,1:5"
+	var/ui_main_lhand = "CENTER:0,1:5"
+	var/ui_main_left_pouch = "CENTER+1:12,1:9"
+	var/ui_main_right_pouch = "CENTER+2:14,1:9"
+
 /datum/custom_hud/proc/get_status_loc(placement)
 	var/col = ((placement - 1)%(13)) + 1
 	var/coord_col = "-[col-1]"

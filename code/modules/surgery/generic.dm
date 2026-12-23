@@ -557,15 +557,6 @@
 	return TRUE
 
 /datum/surgery_step/open_encased_step/preop(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
-	var/h_his = "their" //[surgery.affected_limb.encased] doesn't have a gender.
-	switch(target.gender)
-		if(MALE)
-			h_his = "his"
-		if(FEMALE)
-			h_his = "her"
-		if(PLURAL)
-			h_his = "their"
-
 	if(surgery.affected_limb.name == "head")
 		user.affected_message(target,
 			SPAN_NOTICE("You begin to carefully lift and remove the bone flap from [target]'s [surgery.affected_limb.encased] with [tool]."),

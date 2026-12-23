@@ -36,20 +36,20 @@
 
 	appearance_flags = TILE_BOUND
 
-/obj/structure/machinery/door_control/attack_remote(mob/user as mob)
+/obj/structure/machinery/door_control/attack_remote(mob/user)
 	if(wires & 2)
-		return src.attack_hand(user)
+		return attack_hand(user)
 	else
 		to_chat(user, "Error, no route to host.")
 
-/obj/structure/machinery/door_control/attack_alien(mob/user as mob)
+/obj/structure/machinery/door_control/attack_alien(mob/user)
 	return
 
 /obj/structure/machinery/door_control/handle_tail_stab(mob/living/carbon/xenomorph/xeno, blunt_stab)
 	return TAILSTAB_COOLDOWN_NONE
 
-/obj/structure/machinery/door_control/attackby(obj/item/W, mob/user as mob)
-	return src.attack_hand(user)
+/obj/structure/machinery/door_control/attackby(obj/item/W, mob/user)
+	return attack_hand(user)
 
 /obj/structure/machinery/door_control/ex_act(severity)
 	if(explo_proof)
@@ -533,7 +533,7 @@
 	if(isxeno(user) && !isqueen(user))
 		return
 	if(!linked_ladder)
-		for(var/obj/structure/ladder/multiz/dropship/target_ladder in range(1, src.loc))
+		for(var/obj/structure/ladder/multiz/dropship/target_ladder in range(1, loc))
 			if(target_ladder.id == id)
 				linked_ladder = target_ladder
 				break
@@ -744,7 +744,7 @@
 	return is_reserved_level(z)
 
 /obj/structure/machinery/door_control/shuttle_ramp/handle_door()
-	if(is_reserved_level(src.z))
+	if(is_reserved_level(z))
 		return
 	if(linked_single_controller.status == SHUTTLE_DOOR_UNLOCKED)
 		linked_single_controller.control_doors("close")

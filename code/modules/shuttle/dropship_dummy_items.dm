@@ -228,7 +228,7 @@
 
 /obj/deployer/shuttle/dropship/gibber/afterShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)
 	. = ..()
-	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
+	var/turf/turf_below = SSmapping.get_turf_below(loc)
 	if(turf_below)
 		for(var/atom/movable/thing as anything in turf_below)
 			turf_below.shuttleCrushThing(thing, moving_dock)
@@ -412,7 +412,7 @@
 /obj/deployer/shuttle/dropship/roof_loader/beforeShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)
 	. = ..()
 	if(deployed_already)
-		if(is_ground_level(src.z) || linked_dropship.is_hijacked && !is_reserved_level(src.z))
+		if(is_ground_level(z) || linked_dropship.is_hijacked && !is_reserved_level(z))
 			var/turf/our_loc
 			for(var/obj/faux_turf/open/dropship/roof/fauxie in linked_fauxes)
 				our_loc = fauxie.loc
@@ -429,9 +429,9 @@
 			fauxie.saved_turf.update_vis_contents()
 
 /obj/deployer/shuttle/dropship/roof_loader/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
-	.=..()
-	if(is_ground_level(src.z) || linked_dropship.is_hijacked && !is_reserved_level(src.z))
-		var/turf/target_turf = SSmapping.get_turf_above(src.loc)
+	. = ..()
+	if(is_ground_level(z) || linked_dropship.is_hijacked && !is_reserved_level(z))
+		var/turf/target_turf = SSmapping.get_turf_above(loc)
 		if(target_turf)
 			if(deployed_already)
 				move_into_position(target_turf)
@@ -448,12 +448,12 @@
 				deployed_already = TRUE
 
 /obj/deployer/shuttle/dropship/roof_loader/proc/setup_link()
-	var/turf/turf_above = SSmapping.get_turf_above(src.loc)
+	var/turf/turf_above = SSmapping.get_turf_above(loc)
 	if(turf_above)
 		for(var/obj/faux_turf/open/dropship/roof/our_faux in range(12, turf_above))
 			linked_fauxes += our_faux
-			our_faux.recorded_offset_X = our_faux.x - src.x
-			our_faux.recorded_offset_Y = our_faux.y - src.y
+			our_faux.recorded_offset_X = our_faux.x - x
+			our_faux.recorded_offset_Y = our_faux.y - y
 
 /obj/deployer/shuttle/dropship/roof_loader/proc/update_fauxes_icons()
 	var/count_X = 0
@@ -499,7 +499,7 @@
 		turf_loc.overlays += turf_icon
 
 /obj/deployer/shuttle/dropship/roof_loader/proc/crush_shit()
-	var/obj/docking_port/moving_dock = src.linked_dropship
+	var/obj/docking_port/moving_dock = linked_dropship
 	var/turf/our_loc
 	for(var/obj/fauxie in linked_fauxes)
 		our_loc = fauxie.loc
@@ -519,7 +519,7 @@
 
 /obj/deployer/shuttle/dropship/roof_loader/proc/move_into_position(turf/target_turf)
 	for(var/obj/faux_turf/open/dropship/roof/fauxie in linked_fauxes)
-		fauxie.forceMove(locate(src.x + fauxie.recorded_offset_X, src.y + fauxie.recorded_offset_Y, target_turf.z))
+		fauxie.forceMove(locate(x + fauxie.recorded_offset_X, y + fauxie.recorded_offset_Y, target_turf.z))
 
 /obj/deployer/shuttle/dropship/fake_roof_deployer
 	deployable = /obj/structure/dropship_roof
@@ -536,7 +536,7 @@
 
 /obj/deployer/shuttle/dropship/fake_roof_deployer/lateShuttleMove()
 	.=..()
-	var/turf/target_turf = locate(src.x-5, src.y, src.z)
+	var/turf/target_turf = locate(x-5, y, z)
 	if(target_turf)
 		if(our_roof)
 			our_roof.forceMove(target_turf)
@@ -571,4 +571,4 @@
 	roof_image = image(icon, src, roof_icon)
 	roof_image.plane = DROPSHIP_ROOF_PLANE
 	roof_image.appearance_flags = KEEP_APART
-	src.overlays += roof_image
+	overlays += roof_image

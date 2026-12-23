@@ -101,8 +101,14 @@
 
 	if(secondary || !fire.initial_burst || spread_radius <= 0)
 		return
-	for(var/turf/neighbor in orange(spread_radius, get_turf(parent)))
-		fire.ignite_blocking_resin(neighbor, TRUE)
+	var/turf/origin = get_turf(parent)
+	for(var/direction in GLOB.cardinals)
+		var/turf/neighbor = origin
+		for(var/distance in 1 to spread_radius)
+			neighbor = get_step(neighbor, direction)
+			if(!neighbor)
+				break
+			fire.ignite_blocking_resin(neighbor, TRUE)
 
 /datum/component/resin_fire/proc/update_fuels()
 	if(!gel_stacks)

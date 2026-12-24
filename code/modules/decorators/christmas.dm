@@ -21,9 +21,13 @@
 	queen.screech_sound_effect_list = list('sound/voice/alien_queen_xmas.ogg','sound/voice/alien_queen_xmas_2.ogg')
 
 /datum/decorator/christmas/queen/hat/decorate(mob/living/carbon/xenomorph/queen/queen)
-	if(!istype(queen))
+	if(!istype(queen) || queen.santa_hat)
 		return
-	//queen.icon_body = 'icons/mob/xenos_old/xenomorph_64x64_christmas.dmi'
+	queen.santa_hat = new()
+	queen.santa_hat.icon = 'icons/mob/xenos/onmob/queen_santa_hat.dmi'
+	queen.santa_hat.vis_flags |= VIS_INHERIT_ICON_STATE
+	queen.santa_hat.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	queen.update_icon_source()
 
 // barbed wire changes are added as a whole, so no need to split
 /datum/decorator/christmas/barbed_wire/get_decor_types()

@@ -382,6 +382,7 @@
 	var/screech_sound_effect_list = list('sound/voice/alien_queen_screech.ogg') //the noise the Queen makes when she screeches. Done this way for VV purposes.
 	var/queen_ovipositor_icon
 	var/queen_standing_icon
+	var/atom/movable/vis_obj/santa_hat
 	var/datum/component/tacmap/tacmap
 
 	/// Whether queen has completed normal maturity
@@ -681,6 +682,7 @@
 		health = maxHealth
 
 /mob/living/carbon/xenomorph/queen/Destroy()
+	QDEL_NULL(santa_hat)
 	tacmap = null
 	if(observed_xeno)
 		overwatch(observed_xeno, TRUE)
@@ -1005,6 +1007,15 @@
 
 /mob/living/carbon/xenomorph/queen/gib(datum/cause_data/cause = create_cause_data("gibbing", src))
 	death(cause, 1)
+
+/mob/living/carbon/xenomorph/queen/update_icon_source()
+	. = ..()
+	if(!santa_hat)
+		return
+	if(queen_standing_icon == icon_xeno)
+		vis_contents |= santa_hat
+	else
+		vis_contents -= santa_hat
 
 /datum/behavior_delegate/queen
 	name = "Queen Behavior Delegate"

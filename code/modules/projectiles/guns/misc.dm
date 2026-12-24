@@ -248,18 +248,17 @@
 
 /obj/item/weapon/gun/pkp/specialist
 	name = "\improper QYJ-72 specialist machine gun"
-	desc = "A QYJ-72 issued to UPP machinegunners. It hits harder and fires faster than the standard model. Its IFF is active only while the bipod is deployed. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+	desc = "A QYJ-72 issued to UPP machinegunners. It hits harder than the standard model and maintains its full fire rate with the bipod folded. Its IFF is active only while the bipod is deployed. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
 	unacidable = TRUE
 	explo_proof = TRUE
 	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
 
 /obj/item/weapon/gun/pkp/specialist/set_gun_config_values()
 	..()
-	var/deployed = HAS_TRAIT(src, TRAIT_GUN_BIPODDED)
-	var/shot_delay = deployed ? FIRE_DELAY_TIER_12 : FIRE_DELAY_TIER_SMG
-	set_fire_delay(shot_delay)
-	set_burst_delay(shot_delay)
-	recoil = deployed ? RECOIL_AMOUNT_TIER_5 : RECOIL_OFF
+	if(!HAS_TRAIT(src, TRAIT_GUN_BIPODDED))
+		set_fire_delay(FIRE_DELAY_TIER_SMG)
+		set_burst_delay(FIRE_DELAY_TIER_SMG)
+		recoil = RECOIL_OFF
 	damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_4
 
 /obj/item/weapon/gun/pkp/specialist/apply_bullet_effects(obj/projectile/projectile_to_fire, mob/user, atom/target, reflex = 0, dual_wield = 0)

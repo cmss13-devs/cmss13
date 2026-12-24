@@ -545,6 +545,7 @@
 	name = "Ramp"
 	icon = 'icons/turf/omaha/ramp.dmi'
 	icon_state = "ramp-10-low"
+	layer = LADDER_LAYER
 	opacity = FALSE
 	density = FALSE
 
@@ -576,15 +577,17 @@
 	bound_width = 64
 	bound_height = 64
 	layer = 4
+	light_range = 9
 
 	var/obj/structure/pipes/vents/dropship/entrance/linked_pipe
 	var/vent_id // based off of directions, could use strings instead for better readability tho 4 sure...
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
-	var/list/allowed_castes = list(XENO_CASTE_RUNNER,
-	XENO_CASTE_DRONE,
-	XENO_CASTE_SENTINEL,
-	XENO_CASTE_LURKER,
-	XENO_CASTE_BURROWER,
+	var/list/allowed_castes = list(
+		XENO_CASTE_RUNNER,
+		XENO_CASTE_DRONE,
+		XENO_CASTE_SENTINEL,
+		XENO_CASTE_LURKER,
+		XENO_CASTE_BURROWER,
 	)
 
 /obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/omaha
@@ -605,6 +608,11 @@
 			if(vent_id == pipoid.landing_gear_id)
 				linked_pipe = pipoid
 				linked_pipe.linked_gear = src
+
+/obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/get_examine_text(mob/user)
+	. = ..()
+	if(isxeno(user))
+		. += SPAN_XENONOTICE("There appears to be a maintenance access here. We could crawl inside if we are small enough.")
 
 /obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/attack_alien(mob/living/carbon/xenomorph/xeno)
 	if(xeno.caste_type in allowed_castes)
@@ -1164,6 +1172,7 @@
 	name = "Ramp"
 	icon = 'icons/turf/midway/ramp.dmi'
 	icon_state = "ramp-10-low"
+	layer = LADDER_LAYER
 	opacity = FALSE
 	density = FALSE
 

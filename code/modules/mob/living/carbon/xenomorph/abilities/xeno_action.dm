@@ -22,11 +22,15 @@
 	var/cooldown_message = null
 	var/no_cooldown_msg = FALSE
 
-	var/cooldown_timer_id = TIMER_ID_NULL // holds our timer ID
+	var/cooldown_timer_id = TIMER_ID_NULL // holds cooldown timer ID
 
 	// Track state so we can effectively REDUCE xeno_cooldown by removing and replacing timers.
 	var/current_cooldown_start_time = 0
 	var/current_cooldown_duration = 0
+
+	var/duration_timer_id = TIMER_ID_NULL // holds duration timer ID
+	var/current_duration_start_time = 0
+	var/current_duration_duration = 0
 
 	// Charging
 	/// When set, an ability has to be charged up by being the active ability before it can be used
@@ -38,6 +42,9 @@
 
 	/// Should the ability trigger an acid overlay for their respective caste upon action selection and deselection.
 	var/ability_uses_acid_overlay = FALSE
+
+	/// When set to TRUE, it will change button visual to "yellow" frame, remember to add FALSE later to stop.
+	var/display_buffed = FALSE
 
 /datum/action/xeno_action/New(Target, override_icon_state)
 	. = ..()
@@ -52,6 +59,9 @@
 	. = ..()
 
 /datum/action/xeno_action/process(delta_time)
+	if(duration_timer_id != TIMER_ID_NULL)
+		return update_duration_visual()
+
 	return update_cooldown_visual()
 
 /datum/action/xeno_action/proc/remove_charge()
@@ -102,6 +112,7 @@
 /datum/action/xeno_action/update_button_icon()
 	if(!button)
 		return
+	button.icon_state = visual_button_upgrade(button.icon_state)
 	if(!can_use_action())
 		button.color = rgb(128,0,0,128)
 	else if(!action_cooldown_check())
@@ -111,6 +122,21 @@
 			button.color = rgb(240,180,0,200)
 	else
 		button.color = rgb(255,255,255,255)
+
+/// Used to display "upgraded" icon or overlay on button to visually indicate that ability A is powered by ability B.
+/datum/action/xeno_action/proc/visual_button_upgrade(current_icon_state)
+	current_icon_state = remove_upgrade_button_suffix(current_icon_state, "_buffed")
+
+	if(!display_buffed)
+		return current_icon_state
+
+	return "[current_icon_state]_buffed"
+
+/datum/action/xeno_action/proc/remove_upgrade_button_suffix(current_icon_state, suffix)
+	if(copytext(current_icon_state, length(current_icon_state) - length(suffix) + 1) != suffix)
+		return current_icon_state
+
+	return copytext(current_icon_state, 1, length(current_icon_state) - length(suffix) + 1)
 
 // Helper proc that checks and uses plasma if possible, returning TRUE
 // if the use was successful
@@ -211,6 +237,7 @@
 		if(ability_uses_acid_overlay && !xeno.resting && xeno.stat != DEAD)
 			if(!HAS_TRAIT(xeno, TRAIT_FLOORED))
 				xeno.overlays |= xeno.acid_overlay
+	update_button_icon()
 
 
 // Called when a different action is clicked on and this one is deselected.
@@ -219,6 +246,7 @@
 	if(ability_uses_acid_overlay)
 		xeno.overlays -= xeno.acid_overlay
 	button.icon_state = "template_xeno"
+	update_button_icon()
 
 /datum/action/xeno_action/activable/remove_from(mob/living/carbon/xenomorph/xeno)
 	..()
@@ -482,22 +510,48 @@
 	if(action_start_message)
 		to_chat(owner, SPAN_NOTICE(action_start_message))
 
+///Use to display duration time of active ability.
+/datum/action/xeno_action/proc/start_duration_display(duration)
+	if(duration_timer_id != TIMER_ID_NULL)
+		deltimer(duration_timer_id)
+		duration_timer_id = TIMER_ID_NULL
+
+	duration_timer_id = addtimer(CALLBACK(src, PROC_REF(end_duration_display)), duration, TIMER_STOPPABLE)
+
+	current_duration_start_time = world.time
+	current_duration_duration = duration
+
+	START_PROCESSING(SSfasteffects, src)
+
+///Use to stop display duration time of active ability.
+/datum/action/xeno_action/proc/end_duration_display()
+	if(duration_timer_id != TIMER_ID_NULL)
+		deltimer(duration_timer_id)
+		duration_timer_id = TIMER_ID_NULL
+	current_duration_start_time = 0
+	current_duration_duration = 0
+
+	update_button_icon()
+
+/datum/action/xeno_action/proc/update_duration_visual()
+	var/time_left = max(current_duration_start_time + current_duration_duration - world.time, 0)
+	if(!owner || time_left <= 0 || duration_timer_id == TIMER_ID_NULL)
+		button.set_maptext()
+		return PROCESS_KILL
+	button.set_maptext(SMALL_FONTS(7, round(time_left/10, 0.1)), 4, 4)
+
 /datum/action/xeno_action/proc/update_cooldown_visual()
 	var/time_left = max(current_cooldown_start_time + current_cooldown_duration - world.time, 0)
 	if(!owner || time_left <= 0 || cooldown_timer_id == TIMER_ID_NULL)
 		button.set_maptext()
 		return PROCESS_KILL
-	else
-		button.set_maptext(SMALL_FONTS(7, round(time_left/10, 0.1)), 4, 4)
+	button.set_maptext(SMALL_FONTS_COLOR(7, round(time_left/10, 0.1), "#fffb00"), 4, 4)
 
 /datum/action/xeno_action/proc/on_select(mob/user)
 	return
 
 /datum/action/xeno_action/proc/on_deselect(mob/user)
 	return
-
-#define XENO_ACTION_CHECK(X) if(!X.check_state() || !action_cooldown_check() || !check_plasma_owner(src.plasma_cost)) return
-#define XENO_ACTION_CHECK_USE_PLASMA(X) if(!X.check_state() || !action_cooldown_check() || !check_and_use_plasma_owner(src.plasma_cost)) return
 
 /// Type previews and real abilities share the same typed stat declarations
 /proc/get_xeno_ability_stats(datum/action/xeno_action/ability)

@@ -33,7 +33,7 @@
 	var/list/free_slots = list(
 		/datum/caste_datum/burrower = 1,
 		/datum/caste_datum/hivelord = 1,
-		/datum/caste_datum/carrier = 1
+		/datum/caste_datum/carrier = 1,
 	)
 	/// Assoc list of slots currently used by specific castes (for calculating free_slot usage)
 	var/list/used_slots = list()
@@ -93,7 +93,7 @@
 		XENO_STRUCTURE_CLUSTER = /datum/construction_template/xenomorph/cluster,
 		XENO_STRUCTURE_EGGMORPH = /datum/construction_template/xenomorph/eggmorph,
 		XENO_STRUCTURE_RECOVERY = /datum/construction_template/xenomorph/recovery,
-		XENO_STRUCTURE_PLASMA_TREE = /datum/construction_template/xenomorph/plasma_tree
+		XENO_STRUCTURE_PLASMA_TREE = /datum/construction_template/xenomorph/plasma_tree,
 	)
 
 	var/list/list/hive_structures = list() //Stringref list of structures that have been built
@@ -519,7 +519,7 @@
 		list(XENO_CASTE_LARVA = 0, XENO_CASTE_QUEEN = 0),
 		list(XENO_CASTE_DRONE = 0, XENO_CASTE_RUNNER = 0, XENO_CASTE_SENTINEL = 0, XENO_CASTE_DEFENDER = 0),
 		list(XENO_CASTE_HIVELORD = 0, XENO_CASTE_BURROWER = 0, XENO_CASTE_CARRIER = 0, XENO_CASTE_LURKER = 0, XENO_CASTE_SPITTER = 0, XENO_CASTE_WARRIOR = 0),
-		list(XENO_CASTE_BOILER = 0, XENO_CASTE_CRUSHER = 0, XENO_CASTE_PRAETORIAN = 0, XENO_CASTE_RAVAGER = 0, XENO_CASTE_DESPOILER = 0)
+		list(XENO_CASTE_BOILER = 0, XENO_CASTE_CRUSHER = 0, XENO_CASTE_PRAETORIAN = 0, XENO_CASTE_RAVAGER = 0, XENO_CASTE_DESPOILER = 0),
 	)
 
 	for(var/mob/living/carbon/xenomorph/xeno as anything in totalXenos)
@@ -558,7 +558,7 @@
 		list(XENO_CASTE_LARVA = "", XENO_CASTE_QUEEN = "", XENO_CASTE_PREDALIEN_LARVA = "", XENO_CASTE_HELLHOUND = ""),
 		list(XENO_CASTE_DRONE = "", XENO_CASTE_RUNNER = "", XENO_CASTE_SENTINEL = "", XENO_CASTE_DEFENDER = "", XENO_CASTE_PREDALIEN = ""),
 		list(XENO_CASTE_HIVELORD = "", XENO_CASTE_BURROWER = "", XENO_CASTE_CARRIER = "", XENO_CASTE_LURKER = "", XENO_CASTE_SPITTER = "", XENO_CASTE_WARRIOR = ""),
-		list(XENO_CASTE_BOILER = "", XENO_CASTE_CRUSHER = "", XENO_CASTE_PRAETORIAN = "", XENO_CASTE_RAVAGER = "", XENO_CASTE_DESPOILER = "")
+		list(XENO_CASTE_BOILER = "", XENO_CASTE_CRUSHER = "", XENO_CASTE_PRAETORIAN = "", XENO_CASTE_RAVAGER = "", XENO_CASTE_DESPOILER = ""),
 	)
 
 	for(var/caste in GLOB.xeno_datum_list)
@@ -1668,14 +1668,14 @@
 	addtimer(CALLBACK(src, PROC_REF(handle_defectors), faction), 11 SECONDS)
 
 /datum/hive_status/corrupted/proc/give_defection_choice(mob/living/carbon/xenomorph/xeno, faction)
-	if(tgui_alert(xeno, "Our Queen has broken the alliance with the [faction]. The device inside our carapace begins to suppress our connection with the Hive. Do we remove it and follow the Queen?", "Alliance broken!", list("Obey the Queen", "Obey the talls"), 10 SECONDS) == "Obey the talls")
+	if(tgui_alert(xeno, "Our Queen has broken the alliance with \the [faction]. The device inside our carapace begins to suppress our connection with the Hive. Do we remove it and follow the Queen?", "Alliance broken!", list("Obey the Queen", "Obey the talls"), 10 SECONDS) == "Obey the talls")
 		if(!xeno.iff_tag)
 			to_chat(xeno, SPAN_XENOWARNING("It's too late now. The device is gone and our service to the Queen continues."))
 			return
 		defectors += xeno
 		xeno.set_hive_and_update(XENO_HIVE_RENEGADE)
-		to_chat(xeno, SPAN_XENOANNOUNCE("You lost the connection with your Hive. Now you have no Queen, only your masters."))
-		to_chat(xeno, SPAN_NOTICE("Your instincts have changed, you seem compelled to protect [english_list(xeno.iff_tag.faction_groups, "no one")]."))
+		to_chat(xeno, SPAN_XENOANNOUNCE("You lost the connection with your Hive. Now you have no Queen, only your masters.")) //No longer a hivemind. You're an individual now. First person pronouns!
+		to_chat(xeno, SPAN_NOTICE("Your instincts have changed. You are compelled to protect [english_list(xeno.iff_tag.faction_groups, "no one")]."))
 		return
 	xeno.visible_message(SPAN_XENOWARNING("[xeno] rips out [xeno.iff_tag]!"), SPAN_XENOWARNING("We rip out [xeno.iff_tag]! For the Hive!"))
 	xeno.adjustBruteLoss(50)
@@ -1756,6 +1756,11 @@
 		return
 
 	for(var/datum/hivebuff/possible_hivebuff as anything in potential_hivebuffs)
+		if(possible_hivebuff == /datum/hivebuff/hive_surge)
+			var/datum/game_mode/colonialmarines/forward_base/mode = SSticker.mode
+			if(!istype(mode) || hivenumber != XENO_HIVE_NORMAL || !mode.hive_pylons_charged)
+				potential_hivebuffs -= possible_hivebuff
+				continue
 		// Round isn't old enough yet
 		if(ROUND_TIME < initial(possible_hivebuff.roundtime_to_enable) && !admin)
 			potential_hivebuffs -= possible_hivebuff
@@ -1820,7 +1825,8 @@
 
 /// Call this to perform antidelay checks for this hive when a person dies or is nested (force to ignore checking person)
 /datum/hive_status/proc/check_antidelay(mob/living/carbon/human/person, force)
-	if(!force && !ishuman_strict(person))
+	var/is_forward_base = istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base)
+	if(!force && !is_forward_base && !ishuman_strict(person))
 		return
 
 	var/turf/person_loc = get_turf(person)
@@ -1831,20 +1837,28 @@
 
 	var/survive_mode = MODE_HAS_FLAG(MODE_SURVIVE)
 	var/relevant_z = force || is_mainship_level(person_loc.z) || (survive_mode && is_ground_level(person_loc.z))
-	if((SSticker.mode?.is_in_endgame || survive_mode) && SSticker.current_state != GAME_STATE_FINISHED && relevant_z)
+	if(is_forward_base)
+		relevant_z = force || is_ground_level(person_loc.z) || is_reserved_level(person_loc.z)
+	if((SSticker.mode?.is_in_endgame || survive_mode || is_forward_base) && SSticker.current_state != GAME_STATE_FINISHED && relevant_z)
 		var/mob/last_living_human
 		var/human_count = 0
 
 		for(var/mob/living/carbon/human/cur_human as anything in GLOB.alive_human_list)
-			if(!survive_mode)
+			if(is_forward_base)
+				var/turf/human_turf = get_turf(cur_human)
+				if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
+					continue
+				if(SSticker.mode.is_holding(cur_human))
+					continue
+			else if(!survive_mode)
 				if(!is_mainship_level(cur_human.z)) // This doesn't detect lockers or vans
 					continue
 			else
 				if(!is_ground_level(cur_human.z)) // This doesn't detect lockers or vans
 					continue
-			if(HAS_TRAIT(cur_human, TRAIT_NESTED))
+			if(!is_forward_base && HAS_TRAIT(cur_human, TRAIT_NESTED))
 				continue
-			if(!ishuman_strict(cur_human))
+			if(!is_forward_base && !ishuman_strict(cur_human))
 				continue
 			human_count++
 			if(last_living_human && see_humans_on_tacmap)
@@ -1874,6 +1888,8 @@
 			if(istype(delayer.back, /obj/item/storage/backpack/marine/satchel/scout_cloak))
 				var/obj/item/storage/backpack/marine/satchel/scout_cloak/delayer_cloak = delayer.back
 				if(delayer_cloak.camo_active)
+					if(is_forward_base)
+						delayer_cloak.cloak_cooldown = 0
 					delayer_cloak.deactivate_camouflage(delayer)
 				if((delayer_cloak.cloak_cooldown - world.time) < 30 MINUTES)
 					to_chat(delayer, SPAN_WARNING("Your [delayer_cloak] fizzles out and breaks!"))

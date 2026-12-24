@@ -66,11 +66,10 @@
 	ds_equipment.plane = plane
 	ds_equipment.setDir(src.dir)
 	ds_equipment.layer = src.layer + 0.01
-	if(round_slot)
+	if(round_slot || category_flag == DROPSHIP_CATEGORY_CREW_WEAPON)
 		ds_equipment.pixel_x = src.pixel_x
 		ds_equipment.pixel_y = src.pixel_y
-	if(linked_bottom_point)
-		linked_bottom_point.update_icon()
+	linked_bottom_point?.update_icon()
 
 	for(var/obj/docking_port/mobile/marine_dropship/shuttle in SSshuttle.mobile)
 		if(shuttle.id == ship_tag)
@@ -82,7 +81,7 @@
 
 /obj/effect/attach_point/weapon/dropship_midway/nose/install_equipment(obj/structure/dropship_equipment/our_equipment)
 	var/obj/structure/dropship_equipment/ds_equipment = our_equipment
-	if(!(category_flag in ds_equipment.compatible_category_flags))
+	if(!(category_flag & ds_equipment.compatible_category_flags))
 		CRASH("Tried installing [our_equipment.name] on [src.name] -- wrong catergory")
 
 	ds_equipment.flags_atom |= NO_ZFALL
@@ -142,12 +141,20 @@
 	QDEL_NULL(linked_attach_point)
 	return ..()
 
-/obj/effect/attach_point_dummy/update_icon()
+/obj/effect/attach_point_dummy/get_examine_text(mob/user)
+	if(linked_attach_point?.installed_equipment)
+		return linked_attach_point.installed_equipment.get_examine_text(user)
 	if(linked_attach_point)
-		if(linked_attach_point.installed_equipment)
-			icon_state = "hardpoint_closed"
-		else
-			icon_state = "[initial(icon_state)]"
+		return linked_attach_point.get_examine_text(user)
+	return ..()
+
+/obj/effect/attach_point_dummy/update_icon()
+	icon_state = linked_attach_point?.installed_equipment ? "hardpoint_closed" : initial(icon_state)
+
+/obj/effect/attach_point_dummy/attack_hand(mob/user)
+	if(linked_attach_point.installed_equipment)
+		return linked_attach_point.installed_equipment.attack_hand(user)
+	return ..()
 
 /obj/effect/attach_point_dummy/attackby(obj/item/I, mob/user)
 	if(linked_attach_point.installed_equipment)

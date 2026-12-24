@@ -165,7 +165,7 @@ Current Problems:
 	for(var/blacklisted_type in storage_blacklist)
 		if(istype(storage, blacklisted_type))
 			if(user && !prevent_warning)
-				to_chat(user, SPAN_NOTICE("[storage] cannot hold [source]"))
+				to_chat(user, SPAN_NOTICE("[storage] cannot hold [source]."))
 			return COMPONENT_ITEM_CANCEL_INSERTION_INTO_STORAGE
 
 

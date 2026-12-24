@@ -21,6 +21,8 @@
 	var/obj/docking_port/mobile/marine_dropship/linked_shuttle
 	var/screen_mode = 0 //used by the dropship console code when this equipment is selected
 	var/point_cost = 0 //how many points it costs to build this with the fabricator, set to 0 if unbuildable.
+	/// Brief description of the equipment for the dropship fabricator
+	var/fabricator_summary
 	var/skill_required = SKILL_PILOT_TRAINED
 	var/combat_equipment = TRUE
 	var/detachable = TRUE
@@ -35,6 +37,7 @@
 		linked_shuttle = null
 	if(ship_base)
 		ship_base.installed_equipment = null
+		ship_base.linked_bottom_point?.update_icon()
 		ship_base = null
 	if(linked_console)
 		if(linked_console.selected_equipment && linked_console.selected_equipment == src)
@@ -42,12 +45,64 @@
 		linked_console = null
 	. = ..()
 
+/obj/structure/dropship_equipment/get_examine_text(mob/user)
+	. = ..()
+	if(stackable_ammo)
+		. += SPAN_NOTICE("Can be reloaded without needing to replace the cartridge.")
+
+/// Returns the equipment data shared by dropship console interfaces.
+/obj/structure/dropship_equipment/proc/get_console_data(mob/user)
+	var/list/data = list(
+		"name" = name,
+		"shorthand" = shorthand,
+		"eqp_tag" = ref(src),
+		"is_weapon" = is_weapon,
+		"is_interactable" = is_interactable,
+		"mount_point" = ship_base.attach_id,
+		"is_missile" = is_missile,
+		"ammo_name" = ammo_equipped?.name,
+		"ammo" = ammo_equipped?.ammo_count,
+		"max_ammo" = ammo_equipped?.max_ammo_count,
+		"firemission_delay" = ammo_equipped?.fire_mission_delay,
+		"burst" = ammo_equipped?.ammo_used_per_firing,
+		"icon_state" = icon_state,
+		"data" = ui_data(user),
+	)
+	return data
+
+/obj/structure/dropship_equipment/weapon/get_console_data(mob/user)
+	. = ..()
+	.["last_fired"] = last_fired
+	.["firing_delay"] = firing_delay
+
+/obj/structure/dropship_equipment/medevac_system/get_console_data(mob/user)
+	. = ..()
+	.["medevac_cooldown"] = medevac_cooldown
+
+/obj/structure/dropship_equipment/paradrop_system/get_console_data(mob/user)
+	. = ..()
+	.["system_cooldown"] = system_cooldown
+
+/obj/structure/dropship_equipment/sentry_holder/get_console_data(mob/user)
+	. = ..()
+	.["deployment_cooldown"] = deployment_cooldown
+
+/obj/structure/dropship_equipment/mg_holder/get_console_data(mob/user)
+	. = ..()
+	.["deployment_cooldown"] = deployment_cooldown
+
+/obj/structure/dropship_equipment/electronics/spotlights/get_console_data(mob/user)
+	. = ..()
+	.["spotlights_cooldown"] = spotlights_cooldown
+
+/obj/structure/dropship_equipment/fulton_system/get_console_data(mob/user)
+	. = ..()
+	.["fulton_cooldown"] = fulton_cooldown
+
 /obj/structure/dropship_equipment/update_health(damage)
 	health = min(initial(health), health-damage)
 	if(health <= 0)
 		visible_message(SPAN_DANGER("[src] is destroyed!"))
-		if(ship_base.linked_bottom_point)
-			ship_base.linked_bottom_point.icon_state = "[initial(ship_base.linked_bottom_point.icon_state)]"
 		qdel(src)
 
 /obj/structure/dropship_equipment/attack_alien(mob/living/carbon/xenomorph/current_xenomorph)
@@ -217,15 +272,16 @@
 	powerloader_clamp.grab_object(user, src, "ds_gear", 'sound/machines/hydraulics_1.ogg')
 	if(ship_base)
 		ship_base.installed_equipment = null
-		if(ship_base.linked_bottom_point)
-			ship_base.linked_bottom_point.update_icon()
+		ship_base.linked_bottom_point?.update_icon()
 		if(linked_shuttle)
 			on_removed_from_shuttle()
 			SEND_SIGNAL(linked_shuttle, COMSIG_DROPSHIP_REMOVE_EQUIPMENT, src)
 			linked_shuttle = null
 			if(linked_console && linked_console.selected_equipment == src)
 				linked_console.selected_equipment = null
-		ship_base.installed_equipment = null
+		if(ship_base.category_flag == DROPSHIP_CATEGORY_CREW_WEAPON)
+			pixel_x = initial(pixel_x)
+			pixel_y = initial(pixel_y)
 		ship_base = null
 	update_equipment()
 
@@ -259,6 +315,7 @@
 /obj/structure/dropship_equipment/sentry_holder
 	compatible_category_flags = DROPSHIP_CATEGORY_WEAPON|DROPSHIP_CATEGORY_CREW_WEAPON
 	name = "\improper A/A-32-P Sentry Defense System"
+	fabricator_summary = "Deploys an automated turret to defend the dropship on the ground."
 	desc = "A box that deploys a sentry turret. Fits on both the external weapon and crew compartment attach points of dropships. You need a powerloader to lift it."
 	density = FALSE
 	icon_state = "sentry_system"
@@ -276,6 +333,7 @@
 	if(!deployed_turret)
 		deployed_turret = new(src)
 		deployed_turret.deployment_system = src
+	deployed_turret.flags_atom |= NO_ZFALL
 	health = deployed_turret.health
 
 /obj/structure/dropship_equipment/sentry_holder/update_health(damage, pass_forward = FALSE)
@@ -365,9 +423,6 @@
 					if(WEST)
 						deployed_turret.pixel_x = 8
 						deployed_turret.pixel_y = 0
-			else
-				deployed_turret.pixel_x = 0
-				deployed_turret.pixel_y = 0
 	else
 		setDir(initial(dir))
 		if(deployed_turret)
@@ -389,9 +444,17 @@
 	deployed_turret.turned_on = TRUE
 
 	if(ship_base.base_category == DROPSHIP_WEAPON)
-		deployed_turret.forceMove(get_step(src, dir))
+		if(ship_base.linked_bottom_point)
+			deployed_turret.forceMove(get_step(SSmapping.get_turf_below(loc), dir))
+			deployed_turret.setDir(dir)
+			deployed_turret.pixel_x = 0
+			deployed_turret.pixel_y = 0
+		else
+			deployed_turret.forceMove(get_step(src, dir))
 	else
 		deployed_turret.forceMove(src.loc)
+		deployed_turret.pixel_x = ship_base.pixel_x
+		deployed_turret.pixel_y = ship_base.pixel_y
 
 	icon_state = "sentry_system_deployed"
 
@@ -445,6 +508,7 @@
 /// Holder for the dropship mannable machinegun system
 /obj/structure/dropship_equipment/mg_holder
 	name = "\improper MTU-4B Door Gunner Hardpoint System"
+	fabricator_summary = "Deploys a crew operated M56D heavy machine gun."
 	desc = "A box that deploys a crew-served scoped M56D heavy machine gun. Fits on both the external weapon and crew compartment attach points of dropships. You need a powerloader to lift it."
 	density = FALSE
 	compatible_category_flags = DROPSHIP_CATEGORY_WEAPON|DROPSHIP_CATEGORY_CREW_WEAPON
@@ -461,6 +525,7 @@
 	if(!deployed_mg)
 		deployed_mg = new(src)
 		deployed_mg.deployment_system = src
+	deployed_mg.flags_atom |= NO_ZFALL
 	health = deployed_mg.health
 
 /obj/structure/dropship_equipment/mg_holder/update_health(damage, pass_forward = FALSE)
@@ -548,9 +613,6 @@
 						deployed_mg.pixel_y = 9
 					if(WEST)
 						deployed_mg.pixel_y = 9
-			else
-				deployed_mg.pixel_x = 0
-				deployed_mg.pixel_y = 0
 	else
 		setDir(initial(dir))
 		if(deployed_mg)
@@ -567,19 +629,27 @@
 		playsound(loc, 'sound/machines/hydraulics_1.ogg', 40, 1)
 		deployment_cooldown = world.time + 20
 		if(ship_base.base_category == DROPSHIP_WEAPON)
-			switch(dir)
-				if(NORTH)
-					var/step_contents = get_step(src, EAST).contents
-					if(locate(/obj/structure) in step_contents)
-						deployed_mg.forceMove(get_step(src, WEST))
-					else
-						deployed_mg.forceMove(get_step(src, EAST))
-				if(EAST)
-					deployed_mg.forceMove(get_step(src, SOUTH))
-				if(WEST)
-					deployed_mg.forceMove(get_step(src, SOUTH))
+			if(ship_base.linked_bottom_point)
+				deployed_mg.forceMove(get_step(SSmapping.get_turf_below(loc), dir))
+				deployed_mg.setDir(dir)
+				deployed_mg.pixel_x = 0
+				deployed_mg.pixel_y = 0
+			else
+				switch(dir)
+					if(NORTH)
+						var/step_contents = get_step(src, EAST).contents
+						if(locate(/obj/structure) in step_contents)
+							deployed_mg.forceMove(get_step(src, WEST))
+						else
+							deployed_mg.forceMove(get_step(src, EAST))
+					if(EAST)
+						deployed_mg.forceMove(get_step(src, SOUTH))
+					if(WEST)
+						deployed_mg.forceMove(get_step(src, SOUTH))
 		else
 			deployed_mg.forceMove(src.loc)
+			deployed_mg.pixel_x = ship_base.pixel_x
+			deployed_mg.pixel_y = ship_base.pixel_y
 		icon_state = "mg_system_deployed"
 
 		for(var/mob/M in deployed_mg.loc)
@@ -625,13 +695,15 @@
 
 /obj/structure/dropship_equipment/fuel/fuel_enhancer
 	name = "\improper fuel enhancer"
-	desc = "A fuel enhancement system for dropships. It improves the thrust produced by the fuel combustion for faster travels. Fits inside the engine attach points. You need a powerloader to lift it."
+	fabricator_summary = "Shortens dropship travel time and increases flyby time. Stacks with itself."
+	desc = "A fuel enhancement system for dropships. It improves the thrust produced by the fuel combustion for faster travels. Fits inside the engine attach points. Stacks with itself. You need a powerloader to lift it."
 	icon_state = "fuel_enhancer"
 	point_cost = 800
 
 /obj/structure/dropship_equipment/fuel/cooling_system
 	name = "\improper cooling system"
-	desc = "A cooling system for dropships. It produces additional cooling reducing delays between launch. Fits inside the engine attach points. You need a powerloader to lift it."
+	fabricator_summary = "Shortens the wait between dropship launches. Stacks with itself."
+	desc = "A cooling system for dropships. It produces additional cooling reducing delays between launch. Fits inside the engine attach points. Stackswith itself. You need a powerloader to lift it."
 	icon_state = "cooling_system"
 	point_cost = 800
 
@@ -649,6 +721,7 @@
 
 /obj/structure/dropship_equipment/electronics/spotlights
 	name = "\improper AN/LEN-15 Spotlight"
+	fabricator_summary = "Lights up an area on the ground."
 	shorthand = "Spotlight"
 	icon_state = "spotlights"
 	desc = "A set of high-powered spotlights to illuminate large areas. Fits on electronics attach points of dropships. Moving this will require a powerloader."
@@ -700,9 +773,10 @@
 
 /obj/structure/dropship_equipment/electronics/targeting_system
 	name = "\improper AN/AAQ-178 Weapon Targeting System"
+	fabricator_summary = "Improves weapon accuracy and reduces direct fire travel time while enabled. Does not stack with itself."
 	shorthand = "Targeting"
 	icon_state = "targeting_system"
-	desc = "A targeting system for dropships. It improves firing accuracy on laser targets. Fits on electronics attach points. You need a powerloader to lift this."
+	desc = "A targeting system for dropships. It improves firing accuracy on laser targets. Fits on electronics attach points. Does not stack with itself. You need a powerloader to lift this."
 	point_cost = 800
 	is_interactable = TRUE
 	var/system_enabled = FALSE
@@ -722,7 +796,8 @@
 
 /obj/structure/dropship_equipment/electronics/targeting_system/update_equipment()
 	if(ship_base)
-		icon_state = "[initial(icon_state)]_installed"
+		system_enabled = TRUE
+		icon_state = "targeting_system_on"
 	else
 		system_enabled = FALSE
 		icon_state = initial(icon_state)
@@ -734,6 +809,7 @@
 
 /obj/structure/dropship_equipment/electronics/landing_zone_detector
 	name = "\improper AN/AVD-60 LZ detector"
+	fabricator_summary = "Adds a camera view of the landing zone during flight."
 	shorthand = "LZ Detector"
 	desc = "An electronic device linked to the dropship's camera system that lets you observe your landing zone mid-flight."
 	icon_state = "lz_detector"
@@ -771,8 +847,8 @@
 
 /////////////////////////////////// COMPUTERS //////////////////////////////////////
 
-//unfinished and unused
 /obj/structure/dropship_equipment/adv_comp
+	name = "advanced computer"
 	compatible_category_flags = DROPSHIP_CATEGORY_COMPUTER
 	point_cost = 0
 
@@ -787,6 +863,46 @@
 	name = "\improper AN/AKW-222 Docking Computer"
 	icon_state = "docking_comp"
 	point_cost = 0
+
+
+/obj/structure/dropship_equipment/adv_comp/motion
+	name = "\improper APQ-1178 Radar"
+	fabricator_summary = "Highlights moving contacts through roof obstructions on the weapon camera."
+	shorthand = "Motion Radar"
+	desc = "An advanced radar computer capable of detecting movement behind obstructed material. 15,000 MHz pulse waves transmit live information to the weapon camera's tactical target identification feed, rhymthically outlining moving targets. Fits only on dropship computer attach points. A powerloader is required to move it."
+	icon_state = "sensor_comp"
+	point_cost = 800
+	/// Time between radar pings
+	var/pulse_interval = 2 SECONDS
+	/// Duration of a fading ping
+	var/reveal_duration = 1 SECONDS
+
+
+/obj/structure/dropship_equipment/adv_comp/offensive
+	name = "\improper AN/ALQ-2005O Offensive System"
+	fabricator_summary = "Unlocks direct fire with compatible weapons during transport flights."
+	shorthand = "Offensive Computer"
+	desc = "An advanced fire control computer that permits the use of additional weaponry during suborbital bombardment while in a transport flight. Fits only on dropship computer attach points. A powerloader is required to move it."
+	icon_state = "offensive_comp"
+	point_cost = 800
+
+
+/obj/structure/dropship_equipment/adv_comp/meson
+	name = "\improper EDS-1361 Radar"
+	fabricator_summary = "Shows terrain behind roof obstructions on the weapon camera."
+	shorthand = "Meson Radar"
+	desc = "An advanced emission detection computer capable of mapping terrain behind obscured material. Electromagnetic emitters are detected and used to feed terrain data to the weapon camera. Fits only on dropship computer attach points. A powerloader is required to move it."
+	icon_state = "meson_comp"
+	point_cost = 800
+
+
+/obj/structure/dropship_equipment/adv_comp/avionic
+	name = "AN/ALQ-1630 Avionics System"
+	fabricator_summary = "Enables firemissions during transport flights when enough flight time remains. Transport weapon restrictions still apply."
+	shorthand = "Avionics Computer"
+	desc = "An advanced fire control computer that permits the use of firemission maneuvers during standard transport flight, provided enough flight time remains to complete the run. Transport weapon restrictions still apply. Fits only on dropship computer attach points. A powerloader is required to move it."
+	icon_state = "docking_comp"
+	point_cost = 800
 
 
 /// CAS Dropship weaponry, used for aerial bombardment
@@ -807,8 +923,20 @@
 	/// Delay between firing, in deciseconds
 	var/firing_delay = 20
 	/// True if this weapon can only be fired in Fire Missions (not Direct)
-	var/fire_mission_only = FALSE
+	var/fire_mission_only = TRUE
 	var/gunnery_only = FALSE
+	/// Only these weapons may fire in transport firemissions
+	var/transport_firemission_allowed = FALSE
+	/// Unlocks transport direct fire for a flyby only weapon
+	var/transport_fire_required_equipment = null
+
+/// Whether this weapon can be direct fired outside a flyby.
+/obj/structure/dropship_equipment/weapon/proc/can_fire_during_transport()
+	if(!fire_mission_only)
+		return TRUE
+	if(!transport_fire_required_equipment || !linked_shuttle)
+		return FALSE
+	return !!(locate(transport_fire_required_equipment) in linked_shuttle.equipments)
 
 /obj/structure/dropship_equipment/weapon/update_equipment()
 	if(ship_base)
@@ -830,10 +958,11 @@
 
 /obj/structure/dropship_equipment/weapon/get_examine_text(mob/user)
 	. = ..()
+	if(fire_mission_only && transport_fire_required_equipment)
+		var/obj/structure/dropship_equipment/required_equipment = transport_fire_required_equipment
+		. += SPAN_NOTICE("Can be direct fired during <b>transport</b> runs with an installed <b>[initial(required_equipment.name)]</b>.")
 	if(ammo_equipped)
-		var/ammo_info = ammo_equipped.show_loaded_desc(user)
-		if(ammo_info)
-			. += ammo_info
+		. += SPAN_NOTICE(ammo_equipped.show_loaded_desc())
 	else
 		. += "It's empty."
 
@@ -844,11 +973,11 @@
 		ammo_equipped.ammo_count = max(ammo_equipped.ammo_count-ammo_equipped.ammo_used_per_firing, 0)
 	update_icon()
 
-/obj/structure/dropship_equipment/weapon/proc/open_fire(obj/selected_target, mob/user = usr)
+/obj/structure/dropship_equipment/weapon/proc/open_fire(obj/selected_target, mob/user = usr, datum/component/camera_manager/impact_camera)
 	set waitfor = 0
 
-	if(fire_mission_only)
-		to_chat(user, SPAN_WARNING("[src] can only be used in a fire mission!"))
+	if(!linked_shuttle?.in_flyby && !can_fire_during_transport())
+		to_chat(user, SPAN_WARNING("[src] requires a Fire Mission flight type to be fired."))
 		return
 
 	var/offset_x = 0
@@ -884,6 +1013,7 @@
 	var/obj/effect/overlay/temp/dropship_reticle/direct/impact_overlay = null
 	if(impact)
 		impact_overlay = new /obj/effect/overlay/temp/dropship_reticle/direct(impact)
+		impact_camera?.show_impact_reticle(impact_overlay)
 		if(GLOB.huds[MOB_HUD_DROPSHIP])
 			for(var/mob/pilot as anything in GLOB.huds[MOB_HUD_DROPSHIP].hudusers)
 				if(pilot)
@@ -1005,6 +1135,7 @@
 
 /obj/structure/dropship_equipment/weapon/heavygun
 	name = "\improper GAU-21 30mm cannon"
+	fabricator_summary = "Fires bursts of 30mm cannon rounds across the target area."
 	desc = "A dismounted GAU-21 'Rattler' 30mm rotary cannon. It seems to be missing its feed links and has exposed connection wires. Capable of firing 5200 rounds a minute, feared by many for its power. Earned the nickname 'Rattler' from the vibrations it would cause on dropships in its initial production run. Accepts PGU-100/PGU-105 ammo crates."
 	icon_state = "30mm_cannon"
 	firing_sound = 'sound/effects/gau_incockpit.ogg'
@@ -1012,6 +1143,7 @@
 	skill_required = SKILL_PILOT_TRAINED
 	fire_mission_only = FALSE
 	shorthand = "GAU"
+	transport_firemission_allowed = TRUE
 
 /obj/structure/dropship_equipment/weapon/heavygun/update_icon()
 	if(ammo_equipped)
@@ -1025,6 +1157,7 @@
 
 /obj/structure/dropship_equipment/weapon/rocket_pod
 	name = "\improper LAU-444 Guided Missile Launcher"
+	fabricator_summary = "Fires a single missile before it needs reloading."
 	icon_state = "rocket_pod" //I want to force whoever used rocket and missile interchangeably to come back and look at this god damn mess.
 	desc = "A missile pod weapon system capable of launching a single laser-guided missile. Moving this will require some sort of lifter. Accepts AGM, AIM, BLU, and GBU missile systems."
 	firing_sound = 'sound/effects/rocketpod_fire.ogg'
@@ -1049,12 +1182,14 @@
 
 /obj/structure/dropship_equipment/weapon/minirocket_pod
 	name = "\improper LAU-229 Rocket Pod"
+	fabricator_summary = "Fires minirockets from a cartridge that can be reloaded without needing to replace it."
 	icon_state = "minirocket_pod"
 	desc = "A rocket pod capable of launching six laser-guided mini rockets. Moving this will require some sort of lifter. Accepts the AGR-59 series of minirockets."
 	firing_sound = 'sound/effects/rocketpod_fire.ogg'
 	firing_delay = 10 //1 seconds
 	point_cost = 600
 	shorthand = "RKT"
+	transport_fire_required_equipment = /obj/structure/dropship_equipment/adv_comp/offensive
 	stackable_ammo = TRUE
 
 /obj/structure/dropship_equipment/weapon/minirocket_pod/update_icon()
@@ -1077,6 +1212,7 @@
 
 /obj/structure/dropship_equipment/weapon/laser_beam_gun
 	name = "\improper LWU-6B Laser Cannon"
+	fabricator_summary = "Fires battery powered laser strikes that ignite the target area."
 	icon_state = "laser_beam"
 	desc = "State of the art technology recently acquired by the USCM, it fires a battery-fed pulsed laser beam at near lightspeed setting on fire everything it touches. Moving this will require some sort of lifter. Accepts the BTU-17/LW Hi-Cap Laser Batteries."
 	firing_sound = 'sound/effects/phasein.ogg'
@@ -1085,6 +1221,7 @@
 	skill_required = SKILL_PILOT_TRAINED
 	fire_mission_only = FALSE
 	shorthand = "LZR"
+	transport_firemission_allowed = TRUE
 
 /obj/structure/dropship_equipment/weapon/laser_beam_gun/update_icon()
 	if(ammo_equipped && ammo_equipped.ammo_count)
@@ -1097,6 +1234,7 @@
 
 /obj/structure/dropship_equipment/weapon/launch_bay
 	name = "\improper LAG-14 Internal Sentry Launcher"
+	fabricator_summary = "Drops an automated sentry at a ground target."
 	icon_state = "launch_bay"
 	desc = "A launch bay to drop special ordnance. Fits inside the dropship's crew weapon emplacement. Moving this will require some sort of lifter. Accepts the A/C-49-P Air Deployable Sentry as ammunition."
 	icon = 'icons/obj/structures/props/dropship/dropship_equipment.dmi'
@@ -1114,28 +1252,84 @@
 	else
 		icon_state = "launch_bay"
 
-/obj/structure/dropship_equipment/weapon/m90_minigun
-	name = "\improper Twin-linked m90 miniguns"
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun
+	name = "\improper Twin-linked M90 rotary cannons"
+	fabricator_summary = "Twin miniguns operated from the gunnery console."
+	desc = "A pair of rotary cannons built into the Midway's nose. Accepts PGU-27A1 ammo crates."
 	icon = 'icons/obj/structures/machinery/midway/misc_96x96.dmi'
 	icon_state = "m90_minigun"
 	layer = FLY_LAYER
 	alpha = 225
 	density = FALSE
-	firing_sound = 'sound/effects/gau_incockpit.ogg'
-	skill_required = SKILL_PILOT_TRAINED
+	point_cost = 0
 	gunnery_only = TRUE
+	transport_firemission_allowed = FALSE
+	is_interactable = FALSE
+	firing_sound = 'sound/effects/gau_incockpit.ogg'
 	detachable = FALSE
 	firing_delay = 10
 	shorthand = "M90"
 
-/obj/structure/dropship_equipment/weapon/m90_minigun/update_icon() // change icons
-	if(ammo_equipped)
-		icon_state = "m90_minigun"
-	else
-		if(ship_base)
-			icon_state = "m90_minigun"
-		else
-			icon_state = "m90_minigun"
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/update_icon()
+	icon_state = initial(icon_state)
+
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/get_examine_text(mob/user)
+	. = ..()
+	. += SPAN_NOTICE("Use an empty hand to unload its ammunition.")
+
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/attack_hand(mob/user)
+	if(!ishuman(user) || !ship_base || !ammo_equipped || check_pickup_blocked(user))
+		return ..()
+	if(user.buckled || user.is_mob_restrained() || user.is_mob_incapacitated(TRUE))
+		return TRUE
+
+	var/obj/structure/ship_ammo/heavygun/m90_minigun/loaded_ammo = ammo_equipped
+	var/obj/effect/attach_point/original_base = ship_base
+	if(!do_after(user, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, src))
+		return TRUE
+	if(ship_base != original_base || ammo_equipped != loaded_ammo || QDELETED(loaded_ammo))
+		return TRUE
+
+	var/obj/item/m35_ammo_crate/crate = new(get_turf(user))
+	crate.desc = loaded_ammo.desc
+	if(!user.put_in_hands(crate, drop_on_fail = FALSE))
+		qdel(crate)
+		to_chat(user, SPAN_WARNING("You need a free hand to unload [src]."))
+		return TRUE
+	ammo_equipped = null
+	crate.stored_ammo = loaded_ammo
+	loaded_ammo.forceMove(crate)
+	playsound(src, 'sound/machines/hydraulics_2.ogg', 40, TRUE)
+	to_chat(user, SPAN_NOTICE("You unload [loaded_ammo] from [src]."))
+	update_equipment()
+	return TRUE
+
+/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/attackby(obj/item/item, mob/user)
+	if(!istype(item, /obj/item/m35_ammo_crate))
+		return ..()
+
+	var/obj/item/m35_ammo_crate/crate = item
+	if(!ship_base || !crate.stored_ammo?.ammo_count || user.get_active_hand() != crate)
+		return TRUE
+	if(ammo_equipped?.ammo_count)
+		to_chat(user, SPAN_WARNING("Unload [ammo_equipped] first."))
+		return TRUE
+	if(!do_after(user, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, src))
+		return TRUE
+	if(!ship_base || ammo_equipped?.ammo_count || !crate.stored_ammo?.ammo_count || user.get_active_hand() != crate)
+		return TRUE
+	if(!user.drop_inv_item_to_loc(crate, src))
+		return TRUE
+
+	QDEL_NULL(ammo_equipped)
+	ammo_equipped = crate.stored_ammo
+	crate.stored_ammo = null
+	ammo_equipped.forceMove(src)
+	qdel(crate)
+	playsound(src, 'sound/machines/hydraulics_2.ogg', 40, TRUE)
+	to_chat(user, SPAN_NOTICE("You load [ammo_equipped] into [src]."))
+	update_equipment()
+	return TRUE
 
 //================= OTHER EQUIPMENT =================//
 
@@ -1143,6 +1337,7 @@
 
 /obj/structure/dropship_equipment/medevac_system
 	name = "\improper RMU-4M Medevac System"
+	fabricator_summary = "Winches occupied medevac stretchers aboard the dropship."
 	shorthand = "Medevac"
 	desc = "A winch system to lift injured marines on medical stretchers onto the dropship. Acquire lift target through the dropship equipment console."
 	compatible_category_flags = DROPSHIP_CATEGORY_CREW_WEAPON
@@ -1223,8 +1418,8 @@
 		return
 
 	known_stretchers += stretcher_ref
-	playsound(src, 'sound/CPRbot/CPRbot_beep.ogg', 75, TRUE, 16, falloff = 16)
-	visible_message(SPAN_NOTICE("[src] beeps as it detects a new medevac stretcher beacon!"), null, 15)
+	playsound(src, 'sound/CPRbot/CPRbot_beep.ogg', 75, TRUE, 20, falloff = 20)
+	visible_message(SPAN_NOTICE("[src] beeps as it detects a new medevac stretcher beacon!"), null, 20)
 
 /obj/structure/dropship_equipment/medevac_system/proc/forget_stretcher(obj/structure/bed/medevac_stretcher/stretcher)
 	known_stretchers -= WEAKREF(stretcher)
@@ -1463,6 +1658,7 @@
 
 /obj/structure/dropship_equipment/fulton_system
 	name = "\improper RMU-19 Fulton Recovery System"
+	fabricator_summary = "Recovers fulton balloons while the dropship is airborne."
 	shorthand = "Fulton"
 	desc = "A winch system to collect any fulton recovery balloons in high altitude. Make sure you turn it on!"
 	compatible_category_flags = DROPSHIP_CATEGORY_CREW_WEAPON
@@ -1593,8 +1789,8 @@
 		return
 
 	known_fultons += fulton_ref
-	playsound(src, 'sound/machines/ping.ogg', 50, TRUE, 16, falloff = 16)
-	visible_message(SPAN_NOTICE("[src] pings as it detects a retrievable fulton recovery device!"), null, 15)
+	playsound(src, 'sound/machines/ping.ogg', 50, TRUE, 20, falloff = 20)
+	visible_message(SPAN_NOTICE("[src] pings as it detects a retrievable fulton recovery device!"), null, 20)
 
 /obj/structure/dropship_equipment/fulton_system/equipment_interact(mob/user)
 	if(!can_fulton(user))
@@ -1678,6 +1874,7 @@
 // Rappel deployment system
 /obj/structure/dropship_equipment/paradrop_system
 	name = "\improper HPU-1 Paradrop Deployment System"
+	fabricator_summary = "Opens the paradrop hatch when the dropship locks onto a ground signal."
 	shorthand = "PDS"
 	compatible_category_flags = DROPSHIP_CATEGORY_CREW_WEAPON
 	icon_state = "paradrop_module_packaged"

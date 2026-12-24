@@ -59,7 +59,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	action_type = XENO_ACTION_CLICK
 	ability_primacy = XENO_PRIMARY_ACTION_2
 	xeno_cooldown = 12 SECONDS
-	cooldown_message = "If we have the stores, we can can heal one of our children again."
+	cooldown_message = "If we have the stores, we can can offer plasma to one of our children again."
 
 /datum/action/xeno_action/onclick/queen_word
 	ability_description = "Broadcast a message to your hive."
@@ -107,7 +107,8 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	name = "Projected Resin (100)"
 	action_icon_state = "secrete_resin"
 	plasma_cost = 100
-	xeno_cooldown = 2 SECONDS
+	xeno_cooldown = 0 SECONDS
+	xeno_cooldown_interrupt_penalty = 15 SECONDS
 	ability_primacy = XENO_PRIMARY_ACTION_5
 
 	care_about_adjacency = FALSE
@@ -130,6 +131,46 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/give_to(mob/L)
 	. = ..()
 	SSticker.OnRoundstart(CALLBACK(src, PROC_REF(apply_queen_build_boost)))
+	RegisterSignal(L, COMSIG_XENO_FINISH_BUILDING, PROC_REF(build_from_queue))
+
+/datum/action/xeno_action/activable/secrete_resin/remote/queen/proc/build_from_queue(mob/living/carbon/xenomorph/queen/queen_owner, message = TRUE)
+
+	if(!length(queen_owner.current_building_nodes))
+		return
+
+	var/obj/effect/alien/resin/building_node/queued_node = queen_owner.current_building_nodes[1]
+	if(!queued_node)
+		return
+
+
+	// Build turfs (walls) before objects (doors, and others)
+	// This is because 1. Walls are the most important resin construction, 2. Walls are necessary for doors
+	if((queued_node.resin_type in typesof(/datum/resin_construction/resin_obj)))
+		for(var/obj/effect/alien/resin/building_node/other_node in queen_owner.current_building_nodes)
+			if(other_node.resin_type in typesof(/datum/resin_construction/resin_turf))
+				queued_node = other_node
+
+	if(queued_node.temp_disable && (length(queen_owner.current_building_nodes) > 1))
+		var/index_of_node = queen_owner.current_building_nodes[queued_node]
+		queued_node = queen_owner.current_building_nodes[index_of_node + 1]
+
+	// Shove the new node to the back of the list, in case it's a door and we fail to make it later
+	LAZYREMOVE(queen_owner.current_building_nodes, queued_node)
+	LAZYADD(queen_owner.current_building_nodes, queued_node)
+
+	if(queued_node.try_fill(queen_owner, build_cost = (plasma_cost != 0)) == SECRETE_RESIN_SUCCESS)
+		return build_from_queue(queen_owner, message)
+
+/datum/action/xeno_action/activable/secrete_resin/remote/queen/life_tick()
+	. = ..()
+	var/mob/living/carbon/xenomorph/queen/queen_owner = owner
+	if(!queen_owner.ovipositor || queen_owner.action_busy)
+		return
+	build_from_queue(queen_owner, message = FALSE)
+
+/datum/action/xeno_action/activable/secrete_resin/remote/queen/remove_from(mob/living/carbon/xenomorph/xeno)
+	..()
+	UnregisterSignal(xeno, COMSIG_XENO_FINISH_BUILDING)
 
 // queenos don't need weeds under them to build on ovi
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/can_remote_build()
@@ -142,8 +183,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 		boost_duration = (30 MINUTES) - (world.time - SSticker.round_start_time)
 	if(boost_duration > 0)
 		boosted = TRUE
-		xeno_cooldown = 0
-		xeno_cooldown_interrupt_penalty = 3 SECONDS // still punish the queen when interrupted
+		xeno_cooldown_interrupt_penalty = 7 SECONDS // still punish the queen when interrupted
 		plasma_cost = 0
 		build_speed_mod = 1
 		thick = TRUE // Allow queen to remotely thicken structures.
@@ -151,8 +191,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 		addtimer(CALLBACK(src, PROC_REF(disable_boost)), boost_duration)
 
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/proc/disable_boost()
-	xeno_cooldown = 3 SECONDS
-	xeno_cooldown_interrupt_penalty = 1 SECONDS // lower the penalty as we now have cooldown applied as well
+	xeno_cooldown_interrupt_penalty = 15 SECONDS // lower the penalty as we now have cooldown applied as well
 	plasma_cost = 100
 	boosted = FALSE
 	thick = FALSE

@@ -1616,7 +1616,7 @@
 		/datum/emote/living/carbon/human/synthetic/working_joe/greeting/how_can_i_help,
 		/datum/emote/living/carbon/human/synthetic/working_joe/farewell/day_never_done,
 		/datum/emote/living/carbon/human/synthetic/working_joe/farewell/required_by_apollo,
-		/datum/emote/living/carbon/human/synthetic/working_joe/warning/safety_breach
+		/datum/emote/living/carbon/human/synthetic/working_joe/warning/safety_breach,
 	)
 	/// list of voicelines to use when damaged
 	var/static/list/damaged = list(
@@ -1625,7 +1625,7 @@
 		/datum/emote/living/carbon/human/synthetic/working_joe/damage/irresponsible,
 		/datum/emote/living/carbon/human/synthetic/working_joe/damage/this_is_futile,
 		/datum/emote/living/carbon/human/synthetic/working_joe/warning/hysterical,
-		/datum/emote/living/carbon/human/synthetic/working_joe/warning/patience
+		/datum/emote/living/carbon/human/synthetic/working_joe/warning/patience,
 	)
 
 /obj/structure/prop/invuln/joey/Initialize()
@@ -1707,3 +1707,16 @@
 	layer = TURF_LAYER
 	plane = FLOOR_PLANE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+
+/obj/structure/prop/misc/lit_cable
+	name = "power cable surface connector"
+	desc = "Manual connection point to the station's powernet, emits a low level of light."
+	icon = 'icons/obj/pipes/power_cond_heavy.dmi'
+	icon_state = "node"
+	layer = ABOVE_WEED_LAYER
+	plane = FLOOR_PLANE
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	light_on = TRUE
+	light_color = "#BB3F3F"
+	light_range = 2
+	light_power = 1

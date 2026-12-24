@@ -81,8 +81,6 @@
 	if(acid_amount >= acid_gen_cap)
 		. += "Passive acid generation cap ([acid_gen_cap]) reached"
 	. += "Battle acid generation: [combat_gen_active ? "Active" : "Inactive"]"
-	if(caboom_trigger)
-		. += "FOR THE HIVE!: in [caboom_left] seconds"
 
 /datum/behavior_delegate/runner_acider/melee_attack_additional_effects_target(mob/living/carbon/target_mob)
 	if(ishuman(target_mob)) //Will acid be applied to the mob
@@ -329,7 +327,7 @@
 	behavior_delegate.caboom_last_proc = 0
 	xeno.set_effect(behavior_delegate.caboom_timer*2, SUPERSLOW)
 
-	START_PROCESSING(SSfasteffects, src)
+	start_duration_display(behavior_delegate.caboom_left * 10)
 
 	xeno.say(";FOR THE HIVE!!!")
 	return ..()
@@ -351,25 +349,8 @@
 	// -Original amount set - (time exploding + timer inaccuracy) * how much gets removed per tick / 2
 	xeno.adjust_effect(behavior_delegate.caboom_timer * -2 - (behavior_delegate.caboom_timer - behavior_delegate.caboom_left + 2) * xeno.life_slow_reduction * 0.5, SUPERSLOW)
 
+	end_duration_display()
 	to_chat(xeno, SPAN_XENOWARNING("We remove all our explosive acid before it combusted."))
-
-	STOP_PROCESSING(SSfasteffects, src)
-	button.set_maptext()
-
-/datum/action/xeno_action/activable/acider_for_the_hive/process(delta_time)
-	return update_caboom_maptext()
-
-/datum/action/xeno_action/activable/acider_for_the_hive/proc/update_caboom_maptext()
-	var/mob/living/carbon/xenomorph/xeno = owner
-	var/datum/behavior_delegate/runner_acider/delegate = xeno.behavior_delegate
-	if(!istype(delegate) || !delegate.caboom_trigger || delegate.caboom_left <= 0)
-		button.set_maptext()
-		return PROCESS_KILL
-
-	button.set_maptext(SMALL_FONTS_COLOR(7, delegate.caboom_left, "#e69d00"), 19, 2)
-	return
-
-
 
 /mob/living/carbon/xenomorph/runner/corrosive_acid(atom/affected_atom, acid_type, plasma_cost)
 	if(!istype(strain, /datum/xeno_strain/acider))

@@ -6,6 +6,7 @@ import { Box, Button, Dropdown, Icon, Stack } from 'tgui/components';
 import { Window } from 'tgui/layouts';
 
 import { LoadingScreen } from './common/LoadingToolbox';
+import { lobbyDepartments } from './common/lobbyDepartments';
 
 type RoleInformation = {
   readonly Title: string;
@@ -33,19 +34,6 @@ type LateJoinData = {
   PreferredSquad: string;
   SquadPreferences: string[];
 };
-
-// Same order as on the crew manifest
-const CategoryOrder = [
-  { name: 'Command', department: 'command' },
-  { name: 'Auxiliary Combat Support', department: 'auxiliary' },
-  { name: 'Marines', department: 'marines' },
-  { name: 'Military Police', department: 'security' },
-  { name: 'Engineering', department: 'engineering' },
-  { name: 'Requisitions', department: 'requisitions' },
-  { name: 'Medbay', department: 'medical' },
-  { name: 'Miscellaneous', department: 'miscellaneous' },
-  { name: 'Other', department: 'other' },
-];
 
 export const LateJoin = () => {
   const { act, data } = useBackend<LateJoinData>();
@@ -108,7 +96,7 @@ export const LateJoin = () => {
             </Box>
           )}
           <Box className="LateJoin__categories">
-            {CategoryOrder.map(({ name, department }) =>
+            {lobbyDepartments.map(([department, name]) =>
               data.Categories?.[department]?.length ? (
                 <RoleCategory
                   key={name}

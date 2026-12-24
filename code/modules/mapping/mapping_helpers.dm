@@ -128,13 +128,16 @@ GLOBAL_LIST_INIT_TYPED(sentry_spawns, /list/obj/effect/sentry_landmark, list())
 		#endif
 		return INITIALIZE_HINT_QDEL
 
-	LAZYADDASSOCLIST(GLOB.sentry_spawns[landing_zone], position, get_turf(src))
+	return INITIALIZE_HINT_ROUNDSTART
 
-	return INITIALIZE_HINT_QDEL
+/obj/effect/sentry_landmark/LateInitialize()
+	// So nightmare inserts can replace the original LZ placements
+	LAZYADDASSOCLIST(GLOB.sentry_spawns[landing_zone], position, get_turf(src))
+	qdel(src)
 
 /obj/effect/sentry_landmark/lz_1
 	abstract_type = /obj/effect/sentry_landmark/lz_1
-	landing_zone = /obj/docking_port/stationary/marine_dropship/lz1
+	landing_zone = /obj/docking_port/stationary/marine_dropship/multiz/lz1
 
 /obj/effect/sentry_landmark/lz_1/top_left
 	position = SENTRY_TOP_LEFT
@@ -150,7 +153,7 @@ GLOBAL_LIST_INIT_TYPED(sentry_spawns, /list/obj/effect/sentry_landmark, list())
 
 /obj/effect/sentry_landmark/lz_2
 	abstract_type = /obj/effect/sentry_landmark/lz_2
-	landing_zone = /obj/docking_port/stationary/marine_dropship/lz2
+	landing_zone = /obj/docking_port/stationary/marine_dropship/multiz/lz2
 
 /obj/effect/sentry_landmark/lz_2/top_left
 	position = SENTRY_TOP_LEFT

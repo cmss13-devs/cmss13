@@ -771,7 +771,8 @@ table tr:first-child th:first-child { border: none;}
 				"oxygen"  = "O<sub>2</sub>",
 				"carbon dioxide" = "CO<sub>2</sub>",
 				"phoron"  = "Toxin",
-				"other"   = "Other",)
+				"other"   = "Other",
+				)
 
 			var/list/selected
 			for (var/g in gases)
@@ -935,7 +936,7 @@ table tr:first-child th:first-child { border: none;}
 			else
 				cut(t1)
 				if (AAlarmwires == 0)
-					to_chat(usr, SPAN_NOTICE("You cut last of wires inside [src]"))
+					to_chat(usr, SPAN_NOTICE("You cut last of wires inside [src]."))
 					update_icon()
 					buildstage = 1
 				return

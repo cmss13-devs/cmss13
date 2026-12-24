@@ -2593,7 +2593,7 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 	user.visible_message(SPAN_HIGHDANGER(uppertext("[user] FIRES THEIR [name] INTO THE AIR!")),
 	SPAN_HIGHDANGER(uppertext("YOU FIRE YOUR [name] INTO THE AIR!")))
 
-	playsound(user, fire_sound, 120, FALSE)
+	playsound(user, isnull(fire_sound) ? pick(fire_sounds) : fire_sound, 120, FALSE)
 
 	var/datum/component/gun_hush/hush_comp = GetComponent(/datum/component/gun_hush)
 	FOR_DVIEW(var/mob/mob, world.view, user, HIDE_INVISIBLE_OBSERVER)

@@ -14,7 +14,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_presets, list(
 // The lobby needs the preset before the round's jobs have been configured.
 /datum/job/proc/get_bug_hunt_upp_preset()
 	if(SSticker.mode && SSticker.current_state >= GAME_STATE_PLAYING)
-		if(SSticker.mode.human_faction != FACTION_UPP)
+		if(!istype(SSticker.mode, /datum/game_mode/bug_hunt) || SSticker.mode.human_faction != FACTION_UPP)
 			return
 	else if(GLOB.master_mode != GAMEMODE_BUG_HUNT || SSticker.get_bug_hunt_platoon() != FACTION_UPP)
 		return

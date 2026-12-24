@@ -1,0 +1,4 @@
+author: "Puckaboo2"
+delete-after: True
+changes:
+  - bugfix: "US Army Synthetics now appear with a US Army background border on tacmaps, minimaps, and HUDs."

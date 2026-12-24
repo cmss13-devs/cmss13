@@ -1864,7 +1864,10 @@ and you're good to go.
 
 			var/obj/limb/head = user.get_limb("head") // carnage
 			if(projectile_to_fire.ammo.bonus_projectiles_type || (projectile_to_fire.ammo.damage * damage_mult) >= 80)
-				user.visible_message(SPAN_HIGHDANGER(uppertext("[user]'s head explodes into a cloud of blood and bone by their [name], oh God.")))
+				if(issynth(user))
+					user.visible_message(SPAN_HIGHDANGER(uppertext("[user]'s head explodes into a cloud of white circulating fluids and carbon fiber by their [name]! Oh, God!")))
+				else
+					user.visible_message(SPAN_HIGHDANGER(uppertext("[user]'s head explodes into a cloud of blood and bone by their [name]! Oh, God!")))
 				head.droplimb(FALSE, TRUE)
 				user.spawn_gibs()
 			else
@@ -2628,7 +2631,7 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 				new /obj/effect/falling_bird(landing_turf, user)
 				break
 
-/obj/item/weapon/gun/proc/handle_battlefield_execution(mob/living/user, mob/living/hit_mob)
+/obj/item/weapon/gun/proc/handle_battlefield_execution(mob/living/user, mob/living/carbon/human/hit_mob)
 
 	if(!skillcheck(user, SKILL_EXECUTION, SKILL_EXECUTION_TRAINED)) // just in case
 		to_chat(user, SPAN_DANGER("You don't know how to execute someone correctly."))
@@ -2681,8 +2684,12 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 
 	var/obj/limb/head = execution_target.get_limb("head")
 	if(projectile_to_fire.ammo.bonus_projectiles_type || (projectile_to_fire.ammo.damage * damage_mult) >= 80)
-		execution_target.visible_message(SPAN_HIGHDANGER(uppertext("[execution_target]'s head explodes into a cloud of blood and bone by [user]'s [name], oh God.")),
-			SPAN_HIGHDANGER("Your head explodes into a cloud of blood and bone, goddamn.")) // lol
+		if(issynth(execution_target))
+			execution_target.visible_message(SPAN_HIGHDANGER(uppertext("[execution_target]'s head explodes into a cloud of milky circulating fluids and carbon fiber by [user]'s [name]! Oh, God!")),
+			SPAN_HIGHDANGER("Your head explodes into a cloud of milky circulating fluids and carbon fiber. God damn.")) // lol
+		else
+			execution_target.visible_message(SPAN_HIGHDANGER(uppertext("[execution_target]'s head explodes into a cloud of blood and bone by [user]'s [name]! Oh, God!")),
+			SPAN_HIGHDANGER("Your head explodes into a cloud of blood and bone, God damn.")) // lol
 		head.droplimb(FALSE, TRUE)
 		execution_target.spawn_gibs()
 	else

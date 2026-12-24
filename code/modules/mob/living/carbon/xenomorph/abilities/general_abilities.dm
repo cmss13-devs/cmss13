@@ -522,7 +522,7 @@ XENO_ABILITY_STATS(activable_transfer_plasma, datum/action/xeno_action/activable
 	no_cooldown_msg = TRUE // Currently [14.6.25], every xeno that uses this save Boiler has a cooldown far too fast for messages to be worth it
 	ability_uses_acid_overlay = TRUE
 
-	var/sound_to_play = "acid_spit"
+	var/sound_to_play = SOUND_ACID_SPIT
 	var/aim_turf = FALSE
 	///should we pick where the mouse is aiming when windup ends
 	var/retarget_after_windup = FALSE

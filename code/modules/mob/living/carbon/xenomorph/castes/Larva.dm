@@ -49,7 +49,7 @@
 	health_threshold_dead = -25
 	gib_chance = 25
 	mob_size = MOB_SIZE_SMALL
-	speaking_noise = "larva_talk"
+	speaking_noise = SOUND_LARVA_TALK
 	inherent_verbs = list(
 		/mob/living/carbon/xenomorph/proc/vent_crawl,
 	)
@@ -232,7 +232,7 @@
 		return FALSE
 
 	last_roar_time = current_time
-	playsound(loc, "alien_roar_larva", 15)
+	playsound(loc, SOUND_ALIEN_ROAR_LARVA, 15)
 	return TRUE
 
 /mob/living/carbon/xenomorph/larva/is_xeno_grabbable()

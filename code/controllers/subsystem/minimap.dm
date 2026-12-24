@@ -2120,7 +2120,7 @@ SUBSYSTEM_DEF(minimaps)
 		GLOB.xeno_drawing_tacmap_data += list(flat_drawings)
 
 		// Announce it
-		playsound_client(user.client, get_sfx("queen"))
+		playsound_client(user.client, SOUND_QUEEN)
 		xeno_maptext("The Queen has updated our hive mind map", "We sense something unusual...", XENO_HIVE_NORMAL)
 		var/mutable_appearance/appearance = mutable_appearance(icon('icons/mob/hud/actions_xeno.dmi'), "toggle_queen_zoom")
 		notify_ghosts(header = "Tactical Map", message = "The Xenomorph tactical map has been updated.", ghost_sound = "sound/voice/alien_distantroar_3.ogg", notify_volume = 50, action = NOTIFY_USCM_TACMAP, enter_link = "uscm_tacmap=1", enter_text = "View", source = user, alert_overlay = appearance)

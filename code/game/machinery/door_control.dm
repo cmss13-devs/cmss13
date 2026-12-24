@@ -923,7 +923,7 @@
 						continue
 					ramp_hit_mobs += victim
 					to_chat(victim, SPAN_DANGER("The lowering ramp strikes you!"))
-					playsound(victim, prob(1) ? get_sfx("pipe_crash") : "bonk", vol = 75, vary = FALSE)
+					playsound(victim, prob(1) ? SOUND_PIPE_CRASH : SOUND_BONK, vol = 75, vary = FALSE)
 					victim.apply_damage(40, BRUTE)
 					victim.KnockDown((5 SECONDS) / GLOBAL_STATUS_MULTIPLIER)
 				ramp_part.linked_deployable = new ramp_part.deployable2(lower_turf)

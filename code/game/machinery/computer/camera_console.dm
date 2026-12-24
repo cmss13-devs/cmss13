@@ -140,7 +140,7 @@
 					selected_camera = cameras[I]
 					break
 		current = selected_camera
-		playsound(src, get_sfx("terminal_type"), 25, FALSE)
+		playsound(src, SOUND_KEYBOARD_ALT, 25, FALSE)
 
 		if(!selected_camera)
 			return TRUE
@@ -889,7 +889,7 @@
 		var/mob/user = ui.user
 		if(!user?.client || user_weakref?.resolve() != user)
 			return TRUE
-		playsound(src, get_sfx("terminal_button"), 25, FALSE)
+		playsound(src, SOUND_TERMINAL_BUTTON, 25, FALSE)
 		if(selected_camera == current)
 			clear_gunnery_target(user)
 			return TRUE

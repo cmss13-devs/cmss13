@@ -319,6 +319,9 @@
 					inhaling = FALSE
 					helmet.attached_mask.reduce_filter_durability(1, human_passer)
 					return FALSE
+		if(helmet.flags_item & BLOCKGASEFFECT)
+			inhaling = FALSE
+			return FALSE
 
 	var/embryos = 0
 	for(var/obj/item/alien_embryo/embryo in human_passer) // already got one, stops doubling up

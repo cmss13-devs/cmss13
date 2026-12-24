@@ -781,14 +781,15 @@
 		. += "It seems to have its carapace cut open."
 
 /mob/living/carbon/xenomorph/Destroy()
-	if(observed_brood_aegis)
-		overwatch(null, TRUE)
 	GLOB.living_xeno_list -= src
 	GLOB.xeno_mob_list -= src
 	var/mob/living/carbon/human/user = hauled_mob?.resolve()
 	if(user)
 		user.handle_unhaul()
 		hauled_mob = null
+
+	if(observed_brood_aegis)
+		overwatch(null, TRUE)
 
 	if(tracked_marker)
 		tracked_marker.xenos_tracking -= src

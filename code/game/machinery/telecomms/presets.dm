@@ -417,10 +417,10 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 		if(!effective_parent)
 			return
 
-	/*if(ROUND_TIME < XENO_COMM_ACQUISITION_TIME)
+	if(ROUND_TIME < XENO_COMM_ACQUISITION_TIME)
 		addtimer(CALLBACK(src, PROC_REF(handle_xeno_acquisition)), (XENO_COMM_ACQUISITION_TIME - ROUND_TIME), TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 		return
-	*/
+
 	if(!COOLDOWN_FINISHED(src, corruption_delay))
 		addtimer(CALLBACK(src, PROC_REF(handle_xeno_acquisition)), (COOLDOWN_TIMELEFT(src, corruption_delay)), TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 		return

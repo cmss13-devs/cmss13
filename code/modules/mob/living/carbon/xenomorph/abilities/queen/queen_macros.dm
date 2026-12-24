@@ -33,5 +33,10 @@
 	set category = "Alien"
 	set name = "Projected Resin"
 	set hidden = TRUE
-	var/action_name = "Projected Resin"
-	handle_xeno_macro(src, action_name)
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/secrete_resin/remote/queen::name)
+
+/datum/action/xeno_action/verb/verb_expand_weeds()
+	set category = "Alien"
+	set name = "Expand Weeds"
+	set hidden = TRUE
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/expand_weeds::name)

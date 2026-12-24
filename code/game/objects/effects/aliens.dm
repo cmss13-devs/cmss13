@@ -620,22 +620,34 @@
 	icon_state = "xeno_telegraph_base"
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/image/private_visual
-	var/list/viewing_clients
+	var/list/viewer_images
 
 /obj/effect/xenomorph/xeno_telegraph/proc/show_only_to_xenos()
 	private_visual = image(loc = loc)
 	private_visual.appearance = appearance
-	viewing_clients = list()
-	for(var/mob/living/carbon/xenomorph/viewer as anything in GLOB.living_xeno_list)
-		if(viewer.client)
-			viewer.client.images += private_visual
-			viewing_clients |= viewer.client
+	show_to_xenos()
 	invisibility = INVISIBILITY_MAXIMUM
 
+/obj/effect/xenomorph/xeno_telegraph/proc/show_to_xenos()
+	viewer_images = list()
+	for(var/mob/living/carbon/xenomorph/viewer as anything in GLOB.living_xeno_list)
+		var/client/recipient = viewer.client
+		if(!recipient)
+			continue
+		var/image/visual = get_viewer_image(recipient)
+		viewer_images[recipient] = visual
+		recipient.images += visual
+
+/obj/effect/xenomorph/xeno_telegraph/proc/get_viewer_image(client/recipient)
+	return private_visual
+
 /obj/effect/xenomorph/xeno_telegraph/Destroy()
-	for(var/client/viewer as anything in viewing_clients)
-		viewer.images -= private_visual
-	viewing_clients = null
+	for(var/client/viewer as anything in viewer_images)
+		var/image/visual = viewer_images[viewer]
+		viewer.images -= visual
+		if(visual != private_visual)
+			qdel(visual)
+	viewer_images = null
 	QDEL_NULL(private_visual)
 	return ..()
 
@@ -760,6 +772,88 @@
 	if(isnull(purple_border))
 		purple_border = create_border(list("#373737" = "#4C266D", "#434343" = "#623585", "#565656" = "#8651AC", "#7E7E7E" = "#B176FF"))
 	return purple_border
+
+/obj/effect/xenomorph/xeno_telegraph/weed_ripple
+	icon = null
+	blocks_emissive = EMISSIVE_BLOCK_NONE
+	plane = ABOVE_LIGHTING_PLANE
+	layer = ABOVE_LIGHTING_LAYER
+	var/turf/center
+	/// Each tile can lose its weeds independently.
+	var/list/segments
+
+/obj/effect/xenomorph/xeno_telegraph/weed_ripple/proc/show_outline(turf/origin, list/visuals)
+	center = origin
+	segments = list()
+	for(var/obj/effect/xenomorph/xeno_telegraph/visual as anything in visuals)
+		var/mutable_appearance/segment = new(visual.appearance)
+		segment.plane = FLOAT_PLANE
+		segment.layer = FLOAT_LAYER
+		segment.pixel_x += (visual.x - center.x) * world.icon_size
+		segment.pixel_y += (visual.y - center.y) * world.icon_size
+		segments[visual] = segment
+		overlays += segment
+		RegisterSignal(visual, COMSIG_PARENT_QDELETING, PROC_REF(remove_segment))
+	show_to_xenos()
+
+/obj/effect/xenomorph/xeno_telegraph/weed_ripple/get_viewer_image(client/recipient)
+	var/image/weed_ripple/visual = new
+	visual.center = center
+	visual.vis_contents += src
+	visual.RegisterSignal(recipient, COMSIG_CLIENT_EYE_CHANGED, TYPE_PROC_REF(/image/weed_ripple, follow_eye))
+	visual.RegisterSignal(recipient, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/image/weed_ripple, on_disconnect))
+	visual.follow_eye(recipient, recipient.get_eye())
+	return visual
+
+/obj/effect/xenomorph/xeno_telegraph/weed_ripple/proc/remove_segment(obj/effect/xenomorph/xeno_telegraph/visual)
+	SIGNAL_HANDLER
+	overlays -= segments[visual]
+	segments -= visual
+	if(!length(segments))
+		qdel(src)
+
+/obj/effect/xenomorph/xeno_telegraph/weed_ripple/Destroy()
+	center = null
+	segments = null
+	return ..()
+
+/// Anchor to the visible eye turf so walls between the viewer and the ripple cannot hide it.
+/image/weed_ripple
+	plane = ABOVE_LIGHTING_PLANE
+	layer = ABOVE_LIGHTING_LAYER
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	var/turf/center
+	var/atom/eye
+
+/image/weed_ripple/proc/follow_eye(client/viewer, atom/new_eye)
+	SIGNAL_HANDLER
+	if(ismovable(eye))
+		UnregisterSignal(eye, COMSIG_MOVABLE_MOVED)
+	eye = new_eye || viewer.mob
+	if(ismovable(eye))
+		RegisterSignal(eye, COMSIG_MOVABLE_MOVED, PROC_REF(update_position))
+	update_position()
+
+/image/weed_ripple/proc/update_position()
+	SIGNAL_HANDLER
+	var/turf/anchor = get_turf(eye)
+	if(!anchor || anchor.z != center.z)
+		loc = null
+		return
+	loc = anchor
+	pixel_x = (center.x - anchor.x) * world.icon_size
+	pixel_y = (center.y - anchor.y) * world.icon_size
+
+/image/weed_ripple/proc/on_disconnect()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/image/weed_ripple/Destroy()
+	vis_contents.Cut()
+	loc = null
+	eye = null
+	center = null
+	return ..()
 
 /obj/effect/xenomorph/xeno_telegraph/attack/queen/reclamation/get_border()
 	var/static/mutable_appearance/green_border

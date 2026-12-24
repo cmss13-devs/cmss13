@@ -189,6 +189,8 @@
 #define COMSIG_KB_XENO_RESET_STRAIN "keybinding_reset_strain"
 #define COMSIG_KB_XENO_BECOME_SEETHROUGH "keybinding_become_seethrough"
 #define COMSIG_KB_XENO_WORD_OF_THE_QUEEN "keybinding_queen_announce"
+#define COMSIG_KB_XENO_PROJECTED_RESIN "keybinding_xeno_projected_resin"
+#define COMSIG_KB_XENO_EXPAND_WEEDS "keybinding_xeno_expand_weeds"
 #define COMSIG_KB_XENO_RIP_LIMB "keybinding_rip_limb"
 
 // Yautja

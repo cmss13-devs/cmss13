@@ -178,6 +178,22 @@
 	xeno.hive_message()
 	return TRUE
 
+/datum/keybinding/xenomorph/projected_resin
+	hotkey_keys = list("Unbound")
+	classic_keys = list("Unbound")
+	name = "projected_resin"
+	full_name = "Projected Resin"
+	description = "Select the Queen's remote resin building ability while on the ovipositor."
+	keybind_signal = COMSIG_KB_XENO_PROJECTED_RESIN
+
+/datum/keybinding/xenomorph/expand_weeds
+	hotkey_keys = list("Unbound")
+	classic_keys = list("Unbound")
+	name = "expand_weeds"
+	full_name = "Expand Weeds"
+	description = "Select the Queen's weed expansion ability while on the ovipositor."
+	keybind_signal = COMSIG_KB_XENO_EXPAND_WEEDS
+
 /datum/keybinding/xenomorph/tail_stab
 	hotkey_keys = list("Unbound")
 	classic_keys = list("Unbound")

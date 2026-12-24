@@ -82,9 +82,10 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 
 /datum/action/xeno_action/activable/expand_weeds
 	name = "Expand Weeds"
+	macro_path = /datum/action/xeno_action/verb/verb_expand_weeds
+	listen_signal = COMSIG_KB_XENO_EXPAND_WEEDS
 	action_icon_state = "plant_weeds"
 	plasma_cost = 50
-	ability_primacy = XENO_PRIMARY_ACTION_3
 	action_type = XENO_ACTION_CLICK
 	xeno_cooldown = 0.5 SECONDS
 
@@ -106,6 +107,8 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 
 /datum/action/xeno_action/activable/secrete_resin/remote/queen
 	name = "Projected Resin"
+	macro_path = /datum/action/xeno_action/verb/verb_projected_resin
+	listen_signal = COMSIG_KB_XENO_PROJECTED_RESIN
 	action_icon_state = "secrete_resin"
 	plasma_cost = 100
 	xeno_cooldown = 0 SECONDS
@@ -457,6 +460,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 			if(field.loc == visual.loc)
 				LAZYADD(field.warning_visuals, visual)
 				break
+	return visuals
 
 /datum/action/xeno_action/activable/queen_weed_ability/proc/collect_turfs(turf/center, direction, turf/endpoint)
 	var/list/turfs = list()
@@ -501,6 +505,14 @@ XENO_ABILITY_STATS(queen_weeds/weed_ripple, datum/action/xeno_action/activable/q
 		XENO_STAT_VALUE("Slow duration", /obj/effect/queen_weed_field/weed_ripple::slow_duration * 0.1, "crowd_control", "s."),
 		XENO_STAT_VALUE("Hive slow duration", /obj/effect/queen_weed_field/weed_ripple::hive_slow_duration * 0.1, "crowd_control", "s."),
 	)
+
+/datum/action/xeno_action/activable/queen_weed_ability/weed_ripple/show_telegraph(list/fields, turf/center)
+	var/list/visuals = ..()
+	if(length(visuals))
+		var/obj/effect/queen_weed_field/field = fields[1]
+		var/obj/effect/xenomorph/xeno_telegraph/weed_ripple/outline = new(null, field.telegraph)
+		outline.show_outline(center, visuals)
+	return visuals
 
 /datum/action/xeno_action/activable/queen_weed_ability/closing_bloom
 	macro_path = /datum/action/xeno_action/verb/verb_closing_bloom

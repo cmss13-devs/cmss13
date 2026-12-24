@@ -613,8 +613,7 @@ GLOBAL_LIST_INIT(markup_tags, list("/" = list("<i>", "</i>"),
 		"\[00:36\] Mark(?) says, \"If you're a Falling Falcon... Do like birds do, and <i>flock off.</i>\"",
 		"\[00:41\] Mark(?) says, \"That concludes your orientation.\"",
 		"\[00:42\] Mark(?) says, \"Go make your ears bleed 'n your OMO cry.\"",
-		//total of 22 messages
-	)
+	) //total of 23 messages
 
 	//You typically want speaking messages spaced out by at least 30-50 ticks (3-5 seconds),
 	//but if you want to surprise the player with a hectic situation, try combining multiple messages in 10-20 tick spans.

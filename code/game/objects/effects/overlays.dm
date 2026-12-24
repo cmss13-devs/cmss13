@@ -3,6 +3,65 @@
 	unacidable = TRUE
 	var/i_attached //Added for possible image attachments to objects. For hallucinations and the like.
 
+#define BUSY_RING_STEPS 20
+
+/obj/effect/overlay/busy_ring
+	icon = 'icons/mob/do_afters.dmi'
+	icon_state = "busy_generic"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	layer = FLY_LAYER
+	plane = ABOVE_GAME_PLANE
+
+/obj/effect/overlay/busy_ring/Initialize(mapload, image/indicator, duration, datum/maintained_by)
+	. = ..()
+	if(!indicator)
+		return INITIALIZE_HINT_QDEL
+
+	pixel_y = indicator.pixel_y
+	if(maintained_by)
+		icon = indicator.icon
+		icon_state = indicator.icon_state
+		RegisterSignal(maintained_by, COMSIG_PARENT_QDELETING, PROC_REF(end_maintenance))
+		return .
+
+	var/static/list/animated_rings = list()
+	if(!animated_rings[indicator.icon_state])
+		animated_rings[indicator.icon_state] = mutable_appearance(indicator.icon, indicator.icon_state)
+	underlays += animated_rings[indicator.icon_state]
+
+	var/static/icon/cover
+	if(!cover)
+		cover = build_progress_cover()
+	icon = cover
+	icon_state = "0"
+
+	var/step_time = duration / BUSY_RING_STEPS
+	animate(src, time = step_time * 0.5)
+	for(var/step in 1 to BUSY_RING_STEPS)
+		animate(icon_state = "[step]", time = 0)
+		animate(time = step == BUSY_RING_STEPS ? step_time * 0.5 : step_time)
+
+/obj/effect/overlay/busy_ring/proc/end_maintenance()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/obj/effect/overlay/busy_ring/proc/build_progress_cover()
+	// Fills clockwise
+	var/list/pixel_columns = list(17, 18, 19, 20, 20, 20, 20, 19, 18, 17, 16, 15, 14, 13, 13, 13, 13, 14, 15, 16)
+	var/list/pixel_rows = list(22, 22, 21, 20, 19, 18, 17, 16, 15, 15, 15, 15, 16, 17, 18, 19, 20, 21, 22, 22)
+	var/icon/frame = icon('icons/effects/effects.dmi', "nothing")
+	for(var/index in 1 to BUSY_RING_STEPS)
+		frame.DrawBox("#48485c", pixel_columns[index], pixel_rows[index])
+
+	var/icon/progress = icon()
+	progress.Insert(frame, icon_state = "0")
+	for(var/index in 1 to BUSY_RING_STEPS)
+		frame.DrawBox(null, pixel_columns[index], pixel_rows[index])
+		progress.Insert(frame, icon_state = "[index]")
+	return progress
+
+#undef BUSY_RING_STEPS
+
 /obj/effect/overlay/palmtree_r
 	name = "Palm tree"
 	icon = 'icons/turf/beach2.dmi'
@@ -253,6 +312,11 @@
 	effect_duration = 600
 	var/obj/item/device/binoculars/range/designator/source_binoc
 
+/obj/effect/overlay/temp/laser_coordinate/Initialize(mapload, squad_name, mob/living/user)
+	. = ..()
+	if(user)
+		show_busy_indicator(user, BUSY_ICON_GENERIC, maintained_by = src)
+
 /obj/effect/overlay/temp/laser_coordinate/Destroy()
 	if(source_binoc)
 		source_binoc.laser_cooldown = world.time + source_binoc.cooldown_duration
@@ -276,6 +340,8 @@
 /obj/effect/overlay/temp/laser_target/New(loc, squad_name, _user, tracking_id)
 	..()
 	user = _user
+	if(user)
+		show_busy_indicator(user, BUSY_ICON_GENERIC, maintained_by = src)
 	if(squad_name)
 		name = "[squad_name] laser"
 	if(user && user.faction && GLOB.cas_groups[user.faction])
@@ -442,6 +508,41 @@
 	pixel_y = 4000
 	animate(src, pixel_y = 0, time = 0.8 SECONDS)
 	animate(icon_state = null, icon = null, time = 0.2 SECONDS)
+
+/// Falling projectile animation for Laser Battery
+/obj/effect/overlay/temp/cas_laser_impact
+	name = "cas laser impact animation"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	effect_duration = 0.3 SECONDS
+	light_system = MOVABLE_LIGHT
+	light_range = 1.5
+	light_power = 0.5
+	light_color = LIGHT_COLOR_FIRE
+	light_on = TRUE
+
+/obj/effect/overlay/temp/cas_laser_impact/Initialize(mapload)
+	. = ..()
+	var/segment_scale = 2
+	var/turf/beam_turf = get_turf(src)
+	for(var/segment in 1 to (12 / segment_scale))
+		if(!beam_turf)
+			break
+		new /obj/effect/overlay/temp/cas_laser_beam_segment(beam_turf, segment_scale)
+		beam_turf = locate(beam_turf.x, beam_turf.y + segment_scale, beam_turf.z)
+
+/// Keeps the beam unbroken across mltiple tiles
+/obj/effect/overlay/temp/cas_laser_beam_segment
+	name = "cas laser beam"
+	icon = 'icons/effects/beam.dmi'
+	icon_state = "solar_beam"
+	effect_duration = 0.3 SECONDS
+
+/obj/effect/overlay/temp/cas_laser_beam_segment/Initialize(mapload, segment_scale = 1)
+	. = ..()
+	apply_transform(matrix().Scale(segment_scale, segment_scale))
+	pixel_y = world.icon_size * segment_scale * 0.5
+	animate(src, alpha = 255, time = 0.1 SECONDS)
+	animate(alpha = 0, time = 0.2 SECONDS)
 
 /// Falling projectile animation for cluster bombs.
 /obj/effect/overlay/temp/cas_cluster_impact

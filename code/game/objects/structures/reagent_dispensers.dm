@@ -245,28 +245,28 @@
 		. += SPAN_NOTICE("It seems to be reinforced with metal shielding.")
 /obj/structure/reagent_dispensers/tank/fuel/attack_hand()
 	if(rig)
-		usr.visible_message("[usr] begins to detach [rig] from \the [src].", "You begin to detach [rig] from \the [src]")
+		usr.visible_message("[usr] begins to detach [rig] from \the [src].", "You begin to detach [rig] from \the [src].")
 		if(do_after(usr, 20, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
-			usr.visible_message(SPAN_NOTICE("[usr] detaches [rig] from \the [src]."), SPAN_NOTICE("You detach [rig] from \the [src]"))
+			usr.visible_message(SPAN_NOTICE("[usr] detaches [rig] from \the [src]."), SPAN_NOTICE("You detach [rig] from \the [src]."))
 			rig.forceMove(get_turf(usr))
 			rig = null
 			update_icon()
 	else
 		. = ..()
-/obj/structure/reagent_dispensers/tank/fuel/attackby(obj/item/W as obj, mob/user as mob)
+/obj/structure/reagent_dispensers/tank/fuel/attackby(obj/item/attachable_object as obj, mob/user as mob)
 	src.add_fingerprint(user)
 
 	if(user.action_busy)
 		to_chat(user, SPAN_WARNING("You're already performing an action!"))
 		return
 
-	if(istype(W,/obj/item/device/assembly_holder))
+	if(istype(attachable_object,/obj/item/device/assembly_holder))
 
 		if(rig)
 			to_chat(user, SPAN_DANGER("There is another device in the way."))
 			return ..()
 
-		user.visible_message("[user] begins rigging [W] to \the [src].", "You begin rigging [W] to \the [src]")
+		user.visible_message("[user] begins rigging [attachable_object] to \the [src].", "You begin rigging [attachable_object] to \the [src].")
 
 		if(!do_after(user, 20, INTERRUPT_ALL, BUSY_ICON_HOSTILE, src, INTERRUPT_ALL))
 			return
@@ -275,41 +275,41 @@
 			to_chat(user, SPAN_DANGER("There is another device in the way."))
 			return ..()
 
-		user.visible_message(SPAN_NOTICE("[user] rigs [W] to \the [src]."), SPAN_NOTICE("You rig [W] to \the [src]"))
+		user.visible_message(SPAN_NOTICE("[user] rigs [attachable_object] to \the [src]."), SPAN_NOTICE("You rig [attachable_object] to \the [src]."))
 
-		var/obj/item/device/assembly_holder/H = W
-		if (istype(H.a_left,/obj/item/device/assembly/igniter) || istype(H.a_right,/obj/item/device/assembly/igniter))
+		var/obj/item/device/assembly_holder/holder = attachable_object
+		if (istype(holder.a_left,/obj/item/device/assembly/igniter) || istype(holder.a_right,/obj/item/device/assembly/igniter))
 			msg_admin_niche("[key_name_admin(user)] rigged [name] at [loc.loc.name] ([loc.x],[loc.y],[loc.z]) for explosion. [ADMIN_JMP(loc)]")
 			log_game("[key_name(user)] rigged [name] at [loc.loc.name] ([loc.x],[loc.y],[loc.z]) for explosion.")
 
-		rig = W
-		user.drop_inv_item_to_loc(W, src)
+		rig = attachable_object
+		user.drop_inv_item_to_loc(attachable_object, src)
 
 		update_icon()
 
-	else if(istype(W,/obj/item/stack/sheet/plasteel))
-		var/obj/item/stack/sheet/plasteel/M = W
-		if(M.get_amount() < STACK_10)
-			to_chat(user, SPAN_WARNING("You don't have enough of [M] to reinforce [src]."))
+	else if(istype(attachable_object,/obj/item/stack/sheet/plasteel))
+		var/obj/item/stack/sheet/plasteel/sheet = attachable_object
+		if(sheet.get_amount() < STACK_10)
+			to_chat(user, SPAN_WARNING("You don't have enough of [sheet] to reinforce [src]."))
 			return
 
-		user.visible_message(SPAN_NOTICE("[user] begins reinforcing the exterior of [src] with [M]."),
-		SPAN_NOTICE("You begin reinforcing [src] with [M]."))
+		user.visible_message(SPAN_NOTICE("[user] begins reinforcing the exterior of [src] with [sheet]."),
+		SPAN_NOTICE("You begin reinforcing [src] with [sheet]."))
 
 		if(!do_after(user, 3 SECONDS, INTERRUPT_ALL, BUSY_ICON_BUILD, src, INTERRUPT_ALL) || reinforced)
 			return
 
-		if(!M.use(STACK_10))
-			to_chat(user, SPAN_WARNING("You don't have enough of [M] to reinforce [src]."))
+		if(!sheet.use(STACK_10))
+			to_chat(user, SPAN_WARNING("You don't have enough of [sheet] to reinforce [src]."))
 			return
 
-		user.visible_message(SPAN_NOTICE("[user] reinforces the exterior of [src] with [M]."),
-		SPAN_NOTICE("You reinforce [src] with [M]."))
+		user.visible_message(SPAN_NOTICE("[user] reinforces the exterior of [src] with [sheet]."),
+		SPAN_NOTICE("You reinforce [src] with [sheet]."))
 
 		reinforced = TRUE
 		update_icon()
 
-	else if(HAS_TRAIT(W, TRAIT_TOOL_CROWBAR))
+	else if(HAS_TRAIT(attachable_object, TRAIT_TOOL_CROWBAR))
 
 		user.visible_message(SPAN_DANGER("[user] begins to remove the shielding from [src]."),
 		SPAN_NOTICE("You begin to remove the shielding from [src]."))

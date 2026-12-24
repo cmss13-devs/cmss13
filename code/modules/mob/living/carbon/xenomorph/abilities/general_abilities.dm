@@ -270,6 +270,17 @@ XENO_ABILITY_STATS(activable_corrosive_acid, datum/action/xeno_action/activable/
 	/// Takeoff tile for this launch only.
 	var/turf/pounce_origin
 
+/datum/action/xeno_action/activable/pounce/New()
+	. = ..()
+	initialize_pounce_pass_flags()
+	pounce_callbacks = list()
+	pounce_callbacks[/mob] = DYNAMIC(/mob/living/carbon/xenomorph/proc/pounced_mob_wrapper)
+	pounce_callbacks[/obj] = DYNAMIC(/mob/living/carbon/xenomorph/proc/pounced_obj_wrapper)
+	pounce_callbacks[/turf] = DYNAMIC(/mob/living/carbon/xenomorph/proc/pounced_turf_wrapper)
+
+/datum/action/xeno_action/activable/pounce/proc/initialize_pounce_pass_flags()
+	pounce_pass_flags = PASS_OVER_THROW_MOB
+
 /datum/action/xeno_action/activable/pounce/proc/impact_duration(duration)
 	return xeno_impact_duration(duration, is_below_launch(pounce_origin, get_turf(owner)))
 
@@ -285,17 +296,6 @@ XENO_ABILITY_STATS(activable_corrosive_acid, datum/action/xeno_action/activable/
 	target.KnockDown(stun_duration)
 	target.Stun(stun_duration)
 	return stun_duration
-
-/datum/action/xeno_action/activable/pounce/New()
-	. = ..()
-	initialize_pounce_pass_flags()
-	pounce_callbacks = list()
-	pounce_callbacks[/mob] = DYNAMIC(/mob/living/carbon/xenomorph/proc/pounced_mob_wrapper)
-	pounce_callbacks[/obj] = DYNAMIC(/mob/living/carbon/xenomorph/proc/pounced_obj_wrapper)
-	pounce_callbacks[/turf] = DYNAMIC(/mob/living/carbon/xenomorph/proc/pounced_turf_wrapper)
-
-/datum/action/xeno_action/activable/pounce/proc/initialize_pounce_pass_flags()
-	pounce_pass_flags = PASS_OVER_THROW_MOB
 
 /**
  * Any additional effects to apply to the target

@@ -248,14 +248,14 @@
 	handle_xeno_macro(src, action_name)
 
 /datum/action/xeno_action/onclick/blight_wave/overmind
-	xeno_cooldown = 120 SECONDS
-	plasma_cost = 400
-
-/datum/action/xeno_action/onclick/blight_wave/archon
 	xeno_cooldown = 180 SECONDS
 	plasma_cost = 400
 	smoke_radius = 4
 	status_radius = 5
+
+/datum/action/xeno_action/onclick/blight_wave/archon
+	xeno_cooldown = 120 SECONDS
+	plasma_cost = 400
 
 /datum/action/xeno_action/onclick/blight_wave/overmind/can_use_action(silent = FALSE, override_flags)
 	if(owner?.status_flags & INCORPOREAL)

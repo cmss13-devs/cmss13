@@ -146,6 +146,7 @@ XENO_ABILITY_STATS(onclick_reflective_shield, datum/action/xeno_action/onclick/r
 	ability_stats_type = /datum/xeno_ability_stats/bludgeon
 	ability_description = "Bludgeon an enemy to damage and slow them."
 	name = "Bludgeon"
+	icon_file = 'icons/mob/hud/actions_bruiser.dmi'
 	action_icon_state = "bludgeon"
 	macro_path = /datum/action/xeno_action/verb/verb_bludgeon
 	action_type = XENO_ACTION_CLICK
@@ -169,6 +170,7 @@ XENO_ABILITY_STATS(bludgeon, datum/action/xeno_action/activable/bludgeon)
 	ability_stats_type = /datum/xeno_ability_stats/bash
 	ability_description = "Bash away an enemy while dealing significant damage."
 	name = "Bash"
+	icon_file = 'icons/mob/hud/actions_bruiser.dmi'
 	action_icon_state = "bash"
 	macro_path = /datum/action/xeno_action/verb/verb_bash
 	action_type = XENO_ACTION_CLICK
@@ -195,6 +197,7 @@ XENO_ABILITY_STATS(bash, datum/action/xeno_action/activable/fling/bash)
 	ability_stats_type = /datum/xeno_ability_stats/blitz
 	ability_description = "Repeatedly chain-dash into enemies up to three times. Refresh other cooldowns upon reaching the limit."
 	name = "Blitz"
+	icon_file = 'icons/mob/hud/actions_bruiser.dmi'
 	action_icon_state = "blitz1"
 	macro_path = /datum/action/xeno_action/verb/verb_blitz
 	action_type = XENO_ACTION_CLICK
@@ -225,6 +228,7 @@ XENO_ABILITY_STATS(blitz, datum/action/xeno_action/activable/pounce/blitz)
 	ability_stats_type = /datum/xeno_ability_stats/brutalize
 	ability_description = "Focus your hatred into one target, raising it into the air and slamming it into the ground, dealing massive damage."
 	name = "Brutalize"
+	icon_file = 'icons/mob/hud/actions_bruiser.dmi'
 	action_icon_state = "brutalize"
 	macro_path = /datum/action/xeno_action/verb/verb_brutalize
 	action_type = XENO_ACTION_CLICK

@@ -1064,7 +1064,7 @@
 	)
 	can_hold_skill_only = TRUE
 	bypass_w_limit = list(
-		/obj/item/tool/shovel/etool,
+		/obj/item/tool/shovel/etool/folded,
 		/obj/item/device/lightreplacer,
 	)
 	storage_slots = 12

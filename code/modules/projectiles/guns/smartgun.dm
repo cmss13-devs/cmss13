@@ -15,6 +15,9 @@
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/smartguns_righthand.dmi',
 	)
 	mouse_pointer = 'icons/effects/mouse_pointer/smartgun_mouse/smartgun_base.dmi'
+	var/mouse_pointer_ap = 'icons/effects/mouse_pointer/smartgun_mouse/smartgun_base_ap.dmi'
+	var/mouse_pointer_front = 'icons/effects/mouse_pointer/smartgun_mouse/smartgun_front.dmi'
+	var/mouse_pointer_front_ap = 'icons/effects/mouse_pointer/smartgun_mouse/smartgun_front_ap.dmi'
 
 	fire_sound = "gun_smartgun"
 	fire_rattle = "gun_smartgun_rattle"
@@ -511,14 +514,15 @@
 	if(can_change_ammo)
 		toggle_ammo_type(usr)
 
-/obj/item/weapon/gun/smartgun/proc/toggle_ammo_type(mob/user)
+/obj/item/weapon/gun/smartgun/proc/toggle_ammo_type(mob/user, silent = FALSE)
 	secondary_toggled = !secondary_toggled
-	to_chat(user, SPAN_NOTICE("[icon2html(src, user)] You will now fire [secondary_toggled ? SPAN_GREEN("armor piercing rounds") : SPAN_ORANGE("highly precise rounds")]."))
-	balloon_alert(user, "firing [secondary_toggled ? "armor piercing" : "highly precise"]", text_color = (secondary_toggled ? COLOR_GREEN : COLOR_RED))
-	playsound(loc,'sound/machines/click.ogg', 25, 1)
+	if(!silent)
+		to_chat(user, SPAN_NOTICE("[icon2html(src, user)] You will now fire [secondary_toggled ? SPAN_GREEN("armor piercing rounds") : SPAN_ORANGE("highly precise rounds")]."))
+		balloon_alert(user, "firing [secondary_toggled ? "armor piercing" : "highly precise"]", text_color = (secondary_toggled ? COLOR_GREEN : COLOR_RED))
+		playsound(loc, 'sound/machines/click.ogg', 25, 1)
 	ammo = secondary_toggled ? ammo_secondary : ammo_primary
-	var/datum/action/item_action/smartgun/toggle_ammo_type/TAT = locate(/datum/action/item_action/smartgun/toggle_ammo_type) in actions
-	TAT.update_icon()
+	var/datum/action/item_action/smartgun/toggle_ammo_type/ammo_action = locate() in actions
+	ammo_action.update_icon()
 	if(user)
 		set_mouse_pointer(user)
 
@@ -531,8 +535,8 @@
 	to_chat(user, SPAN_NOTICE("[icon2html(src, user)] You [iff_enabled ? SPAN_GREEN("enable") : SPAN_ORANGE("disable")] the Identification Friend or Foe system."))
 	balloon_alert(user, "[iff_enabled ? "enabled" : "disabled"] IFF")
 	playsound(loc, 'sound/machines/click.ogg', 25, 1)
-	ammo = ammo_primary
-	secondary_toggled = FALSE
+	if(secondary_toggled)
+		toggle_ammo_type(user, silent = TRUE)
 	if(iff_enabled)
 		add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
 		MD.iff_signal = gun_faction
@@ -547,31 +551,11 @@
 	set_gun_config_values()
 
 /obj/item/weapon/gun/smartgun/proc/set_mouse_pointer(mob/user)
-	if(user.client)
-		if(!frontline_enabled && !secondary_toggled)
-			mouse_pointer = initial(mouse_pointer)
-			if(flags_item & WIELDED)
-				return update_mouse_pointer(user, TRUE)
-			else
-				return update_mouse_pointer(user, FALSE)
-		if(!frontline_enabled && secondary_toggled)
-			mouse_pointer = 'icons/effects/mouse_pointer/smartgun_mouse/smartgun_base_ap.dmi'
-			if(flags_item & WIELDED)
-				return update_mouse_pointer(user, TRUE)
-			else
-				return update_mouse_pointer(user, FALSE)
-		if(frontline_enabled && !secondary_toggled)
-			mouse_pointer = 'icons/effects/mouse_pointer/smartgun_mouse/smartgun_front.dmi'
-			if(flags_item & WIELDED)
-				return update_mouse_pointer(user, TRUE)
-			else
-				return update_mouse_pointer(user, FALSE)
-		if(frontline_enabled && secondary_toggled)
-			mouse_pointer = 'icons/effects/mouse_pointer/smartgun_mouse/smartgun_front_ap.dmi'
-			if(flags_item & WIELDED)
-				return update_mouse_pointer(user, TRUE)
-			else
-				return update_mouse_pointer(user, FALSE)
+	if(frontline_enabled)
+		mouse_pointer = secondary_toggled ? mouse_pointer_front_ap : mouse_pointer_front
+	else
+		mouse_pointer = secondary_toggled ? mouse_pointer_ap : initial(mouse_pointer)
+	update_mouse_pointer(user, flags_item & WIELDED)
 
 /obj/item/weapon/gun/smartgun/Fire(atom/target, mob/living/user, params, reflex = 0, dual_wield)
 	aim_assist_retargeted = FALSE
@@ -1149,6 +1133,9 @@
 	fire_rattle = null
 	current_mag = /obj/item/ammo_magazine/smartgun/upp
 	mouse_pointer = 'icons/effects/mouse_pointer/upp_smartgun_mouse.dmi'
+	mouse_pointer_ap = 'icons/effects/mouse_pointer/smartgun_mouse/upp_base_ap.dmi'
+	mouse_pointer_front = 'icons/effects/mouse_pointer/smartgun_mouse/upp_front.dmi'
+	mouse_pointer_front_ap = 'icons/effects/mouse_pointer/smartgun_mouse/upp_front_ap.dmi'
 	gun_faction = FACTION_UPP
 	required_specialist_skill = SKILL_SPEC_UPP
 
@@ -1173,6 +1160,9 @@
 	fire_rattle = /obj/item/weapon/gun/smartgun/upp::fire_rattle
 	current_mag = /obj/item/weapon/gun/smartgun/upp::current_mag
 	mouse_pointer = /obj/item/weapon/gun/smartgun/upp::mouse_pointer
+	mouse_pointer_ap = /obj/item/weapon/gun/smartgun/upp::mouse_pointer_ap
+	mouse_pointer_front = /obj/item/weapon/gun/smartgun/upp::mouse_pointer_front
+	mouse_pointer_front_ap = /obj/item/weapon/gun/smartgun/upp::mouse_pointer_front_ap
 	gun_faction = FACTION_UPP
 	random_cosmetic_chance = 0
 

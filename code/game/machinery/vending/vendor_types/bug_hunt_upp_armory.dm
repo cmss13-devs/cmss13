@@ -74,7 +74,7 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 		/obj/item/weapon/gun/rifle/m41a = /obj/item/weapon/gun/rifle/type71,
 		/obj/item/weapon/gun/rifle/m4ra = /obj/item/weapon/gun/rifle/ag80,
 		/obj/item/weapon/gun/smg/m39 = /obj/item/weapon/gun/smg/bizon/upp,
-		/obj/item/weapon/gun/shotgun/pump/m37a = /obj/item/weapon/gun/shotgun/pump/type23,
+		/obj/item/weapon/gun/shotgun/pump/m37a = /obj/item/weapon/gun/shotgun/pump/ks29,
 		/obj/item/weapon/gun/pistol/m10 = /obj/item/weapon/gun/pistol/np92,
 		/obj/item/weapon/gun/pistol/m1911/socom = /obj/item/weapon/gun/pistol/np92,
 		/obj/item/weapon/gun/pistol/mod88 = /obj/item/weapon/gun/pistol/np92/suppressed,
@@ -247,6 +247,8 @@ GLOBAL_LIST_INIT(bug_hunt_upp_shared_items, list(
 				if(product[1] == "RESTRICTED FIREARM AMMUNITION")
 					products.Insert(products.Find(product) + 1, list(
 						list("HJRA-12 High-Explosive Rocket", floor(scale * 3), /obj/item/ammo_magazine/rocket/upp, VENDOR_ITEM_REGULAR),
+						list("HJRA-12 AP Rocket", floor(scale), /obj/item/ammo_magazine/rocket/upp/at, VENDOR_ITEM_REGULAR),
+						list("HJRA-12 WP Rocket", floor(scale), /obj/item/ammo_magazine/rocket/upp/wp, VENDOR_ITEM_REGULAR),
 						list("GSh-7.62 Drum", floor(scale * 8), /obj/item/ammo_magazine/minigun, VENDOR_ITEM_REGULAR),
 					))
 			if(/obj/item/ammo_magazine/rifle/lmg, /obj/item/ammo_magazine/flamer_tank)

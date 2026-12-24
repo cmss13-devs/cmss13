@@ -624,6 +624,10 @@
 	icon_state = "type64_u"
 	item_state = "type64"
 
+/obj/item/weapon/gun/smg/bizon/upp/set_gun_config_values()
+	..()
+	damage_mult = BASE_BULLET_DAMAGE_MULT - BULLET_DAMAGE_MULT_TIER_2
+
 //-------------------------------------------------------
 //GENERIC UZI //Based on the uzi submachinegun, of course.
 

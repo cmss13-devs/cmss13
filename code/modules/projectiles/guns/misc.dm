@@ -277,7 +277,10 @@
 	required_specialist_skill = SKILL_SPEC_SMARTGUN
 	attachable_allowed = list()
 	starting_attachment_types = null
-	actions_types = list(/datum/action/item_action/toggle_iff)
+	actions_types = list(/datum/action/item_action/toggle_iff/para)
+
+/datum/action/item_action/toggle_iff/para
+	toggle_delay = 1 SECONDS
 
 /obj/item/weapon/gun/pkp/para/Initialize(mapload, spawn_empty)
 	. = ..()
@@ -362,15 +365,30 @@
 		update_icon()
 		return TRUE
 
+/obj/item/weapon/gun/pkp/proc/check_feed_cover(mob/user)
+	if(cover_open)
+		return TRUE
+	if(user)
+		balloon_alert(user, "alt-click to open feed cover")
+	return FALSE
+
+/obj/item/weapon/gun/pkp/MouseDrop_T(atom/dropping, mob/living/carbon/human/user)
+	if(istype(dropping, /obj/item/ammo_magazine/pkp) && !check_feed_cover(user))
+		return
+	return ..()
+
+/obj/item/weapon/gun/pkp/reload(mob/user, obj/item/ammo_magazine/magazine)
+	if(user && !check_feed_cover(user))
+		return
+	return ..()
+
 /obj/item/weapon/gun/pkp/replace_magazine(mob/user, obj/item/ammo_magazine/magazine)
-	if(!cover_open)
-		to_chat(user, SPAN_WARNING("[src]'s feed cover is closed! You can't put a new belt in! <b>(alt-click to open it)</b>"))
+	if(!check_feed_cover(user))
 		return
 	return ..()
 
 /obj/item/weapon/gun/pkp/unload(mob/user, reload_override, drop_override, loc_override)
-	if(!cover_open)
-		to_chat(user, SPAN_WARNING("[src]'s feed cover is closed! You can't take out the belt! <b>(alt-click to open it)</b>"))
+	if(!check_feed_cover(user))
 		return
 	return ..()
 

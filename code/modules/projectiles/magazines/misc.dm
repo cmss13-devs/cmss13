@@ -49,6 +49,8 @@
 	name = "QYJ-72 ammo box (12x28mm holo-target)"
 	desc = "A 250-round box of holo-targeting ammunition for the QYJ-72."
 	default_ammo = /datum/ammo/bullet/rifle/holo_target
+	ammo_band_icon = "+qjy72_tip"
+	ammo_band_icon_empty = "empty"
 	ammo_band_color = AMMO_BAND_COLOR_HOLOTARGETING
 
 //rocket launchers

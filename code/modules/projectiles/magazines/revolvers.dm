@@ -75,7 +75,7 @@
 
 /obj/item/ammo_magazine/revolver/upp/shrapnel
 	name = "\improper ZHNK-72 shrapnel-shot speed loader (9x36mm)"
-	desc = "This speedloader contains seven 'shrapnel-shot' bullets, cheap recycled casings picked up off the ground and refilled with gunpowder and random scrap metal. They're brutally effective against unarmored opponents, and quite effective at finding weak-points and open spots against armored ones."
+	desc = "This speedloader contains seven 'shrapnel-shot' bullets, cheap recycled casings picked up off the ground and refilled with gunpowder and random scrap metal. They're brutally effective against unarmored opponents."
 	default_ammo = /datum/ammo/bullet/revolver/upp/shrapnel
 	icon_state = "zhnk72loader_shrapnel"
 

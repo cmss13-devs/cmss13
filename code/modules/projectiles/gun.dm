@@ -2737,6 +2737,7 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 
 /datum/action/item_action/toggle_iff
 	listen_signal = COMSIG_KB_HUMAN_WEAPON_TOGGLE_IFF
+	var/toggle_delay = 0
 
 /datum/action/item_action/toggle_iff/New(obj/item/weapon/gun/gun)
 	gun.add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
@@ -2751,6 +2752,13 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 	var/obj/item/weapon/gun/gun = holder_item
 	if(user.is_mob_incapacitated() || !isturf(user.loc) || user.get_active_hand() != gun || (gun.flags_gun_features & GUN_BURST_FIRING))
 		return
+
+	if(toggle_delay)
+		if(user.action_busy || gun.fa_firing)
+			return
+		var/last_shot = gun.last_fired
+		if(!do_after(user, toggle_delay, INTERRUPT_ALL, BUSY_ICON_FRIENDLY, gun) || gun.last_fired != last_shot)
+			return
 
 	var/iff_enabled = !LAZYISIN(gun.traits_to_give, "iff")
 	if(iff_enabled)

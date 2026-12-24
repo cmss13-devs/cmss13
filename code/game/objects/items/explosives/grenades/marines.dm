@@ -260,8 +260,9 @@
 	desc = "A UPP 40mm high-explosive launcher round. It detonates on impact, scattering fragments around the blast."
 	icon_state = "grenade_40mm_upp"
 	dangerous = FALSE
-	explosion_power = 70
-	shrapnel_count = 8
+	explosion_power = 110
+	explosion_falloff = 30
+	shrapnel_count = 12
 	shrapnel_type = /datum/ammo/bullet/shrapnel/light
 	falloff_mode = EXPLOSION_FALLOFF_SHAPE_EXPONENTIAL_HALF
 
@@ -293,6 +294,7 @@
 	desc = "A UPP 40mm canister round for close quarters. It sprays a cone of low-velocity shot forward on impact."
 	icon_state = "grenade_40mm_upp_buckshot"
 	item_state = "grenade_hefa"
+	dangerous = FALSE
 	shrapnel_count = 8
 	shrapnel_type = /datum/ammo/bullet/shrapnel/canister
 	direct_hit_shrapnel = 6

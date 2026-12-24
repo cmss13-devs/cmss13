@@ -59,8 +59,11 @@
 		return "Before you play a role, you can use OOC > Respawn once to return to the lobby immediately."
 	if(!SSticker?.mode && GLOB.master_mode == GAMEMODE_BUG_HUNT)
 		return "You have already used your immediate return to the lobby this round."
-	if(SSticker?.mode?.respawn_delay && !has_used_human_respawn())
-		return "You will have to wait [DisplayTimeText(SSticker.mode.respawn_delay)] before you can return to the lobby."
+	if(SSticker?.mode?.respawn_delay)
+		if(check_client_rights(client, R_ADMIN, show_msg = FALSE))
+			return "Your admin permissions let you return to the lobby immediately using OOC > Respawn."
+		if(!has_used_human_respawn())
+			return "You will have to wait [DisplayTimeText(SSticker.mode.respawn_delay)] before you can return to the lobby."
 	return "When you observe, you will not be able to join as marine."
 
 /mob/new_player/ui_data(mob/user)

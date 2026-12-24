@@ -1038,7 +1038,7 @@ note dizziness decrements automatically in the mob's Life() proc.
 
 	if(stat != DEAD || isnewplayer(src) || (!SSticker.mode?.respawn_delay && !can_return_from_observing()))
 		return
-	if(has_used_human_respawn())
+	if(is_human_respawn_blocked())
 		. += "Human respawn: Used"
 		return
 	var/time_left = get_respawn_time_left()

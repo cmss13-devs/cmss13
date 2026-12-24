@@ -131,6 +131,9 @@
 	var/datum/player_details/player = GLOB.player_details[persistent_ckey]
 	return player?.human_spawns > 1
 
+/mob/proc/is_human_respawn_blocked()
+	return has_used_human_respawn() && !check_client_rights(client, R_ADMIN, show_msg = FALSE)
+
 /mob/proc/can_return_from_observing()
 	if(!isnewplayer(src) && !started_as_observer)
 		return FALSE
@@ -153,7 +156,7 @@
 	if(stat != DEAD || isnewplayer(src))
 		to_chat(src, SPAN_NOTICE("You must be dead to respawn."))
 		return FALSE
-	if(has_used_human_respawn())
+	if(is_human_respawn_blocked())
 		to_chat(src, SPAN_NOTICE("You've already used your one human respawn this round."))
 		return FALSE
 
@@ -176,7 +179,10 @@
 	if(!can_respawn())
 		return
 
-	if(tgui_alert(src, "Are you sure you want to respawn?", "Respawn", list("Yes", "No")) != "Yes")
+	var/prompt = "Are you sure you want to respawn?"
+	if(has_used_human_respawn())
+		prompt = "You've already used your human respawn. This is an unsanctioned admin respawn. Continue?"
+	if(tgui_alert(src, prompt, "Respawn", list("Yes", "No")) != "Yes")
 		return
 	if(!client || !can_respawn())
 		return

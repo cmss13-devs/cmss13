@@ -1337,7 +1337,7 @@
 	name = "magazine box (QYJ-72)"
 	icon_state = "base_m41ae2"
 	overlay_ammo_type = "_reg_heavy"
-	overlay_gun_type = null
+	overlay_gun_type = "_qyj72"
 	overlay_content = "_m41ae2"
 	magazine_type = /obj/item/ammo_magazine/pkp
 	num_of_magazines = 8

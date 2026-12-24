@@ -105,7 +105,7 @@
 	name = "\improper UPP shotgun scabbard"
 	desc = "A back-mounted scabbard fitted for the Type 23 and KS-29 shotguns."
 	max_w_class = SIZE_MASSIVE
-	can_hold = list(/obj/item/weapon/gun/shotgun/type23, /obj/item/weapon/gun/shotgun/pump/type23)
+	can_hold = list(/obj/item/weapon/gun/shotgun/type23, /obj/item/weapon/gun/shotgun/pump/ks29)
 
 /obj/item/storage/large_holster/machete
 	name = "\improper H5 pattern M2132 machete scabbard"

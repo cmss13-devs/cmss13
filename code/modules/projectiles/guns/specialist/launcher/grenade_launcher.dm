@@ -348,7 +348,8 @@
 	if(!..())
 		return FALSE
 	if(!cocked)
-		to_chat(user, SPAN_WARNING("Use Unique Action to pump [src] first."))
+		balloon_alert(user, "pump with Unique Action")
+		click_empty(user)
 		return FALSE
 	return TRUE
 

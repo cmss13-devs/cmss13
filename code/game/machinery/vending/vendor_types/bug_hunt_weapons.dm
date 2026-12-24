@@ -45,6 +45,21 @@
 	desc = "A public requisitions rack dispensing ammunition for the reconnaissance platoon."
 	req_access = list()
 	vend_y_offset = -1
+	var/list/sapper_products
+
+/obj/structure/machinery/cm_vending/sorted/cargo_ammo/bug_hunt/populate_product_list_and_boxes(scale)
+	..()
+	if(!upp_platoon_catalog)
+		return
+	sapper_products = listed_products.Copy()
+	for(var/list/product as anything in listed_products)
+		if(product[3] == /obj/item/ammo_magazine/rocket/upp/at || product[3] == /obj/item/ammo_magazine/rocket/upp/wp)
+			sapper_products -= list(product)
+
+/obj/structure/machinery/cm_vending/sorted/cargo_ammo/bug_hunt/get_listed_products(mob/user)
+	if(sapper_products && user?.job == JOB_SQUAD_ENGI)
+		return sapper_products
+	return ..()
 
 /obj/structure/machinery/cm_vending/sorted/cargo_ammo/bug_hunt/populate_product_list(scale)
 	..()

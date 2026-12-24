@@ -492,6 +492,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	field_type = /obj/effect/queen_weed_field/weed_ripple
 	patch_radius = 2
 	hive_patch_radius = 3
+	target_warning = "select a weeded floor"
 
 XENO_ABILITY_STATS(queen_weeds/weed_ripple, datum/action/xeno_action/activable/queen_weed_ability/weed_ripple)
 	return list(

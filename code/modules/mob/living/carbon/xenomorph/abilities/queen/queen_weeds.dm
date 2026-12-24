@@ -268,9 +268,13 @@
 		qdel(src)
 		return
 	..()
-	lattice = new(loc, queen)
-	flick("ClosingBloomConstruct", lattice)
-	lattice.health = is_hive() ? hive_lattice_health : lattice_health
+	if(is_hive())
+		lattice = new /obj/effect/alien/resin/closing_bloom/thick(loc, queen)
+		lattice.health = hive_lattice_health
+	else
+		lattice = new(loc, queen)
+		lattice.health = lattice_health
+	flick("[lattice.icon_state]Construct", lattice)
 	RegisterSignal(lattice, COMSIG_PARENT_QDELETING, PROC_REF(on_lattice_destroyed))
 	alpha = 0
 
@@ -303,6 +307,9 @@
 	should_track_build = TRUE
 	var/list/proximity_turfs
 	var/list/xeno_view_overlays
+
+/obj/effect/alien/resin/closing_bloom/thick
+	icon_state = "ThickClosingBloom"
 
 // lattices are extremely weak to explosions, but do block thrown nades
 /obj/effect/alien/resin/closing_bloom/ex_act(severity)

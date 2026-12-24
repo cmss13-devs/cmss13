@@ -28,6 +28,8 @@
 	action_type = XENO_ACTION_CLICK
 	xeno_cooldown = 8 SECONDS
 	cooldown_message = "If we have the stores, we can heal one of our children again."
+	var/heal_radius = 4
+	var/telegraph_duration = 2 SECONDS
 
 /datum/action/xeno_action/onclick/screech
 	ability_stats_type = /datum/xeno_ability_stats/screech

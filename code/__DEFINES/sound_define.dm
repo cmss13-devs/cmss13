@@ -25,7 +25,6 @@
 #define SOUND_TERMINAL_BUTTON list('sound/machines/terminal_button01.ogg', 'sound/machines/terminal_button02.ogg', 'sound/machines/terminal_button03.ogg','sound/machines/terminal_button04.ogg', 'sound/machines/terminal_button05.ogg', 'sound/machines/terminal_button06.ogg', 'sound/machines/terminal_button07.ogg', 'sound/machines/terminal_button08.ogg')
 #define SOUND_KEYBOARD list('sound/machines/keyboard1.ogg', 'sound/machines/keyboard2.ogg','sound/machines/keyboard3.ogg')
 #define SOUND_KEYBOARD_ALT list('sound/machines/computer_typing4.ogg', 'sound/machines/computer_typing5.ogg', 'sound/machines/computer_typing6.ogg')
-// this ones unused
 #define SOUND_CLOTHINGRUSTLE list('sound/handling/clothingrustle1.ogg', 'sound/handling/clothingrustle2.ogg','sound/handling/clothingrustle3.ogg','sound/handling/clothingrustle4.ogg','sound/handling/clothingrustle5.ogg')
 #define SOUND_ARMOREQUIP list('sound/handling/armorequip_1.ogg','sound/handling/armorequip_2.ogg')
 #define SOUND_PRY list('sound/effects/pry1.ogg', 'sound/effects/pry2.ogg','sound/effects/pry3.ogg','sound/effects/pry4.ogg')
@@ -79,7 +78,7 @@
 #define SOUND_ACID_SPIT list('sound/voice/alien_spitacid.ogg','sound/voice/alien_spitacid2.ogg')
 #define SOUND_ACID_SIZZLE list('sound/effects/acid_sizzle1.ogg','sound/effects/acid_sizzle2.ogg','sound/effects/acid_sizzle3.ogg','sound/effects/acid_sizzle4.ogg')
 #define SOUND_ALIEN_DOORPRY list('sound/effects/alien_doorpry1.ogg','sound/effects/alien_doorpry2.ogg')
-#define SOUND_ACID_BOUNCE list('sound/bullets/acid_impact1.ogg')
+#define SOUND_ACID_IMPACT list('sound/bullets/acid_impact1.ogg')
 #define SOUND_ALIEN_CLAW_FLESH list('sound/weapons/alien_claw_flesh1.ogg','sound/weapons/alien_claw_flesh2.ogg','sound/weapons/alien_claw_flesh3.ogg','sound/weapons/alien_claw_flesh4.ogg','sound/weapons/alien_claw_flesh5.ogg','sound/weapons/alien_claw_flesh6.ogg')
 #define SOUND_ALIEN_CLAW_METAL list('sound/weapons/alien_claw_metal1.ogg','sound/weapons/alien_claw_metal2.ogg','sound/weapons/alien_claw_metal3.ogg')
 #define SOUND_ALIEN_BITE list('sound/weapons/alien_bite1.ogg','sound/weapons/alien_bite2.ogg')
@@ -92,15 +91,16 @@
 #define SOUND_ALIEN_RESIN_MOVE list('sound/effects/alien_resin_move1.ogg','sound/effects/alien_resin_move2.ogg')
 #define SOUND_ALIEN_TALK list('sound/voice/alien_talk.ogg','sound/voice/alien_talk2.ogg','sound/voice/alien_talk3.ogg')
 #define SOUND_LARVA_TALK list('sound/voice/larva_talk1.ogg','sound/voice/larva_talk2.ogg','sound/voice/larva_talk3.ogg','sound/voice/larva_talk4.ogg')
-#define SOUND_HISS_TALK list('sound/voice/hiss2.ogg','sound/voice/hiss3.ogg','sound/voice/hiss4.ogg')
+#define SOUND_HELLHOUND_TALK list('sound/voice/hiss2.ogg','sound/voice/hiss3.ogg','sound/voice/hiss4.ogg')
 #define SOUND_ALIEN_GROWL list('sound/voice/alien_growl1.ogg','sound/voice/alien_growl2.ogg','sound/voice/alien_growl3.ogg')
-#define SOUND_ALIEN_HISS list('sound/voice/alien_hiss1.ogg','sound/voice/alien_hiss2.ogg','sound/voice/alien_hiss3.ogg')
+#define SOUND_ALIEN_HISS list('sound/voice/alien_hiss1.ogg','sound/voice/alien_hiss2.ogg','sound/voice/alien_hiss3.ogg','sound/voice/hiss4.ogg', 'sound/voice/hiss5.ogg')
 #define SOUND_ALIEN_TAIL_SWIPE list('sound/effects/alien_tail_swipe1.ogg','sound/effects/alien_tail_swipe2.ogg','sound/effects/alien_tail_swipe3.ogg')
 #define SOUND_ALIEN_HELP list('sound/voice/alien_help1.ogg','sound/voice/alien_help2.ogg','sound/voice/alien_help3.ogg')
 #define SOUND_ALIEN_DROOL list('sound/voice/alien_drool1.ogg','sound/voice/alien_drool2.ogg')
 #define SOUND_ALIEN_ROAR list('sound/voice/alien_roar1.ogg','sound/voice/alien_roar2.ogg','sound/voice/alien_roar3.ogg','sound/voice/alien_roar4.ogg','sound/voice/alien_roar5.ogg','sound/voice/alien_roar6.ogg')
 #define SOUND_ALIEN_ROAR_LARVA list('sound/voice/alien_roar_larva1.ogg','sound/voice/alien_roar_larva2.ogg')
 #define SOUND_QUEEN list('sound/voice/alien_queen_command.ogg','sound/voice/alien_queen_command2.ogg','sound/voice/alien_queen_command3.ogg')
+#define SOUND_ALIEN_DISTANT_ROAR list('sound/voice/alien_distantroar_3.ogg', 'sound/voice/alien_echoroar_1.ogg', 'sound/voice/alien_echoroar_2.ogg', 'sound/voice/alien_echoroar_3.ogg',)
 
 // Human
 #define SOUND_MALE_SCREAM list('sound/voice/human_male_scream_1.ogg', 'sound/voice/human_male_scream_2.ogg', 'sound/voice/human_male_scream_3.ogg', 'sound/voice/human_male_scream_4.ogg', 'sound/voice/human_male_scream_6.ogg', SOUND_MALE_SCREAM_RARE)
@@ -153,6 +153,7 @@
 #define SOUND_BROKEN_VEHICLE list('sound/vehicles/broken_move1.ogg','sound/vehicles/broken_move2.ogg','sound/vehicles/broken_move3.ogg','sound/vehicles/broken_move4.ogg','sound/vehicles/broken_move5.ogg','sound/vehicles/broken_move6.ogg')
 #define SOUND_TIRE_SCREECH list('sound/vehicles/tire_screech1.ogg', 'sound/vehicles/tire_screech2.ogg','sound/vehicles/tire_screech3.ogg','sound/vehicles/tire_screech4.ogg')
 #define SOUND_WHEELLESS list('sound/vehicles/wheelless_move1.ogg', 'sound/vehicles/wheelless_move2.ogg','sound/vehicles/wheelless_move3.ogg')
+#define SOUND_HALLUCINATION list(SOUND_ALIEN_DISTANT_ROAR, 'sound/voice/xenos_roaring.ogg', 'sound/voice/alien_queen_breath1.ogg', 'sound/voice/4_xeno_roars.ogg', 'sound/misc/notice2.ogg', SOUND_BONEBREAK, SOUND_GUN_PULSE, SOUND_METALBANG, SOUND_PRY,SOUND_SHATTER)
 
 //items
 #define SOUND_MAP_FOLD list('sound/items/map_fold1.ogg', 'sound/items/map_fold2.ogg', 'sound/items/map_fold3.ogg', 'sound/items/map_fold4.ogg')

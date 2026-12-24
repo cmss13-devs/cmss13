@@ -160,7 +160,7 @@
 	name = "acid spit"
 	icon_state = "xeno_acid_weak"
 	sound_hit  = SOUND_ACID_HIT
-	sound_bounce = SOUND_ACID_BOUNCE
+	sound_bounce = SOUND_ACID_IMPACT
 	damage_type = BURN
 	spit_cost = 25
 	flags_ammo_behavior = AMMO_ACIDIC|AMMO_XENO

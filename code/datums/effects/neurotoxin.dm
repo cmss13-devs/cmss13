@@ -193,7 +193,7 @@
 			druggy = 3
 
 		if(70 to 100) // sound based hallucination
-			playsound_client(client=client, soundin=pick('sound/voice/alien_distantroar_3.ogg','sound/voice/xenos_roaring.ogg','sound/voice/alien_queen_breath1.ogg', 'sound/voice/4_xeno_roars.ogg','sound/misc/notice2.ogg',SOUND_BONEBREAK,SOUND_GUN_PULSE,SOUND_METALBANG,SOUND_PRY,SOUND_SHATTER),vol = 65)
+			playsound_client(client=client, soundin=SOUND_HALLUCINATION,vol = 65)
 
 /mob/living/carbon/human/proc/process_hallucination_lurker()
 	playsound_client(client, pick('sound/voice/alien_pounce.ogg','sound/voice/alien_pounce.ogg'))

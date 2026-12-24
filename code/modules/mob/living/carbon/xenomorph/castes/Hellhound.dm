@@ -59,7 +59,7 @@
 	age = XENO_NO_AGE
 
 	speaking_key = "h"
-	speaking_noise = SOUND_HISS_TALK
+	speaking_noise = SOUND_HELLHOUND_TALK
 	langchat_color = "#9c7463"
 
 	slash_verb = "bite"

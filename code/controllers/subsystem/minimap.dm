@@ -1011,6 +1011,7 @@ SUBSYSTEM_DEF(minimaps)
 	UnregisterSignal(currently_tracking, COMSIG_MOVABLE_MOVED)
 	UnregisterSignal(eye, COMSIG_MOVABLE_MOVED)
 	RegisterSignal(eye, COMSIG_MOVABLE_MOVED, PROC_REF(update))
+	currently_tracking = eye
 	update()
 
 

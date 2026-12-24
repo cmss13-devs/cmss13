@@ -195,7 +195,7 @@ XENO_ABILITY_STATS(bash, datum/action/xeno_action/activable/fling/bash)
 
 /datum/action/xeno_action/activable/pounce/blitz
 	ability_stats_type = /datum/xeno_ability_stats/blitz
-	ability_description = "Repeatedly chain-dash into enemies up to three times. Refresh other cooldowns upon reaching the limit."
+	ability_description = "Repeatedly chain-dash into enemies up to three times as long as you hit a new target each time. Refresh other cooldowns upon reaching the limit."
 	name = "Blitz"
 	icon_file = 'icons/mob/hud/actions_bruiser.dmi'
 	action_icon_state = "blitz1"
@@ -221,7 +221,7 @@ XENO_ABILITY_STATS(blitz, datum/action/xeno_action/activable/pounce/blitz)
 	return list(
 		XENO_STAT_TILES(distance, "Blitz range"),
 		xeno_stat_row("Base slash damage", melee_damage(ability, /datum/caste_datum/warrior, use_caste_upper = TRUE)),
-		XENO_STAT_NUMBER(max_resets, "Maximum chain dashes"),
+		XENO_STAT_NUMBER(max_resets, "Maximum bonus dashes on hit"),
 	)
 
 /datum/action/xeno_action/activable/brutalize

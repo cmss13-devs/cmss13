@@ -490,6 +490,10 @@
 /obj/item/toy/festivizer/xeno
 	name = "strange resin-covered festivizer decorator"
 	desc = "This bizarre festivizer is covered in goopy goop and schmuck. Ew! It's so sticky, *anything* could grab onto it! Grab it and touch other things to festivize them!"
+	item_icons = list(
+		WEAR_L_HAND = 'icons/obj/items/marine-items_christmas.dmi',
+		WEAR_R_HAND = 'icons/obj/items/marine-items_christmas.dmi',
+	)
 
 /obj/item/toy/plush
 	name = "generic plushie"

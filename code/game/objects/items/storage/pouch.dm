@@ -1556,7 +1556,7 @@
 	)
 
 	bypass_w_limit = list(
-		/obj/item/tool/shovel/etool,
+		/obj/item/tool/shovel/etool/folded,
 		/obj/item/device/lightreplacer,
 	)
 

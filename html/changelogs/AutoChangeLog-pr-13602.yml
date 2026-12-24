@@ -1,0 +1,4 @@
+author: "Mary-Marilyn"
+delete-after: True
+changes:
+  - soundtweak: "The scout helmet's radio telephone can now only be heard within one tile."

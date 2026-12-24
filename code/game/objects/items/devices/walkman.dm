@@ -48,13 +48,13 @@
 	STOP_PROCESSING(SSobj, src)
 	. = ..()
 
-/obj/item/device/walkman/attackby(obj/item/tape, mob/user)
-	if(istype(tape,/obj/item/device/cassette_tape))
-		if(tape == user.get_active_hand() && (src in user))
+/obj/item/device/walkman/attackby(obj/item/inhand_tape, mob/user)
+	if(istype(inhand_tape,/obj/item/device/cassette_tape))
+		if(inhand_tape == user.get_active_hand() && (src in user))
 			if(!tape)
-				insert_tape(tape)
+				insert_tape(inhand_tape)
 				playsound(src,'sound/weapons/handcuffs.ogg',20,1)
-				to_chat(user,SPAN_INFO("You insert \the [tape] into \the [src]."))
+				to_chat(user,SPAN_INFO("You insert \the [inhand_tape] into \the [src]."))
 			else
 				to_chat(user,SPAN_WARNING("Remove the other tape first!"))
 

@@ -156,6 +156,8 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	// subtract the threshold, keep the stored amount
 	evolution_stored -= evolution_threshold
 
+	var/obj/item/toy/festivizer/xeno/festivizer = locate() in contents
+
 	//From there, the new xeno exists, hopefully
 	var/mob/living/carbon/xenomorph/new_xeno = new xeno_type(get_turf(src), src)
 	new_xeno.creation_time = creation_time
@@ -183,6 +185,10 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		new_xeno.key = key
 		if(new_xeno.client)
 			new_xeno.client.change_view(GLOB.world_view_size)
+
+	if(!festivizer)
+		festivizer = new(new_xeno.loc)
+	new_xeno.put_in_inactive_hand(festivizer)
 
 	//Regenerate the new mob's name now that our player is inside
 	new_xeno.generate_name()

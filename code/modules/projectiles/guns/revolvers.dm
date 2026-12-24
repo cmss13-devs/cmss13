@@ -889,6 +889,11 @@
 	fire_sounds = list('sound/voice/alien_queen_xmas.ogg', 'sound/voice/alien_queen_xmas_2.ogg')
 	starting_attachment_types = list(/obj/item/attachable/heavy_barrel)
 
+/obj/item/weapon/gun/revolver/mateba/general/santa/co
+	desc = "A festive edition of the Unica issued to commanding officers. Fires .454 rounds."
+	current_mag = /obj/item/ammo_magazine/internal/revolver/mateba/impact
+	starting_attachment_types = null
+
 /obj/item/weapon/gun/revolver/mateba/engraved
 	name = "\improper engraved Spearhead Unica 6 autorevolver"
 	desc = "With a matte black chassis, ebony wooden grips, and gold-trimmed cylinder, this statement of a Unica is as much a work of art as it is a bringer of death."

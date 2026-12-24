@@ -57,7 +57,10 @@
 	var/sidearmpath = /obj/item/storage/belt/gun/mateba/cmateba/full
 	var/back_item = /obj/item/storage/backpack/satchel/lockable
 
-	if(new_human.client && new_human.client.prefs)
+	if(job_title == JOB_CO)
+		sidearmpath = /obj/item/storage/belt/gun/mateba/full/festeba
+		kit = /obj/item/storage/mateba_case/captain/council_gold
+	else if(new_human.client && new_human.client.prefs)
 		sidearm = new_human.client.prefs.commander_sidearm
 		switch(sidearm)
 			if(CO_GUN_MATEBA)

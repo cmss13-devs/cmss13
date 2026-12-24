@@ -245,6 +245,13 @@
 	load_vanity(new_human, mob_client)
 	load_traits(new_human, mob_client)
 	load_vendor_points(new_human, mob_client)
+
+	if(count_participant && !new_human.assigned_equipment_preset)
+		var/obj/item/toy/festivizer/festivizer = new()
+		festivizer.w_class = SIZE_TINY
+		if(!new_human.equip_to_slot_if_possible(festivizer, WEAR_IN_BACK, disable_warning = TRUE) && !new_human.equip_to_appropriate_slot(festivizer))
+			new_human.put_in_hands(festivizer)
+
 	if(GLOB.round_statistics && count_participant)
 		GLOB.round_statistics.track_new_participant(faction)
 

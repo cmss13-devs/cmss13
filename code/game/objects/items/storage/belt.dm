@@ -2239,8 +2239,14 @@
 			),
 		)
 
+/obj/item/storage/belt/gun/mateba/full
+	var/revolver_type = /obj/item/weapon/gun/revolver/mateba/impact
+
+/obj/item/storage/belt/gun/mateba/full/festeba
+	revolver_type = /obj/item/weapon/gun/revolver/mateba/general/santa/co
+
 /obj/item/storage/belt/gun/mateba/full/fill_preset_inventory()
-	handle_item_insertion(new /obj/item/weapon/gun/revolver/mateba/impact())
+	handle_item_insertion(new revolver_type())
 	new /obj/item/ammo_magazine/revolver/mateba/highimpact(src)
 	new /obj/item/ammo_magazine/revolver/mateba/highimpact(src)
 	new /obj/item/ammo_magazine/revolver/mateba/highimpact(src)

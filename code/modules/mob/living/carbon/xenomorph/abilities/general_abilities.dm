@@ -1082,6 +1082,10 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 		to_chat(xeno, SPAN_XENODANGER("This host can no longer be revived, we must find a healthier one."))
 		return
 
+	if(target_carbon.eaten)
+		to_chat(xeno, SPAN_XENODANGER("This host has already been consumed."))
+		return
+
 	if(xeno.action_busy)
 		return
 
@@ -1114,6 +1118,7 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 		xeno.evolution_stored += 150
 		target_carbon.apply_armoured_damage(absorb_damage * 2, ARMOR_MELEE, BRUTE, penetration = ARMOR_PENETRATION_TIER_1)
 	xeno.can_gain_evo = TRUE
+	target_carbon.eaten = TRUE
 	xeno.xeno_jitter(1 SECONDS)
 	xeno.flick_heal_overlay(3 SECONDS, "#00B800")
 	xeno.emote("roar")

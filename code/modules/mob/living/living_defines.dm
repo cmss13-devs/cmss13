@@ -4,6 +4,7 @@
 	//Health and life related vars
 	var/maxHealth = 100 //Maximum health that should be possible.
 	var/health = 100 //A mob's health
+	var/eaten = FALSE // has a pathogen eaten them
 
 	///How much health a mob has when it dies.
 	var/health_threshold_dead = -100

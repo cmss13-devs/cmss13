@@ -1,0 +1,4 @@
+author: "carlarcCM"
+delete-after: True
+changes:
+  - qol: "Using a MOU before its cooldown is up applies a windup rather than denying the action outright."

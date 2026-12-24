@@ -556,23 +556,21 @@
 		age_xeno()
 		switch(age)
 			if(XENO_YOUNG)
-				name = "[name_prefix]Young Queen" //Young
-			if(XENO_NORMAL)
-				name = "[name_prefix]Queen"  //Regular
-			if(XENO_MATURE)
-				name = "[name_prefix]Empress"  //Mature
+				name = "[name_prefix]Young Grinch"
+			if(XENO_NORMAL, XENO_MATURE)
+				name = "[name_prefix]Grinch"
 			if(XENO_ELDER)
-				name = "[name_prefix]Elder Empress"  //Elite
+				name = "[name_prefix]Elder Grinch"
 			if(XENO_ANCIENT)
-				name = "[name_prefix]Ancient Empress" //Ancient
+				name = "[name_prefix]Ancient Grinch"
 			if(XENO_PRIME)
-				name = "[name_prefix]Prime Empress" //Prime
+				name = "[name_prefix]Prime Grinch"
 	else
 		age = XENO_NORMAL
 		if(client)
 			hud_update()
 
-		name = "[name_prefix]Immature Queen"
+		name = "[name_prefix]Immature Grinch"
 
 	var/name_client_prefix = ""
 	var/name_client_postfix = ""

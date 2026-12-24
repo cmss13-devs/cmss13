@@ -345,8 +345,6 @@
 		if(hive.get_caste_count(PATHOGEN_CREATURE_ARCHON))
 			to_chat(src, SPAN_WARNING("There already is an Archon."))
 			return
-	if(!can_evolve(castepick))
-		return
 	to_chat(src, SPAN_XENONOTICE("It looks like the hive can support our evolution to [SPAN_BOLD(castepick)]!"))
 
 	visible_message(SPAN_XENONOTICE("[src] begins to twist and contort."),

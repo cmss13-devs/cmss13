@@ -248,14 +248,17 @@
 
 /obj/item/weapon/gun/pkp/specialist
 	name = "\improper QYJ-72 specialist machine gun"
-	desc = "A QYJ-72 issued to UPP machinegunners. It hits harder than the standard model and maintains its full fire rate with the bipod folded. Its IFF is active only while the bipod is deployed. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+	desc = "A QYJ-72 issued to UPP machinegunners. It hits harder than the standard model. Deploying the bipod activates IFF and lets sustained automatic fire build up speed. The gun holds that speed for two seconds before winding down. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
 	unacidable = TRUE
 	explo_proof = TRUE
 	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
+	var/const/max_spin_stage = 8
+	var/spin_stage = 1
 
 /obj/item/weapon/gun/pkp/specialist/set_gun_config_values()
 	..()
 	if(!HAS_TRAIT(src, TRAIT_GUN_BIPODDED))
+		spin_stage = 1
 		set_fire_delay(FIRE_DELAY_TIER_SMG)
 		set_burst_delay(FIRE_DELAY_TIER_SMG)
 		recoil = RECOIL_OFF
@@ -263,8 +266,21 @@
 
 /obj/item/weapon/gun/pkp/specialist/apply_bullet_effects(obj/projectile/projectile_to_fire, mob/user, atom/target, reflex = 0, dual_wield = 0)
 	. = ..()
-	if(HAS_TRAIT(src, TRAIT_GUN_BIPODDED))
-		GIVE_BULLET_TRAIT(projectile_to_fire, /datum/element/bullet_trait_iff)
+	if(!HAS_TRAIT(src, TRAIT_GUN_BIPODDED))
+		return
+	GIVE_BULLET_TRAIT(projectile_to_fire, /datum/element/bullet_trait_iff)
+
+	if(fa_firing)
+		spin_stage = min(max_spin_stage, spin_stage + 1)
+	else
+		var/spindown = max(0, world.time - last_fired - 2 SECONDS)
+		spin_stage = max(1, spin_stage - spindown * (max_spin_stage - 1) / (3 SECONDS))
+
+	var/shot_delay = FIRE_DELAY_TIER_SMG
+	if(gun_firemode == GUN_FIREMODE_AUTOMATIC && (floor(spin_stage) in list(4, 6, max_spin_stage)))
+		shot_delay = FIRE_DELAY_TIER_12
+	if(fire_delay != shot_delay)
+		set_fire_delay(shot_delay)
 
 /obj/item/weapon/gun/pkp/para
 	name = "\improper QYJ-72-IM Para machine gun"

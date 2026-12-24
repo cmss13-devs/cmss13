@@ -70,6 +70,7 @@
 		/datum/action/xeno_action/activable/secrete_resin/pathogen/overmind_macro, //fifth macro
 		/datum/action/xeno_action/activable/place_pathogen_structure/not_primary,
 		/datum/action/xeno_action/onclick/blight_wave/overmind,
+		/datum/action/xeno_action/activable/place_spore_sac,
 		)
 
 	var/list/overmind_abilities_strong = list(
@@ -313,3 +314,45 @@
 	button_icon_state = "template_pathogen"
 	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
 	cross_map_heal = TRUE
+
+/datum/action/xeno_action/activable/place_spore_sac
+	name = "Place blight spore sac (700)"
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+	action_icon_state = "plant_sac"
+	plasma_cost = 200
+	action_type = XENO_ACTION_CLICK
+	ability_primacy = XENO_NOT_PRIMARY_ACTION
+
+/datum/action/xeno_action/activable/place_spore_sac/use_ability(atom/target_atom)
+	var/mob/living/carbon/xenomorph/patho_owner = owner
+	if(!patho_owner.check_state())
+		return
+
+	if(!istype(target_atom, /obj/effect/alien/weeds/pathogen))
+		to_chat(patho_owner, SPAN_XENOWARNING("We can't do that here."))
+		return
+
+	var/turf/target_turf = get_turf(target_atom)
+	if(!istype(target_turf))
+		to_chat(patho_owner, SPAN_XENOWARNING("We can't do that here."))
+		return
+	var/area/turf_area = get_area(target_turf)
+	if(istype(turf_area,/area/shuttle/drop1/lz1) || istype(turf_area,/area/shuttle/drop2/lz2) || SSinterior.in_interior(owner))
+		to_chat(patho_owner, SPAN_WARNING("We sense this is not a suitable area for creating a blight spore sac."))
+		return
+	if(isnull(turf_area) || !(turf_area.is_resin_allowed))
+		if(!turf_area || turf_area.flags_area & AREA_UNWEEDABLE)
+			to_chat(patho_owner, SPAN_XENOWARNING("This area is unsuited to host the confluence!"))
+			return
+		to_chat(patho_owner, SPAN_XENOWARNING("It's too early to spread the confluence this far."))
+		return
+	if(!target_turf.check_spore_sac_placement(patho_owner))
+		return
+	if(!patho_owner.check_plasma(plasma_cost))
+		return
+	patho_owner.use_plasma(plasma_cost)
+	playsound(patho_owner.loc, "alien_resin_build", 25)
+	new /obj/effect/pathogen/spore_sac/three_uses(target_turf)
+	to_chat(patho_owner, SPAN_XENONOTICE("We place a blight spore sac on the ground."))
+	return ..()

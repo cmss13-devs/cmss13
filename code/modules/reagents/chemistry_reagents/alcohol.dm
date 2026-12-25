@@ -104,7 +104,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 2, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 2
-	flavor = "bold, fermented, and distilled grain; fruity, smokey, and a hint of caramel"
+	flavor = "fermented and distilled grain; bold, fruity, smokey, and a hint of caramel"
 
 /datum/reagent/ethanol/specialwhiskey
 	name = "Special Blend Whiskey"
@@ -113,7 +113,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 2, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 2
-	flavor = "bold, fermented, and distilled grain; toasty, fruity, silky, smooth caramel, and vanilla"
+	flavor = "fermented, and distilled grain; toasty, fruity, silky, and notes of smooth caramel and sweet vanilla"
 
 /datum/reagent/ethanol/sake
 	name = "Sake"
@@ -153,7 +153,7 @@
 	properties = list(PROPERTY_ALCOHOLIC = 1, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1
 	nutriment_factor = 2 * FOOD_METABOLISM
-	flavor = "beer... and... milk... eurgh, you regret your decisions"
+	flavor = "beer... and... milk... Eurgh, you regret your decisions"
 
 /datum/reagent/ethanol/threemileisland
 	name = "Three Mile Island Iced Tea"
@@ -162,7 +162,7 @@
 	color = "#666340" // rgb: 102, 99, 64
 	properties = list(PROPERTY_ALCOHOLIC = 5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 5
-	flavor = "many different alcohols and flavor profiles simultaneously, the tart acidity of lime juice bringing it all together"
+	flavor = "many different alcohols and flavor profiles simultaneously, the tart acidity of lime juice, and something metallic"
 
 /datum/reagent/ethanol/threemileisland/on_mob_life(mob/living/M)
 	. = ..()
@@ -177,7 +177,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1
-	flavor = "fermented juniper berries: exotic peppery, sappy, and piny flavors, and of course, sweet and fruity"
+	flavor = "fermented juniper berries: exotic, peppery, sappy, and piny flavors, and of course, sweet and fruity"
 
 /datum/reagent/ethanol/rum
 	name = "Rum"
@@ -186,7 +186,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
-	flavor = "fruity, grassy, and oaky fermented and distilled cane sugar with molasses, vanilla, and caramel notes"
+	flavor = "fruity, grassy, oaky, fermented and distilled cane sugar with molasses, vanilla, and caramel notes"
 
 /datum/reagent/ethanol/tequila
 	name = "Tequila"
@@ -231,7 +231,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 2, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 2
-	flavor = "sugar, alcohol, and welding fuel! PTHOO! Who the fuck made this?"
+	flavor = "sugar, alcohol, and welding fuel! CACK! AAARRGH, IT BURNS!!!"
 
 /datum/reagent/ethanol/ale
 	name = "Ale"
@@ -259,7 +259,7 @@
 	color = COLOR_BLACK
 	properties = list(PROPERTY_ALCOHOLIC = 1, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1
-	flavor = "a sweet, almost too sweet... metallically sweet... That's lead-laced wine"
+	flavor = "a sweet, almost too sweet... Metallically sweet... That's lead-laced wine"
 
 /datum/reagent/ethanol/pwine/on_mob_life(mob/living/M,alien)
 	M.druggy = max(M.druggy, 50)
@@ -409,7 +409,6 @@
 	boozepwr = 4
 	flavor = "piny, peppery, and herbal gin, and the warmth of vodka. A little dry, but clean"
 
-
 /datum/reagent/ethanol/white_russian
 	name = "White Russian"
 	id = "whiterussian"
@@ -431,7 +430,7 @@
 /datum/reagent/ethanol/booger
 	name = "Booger"
 	id = "booger"
-	description = "A tropical and dreamy drink. Silly as its name and more delicious than its namesake." //man this sounds bomb asl, give me some - Puckaboo2
+	description = "A tropical silly-sounding drink that is much more delicious than its namesake." //man this sounds bomb asl, give me some - Puckaboo2
 	color = "#8CFF8C" // rgb: 140, 255, 140
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
@@ -444,7 +443,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "savory and juicy tomatoes , citrusy limes, and a warm kick of vodka"
+	flavor = "savory and juicy tomatoes, citrusy limes, and a warm kick of vodka"
 
 /datum/reagent/ethanol/brave_bull
 	name = "Brave Bull"
@@ -462,7 +461,7 @@
 	color = "#FFE48C" // rgb: 255, 228, 140
 	properties = list(PROPERTY_ALCOHOLIC = 2, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 2
-	flavor = "sweet and citrusy orange juice"
+	flavor = "sweet and citrusy orange juice with complex notes from the tequila"
 
 /datum/reagent/ethanol/toxins_special
 	name = "Toxins Special"
@@ -506,7 +505,7 @@
 /datum/reagent/ethanol/moonshine
 	name = "Moonshine"
 	id = "moonshine"
-	description = "You've really hit rock bottom now... your liver packed its bags and left last night."
+	description = "You've really hit rock bottom now... Your liver packed its bags and left last night."
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 4, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 4
@@ -709,7 +708,7 @@
 	color = "#C73C00" // rgb: 199, 60, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
-	flavor = "floral honey, sweet wine, and--red color is blood, isn't it? Yeah, it is"
+	flavor = "floral honey, sweet wine, and--the red color is blood, isn't it? Yeah, it is"
 
 /datum/reagent/ethanol/mead
 	name = "Mead"
@@ -885,4 +884,4 @@
 	color = "#C0FF00" // rgb: 192, 255, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1
-	flavor = "fresh, rummy, limey, and minty goodness. It makes you wish you had some ceviche and empanadas to go with it" // "Where are the empanadas and fried plantains?"
+	flavor = "fresh, rummy, limey, and minty goodness. It makes you wish you had some ceviche and empanadas to go with it"

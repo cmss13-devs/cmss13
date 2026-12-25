@@ -772,7 +772,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	packet_icon = "seed-berry"
 	plant_icon = "berry"
 	harvest_repeat = 1
-	chems = list("fruit" = list(1,10))
+	chems = list("berryjuice" = list(1,10))
 
 	lifespan = 20
 	maturation = 5
@@ -788,7 +788,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	mutants = null
 	packet_icon = "seed-glowberry"
 	plant_icon = "glowberry"
-	chems = list("fruit" = list(1,10), "uranium" = list(3,5))
+	chems = list("berryjuice" = list(1,10), "uranium" = list(3,5))
 
 	lifespan = 30
 	maturation = 5
@@ -805,7 +805,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	packet_icon = "seed-poisonberry"
 	plant_icon = "poisonberry"
 	chems_special = list("thymol")
-	chems = list("fruit" = list(1), "toxin" = list(3,5))
+	chems = list("poisonberryjuice" = list(1), "toxin" = list(3,5))
 
 /datum/seed/berry/poison/death
 	name = "deathberries"
@@ -816,7 +816,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	packet_icon = "seed-deathberry"
 	plant_icon = "deathberry"
 	chems_special = list("thymol")
-	chems = list("fruit" = list(1), "lexorin" = list(1,3))
+	chems = list("poisonberryjuice" = list(1), "lexorin" = list(1,3))
 
 	yield = 3
 	potency = 50
@@ -862,7 +862,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	packet_icon = "seed-tomato"
 	plant_icon = "tomato"
 	harvest_repeat = 1
-	chems = list("vegetable" = list(1,10), "ketchup" = list(1,5))
+	chems = list("tomatojuice" = list(1,10), "ketchup" = list(1,5))
 
 	lifespan = 25
 	maturation = 8
@@ -878,7 +878,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	mutants = list("bluetomato")
 	packet_icon = "seed-bloodtomato"
 	plant_icon = "bloodtomato"
-	chems = list("vegetable" = list(1,10), "blood" = list(1,5))
+	chems = list("tomatojuice" = list(1,10), "blood" = list(1,5))
 
 	yield = 3
 
@@ -902,7 +902,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	mutants = list("bloodtomato")
 	packet_icon = "seed-bluetomato"
 	plant_icon = "bluetomato"
-	chems = list("vegetable" = list(1,20))
+	chems = list("tomatojuice" = list(1,20))
 
 /datum/seed/tomato/blue/teleport
 	name = "bluespacetomato"
@@ -912,7 +912,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	mutants = null
 	packet_icon = "seed-bluespacetomato"
 	plant_icon = "bluespacetomato"
-	chems = list("vegetable" = list(1,20), "singulo" = list(1,5))
+	chems = list("tomatojuice" = list(1,20), "singulo" = list(1,5))
 
 //Eggplants/varieties.
 /datum/seed/eggplant
@@ -955,7 +955,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	packet_icon = "seed-apple"
 	plant_icon = "apple"
 	harvest_repeat = 1
-	chems = list("fruit" = list(1,10))
+	chems = list("fruit" = list(1,10)) //gonna be applejuice later
 
 	lifespan = 55
 	maturation = 6
@@ -967,7 +967,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	name = "poisonapple"
 	mutants = null
 	products = list(/obj/item/reagent_container/food/snacks/grown/apple/poisoned)
-	chems = list("cyanide" = list(1,10))
+	chems = list("cyanide" = list(1,10)) //gonna be poisonapplejuice later
 
 /datum/seed/apple/gold
 	name = "goldapple"
@@ -1140,7 +1140,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	mutants = null
 	packet_icon = "mycelium-glowshroom"
 	plant_icon = "glowshroom"
-	chems = list("radium" = list(1,20))
+	chems = list("mushroom" = list(1,50), "radium" = list(1,20))
 
 	lifespan = 120
 	maturation = 15
@@ -1221,7 +1221,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	products = list(/obj/item/reagent_container/food/snacks/grown/grapes)
 	plant_icon = "grape"
 	harvest_repeat = 1
-	chems = list("fruit" = list(1,10), "sugar" = list(1,5))
+	chems = list("grapejuice" = list(1,10))
 
 	lifespan = 50
 	maturation = 3
@@ -1238,7 +1238,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	products = list(/obj/item/reagent_container/food/snacks/grown/greengrapes)
 	mutants = null
 	plant_icon = "greengrape"
-	chems = list("fruit" = list(1,10), "kelotane" = list(3,5))
+	chems = list("grapejuice" = list(1,10), "kelotane" = list(3,5))
 
 //Everything else
 /datum/seed/peanuts
@@ -1249,7 +1249,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	products = list(/obj/item/reagent_container/food/snacks/grown/peanut)
 	plant_icon = "peanut"
 	harvest_repeat = 1
-	chems = list("plantmatter" = list(1,10))
+	chems = list("plantmatter" = list(1,10), "nuts" = list(1,10))
 
 	lifespan = 55
 	maturation = 6
@@ -1346,7 +1346,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	packet_icon = "seed-potato"
 	products = list(/obj/item/reagent_container/food/snacks/grown/potato)
 	plant_icon = "potato"
-	chems = list("vegetable" = list(1,10))
+	chems = list("potatojuice" = list(1,10))
 
 	lifespan = 30
 	maturation = 10
@@ -1409,7 +1409,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	packet_icon = "seed-carrot"
 	products = list(/obj/item/reagent_container/food/snacks/grown/carrot)
 	plant_icon = "carrot"
-	chems = list("vegetable" = list(1,20), "imidazoline" = list(3,5))
+	chems = list("carrotjuice" = list(1,20), "imidazoline" = list(3,5))
 	chems_special = list("coniine", "phenol")
 
 	lifespan = 25
@@ -1474,7 +1474,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	products = list(/obj/item/reagent_container/food/snacks/grown/watermelon)
 	plant_icon = "watermelon"
 	harvest_repeat = 1
-	chems = list("fruit" = list(1,6))
+	chems = list("watermelonjuice" = list(1,6))
 
 	lifespan = 50
 	maturation = 6
@@ -1507,7 +1507,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	products = list(/obj/item/reagent_container/food/snacks/grown/lime)
 	plant_icon = "lime"
 	harvest_repeat = 1
-	chems = list("fruit" = list(1,20))
+	chems = list("limejuice" = list(1,20))
 
 	lifespan = 55
 	maturation = 6
@@ -1523,7 +1523,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	products = list(/obj/item/reagent_container/food/snacks/grown/lemon)
 	plant_icon = "lemon"
 	harvest_repeat = 1
-	chems = list("fruit" = list(1,20))
+	chems = list("lemonjuice" = list(1,20))
 
 	lifespan = 55
 	maturation = 6
@@ -1539,7 +1539,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	products = list(/obj/item/reagent_container/food/snacks/grown/orange)
 	plant_icon = "orange"
 	harvest_repeat = 1
-	chems = list("fruit" = list(1,20))
+	chems = list("orangejuice" = list(1,20))
 
 	lifespan = 60
 	maturation = 6

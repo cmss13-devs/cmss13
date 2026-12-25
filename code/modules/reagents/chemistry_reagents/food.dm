@@ -200,7 +200,7 @@
 	color = "#B31008" // rgb: 179, 16, 8
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPERTHERMIC = 1)
-	flavor = "a terrible heat spreading down your tongue, throat, and esophagus"
+	flavor = "heat spreading down your tongue, throat, and esophagus"
 
 /datum/reagent/condensedcapsaicin
 	name = "Condensed Capsaicin"

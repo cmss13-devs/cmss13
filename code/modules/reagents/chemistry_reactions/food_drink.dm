@@ -328,7 +328,7 @@
 	name = "Vodka"
 	id = "vodka"
 	result = "vodka"
-	required_reagents = list("potato" = 10)
+	required_reagents = list("potatojuice" = 10)
 	required_catalysts = list("enzyme" = 5)
 	result_amount = 10
 
@@ -583,7 +583,7 @@
 	name = "Booger"
 	id = "booger"
 	result = "booger"
-	required_reagents = list("cream" = 1, "banana" = 1, "rum" = 1, "watermelonjuice" = 1) //Reminder to change the recipe to add one part Melon Liquor next PR - Puckaboo2
+	required_reagents = list("cream" = 1, "bananajuice" = 1, "rum" = 1, "watermelonjuice" = 1) //Reminder to change the recipe to add one part Melon Liquor next PR - Puckaboo2
 	result_amount = 4
 
 /datum/chemical_reaction/antifreeze
@@ -742,7 +742,7 @@
 	name = "Erika Surprise"
 	id = "erikasurprise"
 	result = "erikasurprise"
-	required_reagents = list("ale" = 1, "limejuice" = 1, "whiskey" = 1, "banana" = 1, "ice" = 1)
+	required_reagents = list("ale" = 1, "limejuice" = 1, "whiskey" = 1, "bananajuice" = 1, "ice" = 1)
 	result_amount = 5
 
 /datum/chemical_reaction/devilskiss
@@ -763,7 +763,7 @@
 	name = "Banana Honk"
 	id = "bananahonk"
 	result = "bananahonk"
-	required_reagents = list("banana" = 1, "cream" = 1, "sugar" = 1)
+	required_reagents = list("bananajuice" = 1, "cream" = 1, "sugar" = 1)
 	result_amount = 3
 
 /datum/chemical_reaction/silencer

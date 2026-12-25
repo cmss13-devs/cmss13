@@ -359,7 +359,7 @@
 				name = "Glass of carrot juice"
 				desc = "It is just like a carrot but without crunching."
 				center_of_mass = "x=16;y=10"
-			if("banana")
+			if("bananajuice")
 				icon_state = "banana"
 				name = "Glass of banana juice"
 				desc = "The raw essence of a banana. HONK"

@@ -1,4 +1,4 @@
-
+Juice
 
 //*****************************************************************************************************/
 //******DRINKS BELOW, Beer is up there though, along with cola. Cap'n Pete's Cuban Spiced Rum**********/
@@ -40,7 +40,7 @@
 //FRUIT JUICE//
 
 /datum/reagent/drink/orangejuice
-	name = "Orange juice"
+	name = "Orange Juice"
 	id = "orangejuice"
 	description = "Both delicious AND rich in Vitamin C, what more do you need?"
 	color = "#E78108" // rgb: 231, 129, 8
@@ -83,7 +83,7 @@
 		M.apply_damage(-1*REM, TOX)
 
 /datum/reagent/drink/carrotjuice
-	name = "Carrot juice"
+	name = "Carrot Juice"
 	id = "carrotjuice"
 	description = "It is just like a carrot but without crunching."
 	color = "#973800" // rgb: 151, 56, 0
@@ -146,14 +146,14 @@
 
 /datum/reagent/drink/banana
 	name = "Banana Juice"
-	id = "banana"
+	id = "bananajuice"
 	description = "The raw essence of a banana."
 	color = "#e4c439" // rgb: 228, 196, 57
 	flavor = "creamy, ripe bananas. The flavor lingers on your breath"
 
 /datum/reagent/drink/potato_juice
 	name = "Potato Juice"
-	id = "potato"
+	id = "potatojuice"
 	description = "Juice of the potato. Bleh."
 	nutriment_factor = 2 * FOOD_METABOLISM
 	color = "#302000" // rgb: 48, 32, 0

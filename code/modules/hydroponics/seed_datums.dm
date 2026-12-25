@@ -1316,7 +1316,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	products = list(/obj/item/reagent_container/food/snacks/grown/banana)
 	plant_icon = "banana"
 	harvest_repeat = 1
-	chems = list("banana" = list(1,10))
+	chems = list("bananajuice" = list(1,10))
 
 	lifespan = 50
 	maturation = 6

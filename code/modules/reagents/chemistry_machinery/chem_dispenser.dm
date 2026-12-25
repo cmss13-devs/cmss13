@@ -377,7 +377,7 @@
 		"berryjuice",
 		"grapejuice",
 		"lemonjuice",
-		"banana",
+		"bananajuice",
 		"chocolatesyrup",
 	)
 	hacked_reagents = list(

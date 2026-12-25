@@ -37,7 +37,7 @@
 /obj/item/reagent_container/food/snacks/mre_food/clf/bananapie/Initialize()
 	. = ..()
 	reagents.add_reagent("bread", 10)
-	reagents.add_reagent("banana", 16)
+	reagents.add_reagent("bananajuice", 16)
 	reagents.add_reagent("cream", 5)
 	reagents.add_reagent("sugar", 4)
 

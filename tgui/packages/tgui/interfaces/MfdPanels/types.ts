@@ -5,15 +5,23 @@ import type { DropshipEquipment } from '../DropshipWeaponsConsole';
 export interface ButtonProps {
   children?: ReactNode;
   onClick?: () => void;
+  disabled?: boolean;
+  borderColor?: string;
 }
 
 export type LazeTarget = {
   target_name: string;
   target_tag: number;
+  ceiling_protection_tier?: number;
 };
 
 export type TargetContext = {
   targets_data: Array<LazeTarget>;
+  camera_target?: number | null;
+  firemission_x_offset: number;
+  firemission_y_offset: number;
+  firemission_max_offset: number;
+  offset_ceiling_protection_tier?: number | null;
 };
 
 export type FultonProps = {
@@ -38,10 +46,14 @@ export type MedevacTargets = {
 
 export type CameraProps = {
   camera_map_ref?: string;
+  matrix_upgrade?: string;
+  nvg_available?: boolean;
+  nvg_enabled?: boolean;
 };
 
 export type EquipmentContext = {
   equipment_data: Array<DropshipEquipment>;
+  targets_data?: Array<LazeTarget>;
 };
 
 export type MedevacContext = {
@@ -52,6 +64,10 @@ export type MedevacContext = {
 export type FiremissionContext = {
   firemission_data: Array<CasFiremission>;
   firemission_max_length: number;
+  firemission_state?: number;
+  firemission_initiate_time?: number;
+  firemission_execution_start?: number;
+  firemission_cooldown_period?: number;
 };
 
 export type SentrySpec = {
@@ -74,6 +90,7 @@ export type SentrySpec = {
 
 export type SpotlightSpec = {
   name: string;
+  deployed: 0 | 1;
 };
 
 export type ParadropSpec = {
@@ -101,11 +118,11 @@ export type CasFiremission = {
   mission_length: number;
   records: Array<CasFiremissionStage>;
   mission_tag: number;
+  can_interact?: boolean | 0 | 1;
 };
 
 export type MapProps = {
   tactical_map_ref: string;
-  ceiling_overlay_enabled: boolean;
 };
 
 export const dirMap = (dir) => {

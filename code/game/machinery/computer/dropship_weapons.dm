@@ -11,7 +11,6 @@
 	explo_proof = TRUE
 	var/shuttle_tag  // Used to know which shuttle we're linked to.
 	var/obj/structure/dropship_equipment/selected_equipment //the currently selected equipment installed on the shuttle this console controls.
-	var/cavebreaker = FALSE //ignore caves and other restrictions?
 	var/datum/cas_fire_envelope/firemission_envelope
 	var/datum/cas_fire_mission/selected_firemission
 	var/datum/cas_fire_mission/editing_firemission
@@ -26,6 +25,11 @@
 
 	// Cameras
 	var/camera_target_id
+	var/list/operator_map_aims = list()
+	/// shared between camera/firemission targeting
+	var/datum/weakref/acknowledged_target_ref
+	/// current target
+	var/datum/weakref/feedback_target_ref
 	var/camera_width = 11
 	var/camera_height = 11
 	var/camera_map_name
@@ -35,10 +39,19 @@
 	var/registered = FALSE
 
 	var/minimap_flag = MINIMAP_FLAG_USCM
-	/// tacmap embedded in the console's ui
-	var/datum/tacmap_holder/tacmap_holder
+	/// Shared map variant currently displayed to each operator.
+	var/list/operator_maps = list()
+	/// Aim layers registered only in the operator's console window.
+	var/list/reticle_layers = list()
 	/// client ceiling layers used by the user viewing this console.
 	var/list/atom/movable/screen/minimap_ceiling_layer/ceiling_layers = list()
+
+	/// Last fire mission offsets received from the UI.
+	var/last_ui_offset_x = 0
+	var/last_ui_offset_y = 0
+	/// Direct-fire offsets received from the UI.
+	var/direct_x_offset_value = 0
+	var/direct_y_offset_value = 0
 	var/obj/effect/overlay/temp/dropship_reticle/direct_fire_reticle = null
 
 /obj/structure/machinery/computer/dropship_weapons/New()
@@ -51,22 +64,23 @@
 	simulation = new()
 
 	RegisterSignal(src, COMSIG_CAMERA_MAPNAME_ASSIGNED, PROC_REF(camera_mapname_update))
+	RegisterSignal(src, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(on_feedback_shuttle_move))
 
 	// camera setup
-	AddComponent(/datum/component/camera_manager)
-	AddComponent(/datum/component/tacmap, has_drawing_tools = FALSE, minimap_flag = minimap_flag, has_update = TRUE)
+	AddComponent(/datum/component/camera_manager/dropship)
 	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR)
 
 /obj/structure/machinery/computer/dropship_weapons/Destroy()
-	QDEL_LIST_ASSOC_VAL(ceiling_layers)
-	QDEL_NULL(tacmap_holder)
+	for(var/mob/operator as anything in operator_maps.Copy())
+		unregister_tacmap(operator)
+	operator_map_aims.Cut()
 	if(selected_cas_signal)
 		UnregisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING)
 		selected_cas_signal = null
 	selected_equipment = null
 	clear_direct_fire_reticle()
 	QDEL_NULL(firemission_envelope)
-	UnregisterSignal(src, COMSIG_CAMERA_MAPNAME_ASSIGNED)
+	UnregisterSignal(src, list(COMSIG_CAMERA_MAPNAME_ASSIGNED, COMSIG_ATOM_AFTER_SHUTTLE_MOVE))
 	. = ..()
 
 /obj/structure/machinery/computer/dropship_weapons/proc/clear_direct_fire_reticle(atom/movable/screen/plane_master/above_lighting = null)
@@ -80,19 +94,19 @@
 	camera_map_name = value
 
 /obj/structure/machinery/computer/dropship_weapons/proc/unregister_tacmap(mob/user)
-	if(!tacmap_holder)
+	var/atom/movable/screen/minimap/map = operator_maps[user]
+	if(!map)
 		return
 
-	var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = ceiling_layers[user]
-	user.client?.clear_map(tacmap_holder.map_ref)
-	QDEL_NULL(ceiling_layer)
+	map.popout_viewers -= user.client
+	map.release_personal_markers(user.client)
+	user.client?.using_popout_tacmap = FALSE
+	user.client?.clear_map(map.assigned_map)
+	qdel(ceiling_layers[user])
+	qdel(reticle_layers[user])
 	ceiling_layers -= user
-
-/obj/structure/machinery/computer/dropship_weapons/on_unset_interaction(mob/user)
-	. = ..()
-
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	tacmap_component.on_unset_interaction(user)
+	reticle_layers -= user
+	operator_maps -= user
 
 /obj/structure/machinery/computer/dropship_weapons/attack_hand(mob/user)
 	if(..())
@@ -131,7 +145,7 @@
 /obj/structure/machinery/computer/dropship_weapons/proc/equipment_update(obj/docking_port/mobile/marine_dropship/dropship)
 	SIGNAL_HANDLER
 	var/list/obj/structure/dropship_equipment/weapons = list()
-	for(var/obj/structure/dropship_equipment/weapon/weap as anything in dropship.equipments)
+	for(var/obj/structure/dropship_equipment/weapon/weap in dropship.equipments)
 		weapons.Add(weap)
 	firemission_envelope.update_weapons(weapons)
 
@@ -171,40 +185,74 @@
 /obj/structure/machinery/computer/dropship_weapons/tgui_interact(mob/user, datum/tgui/ui)
 	if(!registered)
 		var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
-		RegisterSignal(dropship, COMSIG_DROPSHIP_ADD_EQUIPMENT, PROC_REF(equipment_update))
-		RegisterSignal(dropship, COMSIG_DROPSHIP_REMOVE_EQUIPMENT, PROC_REF(equipment_update))
+		RegisterSignal(dropship, list(COMSIG_DROPSHIP_ADD_EQUIPMENT, COMSIG_DROPSHIP_REMOVE_EQUIPMENT), PROC_REF(equipment_update))
 		registered = TRUE
 
-	ui = SStgui.try_update_ui(user, src, ui)
+	ui = SStgui.try_update_ui(user, src, ui) // This may result in ui_close and thus unregister_tacmap
 	if(!ui)
-		var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-		if(tacmap_component)
-			if(!tacmap_holder)
-				var/list/ground_zlevels = SSmapping.levels_by_trait(ZTRAIT_GROUND)
-				if(length(ground_zlevels))
-					tacmap_holder = new(null, ground_zlevels[1], minimap_flag, drawing = TRUE, popup = FALSE, uncached = TRUE)
-					tacmap_component.is_embedded = TRUE
-			if(tacmap_holder?.map)
-				var/matrix/transform = matrix()
-				transform.Translate(-16, 14)
-				tacmap_holder.map.transform = transform
-				tacmap_holder.map.del_on_map_removal = FALSE
-				user.client.register_map_obj(tacmap_holder.map)
-				var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = new(null, tacmap_holder.map_ref, tacmap_holder.map.target, transform)
-				ceiling_layers[user] = ceiling_layer
-				user.client.register_map_obj(ceiling_layer)
-			else
-				QDEL_NULL(tacmap_holder)
-		SEND_SIGNAL(src, COMSIG_CAMERA_REGISTER_UI, user)
 		ui = new(user, src, "DropshipWeaponsConsole", "Weapons Console")
-		ui.open()
+		if(ui.open()) // Only if we made a UI and opened it now do we want to set up stuff
+			setup_tacmap(user)
+			SEND_SIGNAL(src, COMSIG_CAMERA_REGISTER_UI, user)
+
+/obj/structure/machinery/computer/dropship_weapons/proc/setup_tacmap(mob/user, zlevel, drawing=TRUE)
+	if(!user.client)
+		return
+	if(!zlevel)
+		var/list/ground_zlevels = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+		zlevel = ground_zlevels[1]
+	if(!zlevel)
+		return
+
+	var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = ceiling_layers[user]
+	var/was_ceiling_on = ceiling_layer?.enabled
+	unregister_tacmap(user)
+	var/atom/movable/screen/minimap/map = get_dropship_map(zlevel, drawing)
+	if(!map)
+		return
+
+	operator_maps[user] = map
+	user.client.using_popout_tacmap = TRUE
+	user.client.register_map_obj(map)
+	map.popout_viewers |= user.client
+	map.track_personal_markers(user.client)
+	map.update_fire_support_warnings()
+
+	ceiling_layer = new(null, map.assigned_map, map.target, map.transform)
+	ceiling_layer.set_enabled(was_ceiling_on)
+	ceiling_layers[user] = ceiling_layer
+	user.client.register_map_obj(ceiling_layer)
+
+	var/atom/movable/screen/personal_tacmap_markers/dropship_reticle/reticle = new
+	reticle.screen_loc = map.screen_loc
+	reticle.assigned_map = map.assigned_map
+	reticle.transform = map.transform
+	reticle_layers[user] = reticle
+	user.client.register_map_obj(reticle)
+	update_operator_reticle(user)
+
+/// All operators viewing the same faction, floor and drawing mode use the same map window ID.
+/obj/structure/machinery/computer/dropship_weapons/proc/get_dropship_map(zlevel, drawing)
+	var/atom/movable/screen/minimap/map = SSminimaps.fetch_minimap_object(zlevel, minimap_flag|MINIMAP_FLAG_DROPSHIP, live=TRUE, drawing=drawing)
+	if(!map)
+		return
+
+	if(!map.assigned_map)
+		map.assigned_map = "dropship_[REF(map)]_map"
+		map.screen_loc = "[map.assigned_map]:1,1"
+		map.appearance_flags = NONE
+		var/matrix/map_transform = matrix()
+		map_transform.Translate(-16, 14)
+		map.transform = map_transform
+		map.del_on_map_removal = FALSE
+		map.track_popout_viewers = TRUE
+		map.update_drawing_overlay(show_cic_drawings = FALSE)
+	return map
 
 /obj/structure/machinery/computer/dropship_weapons/ui_close(mob/user)
 	. = ..()
+	operator_map_aims -= user
 
-	var/datum/component/tacmap/tacmap_component = GetComponent(/datum/component/tacmap)
-	if(tacmap_component)
-		tacmap_component.on_unset_interaction(user)
 	unregister_tacmap(user)
 	SEND_SIGNAL(src, COMSIG_CAMERA_UNREGISTER_UI, user)
 	simulation.stop_watching(user)
@@ -223,12 +271,6 @@
 /obj/structure/machinery/computer/dropship_weapons/ui_state(mob/user)
 	return GLOB.not_incapacitated_and_adjacent_strict_state
 
-/obj/structure/machinery/computer/dropship_weapons/ui_static_data(mob/user)
-	. = list()
-	.["camera_map_ref"] = camera_map_name
-	if(tacmap_holder)
-		.["tactical_map_ref"] = tacmap_holder.map_ref
-
 /obj/structure/machinery/computer/dropship_weapons/ui_data(mob/user)
 	. = list()
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
@@ -240,13 +282,26 @@
 		set_camera_target(null)
 
 	.["screen_mode"] = get_screen_mode()
+	var/atom/movable/screen/minimap/map = operator_maps[user]
+	.["camera_map_ref"] = camera_map_name
+	if(map)
+		update_operator_reticle(user)
+		.["tactical_map_ref"] = map.assigned_map
 
 	// dropship info
 	.["shuttle_state"] = dropship.mode
-	.["fire_mission_enabled"] = dropship.in_flyby
+	.["fire_mission_enabled"] = dropship.in_flyby || dropship.has_transport_firemission_computer()
+	.["flight_time"] = dropship.timeLeft(10)
+	.["max_flight_duration"] = dropship.callTime * 0.1
+	.["max_refuel_duration"] = dropship.rechargeTime * 0.1
 
 	// equipment info
 	.["equipment_data"] = get_sanitised_equipment(user, dropship)
+
+	.["matrix_upgrade"] = upgraded
+	.["nvg_available"] = (upgraded == MATRIX_NVG)
+	var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
+	.["nvg_enabled"] = camera_component ? camera_component.nvg_enabled : FALSE
 
 	// medevac targets
 	.["medevac_targets"] = list()
@@ -264,6 +319,9 @@
 
 	.["targets_data"] = get_targets()
 	.["camera_target"] = camera_target_id
+	.["firemission_x_offset"] = last_ui_offset_x
+	.["firemission_y_offset"] = last_ui_offset_y
+	.["firemission_max_offset"] = firemission_envelope ? firemission_envelope.max_offset : 0
 
 	if(selected_equipment)
 		.["selected_eqp"] = selected_equipment.ship_base.attach_id
@@ -275,7 +333,7 @@
 
 	// firemission info
 	.["has_firemission"] = !!firemission_envelope
-	.["can_firemission"] = !!selected_firemission && dropship.mode == SHUTTLE_CALL
+	.["can_firemission"] = selected_firemission && dropship.mode == SHUTTLE_CALL
 	if(editing_firemission)
 		.["editing_firemission"] = editing_firemission
 		.["editing_firemission_length"] = editing_firemission ? editing_firemission.mission_length : 0
@@ -284,7 +342,7 @@
 		.["firemission_edit_data"] = get_edit_firemission_data()
 
 	if(firemission_envelope)
-		.["can_launch_firemission"] = !!selected_firemission && dropship.mode == SHUTTLE_CALL && firemission_envelope.stat != FIRE_MISSION_STATE_IDLE
+		.["can_launch_firemission"] = selected_firemission && dropship.mode == SHUTTLE_CALL && firemission_envelope.stat != FIRE_MISSION_STATE_IDLE
 		.["firemission_data"] = get_firemission_data(user)
 		.["firemission_max_length"] = firemission_envelope.fire_length
 		.["firemission_state"] = firemission_envelope.stat
@@ -293,13 +351,28 @@
 		.["firemission_name"] = selected_firemission ? selected_firemission.name : ""
 		.["firemission_step"] = firemission_envelope.stat
 		.["firemission_selected_laser"] = firemission_envelope.recorded_loc ? firemission_envelope.recorded_loc.get_name() : "NOT SELECTED"
+		.["firemission_initiate_time"] = firemission_envelope.firemission_initiate_time
+		.["firemission_execution_start"] = firemission_envelope.execution_start
+		.["firemission_cooldown_period"] = firemission_envelope.cooldown_period
 
 	.["configuration"] = configuration
-	.["ceiling_overlay_enabled"] = ceiling_layers[user]?.enabled
 	.["dummy_mode"] = simulation.dummy_mode
 	.["worldtime"] = world.time
 	.["nextdetonationtime"] = simulation.detonation_cooldown
 	.["detonation_cooldown"] = simulation.detonation_cooldown_time
+	var/offset_ceiling = null
+	if(camera_target_id)
+		if(sig && sig.signal_loc)
+			var/turf/base_turf = get_turf(sig.signal_loc)
+			if(base_turf)
+				var/x_offset = last_ui_offset_x
+				var/y_offset = last_ui_offset_y
+				var/turf/offset_turf = locate(base_turf.x + x_offset, base_turf.y + y_offset, base_turf.z)
+				if(offset_turf)
+					var/area/offset_area = get_area(offset_turf)
+					if(offset_area)
+						offset_ceiling = offset_area.ceiling
+	.["offset_ceiling_protection_tier"] = offset_ceiling
 
 /obj/structure/machinery/computer/dropship_weapons/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
@@ -310,14 +383,8 @@
 		return
 
 	var/mob/user = ui.user
+	var/atom/movable/screen/minimap/tacmap_holder = operator_maps[user]
 	switch(action)
-		if("toggle-ceiling-overlay")
-			var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = ceiling_layers[user]
-			if(!ceiling_layer)
-				return FALSE
-			ceiling_layer.set_enabled(!ceiling_layer.enabled)
-			return TRUE
-
 		if("button_push")
 			playsound(src, get_sfx("terminal_button"), 25, FALSE)
 			return FALSE
@@ -360,6 +427,7 @@
 		if("set-camera")
 			var/target_camera = params["equipment_id"]
 			set_camera_target(target_camera)
+			set_operator_map_aim(user, selected_cas_signal, get_turf(selected_cas_signal?.linked_cam))
 			return TRUE
 
 		if("set-camera-sentry")
@@ -396,6 +464,7 @@
 
 		if("clear-camera")
 			set_camera_target(null)
+			set_operator_map_aim(user, null, null)
 			return TRUE
 
 		if("medevac-target")
@@ -434,8 +503,7 @@
 			if(!sig)
 				return FALSE
 
-			selected_equipment = DEW
-			if(ui_open_fire(user, shuttle, camera_target_id))
+			if(ui_open_fire(user, shuttle, camera_target_id, DEW))
 				if(firemission_envelope)
 					firemission_envelope.untrack_object()
 			return TRUE
@@ -473,32 +541,26 @@
 
 		if("firemission-dual-offset-camera")
 			var/target_id = params["target_id"]
-
-			var/x_offset_value = params["x_offset_value"]
-			var/y_offset_value = params["y_offset_value"]
-
-			camera_target_id = target_id
-			var/datum/cas_signal/cas_sig = get_cas_signal(camera_target_id, valid_only = TRUE)
+			direct_x_offset_value = text2num(params["direct_x_offset_value"])
+			direct_y_offset_value = text2num(params["direct_y_offset_value"])
 			// we don't want rapid offset changes to trigger admin warnings
 			// and block the user from accessing TGUI
 			// we change the minute_count
 			user.client.reduce_minute_count()
-			if(!cas_sig)
-				return TRUE
+			set_firemission_camera_offset(
+				target_id = target_id,
+				horizontal_offset = text2num(params["x_offset_value"]),
+				vertical_offset = text2num(params["y_offset_value"]),
+				refresh_equipment = TRUE,
+				operator = user,
+			)
 
-			// find position of cas_sig with offset dir and value applied
-			var/dx = text2num(x_offset_value)
-			var/dy = text2num(y_offset_value)
-
-			var/obj/current = cas_sig.signal_loc
-			var/obj/new_target = locate(
-				current.x + dx,
-				current.y + dy,
-				current.z)
-
-			camera_area_equipment = null
-			firemission_envelope.change_current_loc(new_target, cas_sig)
 			return TRUE
+
+		if("set-firemission-camera-direction")
+			var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
+			camera_component?.set_firemission_direction(user, text2num(params["direction"]))
+			return FALSE
 
 		if("nvg-enable")
 			if(upgraded != MATRIX_NVG)
@@ -546,7 +608,7 @@
 			if(linked_shuttle.mode != SHUTTLE_CALL)
 				return FALSE
 			if(linked_shuttle.paradrop_signal)
-				clear_locked_turf_and_lock_aft()
+				linked_shuttle.clear_paradrop_target()
 				return TRUE
 			var/datum/cas_signal/sig = get_cas_signal(camera_target_id)
 			if(!sig)
@@ -558,48 +620,58 @@
 				to_chat(user, SPAN_WARNING("Target is obscured."))
 				return FALSE
 			var/equipment_tag = params["equipment_id"]
+			var/obj/structure/dropship_equipment/paradrop_system/paradrop_system = null
 			for(var/obj/structure/dropship_equipment/equipment as anything in shuttle.equipments)
 				var/mount_point = equipment.ship_base.attach_id
 				if(mount_point != equipment_tag)
 					continue
 				if(istype(equipment, /obj/structure/dropship_equipment/paradrop_system))
-					var/obj/structure/dropship_equipment/paradrop_system/paradrop_system = equipment
+					paradrop_system = equipment
 					if(paradrop_system.system_cooldown > world.time)
 						to_chat(user, SPAN_WARNING("You toggled the system too recently."))
 						return
 					paradrop_system.system_cooldown = world.time + 5 SECONDS
 					paradrop_system.visible_message(SPAN_NOTICE("[equipment] hums as it locks to a signal."))
 					break
-			linked_shuttle.paradrop_signal = sig
-			addtimer(CALLBACK(src, PROC_REF(open_aft_for_paradrop)), 2 SECONDS)
-			RegisterSignal(linked_shuttle.paradrop_signal, COMSIG_PARENT_QDELETING, PROC_REF(clear_locked_turf_and_lock_aft))
-			RegisterSignal(linked_shuttle, COMSIG_SHUTTLE_SETMODE, PROC_REF(clear_locked_turf_and_lock_aft))
+			linked_shuttle.lock_paradrop_target(sig, src, paradrop_system)
 			return TRUE
-/obj/structure/machinery/computer/dropship_weapons/proc/open_aft_for_paradrop()
-	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
-	if(!shuttle || !shuttle.paradrop_signal || shuttle.mode != SHUTTLE_CALL)
-		return
-	shuttle.door_control.control_doors("force-unlock", "aft", TRUE)
 
-/obj/structure/machinery/computer/dropship_weapons/proc/clear_locked_turf_and_lock_aft()
-	SIGNAL_HANDLER
-	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttle_tag)
-	if(!shuttle)
-		return
-	shuttle.door_control.control_doors("force-lock", "aft", TRUE)
-	visible_message(SPAN_WARNING("[src] displays an alert as it loses the paradrop target."))
-	for(var/obj/structure/dropship_equipment/paradrop_system/parad in shuttle.equipments)
-		parad.visible_message(SPAN_WARNING("[parad] displays an alert as it loses the paradrop target."))
-	UnregisterSignal(shuttle.paradrop_signal, COMSIG_PARENT_QDELETING)
-	UnregisterSignal(shuttle, COMSIG_SHUTTLE_SETMODE)
-	shuttle.paradrop_signal = null
+		if("tacmap-ceiling-toggle")
+			var/atom/movable/screen/minimap_ceiling_layer/ceiling_layer = ceiling_layers[user]
+			if(!ceiling_layer)
+				return FALSE
+			ceiling_layer.set_enabled(!ceiling_layer.enabled)
+			return TRUE
+
+		if("tacmap-drawing-toggle")
+			if(!tacmap_holder)
+				return FALSE
+			setup_tacmap(user, tacmap_holder.target, !tacmap_holder.drawing)
+			return TRUE
+
+		if("tacmap-up")
+			if(!tacmap_holder)
+				return FALSE
+			if(!SSmapping.same_z_map(tacmap_holder.target, tacmap_holder.target+1))
+				to_chat(user, SPAN_WARNING("This is already the highest Z-level."))
+				return FALSE
+			setup_tacmap(user, tacmap_holder.target+1, tacmap_holder.drawing)
+			return TRUE
+
+		if("tacmap-down")
+			if(!tacmap_holder)
+				return FALSE
+			if(!SSmapping.same_z_map(tacmap_holder.target, tacmap_holder.target-1))
+				to_chat(user, SPAN_WARNING("This is already the lowest Z-level."))
+				return FALSE
+			setup_tacmap(user, tacmap_holder.target-1, tacmap_holder.drawing)
+			return TRUE
 
 /obj/structure/machinery/computer/dropship_weapons/proc/get_weapon(eqp_tag)
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
-	var/obj/structure/dropship_equipment/equipment = dropship.equipments[eqp_tag]
-	if(istype(equipment, /obj/structure/dropship_equipment/weapon))
-		//is weapon
-		return equipment
+	for(var/obj/structure/dropship_equipment/weapon/dropship_weapon in dropship.equipments)
+		if(ref(dropship_weapon) == eqp_tag)
+			return dropship_weapon
 	return
 
 /obj/structure/machinery/computer/dropship_weapons/proc/get_cas_signal(target_ref, valid_only = FALSE)
@@ -613,21 +685,45 @@
 				continue
 			return sig
 
-/obj/structure/machinery/computer/dropship_weapons/proc/set_camera_target(target_ref)
+/obj/structure/machinery/computer/dropship_weapons/proc/set_operator_map_aim(mob/user, datum/cas_signal/signal, turf/camera_turf)
+	if(!user)
+		return
+	if(!signal || !camera_turf)
+		operator_map_aims -= user
+	else
+		operator_map_aims[user] = list("signal" = signal, "turf" = camera_turf)
+	update_operator_reticle(user)
+
+/obj/structure/machinery/computer/dropship_weapons/proc/update_operator_reticle(mob/user)
+	var/atom/movable/screen/personal_tacmap_markers/dropship_reticle/reticle = reticle_layers[user]
+	var/atom/movable/screen/minimap/map = operator_maps[user]
+	if(reticle && map)
+		reticle.set_aim(get_operator_map_aim(user), map.target)
+
+/obj/structure/machinery/computer/dropship_weapons/proc/get_operator_map_aim(mob/user)
+	var/list/aim = operator_map_aims[user]
+	if(!aim)
+		return
+	var/datum/cas_signal/signal = aim["signal"]
+	var/datum/cas_iff_group/group = GLOB.cas_groups[faction]
+	if(QDELETED(signal) || !(signal in group?.cas_signals))
+		return
+	var/obj/source = signal.signal_loc
+	if(QDELETED(source) || !isturf(source.loc) || source.z != signal.z_initial)
+		return
+	return aim["turf"]
+
+/obj/structure/machinery/computer/dropship_weapons/proc/set_camera_target(target_ref, offset_x = 0, offset_y = 0)
 	camera_area_equipment = null
 	if(firemission_envelope)
 		firemission_envelope.untrack_object()
-	if(selected_cas_signal)
-		UnregisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING)
-		selected_cas_signal = null
-
 	var/datum/cas_signal/target = get_cas_signal(target_ref)
+	track_cas_camera_signal(target?.signal_loc ? target : null)
 	camera_target_id = target_ref
+	acknowledge_laser_target(target)
 	clear_direct_fire_reticle()
 
 	if(target && target.signal_loc)
-		selected_cas_signal = target
-		RegisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING, PROC_REF(on_cas_signal_deleted))
 		var/turf/target_turf = get_turf(target.signal_loc)
 		if(target_turf)
 			direct_fire_reticle = new /obj/effect/overlay/temp/dropship_reticle(target_turf)
@@ -642,7 +738,16 @@
 		cam_width = cam_width * 1.5
 		cam_height = cam_height * 1.5
 
-	SEND_SIGNAL(src, COMSIG_CAMERA_SET_TARGET, target.linked_cam, cam_width, cam_height)
+	SEND_SIGNAL(src, COMSIG_CAMERA_SET_TARGET, target.linked_cam, cam_width, cam_height, target.direct_fire_only, offset_x, offset_y)
+
+/obj/structure/machinery/computer/dropship_weapons/proc/track_cas_camera_signal(datum/cas_signal/target)
+	if(selected_cas_signal == target)
+		return
+	if(selected_cas_signal)
+		UnregisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING)
+	selected_cas_signal = target
+	if(selected_cas_signal)
+		RegisterSignal(selected_cas_signal, COMSIG_PARENT_QDELETING, PROC_REF(on_cas_signal_deleted))
 
 /obj/structure/machinery/computer/dropship_weapons/proc/on_cas_signal_deleted(datum/cas_signal/source)
 	SIGNAL_HANDLER
@@ -699,27 +804,8 @@
 
 /obj/structure/machinery/computer/dropship_weapons/proc/get_sanitised_equipment(mob/user, obj/docking_port/mobile/marine_dropship/dropship)
 	. = list()
-	var/element_nbr = 1
-	for(var/obj/structure/dropship_equipment/equipment in dropship.equipments)
-		var/list/data = list(
-			"name"= equipment.name,
-			"shorthand" = equipment.shorthand,
-			"eqp_tag" = element_nbr,
-			"is_weapon" = equipment.is_weapon,
-			"is_interactable" = equipment.is_interactable,
-			"mount_point" = equipment.ship_base.attach_id,
-			"is_missile" = istype(equipment,  /obj/structure/dropship_equipment/weapon/rocket_pod),
-			"ammo_name" = equipment.ammo_equipped?.name,
-			"ammo" = equipment.ammo_equipped?.ammo_count,
-			"max_ammo" = equipment.ammo_equipped?.max_ammo_count,
-			"firemission_delay" = equipment.ammo_equipped?.fire_mission_delay,
-			"burst" = equipment.ammo_equipped?.ammo_used_per_firing,
-			"data" = equipment.ui_data(user)
-		)
-
-		. += list(data)
-
-		element_nbr++
+	for(var/obj/structure/dropship_equipment/equipment as anything in dropship.equipments)
+		. += list(equipment.get_console_data(user))
 		equipment.linked_console = src
 
 
@@ -727,14 +813,17 @@
 	. = list()
 	var/datum/cas_iff_group/cas_group = GLOB.cas_groups[faction]
 	for(var/datum/cas_signal/LT as anything in cas_group.cas_signals)
-		var/obj/object = LT.signal_loc
-		if(!istype(LT) || !LT.valid_signal() || !is_ground_level(object.z))
+		if(!LT.valid_signal())
+			continue
+		var/turf/object = get_turf(LT.signal_loc)
+		if(!is_ground_level(object.z))
 			continue
 		var/area/laser_area = get_area(LT.signal_loc)
 		. += list(
 			list(
 				"target_name" = "[LT.name] ([laser_area.name])",
-				"target_tag" = LT.target_id
+				"target_tag" = LT.target_id,
+				"ceiling_protection_tier" = laser_area.ceiling
 			)
 		)
 
@@ -744,19 +833,19 @@
 	E.linked_console = src
 	E.equipment_interact(user)
 
-/obj/structure/machinery/computer/dropship_weapons/proc/ui_open_fire(mob/weapon_operator, obj/docking_port/mobile/marine_dropship/dropship, targ_id)
+/obj/structure/machinery/computer/dropship_weapons/proc/ui_open_fire(mob/weapon_operator, obj/docking_port/mobile/marine_dropship/dropship, targ_id, obj/structure/dropship_equipment/weapon/override_weapon = null)
+	var/obj/structure/dropship_equipment/weapon/DEW = override_weapon ? override_weapon : selected_equipment
+	if(!DEW || !DEW.is_weapon)
+		to_chat(weapon_operator, SPAN_WARNING("No weapon selected."))
+		return FALSE
 	if(ishuman(weapon_operator))
 		var/mob/living/carbon/human/human_operator = weapon_operator
-		if(!human_operator.allow_gun_usage)
+		if(HAS_TRAIT_FROM(human_operator, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES))
 			to_chat(human_operator, SPAN_WARNING("Your programming prevents you from operating dropship weaponry!"))
 			return FALSE
 		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))
 			to_chat(human_operator, SPAN_WARNING("You will not break the ceasefire by doing that!"))
 			return FALSE
-	var/obj/structure/dropship_equipment/weapon/DEW = selected_equipment
-	if(!selected_equipment || !selected_equipment.is_weapon)
-		to_chat(weapon_operator, SPAN_WARNING("No weapon selected."))
-		return FALSE
 	if(!skillcheck(weapon_operator, SKILL_PILOT, DEW.skill_required)) //only pilots can fire dropship weapons.
 		to_chat(weapon_operator, SPAN_WARNING("You don't have the training to fire this weapon!"))
 		return FALSE
@@ -765,16 +854,14 @@
 		return FALSE
 	if(!faction)
 		return FALSE//no faction, no weapons
-	if(!selected_equipment || !selected_equipment.is_weapon)
-		to_chat(weapon_operator, SPAN_WARNING("No weapon selected."))
-		return FALSE
 	if(dropship.door_override)
 		return FALSE
-	if(!skillcheck(weapon_operator, SKILL_PILOT, DEW.skill_required)) //only pilots can fire dropship weapons.
-		to_chat(weapon_operator, SPAN_WARNING("You don't have the training to fire this weapon!"))
-		return FALSE
-	if(!dropship.in_flyby && DEW.fire_mission_only)
+	if(!dropship.in_flyby && !DEW.can_fire_during_transport())
 		to_chat(weapon_operator, SPAN_WARNING("[DEW] requires a Fire Mission flight type to be fired."))
+		return FALSE
+
+	if(DEW.gunnery_only)
+		to_chat(weapon_operator, SPAN_WARNING("[DEW] can only be fired manually via the gunnery console."))
 		return FALSE
 
 	if(!DEW.ammo_equipped || DEW.ammo_equipped.ammo_count <= 0)
@@ -806,16 +893,18 @@
 					is_outside = TRUE
 				if(CEILING_GLASS)
 					is_outside = TRUE
-		if(!is_outside && !cavebreaker) //cavebreaker doesn't care
+		var/obj/structure/ship_ammo/SA = DEW.ammo_equipped
+		if(!is_outside && !SA.cavebreaker && (!SA.metalbreaker || CEILING_IS_PROTECTED(targ_area.ceiling, CEILING_PROTECTION_TIER_2)))
 			to_chat(weapon_operator, SPAN_WARNING("INVALID TARGET: target must be visible from high altitude."))
 			return FALSE
-		if (protected_by_pylon(TURF_PROTECTION_CAS, TU))
+		if(protected_by_pylon(TURF_PROTECTION_CAS, TU))
 			to_chat(weapon_operator, SPAN_WARNING("INVALID TARGET: biological-pattern interference with signal."))
 			return FALSE
-		if(!DEW.ammo_equipped.can_fire_at(TU, weapon_operator))
+		if(!SA.can_fire_at(TU, weapon_operator))
 			return FALSE
 
 		DEW.open_fire(LT.signal_loc, weapon_operator)
+		LT.notify_cas_fire(src)
 		return TRUE
 	return FALSE
 
@@ -832,7 +921,7 @@
 		to_chat(weapon_operator, SPAN_WARNING("Incorrect input format."))
 		return FALSE
 	if(firemission_length > firemission_envelope.fire_length)
-		to_chat(weapon_operator, SPAN_WARNING("Fire Mission is longer than allowed by this vehicle."))
+		to_chat(weapon_operator, SPAN_WARNING("Fire Mission is longer than allowed by this vehicle. Re-input name and length."))
 		return FALSE
 	if(firemission_envelope.stat != FIRE_MISSION_STATE_IDLE)
 		to_chat(weapon_operator, SPAN_WARNING("Vehicle has to be idle to allow Fire Mission editing and creation."))
@@ -924,24 +1013,25 @@
 		return FALSE
 	var/datum/cas_iff_group/cas_group = GLOB.cas_groups[faction]
 	var/datum/cas_signal/cas_sig
-	for(var/X in cas_group.cas_signals)
-		var/datum/cas_signal/LT = X
+	for(var/datum/cas_signal/LT as anything in cas_group.cas_signals)
 		if(LT.target_id == laser  && LT.valid_signal())
 			cas_sig = LT
 	if(!cas_sig)
 		to_chat(weapons_operator, SPAN_WARNING("Target lost or obstructed."))
 		return FALSE
 
-	update_location(weapons_operator, cas_sig)
-	return TRUE
+	return update_location(weapons_operator, cas_sig)
 
 /obj/structure/machinery/computer/dropship_weapons/proc/initiate_firemission(mob/user, fmId, dir, offset_x, offset_y)
 	set waitfor = 0
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
 	if (!istype(dropship))
 		return FALSE
-	if (!dropship.in_flyby || dropship.mode != SHUTTLE_CALL)
-		to_chat(user, SPAN_WARNING("Has to be in Fly By mode."))
+	if(dropship.mode != SHUTTLE_CALL)
+		to_chat(user, SPAN_WARNING("Dropship must be in flight."))
+		return FALSE
+	if(!dropship.in_flyby && !dropship.has_transport_firemission_computer())
+		to_chat(user, SPAN_WARNING("Has to be in Fly By mode or have an installed avionics computer."))
 		return FALSE
 	if (dropship.timer && dropship.timeLeft(1) < firemission_envelope.flyoff_period)
 		to_chat(user, SPAN_WARNING("Not enough time to complete the Fire Mission."))
@@ -959,11 +1049,111 @@
 		return FALSE
 	return TRUE
 
+/obj/structure/machinery/computer/dropship_weapons/proc/acknowledge_laser_target(datum/cas_signal/target)
+	// switching to a non-lase target (like a flare or flag) clears acknowledgement
+	if(feedback_target_ref?.resolve() != target)
+		acknowledged_target_ref = null
+	feedback_target_ref = target ? WEAKREF(target) : null
+	if(!target)
+		acknowledged_target_ref = null
+		return
+	if(acknowledged_target_ref?.resolve() == target)
+		return
+	if(!target.valid_signal())
+		return
+	var/obj/designator = target.designator_ref?.resolve()
+	var/acknowledged = FALSE
+	if(istype(designator, /obj/item/device/binoculars/range/designator))
+		var/obj/item/device/binoculars/range/designator/binoculars = designator
+		acknowledged = binoculars.acknowledge_cas_target(src)
+	else if(istype(designator, /obj/structure/vulture_spotter_tripod/tactical))
+		var/obj/structure/vulture_spotter_tripod/tactical/tripod = designator
+		acknowledged = tripod.acknowledge_cas_target(src)
+	// Only remember successful feedback, so a target selected before takeoff can retry.
+	if(acknowledged)
+		acknowledged_target_ref = WEAKREF(target)
+
+/obj/structure/machinery/computer/dropship_weapons/proc/on_feedback_shuttle_move()
+	SIGNAL_HANDLER
+	acknowledged_target_ref = null
+	addtimer(CALLBACK(src, PROC_REF(acknowledge_selected_laser)), 0)
+
+/obj/structure/machinery/computer/dropship_weapons/proc/acknowledge_selected_laser()
+	acknowledge_laser_target(feedback_target_ref?.resolve())
+
 /obj/structure/machinery/computer/dropship_weapons/proc/update_location(mob/user, new_location)
 	var/result = firemission_envelope.change_target_loc(new_location)
 	if(!result)
 		to_chat(user, SPAN_WARNING("Screen beeps with an error: [firemission_envelope.mission_error]"))
 		return FALSE
+	acknowledge_laser_target(new_location)
+	return TRUE
+
+/// Moves the active CAS fire mission camera one tile in the given direction.
+/obj/structure/machinery/computer/dropship_weapons/proc/offset_firemission_camera(direction, mob/operator)
+	if(!camera_target_id || !firemission_envelope)
+		return FALSE
+
+	var/horizontal_offset_change = 0
+	var/vertical_offset_change = 0
+	switch(direction)
+		if(NORTH)
+			vertical_offset_change = 1
+		if(SOUTH)
+			vertical_offset_change = -1
+		if(EAST)
+			horizontal_offset_change = 1
+		if(WEST)
+			horizontal_offset_change = -1
+		else
+			return FALSE
+
+	var/new_horizontal_offset = clamp(last_ui_offset_x + horizontal_offset_change, -firemission_envelope.max_offset, firemission_envelope.max_offset)
+	var/new_vertical_offset = clamp(last_ui_offset_y + vertical_offset_change, -firemission_envelope.max_offset, firemission_envelope.max_offset)
+	if(new_horizontal_offset == last_ui_offset_x && new_vertical_offset == last_ui_offset_y)
+		return TRUE
+	return set_firemission_camera_offset(
+		target_id = camera_target_id,
+		horizontal_offset = new_horizontal_offset,
+		vertical_offset = new_vertical_offset,
+		operator = operator,
+	)
+
+/// Sets the CAS fire mission camera offset after validating its target and range.
+/obj/structure/machinery/computer/dropship_weapons/proc/set_firemission_camera_offset(target_id, horizontal_offset, vertical_offset, refresh_equipment = FALSE, mob/operator)
+	if(!target_id || !firemission_envelope)
+		return FALSE
+
+	var/datum/cas_signal/cas_signal = get_cas_signal(target_id, valid_only = TRUE)
+	if(!cas_signal)
+		return FALSE
+	horizontal_offset = clamp(horizontal_offset, -firemission_envelope.max_offset, firemission_envelope.max_offset)
+	vertical_offset = clamp(vertical_offset, -firemission_envelope.max_offset, firemission_envelope.max_offset)
+	var/turf/signal_turf = get_turf(cas_signal.signal_loc)
+	if(!signal_turf)
+		return FALSE
+
+	var/turf/new_target = locate(signal_turf.x + horizontal_offset, signal_turf.y + vertical_offset, signal_turf.z)
+	if(!new_target)
+		return FALSE
+
+	last_ui_offset_x = horizontal_offset
+	last_ui_offset_y = vertical_offset
+	if(cas_signal.direct_fire_only)
+		set_camera_target(target_id, horizontal_offset, vertical_offset)
+	else
+		track_cas_camera_signal(null)
+		acknowledge_laser_target(cas_signal)
+		camera_target_id = target_id
+		camera_area_equipment = null
+		firemission_envelope.change_current_loc(location = new_target, object = cas_signal)
+	set_operator_map_aim(operator, cas_signal, new_target)
+
+	if(refresh_equipment)
+		var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttle_tag)
+		if(dropship)
+			for(var/obj/structure/dropship_equipment/equipment as anything in dropship.equipments)
+				equipment.update_equipment()
 	return TRUE
 
 /obj/structure/machinery/computer/dropship_weapons/proc/update_direction(mob/user, new_direction)
@@ -1012,17 +1202,45 @@
 		firemission_envelope.change_current_loc(shootloc)
 	return TRUE
 
+/obj/structure/prop/dropship_weapons/dropship1
+	name = "\improper 'Alamo' weapons controls"
+	icon = 'icons/obj/structures/machinery/shuttle-parts.dmi'
+	icon_state = "consoleright"
+	unslashable = TRUE
+	unacidable = TRUE
+	explo_proof = TRUE
+
 /obj/structure/machinery/computer/dropship_weapons/dropship1
 	name = "\improper 'Alamo' weapons controls"
 	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_WY_FLIGHT)
 	firemission_envelope = new /datum/cas_fire_envelope/uscm_dropship()
 	shuttle_tag = DROPSHIP_ALAMO
 
+/obj/structure/machinery/computer/dropship_weapons/dropship_omaha
+	name = "\improper 'Omaha' weapons controls"
+	icon = 'icons/obj/structures/machinery/omaha/controls.dmi'
+	icon_state = "system_monitor"
+	density = FALSE
+	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_WY_FLIGHT)
+	firemission_envelope = new /datum/cas_fire_envelope/uscm_dropship()
+	shuttle_tag = DROPSHIP_OMAHA
+	layer = OBJ_LAYER + 0.01
+
 /obj/structure/machinery/computer/dropship_weapons/dropship2
 	name = "\improper 'Normandy' weapons controls"
 	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_WY_FLIGHT)
 	firemission_envelope = new /datum/cas_fire_envelope/uscm_dropship()
 	shuttle_tag = DROPSHIP_NORMANDY
+
+/obj/structure/machinery/computer/dropship_weapons/dropship_midway
+	name = "\improper 'Midway' weapons controls"
+	icon = 'icons/obj/structures/machinery/midway/controls.dmi'
+	icon_state = "system_monitor"
+	density = FALSE
+	req_one_access = list(ACCESS_MARINE_LEADER, ACCESS_MARINE_DROPSHIP, ACCESS_WY_FLIGHT)
+	firemission_envelope = new /datum/cas_fire_envelope/uscm_dropship()
+	shuttle_tag = DROPSHIP_MIDWAY
+	layer = OBJ_LAYER + 0.01
 
 /obj/structure/machinery/computer/dropship_weapons/dropship3
 	name = "\improper 'Saipan' weapons controls"

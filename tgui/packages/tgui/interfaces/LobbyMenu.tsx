@@ -36,9 +36,11 @@ type LobbyData = {
   round_start: BooleanLike;
   round_starting: BooleanLike;
   readied: BooleanLike;
+  readied_up_roles_available: BooleanLike;
 
   confirmation_message?: string | string[];
 
+  survivor_replace_uscm: BooleanLike;
   upp_enabled: BooleanLike;
   xenomorph_enabled: BooleanLike;
   predator_enabled: BooleanLike;
@@ -301,9 +303,11 @@ const LobbyButtons = (props: {
     round_start,
     round_starting,
     readied,
+    readied_up_roles_available,
     predator_enabled,
     fax_responder_enabled,
     upp_enabled,
+    survivor_replace_uscm,
     tutorials_ready,
     xenomorph_enabled,
   } = data;
@@ -446,7 +450,7 @@ const LobbyButtons = (props: {
         </LobbyButton>
 
         {round_start ? (
-          <Stack.Item>
+          <>
             <LobbyButton
               index={6}
               selected={!!readied}
@@ -459,21 +463,43 @@ const LobbyButtons = (props: {
             >
               {readied ? 'Unready' : 'Ready'}
             </LobbyButton>
-          </Stack.Item>
+            {!!readied_up_roles_available && (
+              <LobbyButton
+                index={7}
+                icon="chart-column"
+                onClick={() => act('readied_up_roles')}
+              >
+                Readied Up Roles
+              </LobbyButton>
+            )}
+          </>
         ) : (
           <>
             <Stack.Item>
               <Stack>
-                <Stack.Item grow>
-                  <LobbyButton
-                    index={6}
-                    disabled={!!round_starting}
-                    onClick={() => act('late_join')}
-                    icon="users"
-                  >
-                    Join the USCM
-                  </LobbyButton>
-                </Stack.Item>
+                {!survivor_replace_uscm ? (
+                  <Stack.Item grow>
+                    <LobbyButton
+                      index={6}
+                      disabled={!!round_starting}
+                      onClick={() => act('late_join')}
+                      icon="users"
+                    >
+                      Join the USCM
+                    </LobbyButton>
+                  </Stack.Item>
+                ) : (
+                  <Stack.Item grow>
+                    <LobbyButton
+                      index={6}
+                      disabled={!!round_starting}
+                      onClick={() => act('late_join_survivor')}
+                      icon="users"
+                    >
+                      Join the Survivors
+                    </LobbyButton>
+                  </Stack.Item>
+                )}
                 <Stack.Item>
                   <LobbyButton
                     icon="list"

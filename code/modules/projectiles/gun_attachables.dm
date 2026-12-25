@@ -28,7 +28,7 @@ Defined in conflicts.dm of the #defines folder.
 	item_state = null
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/equipment/devices_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/equipment/devices_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/equipment/devices_righthand.dmi',
 	)
 	var/attach_icon //the sprite to show when the attachment is attached when we want it different from the icon_state.
 	var/pixel_shift_x = 16 //Determines the amount of pixels to move the icon state for the overlay.
@@ -333,7 +333,7 @@ Defined in conflicts.dm of the #defines folder.
 	item_icons = list(
 		WEAR_FACE = 'icons/mob/humans/onmob/clothing/masks/objects.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/knives_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/knives_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/melee/knives_righthand.dmi',
 	)
 	desc = "The standard-issue bayonet of the Colonial Marines. You can slide this knife into your boots, or attach it to the end of a rifle."
 	sharp = IS_SHARP_ITEM_ACCURATE
@@ -2930,9 +2930,10 @@ Defined in conflicts.dm of the #defines folder.
 	hud_offset_mod = 7 //Extremely long.
 	var/folded = FALSE
 	var/list/allowed_hat_items = list(
-					/obj/item/ammo_magazine/revolver,
-					/obj/item/ammo_magazine/revolver/marksman,
-					/obj/item/ammo_magazine/revolver/heavy)
+		/obj/item/ammo_magazine/revolver,
+		/obj/item/ammo_magazine/revolver/marksman,
+		/obj/item/ammo_magazine/revolver/heavy,
+	)
 
 /obj/item/attachable/stock/revolver/New()
 	..()
@@ -3386,9 +3387,18 @@ Defined in conflicts.dm of the #defines folder.
 	var/round_usage_per_tile = 1
 	var/intense_mode = FALSE
 
-/obj/item/attachable/attached_gun/flamer/New()
-	..()
+/obj/item/attachable/attached_gun/flamer/Initialize(mapload, ...)
+	. = ..()
 	attachment_firing_delay = FIRE_DELAY_TIER_4 * 5
+	ADD_TRAIT(src, TRAIT_IGNITER, TRAIT_SOURCE_INHERENT)
+
+/obj/item/attachable/attached_gun/flamer/Attach(obj/item/weapon/gun/to_attach_to)
+	..()
+	ADD_TRAIT(to_attach_to, TRAIT_IGNITER, TRAIT_SOURCE_ATTACHMENT(slot))
+
+/obj/item/attachable/attached_gun/flamer/Detach(mob/user, obj/item/weapon/gun/detaching_gun)
+	REMOVE_TRAIT(detaching_gun, TRAIT_IGNITER, TRAIT_SOURCE_ATTACHMENT(slot))
+	..()
 
 /obj/item/attachable/attached_gun/flamer/get_examine_text(mob/user)
 	. = ..()
@@ -3804,7 +3814,7 @@ Defined in conflicts.dm of the #defines folder.
 	var/static/list/fire_sounds = list(
 		'sound/weapons/gun_flamethrower1.ogg',
 		'sound/weapons/gun_flamethrower2.ogg',
-		'sound/weapons/gun_flamethrower3.ogg'
+		'sound/weapons/gun_flamethrower3.ogg',
 	)
 
 /obj/item/attachable/attached_gun/flamer_nozzle/handle_attachment_description(mob/user)
@@ -3943,6 +3953,12 @@ Defined in conflicts.dm of the #defines folder.
 	scatter_unwielded_mod = -SCATTER_AMOUNT_TIER_9
 	accuracy_unwielded_mod = HIT_ACCURACY_MULT_TIER_1
 
+/obj/item/attachable/lasersight/vp
+	name = "VP78M6 laser module"
+	desc = "A compact, high-precision laser sight engineered exclusively for the VP78M6. Offers exceptional accuracy gains by interfacing directly with the weapon's internal targeting systems."
+	icon_state = "laservp"
+	attach_icon = "laservp_a"
+
 /obj/item/attachable/lasersight/micro
 	name = "micro laser module"
 	desc = "A compact, high-precision laser sight engineered exclusively for the M10 Auto Pistol. Offers exceptional accuracy gains by interfacing directly with the weapon's internal targeting systems."
@@ -4056,7 +4072,10 @@ Defined in conflicts.dm of the #defines folder.
 	scatter_mod = SCATTER_AMOUNT_TIER_9
 	recoil_mod = RECOIL_AMOUNT_TIER_5
 	burst_scatter_mod = 0
-	delay_mod = FIRE_DELAY_TIER_11
+	if(istype(gun, /obj/item/weapon/gun/pkp))
+		delay_mod = 0
+	else
+		delay_mod = FIRE_DELAY_TIER_11
 	//if we are no longer on full auto, don't bother switching back to the old firemode
 	if(full_auto_switch && gun.gun_firemode == GUN_FIREMODE_AUTOMATIC && gun.gun_firemode != old_firemode)
 		gun.do_toggle_firemode(user, null, old_firemode)
@@ -4100,6 +4119,8 @@ Defined in conflicts.dm of the #defines folder.
 				burst_scatter_mod = -SCATTER_AMOUNT_TIER_8
 				if(istype(gun, /obj/item/weapon/gun/rifle/sniper/M42A))
 					delay_mod = -FIRE_DELAY_TIER_7
+				if(istype(gun, /obj/item/weapon/gun/pkp))
+					delay_mod = 0
 				else
 					delay_mod = -FIRE_DELAY_TIER_12
 				gun.recalculate_attachment_bonuses()
@@ -4188,10 +4209,14 @@ Defined in conflicts.dm of the #defines folder.
 	flags_attach_features = ATTACH_ACTIVATION
 
 /obj/item/attachable/bipod/pkp
-	name = "pkp bipod"
+	name = "QYJ-72 bipod"
 	desc = "A simple set of telescopic poles to keep a weapon stabilized during firing."
 	icon_state = "qjy72_bipod"
 	attach_icon = "qjy72_bipod"
+
+/obj/item/attachable/bipod/pkp/New()
+	..()
+	delay_mod = 0
 
 /obj/item/attachable/bipod/vulture
 	name = "heavy bipod"

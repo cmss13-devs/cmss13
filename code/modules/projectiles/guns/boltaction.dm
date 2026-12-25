@@ -12,7 +12,7 @@
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/guns_by_type/marksman_rifles.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/marksman_rifles.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/marksman_rifles_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/marksman_rifles_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/marksman_rifles_righthand.dmi',
 	)
 	mouse_pointer = 'icons/effects/mouse_pointer/sniper_mouse.dmi'
 
@@ -22,7 +22,7 @@
 	flags_equip_slot = SLOT_BACK
 	w_class = SIZE_LARGE
 	force = 5
-	flags_gun_features = GUN_CAN_POINTBLANK|GUN_WIELDED_FIRING_ONLY
+	flags_gun_features = GUN_CAN_POINTBLANK|GUN_WIELDED_FIRING_ONLY|GUN_MANUAL_EJECT_CASINGS
 	gun_category = GUN_CATEGORY_RIFLE
 	aim_slowdown = SLOWDOWN_ADS_RIFLE
 	wield_delay = WEAPON_DELAY_NORMAL
@@ -110,6 +110,7 @@
 	else
 		to_chat(user, SPAN_DANGER("You open the bolt of [src]!"))
 		playsound(get_turf(src), close_bolt_sound, 65, TRUE, 1)
+		eject_casing()
 		unload_chamber(user)
 
 	update_icon()
@@ -185,7 +186,7 @@
 	flags_equip_slot = SLOT_BACK|SLOT_BLOCK_SUIT_STORE
 	w_class = SIZE_LARGE
 	force = 5
-	flags_gun_features = NONE
+	flags_gun_features = GUN_MANUAL_EJECT_CASINGS
 	gun_category = GUN_CATEGORY_HEAVY
 	aim_slowdown = SLOWDOWN_ADS_SPECIALIST // Consider SUPERWEAPON, but it's not like you can fire this without being bipodded
 	wield_delay = WEAPON_DELAY_VERY_SLOW

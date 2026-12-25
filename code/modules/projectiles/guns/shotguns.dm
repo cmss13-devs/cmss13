@@ -11,7 +11,7 @@ can cause issues with ammo types getting mixed up during the burst.
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/guns_by_type/shotguns.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/shotguns.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/shotguns_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/shotguns_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/shotguns_righthand.dmi',
 	)
 	mouse_pointer = 'icons/effects/mouse_pointer/shotgun_mouse.dmi'
 
@@ -241,7 +241,7 @@ can cause issues with ammo types getting mixed up during the burst.
 		/obj/item/attachable/compensator,
 	)
 
-	flags_gun_features = GUN_CAN_POINTBLANK|GUN_INTERNAL_MAG
+	flags_gun_features = GUN_CAN_POINTBLANK|GUN_INTERNAL_MAG|GUN_AUTO_EJECT_CASINGS
 
 /obj/item/weapon/gun/shotgun/merc/Initialize(mapload, spawn_empty)
 	. = ..()
@@ -294,6 +294,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	icon_state = "es7"
 	item_state = "es7"
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/WY/shotguns.dmi'
+	flags_gun_features = GUN_CAN_POINTBLANK|GUN_INTERNAL_MAG|GUN_AUTO_EJECT_CASINGS
 	gauge = "20g"
 	hud_offset = -5
 	pixel_x = -5
@@ -352,7 +353,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	icon = 'icons/obj/items/weapons/guns/guns_by_faction/WY/shotguns.dmi'
 	icon_state = "mk221"
 	item_state = "mk221"
-
+	flags_gun_features = GUN_CAN_POINTBLANK|GUN_INTERNAL_MAG|GUN_AUTO_EJECT_CASINGS
 	fire_sound = "gun_shotgun_tactical"
 	firesound_volume = 20
 	current_mag = /obj/item/ammo_magazine/internal/shotgun
@@ -373,7 +374,6 @@ can cause issues with ammo types getting mixed up during the burst.
 		/obj/item/attachable/reddot,
 		/obj/item/attachable/reflex,
 		/obj/item/attachable/flashlight,
-		/obj/item/attachable/flashlight/under_barrel,
 		/obj/item/attachable/extended_barrel,
 		/obj/item/attachable/compensator,
 		/obj/item/attachable/magnetic_harness,
@@ -443,9 +443,29 @@ can cause issues with ammo types getting mixed up during the burst.
 	item_state = "mk210"
 
 	current_mag = /obj/item/ammo_magazine/internal/shotgun/buckshot
+	attachable_allowed = list(
+		/obj/item/attachable/bayonet,
+		/obj/item/attachable/bayonet/upp,
+		/obj/item/attachable/bayonet/co2,
+		/obj/item/attachable/bayonet/wy,
+		/obj/item/attachable/bayonet/antique,
+		/obj/item/attachable/bayonet/custom,
+		/obj/item/attachable/bayonet/custom/red,
+		/obj/item/attachable/bayonet/custom/blue,
+		/obj/item/attachable/bayonet/custom/black,
+		/obj/item/attachable/bayonet/tanto,
+		/obj/item/attachable/bayonet/tanto/blue,
+		/obj/item/attachable/bayonet/rmc_replica,
+		/obj/item/attachable/bayonet/rmc,
+		/obj/item/attachable/reddot,
+		/obj/item/attachable/reflex,
+		/obj/item/attachable/flashlight,
+		/obj/item/attachable/extended_barrel,
+		/obj/item/attachable/compensator,
+	)
 
 	flags_equip_slot = SLOT_WAIST|SLOT_BACK
-	flags_gun_features = GUN_CAN_POINTBLANK|GUN_INTERNAL_MAG
+	flags_gun_features = GUN_CAN_POINTBLANK|GUN_INTERNAL_MAG|GUN_AUTO_EJECT_CASINGS
 	auto_retrieval_slot = WEAR_J_STORE
 	start_automatic = TRUE
 
@@ -507,7 +527,7 @@ can cause issues with ammo types getting mixed up during the burst.
 		/obj/item/attachable/burstfire_assembly,
 		/obj/item/attachable/stock/type23, // Stock
 		)
-	flags_gun_features = GUN_CAN_POINTBLANK|GUN_AMMO_COUNTER|GUN_INTERNAL_MAG
+	flags_gun_features = GUN_CAN_POINTBLANK|GUN_AMMO_COUNTER|GUN_INTERNAL_MAG|GUN_AUTO_EJECT_CASINGS
 	flags_equip_slot = SLOT_BACK
 	map_specific_decoration = FALSE
 	gauge = "8g"
@@ -598,9 +618,8 @@ can cause issues with ammo types getting mixed up during the burst.
 		/obj/item/attachable/magnetic_harness,
 		/obj/item/attachable/verticalgrip, //Underbarrel
 		/obj/item/attachable/flashlight/under_barrel,
-		/obj/item/attachable/stock/type23, //Stock
+		/obj/item/attachable/stock/type23, // Stock
 	)
-	flags_gun_features = GUN_CAN_POINTBLANK|GUN_AMMO_COUNTER|GUN_INTERNAL_MAG
 	flags_equip_slot = SLOT_BACK
 	map_specific_decoration = FALSE
 	gauge = "8g"
@@ -798,6 +817,7 @@ can cause issues with ammo types getting mixed up during the burst.
 		playsound(user, break_sound, 25, 1)
 	else
 		playsound(user, seal_sound, 25, 1)
+		eject_casing() // very cool
 
 
 /obj/item/weapon/gun/shotgun/double/with_stock/handle_starting_attachment()
@@ -831,7 +851,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	icon_state = "sshotgun"
 	item_state = "sshotgun"
 	flags_equip_slot = SLOT_WAIST
-	flags_gun_features = GUN_CAN_POINTBLANK|GUN_INTERNAL_MAG
+	flags_gun_features = GUN_CAN_POINTBLANK|GUN_INTERNAL_MAG|GUN_MANUAL_EJECT_CASINGS
 
 /obj/item/weapon/gun/shotgun/double/sawn/set_gun_attachment_offsets()
 	attachable_offset = list("muzzle_x" = 28, "muzzle_y" = 19, "rail_x" = 11, "rail_y" = 20, "under_x" = 15, "under_y" = 14,  "stock_x" = 18, "stock_y" = 16)
@@ -979,9 +999,23 @@ can cause issues with ammo types getting mixed up during the burst.
 	var/max_rounds = 3
 	var/current_rounds = 0
 	COOLDOWN_DECLARE(breach_action_cooldown)
+	var/mou_cooldown = 1.1 SECONDS
+
+/obj/item/weapon/gun/shotgun/double/mou53/get_examine_text(mob/user)
+	. = ..()
+	if(mou_cooldown)
+		. += SPAN_NOTICE("It's fitted with a mechanism that prevents overstressing the gun's action, with springs that <b>prevent reloads faster than [mou_cooldown DECISECONDS_TO_SECONDS] seconds.<b>")
 
 /obj/item/weapon/gun/shotgun/double/mou53/set_gun_attachment_offsets()
-	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 18,"rail_x" = 11, "rail_y" = 21, "under_x" = 17, "under_y" = 15, "stock_x" = 10, "stock_y" = 9) //Weird stock values, make sure any new stock matches the old sprite placement in the .dmi
+	attachable_offset = list(
+		"muzzle_x" = 33,
+		"muzzle_y" = 18,"rail_x" = 11,
+		"rail_y" = 21,
+		"under_x" = 17,
+		"under_y" = 15,
+		"stock_x" = 10,
+		"stock_y" = 9,
+		) //Weird stock values, make sure any new stock matches the old sprite placement in the .dmi
 
 /obj/item/weapon/gun/shotgun/double/mou53/set_gun_config_values()
 	..()
@@ -1005,13 +1039,14 @@ can cause issues with ammo types getting mixed up during the burst.
 
 /obj/item/weapon/gun/shotgun/double/mou53/unique_action(mob/user)
 	if(!COOLDOWN_FINISHED(src, breach_action_cooldown))
-		to_chat(user, SPAN_WARNING("You must wait before [current_mag.chamber_closed ? "opening" : "closing"] the chamber again."))
-		return
-	COOLDOWN_START(src, breach_action_cooldown, MOU_ACTION_COOLDOWN)
+		//to_chat(user, SPAN_WARNING("You must wait before [current_mag.chamber_closed ? "opening" : "closing"] the chamber again."))
+		if(user.action_busy)
+			return
+		to_chat(user, SPAN_NOTICE("You push through [src]'s anti-stressor springs..."))
+		if(!do_after(user, COOLDOWN_TIMELEFT(src, breach_action_cooldown), INTERRUPT_INCAPACITATED, BUSY_ICON_GENERIC, src, INTERRUPT_DIFF_LOC))
+			return
+	COOLDOWN_START(src, breach_action_cooldown, mou_cooldown)
 	. = ..()
-
-
-
 
 //TWO BORE - Van Bandolier's ginormous elephant gun.
 /datum/action/item_action/specialist/twobore_brace
@@ -1076,13 +1111,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	aim_slowdown = SLOWDOWN_ADS_LMG //Quite slow, but VB has light-armor slowdown and doesn't feel pain.
 	civilian_usable_override = FALSE
 	var/braced = FALSE
-	var/fired_shots = 0 //How many shots were fired since it was last closed, for casing ejection purposes.
-	var/image/fired_casing
-
-/obj/item/weapon/gun/shotgun/double/twobore/Initialize(mapload, spawn_empty)
-	. = ..()
-	fired_casing = image('icons/obj/items/weapons/projectiles.dmi', "casing_twobore", ABOVE_BLOOD_LAYER)
-	fired_casing.appearance_flags = PIXEL_SCALE
+	var/fired_shots = 0 //How many shots were fired since it was last closed, for casing ejection purposes. // somewhat deprecated now, but still used for the messaging
 
 /obj/item/weapon/gun/shotgun/double/twobore/set_gun_config_values()
 	..()
@@ -1133,11 +1162,8 @@ can cause issues with ammo types getting mixed up during the burst.
 	else
 		to_chat(user, SPAN_NOTICE("Two empty shells fall to [floor] as you open the [initial(name)]."))
 
-	playsound(user, "gun_casing_shotgun", 25, TRUE)
+	eject_casing()
 
-	for(var/I in 1 to fired_shots)
-		fired_casing.transform = matrix(rand(0,359), MATRIX_ROTATE)*matrix(rand(-14,14), rand(-14,14), MATRIX_TRANSLATE)
-		floor.overlays += fired_casing
 	fired_shots = 0
 
 /obj/item/weapon/gun/shotgun/double/twobore/Fire(atom/target, mob/living/carbon/human/user, params, reflex = 0, dual_wield) //Using this instead of apply_bullet_effects() as RPG does so I get more granular angles than just user direction.
@@ -1211,7 +1237,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	var/list/throw_turfs = list(
 		get_step(behind_turf, behind_angle),
 		get_step(behind_turf, turn(behind_angle, 45)),
-		get_step(behind_turf, turn(behind_angle, -45))
+		get_step(behind_turf, turn(behind_angle, -45)),
 		)
 
 	//Sift through the turfs to remove ones that don't exist, and move ones that we can't throw the whole way into to a last-resort list.
@@ -1378,6 +1404,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	playsound(user, pump_sound, 10, 1)
 	if(in_chamber)
 		to_chat(user, SPAN_WARNING(SPAN_ITALIC("You pump [src], loading a shell into the chamber!")))
+		eject_casing()
 		pumped = TRUE
 	else
 		to_chat(user, SPAN_WARNING(SPAN_ITALIC("You pump [src].")))

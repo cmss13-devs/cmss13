@@ -1,8 +1,8 @@
 
 
 /obj/item/device/walkman
-	name = "Synsound Walkman"
-	desc = "A Synsound cassette player that first hit the market over 200 years ago. Crazy how these never went out of style."
+	name = "Seegson C-60 cassette player"
+	desc = "A newly released Seegson cassette player, nicknamed the 'space-walkman' due to it's similarity to the 200 year old walkman. Crazy how these never went out of style."
 	icon = 'icons/obj/items/walkman.dmi'
 	icon_state = "walkman"
 	item_icons = list(
@@ -18,7 +18,7 @@
 		WEAR_L_EAR = "walkman",
 		WEAR_R_EAR = "walkman",
 		WEAR_IN_BELT = "walkman",
-		WEAR_IN_J_STORE = "walkman"
+		WEAR_IN_J_STORE = "walkman",
 	)
 	flags_obj = OBJ_IS_HELMET_GARB
 	black_market_value = 15
@@ -38,7 +38,7 @@
 	design = rand(1, 13)
 	icon_state = "walkman_[design]"
 	update_icon()
-	AddElement(/datum/element/corp_label/synsound)
+	AddElement(/datum/element/corp_label/seegson)
 
 /obj/item/device/walkman/Destroy()
 	QDEL_NULL(tape)
@@ -48,13 +48,13 @@
 	STOP_PROCESSING(SSobj, src)
 	. = ..()
 
-/obj/item/device/walkman/attackby(obj/item/W, mob/user)
-	if(istype(W,/obj/item/device/cassette_tape))
-		if(W == user.get_active_hand() && (src in user))
+/obj/item/device/walkman/attackby(obj/item/inhand_tape, mob/user)
+	if(istype(inhand_tape,/obj/item/device/cassette_tape))
+		if(inhand_tape == user.get_active_hand() && (src in user))
 			if(!tape)
-				insert_tape(W)
+				insert_tape(inhand_tape)
 				playsound(src,'sound/weapons/handcuffs.ogg',20,1)
-				to_chat(user,SPAN_INFO("You insert \the [W] into \the [src]"))
+				to_chat(user,SPAN_INFO("You insert \the [inhand_tape] into \the [src]."))
 			else
 				to_chat(user,SPAN_WARNING("Remove the other tape first!"))
 
@@ -70,7 +70,7 @@
 			to_chat(user,SPAN_INFO("You press [src]'s 'play' button."))
 		else
 			pause()
-			to_chat(user,SPAN_INFO("You pause [src]"))
+			to_chat(user,SPAN_INFO("You pause [src]."))
 		update_icon()
 	else
 		to_chat(user,SPAN_INFO("There's no tape to play."))
@@ -114,10 +114,10 @@
 			return
 	paused = FALSE
 	if(current_song.status & SOUND_PAUSED)
-		to_chat(current_listener,SPAN_INFO("Resuming [pl_index] of [length(current_playlist)]"))
+		to_chat(current_listener,SPAN_INFO("Resuming [pl_index] of [length(current_playlist)]."))
 		update_song(current_song,current_listener)
 	else
-		to_chat(current_listener,SPAN_INFO("Now playing [pl_index] of [length(current_playlist)]"))
+		to_chat(current_listener,SPAN_INFO("Now playing [pl_index] of [length(current_playlist)]."))
 		update_song(current_song,current_listener,0)
 
 	update_song(current_song,current_listener)
@@ -156,7 +156,7 @@
 	tape = null
 	update_icon()
 	playsound(src,'sound/weapons/handcuffs.ogg',20,1)
-	to_chat(user,SPAN_INFO("You eject the tape from [src]"))
+	to_chat(user,SPAN_INFO("You eject the tape from [src]."))
 
 /obj/item/device/walkman/proc/next_song(mob/user)
 
@@ -399,7 +399,7 @@
 	else
 		flipped = TRUE
 		icon_state = "cassette_flip"
-	to_chat(user,"You flip [src]")
+	to_chat(user,"You flip [src].")
 
 /obj/item/device/cassette_tape/verb/flip()
 	set name = "Flip tape"

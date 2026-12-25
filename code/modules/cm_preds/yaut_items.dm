@@ -33,7 +33,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	icon_state = "halfarmor1_ebony"
 	item_state = "armor"
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/hunter/pred_armor.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/hunter/pred_armor.dmi',
 	)
 
 	armor_melee = CLOTHING_ARMOR_MEDIUMLOW
@@ -62,7 +62,21 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	)
 	unacidable = TRUE
 	item_state_slots = list(WEAR_JACKET = "halfarmor1")
-	valid_accessory_slots = list(ACCESSORY_SLOT_MEDAL, ACCESSORY_SLOT_RANK, ACCESSORY_SLOT_DECOR, ACCESSORY_SLOT_PONCHO, ACCESSORY_SLOT_MASK, ACCESSORY_SLOT_ARMBAND, ACCESSORY_SLOT_ARMOR_A, ACCESSORY_SLOT_ARMOR_L, ACCESSORY_SLOT_ARMOR_S, ACCESSORY_SLOT_ARMOR_M, ACCESSORY_SLOT_UTILITY, ACCESSORY_SLOT_PATCH, ACCESSORY_SLOT_TROPHY)
+	valid_accessory_slots = list(
+		ACCESSORY_SLOT_MEDAL,
+		ACCESSORY_SLOT_RANK,
+		ACCESSORY_SLOT_DECOR,
+		ACCESSORY_SLOT_PONCHO,
+		ACCESSORY_SLOT_MASK,
+		ACCESSORY_SLOT_ARMBAND,
+		ACCESSORY_SLOT_ARMOR_A,
+		ACCESSORY_SLOT_ARMOR_L,
+		ACCESSORY_SLOT_ARMOR_S,
+		ACCESSORY_SLOT_ARMOR_M,
+		ACCESSORY_SLOT_UTILITY,
+		ACCESSORY_SLOT_PATCH,
+		ACCESSORY_SLOT_TROPHY,
+		)
 	var/random_icon = TRUE//Used to affect icon generation.
 	fire_intensity_resistance = 10
 	black_market_value = 100
@@ -118,7 +132,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 /obj/item/clothing/suit/armor/yautja/hunter/scalable/badblood
 	icon = 'icons/obj/items/hunter/badblood_gear.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/hunter/badblood_gear.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/hunter/badblood_gear.dmi',
 	)
 	random_icon = FALSE
 	icon_state = "bbarmor_patchwork"
@@ -197,8 +211,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	armor_bio = CLOTHING_ARMOR_HIGH
 	armor_rad = CLOTHING_ARMOR_HIGH
 	armor_internaldamage = CLOTHING_ARMOR_HIGH
-	slowdown = 0.75
-	var/speed_timer = 0
+	slowdown = 0.55
 	item_state_slots = list(WEAR_JACKET = "fullarmor")
 	allowed = list(
 		/obj/item/weapon/harpoon,
@@ -209,6 +222,197 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 		/obj/item/weapon/twohanded/yautja,
 	)
 	fire_intensity_resistance = 20
+	actions_types = list(/datum/action/item_action/sozo_inject, /datum/action/item_action/ap_ward)
+	var/sozo_charges = 2
+	var/sozo_charges_max = 2
+	var/ap_ward_on = FALSE
+	var/ap_ward_slowdown = 1
+	var/ap_ward_drain = 100
+	var/ap_ward_damage_cap = 8
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/verb/sozo_inject_verb()
+	set name = "Inject Sozo"
+	set desc = "Trigger the armor's Sozo injector system."
+	set category = "Yautja.Utility"
+	set src in usr
+	inject_sozo(usr)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/update_sozo_actions()
+	for(var/datum/action/action as anything in actions)
+		action.update_button_icon()
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/inject_sozo(mob/user)
+	if(!ishuman(user))
+		return
+
+	var/mob/living/carbon/human/wearer = user
+
+	if(wearer.is_mob_incapacitated(TRUE))
+		return
+
+	if(wearer.wear_suit != src)
+		to_chat(wearer, SPAN_WARNING("You must be wearing [src] to use its injector system!"))
+		return
+
+	if(!HAS_TRAIT(wearer, TRAIT_YAUTJA_TECH) && !wearer.hunter_data?.thralled)
+		to_chat(wearer, SPAN_WARNING("You have no idea how any of this works."))
+		return
+
+	if(sozo_charges < 1)
+		to_chat(wearer, SPAN_WARNING("[src]'s injector system denies you more Sozo so soon!"))
+		return
+
+	if(!wearer.reagents)
+		return
+
+	var/obj/item/clothing/gloves/yautja/bracers = wearer.gloves
+	if(!istype(bracers))
+		to_chat(wearer, SPAN_WARNING("You must be wearing your bracers, as they power the armor!"))
+		return
+
+	if(!bracers.drain_power(wearer, 300)) //consult Yautja Council for actual drain values
+		return
+
+	sozo_charges--
+	wearer.reagents.add_reagent("sozo", 15)
+	to_chat(wearer, SPAN_NOTICE("[src] hisses as it injects Sozo into your bloodstream!"))
+	playsound(wearer, 'sound/items/hypospray.ogg', 25, TRUE)
+	update_sozo_actions()
+	addtimer(CALLBACK(src, PROC_REF(restore_sozo_charge)), 3 MINUTES)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/restore_sozo_charge()
+	sozo_charges = min(sozo_charges + 1, sozo_charges_max)
+	update_sozo_actions()
+
+/datum/action/item_action/sozo_inject
+	name = "Inject Sozo"
+
+/datum/action/item_action/sozo_inject/New(Target, obj/item/holder)
+	.= ..()
+	name = "Inject Sozo"
+	button.name = name
+
+/datum/action/item_action/sozo_inject/action_activate()
+	. = ..()
+	var/obj/item/clothing/suit/armor/yautja/hunter/full/armor = holder_item
+	if(istype(armor))
+		armor.inject_sozo(owner)
+
+/datum/action/item_action/sozo_inject/can_use_action()
+	var/mob/living/carbon/human/human_owner = owner
+	if(!istype(human_owner) || human_owner.is_mob_incapacitated())
+		return FALSE
+	if(human_owner.wear_suit != holder_item)
+		return FALSE
+	return TRUE
+
+/datum/action/item_action/sozo_inject/update_button_icon()
+	var/obj/item/clothing/suit/armor/yautja/hunter/full/armor = holder_item
+	if(istype(armor) && armor.sozo_charges < 1)
+		button.color = rgb(120, 120, 120, 200)
+	else
+		button.color = rgb(255, 255, 255, 255)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/verb/ap_ward_verb()
+	set name = "Toggle Armor Lock"
+	set desc = "Brace the plates. Armor-piercing hits cannot exceed the ward's cap."
+	set category = "Yautja.Utility"
+	set src in usr
+	toggle_ap_ward(usr)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/toggle_ap_ward(mob/user)
+	if(!ishuman(user))
+		return
+
+	var/mob/living/carbon/human/wearer = user
+
+	if(wearer.is_mob_incapacitated(TRUE))
+		return
+
+	if(wearer.wear_suit != src)
+		to_chat(wearer, SPAN_WARNING("You must be wearing [src] to brace it."))
+		return
+
+	if(!HAS_TRAIT(wearer, TRAIT_YAUTJA_TECH) && !wearer.hunter_data?.thralled)
+		to_chat(wearer, SPAN_WARNING("You have no idea how any of this works."))
+		return
+
+	if(ap_ward_on)
+		disable_ap_ward(wearer)
+		return
+
+	var/obj/item/clothing/gloves/yautja/bracers = wearer.gloves
+	if(!istype(bracers))
+		to_chat(wearer, SPAN_WARNING("You must be wearing your bracers, as they power the armor!"))
+		return
+
+	if(!bracers.drain_power(wearer, ap_ward_drain))
+		return
+
+	ap_ward_on = TRUE
+	slowdown += ap_ward_slowdown
+	to_chat(wearer, SPAN_NOTICE("[src] braces. Armor-piercing hits can no longer fully pierce our armor!"))
+	update_ap_ward_actions()
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/disable_ap_ward(mob/user)
+	if(!ap_ward_on)
+		return
+
+	ap_ward_on = FALSE
+	slowdown -= ap_ward_slowdown
+	if(user)
+		to_chat(user, SPAN_NOTICE("[src]'s plates release!"))
+	update_ap_ward_actions()
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/dropped(mob/user)
+	if(ap_ward_on && ishuman(user))
+		disable_ap_ward(user)
+	return ..()
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/modify_bullet_damage(damage_result, obj/projectile/bullet, ammo_flags)
+	if(!ap_ward_on)
+		return damage_result
+	if(bullet.ammo.penetration < ARMOR_PENETRATION_TIER_4)
+		return damage_result
+	if(bullet.ammo.penetration >= ARMOR_PENETRATION_TIER_10)
+		return damage_result
+	if(ammo_flags & AMMO_ROCKET)
+		return damage_result
+	return clamp(damage_result, 0, ap_ward_damage_cap)
+
+/obj/item/clothing/suit/armor/yautja/hunter/full/proc/update_ap_ward_actions()
+	for(var/datum/action/action as anything in actions)
+		action.update_button_icon()
+
+/datum/action/item_action/ap_ward
+	name = "Toggle Armor Lock"
+
+/datum/action/item_action/ap_ward/New(Target, obj/item/holder)
+	. = ..()
+	name = "Toggle Armor Lock"
+	button.name = name
+
+/datum/action/item_action/ap_ward/action_activate()
+	. = ..()
+	var/obj/item/clothing/suit/armor/yautja/hunter/full/armor = holder_item
+	if(istype(armor))
+		armor.toggle_ap_ward(owner)
+
+/datum/action/item_action/ap_ward/can_use_action()
+	var/mob/living/carbon/human/human_owner = owner
+	if(!istype(human_owner) || human_owner.is_mob_incapacitated())
+		return FALSE
+	if(human_owner.wear_suit != holder_item)
+		return FALSE
+	return TRUE
+
+/datum/action/item_action/ap_ward/update_button_icon()
+	var/obj/item/clothing/suit/armor/yautja/hunter/full/armor = holder_item
+	if(istype(armor) && armor.ap_ward_on)
+		button.color = rgb(80, 200, 180, 255)
+	else
+		button.color = rgb(255, 255, 255, 255)
+
 
 /obj/item/clothing/suit/armor/yautja/hunter/full/Initialize(mapload, armor_number, armor_material = "ebony")
 	. = ..(mapload, 0)
@@ -221,7 +425,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	icon = 'icons/obj/items/hunter/pred_gear.dmi'
 	icon_state = "fullcape"
 	item_icons = list(
-		WEAR_BACK = 'icons/mob/humans/onmob/hunter/pred_gear.dmi'
+		WEAR_BACK = 'icons/mob/humans/onmob/hunter/pred_gear.dmi',
 	)
 	flags_equip_slot = SLOT_BACK
 	flags_item = ITEM_PREDATOR
@@ -279,7 +483,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 
 	icon = 'icons/obj/items/hunter/pred_shoes.dmi'
 	item_icons = list(
-		WEAR_FEET = 'icons/mob/humans/onmob/hunter/pred_shoes.dmi'
+		WEAR_FEET = 'icons/mob/humans/onmob/hunter/pred_shoes.dmi',
 	)
 	icon_state = "y-boots1_ebony"
 
@@ -364,7 +568,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 /obj/item/clothing/shoes/yautja/hunter/scalable/badblood
 	icon = 'icons/obj/items/hunter/badblood_gear.dmi'
 	item_icons = list(
-		WEAR_FEET = 'icons/mob/humans/onmob/hunter/badblood_gear.dmi'
+		WEAR_FEET = 'icons/mob/humans/onmob/hunter/badblood_gear.dmi',
 	)
 
 	icon_state = "bb_y_boots_patchwork"
@@ -438,7 +642,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	icon = 'icons/obj/items/hunter/pred_gear.dmi'
 	icon_state = "mesh_shirt"
 	item_icons = list(
-		WEAR_BODY = 'icons/mob/humans/onmob/hunter/pred_gear.dmi'
+		WEAR_BODY = 'icons/mob/humans/onmob/hunter/pred_gear.dmi',
 	)
 
 	flags_armor_protection = BODY_FLAG_CHEST|BODY_FLAG_GROIN|BODY_FLAG_ARMS
@@ -448,7 +652,22 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	has_sensor = UNIFORM_HAS_SENSORS
 	siemens_coefficient = 0.9
 	min_cold_protection_temperature = ICE_PLANET_MIN_COLD_PROT
-	valid_accessory_slots = list(ACCESSORY_SLOT_DEFAULT, ACCESSORY_SLOT_TIE, ACCESSORY_SLOT_PATCH, ACCESSORY_SLOT_STORAGE, ACCESSORY_SLOT_UTILITY, ACCESSORY_SLOT_ARMBAND, ACCESSORY_SLOT_RANK, ACCESSORY_SLOT_DECOR, ACCESSORY_SLOT_MEDAL, ACCESSORY_SLOT_ARMOR_C, ACCESSORY_SLOT_WRIST_L, ACCESSORY_SLOT_WRIST_R, ACCESSORY_SLOT_MASK, ACCESSORY_SLOT_TROPHY)
+	valid_accessory_slots = list(
+		ACCESSORY_SLOT_DEFAULT,
+		ACCESSORY_SLOT_TIE,
+		ACCESSORY_SLOT_PATCH,
+		ACCESSORY_SLOT_STORAGE,
+		ACCESSORY_SLOT_UTILITY,
+		ACCESSORY_SLOT_ARMBAND,
+		ACCESSORY_SLOT_RANK,
+		ACCESSORY_SLOT_DECOR,
+		ACCESSORY_SLOT_MEDAL,
+		ACCESSORY_SLOT_ARMOR_C,
+		ACCESSORY_SLOT_WRIST_L,
+		ACCESSORY_SLOT_WRIST_R,
+		ACCESSORY_SLOT_MASK,
+		ACCESSORY_SLOT_TROPHY,
+		)
 	is_seethrough = TRUE
 
 	armor_melee = CLOTHING_ARMOR_LOW
@@ -589,7 +808,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	icon_state = "beltbag"
 	item_state = "beltbag_w"
 	item_icons = list(
-		WEAR_WAIST = 'icons/mob/humans/onmob/hunter/pred_gear.dmi'
+		WEAR_WAIST = 'icons/mob/humans/onmob/hunter/pred_gear.dmi',
 	)
 
 	flags_equip_slot = SLOT_WAIST
@@ -635,7 +854,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 		to_chat(user, SPAN_WARNING("You have not been shown how to use the relay beacon, best not fiddle with it."))
 		return
 
-	var/clan = ship_to_tele[tgui_input_list(H, "Select a ship to teleport to", "[src]", ship_to_tele)]
+	var/clan = ship_to_tele[tgui_input_list(H, "Select a ship to teleport to.", "[src]", ship_to_tele)]
 
 	// Getting an arrival point
 	var/turf/target_turf
@@ -754,7 +973,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 		to_chat(user, SPAN_WARNING("There are no available hunting grounds to select."))
 		return
 
-	var/choice = tgui_input_list(user, "Which hunting grounds do you choose.", "[src]", potential_hunting_grounds)
+	var/choice = tgui_input_list(user, "Which hunting grounds do you choose?", "[src]", potential_hunting_grounds)
 	if(!choice)
 		to_chat(user, SPAN_WARNING("You have not chosen any hunting grounds."))
 		return
@@ -964,7 +1183,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	item_state = "scalp"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/hunter/items_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi',
 	)
 	var/true_desc = "This is the scalp of a" //humans and Yautja see different things when examining these.
 	appearance_flags = NO_FLAGS //So that the blood overlay renders separately and isn't affected by the hair color matrix.
@@ -1248,7 +1467,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 
 	icon = 'icons/obj/items/hunter/pred_armor.dmi'
 	item_icons = list(
-		WEAR_JACKET = 'icons/mob/humans/onmob/hunter/pred_armor.dmi'
+		WEAR_JACKET = 'icons/mob/humans/onmob/hunter/pred_armor.dmi',
 	)
 	item_state = "armor"
 	icon_state = "fullarmor_ebony"
@@ -1281,7 +1500,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 
 	icon = 'icons/obj/items/hunter/pred_shoes.dmi'
 	item_icons = list(
-		WEAR_FEET = 'icons/mob/humans/onmob/hunter/pred_shoes.dmi'
+		WEAR_FEET = 'icons/mob/humans/onmob/hunter/pred_shoes.dmi',
 	)
 	icon_state = "y-boots2_ebony"
 
@@ -1392,7 +1611,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 		to_chat(user, SPAN_WARNING("\The [target] cannot be moved by any means, why dissolve it?"))
 		return FALSE
 	if(isliving(target.loc))
-		to_chat(user, SPAN_WARNING("You cannot dissolve the [target] while it is being held."))
+		to_chat(user, SPAN_WARNING("You cannot dissolve [target] while it is being held."))
 		return
 	if(istype(target, /obj/item/tool/yautja_cleaner))
 		to_chat(user, SPAN_WARNING("You cannot dissolve more dissolving fluid."))
@@ -1852,7 +2071,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	item_state = "bar"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/hunter/items_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi',
 	)
 
 /obj/item/tool/wrench/yautja
@@ -1863,7 +2082,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	item_state = "wrench"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/hunter/items_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi',
 	)
 
 /obj/item/tool/wirecutters/yautja
@@ -1874,7 +2093,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	item_state = "wirescutter"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/hunter/items_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi',
 	)
 
 /obj/item/tool/screwdriver/yautja
@@ -1885,7 +2104,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	item_state = "screwdriver"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/hunter/items_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi',
 	)
 	force = 7
 	random_color = FALSE
@@ -1898,7 +2117,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	item_state = "multitool"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/hunter/items_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi',
 	)
 
 /obj/item/tool/weldingtool/yautja
@@ -1908,7 +2127,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 	icon_state = "welder"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/hunter/items_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/hunter/items_righthand.dmi',
 	)
 	force = 10
 	throwforce = 15

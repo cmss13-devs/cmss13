@@ -39,7 +39,7 @@
 		PROPERTY_MUSCLESTIMULATING = 40,
 		PROPERTY_PAINKILLING = 3,
 	)
-
+	flavor = "amphetamine salts on steroids"
 /datum/reagent/stimulant/brain_stimulant
 	name = "Brain Stimulant"
 	id = "brain_stimulant"
@@ -50,6 +50,7 @@
 		PROPERTY_PAINKILLING = 6,
 		PROPERTY_NEUROSHIELDING = 13,
 	)
+	flavor = "... an indubitably mind-altering gustatory experience."
 
 /datum/reagent/stimulant/redemption_stimulant
 	name = "Redemption Stimulant"
@@ -71,3 +72,4 @@
 		PROPERTY_HYPERDENSIFICATING = 1,
 		PROPERTY_ORGANSTABILIZE = 1,
 	)
+	flavor = "something that makes you feel like you could crunch through steel"

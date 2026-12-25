@@ -206,7 +206,7 @@
 	name = "Goldschlager"
 	id = "goldschlager"
 	result = "goldschlager"
-	required_reagents = list("vodka" = 10, "gold" = 1)
+	required_reagents = list("vodka" = 10, "gold" = 1) //Reminder to change the recipe to add 5 parts vodka, 5 parts sugar, 1 part gold next PR - Puckaboo2
 	result_amount = 10
 
 /datum/chemical_reaction/patron
@@ -419,10 +419,10 @@
 	result_amount = 3
 
 /datum/chemical_reaction/tequila_sunrise
-	name = "tequila Sunrise"
+	name = "Tequila Sunrise"
 	id = "tequilasunrise"
 	result = "tequilasunrise"
-	required_reagents = list("tequila" = 2, "orangejuice" = 1)
+	required_reagents = list("tequila" = 2, "orangejuice" = 1) //Reminder to change the recipe to add 1 part Tequila, one part Grenadine Syrup, and one part Orange Juice next PR - Puckaboo2
 	result_amount = 3
 
 /datum/chemical_reaction/phoron_special
@@ -485,21 +485,21 @@
 	name = "Margarita"
 	id = "margarita"
 	result = "margarita"
-	required_reagents = list("tequila" = 2, "limejuice" = 1)
+	required_reagents = list("tequila" = 2, "limejuice" = 1) //Reminder to change the recipe to add one part Sugar next PR and maybe add a Triple Sec bottle - Puckaboo2
 	result_amount = 3
 
 /datum/chemical_reaction/longislandicedtea
 	name = "Long Island Iced Tea"
 	id = "longislandicedtea"
 	result = "longislandicedtea"
-	required_reagents = list("vodka" = 1, "gin" = 1, "tequila" = 1, "cubalibre" = 1)
+	required_reagents = list("vodka" = 1, "gin" = 1, "tequila" = 1, "cubalibre" = 1) //Reminder to change the recipe to add one part Rum next PR - Puckaboo2
 	result_amount = 4
 
 /datum/chemical_reaction/icedtea
 	name = "Long Island Iced Tea"
 	id = "longislandicedtea"
 	result = "longislandicedtea"
-	required_reagents = list("vodka" = 1, "gin" = 1, "tequila" = 1, "cubalibre" = 1)
+	required_reagents = list("vodka" = 1, "gin" = 1, "tequila" = 1, "cubalibre" = 1) //Reminder to change the recipe to add one part Rum next PR - Puckaboo2
 	result_amount = 4
 
 /datum/chemical_reaction/threemileisland
@@ -552,10 +552,10 @@
 	result_amount = 4
 
 /datum/chemical_reaction/bahama_mama
-	name = "Bahama mama"
+	name = "Bahama Mama"
 	id = "bahama_mama"
 	result = "bahama_mama"
-	required_reagents = list("rum" = 2, "orangejuice" = 2, "limejuice" = 1, "ice" = 1)
+	required_reagents = list("rum" = 2, "orangejuice" = 2, "limejuice" = 1, "ice" = 1) //Reminder to change the recipe to add one part Grenadine Syrup next PR - Puckaboo2
 	result_amount = 6
 
 /datum/chemical_reaction/singulo
@@ -566,14 +566,14 @@
 	result_amount = 10
 
 /datum/chemical_reaction/alliescocktail
-	name = "Allies Cocktail"
+	name = "Allies' Cocktail"
 	id = "alliescocktail"
 	result = "alliescocktail"
 	required_reagents = list("martini" = 1, "vodka" = 1)
 	result_amount = 2
 
 /datum/chemical_reaction/demonsblood
-	name = "Demons Blood"
+	name = "Demon's Blood"
 	id = "demonsblood"
 	result = "demonsblood"
 	required_reagents = list("rum" = 1, "spacemountainwind" = 1, "blood" = 1, "dr_gibb" = 1)
@@ -583,7 +583,7 @@
 	name = "Booger"
 	id = "booger"
 	result = "booger"
-	required_reagents = list("cream" = 1, "banana" = 1, "rum" = 1, "watermelonjuice" = 1)
+	required_reagents = list("cream" = 1, "banana" = 1, "rum" = 1, "watermelonjuice" = 1) //Reminder to change the recipe to add one part Melon Liquor next PR - Puckaboo2
 	result_amount = 4
 
 /datum/chemical_reaction/antifreeze
@@ -611,7 +611,7 @@
 	name = "Mojito"
 	id = "mojito"
 	result = "mojito"
-	required_reagents = list("rum" = 1, "sugar" = 1, "limejuice" = 1, "sodawater" = 1)
+	required_reagents = list("rum" = 1, "sugar" = 1, "limejuice" = 1, "sodawater" = 1) //Reminder to change the recipe to add one part Mint Toxin next PR - Puckaboo2
 	result_amount = 4
 
 
@@ -707,7 +707,7 @@
 	name = "Andalusia"
 	id = "andalusia"
 	result = "andalusia"
-	required_reagents = list("rum" = 1, "whiskey" = 1, "lemonjuice" = 1)
+	required_reagents = list("rum" = 1, "whiskey" = 1, "lemonjuice" = 1) //Reminder to change the recipe to add one part Wine next PR - Puckaboo2
 	result_amount = 3
 
 /datum/chemical_reaction/neurotoxin
@@ -746,14 +746,14 @@
 	result_amount = 5
 
 /datum/chemical_reaction/devilskiss
-	name = "Devils Kiss"
+	name = "Devil's Kiss"
 	id = "devilskiss"
 	result = "devilskiss"
 	required_reagents = list("blood" = 1, "kahlua" = 1, "rum" = 1)
 	result_amount = 3
 
 /datum/chemical_reaction/hippiesdelight
-	name = "Hippies Delight"
+	name = "Hippie's Delight"
 	id = "hippiesdelight"
 	result = "hippiesdelight"
 	required_reagents = list("psilocybin" = 1, "gargleblaster" = 1)

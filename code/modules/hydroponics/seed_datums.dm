@@ -848,7 +848,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	packet_icon = "seed-deathnettle"
 	plant_icon = "deathnettle"
 	chems = list("plantmatter" = list(1,50))
-	chems_special = list("urishiol")
+	chems_special = list("urushiol")
 	maturation = 8
 	yield = 2
 

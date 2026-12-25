@@ -376,7 +376,7 @@
 				center_of_mass = "x=17;y=4"
 			if("alliescocktail")
 				icon_state = "alliescocktail"
-				name = "Allies cocktail"
+				name = "Allies' Cocktail"
 				desc = "A drink made from your allies."
 				center_of_mass = "x=17;y=8"
 			if("antifreeze")
@@ -391,7 +391,7 @@
 				center_of_mass = "x=17;y=8"
 			if("demonsblood")
 				icon_state = "demonsblood"
-				name = "Demons Blood"
+				name = "Demon's Blood"
 				desc = "Just looking at this thing makes the hair at the back of your neck stand up."
 				center_of_mass = "x=16;y=2"
 			if("booger")
@@ -486,7 +486,7 @@
 				center_of_mass = "x=16;y=10"
 			if("devilskiss")
 				icon_state = "devilskiss"
-				name = "Devils Kiss"
+				name = "Devil's Kiss"
 				desc = "Creepy time!"
 				center_of_mass = "x=16;y=8"
 			if("changelingsting")

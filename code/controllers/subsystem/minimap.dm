@@ -1188,6 +1188,11 @@ SUBSYSTEM_DEF(minimaps)
 
 	if(locator_override)
 		clear_locator_override()
+		if(new_track == owner)
+			return // clear_locator_override already made us track owner
+		else
+			UnregisterSignal(owner, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
+			locator.UnregisterSignal(owner, COMSIG_MOVABLE_MOVED)
 	else
 		UnregisterSignal(tracking, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
 		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
@@ -1215,12 +1220,13 @@ SUBSYSTEM_DEF(minimaps)
 	SIGNAL_HANDLER
 	clear_locator_override()
 
-///CLears the locator override in case the override target is deleted
+///Clears the locator override in case the override target is deleted
 /datum/action/minimap/proc/clear_locator_override()
 	SIGNAL_HANDLER
 	if(!locator_override)
 		return
 	locator.UnregisterSignal(locator_override, COMSIG_MOVABLE_MOVED)
+	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED) // Remove any on_exit_check
 	UnregisterSignal(locator_override, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
 	if(!QDELETED(owner))
 		RegisterSignal(owner, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))

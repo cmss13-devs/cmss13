@@ -357,6 +357,7 @@
 	assignment = JOB_ARMY_SYN
 	idtype = /obj/item/card/id/gold
 	minimap_icon = "us_synth"
+	minimap_background = "background_army"
 
 /datum/equipment_preset/synth/survivor/army/load_gear(mob/living/carbon/human/preset_human)
 	var/obj/item/clothing/under/marine/army/uniform = new()

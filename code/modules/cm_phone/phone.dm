@@ -43,6 +43,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	var/datum/looping_sound/telephone/hangup/hangup_loop
 	var/datum/looping_sound/telephone/ring/outring_loop
 	var/call_sound = 'sound/machines/telephone/telephone_ring.ogg'
+	var/sound_range
 
 /obj/structure/transmitter/hidden
 	do_not_disturb = PHONE_DND_FORCED
@@ -206,7 +207,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	T.update_icon()
 
 	to_chat(user, SPAN_PURPLE("[icon2html(src, user)] Dialing [calling_phone_id].."))
-	playsound(get_turf(user), pickup_sound)
+	playsound(get_turf(user), pickup_sound, sound_range = sound_range)
 	timeout_timer_id = addtimer(CALLBACK(src, PROC_REF(reset_call), TRUE), timeout_duration, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_STOPPABLE)
 	outring_loop.start()
 
@@ -248,13 +249,13 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	if(T.attached_to && ismob(T.attached_to.loc))
 		var/mob/M = T.attached_to.loc
 		to_chat(M, SPAN_PURPLE("[icon2html(src, M)] [phone_id] has picked up."))
-		playsound(T.attached_to.loc, 'sound/machines/telephone/remote_pickup.ogg', 20)
+		playsound(T.attached_to.loc, 'sound/machines/telephone/remote_pickup.ogg', 20, sound_range = T.sound_range)
 		if(T.timeout_timer_id)
 			deltimer(T.timeout_timer_id)
 			T.timeout_timer_id = null
 
 	to_chat(user, SPAN_PURPLE("[icon2html(src, user)] Picked up a call from [T.phone_id]."))
-	playsound(get_turf(user), pickup_sound)
+	playsound(get_turf(user), pickup_sound, sound_range = sound_range)
 
 	T.outring_loop.stop()
 	user.put_in_active_hand(attached_to)
@@ -324,8 +325,8 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 
 		if(attached_to.loc == src)
 			if(next_ring < world.time)
-				playsound(loc, call_sound, 75)
-				visible_message(SPAN_WARNING("[src] rings vigorously!"))
+				playsound(loc, call_sound, 75, sound_range = sound_range)
+				visible_message(SPAN_WARNING("[src] rings vigorously!"), max_distance = sound_range)
 				next_ring = world.time + 3 SECONDS
 
 	else if(outbound_call)
@@ -337,8 +338,8 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 		var/obj/item/phone/P = T.attached_to
 
 		if(P && attached_to.loc == src && P.loc == T && next_ring < world.time)
-			playsound(get_turf(attached_to), call_sound, 20, FALSE, 14)
-			visible_message(SPAN_WARNING("[src] rings vigorously!"))
+			playsound(get_turf(attached_to), call_sound, 20, sound_range = sound_range || 14)
+			visible_message(SPAN_WARNING("[src] rings vigorously!"), max_distance = sound_range)
 			next_ring = world.time + 3 SECONDS
 
 	else
@@ -350,7 +351,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	if(ismob(attached_to.loc))
 		var/mob/M = attached_to.loc
 		M.drop_held_item(attached_to)
-		playsound(get_turf(M), pickup_sound, 100, FALSE, 7)
+		playsound(get_turf(M), pickup_sound, 100, sound_range = sound_range || 7)
 
 	attached_to.forceMove(src)
 	reset_call()
@@ -383,7 +384,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 
 	P.handle_hear(message, L, speaking)
 	attached_to.handle_hear(message, L, speaking)
-	playsound(P, "talk_phone", 5)
+	playsound(P, "talk_phone", 5, sound_range = T.sound_range)
 	log_say("TELEPHONE: [key_name(speaking)] on Phone '[phone_id]' to '[T.phone_id]' said '[message]'")
 
 /obj/structure/transmitter/attackby(obj/item/W, mob/user)

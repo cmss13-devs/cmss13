@@ -494,3 +494,25 @@
   Puckaboo2:
   - spellcheck: Fixed a typo where 'We' was 'Wer' and a grammar error where "our queen
       commands us to follow" was "the queen to follow"
+2026-12-25:
+  ComboTombo:
+  - bugfix: Fixed a bug that prevented players from inserting tapes into cassette
+      players
+  Mary-Marilyn:
+  - soundtweak: The scout helmet's radio telephone can now only be heard within one
+      tile.
+  Puckaboo2:
+  - bugfix: US Army Synthetics now appear with a US Army background border on tacmaps,
+      minimaps, and HUDs.
+  - bugfix: Trichogenic and Atrichogenic are now conflicting properties.
+  Puckaboo2.:
+  - spellcheck: Synthetic battlefield executions and suicides now describe blood and
+      bone as 'milky circulatory fluids and carbon fiber'.
+  TrollerNoob:
+  - balance: Increases Flare Pouch size from 16 to 24.
+  carlarcCM:
+  - qol: Using a MOU before its cooldown is up applies a windup rather than denying
+      the action outright.
+  cuberound:
+  - rscadd: tacmap tracker tracks where your sight is as xeno, queen eye, observing
+      other xenos using hivemind, watching landmark

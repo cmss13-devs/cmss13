@@ -599,7 +599,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
-	flavor = "something that reminds you of your first love. It's bittersweet, floral, fruity, tangy, very-berry, and dreamily creamy."
+	flavor = "something that reminds you of your first love. It's bittersweet, floral, fruity, tangy, very-berry, and dreamily creamy"
 
 /datum/reagent/ethanol/snowwhite
 	name = "Snow White"
@@ -644,7 +644,7 @@
 	color = "#820000" // rgb: 130, 0, 0
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "smooth and oaky rum, soda with several complex flavors, and something irony--yeah, that's blood."
+	flavor = "smooth and oaky rum, soda with several complex flavors, and something irony--yeah, that's blood"
 
 /datum/reagent/ethanol/vodkatonic
 	name = "Vodka and Tonic"

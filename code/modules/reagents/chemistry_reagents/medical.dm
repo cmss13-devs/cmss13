@@ -425,7 +425,7 @@
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	properties = list(PROPERTY_UNKNOWN = 1)
-	flavor = "something that's definitely an antibiotic. Bitter, chalky, and terribly hard to swallow."
+	flavor = "something that's definitely an antibiotic. Bitter, chalky, and terribly hard to swallow"
 
 /datum/reagent/medical/ethylredoxrazine // FUCK YOU, ALCOHOL
 	name = "Ethylredoxrazine"

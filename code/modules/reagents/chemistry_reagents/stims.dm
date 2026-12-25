@@ -50,7 +50,7 @@
 		PROPERTY_PAINKILLING = 6,
 		PROPERTY_NEUROSHIELDING = 13,
 	)
-	flavor = "... an indubitably mind-altering gustatory experience."
+	flavor = "... an indubitably mind-altering gustatory experience"
 
 /datum/reagent/stimulant/redemption_stimulant
 	name = "Redemption Stimulant"

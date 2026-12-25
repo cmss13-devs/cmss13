@@ -177,7 +177,7 @@
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_NUTRITIOUS = 3)
 	flags = REAGENT_NO_GENERATION
-	flavor = "yeasty, extremely salty, a little bitter, and umami vegemite."
+	flavor = "yeasty, extremely salty, a little bitter, and umami vegemite"
 
 /datum/reagent/vegemite/reaction_mob(mob/target_mob, method=TOUCH, volume, permeable)
 	if(target_mob.faction != FACTION_TWE)
@@ -200,7 +200,7 @@
 	color = "#B31008" // rgb: 179, 16, 8
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPERTHERMIC = 1)
-	flavor = "a terrible heat spreading down your tongue, throat, and esophagus."
+	flavor = "a terrible heat spreading down your tongue, throat, and esophagus"
 
 /datum/reagent/condensedcapsaicin
 	name = "Condensed Capsaicin"
@@ -211,7 +211,7 @@
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPERTHERMIC = 4)
 	spray_warning = TRUE
-	flavor = "an intense, burning heat that leaves your tongue and throat numb and your esophagus and ears screaming for mercy. That was not a good idea."
+	flavor = "an intense, burning heat that leaves your tongue and throat numb and your esophagus and ears screaming for mercy. That was not a good idea"
 
 /datum/reagent/hotsauce
 	name = "Hot Sauce"
@@ -273,7 +273,7 @@
 	color = "#badb9e" // rgb: 139, 166, 233
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_ANTIPARASITIC = 1.5)
-	flavor = "pungence, spicy and sharp."
+	flavor = "pungence, spicy and sharp"
 
 /datum/reagent/psoralen //cabbage, doesn't make sense but eh
 	name = "Psoralen"

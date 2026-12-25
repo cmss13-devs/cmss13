@@ -45,5 +45,5 @@
 /datum/effects/xeno_stick/Destroy()
 
 	affected_atom.overlays -= acid_overlay
-	var/obj/item/explosive/grenade/xeno_acid_grenade/instant/grenade = new (get_turf(affected_atom), bonus_damage, ball_shooter)
+	new /obj/item/explosive/grenade/xeno_acid_grenade/instant(get_turf(affected_atom), bonus_damage, ball_shooter)
 	. = ..()

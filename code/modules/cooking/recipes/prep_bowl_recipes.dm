@@ -152,3 +152,29 @@
 		PCWJ_ADD_PRODUCE(/obj/item/reagent_container/food/snacks/grown/potato),
 	)
 
+/datum/cooking/recipe/cheese
+	container_type = /obj/item/reagent_container/cooking/bowl
+	product_type = /obj/item/reagent_container/food/snacks/sliceable/cheesewheel/immature
+	catalog_category = COOKBOOK_CATEGORY_MISC
+	steps = list(
+		PCWJ_ADD_REAGENT("milk", 40),
+		PCWJ_ADD_REAGENT("enzyme", 5),
+	)
+
+/datum/cooking/recipe/tofu
+	container_type = /obj/item/reagent_container/cooking/bowl
+	product_type = /obj/item/reagent_container/food/snacks/tofu
+	catalog_category = COOKBOOK_CATEGORY_VEGE
+	steps = list(
+		PCWJ_ADD_REAGENT("soymilk", 40),
+		PCWJ_ADD_REAGENT("enzyme", 5),
+	)
+
+/datum/cooking/recipe/synthmeat
+	container_type = /obj/item/reagent_container/cooking/bowl
+	product_type = /obj/item/reagent_container/food/snacks/tofu
+	catalog_category = COOKBOOK_CATEGORY_MEAT
+	steps = list(
+		PCWJ_ADD_REAGENT("blood", 5),
+		PCWJ_ADD_REAGENT("clonexadone", 1),
+	)

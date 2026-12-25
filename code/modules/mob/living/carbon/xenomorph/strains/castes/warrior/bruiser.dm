@@ -5,8 +5,6 @@
 	flavor_description = "This one will scatter its focused malice into unbridled rage for everything it faces. And it will be so much stronger for it."
 	icon_state_prefix = "Old Normal" // DNM TM only
 	health_mod = XENO_HEALTH_MOD_SMALL
-	explosive_armor_mod = XENO_EXPLOSIVE_ARMOR_TIER_2
-	armor_mod = XENO_ARMOR_MOD_SMALL
 	plasma_mod = XENO_PLASMA_TIER_2 // Normally has 0
 	speed_mod = XENO_SPEED_SLOWMOD_TIER_8
 

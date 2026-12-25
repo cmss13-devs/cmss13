@@ -40,3 +40,15 @@
 	set name = "Expand Weeds"
 	set hidden = TRUE
 	handle_xeno_macro(src, /datum/action/xeno_action/activable/expand_weeds::name)
+
+/datum/action/xeno_action/verb/verb_give_plasma()
+	set category = "Alien"
+	set name = "Give Plasma"
+	set hidden = TRUE
+	handle_xeno_macro(src, /datum/action/xeno_action/activable/queen_give_plasma::name)
+
+/datum/action/xeno_action/verb/verb_select_resin()
+	set category = "Alien"
+	set name = "Select Resin"
+	set hidden = TRUE
+	handle_xeno_macro(src, /datum/action/xeno_action/onclick/choose_resin/queen_macro::name)

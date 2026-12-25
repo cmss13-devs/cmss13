@@ -59,8 +59,8 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	action_icon_state = "queen_give_plasma"
 	plasma_cost = 400
 	macro_path = /datum/action/xeno_action/verb/verb_plasma_xeno
+	listen_signal = COMSIG_KB_XENO_GIVE_PLASMA
 	action_type = XENO_ACTION_CLICK
-	ability_primacy = XENO_PRIMARY_ACTION_2
 	xeno_cooldown = 12 SECONDS
 	cooldown_message = "If we have the stores, we can can offer plasma to one of our children again."
 

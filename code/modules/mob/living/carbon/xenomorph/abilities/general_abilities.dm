@@ -106,6 +106,7 @@
 
 /datum/action/xeno_action/onclick/choose_resin/queen_macro //so it doesn't screw other macros up
 	ability_primacy = XENO_PRIMARY_ACTION_4 //it's important that hivelord and drone have the same macros because their playstyle is similar, but it's not as important for queen since her playstyle is very different
+	listen_signal = COMSIG_KB_XENO_SELECT_RESIN
 
 // Secrete Resin
 /datum/action/xeno_action/activable/secrete_resin

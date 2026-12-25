@@ -1,4 +1,0 @@
-author: "ComboTombo"
-delete-after: True
-changes:
-  - bugfix: "Fixed a bug that prevented players from inserting tapes into cassette players"

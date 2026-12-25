@@ -63,7 +63,7 @@
  * Sets ethanol to CHEM_CLASS_COMMON inheriting everything from /datum/reagent/ethanol.
  * seems wonky to do double naming but can't have turing be super booze disp
  */
-/datum/reagent/ethanol/ethanolVerm
+/datum/reagent/ethanol/ethanol
 	chemclass = CHEM_CLASS_BASIC
 
 /datum/reagent/ethanol/beer

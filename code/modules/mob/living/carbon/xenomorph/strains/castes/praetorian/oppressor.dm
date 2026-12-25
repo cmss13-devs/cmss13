@@ -36,7 +36,12 @@
 /datum/behavior_delegate/oppressor_praetorian
 	name = "Oppressor Praetorian Behavior Delegate"
 	var/tearing_damage = 15
-	var/acid_stacks
+	var/acid_stacks = 0
+
+/datum/behavior_delegate/oppressor_praetorian/append_to_stat()
+	. = list()
+	. += "Damage on grounded: [tearing_damage]."
+	. += "Acid stacks: [acid_stacks]."
 
 /datum/behavior_delegate/oppressor_praetorian/melee_attack_additional_effects_target(mob/living/carbon/target_carbon)
 	if(target_carbon.stat == DEAD)
@@ -411,6 +416,7 @@
 /datum/action/xeno_action/activable/sticky_grenade/use_ability(atom/target_atom)
 	. = ..()
 	var/mob/living/carbon/xenomorph/oppressor_user = owner
+	var/datum/behavior_delegate/oppressor_praetorian/OD = oppressor_user.behavior_delegate
 
 	if(!isxeno_human(target_atom) || oppressor_user.can_not_harm(target_atom))
 		return // Only checking if xeno or human is a PLAGUE on this codebase but I don't care for this TM
@@ -439,9 +445,13 @@
 
 	XENO_ACTION_CHECK_USE_PLASMA(oppressor_user)
 
-	playsound(target_carbon, 'sound/effects/blobattack.ogg', 40)
+	playsound(target_carbon, 'sound/effects/blobattack.ogg', 40, vary = TRUE)
+	playsound(oppressor_user, "throwing", get_dist(oppressor_user, target_carbon) * 15, vary = TRUE, sound_range = 4)
 
-	var/effective_stacks = (acid_stacks > max_stack_damage) ? max_stack_damage : acid_stacks
+	oppressor_user.face_atom(target_carbon)
+	oppressor_user.animation_attack_on(target_carbon)
+
+	var/effective_stacks = (OD.acid_stacks * dmg_per_stack > max_stack_damage) ? max_stack_damage : (OD.acid_stacks * dmg_per_stack)
 	new /datum/effects/xeno_stick(target_carbon, ttl = fuse_time, acid_stacks = effective_stacks)
 
 	// Mark as buffed (stronger against stuck bozo)
@@ -455,7 +465,7 @@
 	addtimer(VARSET_CALLBACK(buffed_lash, display_buffed, FALSE), fuse_time, TIMER_UNIQUE|TIMER_OVERRIDE)
 
 	target_carbon.visible_message(SPAN_HIGHDANGER("[target_carbon] is hit with a sticky acid grenade!"), SPAN_HIGHDANGER("You're stuck with an acid grenade!"))
-	acid_stacks++
-	to_chat(oppressor_user, SPAN_XENOWARNING("Our sticky ball's strength increases. We are currently at [acid_stacks] total stacks."))
+	OD.acid_stacks++
+	to_chat(oppressor_user, SPAN_XENOWARNING("Our sticky ball's strength increases. We are currently at [OD.acid_stacks] total stacks."))
 
 	apply_cooldown()

@@ -221,6 +221,7 @@ XENO_ABILITY_STATS(activable_tail_lash, datum/action/xeno_action/activable/tail_
 	xeno_cooldown = 18 SECONDS
 	plasma_cost = 200
 	cooldown_message = "Our acid glands fill enough to shoot acid balls again!"
+	ability_uses_acid_overlay = TRUE
 	var/fuse_time = 3.5 SECONDS
 	var/acid_stacks = 0
 	var/dmg_per_stack = 0.5
@@ -231,7 +232,6 @@ XENO_ABILITY_STATS(sticky_grenade, datum/action/xeno_action/activable/sticky_gre
 	return list(
 		XENO_STAT_TILES(stick_range, "Stick Range"),
 		XENO_STAT_DURATION(fuse_time, "Fuse"),
-		XENO_STAT_NUMBER(acid_stacks, "Current acid stacks"),
 		XENO_STAT_BURN(dmg_per_stack, "Bonus damage per stack"),
 		XENO_STAT_NUMBER(max_stack_damage, "Maximum bonus damage"),
 		XENO_STAT_VALUE("Acid fragments", /obj/item/explosive/grenade/xeno_acid_grenade::shrapnel_count, null, "."),

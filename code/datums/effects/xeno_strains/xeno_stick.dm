@@ -11,13 +11,13 @@
 	effect_name = "stick"
 	duration = null
 	flags = DEL_ON_DEATH | INF_DURATION
-	var/acid_stacks
+	var/bonus_damage
 	var/image/acid_overlay
 
 /datum/effects/xeno_stick/New(atom/atom, mob/from = null, last_dmg_source = null, ttl = 3.5 SECONDS, acid_stacks)
 	. = ..(atom, from, last_dmg_source)
 
-	acid_stacks = acid_stacks
+	bonus_damage = acid_stacks
 
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(qdel), src), ttl)
 
@@ -47,6 +47,6 @@
 /datum/effects/xeno_stick/Destroy()
 
 	affected_atom.overlays -= acid_overlay
-	new /obj/item/explosive/grenade/xeno_acid_grenade/instant(get_turf(affected_atom), acid_stacks)
+	new /obj/item/explosive/grenade/xeno_acid_grenade/instant(get_turf(affected_atom), bonus_damage)
 
 	. = ..()

@@ -19,7 +19,7 @@
 /obj/item/explosive/grenade/xeno_acid_grenade/instant
 	//det_time = 0
 
-/obj/item/explosive/grenade/xeno_acid_grenade/instant/Initialize(acid_stacks)
+/obj/item/explosive/grenade/xeno_acid_grenade/instant/Initialize(mapload, acid_stacks)
 	. = ..()
 	prime(acid_stacks)
 

@@ -421,6 +421,9 @@
 	XENO_ACTION_CHECK(oppressor_user)
 
 	if(!isxeno_human(target_atom) || oppressor_user.can_not_harm(target_atom))
+		for(var/mob/living/carbon/turfcarbon in get_turf(target_atom))
+			// This won't make multiples get stickied due to the action check above
+			use_ability(turfcarbon)
 		return // Only checking if xeno or human is a PLAGUE on this codebase but I don't care for this TM
 
 	var/mob/living/carbon/target_carbon = target_atom

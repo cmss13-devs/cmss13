@@ -1091,9 +1091,13 @@ SUBSYSTEM_DEF(minimaps)
 			return FALSE
 		if(!attempt_to_get_map())
 			return FALSE
-		if(!locator_override && ismovableatom(owner.loc))
-			override_locator(owner.loc)
-		var/atom/movable/tracking = locator_override || owner
+		var/atom/movable/owner_eye = owner.client?.get_eye() || owner
+		if(!locator_override)
+			if(owner_eye != owner)
+				override_locator(owner_eye)
+			else if(ismovableatom(owner.loc))
+				override_locator(owner.loc)
+		var/atom/movable/tracking = locator_override || owner_eye
 		if(owner.client)
 			RegisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
 			if(tool_references)
@@ -1123,7 +1127,7 @@ SUBSYSTEM_DEF(minimaps)
 		RegisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED, PROC_REF(on_update_eye))
 		RegisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	else
-		var/atom/movable/tracking = locator_override || owner
+		var/atom/movable/tracking = locator.currently_tracking
 		if(owner.client)
 			owner.client.remove_from_screen(locator)
 			map?.hide_from(owner.client)
@@ -1172,27 +1176,27 @@ SUBSYSTEM_DEF(minimaps)
 	map = new_linked_map
 
 	if(map && minimap_displayed && owner.client)
-		var/atom/movable/tracking = locator_override || owner
 		map.show_to(owner.client)
-		locator.link_locator(map, tracking)
-		locator.update(tracking)
+		locator.link_locator(map)
+		locator.update()
 		for(var/atom/movable/screen/minimap_tool/tool in owner.client.screen)
 			tool.linked_map = map
 
 ///Overrides the minimap locator to a given atom
 /datum/action/minimap/proc/override_locator(atom/movable/to_track)
-	var/atom/movable/tracking = locator_override || owner
-	var/atom/movable/new_track = to_track ? to_track : owner
+	var/atom/movable/tracking = locator.currently_tracking
+	var/atom/movable/owner_eye = owner.client?.get_eye() || owner
+	var/atom/movable/new_track = to_track || owner_eye
 	if(tracking == new_track)
 		return // No work to do
 
 	if(locator_override)
 		clear_locator_override()
-		if(new_track == owner)
-			return // clear_locator_override already made us track owner
+		if(new_track == owner_eye)
+			return // clear_locator_override already made us track owner_eye
 		else
-			UnregisterSignal(owner, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
-			locator.UnregisterSignal(owner, COMSIG_MOVABLE_MOVED)
+			UnregisterSignal(owner_eye, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
+			locator.UnregisterSignal(owner_eye, COMSIG_MOVABLE_MOVED)
 	else
 		UnregisterSignal(tracking, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
 		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
@@ -1201,7 +1205,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(!new_turf || QDELETED(new_track))
 		return
 
-	if(new_track != owner)
+	if(new_track != owner_eye)
 		locator_override = new_track
 		RegisterSignal(new_track, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum/action/minimap, clear_locator_override))
 		RegisterSignal(owner, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/datum/action/minimap, on_exit_check))
@@ -1225,24 +1229,25 @@ SUBSYSTEM_DEF(minimaps)
 	SIGNAL_HANDLER
 	if(!locator_override)
 		return
+	var/atom/movable/new_track = owner.client?.get_eye() || owner
 	locator.UnregisterSignal(locator_override, COMSIG_MOVABLE_MOVED)
 	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED) // Remove any on_exit_check
 	UnregisterSignal(locator_override, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
-	if(!QDELETED(owner))
-		RegisterSignal(owner, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
-		var/turf/owner_turf = get_turf(owner)
+	if(!QDELETED(new_track))
+		RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
+		var/turf/owner_turf = get_turf(new_track)
 		var/turf/locator_turf = get_turf(locator_override)
 		if(owner_turf.z != locator_turf.z)
-			on_owner_z_change(owner, locator_turf.z, owner_turf.z)
+			on_owner_z_change(new_track, locator_turf.z, owner_turf.z)
 		else if(minimap_displayed)
-			locator.RegisterSignal(owner, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
-			locator.link_locator(map, owner)
-			locator.update(owner)
+			locator.RegisterSignal(new_track, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
+			locator.link_locator(map, new_track)
+			locator.update(new_track)
 	locator_override = null
 
 /datum/action/minimap/give_to(mob/mob)
 	. = ..()
-	var/atom/movable/tracking = locator_override || mob
+	var/atom/movable/tracking = locator_override || mob.client?.get_eye() || mob
 	RegisterSignal(tracking, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
 	try_initialize_map()
 
@@ -1267,7 +1272,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(!owner?.client)
 		return FALSE
 
-	var/atom/movable/tracking = locator_override || owner
+	var/atom/movable/tracking = locator_override || owner.client?.get_eye() || owner
 	if(default_overwatch_level)
 		if(default_overwatch_level <= 0 || default_overwatch_level > length(SSmapping.z_list))
 			return FALSE

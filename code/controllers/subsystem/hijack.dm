@@ -487,7 +487,7 @@ SUBSYSTEM_DEF(hijack)
 		colonial_marines.add_current_round_status_to_end_results("Hijack")
 	GLOB.round_statistics?.track_hijack()
 
-/// Called usually after some delay after the dropship has been called by the xenos (or immediately on queen sneak)
+/// Called shortly after the xenos hijack the dropship.
 /datum/controller/subsystem/hijack/proc/hijack_general_quarters()
 	var/datum/ares_datacore/datacore = GLOB.ares_datacore
 	if(GLOB.security_level < SEC_LEVEL_RED)

@@ -1151,8 +1151,7 @@ SUBSYSTEM_DEF(minimaps)
 /// SIGNAL_HANDLER for COMSIG_CLIENT_EYE_CHANGED to override_locator to the new eye
 /datum/action/minimap/proc/on_update_eye()
 	SIGNAL_HANDLER
-	var/atom/eye = owner.client?.get_eye()
-	override_locator(eye)
+	override_locator()
 
 /// SIGNAL_HANDLER for COMSIG_CLIENT_CEILING_PREF_CHANGED
 /// Returns TRUE if a change occured
@@ -1197,7 +1196,7 @@ SUBSYSTEM_DEF(minimaps)
 
 	if(locator_override)
 		clear_locator_override(FALSE)
-	else
+	else if(tracking)
 		UnregisterSignal(tracking, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
 		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
 

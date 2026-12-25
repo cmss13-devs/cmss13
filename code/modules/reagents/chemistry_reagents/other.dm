@@ -494,7 +494,6 @@
 	chemclass = CHEM_CLASS_RARE
 //	flavor = "nothing" //tasteless and odorless
 
-
 /datum/reagent/uranium
 	name ="Uranium"
 	id = "uranium"
@@ -1024,7 +1023,7 @@
 	explosive = TRUE
 	power = 1
 	falloff_modifier = -0.5
-	flavor = "something sweet burning, your mouth is burning, oh, your mouth is BURNING"
+	flavor = "something sweet, then burning, your mouth is burning, oh, your mouth is BURNING"
 
 /datum/reagent/cyclonite
 	name = "Cyclonite"
@@ -1204,7 +1203,7 @@
 	chemclass = CHEM_CLASS_XENO_BASIC
 	objective_value = OBJECTIVE_EXTREME_VALUE
 	properties = list(PROPERTY_BIOCIDIC = 2)
-	flavor = "tremendous acidity; your mouth is melting away"
+	flavor = "tremendous acidity that makes you constantly salivate"
 
 /datum/reagent/plasma/nutrient
 	name = "Nutrient Plasma"
@@ -1216,7 +1215,7 @@
 	chemclass = CHEM_CLASS_XENO_SPECIALIZED
 	objective_value = OBJECTIVE_EXTREME_VALUE
 	properties = list(PROPERTY_FUELING = 1, PROPERTY_VISCOUS = 3, PROPERTY_ADDICTIVE = 4, PROPERTY_NUTRITIOUS = 3)
-	flavor = "something milky, acidic, tart, sticky, gooey, and... Out of this world. It's delicious"
+	flavor = "something milky, acidic, tart, sticky, gooey, and... Out of this world. It's delicious and you want more"
 
 
 /datum/reagent/plasma/royal
@@ -1229,7 +1228,7 @@
 	chemclass = CHEM_CLASS_XENO_ROYAL
 	objective_value = OBJECTIVE_ABSOLUTE_VALUE
 	properties = list(PROPERTY_BIOCIDIC = 4, PROPERTY_ADDICTIVE = 1, PROPERTY_HALLUCINOGENIC = 4, PROPERTY_ENCRYPTED = 1)
-	flavor = "profound acidity; your mouth is melting away"
+	flavor = "profound acidity that makes your salivary glands hurt, but you want more"
 
 /datum/reagent/fruit_resin
 	name = "Fruit Resin"

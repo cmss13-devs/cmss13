@@ -405,7 +405,7 @@
 		))
 		guide += list(list(
 			"name" = "Wall cling",
-			"description" = "While crawling, click an adjacent wall, window or door on Grab intent or drag our sprite onto it to cling to it. Move along it to stay attached, even without any floor. Only bullets directly targeting us will hit. Passing through fire will not ignite us, but will still cause burn damage. Losing our grip forcibly adds [XENO_WALL_CLING_STUN_DURATION DECISECONDS_TO_SECONDS] seconds of stun when falling down a level. Resist or switch to Hunt to release without penalty.",
+			"description" = "While crawling, click an adjacent wall, window or door on Grab intent or drag our sprite onto it to cling to it. Move along it to stay attached, even without any floor. Only bullets directly targeting us will hit. Passing through fire will not ignite us, but will still cause burn damage. Losing our grip forcibly adds [WALL_CLING_STUN_DURATION DECISECONDS_TO_SECONDS] seconds of stun when falling down a level. Resist or switch to Hunt to release without penalty.",
 		))
 		guide += list(list(
 			"name" = "Drop pounce",

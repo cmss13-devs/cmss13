@@ -160,6 +160,13 @@
 	return
 
 /mob/living/Move(NewLoc, direct)
+	if(wall_cling?.surface)
+		var/atom/destination = wall_cling.step_destination(NewLoc)
+		if(!destination)
+			return FALSE
+		if(destination != NewLoc)
+			NewLoc = destination
+			direct = get_dir(src, destination)
 	if(lying_angle != 0)
 		lying_angle_on_movement(direct)
 	if (buckled && buckled.loc != NewLoc) //not updating position
@@ -173,7 +180,7 @@
 		if(!pullee.clone || (pullee.clone && get_dist(src, pullee.clone) > 2)) //Be lenient with the close
 			stop_pulling()
 	var/turf/T = loc
-	. = ..()
+	. = ..(NewLoc, direct)
 	if(. && pulling && pulling == pullee) //we were pulling a thing and didn't lose it during our move.
 		var/data = SEND_SIGNAL(pulling, COMSIG_MOVABLE_PULLED, src)
 		if(!(data & COMPONENT_IGNORE_ANCHORED) && pulling.anchored)
@@ -733,8 +740,10 @@
 	return ..()
 
 /mob/living/onZImpact(turf/impact_turf, height)
+	SHOULD_CALL_PARENT(TRUE)
 	. = ..()
 	impact_turf.z_impact(src, height)
+	SEND_SIGNAL(src, COMSIG_LIVING_Z_IMPACT, impact_turf, height)
 
 /// Proper falling animation instead of the spinny spin effect
 /mob/living/animate_z_fall()

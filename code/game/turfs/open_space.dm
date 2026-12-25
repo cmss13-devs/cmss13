@@ -145,6 +145,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 	below.on_climb_down(user)
 
 /turf/open_space/proc/check_fall(atom/movable/movable, kill_if_blocked=TRUE)
+	SHOULD_CALL_PARENT(TRUE)
 	if((movable.flags_atom & NO_ZFALL) || movable.can_traverse_open_space(src))
 		return
 
@@ -163,6 +164,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 	if(!below)
 		return
 
+	SEND_SIGNAL(movable, COMSIG_MOVABLE_Z_FALL, below, height)
 	movable.forceMove(below)
 	movable.onZImpact(below, height)
 

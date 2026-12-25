@@ -124,6 +124,7 @@
 
 // Proc for throwing items (should only really be used for throw)
 /atom/movable/proc/throw_atom(atom/target, range, speed = 0, atom/thrower, spin, launch_type = NORMAL_LAUNCH, pass_flags = NO_FLAGS, list/end_throw_callbacks, list/collision_callbacks, tracking = FALSE, list/turf/route = null)
+	SHOULD_CALL_PARENT(TRUE)
 	if(QDELETED(src))
 		return // Why throw something deleting?
 
@@ -157,6 +158,7 @@
 	var/turf/end_turf = get_turf(src)
 	if(end_turf)
 		end_turf.on_throw_end(src)
+	SEND_SIGNAL(src, COMSIG_MOVABLE_THROW_ENDED)
 
 // Proc for throwing or propelling movable atoms towards a target
 /atom/movable/proc/launch_towards(datum/launch_metadata/launching_data, tracking = FALSE, list/turf/route = null)

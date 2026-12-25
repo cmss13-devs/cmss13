@@ -409,7 +409,7 @@
 	hauled_mob = WEAKREF(victim)
 	victim.forceMove(loc, get_dir(victim.loc, loc))
 	victim.handle_haul(src)
-	wall_cling_shadow?.show_haul(victim)
+	wall_cling?.refresh_shadow()
 	RegisterSignal(victim, COMSIG_MOB_DEATH, PROC_REF(release_dead_haul))
 	haul_timer = addtimer(CALLBACK(src, PROC_REF(about_to_release_hauled)), 40 SECONDS + rand(0 SECONDS, 20 SECONDS), TIMER_STOPPABLE)
 

@@ -49,7 +49,7 @@
 /mob/proc/should_use_stairs(obj/structure/stairs/multiz/stairs)
 	return stairs.not_ramp || !buckled
 
-/mob/living/carbon/xenomorph/should_use_stairs(obj/structure/stairs/multiz/stairs)
+/mob/living/should_use_stairs(obj/structure/stairs/multiz/stairs)
 	return ..() && !is_wall_clinging_here()
 
 /obj/structure/stairs/multiz/proc/on_premove(atom/movable/mover, atom/new_location)

@@ -403,24 +403,8 @@
 	var/atom/movable/vis_obj/xeno_pack/backpack_icon_holder
 	/// Whether walk intent is currently providing the crawl effects.
 	var/xeno_crawling = FALSE
-	/// The wall or frame whose face we are clinging to.
-	var/atom/wall_cling_surface
-	/// The specific tile supporting us, which can differ from a wide door's origin.
-	var/turf/wall_cling_tile
-	/// Set when manually releasing from a wall
-	var/voluntary_wall_drop = FALSE
-	/// A forced release can cause a fall immediately or when a throw ends.
-	var/interrupted_wall_drop = FALSE
+	/// The current landing hit a drop pounce target.
 	var/wall_cling_pounce = FALSE
-	/// Shadow silhouette on the floor directly below an exposed wall grip.
-	var/obj/effect/overlay/wall_cling_shadow/wall_cling_shadow
-	var/wall_cling_direction
-	var/turf/wall_cling_vertical_destination
-	var/wall_cling_pixel_x
-	var/wall_cling_pixel_y
-	/// Original transform and facing
-	var/matrix/wall_cling_original_transform
-	var/wall_cling_facing
 	/// Whether the Hide ability is active.
 	var/xeno_hide_active = FALSE
 	/// The world.time when the xeno was created. Carries over between strains and evolving
@@ -669,9 +653,10 @@
 		return
 	xeno_crawling = should_crawl
 	if(xeno_crawling)
+		LoadComponent(/datum/component/wall_cling/xeno)
 		add_temp_pass_flags(PASS_FLAGS_CRAWLER|PASS_MOB_THRU)
 	else
-		stop_wall_cling(new_intent == MOVE_INTENT_RUN && stat == CONSCIOUS && !is_mob_incapacitated() && !HAS_TRAIT(src, TRAIT_LAUNCHED))
+		wall_cling?.release(new_intent == MOVE_INTENT_RUN && stat == CONSCIOUS && !is_mob_incapacitated() && !HAS_TRAIT(src, TRAIT_LAUNCHED))
 		remove_temp_pass_flags(PASS_FLAGS_CRAWLER|PASS_MOB_THRU)
 	update_xeno_hide_layer()
 	update_icons()
@@ -847,7 +832,6 @@
 		. += "It seems to have its carapace cut open."
 
 /mob/living/carbon/xenomorph/Destroy()
-	stop_wall_cling()
 	GLOB.living_xeno_list -= src
 	GLOB.xeno_mob_list -= src
 	var/mob/living/carbon/human/user = hauled_mob?.resolve()

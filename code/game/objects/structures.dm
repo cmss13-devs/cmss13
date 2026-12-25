@@ -88,7 +88,7 @@
 	do_climb(target)
 
 /obj/structure/proc/can_climb(mob/living/user)
-	if(!climbable || !can_touch(user))
+	if(!climbable || !can_touch(user) || !(user.mobility_flags & MOBILITY_MOVE))
 		return FALSE
 
 	var/turf/T = get_turf(src)

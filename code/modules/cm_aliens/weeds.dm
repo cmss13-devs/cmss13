@@ -447,11 +447,10 @@
 
 /// Click dragging onto weeds interacts with what's under it
 /obj/effect/alien/weeds/MouseDrop_T(atom/dropped, mob/user)
-	if(dropped == user && isxeno(user))
-		if(istype(loc, /turf/closed/wall)) // Preserve acid hole priority on walls.
-			return loc.MouseDrop_T(dropped, user)
-		if(try_wall_cling_drop(dropped, user))
-			return
+	if(dropped == user && isxeno(user) && istype(loc, /turf/closed/wall)) // Preserve acid hole priority on walls.
+		return loc.MouseDrop_T(dropped, user)
+	if(try_wall_cling_drop(dropped, user))
+		return
 	return ..()
 
 /obj/effect/alien/weeds/weedwall

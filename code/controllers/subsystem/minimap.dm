@@ -1093,7 +1093,7 @@ SUBSYSTEM_DEF(minimaps)
 			return FALSE
 		if(!locator_override && ismovableatom(owner.loc))
 			override_locator(owner.loc)
-		var/atom/movable/tracking = locator_override ? locator_override : owner
+		var/atom/movable/tracking = locator_override || owner
 		if(owner.client)
 			RegisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
 			if(tool_references)
@@ -1105,7 +1105,7 @@ SUBSYSTEM_DEF(minimaps)
 			owner.client.add_to_screen(tool_references)
 			map.show_to(owner.client)
 			owner.client.add_to_screen(locator)
-		locator.link_locator(map, owner)
+		locator.link_locator(map, tracking)
 		locator.update(tracking, null, null)
 		locator.RegisterSignal(tracking, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
 		// Show ceiling protection toggle action when minimap opens
@@ -1123,7 +1123,7 @@ SUBSYSTEM_DEF(minimaps)
 		RegisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED, PROC_REF(on_update_eye))
 		RegisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	else
-		var/atom/movable/tracking = locator_override ? locator_override : owner
+		var/atom/movable/tracking = locator_override || owner
 		if(owner.client)
 			owner.client.remove_from_screen(locator)
 			map?.hide_from(owner.client)
@@ -1172,15 +1172,16 @@ SUBSYSTEM_DEF(minimaps)
 	map = new_linked_map
 
 	if(map && minimap_displayed && owner.client)
+		var/atom/movable/tracking = locator_override || owner
 		map.show_to(owner.client)
-		locator.link_locator(map, owner)
-		locator.update(locator_override || owner)
+		locator.link_locator(map, tracking)
+		locator.update(tracking)
 		for(var/atom/movable/screen/minimap_tool/tool in owner.client.screen)
 			tool.linked_map = map
 
 ///Overrides the minimap locator to a given atom
 /datum/action/minimap/proc/override_locator(atom/movable/to_track)
-	var/atom/movable/tracking = locator_override ? locator_override : owner
+	var/atom/movable/tracking = locator_override || owner
 	var/atom/movable/new_track = to_track ? to_track : owner
 	if(tracking == new_track)
 		return // No work to do
@@ -1235,7 +1236,7 @@ SUBSYSTEM_DEF(minimaps)
 
 /datum/action/minimap/give_to(mob/mob)
 	. = ..()
-	var/atom/movable/tracking = locator_override ? locator_override : mob
+	var/atom/movable/tracking = locator_override || mob
 	RegisterSignal(tracking, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
 	try_initialize_map()
 
@@ -1260,7 +1261,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(!owner?.client)
 		return FALSE
 
-	var/atom/movable/tracking = locator_override ? locator_override : owner
+	var/atom/movable/tracking = locator_override || owner
 	if(default_overwatch_level)
 		if(default_overwatch_level <= 0 || default_overwatch_level > length(SSmapping.z_list))
 			return FALSE

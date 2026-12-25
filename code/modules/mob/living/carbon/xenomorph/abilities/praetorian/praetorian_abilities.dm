@@ -212,7 +212,7 @@ XENO_ABILITY_STATS(activable_tail_lash, datum/action/xeno_action/activable/tail_
 
 /datum/action/xeno_action/activable/sticky_grenade
 	ability_stats_type = /datum/xeno_ability_stats/sticky_grenade
-	ability_description = "Toss a sticky ball of acid at a host that detonates soon after. Becomes stronger on every hit. Sticked targets are more vulnerable to Lash and Dislocate. Only works on slowed hosts!"
+	ability_description = "Toss a sticky ball of acid at a host that detonates soon after. Becomes stronger on every hit. Sticked targets are more vulnerable to Lash and Dislocate. Only works on slowed or stunned hosts!"
 	name = "Sticky Ball"
 	action_icon_state = "prae_acid_ball"
 	macro_path = /datum/action/xeno_action/verb/verb_acid_ball
@@ -226,7 +226,7 @@ XENO_ABILITY_STATS(activable_tail_lash, datum/action/xeno_action/activable/tail_
 	var/acid_stacks = 0
 	var/dmg_per_stack = 0.5
 	var/max_stack_damage = 20
-	var/stick_range = 2
+	var/stick_range = 3
 
 XENO_ABILITY_STATS(sticky_grenade, datum/action/xeno_action/activable/sticky_grenade)
 	return list(

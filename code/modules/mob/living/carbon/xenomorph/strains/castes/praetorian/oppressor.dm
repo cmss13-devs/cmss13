@@ -426,8 +426,8 @@
 	if(target_carbon.stat == DEAD)
 		return
 
-	if(!locate(/datum/effects/xeno_slow) in target_atom.effects_list)
-		to_chat(oppressor_user, SPAN_XENODANGER("[target_carbon] is moving too fast for us to stick! We need to hit a slowed target, be it from our abilities or others'!"))
+	if((!locate(/datum/effects/xeno_slow) in target_atom.effects_list) || !(target_carbon.is_mob_incapacitated(TRUE)))
+		to_chat(oppressor_user, SPAN_XENODANGER("[target_carbon] is moving too fast for us to stick! We need to hit a slowed or stunned target, be it from our abilities or others'!"))
 		target_atom.balloon_alert(oppressor_user, "target not slowed!")
 		apply_cooldown(0.05)
 		return

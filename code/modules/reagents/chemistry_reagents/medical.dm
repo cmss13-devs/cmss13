@@ -13,7 +13,7 @@
 	overdose_critical = HIGH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_CARDIOSTABILIZING = 3)
-	flavor = "bitter medicine"
+	flavor = "bitter and milky medicine"
 
 /datum/reagent/medical/ryetalyn
 	name = "Ryetalyn"
@@ -25,7 +25,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_AIDING = 2)
-	flavor = "something bitter and chalky, like medicine"
+	flavor = "bitter and chalky medicine"
 
 /datum/reagent/medical/paracetamol
 	name = "Paracetamol"
@@ -38,7 +38,7 @@
 	overdose_critical = HIGH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_PAINKILLING = 1)
-	flavor = "something bitter and medicinal"
+	flavor = "bitter but familiar painkilling medicine"
 
 /datum/reagent/medical/tramadol
 	name = "Tramadol"
@@ -51,7 +51,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_PAINKILLING = 2.5)
-	flavor = "an extremely bitter medicine that makes you miss the flavored liquid medicines of your youth"
+	flavor = "a familiar and extremely bitter medicine that makes you miss the flavored liquid medicines of your youth"
 
 //Changed to Common so turing will dispense. definition of common chem class "Chemicals which recipe is commonly known and made". Oxycodone is such being available from med dispenser
 /datum/reagent/medical/oxycodone
@@ -65,7 +65,7 @@
 	overdose_critical = MED_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_PAINKILLING = 4)
-	flavor = "a horrendously bitter medicine that prickles your tongue"
+	flavor = "a horrendously bitter medicine that prickles your tongue, then, suddenly, you feel reeeeally good"
 
 /datum/reagent/medical/sterilizine
 	name = "Sterilizine"
@@ -111,7 +111,7 @@
 	overdose_critical = LOWH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_ANTICORROSIVE = 3)
-	flavor = "very bitter, menthol-like medicine that pleasantly coats your throat"
+	flavor = "very bitter, menthol-like medicine that coats your throat"
 
 /datum/reagent/medical/dexalin
 	name = "Dexalin"
@@ -123,7 +123,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_OXYGENATING = 4)
-	flavor = "bitter medicine, then a breath of fresh air"
+	flavor = "bitter and dry medicine"
 
 /datum/reagent/medical/dexalinp
 	name = "Dexalin Plus"
@@ -135,7 +135,7 @@
 	overdose_critical = LOWH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_OXYGENATING = 6)
-	flavor = "bitter medicine then a breath of fresh air so euphoric, like you haven't breathed in hours"
+	flavor = "very bitter and dry medicine"
 
 /datum/reagent/medical/tricordrazine
 	name = "Tricordrazine"
@@ -159,7 +159,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_ANTITOXIC = 2, PROPERTY_ANTIHALLUCINOGENIC = 2)
-	flavor = "medicine with an herbal, tannin-like bitterness"
+	flavor = "medicine with an herbal, tannin-like bitterness, like tea"
 
 /datum/reagent/medical/adminordrazine //An OP chemical for admins
 	name = "Adminordrazine"
@@ -281,7 +281,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_NEUROPEUTIC = 2)
-	flavor = "bitter, milky, and somewhat salty medicine"
+	flavor = "bitter, milky, and somewhat sour medicine"
 
 /datum/reagent/medical/imidazoline
 	name = "Imidazoline"
@@ -293,7 +293,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_OCULOPEUTIC = 2)
-	flavor = "bitter, milky, and somewhat sweet medicine"
+	flavor = "bittersweet medicine that reminds you of the taste of carrots"
 
 /datum/reagent/medical/peridaxon
 	name = "Peridaxon"
@@ -358,7 +358,7 @@
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_MUSCLESTIMULATING = 40, PROPERTY_ADDICTIVE = 8)
 	flags = REAGENT_TYPE_MEDICAL | REAGENT_NO_GENERATION
-	flavor = "an acrid medicine that sticks to your tongue"
+	flavor = "an acrid substance that sticks to your tongue"
 
 /datum/reagent/medical/stimulant
 	name = "Stimulant"
@@ -382,7 +382,7 @@
 	color = "#4acaca" // rgb: 74, 202, 202
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_CRYOMETABOLIZING = 2, PROPERTY_NEOGENETIC = 1, PROPERTY_ANTICORROSIVE = 1, PROPERTY_ANTITOXIC = 1, PROPERTY_ANTICARCINOGENIC = 1)
-	flavor = "cryo tube fluid, medicinal, cool, clean, and refreshing"
+	flavor = "cryo tube fluid; medicinal and clean in a sterilizing way"
 
 /datum/reagent/medical/cryoxadone/on_mob_life(mob/living/M)
 	. = ..()
@@ -402,7 +402,7 @@
 	color = "#51b4db" // rgb: 81, 180, 219
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_CRYOMETABOLIZING = 6, PROPERTY_NEOGENETIC = 3, PROPERTY_ANTICORROSIVE = 4, PROPERTY_ANTITOXIC = 3, PROPERTY_ANTICARCINOGENIC = 3)
-	flavor = "cryo tube fluid, medicinal, cool, clean, and refreshing"
+	flavor = "cryo tube fluid; strongly medicinal and clean in a sterilizing way"
 
 /datum/reagent/medical/rezadone
 	name = "Rezadone"
@@ -425,7 +425,7 @@
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	properties = list(PROPERTY_UNKNOWN = 1)
-	flavor = "something that's definitely an antibiotic. Bitter, chalky, and terribly hard to swallow"
+	flavor = "an antibiotic. Bitter, chalky, and terribly hard to swallow"
 
 /datum/reagent/medical/ethylredoxrazine // FUCK YOU, ALCOHOL
 	name = "Ethylredoxrazine"
@@ -485,6 +485,7 @@
 	custom_metabolism = AMOUNT_PER_TIME(1, 200 SECONDS)
 	data = 0
 	properties = list(PROPERTY_CURING = 2)
+	flavor = "something that definitely makes you think brains is not food"
 
 /datum/reagent/medical/host_stabilizer
 	name = "Xenomorph embryotic secretion"
@@ -495,4 +496,5 @@
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_CRITICALSTABILIZE = 1, PROPERTY_CROSSMETABOLIZING = 2)
 	flags = REAGENT_TYPE_MEDICAL | REAGENT_NO_GENERATION
+	flavor = "something that makes you suddenly adore worms and creepy crawlies"
 

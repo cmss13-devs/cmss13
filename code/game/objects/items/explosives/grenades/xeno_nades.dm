@@ -19,8 +19,9 @@
 /obj/item/explosive/grenade/xeno_acid_grenade/instant
 	//det_time = 0
 
-/obj/item/explosive/grenade/xeno_acid_grenade/instant/Initialize(mapload, acid_stacks)
+/obj/item/explosive/grenade/xeno_acid_grenade/instant/Initialize(mapload, acid_stacks, mob/living/carbon/xenomorph/ball_shooter)
 	. = ..()
+	cause_data = create_cause_data(initial(ball_shooter.caste_type), ball_shooter)
 	prime(acid_stacks)
 
 /obj/item/explosive/grenade/xeno_acid_grenade/instant/prime(acid_stacks)

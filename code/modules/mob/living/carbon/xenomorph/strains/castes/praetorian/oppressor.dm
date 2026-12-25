@@ -418,6 +418,8 @@
 	var/mob/living/carbon/xenomorph/oppressor_user = owner
 	var/datum/behavior_delegate/oppressor_praetorian/OD = oppressor_user.behavior_delegate
 
+	XENO_ACTION_CHECK(oppressor_user)
+
 	if(!isxeno_human(target_atom) || oppressor_user.can_not_harm(target_atom))
 		return // Only checking if xeno or human is a PLAGUE on this codebase but I don't care for this TM
 
@@ -426,7 +428,7 @@
 	if(target_carbon.stat == DEAD)
 		return
 
-	if((!locate(/datum/effects/xeno_slow) in target_atom.effects_list) || !(target_carbon.is_mob_incapacitated(TRUE)))
+	if((!locate(/datum/effects/xeno_slow) in target_atom.effects_list) && !(target_carbon.is_mob_incapacitated(TRUE)))
 		to_chat(oppressor_user, SPAN_XENODANGER("[target_carbon] is moving too fast for us to stick! We need to hit a slowed or stunned target, be it from our abilities or others'!"))
 		target_atom.balloon_alert(oppressor_user, "target not slowed!")
 		apply_cooldown(0.05)
@@ -452,7 +454,7 @@
 	oppressor_user.animation_attack_on(target_carbon)
 
 	var/effective_stacks = (OD.acid_stacks * dmg_per_stack > max_stack_damage) ? max_stack_damage : (OD.acid_stacks * dmg_per_stack)
-	new /datum/effects/xeno_stick(target_carbon, ttl = fuse_time, acid_stacks = effective_stacks)
+	new /datum/effects/xeno_stick(target_carbon, oppressor_user, ttl = fuse_time, acid_stacks = effective_stacks)
 	// Erm, not fair
 	COOLDOWN_START(target_carbon, rest_cooldown, fuse_time)
 

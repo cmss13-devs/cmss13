@@ -453,6 +453,8 @@
 
 	var/effective_stacks = (OD.acid_stacks * dmg_per_stack > max_stack_damage) ? max_stack_damage : (OD.acid_stacks * dmg_per_stack)
 	new /datum/effects/xeno_stick(target_carbon, ttl = fuse_time, acid_stacks = effective_stacks)
+	// Erm, not fair
+	COOLDOWN_START(target_carbon, rest_cooldown, fuse_time)
 
 	// Mark as buffed (stronger against stuck bozo)
 	var/datum/action/xeno_action/activable/oppressor_punch/buffed_punch = get_action(oppressor_user, /datum/action/xeno_action/activable/oppressor_punch)

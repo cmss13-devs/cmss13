@@ -231,7 +231,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 2, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 2
-	flavor = "sugar, alcohol and welding fuel! PTHOO! Who the fuck made this?"
+	flavor = "sugar, alcohol, and welding fuel! PTHOO! Who the fuck made this?"
 
 /datum/reagent/ethanol/ale
 	name = "Ale"
@@ -325,7 +325,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1
-	flavor = "rum that had little if not any contact with an oak barrel to develop any complex flavors"
+	flavor = "rum that had little to no contact with an oak barrel to develop any complex flavors"
 
 /datum/reagent/ethanol/deadrum/on_mob_life(mob/living/M)
 	. = ..()
@@ -367,7 +367,7 @@
 /datum/reagent/ethanol/gintonic
 	name = "Gin and Tonic"
 	id = "gintonic"
-	description = "An all time classic, mild cocktail."
+	description = "An all-time classic, mild cocktail."
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1
@@ -417,7 +417,7 @@
 	color = "#A68340" // rgb: 166, 131, 64
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "creamy, roasted, boozy, velvety and vanilla-sweet iced coffee with a warm kick of vodka that goes down smooth"
+	flavor = "creamy, roasted, boozy, velvety, and vanilla-sweet iced coffee with a warm kick of vodka that goes down smooth"
 
 /datum/reagent/ethanol/screwdrivercocktail
 	name = "Screwdriver"
@@ -435,7 +435,7 @@
 	color = "#8CFF8C" // rgb: 140, 255, 140
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
-	flavor = "a fruity, creamy, and tropical blend of of coconut rum, melons, bananas, and Irish cream... Nothing like a booger"
+	flavor = "a fruity, creamy, and tropical blend of coconut rum, melons, bananas, and Irish cream... Nothing like a booger"
 
 /datum/reagent/ethanol/bloody_mary
 	name = "Bloody Mary"
@@ -444,7 +444,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "savory and juicy tomatoes tomatoes, citrusy limes, and a warm kick of vodka"
+	flavor = "savory and juicy tomatoes , citrusy limes, and a warm kick of vodka"
 
 /datum/reagent/ethanol/brave_bull
 	name = "Brave Bull"
@@ -519,7 +519,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 4, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 4
-	flavor = "layers of robust coffee, sweet irish cream, and fruity cognac"
+	flavor = "layers of robust coffee, sweet Irish cream, and fruity cognac"
 
 /datum/reagent/ethanol/irishcoffee
 	name = "Irish Coffee"
@@ -691,7 +691,7 @@
 	boozepwr = 3
 	adj_temp = 5
 	target_temp = 360
-	flavor = "a warm kick of vodka and a fiery kick from the hotsauce. The vodka intensifies the heat tremendously"
+	flavor = "a warm kick of vodka and a fiery kick from the hot sauce. The vodka intensifies the heat tremendously"
 
 /datum/reagent/ethanol/devilskiss
 	name = "Devil's Kiss"
@@ -700,7 +700,7 @@
 	color = "#A68310" // rgb: 166, 131, 16
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "smooth and sweet tropical rum and robust coffee liquor and something irony--yeah, that's blood, there's the devil's kiss"
+	flavor = "smooth and sweet tropical rum and robust coffee liquor and something irony--yeah, that's blood; there's the devil's kiss"
 
 /datum/reagent/ethanol/red_mead
 	name = "Red Mead"
@@ -788,7 +788,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 2, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 2
-	flavor = "dry wine, burning vodka, and gunpowder. There's a war going down your esophagus and in your belly"
+	flavor = "dry wine, burning vodka, and gunpowder. There's a war going on in your esophagus and in your belly"
 
 /datum/reagent/ethanol/changelingsting
 	name = "Changeling Sting"
@@ -833,7 +833,7 @@
 	color = "#2E6671" // rgb: 46, 102, 113
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "complex flavors from bitter ale, smooth whiskey and citrusy lime juice, but the banana makes it go down smoothly"
+	flavor = "complex flavors from bitter ale, smooth whiskey, and citrusy lime juice, but the banana makes it go down smoothly"
 
 /datum/reagent/ethanol/driestmartini
 	name = "Driest Martini"
@@ -843,7 +843,7 @@
 	color = "#2E6671" // rgb: 46, 102, 113
 	properties = list(PROPERTY_ALCOHOLIC = 4, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 4
-	flavor = "the absolute absence of sweetness after fementation that makes you obessively smack your lips and salivate"
+	flavor = "the absolute absence of sweetness after fermentation that makes you obsessively smack your lips and salivate"
 
 /datum/reagent/ethanol/bananahonk
 	name = "Banana Mama"
@@ -885,4 +885,4 @@
 	color = "#C0FF00" // rgb: 192, 255, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1
-	flavor = "fresh, rummy, limey, minty goodness and wish you had some ceviche and empanadas to go with it" // "Where are the empanadas and fried plantains?"
+	flavor = "fresh, rummy, limey, and minty goodness, and wish you had some ceviche and empanadas to go with it" // "Where are the empanadas and fried plantains?"

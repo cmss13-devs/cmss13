@@ -885,4 +885,4 @@
 	color = "#C0FF00" // rgb: 192, 255, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1
-	flavor = "fresh, rummy, limey, and minty goodness, and wish you had some ceviche and empanadas to go with it" // "Where are the empanadas and fried plantains?"
+	flavor = "fresh, rummy, limey, and minty goodness. It makes you wish you had some ceviche and empanadas to go with it" // "Where are the empanadas and fried plantains?"

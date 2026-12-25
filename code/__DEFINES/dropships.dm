@@ -28,3 +28,10 @@
 #define SHUTTLE_DOOR_BROKEN -1
 #define SHUTTLE_DOOR_UNLOCKED 0
 #define SHUTTLE_DOOR_LOCKED 1
+
+// Omaha/Midway /obj/deployer/shuttle/dropship/dummy_part ramp parts
+#define SHUTTLE_RAMP_FIRST "first_ramp"
+#define SHUTTLE_RAMP_SECOND "second_ramp"
+#define SHUTTLE_RAMP_THIRD "third_ramp"
+#define SHUTTLE_RAMP_FOURTH "fourth_ramp"
+#define SHUTTLE_RAMP_FIFTH "fith_ramp"

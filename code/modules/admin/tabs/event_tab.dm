@@ -570,12 +570,18 @@
 	set category = "Admin.Shuttles"
 
 	var/list/shuttles = list(DROPSHIP_ALAMO, DROPSHIP_OMAHA, DROPSHIP_NORMANDY, DROPSHIP_MIDWAY)
+	for(var/option in shuttles)
+		if(!SSshuttle.getShuttle(option, FALSE))
+			shuttles -= option
+	if(!length(shuttles))
+		to_chat(src, SPAN_DANGER("No elgible dropships appear to exist"))
+		return
+
 	var/tag = tgui_input_list(usr, "Which dropship should be force hijacked?", "Select a dropship:", shuttles)
 	if(!tag)
 		return
 
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(tag)
-
 	if(!dropship)
 		to_chat(src, SPAN_DANGER("Error: Attempted to force a dropship hijack but the shuttle datum was null. Code: MSD_FSV_DIN"))
 		log_admin("Error: Attempted to force a dropship hijack but the shuttle datum was null. Code: MSD_FSV_DIN")

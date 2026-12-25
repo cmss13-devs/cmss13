@@ -1562,11 +1562,11 @@
 /obj/effect/landmark/item_pool_spawner/survivor_mode/medical_supplies,
 /turf/open/floor/strata/white_cyan1/east,
 /area/white_antre/indoors/upper_level/medical)
-"aeK" = (
+"aeL" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	name = "White Antre - Supply Pad - Landing Zone"
 	},
-/turf/open_space,
+/turf/open/floor/plating,
 /area/white_antre/landing_zone)
 "aeO" = (
 /obj/effect/decal/warning_stripes{
@@ -94639,7 +94639,7 @@ aLy
 aLy
 aLy
 aLy
-aLy
+aeL
 aLy
 aLy
 aLy
@@ -135128,7 +135128,7 @@ cmO
 cmO
 cmO
 cmO
-aeK
+cmO
 cmO
 cmO
 cmO

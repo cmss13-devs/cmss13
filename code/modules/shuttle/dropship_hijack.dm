@@ -41,21 +41,22 @@
 
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), sploded, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flame_radius), create_cause_data("dropship crash"), 6, sploded, 10, 5, FLAMESHAPE_DEFAULT, null)
-		if(crash_site.zdepth > 0)
-			var/turf/turf_above = SSmapping.get_turf_above(sploded)
-			if(turf_above)
-				INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
+		var/turf/turf_above = SSmapping.get_turf_above(sploded)
+		if(turf_above)
+			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
 
 	qdel(outer_target)
 	// landing site explosion code
 	var/explonum = rand(10,15)
 	for(var/j = 0; j < explonum; j++)
 		var/turf/sploded = locate(crash_site.x + rand(-5, 15), crash_site.y + rand(-5, 25), crash_site.z)
+		if(!sploded)
+			continue
+
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), sploded, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
-		if(crash_site.zdepth > 0)
-			var/turf/turf_above = SSmapping.get_turf_above(sploded)
-			if(turf_above)
-				INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
+		var/turf/turf_above = SSmapping.get_turf_above(sploded)
+		if(turf_above)
+			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
 
 	// Break the ultra-reinforced windows.
 	// Break the briefing windows.
@@ -88,8 +89,13 @@
 	target_ship_section = ship_section
 	var/turf/target = get_crashsite_turf(ship_section)
 	if(!target)
-		to_chat(usr, SPAN_WARNING("No area available."))
+		to_chat(usr, SPAN_WARNING("That area is not available."))
 		return
+	if(shuttle.multiz_ship)
+		target = SSmapping.get_turf_below(target)
+		if(!target)
+			to_chat(usr, SPAN_WARNING("That area is not available."))
+			return
 
 	var/obj/docking_port/stationary/marine_dropship/crash_site/target_site = new()
 	crash_site = target_site
@@ -152,15 +158,23 @@
 
 	marine_announcement("DROPSHIP ON COLLISION COURSE. CRASH IMMINENT." , "EMERGENCY", 'sound/AI/dropship_emergency.ogg', logging = ARES_LOG_SECURITY)
 
-	notify_ghosts(header = "Dropship Collision", message = "The dropship is about to impact [get_area_name(crash_site)]!", source = crash_site, extra_large = TRUE)
-	SScmtv.spectate_event("Dropship Impact", crash_site, 40 SECONDS)
+	var/turf/target_turf = get_turf(crash_site)
+	if(shuttle.multiz_ship)
+		target_turf = SSmapping.get_turf_above(target_turf)
+
+	var/mutable_appearance/appearance = mutable_appearance(crash_site.icon, crash_site.icon_state)
+	notify_ghosts(header="Dropship Collision", message="The dropship is about to impact [get_area_name(target_turf)]!", source=target_turf, alert_overlay=appearance, extra_large=TRUE)
+	SScmtv.spectate_event("Dropship Impact", target_turf, 40 SECONDS)
 	final_announcement = TRUE
 
-	playsound_area(get_area(crash_site), 'sound/effects/engine_landing.ogg', 100)
-	playsound_area(get_area(crash_site), channel = SOUND_CHANNEL_AMBIENCE, status = SOUND_UPDATE)
+	playsound_area(target_turf.loc, 'sound/effects/engine_landing.ogg', 100)
+	playsound_area(target_turf.loc, channel = SOUND_CHANNEL_AMBIENCE, status = SOUND_UPDATE)
+	if(shuttle.multiz_ship)
+		var/area/lower_area = get_area(crash_site)
+		playsound_area(lower_area, 'sound/effects/engine_landing.ogg', 100)
+		playsound_area(lower_area, channel = SOUND_CHANNEL_AMBIENCE, status = SOUND_UPDATE)
 
 	addtimer(CALLBACK(src, PROC_REF(do_dropship_incoming_sound)), 13 SECONDS)
-
 	addtimer(CALLBACK(src, PROC_REF(disable_latejoin)), 3 MINUTES) // latejoin cryorines have 3 minutes to get the hell out
 
 /datum/dropship_hijack/almayer/proc/do_dropship_incoming_sound()

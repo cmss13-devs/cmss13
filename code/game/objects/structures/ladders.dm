@@ -480,7 +480,6 @@
 	down.update_icon()
 	deployed = TRUE
 	playsound(loc, 'sound/machines/freesoundstock_step_ladder.ogg', 30, 0)
-	playsound(turf_below.loc, 'sound/machines/freesoundstock_step_ladder.ogg', 50, 0)
 
 /obj/structure/ladder/multiz/dropship/proc/undeploy(forced_adjusting = FALSE)
 	if(currently_adjusting && !forced_adjusting)

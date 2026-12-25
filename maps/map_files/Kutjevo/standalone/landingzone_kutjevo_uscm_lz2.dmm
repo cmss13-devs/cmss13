@@ -3,7 +3,7 @@
 /turf/open/floor/plating/kutjevo,
 /area/shuttle/drop1/kutjevo)
 "C" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	name = "LZ1: Dunes Landing Zone";
 	faction = "Yautja"
 	},

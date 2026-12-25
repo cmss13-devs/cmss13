@@ -36,20 +36,20 @@
 
 	appearance_flags = TILE_BOUND
 
-/obj/structure/machinery/door_control/attack_remote(mob/user as mob)
+/obj/structure/machinery/door_control/attack_remote(mob/user)
 	if(wires & 2)
-		return src.attack_hand(user)
+		return attack_hand(user)
 	else
 		to_chat(user, "Error, no route to host.")
 
-/obj/structure/machinery/door_control/attack_alien(mob/user as mob)
+/obj/structure/machinery/door_control/attack_alien(mob/user)
 	return
 
 /obj/structure/machinery/door_control/handle_tail_stab(mob/living/carbon/xenomorph/xeno, blunt_stab)
 	return TAILSTAB_COOLDOWN_NONE
 
-/obj/structure/machinery/door_control/attackby(obj/item/W, mob/user as mob)
-	return src.attack_hand(user)
+/obj/structure/machinery/door_control/attackby(obj/item/W, mob/user)
+	return attack_hand(user)
 
 /obj/structure/machinery/door_control/ex_act(severity)
 	if(explo_proof)
@@ -520,6 +520,9 @@
 	linked_ladder = null
 	return ..()
 
+/obj/structure/machinery/door_control/hatch_ladder/inoperable(additional_flags)
+	return (stat & (BROKEN|additional_flags)) // Power not required
+
 /obj/structure/machinery/door_control/hatch_ladder/omaha
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'
 	id = "omaha_cockpit_ladder"
@@ -533,7 +536,7 @@
 	if(isxeno(user) && !isqueen(user))
 		return
 	if(!linked_ladder)
-		for(var/obj/structure/ladder/multiz/dropship/target_ladder in range(1, src.loc))
+		for(var/obj/structure/ladder/multiz/dropship/target_ladder in range(1, loc))
 			if(target_ladder.id == id)
 				linked_ladder = target_ladder
 				break
@@ -601,6 +604,12 @@
 	var/datum/door_controller/single/linked_single_controller
 	var/direction
 
+/obj/structure/machinery/door_control/side_hatch/Destroy()
+	linked_hatch = null
+	linked_dropship = null
+	linked_single_controller = null
+	return ..()
+
 /obj/structure/machinery/door_control/side_hatch/omaha_hatch_left
 	name = "Port Hatch Access"
 	id = "port_door"
@@ -627,18 +636,18 @@
 	dir = EAST
 	direction = "starboard"
 
-/obj/structure/machinery/door_control/side_hatch/beforeShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
-	. = ..()
-	if(!linked_single_controller)
-		for(var/direction in linked_dropship.door_control.door_controllers)
-			var/datum/door_controller/single/controller = linked_dropship.door_control.door_controllers[direction]
-			if(direction == src.direction)
-				linked_single_controller = controller
-	if(!linked_hatch)
-		for(var/obj/structure/machinery/door/airlock/hatch/side_hatch/target_hatch in range(1, src.loc))
-			if(target_hatch.id == id)
-				linked_hatch = target_hatch
-				break
+/obj/structure/machinery/door_control/side_hatch/proc/link_dropship(obj/docking_port/mobile/marine_dropship/dropship, list/obj_shuttle_contents)
+	linked_dropship = dropship
+
+	for(var/direction in linked_dropship.door_control.door_controllers)
+		var/datum/door_controller/single/controller = linked_dropship.door_control.door_controllers[direction]
+		if(direction == src.direction)
+			linked_single_controller = controller
+
+	for(var/obj/structure/machinery/door/airlock/hatch/side_hatch/target_hatch in range(1, loc))
+		if(target_hatch.id == id)
+			linked_hatch = target_hatch
+			break
 
 /obj/structure/machinery/door_control/side_hatch/attack_hand(mob/living/user)
 	add_fingerprint(user)
@@ -738,12 +747,38 @@
 	return is_reserved_level(z)
 
 /obj/structure/machinery/door_control/shuttle_ramp/handle_door()
-	if(is_reserved_level(src.z))
+	if(is_reserved_level(z))
 		return
 	if(linked_single_controller.status == SHUTTLE_DOOR_UNLOCKED)
 		linked_single_controller.control_doors("close")
 	else if(linked_single_controller.status == SHUTTLE_DOOR_LOCKED)
 		linked_single_controller.control_doors("open")
+
+/obj/structure/machinery/door_control/shuttle_ramp/use_button(mob/living/user, force = FALSE)
+	if(inoperable())
+		to_chat(user, SPAN_WARNING("[src] doesn't seem to be working."))
+		return
+
+	if(linked_dropship.is_hijacked && length(second_ramps) && !length(ramp_warnings) && !is_reserved_level(z))
+		if(tgui_alert(user, "The hatch is jammed shut. Pull the emergency eject lever?", "Door stuck!", list("Yes", "No")) == "Yes")
+			warn_ramp_movement(below=FALSE)
+			addtimer(CALLBACK(src, PROC_REF(blow_up_ramp)), 5 SECONDS)
+			return
+
+	..()
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/blow_up_ramp()
+	QDEL_LIST_ASSOC_VAL(ramp_warnings)
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
+		var/turf/cabin_turf = get_turf(ramp_part)
+		if(cabin_turf)
+			if(prob(50))
+				cell_explosion(cabin_turf, 10, 10, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("ramp explosion"))
+			cabin_turf.ChangeTurf(/turf/open_space)
+		qdel(ramp_part)
+		second_ramps -= ramp_part
+		third_ramps -= ramp_part
+		fourth_ramps -= ramp_part
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/raise(forced = FALSE)
 	if(forced)
@@ -763,9 +798,6 @@
 		warn_ramp_movement("The dropship ramp is about to retract!")
 
 	playsound(src, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
-	var/turf/turf_below = SSmapping.get_turf_below(src.loc)
-	if(turf_below)
-		playsound(turf_below, 'sound/machines/omaha_ramp.ogg', vol = 60, vary = FALSE, falloff = 8)
 
 	if(forced)
 		start_raising_ramp(forced = TRUE)
@@ -805,7 +837,7 @@
 		var/turf/lower_turf = SSmapping.get_turf_below(cabin_turf)
 		clear_ramp_warning(ramp_part)
 		QDEL_NULL(ramp_part.linked_deployable)
-		if(ramp_part.mode == "fifth")
+		if(ramp_part.mode == SHUTTLE_RAMP_FIFTH)
 			lower_turf.ScrapeAway()
 		else
 			cabin_turf = cabin_turf.ScrapeAway()
@@ -842,16 +874,19 @@
 
 #undef RAMP_MOVEMENT_WARNING_DELAY
 
-/obj/structure/machinery/door_control/shuttle_ramp/proc/warn_ramp_movement(warning_message)
+/obj/structure/machinery/door_control/shuttle_ramp/proc/warn_ramp_movement(warning_message, below=TRUE)
 	warning_message = SPAN_HIGHDANGER(warning_message)
 	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
-		var/turf/lower_turf = SSmapping.get_turf_below(get_turf(ramp_part))
-		if(!lower_turf)
+		var/turf/target_turf = get_turf(ramp_part)
+		if(below)
+			target_turf = SSmapping.get_turf_below(target_turf)
+		if(!target_turf)
 			continue
-		ramp_warnings[ramp_part] = new /obj/effect/warning/dropship_ramp(lower_turf)
-		for(var/mob/living/rider in lower_turf)
-			if(!rider.anchored && !rider.buckled)
-				to_chat(rider, warning_message)
+		ramp_warnings[ramp_part] = new /obj/effect/warning/dropship_ramp(target_turf)
+		if(below)
+			for(var/mob/living/rider in target_turf)
+				if(!rider.anchored && !rider.buckled)
+					to_chat(rider, warning_message)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/clear_ramp_warning(obj/deployer/shuttle/dropship/dummy_part/ramp_part)
 	qdel(ramp_warnings[ramp_part])
@@ -904,7 +939,7 @@
 			ramp_part.cached_icon = cabin_turf.icon
 			ramp_part.cached_icon_state = "[cabin_turf.icon_state]-low"
 
-		if(ramp_part.mode == "fifth")
+		if(ramp_part.mode == SHUTTLE_RAMP_FIFTH)
 			move_ramp_riders(lower_turf, cabin_turf)
 			var/list/preserved_baseturfs = list()
 			preserved_baseturfs.Add(lower_turf.baseturfs)
@@ -914,7 +949,7 @@
 		else
 			if(istype(lower_turf, /turf/open/space/transit) || istype(lower_turf, /turf/open_space))
 				lower_turf = lower_turf.place_on_top(/turf/open/shuttle/dropship/ramp_support)
-				if(ramp_part.mode == "first")
+				if(ramp_part.mode == SHUTTLE_RAMP_FIRST)
 					lower_turf.icon = cabin_turf.icon
 					lower_turf.icon_state = cabin_turf.icon_state
 			if(ramp_part.deployable2)
@@ -936,30 +971,29 @@
 			ramp_part.linked_deployable.icon = ramp_part.cached_icon
 			ramp_part.linked_deployable.icon_state = ramp_part.cached_icon_state
 
-/obj/structure/machinery/door_control/shuttle_ramp/beforeShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
-	. = ..()
-	if(!length(first_ramps))
-		for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part in linked_dropship.obj_shuttle_contents)
-			switch(ramp_part.mode)
-				if("first")
-					first_ramps += ramp_part
-				if("second")
-					second_ramps += ramp_part
-				if("third")
-					third_ramps += ramp_part
-				if("fourth")
-					fourth_ramps += ramp_part
-				if("fifth")
-					fifth_ramps += ramp_part
+/obj/structure/machinery/door_control/shuttle_ramp/proc/link_dropship(obj/docking_port/mobile/marine_dropship/dropship, list/obj_shuttle_contents)
+	linked_dropship = dropship
 
-	if(!linked_single_controller)
-		linked_single_controller = linked_dropship.door_control.door_controllers[direction]
-	if(!linked_shadow)
-		linked_shadow = locate(/obj/effect/drosphip_ramp_shadow) in linked_dropship.obj_shuttle_contents
-	if(!length(linked_railings))
-		for(var/obj/structure/machinery/door/poddoor/railing/railing in linked_dropship.obj_shuttle_contents)
-			if(railing.id == dropship_id)
-				linked_railings += railing
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part in obj_shuttle_contents)
+		switch(ramp_part.mode)
+			if(SHUTTLE_RAMP_FIRST)
+				first_ramps += ramp_part
+			if(SHUTTLE_RAMP_SECOND)
+				second_ramps += ramp_part
+			if(SHUTTLE_RAMP_THIRD)
+				third_ramps += ramp_part
+			if(SHUTTLE_RAMP_FOURTH)
+				fourth_ramps += ramp_part
+			if(SHUTTLE_RAMP_FIFTH)
+				fifth_ramps += ramp_part
+
+	for(var/obj/structure/machinery/door/poddoor/railing/railing in obj_shuttle_contents)
+		if(railing.id == dropship_id)
+			linked_railings += railing
+
+	linked_single_controller = linked_dropship.door_control.door_controllers[direction]
+
+	linked_shadow = locate(/obj/effect/drosphip_ramp_shadow) in obj_shuttle_contents
 
 /obj/structure/machinery/door_control/shuttle_ramp/attackby(obj/item/item, mob/user)
 	if(HAS_TRAIT(item, TRAIT_TOOL_MULTITOOL))
@@ -1015,6 +1049,15 @@
 	var/datum/door_controller/single/linked_single_controller
 	var/direction = "aft"
 	var/broken = FALSE
+
+/obj/structure/machinery/door_control/dropship_ramp_dummy/Destroy()
+	linked_dropship = null
+	linked_ramp_control = null
+	linked_single_controller = null
+	return ..()
+
+/obj/structure/machinery/door_control/dropship_ramp_dummy/inoperable(additional_flags)
+	return (stat & (BROKEN|additional_flags)) // Power not required
 
 /obj/structure/machinery/door_control/dropship_ramp_dummy/omaha_aft
 	name = "Ramp Access"

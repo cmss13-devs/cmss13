@@ -588,7 +588,7 @@
 /turf/open/floor/kutjevo/tan,
 /area/kutjevo/interior/complex/Northwest_Security_Checkpoint)
 "he" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	name = "LZ2: NW Colony Landing Zone"
 	},
 /turf/open/floor/plating/kutjevo,

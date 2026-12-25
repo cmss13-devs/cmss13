@@ -582,7 +582,7 @@
 	var/obj/structure/pipes/vents/dropship/entrance/linked_pipe
 	var/vent_id // based off of directions, could use strings instead for better readability tho 4 sure...
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
-	var/list/allowed_castes = list(
+	var/static/list/allowed_castes = list(
 		XENO_CASTE_RUNNER,
 		XENO_CASTE_DRONE,
 		XENO_CASTE_SENTINEL,
@@ -604,10 +604,17 @@
 /obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/Initialize()
 	. = ..()
 	if(linked_dropship)
-		for(var/obj/structure/pipes/vents/dropship/entrance/pipoid in linked_dropship.obj_shuttle_contents)
-			if(vent_id == pipoid.landing_gear_id)
-				linked_pipe = pipoid
-				linked_pipe.linked_gear = src
+		for(var/area/place as anything in linked_dropship.shuttle_areas)
+			for(var/obj/structure/pipes/vents/dropship/entrance/pipoid in place)
+				if(vent_id == pipoid.landing_gear_id)
+					linked_pipe = pipoid
+					linked_pipe.linked_gear = src
+					break
+
+/obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/Destroy()
+	linked_pipe = null
+	linked_dropship = null
+	return ..()
 
 /obj/structure/shuttle/part/dropship_mohawk/landing_gear_big/get_examine_text(mob/user)
 	. = ..()

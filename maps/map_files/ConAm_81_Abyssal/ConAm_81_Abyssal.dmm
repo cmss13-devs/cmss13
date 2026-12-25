@@ -4600,12 +4600,6 @@
 /obj/structure/disposalpipe/segment,
 /turf/open/floor/station/metal/floor/alt3/west,
 /area/abyssal/interior/arrivals)
-"ani" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	name = "LZ: Com-Am 81 'Abyssal'"
-	},
-/turf/open_space,
-/area/abyssal/interior/landing_zone)
 "anj" = (
 /obj/structure/cable/yellow{
 	icon_state = "1-4"
@@ -8078,6 +8072,12 @@
 	},
 /turf/open/floor/darkish,
 /area/abyssal/interior/arrivals)
+"avb" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ: Com-Am 81 'Abyssal'"
+	},
+/turf/open/floor/plating/prison,
+/area/abyssal/interior/landing_zone)
 "avc" = (
 /obj/structure/machinery/disposal,
 /obj/structure/disposalpipe/trunk{
@@ -34682,7 +34682,7 @@ aAd
 aAd
 aAd
 aAd
-aAd
+avb
 aAd
 aAd
 aAd
@@ -65083,7 +65083,7 @@ auE
 auE
 auE
 auE
-ani
+auE
 auE
 auE
 auE

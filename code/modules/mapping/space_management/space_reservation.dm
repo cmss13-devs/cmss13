@@ -47,7 +47,10 @@
 	for(var/i in 1 to length(bottom_left_turfs))
 		bottom_left_turf = bottom_left_turfs[i]
 		top_right_turf = top_right_turfs[i]
-		if(bottom_left_turf.x < turf.x && bottom_left_turf.y < turf.y && top_right_turf.x > turf.x &&  top_right_turf.y > turf.y)
+		if(bottom_left_turf.x < turf.x \
+			&& bottom_left_turf.y < turf.y \
+			&& top_right_turf.x > turf.x \
+			&& top_right_turf.y > turf.y)
 			return i
 	return null
 
@@ -238,7 +241,7 @@
 		return null
 
 	var/z_idx = bounds_info["z_idx"]
-	// check what z level, if its the min, then there is no turf above
+	// check what z level, if its the max, then there is no turf above
 	if(z_idx == z_size)
 		return null
 

@@ -2419,18 +2419,18 @@
 	},
 /turf/closed/cordon,
 /area/space)
-"ajD" = (
+"ajF" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	name = "LZ1: Dunes Landing Zone"
 	},
-/turf/open_space,
-/area/sky)
-"ajE" = (
+/turf/open/floor/plating/kutjevo,
+/area/shuttle/drop1/kutjevo)
+"ajG" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	name = "LZ2: NW Colony Landing Zone"
 	},
-/turf/open_space,
-/area/sky)
+/turf/open/floor/plating/kutjevo,
+/area/shuttle/drop2/kutjevo)
 "akH" = (
 /obj/item/weapon/gun/rifle/mar40/carbine,
 /turf/open/floor/kutjevo/multi_tiles,
@@ -20563,7 +20563,7 @@ lAI
 lAI
 lAI
 lAI
-lAI
+ajF
 lAI
 lAI
 lAI
@@ -21635,7 +21635,7 @@ ppX
 ppX
 ppX
 ppX
-ppX
+ajG
 ppX
 ppX
 ppX
@@ -60644,7 +60644,7 @@ qOu
 qOu
 qOu
 qOu
-ajD
+qOu
 qOu
 qOu
 qOu
@@ -61716,7 +61716,7 @@ qOu
 qOu
 qOu
 qOu
-ajE
+qOu
 qOu
 qOu
 qOu

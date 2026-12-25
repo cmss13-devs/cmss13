@@ -65,35 +65,35 @@
 	id = "meatprotein"
 	description = "Proteins found in various types of meat."
 	chemclass = CHEM_CLASS_RARE
-	flavor = "umami, irony, and meaty flavors"
+	flavor = "umami, irony, fatty, and meaty flavors"
 
 /datum/reagent/nutriment/meat/fish
 	name = "Fish Meat"
 	id = "fish"
 	description = "It used to swim."
 	flags = REAGENT_NO_GENERATION
-	flavor = "umami, iron, and something like the ocean"
+	flavor = "umami, fatty, irony, and something like the ocean"
 
 /datum/reagent/nutriment/grown
 	name = "Plant Matter"
 	id = "plantmatter"
 	description = "Some sort of plant."
 	chemclass = CHEM_CLASS_RARE
-	flavor = "something very bitter and herbal, like grazing on a pasture"
+	flavor = "something herbal and vegetal"
 
 /datum/reagent/nutriment/grown/vegetable
 	name = "Vegetable"
 	id = "vegetable"
 	description = "Some sort of vegetable."
 	flags = REAGENT_NO_GENERATION
-	flavor = "an herbal, vegetal, bitter, and earthy veggie"
+	flavor = "an herbal, vegetal, and earthy veggie"
 
 /datum/reagent/nutriment/grown/fruit
 	name = "Fruit"
 	id = "fruit"
 	description = "Some sort of fruit."
 	flags = REAGENT_NO_GENERATION
-	flavor = "sweet, tart, and juicy fruit"
+	flavor = "sweet, tart, sour, and juicy fruit"
 
 /datum/reagent/nutriment/grown/mushroom
 	name = "Mushroom"
@@ -121,7 +121,7 @@
 	id = "noodles"
 	description = "Cooked noodles."
 	flags = REAGENT_NO_GENERATION
-	flavor = "bland, lightly salted noodles"
+	flavor = "lightly salted noodles"
 
 /datum/reagent/nutriment/nuts
 	name = "Nuts"

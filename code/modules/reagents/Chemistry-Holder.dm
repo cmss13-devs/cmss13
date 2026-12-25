@@ -167,7 +167,7 @@
 		if(weight > 0)
 			reagent_weights[reagent] = weight
 	var/datum/reagent/chosen_reagent = pick_weight(reagent_weights)
-	if(chosen_reagent.flavor || chosen_reagent.id == "[chosen_reagent]juice")
+	if(chosen_reagent.flavor)
 		to_chat(target, SPAN_NOTICE("You taste [chosen_reagent.flavor]."))
 	else
 		to_chat(target, SPAN_NOTICE("You taste [chosen_reagent]."))

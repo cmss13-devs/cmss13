@@ -15,3 +15,15 @@
 	create_shrapnel(loc, shrapnel_count, , ,shrapnel_type, cause_data)
 	qdel(src)
 	..()
+
+/obj/item/explosive/grenade/xeno_acid_grenade/instant
+	//det_time = 0
+
+/obj/item/explosive/grenade/xeno_acid_grenade/instant/Initialize(acid_stacks)
+	. = ..()
+	prime(acid_stacks)
+
+/obj/item/explosive/grenade/xeno_acid_grenade/instant/prime(acid_stacks)
+	create_shrapnel(loc, shrapnel_count, , ,shrapnel_type, cause_data, bonus_damage = acid_stacks)
+	qdel(src)
+	..()

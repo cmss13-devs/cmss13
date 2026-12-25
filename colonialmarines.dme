@@ -551,6 +551,7 @@
 #include "code\datums\effects\xeno_strains\xeno_buff.dm"
 #include "code\datums\effects\xeno_strains\xeno_slow.dm"
 #include "code\datums\effects\xeno_strains\xeno_speed.dm"
+#include "code\datums\effects\xeno_strains\xeno_stick.dm"
 #include "code\datums\effects\xeno_strains\xeno_structure_reinforcement.dm"
 #include "code\datums\elements\_element.dm"
 #include "code\datums\elements\bloody_feet.dm"

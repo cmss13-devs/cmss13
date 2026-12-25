@@ -436,7 +436,7 @@
 	color = "#302000" // rgb: 48, 32, 0
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_NUTRITIOUS = 2)
-	flavor = "mild, slightly buttery and sweet flavors" //corn oil doesn't taste like corn, surprisingly
+	flavor = "mild buttery and sweet flavors" //corn oil doesn't taste like corn, surprisingly
 
 /datum/reagent/enzyme
 	name = "Universal Enzyme"

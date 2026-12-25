@@ -11,7 +11,7 @@
 	color = "#A10808"
 	data_properties = list("blood_type"=null,"blood_color"= "#A10808","viruses"=null,"resistances"=null)
 	chemclass = CHEM_CLASS_RARE
-	flavor = "something metallic, salty, and slightly sweet--yeah, that's blood"
+	flavor = "something metallic, salty, and faintly sweet--yeah, that's blood"
 
 
 /datum/reagent/blood/reaction_mob(mob/M, method=TOUCH, volume, permeable)
@@ -57,7 +57,7 @@
 	color = BLOOD_COLOR_SYNTHETIC
 	description = "A synthetic blood-like liquid used by all Synthetics. Very effective as a medium for liquid cooling of electronics."
 	chemclass = CHEM_CLASS_NONE
-	flavor = "something milky, salty, and slightly sweet"
+	flavor = "something milky, salty, and faintly sweet"
 
 /datum/reagent/blood/zomb_blood
 	name = "Grey Blood"
@@ -65,7 +65,7 @@
 	color = "#333333"
 	description = "A greyish liquid with the same consistency as blood."
 	chemclass = CHEM_CLASS_NONE
-	flavor = "something metallic, salty, and slightly sweet"
+	flavor = "something metallic, salty, and faintly sweet"
 
 /datum/reagent/blood/xeno_blood
 	name = "Acidic Blood"
@@ -385,7 +385,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_BASIC
 	properties = list(PROPERTY_OXIDIZING = 1, PROPERTY_PSYCHOSTIMULATING = 1)
-	flavor = "a salty and metallic substance, slightly fishy and sour"
+	flavor = "a salty and metallic substance with fishy and sour notes"
 
 /datum/reagent/sugar
 	name = "Sugar"
@@ -614,7 +614,7 @@
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
-	flavor = "a slightly sweet and milky substance"
+	flavor = "a delicately sweet and milky substance"
 
 /datum/reagent/impedrezene
 	name = "Impedrezene"
@@ -1002,7 +1002,7 @@
 	durationmod = -0.2
 	intensitymod = 0.5
 	burncolor = "#ff9900"
-	flavor = "something sweet and slightly saline"
+	flavor = "something sweet and somewhat saline"
 
 /datum/reagent/anfo
 	name = "Ammonium nitrate fuel oil"
@@ -1012,7 +1012,7 @@
 	explosive = TRUE
 	power = 1
 	falloff_modifier = -0.6
-	flavor = "something sweet, slightly saline, and oily"
+	flavor = "something sweet, mildly saline, and oily"
 
 /datum/reagent/nitroglycerin
 	name = "Nitroglycerin"

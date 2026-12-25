@@ -546,7 +546,7 @@
 	color = "#360000" // rgb: 54, 0, 0
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "slightly sweet and bitter roasted iced coffee with a clean and smooth kick from the vodka"
+	flavor = "mildly sweet and bitter roasted iced coffee with a clean and smooth kick from the vodka"
 
 /datum/reagent/ethanol/manhattan
 	name = "Manhattan"

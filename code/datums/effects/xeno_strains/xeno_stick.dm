@@ -30,8 +30,6 @@
 		return FALSE
 
 	var/mob/M = atom
-	if (M.stat == DEAD)
-		return FALSE
 
 	. = ..()
 

@@ -1004,17 +1004,6 @@ SUBSYSTEM_DEF(minimaps)
 	var/y_pixel = y_coord % 32 - 3
 	screen_loc = "[x_tile]:[x_pixel],[y_tile]:[y_pixel]"
 
-/atom/movable/screen/minimap_locator/proc/update_eye()
-	var/atom/eye = owner.client.get_eye()
-	if(eye == currently_tracking)
-		return
-	UnregisterSignal(currently_tracking, COMSIG_MOVABLE_MOVED)
-	UnregisterSignal(eye, COMSIG_MOVABLE_MOVED)
-	RegisterSignal(eye, COMSIG_MOVABLE_MOVED, PROC_REF(update))
-	currently_tracking = eye
-	update()
-
-
 
 /**
  * Action that gives the owner access to the minimap pool
@@ -1131,7 +1120,7 @@ SUBSYSTEM_DEF(minimaps)
 			else
 				owner.actions.Add(ceiling_action)
 			owner.update_action_buttons()
-		locator.RegisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update_eye))
+		RegisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED, PROC_REF(on_update_eye))
 		RegisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	else
 		var/atom/movable/tracking = locator_override ? locator_override : owner
@@ -1145,10 +1134,16 @@ SUBSYSTEM_DEF(minimaps)
 		var/datum/action/minimap_ceiling/ceiling_action = locate() in owner.actions
 		ceiling_action?.hide_from(owner)
 		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
-		locator.UnregisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED)
+		UnregisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED)
 		UnregisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING))
 	minimap_displayed = force_state
 	return TRUE
+
+/// SIGNAL_HANDLER for COMSIG_CLIENT_EYE_CHANGED to override_locator to the new eye
+/datum/action/minimap/proc/on_update_eye()
+	SIGNAL_HANDLER
+	var/atom/eye = owner.client?.get_eye()
+	override_locator(eye)
 
 /// SIGNAL_HANDLER for COMSIG_CLIENT_CEILING_PREF_CHANGED
 /// Returns TRUE if a change occured

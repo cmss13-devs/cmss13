@@ -912,6 +912,16 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/squads/alpha_bravo_shared)
+"cF" = (
+/obj/structure/machinery/light,
+/obj/effect/decal/warning_stripes{
+	icon_state = "cargo"
+	},
+/obj/structure/machinery/processor{
+	pixel_x = -2
+	},
+/turf/open/floor/almayer/plate,
+/area/forward_base/living/grunt_rnr)
 "cG" = (
 /obj/structure/disposaloutlet,
 /obj/structure/disposalpipe/trunk{
@@ -1192,6 +1202,20 @@
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/mars_cave/mars_cave_6,
 /area/bigredv2/outside/lz1_telecomm_cas)
+"dt" = (
+/obj/structure/machinery/cooking/deepfryer,
+/obj/item/reagent_container/cooking/deep_basket,
+/obj/item/reagent_container/cooking/deep_basket,
+/turf/open/floor/almayer/plate,
+/area/forward_base/living/grunt_rnr)
+"du" = (
+/obj/structure/machinery/light,
+/obj/structure/surface/table/reinforced/prison,
+/obj/structure/machinery/cooking/grill,
+/obj/item/reagent_container/cooking/grill_grate,
+/obj/item/reagent_container/cooking/grill_grate,
+/turf/open/floor/almayer/plate,
+/area/forward_base/living/grunt_rnr)
 "dv" = (
 /obj/structure/machinery/door/airlock/almayer/engineering{
 	name = "\improper Disposals"
@@ -1350,6 +1374,11 @@
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/asphalt/cement/cement15,
 /area/bigredv2/outside/lz1_telecomm_cas)
+"dT" = (
+/obj/structure/machinery/cooking/ice_cream_mixer,
+/obj/item/reagent_container/cooking/icecream_bowl,
+/turf/open/floor/almayer/plate,
+/area/forward_base/living/grunt_rnr)
 "dU" = (
 /obj/structure/machinery/portable_atmospherics/hydroponics,
 /obj/effect/decal/warning_stripes{
@@ -2228,7 +2257,6 @@
 	pixel_y = 20;
 	density = 0
 	},
-/obj/structure/machinery/light,
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/grunt_rnr)
 "gL" = (
@@ -2479,11 +2507,22 @@
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/grunt_rnr)
 "hp" = (
-/obj/structure/machinery/processor{
-	pixel_x = -2
+/obj/structure/surface/table/reinforced/prison,
+/obj/structure/machinery/cooking/stovetop,
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6;
+	pixel_y = -2
 	},
-/obj/effect/decal/warning_stripes{
-	icon_state = "cargo"
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 10
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/grunt_rnr)
@@ -2730,7 +2769,7 @@
 	pixel_x = 5;
 	pixel_y = 9
 	},
-/obj/item/book/manual/chef_recipes{
+/obj/item/chef_recipes{
 	pixel_x = 6;
 	pixel_y = 5
 	},
@@ -3375,16 +3414,8 @@
 /turf/open/floor/prison/kitchen,
 /area/forward_base/living/grunt_rnr)
 "jI" = (
-/obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/microwave{
-	density = 0;
-	pixel_y = 7;
-	pixel_x = -2
-	},
-/obj/item/reagent_container/glass/rag{
-	pixel_x = -5;
-	pixel_y = 13
-	},
+/obj/structure/machinery/cooking/oven,
+/obj/item/reagent_container/cooking/oven,
 /turf/open/floor/prison/kitchen,
 /area/forward_base/living/grunt_rnr)
 "jJ" = (
@@ -3737,7 +3768,6 @@
 	pixel_y = 20;
 	density = 0
 	},
-/obj/structure/machinery/light,
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/grunt_rnr)
 "kJ" = (
@@ -19248,7 +19278,7 @@ aa
 (17,1,1) = {"
 aa
 ab
-dU
+gr
 fU
 fV
 fW
@@ -19461,7 +19491,7 @@ aa
 (18,1,1) = {"
 aa
 ab
-gr
+dT
 gr
 gs
 gt
@@ -19675,7 +19705,7 @@ aa
 aa
 ab
 gK
-gr
+cF
 gr
 gL
 gM
@@ -20953,7 +20983,7 @@ aa
 aa
 ab
 kh
-ki
+dt
 gr
 hU
 iB
@@ -21166,7 +21196,7 @@ aa
 aa
 ab
 kI
-gr
+du
 gr
 kJ
 iB
@@ -21378,7 +21408,7 @@ aa
 (27,1,1) = {"
 aa
 ab
-gr
+ki
 gr
 fx
 le

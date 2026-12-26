@@ -664,6 +664,16 @@
 	product_ads = "Mm, food stuffs!;Food and food accessories.;Get your plates!;You like forks?;I like forks.;Woo, utensils.;You don't really need these..."
 	icon_state = "dinnerware"
 	products = list(
+		/obj/item/chef_recipes = 2,
+		/obj/item/reagent_container/cooking/pan = 5,
+		/obj/item/reagent_container/cooking/pot = 5,
+		/obj/item/reagent_container/cooking/icecream_bowl = 5,
+		/obj/item/reagent_container/cooking/sushimat = 5,
+		/obj/item/reagent_container/cooking/deep_basket = 5,
+		/obj/item/reagent_container/cooking/grill_grate = 5,
+		/obj/item/reagent_container/cooking/bowl = 5,
+		/obj/item/reagent_container/cooking/oven = 5,
+		/obj/item/reagent_container/cooking/board = 5,
 		/obj/item/tool/kitchen/tray = 8,
 		/obj/item/tool/kitchen/utensil/fork = 6,
 		/obj/item/tool/kitchen/knife = 3,

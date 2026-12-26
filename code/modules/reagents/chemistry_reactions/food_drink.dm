@@ -3,20 +3,6 @@
 //****************************************Food Mixtures************************************************/
 //*****************************************************************************************************/
 
-/datum/chemical_reaction/tofu
-	name = "Tofu"
-	id = "tofu"
-	result = null
-	required_reagents = list("soymilk" = 10)
-	required_catalysts = list("enzyme" = 5)
-	result_amount = 1
-
-/datum/chemical_reaction/tofu/on_reaction(datum/reagents/holder, created_volume)
-	. = ..()
-	var/location = get_turf(holder.my_atom)
-	for(var/i = 1, i <= created_volume, i++)
-		new /obj/item/reagent_container/food/snacks/tofu(location)
-
 /datum/chemical_reaction/hot_coco
 	name = "Hot Coco"
 	id = "hot_coco"
@@ -120,33 +106,6 @@
 	result = "sodiumchloride"
 	required_reagents = list("sodium" = 1, "chlorine" = 1)
 	result_amount = 2
-
-/datum/chemical_reaction/cheesewheel/immature
-	name = "Immature Cheesewheel"
-	id = "immaturecheesewheel"
-	result = null
-	required_reagents = list("milk" = 40)
-	required_catalysts = list("enzyme" = 5)
-	result_amount = 1
-
-/datum/chemical_reaction/cheesewheel/immature/on_reaction(datum/reagents/holder, created_volume)
-	. = ..()
-	var/location = get_turf(holder.my_atom)
-	new /obj/item/reagent_container/food/snacks/sliceable/cheesewheel/immature(location)
-
-
-/datum/chemical_reaction/synthmeat
-	name = "synthmeat"
-	id = "synthmeat"
-	result = null
-	required_reagents = list("blood" = 5, "clonexadone" = 1)
-	result_amount = 1
-
-/datum/chemical_reaction/synthmeat/on_reaction(datum/reagents/holder, created_volume)
-	. = ..()
-	var/location = get_turf(holder.my_atom)
-	new /obj/item/reagent_container/food/snacks/meat/synthmeat(location)
-
 
 /datum/chemical_reaction/hot_ramen
 	name = "Hot Ramen"

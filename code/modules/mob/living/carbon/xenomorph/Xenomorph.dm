@@ -401,6 +401,9 @@
 
 	var/atom/movable/vis_obj/wound_icon_holder
 	var/atom/movable/vis_obj/xeno_pack/backpack_icon_holder
+	/// Shared by manual Hunt/Stalk toggles from the HUD and hotkey.
+	COOLDOWN_DECLARE(movement_intent_cooldown)
+	var/queued_movement_toggle = TIMER_ID_NULL
 	/// Whether walk intent is currently providing the crawl effects.
 	var/xeno_crawling = FALSE
 	/// The current landing hit a drop pounce target.
@@ -645,6 +648,10 @@
 	return caste.can_crawl_with_size(mob_size)
 
 /mob/living/carbon/xenomorph/set_movement_intent(new_intent)
+	// A forced switch (like pouncin) supersedes the queued toggle.
+	if(queued_movement_toggle != TIMER_ID_NULL && (new_intent != m_intent || stat != CONSCIOUS))
+		deltimer(queued_movement_toggle)
+		queued_movement_toggle = TIMER_ID_NULL
 	. = ..()
 	if(!caste)
 		return

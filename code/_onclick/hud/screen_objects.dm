@@ -404,10 +404,23 @@
 			icon_state = "running"
 
 /mob/living/carbon/xenomorph/toggle_mov_intent()
-	. = ..()
-	if(.)
-		update_icons()
-		return TRUE
+	var/remaining = COOLDOWN_TIMELEFT(src, movement_intent_cooldown)
+	if(remaining > 0)
+		if(queued_movement_toggle == TIMER_ID_NULL)
+			queued_movement_toggle = addtimer(CALLBACK(src, PROC_REF(apply_queued_movement_toggle)), remaining, TIMER_STOPPABLE)
+			var/next_mode = m_intent == MOVE_INTENT_WALK ? "Hunt" : "Stalk"
+			to_chat(src, SPAN_XENONOTICE("We've queued a switch to [next_mode] in [DisplayTimeText(ceil(remaining))]."))
+		return FALSE
+	if(!..())
+		return FALSE
+	COOLDOWN_START(src, movement_intent_cooldown, 1.0 SECONDS)
+	update_icons()
+	return TRUE
+
+/mob/living/carbon/xenomorph/proc/apply_queued_movement_toggle()
+	queued_movement_toggle = TIMER_ID_NULL
+	if(stat == CONSCIOUS)
+		toggle_mov_intent()
 
 /atom/movable/screen/act_intent
 	name = "intent"

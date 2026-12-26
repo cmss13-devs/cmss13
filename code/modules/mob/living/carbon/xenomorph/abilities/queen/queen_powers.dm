@@ -231,6 +231,7 @@
 		/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse::telegraph_color,
 	)
 	for(var/obj/effect/xenomorph/xeno_telegraph/visual as anything in visuals)
+		visual.alpha *= 0.25
 		visual.show_only_to_xenos()
 
 	for(var/mob/living/carbon/xenomorph/current_xeno in heal_area)

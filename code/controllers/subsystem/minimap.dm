@@ -1004,17 +1004,6 @@ SUBSYSTEM_DEF(minimaps)
 	var/y_pixel = y_coord % 32 - 3
 	screen_loc = "[x_tile]:[x_pixel],[y_tile]:[y_pixel]"
 
-/atom/movable/screen/minimap_locator/proc/update_eye()
-	var/atom/eye = owner.client.get_eye()
-	if(eye == currently_tracking)
-		return
-	UnregisterSignal(currently_tracking, COMSIG_MOVABLE_MOVED)
-	UnregisterSignal(eye, COMSIG_MOVABLE_MOVED)
-	RegisterSignal(eye, COMSIG_MOVABLE_MOVED, PROC_REF(update))
-	currently_tracking = eye
-	update()
-
-
 
 /**
  * Action that gives the owner access to the minimap pool
@@ -1102,9 +1091,14 @@ SUBSYSTEM_DEF(minimaps)
 			return FALSE
 		if(!attempt_to_get_map())
 			return FALSE
-		if(!locator_override && ismovableatom(owner.loc))
+		var/atom/movable/owner_eye = owner.client?.get_eye() || owner
+		if(owner_eye != owner)
+			override_locator(owner_eye)
+		else if(ismovableatom(owner.loc))
 			override_locator(owner.loc)
-		var/atom/movable/tracking = locator_override ? locator_override : owner
+		else
+			RegisterSignal(owner_eye, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
+		var/atom/movable/tracking = locator_override || owner_eye
 		if(owner.client)
 			RegisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
 			if(tool_references)
@@ -1116,7 +1110,7 @@ SUBSYSTEM_DEF(minimaps)
 			owner.client.add_to_screen(tool_references)
 			map.show_to(owner.client)
 			owner.client.add_to_screen(locator)
-		locator.link_locator(map, owner)
+		locator.link_locator(map, tracking)
 		locator.update(tracking, null, null)
 		locator.RegisterSignal(tracking, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
 		// Show ceiling protection toggle action when minimap opens
@@ -1131,10 +1125,10 @@ SUBSYSTEM_DEF(minimaps)
 			else
 				owner.actions.Add(ceiling_action)
 			owner.update_action_buttons()
-		locator.RegisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update_eye))
+		RegisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED, PROC_REF(on_update_eye))
 		RegisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	else
-		var/atom/movable/tracking = locator_override ? locator_override : owner
+		var/atom/movable/tracking = locator.currently_tracking
 		if(owner.client)
 			owner.client.remove_from_screen(locator)
 			map?.hide_from(owner.client)
@@ -1144,14 +1138,23 @@ SUBSYSTEM_DEF(minimaps)
 		// Hide ceiling protection toggle action when minimap closes
 		var/datum/action/minimap_ceiling/ceiling_action = locate() in owner.actions
 		ceiling_action?.hide_from(owner)
-		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
-		locator.UnregisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED)
+		if(locator_override)
+			clear_locator_override(reset_to_owner=FALSE)
+		else
+			locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
+			UnregisterSignal(tracking, COMSIG_MOVABLE_Z_CHANGED)
+		UnregisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED)
 		UnregisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING))
 	minimap_displayed = force_state
 	return TRUE
 
-/// SIGNAL_HANDLER for COMSIG_CLIENT_CEILING_PREF_CHANGED
-/// Returns TRUE if a change occured
+/// SIGNAL_HANDLER for COMSIG_CLIENT_EYE_CHANGED to override_locator to the new eye
+/datum/action/minimap/proc/on_update_eye()
+	SIGNAL_HANDLER
+	override_locator()
+
+/// SIGNAL_HANDLER for COMSIG_CLIENT_CEILING_PREF_CHANGED.
+/// Returns TRUE if a change occured.
 /datum/action/minimap/proc/on_ceiling_change(client/target, ceiling_setting)
 	SIGNAL_HANDLER
 
@@ -1178,21 +1181,22 @@ SUBSYSTEM_DEF(minimaps)
 
 	if(map && minimap_displayed && owner.client)
 		map.show_to(owner.client)
-		locator.link_locator(map, owner)
-		locator.update(locator_override || owner)
+		locator.link_locator(map)
+		locator.update()
 		for(var/atom/movable/screen/minimap_tool/tool in owner.client.screen)
 			tool.linked_map = map
 
-///Overrides the minimap locator to a given atom
+/// Overrides the minimap locator to a given atom
 /datum/action/minimap/proc/override_locator(atom/movable/to_track)
-	var/atom/movable/tracking = locator_override ? locator_override : owner
-	var/atom/movable/new_track = to_track ? to_track : owner
+	var/atom/movable/tracking = locator.currently_tracking
+	var/atom/movable/owner_eye = owner.client?.get_eye() || owner
+	var/atom/movable/new_track = to_track || owner_eye
 	if(tracking == new_track)
 		return // No work to do
 
 	if(locator_override)
-		clear_locator_override()
-	else
+		clear_locator_override(reset_to_owner=FALSE)
+	else if(tracking)
 		UnregisterSignal(tracking, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
 		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
 
@@ -1200,48 +1204,57 @@ SUBSYSTEM_DEF(minimaps)
 	if(!new_turf || QDELETED(new_track))
 		return
 
-	if(new_track != owner)
+	if(new_track != owner_eye)
 		locator_override = new_track
-		RegisterSignal(new_track, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum/action/minimap, clear_locator_override))
+		RegisterSignal(new_track, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum/action/minimap, on_locator_override_deletion))
 		RegisterSignal(owner, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/datum/action/minimap, on_exit_check))
 
-	RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
+	RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
 	var/turf/old_turf = get_turf(tracking)
 	if(old_turf?.z != new_turf.z)
-		on_owner_z_change(new_track, old_turf?.z, new_turf.z)
+		on_z_change(new_track, old_turf?.z, new_turf.z)
 	else if(minimap_displayed)
 		locator.RegisterSignal(new_track, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
 		locator.link_locator(map, new_track)
 		locator.update(new_track)
 
-///checks if we should clear override if the owner exits this atom
+/// SIGNAL_HANDLER for the owner triggering COMSIG_MOVABLE_MOVED to clear the locator override
 /datum/action/minimap/proc/on_exit_check(atom/movable/source, oldloc, direction, Forced)
 	SIGNAL_HANDLER
 	clear_locator_override()
 
-///CLears the locator override in case the override target is deleted
-/datum/action/minimap/proc/clear_locator_override()
+/// SIGNAL_HANDLER for COMSIG_PARENT_QDELETING on the locator_override to clear the locator override
+/datum/action/minimap/proc/on_locator_override_deletion(atom/source, forced)
 	SIGNAL_HANDLER
+	clear_locator_override()
+
+/// Clear any locator override and start tracking owner again (unless specified not to)
+/datum/action/minimap/proc/clear_locator_override(reset_to_owner=TRUE)
 	if(!locator_override)
 		return
+
 	locator.UnregisterSignal(locator_override, COMSIG_MOVABLE_MOVED)
+	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED) // Remove any on_exit_check
 	UnregisterSignal(locator_override, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
-	if(!QDELETED(owner))
-		RegisterSignal(owner, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
-		var/turf/owner_turf = get_turf(owner)
+
+	var/atom/movable/new_track = owner.client?.get_eye() || owner
+	if(reset_to_owner && !QDELETED(new_track))
+		RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
+		var/turf/owner_turf = get_turf(new_track)
 		var/turf/locator_turf = get_turf(locator_override)
 		if(owner_turf.z != locator_turf.z)
-			on_owner_z_change(owner, locator_turf.z, owner_turf.z)
+			on_z_change(new_track, locator_turf.z, owner_turf.z)
 		else if(minimap_displayed)
-			locator.RegisterSignal(owner, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
-			locator.link_locator(map, owner)
-			locator.update(owner)
+			locator.RegisterSignal(new_track, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
+			locator.link_locator(map, new_track)
+			locator.update(new_track)
+	else
+		locator.link_locator(mover=new_track)
+
 	locator_override = null
 
 /datum/action/minimap/give_to(mob/mob)
 	. = ..()
-	var/atom/movable/tracking = locator_override ? locator_override : mob
-	RegisterSignal(tracking, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_owner_z_change))
 	try_initialize_map()
 
 	// Also give ceiling protection toggle action
@@ -1265,7 +1278,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(!owner?.client)
 		return FALSE
 
-	var/atom/movable/tracking = locator_override ? locator_override : owner
+	var/atom/movable/tracking = locator_override || owner.client?.get_eye() || owner
 	if(default_overwatch_level)
 		if(default_overwatch_level <= 0 || default_overwatch_level > length(SSmapping.z_list))
 			return FALSE
@@ -1304,10 +1317,8 @@ SUBSYSTEM_DEF(minimaps)
 	UnregisterSignal(locator_override || mob, COMSIG_MOVABLE_Z_CHANGED)
 	return ..()
 
-/**
- * Updates the map when the owner changes zlevel
- */
-/datum/action/minimap/proc/on_owner_z_change(atom/movable/source, oldz, newz)
+/// SIGNAL_HANDLER for COMSIG_MOVABLE_Z_CHANGED when the tracked atom changes zlevel to update the viewed map
+/datum/action/minimap/proc/on_z_change(atom/movable/source, oldz, newz)
 	SIGNAL_HANDLER
 
 	if(minimap_displayed)
@@ -1396,8 +1407,8 @@ SUBSYSTEM_DEF(minimaps)
 		toggle_minimap(FALSE)
 		action_activate() // If minimap was open for queen before going on ovi, switch to drawing tools version
 
-/// Closes any open map and then triggers action_activate if a map was open
-/// Also a SIGNAL_HANDLER for COMSIG_QUEEN_DISMOUNT_OVIPOSITOR and COMSIG_QUEEN_DISMOUNT_OVIPOSITOR
+/// Closes any open map and then triggers action_activate if a map was open.
+/// Also a SIGNAL_HANDLER for COMSIG_QUEEN_DISMOUNT_OVIPOSITOR and COMSIG_QUEEN_DISMOUNT_OVIPOSITOR.
 /datum/action/minimap/xeno/proc/reset()
 	SIGNAL_HANDLER
 	var/had_tacmap_open = FALSE

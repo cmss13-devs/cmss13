@@ -283,7 +283,7 @@
 
 	if(interactee && isatom(interactee))
 		interactee.check_eye(src)
-	else if(client && !client.adminobs)
+	else if(client && !client.adminobs && !observed_xeno) //observed_xeno will be checked with handle_overwatch
 		reset_view(null)
 
 	if(!hud_used)
@@ -565,7 +565,7 @@ Make sure their actual health updates immediately.*/
 	. = ..()
 	// Temporarily force triggering HUD updates so they apply immediately rather than on Life tick.
 	// Remove this once effects have been ported to trait signals (blinded, dazed, etc)
-	if(stat != .)
+	if(stat != . && !isnull(.))
 		handle_regular_hud_updates()
 
 /mob/living/carbon/xenomorph/proc/handle_luminosity()

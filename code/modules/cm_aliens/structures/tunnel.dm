@@ -248,7 +248,7 @@
 		to_chat(user, SPAN_XENOWARNING("We can't climb through a tunnel while immobile."))
 		return XENO_NO_DELAY_ACTION
 
-	if(user.hauled_mob)
+	if(user.hauled_mob && !isburrower(user))
 		to_chat(user, SPAN_WARNING("We can't tunnel and haul someone at the same time."))
 		user.balloon_alert(user, "we're hauling someone!", text_color = "#7d32bb", delay = 1 SECONDS)
 		return XENO_NO_DELAY_ACTION
@@ -290,7 +290,7 @@
 		to_chat(user, SPAN_WARNING("Our crawling was interrupted!"))
 		return XENO_NO_DELAY_ACTION
 
-	if(user.hauled_mob)
+	if(user.hauled_mob && !isburrower(user))
 		to_chat(user, SPAN_WARNING("We can't tunnel and haul someone at the same time."))
 		user.balloon_alert(user, "we're hauling someone!", text_color = "#7d32bb", delay = 1 SECONDS)
 		return XENO_NO_DELAY_ACTION

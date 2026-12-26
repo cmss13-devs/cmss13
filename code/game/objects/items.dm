@@ -1110,6 +1110,9 @@
 		teardown()
 		usr.put_in_any_hand_if_possible(src, disable_warning = TRUE)
 
+	if(src != over_object)
+		remove_outline()
+
 /atom/movable/proc/do_item_attack_animation(atom/attacked_atom, visual_effect_icon, obj/item/used_item)
 	var/image/attack_image
 	if(visual_effect_icon)
@@ -1159,6 +1162,12 @@
 		return
 	return
 
+/obj/item/weapon/gun/proc/get_ammo_type()
+	return null //usually a list
+
+/obj/item/weapon/gun/proc/get_ammo_count()
+	return FALSE
+
 /obj/item/verb/use_unique_action()
 	set category = "Object"
 	set name = "Unique Action"
@@ -1184,3 +1193,13 @@
 		src = gun.active_attachable
 
 	unique_action(usr)
+
+/obj/item/MouseEntered()
+	SHOULD_CALL_PARENT(TRUE)
+	. = ..()
+	apply_outline()
+
+/obj/item/MouseExited()
+	SHOULD_CALL_PARENT(TRUE)
+	. = ..()
+	remove_outline()

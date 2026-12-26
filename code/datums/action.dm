@@ -32,6 +32,7 @@
 	button.name = name
 	if(button_icon_state)
 		button.icon_state = button_icon_state
+	button.icon = icon_file
 	button.overlays += image(icon_file, button, override_icon_state || action_icon_state)
 
 /datum/action/Destroy()
@@ -650,7 +651,12 @@
 				B.screen_loc = null
 				continue
 			button_number++
-			B.screen_loc = B.get_button_screen_loc(button_number)
+			if(isxeno(src))
+				// Xenomorphs have action buttons on hud
+				B.screen_loc = B.get_xeno_button_screen_loc(button_number)
+			else
+				// Default action button positioning
+				B.screen_loc = B.get_button_screen_loc(button_number)
 
 		if(!button_number)
 			hud_used.hide_actions_toggle.screen_loc = null
@@ -658,8 +664,8 @@
 				client.add_to_screen(hud_used.hide_actions_toggle)
 			return
 
-	hud_used.hide_actions_toggle.screen_loc = hud_used.hide_actions_toggle.get_button_screen_loc(button_number+1)
+	if(hud_used.hide_actions_toggle)
+		hud_used.hide_actions_toggle.screen_loc = hud_used.hide_actions_toggle.get_button_screen_loc(button_number+1)
 
-	if(reload_screen)
-		client.add_to_screen(hud_used.hide_actions_toggle)
-
+		if(reload_screen)
+			client.add_to_screen(hud_used.hide_actions_toggle)

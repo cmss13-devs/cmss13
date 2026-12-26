@@ -3,7 +3,6 @@
 	playstyle = "Stay sheltered while you mature, then evolve into a caste to serve the hive. Hide and use vents to escape danger."
 	can_tackle = FALSE
 	base_actions = list(
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/onclick/xenohide,
 	)

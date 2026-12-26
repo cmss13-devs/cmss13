@@ -24,6 +24,8 @@
 
 /datum/action/ghost/xeno
 	action_icon_state = "ghost_xeno"
+	icon_file = 'icons/mob/hud/actions_xeno.dmi'
+	button_icon_state = "template_xeno_big"
 
 /datum/action/join_ert
 	name = "Join ERT"
@@ -46,16 +48,6 @@
 	var/mob/dead/observer/activator = owner
 	activator.do_join_response_team()
 
-/datum/action/join_predator
-	name = "Join the Hunt"
-	action_icon_state = "join_pred"
-	listen_signal = COMSIG_KB_OBSERVER_JOIN_PREDATOR
-
-/datum/action/join_predator/action_activate()
-	. = ..()
-	var/mob/dead/observer/activator = owner
-	activator.join_as_yautja()
-
 /datum/action/join_colony_joe
 	name = "Join as a Colony Working Joe"
 	action_icon_state = "join_joe"
@@ -65,45 +57,19 @@
 	var/mob/dead/observer/activator = owner
 	activator.join_as_colony_joe()
 
-/datum/action/observer_action/view_crew_manifest
-	name = "View Crew Manifest"
-	action_icon_state = "view_crew_manifest"
-
-/datum/action/observer_action/view_crew_manifest/action_activate()
-	. = ..()
-	GLOB.crew_manifest.open_ui(owner)
-
-/datum/action/observer_action/view_hive_status
-	name = "View Hive Status"
-	action_icon_state = "view_hive_status"
-
-/datum/action/observer_action/view_hive_status/action_activate()
-	. = ..()
-	var/mob/dead/observer/activator = owner
-	activator.hive_status()
-
-/datum/action/observer_action/join_xeno
-	name = "Join as Xeno"
-	action_icon_state = "join_xeno"
-	listen_signal = COMSIG_KB_OBSERVER_JOIN_XENO
-
-/datum/action/observer_action/join_xeno/action_activate()
-	. = ..()
-	if(!owner.client)
-		return
-
-	if(SSticker.current_state < GAME_STATE_PLAYING || !SSticker.mode)
-		to_chat(owner, SPAN_BOLDNOTICE("The game hasn't started yet!"))
-		owner.balloon_alert(owner, "game must start!")
-		return
-
-	if(SSticker.mode.check_xeno_late_join(owner))
-		SSticker.mode.attempt_to_join_as_xeno(owner)
-
 /datum/action/observer_action/join_lesser_drone
 	name = "Join as Lesser Drone"
 	action_icon_state = "join_lesser_drone"
+	icon_file = 'icons/mob/hud/cm_hud/cm_hud_ghost_buttons.dmi'
 	listen_signal = COMSIG_KB_OBSERVER_JOIN_LESSER_DRONE
+
+/datum/action/observer_action/join_lesser_drone/New()
+	. = ..()
+	update_button_icon()
+
+/datum/action/observer_action/join_lesser_drone/update_button_icon()
+	button.overlays.Cut()
+	button.overlays += image('icons/mob/hud/cm_hud/cm_hud_ghost_buttons.dmi', button, action_icon_state)
 
 /datum/action/observer_action/join_lesser_drone/action_activate()
 	. = ..()

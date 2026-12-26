@@ -373,8 +373,6 @@
 	toggles_admin = savefile.tree["toggles_admin"]
 	UI_style = savefile.tree["UI_style"]
 	tgui_say = savefile.tree["tgui_say"]
-	UI_style_color = savefile.tree["UI_style_color"]
-	UI_style_alpha = savefile.tree["UI_style_alpha"]
 	item_animation_pref_level = savefile.tree["item_animation_pref_level"]
 	pain_overlay_pref_level = savefile.tree["pain_overlay_pref_level"]
 	flash_overlay_pref = savefile.tree["flash_overlay_pref"]
@@ -457,6 +455,7 @@
 	hotkeys = savefile.tree["hotkeys"]
 
 	custom_cursors = savefile.tree["custom_cursors"]
+	quickbar_slots = savefile.tree["quickbar_slots"]
 	auto_fit_viewport = savefile.tree["autofit_viewport"]
 	adaptive_zoom = savefile.tree["adaptive_zoom"]
 	tooltips = savefile.tree["tooltips"]
@@ -561,8 +560,6 @@
 	toggles_insert = sanitize_integer(toggles_insert, 0, SHORT_REAL_LIMIT, initial(toggles_insert))
 	toggles_ert_pred = sanitize_integer(toggles_ert_pred, 0, SHORT_REAL_LIMIT, initial(toggles_ert_pred))
 	toggles_admin = sanitize_integer(toggles_admin, 0, SHORT_REAL_LIMIT, initial(toggles_admin))
-	UI_style_color = sanitize_hexcolor(UI_style_color, initial(UI_style_color))
-	UI_style_alpha = sanitize_integer(UI_style_alpha, 0, 255, initial(UI_style_alpha))
 	item_animation_pref_level = sanitize_integer(item_animation_pref_level, SHOW_ITEM_ANIMATIONS_NONE, SHOW_ITEM_ANIMATIONS_ALL, SHOW_ITEM_ANIMATIONS_ALL)
 	pain_overlay_pref_level = sanitize_integer(pain_overlay_pref_level, PAIN_OVERLAY_BLURRY, PAIN_OVERLAY_LEGACY, PAIN_OVERLAY_BLURRY)
 	flash_overlay_pref = sanitize_integer(flash_overlay_pref, FLASH_OVERLAY_WHITE, FLASH_OVERLAY_DARK)
@@ -637,6 +634,7 @@
 	key_bindings = sanitize_keybindings(key_bindings)
 	hotkeys = sanitize_integer(hotkeys, FALSE, TRUE, TRUE)
 	custom_cursors = sanitize_integer(custom_cursors, FALSE, TRUE, TRUE)
+	quickbar_slots = islist(quickbar_slots) ? (quickbar_slots & GLOB.quickbar_slot_options) : GLOB.quickbar_slot_options.Copy()
 	pref_special_job_options = sanitize_islist(pref_special_job_options, list())
 	pref_job_slots = sanitize_islist(pref_job_slots, list())
 
@@ -669,8 +667,6 @@
 	savefile.tree["ooccolor"] = ooccolor
 	savefile.tree["lastchangelog"] = lastchangelog
 	savefile.tree["UI_style"] = UI_style
-	savefile.tree["UI_style_color"] = UI_style_color
-	savefile.tree["UI_style_alpha"] = UI_style_alpha
 	savefile.tree["tgui_say"] = tgui_say
 	savefile.tree["item_animation_pref_level"] = item_animation_pref_level
 	savefile.tree["pain_overlay_pref_level"] = pain_overlay_pref_level
@@ -777,6 +773,7 @@
 	savefile.tree["no_radials_preference"] = no_radials_preference
 	savefile.tree["no_radial_labels_preference"] = no_radial_labels_preference
 	savefile.tree["custom_cursors"] = custom_cursors
+	savefile.tree["quickbar_slots"] = quickbar_slots
 
 	savefile.tree["completed_tutorials"] = tutorial_list_to_savestring()
 

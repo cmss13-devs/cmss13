@@ -3,7 +3,6 @@
 	playstyle = "Build Hypertension by taking damage and slashing prey. Stacks increase slash burn damage. Charge Acid Barrage or Caustic Embrace to spend stacks and enhance the ability."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab/despoiler,

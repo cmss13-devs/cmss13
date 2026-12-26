@@ -119,7 +119,7 @@
 	RegisterSignal(xeno, COMSIG_MOB_DEATH, PROC_REF(use_ability))
 	auto_weeding = TRUE
 	step_count = 0
-	button.icon_state = "template_active"
+	button.icon_state = "template_xeno_active"
 	to_chat(xeno, SPAN_XENONOTICE("We will now automatically plant weeds."))
 
 	try_autoweed(xeno)
@@ -222,12 +222,6 @@
 	if(selected_ability?.ability_uses_acid_overlay)
 		overlays |= acid_overlay
 
-	return ..()
-
-/datum/action/xeno_action/onclick/xeno_resting/use_ability(atom/target_atom)
-	var/mob/living/carbon/xenomorph/xeno = owner
-	xeno.lay_down()
-	button.icon_state = xeno.resting ? "template_active" : "template_xeno"
 	return ..()
 
 // Shift spits
@@ -779,7 +773,7 @@
 	if(xeno.layer != XENO_HIDING_LAYER)
 		xeno.layer = XENO_HIDING_LAYER
 		to_chat(xeno, SPAN_NOTICE("We are now hiding."))
-		button.icon_state = "template_active"
+		button.icon_state = "template_xeno_active"
 		RegisterSignal(xeno, COMSIG_MOB_STATCHANGE, PROC_REF(unhide_on_stat))
 		RegisterSignal(xeno, COMSIG_LIVING_PRE_DOAFTER, PROC_REF(unhide_on_action))
 	else
@@ -1319,4 +1313,3 @@
 
 	target_carbon.handle_blood_splatter(get_dir(owner.loc, target_carbon.loc))
 	return target_carbon
-

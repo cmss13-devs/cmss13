@@ -20,10 +20,13 @@
 
 	// Tracked information
 	var/dist = 0
+	/// What the launch actually hit, which may differ from the intended target.
+	var/atom/impact
 
 /datum/launch_metadata/Destroy(force, ...)
 	target = null
 	thrower = null
+	impact = null
 	return ..()
 
 
@@ -64,7 +67,8 @@
 	if (isnull(launch_metadata))
 		CRASH("launch_impact called without any stored metadata")
 
-	var/list/collision_callbacks = launch_metadata?.get_collision_callbacks(hit_atom)
+	launch_metadata.impact = hit_atom
+	var/list/collision_callbacks = launch_metadata.get_collision_callbacks(hit_atom)
 	if (islist(collision_callbacks))
 		for(var/datum/callback/CB as anything in collision_callbacks)
 			if(istype(CB, /datum/callback/dynamic))

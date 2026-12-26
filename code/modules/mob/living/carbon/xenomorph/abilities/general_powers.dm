@@ -683,6 +683,10 @@
 	var/mob/living/carbon/xenomorph/xeno = owner
 	if(xeno.m_intent == MOVE_INTENT_WALK)
 		RegisterSignal(xeno, COMSIG_MOVABLE_PRE_THROW, PROC_REF(leave_crawl_on_launch))
+	if(xeno.wall_cling?.surface)
+		// Only this launch can transfer the grip.
+		end_throw_callbacks = end_throw_callbacks?.Copy() || list()
+		end_throw_callbacks += CALLBACK(xeno, TYPE_PROC_REF(/mob/living/carbon/xenomorph, cling_after_launch), xeno.wall_cling.surface)
 	register_launch_effects(xeno)
 	xeno.throw_atom(target, range, speed, thrower, launch_type = launch_type, pass_flags = pass_flags, end_throw_callbacks = end_throw_callbacks, collision_callbacks = collision_callbacks, tracking = tracking && !length(route), route = route)
 	UnregisterSignal(xeno, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_PRE_THROW))

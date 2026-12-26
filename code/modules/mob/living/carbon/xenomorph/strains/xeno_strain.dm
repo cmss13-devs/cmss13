@@ -392,6 +392,15 @@
 /datum/tgui_modal/xeno_preview/ui_static_data(mob/user)
 	return details + list("name" = title, "buttons" = buttons)
 
+/mob/living/carbon/xenomorph/proc/guide_action_type(action_type, list/guide_actions)
+	if(isnull(guide_actions))
+		var/datum/action/action = get_action(src, action_type)
+		return action?.type
+	for(var/action_path as anything in guide_actions)
+		if(ispath(action_path, action_type))
+			return action_path
+	return null
+
 /// Shared controls are also useful on strains whose preview lists only changed abilities.
 /mob/living/carbon/xenomorph/proc/general_ability_guide(datum/caste_datum/guide_caste = caste, guide_size = mob_size, list/guide_actions)
 	var/list/guide = list(list(
@@ -403,9 +412,11 @@
 			"name" = "Crawl",
 			"description" = "Automatically crawl when in Stalk intent, letting us move under tables and cover. We can pass through other mobs, and they can pass through us. Bullets have a decreased chance of hitting us.",
 		))
+		var/datum/action/xeno_action/activable/pounce/leap = guide_action_type(/datum/action/xeno_action/activable/pounce, guide_actions)
+		var/leap_tip = leap ? " Use [initial(leap.name)] from a wall to grab another surface automatically on impact." : ""
 		guide += list(list(
 			"name" = "Wall cling",
-			"description" = "While crawling, click an adjacent wall, window or door on Grab intent or drag our sprite onto it to cling to it. Move along it to stay attached, even without any floor. Only bullets directly targeting us will hit. Passing through fire will not ignite us, but will still cause burn damage. Losing our grip forcibly adds [WALL_CLING_STUN_DURATION DECISECONDS_TO_SECONDS] seconds of stun when falling down a level. Resist or switch to Hunt to release without penalty.",
+			"description" = "While crawling, click an adjacent wall, window or door on Grab intent or drag our sprite onto it to cling to it. Move along it to stay attached, even without any floor.[leap_tip] Only bullets directly targeting us will hit. Passing through fire will not ignite us, but will still cause burn damage. Losing our grip forcibly adds [WALL_CLING_STUN_DURATION DECISECONDS_TO_SECONDS] seconds of stun when falling down a level. Resist or switch to Hunt to release without penalty.",
 		))
 		guide += list(list(
 			"name" = "Drop pounce",
@@ -415,15 +426,7 @@
 			"name" = "Climb between levels",
 			"description" = "On Help intent, click the wall we are clinging to. After a brief delay, climb up or down a level.",
 		))
-	var/can_haul = FALSE
-	if(isnull(guide_actions))
-		can_haul = !!get_action(src, /datum/action/xeno_action/onclick/release_haul)
-	else
-		for(var/action_path as anything in guide_actions)
-			if(ispath(action_path, /datum/action/xeno_action/onclick/release_haul))
-				can_haul = TRUE
-				break
-	if(can_haul)
+	if(guide_action_type(/datum/action/xeno_action/onclick/release_haul, guide_actions))
 		guide += list(list(
 			"name" = "Haul a host",
 			"description" = "Ctrl-click an adjacent human to grab them. Click the grab in our hand. If we take a defensive grip, click it again. Hold still until they are restrained, then use Release to put them down.",

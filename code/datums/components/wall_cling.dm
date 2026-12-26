@@ -73,6 +73,24 @@
 		return FALSE
 	return climber.stat == CONSCIOUS && !climber.is_mob_incapacitated() && !climber.buckled && !HAS_TRAIT(climber, TRAIT_LAUNCHED) && isturf(climber.loc)
 
+/// A blocked diagonal step reports the tile across the corner. Grip the adjoining face on the clinger's side.
+/datum/component/wall_cling/proc/get_impact_surface(atom/impact, atom/previous_surface)
+	if(QDELETED(impact) || impact == previous_surface || !impact.density || ismob(impact))
+		return null
+	var/turf/tile = get_cling_tile(impact)
+	if(!tile || tile.z != climber.z || get_dist(climber, tile) != 1)
+		return null
+	var/direction = get_dir(climber, tile)
+	if(!IS_DIAGONAL_DIR(direction))
+		return impact
+	for(var/side in GLOB.cardinals)
+		if(!(direction & side) || get_surface(tile, side) != impact)
+			continue
+		var/atom/support = get_surface(get_step(climber, side), side)
+		if(support && support != previous_surface)
+			return support
+	return null
+
 /datum/component/wall_cling/proc/start(atom/target)
 	if(!can_grip())
 		return FALSE

@@ -21,6 +21,24 @@
 	var/mob/living/carbon/xenomorph/xeno = climber
 	return icon_exists(xeno.icon, "[xeno.get_strain_icon()] [xeno.caste.caste_type] Crawling")
 
+/// Catch a new surface on impact, leaving ordinary landings in Hunt.
+/mob/living/carbon/xenomorph/proc/cling_after_launch(atom/previous_surface)
+	if(!wall_cling || wall_cling.surface || !can_crawl_on_walk())
+		return
+	var/atom/support = wall_cling.get_impact_surface(launch_metadata?.impact, previous_surface)
+	if(!support)
+		return
+	var/previous_intent = m_intent
+	set_movement_intent(MOVE_INTENT_WALK)
+	if(!wall_cling.start(support))
+		set_movement_intent(previous_intent)
+
+/// A solid impact can queue a bounce before the landing callback restores the grip.
+/mob/living/carbon/xenomorph/rebound(oldloc, launched_speed)
+	if(wall_cling?.surface)
+		return
+	return ..()
+
 /obj/effect/overlay/wall_cling_shadow/xeno
 	var/mutable_appearance/haul_shadow
 

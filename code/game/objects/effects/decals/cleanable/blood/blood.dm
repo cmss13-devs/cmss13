@@ -10,13 +10,19 @@
 	icon_state = "mfloor1"
 	random_icon_states = list("mfloor1", "mfloor2", "mfloor3", "mfloor4", "mfloor5", "mfloor6", "mfloor7")
 	cleanable_type = CLEANABLE_BLOOD
+	appearance_flags = PIXEL_SCALE
 	overlay_on_initialize = FALSE
 	color = BLOOD_COLOR_HUMAN // Color when wet.
 	var/base_icon = 'icons/effects/blood.dmi'
 	var/list/viruses
-	var/amount = 3
+	/// the amount of blood that is created for footstep tracking, adds to the base amount of rand(1, 4) for footstep tracking, set to 0 to disable
+	var/amount = 1
 	var/drying_time = 30 SECONDS
-	var/dry_start_time // If this dries, track the dry start time for footstep drying
+	/// If this dries, track the dry start time for footstep drying
+	var/dry_start_time
+	/// if the trail can have random offsets to its sprites
+	var/randomized = TRUE
+	allow_this_to_overlap = TRUE
 	var/apply_bloody_feet = TRUE
 	garbage = FALSE // Keep for atmosphere
 
@@ -35,6 +41,16 @@
 	if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/blood_optimization))
 		amount = 0
 		return
+	else if(amount != 0) // blood trails galore
+		var/additive = amount
+		amount = rand(1 + additive, 4 + additive)
+
+	if(randomized)
+		pixel_x = rand(-16, 16)
+		pixel_y = rand(-16, 16)
+		var/matrix/rotate = matrix()
+		rotate.Turn(rand(0, 359))
+		apply_transform(rotate)
 
 	if(drying_time)
 		if(mapload) // Don't use timer at all in mapload - as deleting long running timers during MC init causes issues (see /tg/ issue #56292)
@@ -54,34 +70,31 @@
 	if(!apply_bloody_feet)
 		return
 
-	// Check if the blood is dry and only humans
-	// can make footprints
+	// check if the blood is dry and only for carbons
 	if(!amount)
 		return
 	if(QDELETED(crossed_by))
 		return
 	if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/blood_optimization))
 		return
-	if(!ishuman(crossed_by))
+	if(!iscarbon(crossed_by))
 		return
 
-	var/mob/living/carbon/human/crossing_human = crossed_by
-	if(crossing_human.stat != CONSCIOUS)
+	var/mob/living/carbon/crossing_carbon = crossed_by
+	if(crossing_carbon.stat != CONSCIOUS)
 		return
 
-	crossing_human.add_blood(color, BLOOD_FEET)
-
-	if(GLOB.perf_flags & PERF_TOGGLE_NOBLOODPRINTS)
-		return
+	var/blood_color = get_blood_color()
+	crossing_carbon.add_blood(blood_color, BLOOD_FEET)
 
 	var/dry_time_left = 0
 	if(drying_time)
 		dry_time_left = max(0, drying_time - (world.time - dry_start_time))
 
-	if(!crossing_human.bloody_footsteps)
-		crossing_human.AddElement(/datum/element/bloody_feet, dry_time_left, crossing_human.shoes, amount, color)
-	else
-		SEND_SIGNAL(crossing_human, COMSIG_HUMAN_BLOOD_CROSSED, amount, color, dry_time_left)
+	crossing_carbon.AddComponent(/datum/component/bloody_feet, dry_time_left, amount, blood_color)
+
+/obj/effect/decal/cleanable/blood/proc/get_blood_color()
+	return color
 
 /obj/effect/decal/cleanable/blood/proc/dry()
 	amount = 0
@@ -99,7 +112,6 @@
 
 /obj/effect/decal/cleanable/blood/splatter
 	random_icon_states = list("mgibbl1", "mgibbl2", "mgibbl3", "mgibbl4", "mgibbl5")
-	amount = 1
 	cleanable_type = CLEANABLE_BLOOD_SPLATTER
 
 /obj/effect/decal/cleanable/blood/drip
@@ -108,8 +120,8 @@
 	gender = PLURAL
 	icon = 'icons/effects/drip.dmi'
 	icon_state = "1"
+	amount = 0 //fuckass tiny drops of blood should not be enough to make footprints
 	random_icon_states = list("1","2","3","4","5")
-	amount = 0
 	cleanable_type = CLEANABLE_BLOOD_DRIP
 	var/drips
 
@@ -119,6 +131,7 @@
 	gender = NEUTER
 	random_icon_states = list("writing1","writing2","writing3","writing4","writing5")
 	amount = 0
+	randomized = FALSE
 	var/message
 
 /obj/effect/decal/cleanable/blood/writing/New()
@@ -146,6 +159,7 @@
 	random_icon_states = list("gib1", "gib2", "gib3", "gib4", "gib5", "gib6")
 	cleanable_type = CLEANABLE_BLOOD_GIBS
 	color = "#830303"
+	amount = 2
 
 /obj/effect/decal/cleanable/blood/gibs/update_icon()
 	overlays.Cut()
@@ -177,17 +191,32 @@
 
 
 /obj/effect/decal/cleanable/blood/gibs/proc/streak(list/directions)
-	var/direction = pick(directions)
-	for (var/i = 0, i < pick(1, 200; 2, 150; 3, 50; 4), i++)
-		sleep(3)
-		if (i > 0)
-			var/obj/effect/decal/cleanable/blood/b = new /obj/effect/decal/cleanable/blood/splatter(src.loc)
-			b.color = src.color
-			b.update_icon()
-			for(var/datum/disease/D in src.viruses)
-				var/datum/disease/ND = D.Copy(1)
-				LAZYADD(b.viruses, ND)
-				ND.holder = b
+	if(QDELETED(src))
+		return
 
-		if (step_to(src, get_step(src, direction), 0))
-			break
+	var/direction = pick(directions)
+	var/total_steps = pick(1, 200; 2, 150; 3, 50; 4)
+	addtimer(CALLBACK(src, PROC_REF(do_streak_step), direction, total_steps, 0), 0.3 SECONDS, TIMER_DELETE_ME)
+
+/obj/effect/decal/cleanable/blood/gibs/proc/do_streak_step(direction, total_steps, current_step)
+	if(QDELETED(src))
+		return
+
+	if(current_step > 0)
+		leave_streak_effect()
+
+	if(step_to(src, get_step(src, direction), 0) || QDELETED(src))
+		return
+
+	if(current_step + 1 < total_steps)
+		addtimer(CALLBACK(src, PROC_REF(do_streak_step), direction, total_steps, current_step + 1), 0.3 SECONDS, TIMER_DELETE_ME)
+
+/obj/effect/decal/cleanable/blood/gibs/proc/leave_streak_effect()
+	var/obj/effect/decal/cleanable/blood/splatter = new /obj/effect/decal/cleanable/blood/splatter(loc)
+	splatter.color = get_blood_color()
+	splatter.update_icon()
+
+	for(var/datum/disease/bloodborne in viruses)
+		var/datum/disease/ashen_blood = bloodborne.Copy(1)
+		LAZYADD(splatter.viruses, ashen_blood)
+		ashen_blood.holder = splatter

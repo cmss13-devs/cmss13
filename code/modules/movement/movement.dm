@@ -87,18 +87,18 @@
 	..()
 
 /// Called when a movable atom has hit an atom via movement
-/atom/movable/proc/Collide(atom/A)
+/atom/movable/proc/Collide(atom/A, push_direction)
 	if (HAS_TRAIT(src, TRAIT_LAUNCHED))
 		launch_impact(A)
 
 	if (A && !QDELETED(A))
 		A.last_bumped = world.time
-		A.Collided(src)
+		A.Collided(src, push_direction)
 
 /// Called when an atom has been hit by a movable atom via movement
-/atom/movable/Collided(atom/movable/collider)
+/atom/movable/Collided(atom/movable/collider, push_direction)
 	if(!anchored && isliving(collider))
-		var/target_dir = get_dir(collider, src)
+		var/target_dir = push_direction ? push_direction : get_dir(collider, src)
 		var/turf/target_turf = get_step(loc, target_dir)
 		Move(target_turf)
 

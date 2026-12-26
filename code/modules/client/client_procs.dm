@@ -51,6 +51,7 @@ GLOBAL_LIST_INIT(whitelisted_client_procs, list(
 	/client/proc/toggle_auto_holotag,
 	/client/proc/toggle_middle_mouse_swap_hands,
 	/client/proc/toggle_vend_item_to_hand,
+	/client/proc/toggle_alt_screenshake,
 	/client/proc/switch_item_animations,
 	/client/proc/toggle_admin_sound_types,
 	/client/proc/receive_random_tip,
@@ -1094,16 +1095,17 @@ CLIENT_VERB(action_hide_menu)
 		winset(src, "default.Shift", "is-disabled=true")
 		winset(src, "default.ShiftUp", "is-disabled=true")
 
-#ifdef SPACEMAN_DMM
+#if defined(SPACEMAN_DMM) && !defined(__DEMIR__)
 /client/VAR_PRIVATE/eye
 /client/VAR_PRIVATE/pixel_x
 /client/VAR_PRIVATE/pixel_y
 #endif
 
 /client/proc/set_eye(new_eye)
-	SEND_SIGNAL(src, COMSIG_CLIENT_EYE_CHANGED, new_eye)
-
+	if(eye == new_eye)
+		return
 	eye = new_eye
+	SEND_SIGNAL(src, COMSIG_CLIENT_EYE_CHANGED, new_eye)
 
 /client/proc/get_eye() as /atom
 	RETURN_TYPE(/atom)

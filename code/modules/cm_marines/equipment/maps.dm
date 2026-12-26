@@ -310,6 +310,7 @@ GLOBAL_LIST_INIT_TYPED(map_type_list, /obj/item/map, setup_all_maps())
 		MAP_WHITE_ANTRE_RESEARCH_FACILITY = new /obj/item/map/white_antre_map(),
 		MAP_CONAM_81_ABYSSAL = new /obj/item/map/abyssal_station_map(),
 		MAP_CAPE_RIVER = new /obj/item/map/cape_river(),
+		MAP_CAPE_RIVER_FORWARD_BASE = new /obj/item/map/cape_river(),
 		MAP_LV1021_FALCONS_FURY = new /obj/item/map/lv1021_map(),
 		MAP_LV1021_FALCONS_FURY_FORWARD_BASE = new /obj/item/map/lv1021_map(),
 		MAP_FORT_MCNEIL = new /obj/item/map/fort_mcneil()

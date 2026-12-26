@@ -905,6 +905,8 @@
 
 	return alien_weeds
 
+#define XENO_CONSTRUCTION_USE_COST 100
+
 /datum/action/xeno_action/activable/place_construction/use_ability(atom/target_atom)
 	var/mob/living/carbon/xenomorph/xeno = owner
 	XENO_ACTION_CHECK(xeno)
@@ -973,7 +975,8 @@
 			to_chat(xeno, SPAN_NOTICE(message))
 			return TRUE
 	XENO_ACTION_CHECK_TRUE(xeno)
-	if(!xeno.check_plasma(400))
+	// Remember when we made half the xenos have no plasma for some reason
+	if(xeno.plasma_max && !xeno.check_plasma(XENO_CONSTRUCTION_USE_COST))
 		return FALSE
 	var/structure_type = xeno.hive.hive_structure_types[choice]
 	var/datum/construction_template/xenomorph/structure_template = new structure_type()
@@ -1040,10 +1043,12 @@
 		qdel(structure_template)
 		return FALSE
 
-	xeno.use_plasma(100)
+	xeno.use_plasma(XENO_CONSTRUCTION_USE_COST)
 	xeno.place_construction(target_turf, structure_template)
 
 	return ..()
+
+#undef XENO_CONSTRUCTION_USE_COST
 
 // XSS Spacecheck
 

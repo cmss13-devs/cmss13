@@ -61,6 +61,8 @@
 #define XENO_TAIL_STAB 8 //macro for tail stabs
 #define XENO_BECOME_SEETHROUGH 9 // macro to become seethrough, only used by queen as of implementation
 
+#define XENO_COOLDOWN_TEXT(time_left) SMALL_FONTS_COLOR(7, round((time_left) * 0.1, 0.1), "#fffb00")
+
 
 #define NO_ACTION_CHARGES -1 // This ability does not have a limit to how many times it can be used
 

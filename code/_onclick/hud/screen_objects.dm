@@ -371,6 +371,28 @@
 	name = "run/walk toggle"
 	icon = 'icons/mob/hud/human_midnight.dmi'
 	icon_state = "running"
+	maptext_x = 4
+	maptext_y = 4
+
+/atom/movable/screen/mov_intent/Destroy()
+	STOP_PROCESSING(SSfasteffects, src)
+	return ..()
+
+/atom/movable/screen/mov_intent/proc/show_cooldown()
+	if(update_cooldown_visual() != PROCESS_KILL)
+		START_PROCESSING(SSfasteffects, src)
+
+/atom/movable/screen/mov_intent/process(delta_time)
+	return update_cooldown_visual()
+
+/// Read the actual Hunt/Stalk cooldown
+/atom/movable/screen/mov_intent/proc/update_cooldown_visual()
+	var/mob/living/carbon/xenomorph/xeno = hud?.mymob
+	var/remaining = istype(xeno) ? COOLDOWN_TIMELEFT(xeno, movement_intent_cooldown) : 0
+	if(!remaining)
+		maptext = null
+		return PROCESS_KILL
+	maptext = XENO_COOLDOWN_TEXT(remaining)
 
 /atom/movable/screen/mov_intent/clicked(mob/living/user)
 	. = ..()
@@ -413,7 +435,8 @@
 		return FALSE
 	if(!..())
 		return FALSE
-	COOLDOWN_START(src, movement_intent_cooldown, 1.0 SECONDS)
+	COOLDOWN_START(src, movement_intent_cooldown, 1 SECONDS)
+	hud_used?.move_intent?.show_cooldown()
 	update_icons()
 	return TRUE
 

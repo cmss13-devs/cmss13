@@ -545,7 +545,7 @@
 	if(!owner || time_left <= 0 || cooldown_timer_id == TIMER_ID_NULL)
 		button.set_maptext()
 		return PROCESS_KILL
-	button.set_maptext(SMALL_FONTS_COLOR(7, round(time_left/10, 0.1), "#fffb00"), 4, 4)
+	button.set_maptext(XENO_COOLDOWN_TEXT(time_left), 4, 4)
 
 /datum/action/xeno_action/proc/on_select(mob/user)
 	return

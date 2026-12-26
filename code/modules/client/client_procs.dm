@@ -1095,16 +1095,17 @@ CLIENT_VERB(action_hide_menu)
 		winset(src, "default.Shift", "is-disabled=true")
 		winset(src, "default.ShiftUp", "is-disabled=true")
 
-#ifdef SPACEMAN_DMM
+#if defined(SPACEMAN_DMM) && !defined(__DEMIR__)
 /client/VAR_PRIVATE/eye
 /client/VAR_PRIVATE/pixel_x
 /client/VAR_PRIVATE/pixel_y
 #endif
 
 /client/proc/set_eye(new_eye)
-	SEND_SIGNAL(src, COMSIG_CLIENT_EYE_CHANGED, new_eye)
-
+	if(eye == new_eye)
+		return
 	eye = new_eye
+	SEND_SIGNAL(src, COMSIG_CLIENT_EYE_CHANGED, new_eye)
 
 /client/proc/get_eye() as /atom
 	RETURN_TYPE(/atom)

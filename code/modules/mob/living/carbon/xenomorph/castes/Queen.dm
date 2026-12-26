@@ -84,8 +84,8 @@
 	organ_regen_time = 10 MINUTES
 
 /proc/update_living_queens() // needed to update when you change a queen to a different hive
+	var/datum/hive_status/hive
 	outer_loop:
-		var/datum/hive_status/hive
 		for(var/hivenumber in GLOB.hive_datum)
 			hive = GLOB.hive_datum[hivenumber]
 			if(hive.living_xeno_queen)

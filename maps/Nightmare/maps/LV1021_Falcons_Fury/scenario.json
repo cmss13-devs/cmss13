@@ -2,7 +2,8 @@
     {
         "type": "pick", "name": "Falcon Fury Global Event",
         "choices": [
-            { "weight": 1, "type": "def", "values": { "lvevent": "none", "hostile_survivors": true } }
+            { "weight": 90, "type": "def", "values": { "lvevent": "forecon", "hostile_survivors": false } },
+            { "weight": 10, "type": "def", "values": { "lvevent": "clf", "hostile_survivors": true } }
         ]
     }
 

@@ -453,3 +453,66 @@
       35mm ammo crate.
   cuberound:
   - imageadd: Adds tacmap icon to resin marks
+2026-12-22:
+  Drathek:
+  - bugfix: Fixed king cocoon placement failing if the hivelocation was near map edge
+  - code_imp: Fixed an incorrect loop label breaking 516.1693 compilation
+  Mary-Marilyn:
+  - ui: Added a readied up roles panel to the pregame lobby that shows how many players
+      are interested in each role.
+  Nihisohel:
+  - rscadd: Adds a sidearm carrier pouch, which allows the storage of one pistol and
+      a magazine of any kind, provided it fits
+  - balance: Tasers can now fit in pistol pouches, doesn't apply to the commander
+      pouch though
+  - code_imp: Adds functionality (more or less) for tethering to be applied as an
+      element to storage items
+  - code_imp: Adds placeholder code for smartgun armatures, you won't see anything
+      too crazy (for now)
+  - balance: Allows firing a smartgun provided its armature is connected to the harness
+  - qol: Smartgun examine is now brought inline with the rest of the weapon examines
+  - spellcheck: Sling straps are now renamed into sling pouches, its universally been
+      called that anyhow
+  - rscadd: Tethered items can now be pulled to you, provided that they aren't anchored,
+      or resisting
+  - bugfix: Tethereds and tetherers can no longer be used as propellant
+  - imageadd: Adds some icons for tether pulling and tether detaching
+  - balance: Sling pouches no longer act as a magnetic harness, now utilizes tethering
+  - balance: Sidearm Holsters can now tether pistols, doesn't apply to the commander,
+      or carrier pouch
+  - balance: The SG Machete Holster can now tether its machete
+  - balance: The SG Machete Holster can now fit a katana and its subtypes (I guess)
+  - balance: You are now able to pull on the tether, either the tethered, or the tetherer
+      so long as it isn't anchored
+  - rscadd: Adds a new magnetic harness pouch, utilizing the old method with +2 storage
+      slots, limited only to NCO+ and limited on requisitions
+  - balance: Slightly loosens the storage restrictions on the sling pouch
+  - code_imp: Removes a redundant Z check on phone bags, doesn't actually do anything,
+      and you're going out of range of the tether when you traverse to another Z anyway
+  - qol: Pouch storage items can be worn onto pouch texts are now colored for readability
+  - imageadd: Adds new beam sprites for the new tetherable pouches
+  Puckaboo2:
+  - spellcheck: Fixed a typo where 'We' was 'Wer' and a grammar error where "our queen
+      commands us to follow" was "the queen to follow"
+2026-12-25:
+  ComboTombo:
+  - bugfix: Fixed a bug that prevented players from inserting tapes into cassette
+      players
+  Mary-Marilyn:
+  - soundtweak: The scout helmet's radio telephone can now only be heard within one
+      tile.
+  Puckaboo2:
+  - bugfix: US Army Synthetics now appear with a US Army background border on tacmaps,
+      minimaps, and HUDs.
+  - bugfix: Trichogenic and Atrichogenic are now conflicting properties.
+  Puckaboo2.:
+  - spellcheck: Synthetic battlefield executions and suicides now describe blood and
+      bone as 'milky circulatory fluids and carbon fiber'.
+  TrollerNoob:
+  - balance: Increases Flare Pouch size from 16 to 24.
+  carlarcCM:
+  - qol: Using a MOU before its cooldown is up applies a windup rather than denying
+      the action outright.
+  cuberound:
+  - rscadd: tacmap tracker tracks where your sight is as xeno, queen eye, observing
+      other xenos using hivemind, watching landmark

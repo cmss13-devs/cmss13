@@ -164,7 +164,7 @@
 	icon_state = "shore1"
 	var/toxic = WATER_TOXIC_NO
 	supports_surgery = FALSE
-	is_weedable = NOT_WEEDABLE
+	is_weedable = HARDLY_WEEDABLE
 	depth = WATER_DEPTH_COAST_SHALLOW
 	layer = UNDER_WATER_TURF_LAYER
 	turf_flags = TURF_WATER
@@ -176,12 +176,14 @@
 		if(WATER_TOXIC_YES)
 			set_light(2)
 			icon = 'icons/turf/floors/desert_water_toxic.dmi'
+			is_weedable = NOT_WEEDABLE
 		if(WATER_TOXIC_NO)
 			set_light(0)
 			icon = 'icons/turf/floors/desert_water.dmi'
 		if(WATER_TOXIC_DISPERSING)
 			set_light(1)
 			icon = 'icons/turf/floors/desert_water_transition.dmi'
+			is_weedable = NOT_WEEDABLE
 
 /turf/open/desert/desert_shore/get_all_possible_icon_files()
 	return list('icons/turf/floors/desert_water.dmi', 'icons/turf/floors/desert_water_transition.dmi', 'icons/turf/floors/desert_water_toxic.dmi')
@@ -284,6 +286,7 @@
 /turf/open/desert/cave
 	icon = 'icons/turf/floors/desertdam_map.dmi'
 	icon_state = "outer_cave_floor1"
+	is_weedable = HARDLY_WEEDABLE
 
 //desert floor to outer cave floor transition
 /turf/open/desert/cave/desert_into_outer_cave_floor
@@ -313,6 +316,7 @@
 	var/toxic = WATER_TOXIC_NO
 	layer = UNDER_WATER_TURF_LAYER
 	turf_flags = TURF_WATER
+	is_weedable = HARDLY_WEEDABLE
 
 /turf/open/desert/cave/cave_shore/update_icon()
 	..()
@@ -320,12 +324,14 @@
 		if(WATER_TOXIC_YES)
 			set_light(2)
 			icon = 'icons/turf/floors/desert_water_toxic.dmi'
+			is_weedable = NOT_WEEDABLE
 		if(WATER_TOXIC_NO)
 			set_light(0)
 			icon = 'icons/turf/floors/desert_water.dmi'
 		if(WATER_TOXIC_DISPERSING)
 			set_light(1)
 			icon = 'icons/turf/floors/desert_water_transition.dmi'
+			is_weedable = NOT_WEEDABLE
 
 /turf/open/desert/cave/cave_shore/get_all_possible_icon_files()
 	return list('icons/turf/floors/desert_water.dmi', 'icons/turf/floors/desert_water_transition.dmi', 'icons/turf/floors/desert_water_toxic.dmi')
@@ -356,12 +362,15 @@
 		if(WATER_TOXIC_YES)
 			set_light(2)
 			icon = 'icons/turf/floors/desert_water_toxic.dmi'
+			is_weedable = NOT_WEEDABLE
 		if(WATER_TOXIC_NO)
 			set_light(0)
 			icon = 'icons/turf/floors/desert_water.dmi'
+			is_weedable = HARDLY_WEEDABLE
 		if(WATER_TOXIC_DISPERSING)
 			set_light(1)
 			icon = 'icons/turf/floors/desert_water_transition.dmi'
+			is_weedable = NOT_WEEDABLE
 	update_overlays()
 
 /turf/open/gm/river/desert/get_all_possible_icon_files()
@@ -476,6 +485,7 @@
 
 /turf/open/gm/river/desert/deep/covered
 	covered = TRUE
+	is_weedable = HARDLY_WEEDABLE
 	icon = 'icons/turf/floors/desert_water_covered.dmi'
 
 /turf/open/gm/river/desert/deep/toxic

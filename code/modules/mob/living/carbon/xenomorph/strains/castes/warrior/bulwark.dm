@@ -407,10 +407,6 @@
 // Custom Proc(s)
 //
 
-/datum/action/xeno_action/proc/apply_custom_cooldown()
-	apply_cooldown()
-	xeno_cooldown = initial(xeno_cooldown) //We revert cooldown back to original value (after it got applied)
-
 /datum/action/xeno_action/onclick/toggle_plates/proc/unconscious_check()
 	SIGNAL_HANDLER
 

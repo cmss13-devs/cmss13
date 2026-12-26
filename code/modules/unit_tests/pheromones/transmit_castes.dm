@@ -1,18 +1,7 @@
-<<<<<<< HEAD
-/// Tests for complete coverage of `transmit_castes` type unit_tests.
-///
-/// If this is failing, then that means that there exists a xenomorph that can emit pheromones but is not marked as an emitting caste/strain in this test.
-/// Please ensure you add the appropriate unit tests to this module before including said caste/strain in this test's coverage list.
-/datum/unit_test/pheromones/transmit_castes/coverage/Run()
-	// Put any new castes/strains that can emit pheromones in here after creating a transmit_castes test for said variation
-	var/list/emitting_castes = list(XENO_CASTE_DRONE, XENO_CASTE_LESSER_DRONE, XENO_CASTE_HIVELORD, XENO_CASTE_CARRIER, XENO_CASTE_QUEEN, XENO_CASTE_KING, XENO_CASTE_BURROWER) // Only count castes that can emit with their base strain
-	var/list/emitting_strains = list(DRONE_HEALER, DRONE_GARDENER, CARRIER_EGGSAC, HIVELORD_DESIGNER, HIVELORD_RESIN_WHISPERER, PRAETORIAN_VALKYRIE)
-=======
 /// Spawns xenos in prime hive that are phero emitters including strains and tests it against a prime hive receiver of every possible xenomorph cast for each phero type.
 /// Expected behavior is that every receiver properly receives the xeno's pheromones at the appropriate pheromone strength.
 /datum/unit_test/pheromones/transmit_castes/Run()
 	var/datum/abstract_xenomorph/dummy_xeno_abstract = new
->>>>>>> 9fb3473bc301f4af755c5a779177c0592b723208
 
 	for(var/caste_name in ALL_XENO_CASTES)
 		dummy_xeno_abstract.caste = caste_name

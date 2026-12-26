@@ -210,6 +210,33 @@ XENO_ABILITY_STATS(activable_tail_lash, datum/action/xeno_action/activable/tail_
 		XENO_STAT_DURATION(windup, "Windup"),
 	)
 
+/datum/action/xeno_action/activable/sticky_grenade
+	ability_stats_type = /datum/xeno_ability_stats/sticky_grenade
+	ability_description = "Toss a sticky ball of acid at a host that detonates soon after. Becomes stronger on every hit. Sticked targets are more vulnerable to Lash and Dislocate. Only works on slowed or stunned hosts!"
+	name = "Sticky Ball"
+	action_icon_state = "prae_acid_ball"
+	macro_path = /datum/action/xeno_action/verb/verb_acid_ball
+	action_type = XENO_ACTION_CLICK
+	ability_primacy = XENO_PRIMARY_ACTION_4
+	xeno_cooldown = 18 SECONDS
+	plasma_cost = 200
+	cooldown_message = "Our acid glands fill enough to shoot acid balls again!"
+	ability_uses_acid_overlay = TRUE
+	var/fuse_time = 3.5 SECONDS
+	var/acid_stacks = 0
+	var/dmg_per_stack = 0.5
+	var/max_stack_damage = 20
+	var/stick_range = 3
+
+XENO_ABILITY_STATS(sticky_grenade, datum/action/xeno_action/activable/sticky_grenade)
+	return list(
+		XENO_STAT_TILES(stick_range, "Stick Range"),
+		XENO_STAT_DURATION(fuse_time, "Fuse"),
+		XENO_STAT_BURN(dmg_per_stack, "Bonus damage per stack"),
+		XENO_STAT_NUMBER(max_stack_damage, "Maximum bonus damage"),
+		XENO_STAT_VALUE("Acid fragments", /obj/item/explosive/grenade/xeno_acid_grenade::shrapnel_count, null, "."),
+	) + projectile_stats(/obj/item/explosive/grenade/xeno_acid_grenade::shrapnel_type)
+
 ////////// Dancer Abilities
 
 /datum/action/xeno_action/activable/tail_stab/harpoon_tail

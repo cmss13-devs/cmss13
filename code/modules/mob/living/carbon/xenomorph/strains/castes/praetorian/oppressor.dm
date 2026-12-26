@@ -22,7 +22,8 @@
 		/datum/action/xeno_action/activable/tail_stab/tail_seize,
 		/datum/action/xeno_action/activable/prae_abduct,
 		/datum/action/xeno_action/activable/oppressor_punch,
-		/datum/action/xeno_action/activable/tail_lash,
+		/datum/action/xeno_action/activable/tail_lash, // no way they even got the Lash in here bro
+		/datum/action/xeno_action/activable/sticky_grenade,
 	)
 
 	behavior_delegate_type = /datum/behavior_delegate/oppressor_praetorian
@@ -35,6 +36,12 @@
 /datum/behavior_delegate/oppressor_praetorian
 	name = "Oppressor Praetorian Behavior Delegate"
 	var/tearing_damage = 15
+	var/acid_stacks = 0
+
+/datum/behavior_delegate/oppressor_praetorian/append_to_stat()
+	. = list()
+	. += "Damage on grounded: [tearing_damage]."
+	. += "Acid stacks: [acid_stacks]."
 
 /datum/behavior_delegate/oppressor_praetorian/melee_attack_additional_effects_target(mob/living/carbon/target_carbon)
 	if(target_carbon.stat == DEAD)
@@ -280,7 +287,12 @@
 	oppressor_user.animation_attack_on(target_carbon)
 	oppressor_user.flick_attack_overlay(target_carbon, "punch")
 
-	if(!(target_carbon.mobility_flags & MOBILITY_MOVE) || !(target_carbon.mobility_flags & MOBILITY_STAND) || target_carbon.slowed)
+	if(locate(/datum/effects/xeno_stick) in target_carbon.effects_list)
+		target_carbon.visible_message(SPAN_DANGER("[target_carbon] goes flying from the punch!"), SPAN_DANGER("You go flying from the immense punch!"))
+		target_carbon.apply_armoured_damage(get_xeno_damage_slash(target_carbon, base_damage), ARMOR_MELEE, BRUTE, target_limb? target_limb.name : "chest")
+		target_carbon.throw_atom(get_edge_target_turf(oppressor_user, oppressor_user.dir), rand(3,4), SPEED_FAST)
+
+	else if(!(target_carbon.mobility_flags & MOBILITY_MOVE) || !(target_carbon.mobility_flags & MOBILITY_STAND) || target_carbon.slowed)
 		target_carbon.apply_damage(get_xeno_damage_slash(target_carbon, base_damage), BRUTE, target_limb? target_limb.name : "chest")
 		ADD_TRAIT(target_carbon, TRAIT_IMMOBILIZED, TRAIT_SOURCE_ABILITY("Oppressor Punch"))
 
@@ -357,6 +369,16 @@
 		to_chat(lash_user, SPAN_XENOWARNING("We don't have any room to do our tail lash!"))
 		return
 
+	// Root any stucks in the telegraph
+	for(var/turf/targets_in_turf in target_turfs)
+		for(var/mob/living/carbon/possible_targets in targets_in_turf)
+			if(locate(/datum/effects/xeno_stick) in possible_targets.effects_list)
+				ADD_TRAIT(possible_targets, TRAIT_IMMOBILIZED, TRAIT_SOURCE_ABILITY("Stuck"))
+				if(ishuman(possible_targets))
+					var/mob/living/carbon/human/target_human = possible_targets
+					target_human.update_xeno_hostile_hud()
+				addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(unroot_human), possible_targets, TRAIT_SOURCE_ABILITY("Stuck")), get_xeno_stun_duration(possible_targets, 0.5 SECONDS))
+
 	if(!do_after(lash_user, windup, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE))
 		to_chat(lash_user, SPAN_XENOWARNING("We cancel our tail lash."))
 
@@ -390,3 +412,67 @@
 			new /datum/effects/xeno_slow(possible_targets, lash_user, ttl = get_xeno_stun_duration(possible_targets, 2.5 SECONDS))
 
 	return ..()
+
+/datum/action/xeno_action/activable/sticky_grenade/use_ability(atom/target_atom)
+	. = ..()
+	var/mob/living/carbon/xenomorph/oppressor_user = owner
+	var/datum/behavior_delegate/oppressor_praetorian/OD = oppressor_user.behavior_delegate
+
+	XENO_ACTION_CHECK(oppressor_user)
+
+	if(!isxeno_human(target_atom) || oppressor_user.can_not_harm(target_atom))
+		for(var/mob/living/carbon/turfcarbon in get_turf(target_atom))
+			// This won't make multiples get stickied due to the action check above
+			use_ability(turfcarbon)
+		return // Only checking if xeno or human is a PLAGUE on this codebase but I don't care for this TM
+
+	var/mob/living/carbon/target_carbon = target_atom
+
+	if(target_carbon.stat == DEAD)
+		return
+
+	if((!locate(/datum/effects/xeno_slow) in target_atom.effects_list) && !(target_carbon.is_mob_incapacitated(TRUE)) && !HAS_TRAIT(target_carbon, TRAIT_IMMOBILIZED))
+		to_chat(oppressor_user, SPAN_XENODANGER("[target_carbon] is moving too fast for us to stick! We need to hit a slowed or stunned target, be it from our abilities or others'!"))
+		target_atom.balloon_alert(oppressor_user, "target not slowed!")
+		apply_cooldown(0.05)
+		return
+
+	if(get_dist(oppressor_user, target_carbon) > stick_range)
+		to_chat(oppressor_user, SPAN_XENODANGER("[target_carbon] is too far from us! It needs to be within [stick_range] meters!"))
+		target_atom.balloon_alert(oppressor_user, "target too far!")
+		apply_cooldown(0.1)
+		return
+
+	var/obj/limb/target_limb = target_carbon.get_limb(check_zone(oppressor_user.zone_selected))
+
+	if(ishuman(target_carbon) && (!target_limb || (target_limb.status & LIMB_DESTROYED)))
+		target_limb = target_carbon.get_limb("chest")
+
+	XENO_ACTION_CHECK_USE_PLASMA(oppressor_user)
+
+	playsound(target_carbon, 'sound/effects/blobattack.ogg', 40, vary = TRUE)
+	playsound(oppressor_user, "throwing", get_dist(oppressor_user, target_carbon) * 15, vary = TRUE, sound_range = 4)
+
+	oppressor_user.face_atom(target_carbon)
+	oppressor_user.animation_attack_on(target_carbon)
+
+	var/effective_stacks = (OD.acid_stacks * dmg_per_stack > max_stack_damage) ? max_stack_damage : (OD.acid_stacks * dmg_per_stack)
+	new /datum/effects/xeno_stick(target_carbon, oppressor_user, ttl = fuse_time, acid_stacks = effective_stacks)
+	// Erm, not fair
+	COOLDOWN_START(target_carbon, rest_cooldown, fuse_time)
+
+	// Mark as buffed (stronger against stuck bozo)
+	var/datum/action/xeno_action/activable/oppressor_punch/buffed_punch = get_action(oppressor_user, /datum/action/xeno_action/activable/oppressor_punch)
+	buffed_punch.display_buffed = TRUE
+	var/datum/action/xeno_action/activable/tail_lash/buffed_lash = get_action(oppressor_user, /datum/action/xeno_action/activable/tail_lash)
+	buffed_lash.display_buffed = TRUE
+
+	// Unmark on detonation
+	addtimer(VARSET_CALLBACK(buffed_punch, display_buffed, FALSE), fuse_time, TIMER_UNIQUE|TIMER_OVERRIDE)
+	addtimer(VARSET_CALLBACK(buffed_lash, display_buffed, FALSE), fuse_time, TIMER_UNIQUE|TIMER_OVERRIDE)
+
+	target_carbon.visible_message(SPAN_HIGHDANGER("[target_carbon] is hit with a sticky acid grenade!"), SPAN_HIGHDANGER("You're stuck with an acid grenade!"))
+	OD.acid_stacks++
+	to_chat(oppressor_user, SPAN_XENOWARNING("Our sticky ball's strength increases. We are currently at [OD.acid_stacks] total stacks."))
+
+	apply_cooldown()

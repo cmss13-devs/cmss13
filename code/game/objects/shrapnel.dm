@@ -1,5 +1,5 @@
 
-/proc/create_shrapnel(turf/epicenter, shrapnel_number = 10, shrapnel_direction, shrapnel_spread = 45, datum/ammo/shrapnel_type = /datum/ammo/bullet/shrapnel, datum/cause_data/cause_data, ignore_source_mob = FALSE, on_hit_coefficient = 0.15, use_shrapnel_angle = FALSE)
+/proc/create_shrapnel(turf/epicenter, shrapnel_number = 10, shrapnel_direction, shrapnel_spread = 45, datum/ammo/shrapnel_type = /datum/ammo/bullet/shrapnel, datum/cause_data/cause_data, ignore_source_mob = FALSE, on_hit_coefficient = 0.15, use_shrapnel_angle = FALSE, bonus_damage)
 	if(shrapnel_direction < 0)
 		return // Don't do anything if explicitly directionless
 
@@ -64,6 +64,9 @@
 				direct_hits++
 
 	var/datum/ammo/shrapnel_ammo = new shrapnel_type
+
+	if(bonus_damage)
+		shrapnel_ammo.damage += bonus_damage
 
 	for(var/i = 0; i < direct_hits; i++)
 		var/obj/projectile/shrapnel_proj = new(epicenter, cause_data)

@@ -690,7 +690,8 @@
 		if(!do_after(xeno, 2 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
 			return
 
-	apply_cooldown()
+	if(apply_cooldown)
+		apply_cooldown()
 
 	if(windup)
 		xeno.set_face_dir(get_cardinal_dir(xeno, target_atom))

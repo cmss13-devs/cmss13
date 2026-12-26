@@ -430,6 +430,7 @@
 
 // Warrior strain flags
 #define WARRIOR_BULWARK "Bulwark"
+#define WARRIOR_BRUISER "Bruiser"
 
 // Ravager strain flags
 #define RAVAGER_HEDGEHOG "Hedgehog"

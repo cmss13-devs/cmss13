@@ -132,6 +132,10 @@
 // Royal
 #define PLASMA_ROYAL "royalplasma"
 
+// Pathogen
+#define BLOOD_BLIGHT "blightfluid"
+#define BLOOD_BLIGHT_ADV "strongblightfluid"
+
 // Special
 #define PLASMA_EGG "eggplasma"
 #define PLASMA_PHEROMONE "pheromoneplasma"
@@ -176,6 +180,8 @@
 #define PROPERTY_NEUROTOXIC "neurotoxic"
 #define PROPERTY_HYPERMETABOLIC "hypermetabolic"
 #define PROPERTY_IGNITING "igniting"
+#define PROPERTY_MYCOTOXIC "mycotoxic"
+#define PROPERTY_MYCOTAINTED "mycotainted"
 //Neutral
 #define PROPERTY_NUTRITIOUS "nutritious"
 #define PROPERTY_KETOGENIC "ketogenic"

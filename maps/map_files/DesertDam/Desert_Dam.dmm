@@ -10410,6 +10410,10 @@
 /obj/structure/closet/crate/foodcart,
 /turf/open/floor/prison/blue/west,
 /area/desert_dam/building/administration/gate)
+"aGE" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
+/turf/open/desert/rock,
+/area/desert_dam/interior/caves/west_caves)
 "aGF" = (
 /obj/item/card/id/visa{
 	desc = "A United Americas entry visa. A rare commodity out here on the rim.";
@@ -14923,6 +14927,10 @@
 /obj/structure/platform/metal/kutjevo_smooth_immune/east,
 /turf/open/floor/almayer_hull,
 /area/desert_dam/building/medical/stairwell/north)
+"aUZ" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
+/turf/open/desert/rock/deep/rock3,
+/area/desert_dam/interior/caves/west_caves)
 "aVb" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -94419,7 +94427,7 @@ rfS
 aZa
 acl
 acl
-acl
+aGE
 aEp
 aem
 rfS
@@ -96530,7 +96538,7 @@ acl
 acl
 acl
 acl
-acl
+aGE
 acl
 acl
 aEn
@@ -96751,7 +96759,7 @@ rfS
 rfS
 rfS
 aem
-aem
+aUZ
 aEy
 acl
 acl
@@ -96780,7 +96788,7 @@ acl
 acl
 acl
 aYW
-acl
+aGE
 acl
 aEp
 aem
@@ -100752,7 +100760,7 @@ rfS
 rfS
 acl
 acl
-acl
+aGE
 acl
 acl
 aEw

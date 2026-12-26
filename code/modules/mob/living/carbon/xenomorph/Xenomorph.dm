@@ -119,6 +119,7 @@
 	var/plasma_gain = 5
 	var/cooldown_reduction_percentage = 0 // By what % cooldown are reduced by. 1 => No cooldown. Should normally be clamped at 50%
 
+
 	var/death_fontsize = 3
 
 	var/small_explosives_stun = TRUE // Have to put this here, otherwise it can't be strain specific
@@ -176,6 +177,7 @@
 	var/show_age_prefix = TRUE
 	var/show_name_numbers = TRUE
 	var/show_only_numbers = FALSE
+	var/static_name = FALSE
 	var/evolution_stored = 0 //How much evolution they have stored
 	var/evolution_threshold = 200
 	var/tier = 1 //This will track their "tier" to restrict/limit evolutions
@@ -185,6 +187,9 @@
 
 	///Can the xeno rest and passively heal?
 	var/can_heal = TRUE
+
+	///Can the xeno gain evolution points?
+	var/can_gain_evo = TRUE
 
 	//Naming variables
 	var/caste_type = "Drone"
@@ -416,6 +421,7 @@
 
 	damage_state_prefix = caste_type
 
+
 	set_languages(list(LANGUAGE_XENOMORPH, LANGUAGE_HIVEMIND)) // The hive may alter this list
 
 	var/datum/hive_status/hive = GLOB.hive_datum[src.hivenumber]
@@ -595,6 +601,8 @@
 
 /mob/living/carbon/xenomorph/proc/handle_screech_act(mob/self, mob/living/carbon/xenomorph/queen/queen)
 	SIGNAL_HANDLER
+	if(tier == 4 || is_hive_ruler())
+		return COMPONENT_SCREECH_ACT_CANCEL
 	if(queen.can_not_harm(src))
 		return COMPONENT_SCREECH_ACT_CANCEL
 
@@ -610,11 +618,15 @@
 	if(QDELETED(src) || stat == DEAD)
 		return
 
-	var/image/background = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_background)
-	var/image/xeno = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_icon)
+	var/icon_file = 'icons/ui_icons/map_blips.dmi'
+	if(hivenumber == XENO_HIVE_PATHOGEN)
+		icon_file = 'icons/mob/pathogen/neo_blips.dmi'
+
+	var/image/background = image(icon_file, null, caste.minimap_background)
+	var/image/xeno = image(icon_file, null, caste.minimap_icon)
 	background.overlays += xeno
 	if(IS_XENO_LEADER(src))
-		var/image/overlay = image('icons/ui_icons/map_blips.dmi', null, "xenoleader")
+		var/image/overlay = image(icon_file, null, "xenoleader")
 		background.overlays += overlay
 	SSminimaps.add_marker(src, flags, background)
 
@@ -679,21 +691,24 @@
 		name_client_postfix = client.xeno_postfix ? ("-"+client.xeno_postfix) : ""
 		age_xeno()
 	full_designation = "[name_client_prefix][nicknumber][name_client_postfix]"
+	if(!static_name) //I hate this but it will do as a temporary measure
+		if(HAS_TRAIT(src, TRAIT_PATHOGEN_OVERMIND))
+			name = "Overmind ([full_designation])"
+		else
+			var/age_display = show_age_prefix ? age_prefix : ""
+			var/name_display = ""
+			// Rare easter egg
+			if(nicknumber == 666)
+				number_decorator = "Infernal "
+			if(show_name_numbers)
+				name_display = show_only_numbers ? " ([nicknumber])" : " ([name_client_prefix][nicknumber][name_client_postfix])"
+			name = "[name_prefix][number_decorator][age_display][caste.display_name || caste.caste_type][name_display]"
 
-	var/age_display = show_age_prefix ? age_prefix : ""
-	var/name_display = ""
-	// Rare easter egg
-	if(nicknumber == 666)
-		number_decorator = "Infernal "
-	if(show_name_numbers)
-		name_display = show_only_numbers ? " ([nicknumber])" : " ([name_client_prefix][nicknumber][name_client_postfix])"
-	name = "[name_prefix][number_decorator][age_display][caste.display_name || caste.caste_type][name_display]"
+		//Update linked data so they show up properly
+		change_real_name(src, name)
 
-	//Update linked data so they show up properly
-	change_real_name(src, name)
-
-	// Since we updated our name we should update the info in the UI
-	in_hive.hive_ui.update_xeno_info()
+		// Since we updated our name we should update the info in the UI
+		in_hive.hive_ui.update_xeno_info()
 
 /mob/living/carbon/xenomorph/proc/set_lighting_alpha_from_prefs(client/xeno_client)
 	var/vision_level = xeno_client?.prefs?.xeno_vision_level_pref
@@ -838,9 +853,10 @@
 /mob/living/carbon/xenomorph/start_pulling(atom/movable/AM, lunge, no_msg)
 	if(SEND_SIGNAL(AM, COMSIG_MOVABLE_XENO_START_PULLING, src) & COMPONENT_ALLOW_PULL)
 		return do_pull(AM, lunge, no_msg)
-
 	if(HAS_TRAIT(src,TRAIT_ABILITY_BURROWED))
 		return
+	if(status_flags & INCORPOREAL)
+		return FALSE //Incorporeal things can't grab or be grabbed.
 	if(!isliving(AM))
 		return FALSE
 	var/mob/living/L = AM
@@ -966,6 +982,10 @@
 	var/datum/mob_hud/MH = GLOB.huds[MOB_HUD_XENO_INFECTION]
 	MH.add_hud_to(src, src)
 
+	if(is_pathogen_creature(src))
+		MH = GLOB.huds[MOB_HUD_MYCOTOXIN]
+		MH.add_hud_to(src, src)
+
 // Transfer any observing players over to the xeno's new body (`target`) on evolve/de-evolve.
 /mob/living/carbon/xenomorph/transfer_observers_to(atom/target)
 	if(!istype(target) || target == src || !get_turf(target))
@@ -1023,6 +1043,9 @@
 
 	// Update the hive status UI
 	new_hive.hive_ui.update_all_xeno_data()
+
+	if(new_hivenumber == XENO_HIVE_PATHOGEN)
+		make_pathogen_speaker()
 
 	return TRUE
 

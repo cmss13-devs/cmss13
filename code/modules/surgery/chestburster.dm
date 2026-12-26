@@ -208,16 +208,25 @@
 			user.emote("pain")
 
 		user.count_niche_stat(STATISTICS_NICHE_SURGERY_LARVA)
-		var/mob/living/carbon/xenomorph/larva/larba = locate() in target //the larva was fully grown, ready to burst.
-		if(larba)
-			larba.forceMove(get_turf(target))
+		var/mob/living/carbon/xenomorph/larva/larva = locate() in target //the larva was fully grown, ready to burst.
+		var/mob/living/carbon/xenomorph/bloodburster/burster = locate() in target
+		if(larva)
+			larva.forceMove(target.loc)
 			qdel(embryo)
 			user.affected_message(target,
 				SPAN_HIGHDANGER("You removed the larva just in time, but it is fully grown and alive!"),
 				SPAN_HIGHDANGER("[user] removed the larva just in time, but it is fully grown and alive!"),
 				SPAN_HIGHDANGER("[user] removed the larva just in time, but it is fully grown and alive!"))
+
+		else if(burster)
+			burster.forceMove(target.loc)
+			qdel(embryo)
+			user.affected_message(target,
+				SPAN_HIGHDANGER("You removed the bloodburster just in time, but it is fully grown and alive!"),
+				SPAN_HIGHDANGER("[user] removed the bloodburster just in time, but it is fully grown and alive!"),
+				SPAN_HIGHDANGER("[user] removed the bloodburster just in time, but it is fully grown and alive!"))
 		else
-			embryo.forceMove(get_turf(target))
+			embryo.forceMove(target.loc)
 			target.status_flags &= ~XENO_HOST
 
 		target.pain.recalculate_pain()

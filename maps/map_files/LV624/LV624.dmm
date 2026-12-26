@@ -2577,6 +2577,10 @@
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/south_eastern_barrens)
+"akf" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/gm/dirt,
+/area/lv624/ground/caves/south_west_caves)
 "akg" = (
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
 /turf/open/gm/dirt,
@@ -2831,6 +2835,10 @@
 /obj/structure/flora/bush/ausbushes/grassybush,
 /turf/open/gm/dirtgrassborder/grassdirt_corner/north_east,
 /area/lv624/ground/jungle/south_west_jungle)
+"alf" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/floor/cult,
+/area/lv624/ground/caves/south_west_caves)
 "alg" = (
 /obj/structure/ore_box,
 /turf/open/gm/dirt,
@@ -2844,6 +2852,10 @@
 /obj/structure/grille,
 /turf/open/floor/plating/warnplate/east,
 /area/lv624/ground/river/central_river)
+"alj" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/auto_turf/strata_grass/layer1,
+/area/lv624/ground/caves/south_west_caves)
 "alk" = (
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/floor/bot/north,
@@ -23849,14 +23861,14 @@ esp
 nBh
 nBh
 nBh
-nBh
+alf
 nBh
 nBh
 eVH
 nBh
 nBh
 nBh
-nBh
+alf
 nBh
 nBh
 nBh
@@ -25647,14 +25659,14 @@ ahF
 ahF
 ahF
 ahF
-ahF
+akf
 ahF
 ahF
 fDT
 ahF
 ahF
 ahF
-ahF
+akf
 ahF
 ahF
 ane
@@ -27208,7 +27220,7 @@ ane
 ane
 ahF
 ahF
-ahF
+akf
 doe
 pIl
 eZg
@@ -27664,7 +27676,7 @@ qSS
 pIl
 dWM
 fmW
-fmW
+alj
 fmW
 fmW
 sAI

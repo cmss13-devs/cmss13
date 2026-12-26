@@ -11,11 +11,13 @@
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/hats_righthand.dmi',
 	)
 	var/anti_hug = 0
+	var/obj/item/prop/helmetgarb/helmet_gasmask/attached_mask = null //for pathogen
 	/// List of images for overlays recreated every update_icon()
 	var/list/helmet_overlays
 
 /obj/item/clothing/head/Destroy()
 	helmet_overlays = null
+	QDEL_NULL(attached_mask)
 	return ..()
 
 /obj/item/clothing/head/update_clothing_icon()

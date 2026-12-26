@@ -1444,11 +1444,21 @@ SUBSYSTEM_DEF(minimaps)
 	// No force state? Invert the current state
 	if(isnull(force_state))
 		force_state = !minimap_displayed
-
+	var/should_be_live
 	if(force_state && isxeno(owner))
 		var/mob/living/carbon/xenomorph/xeno = owner
-		// Is a queen on ovi required for live tacmap?
-		var/should_be_live = !xeno.hive.tacmap_live_requires_queen_ovi || xeno.hive?.living_xeno_queen?.ovipositor || isqueen(xeno)
+		if(xeno.hive.hivenumber == XENO_HIVE_PATHOGEN)
+			if(!isnull(xeno.hive.hive_location))
+				var/obj/effect/alien/resin/special/pylon/pathogen_core/hive_core = xeno.hive.hive_location
+				if(hive_core.overwatching == TRUE)
+					should_be_live = TRUE
+				else
+					should_be_live = FALSE
+			else
+				should_be_live = FALSE
+		else
+			// Is a queen on ovi required for live tacmap?
+			should_be_live = !xeno.hive.tacmap_live_requires_queen_ovi || xeno.hive?.living_xeno_queen?.ovipositor || isqueen(xeno)
 		// If live status changed, reset the map so it gets recreated with correct mode
 		if(live != should_be_live)
 			change_map(null)
@@ -2362,6 +2372,8 @@ SUBSYSTEM_DEF(minimaps)
 			return MINIMAP_FLAG_YAUTJA_BADBLOOD
 		if(XENO_HIVE_HUNTED)
 			return MINIMAP_FLAG_XENO_HUNTED
+		if(XENO_HIVE_PATHOGEN)
+			return MINIMAP_FLAG_XENO_PATHOGEN
 	return 0
 
 /// Returns the highest world.time for all minimap_flags passed

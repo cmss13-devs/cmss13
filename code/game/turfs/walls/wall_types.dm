@@ -988,6 +988,7 @@
 	var/turf/closed/wall/resin/above/upper_wall
 	var/boosted_regen = FALSE
 	var/should_grow_up = TRUE
+	var/wall_to_place = /turf/closed/wall/resin/above
 	COOLDOWN_DECLARE(automatic_heal)
 
 /turf/closed/wall/resin/Initialize(mapload)
@@ -1010,7 +1011,7 @@
 			area.current_resin_count++
 	var/turf/above = SSmapping.get_turf_above(src)
 	if(above && istype(above,/turf/open_space) && should_grow_up)
-		above.place_on_top(/turf/closed/wall/resin/above)
+		above.place_on_top(wall_to_place)
 		upper_wall = above
 
 /turf/closed/wall/resin/Destroy(force)
@@ -1175,6 +1176,33 @@
 
 	COOLDOWN_START(src, automatic_heal, 10 SECONDS)
 
+/turf/closed/wall/resin/pathogen
+	name = "mycelial wall"
+	desc = "Weird mycelium solidified into a wall."
+	icon = 'icons/mob/pathogen/pathogen_structures.dmi'
+	icon_state = "mycelium"
+	walltype = WALL_PATHOGEN
+	hivenumber = XENO_HIVE_PATHOGEN
+	wall_to_place = /turf/closed/wall/resin/above/pathogen
+
+/turf/closed/wall/resin/above/pathogen
+	flags_atom = NO_ZFALL
+	name = "mycelial high wall"
+	desc = "Weird mycelium solidified into a wall."
+	should_grow_up = FALSE
+	icon = 'icons/mob/pathogen/pathogen_structures.dmi'
+	icon_state = "mycelium"
+	walltype = WALL_PATHOGEN
+	hivenumber = XENO_HIVE_PATHOGEN
+
+/turf/closed/wall/resin/thick/pathogen
+	name = "thick mycelial wall"
+	desc = "Weird mycelium solidified into a thick wall."
+	icon = 'icons/mob/pathogen/pathogen_structures.dmi'
+	icon_state = "thickmycelium"
+	walltype = WALL_PATHOGEN_THICK
+	hivenumber = XENO_HIVE_PATHOGEN
+
 /turf/closed/wall/resin/tutorial
 	name = "tutorial resin wall"
 	desc = "Weird slime solidified into a wall. Remarkably resilient."
@@ -1200,6 +1228,20 @@
 	..()
 	if (PF)
 		PF.flags_can_pass_all = PASS_GLASS
+
+/turf/closed/wall/resin/membrane/pathogen
+	name = "mycelial membrane"
+	desc = "Weird mycelium translucent enough to let light pass through."
+	icon = 'icons/mob/pathogen/pathogen_structures.dmi'
+	hivenumber = XENO_HIVE_PATHOGEN
+
+/turf/closed/wall/resin/membrane/pathogen/thick
+	name = "thick mycelial membrane"
+	desc = "Weird thick mycelium just translucent enough to let light pass through."
+	damage_cap = HEALTH_WALL_XENO_MEMBRANE_THICK
+	icon_state = "thickmembrane"
+	walltype = WALL_THICKMEMBRANE
+	alpha = 210
 
 /datum/movable_wall_group
 	var/list/obj/structure/alien/movable_wall/walls

@@ -69,6 +69,7 @@
 	acid_overlay = icon('icons/mob/xenos/castes/tier_2/spitter.dmi', "Spitter-Spit")
 
 	weed_food_icon = 'icons/mob/xenos/weeds_48x48.dmi'
+	mycelium_food_icon = 'icons/mob/pathogen/pathogen_weeds_48x48.dmi'
 	weed_food_states = list("Spitter_1","Spitter_2","Spitter_3")
 	weed_food_states_flipped = list("Spitter_1","Spitter_2","Spitter_3")
 

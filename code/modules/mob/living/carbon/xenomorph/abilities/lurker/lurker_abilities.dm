@@ -19,6 +19,10 @@ XENO_ABILITY_STATS(activable_pounce_lurker, datum/action/xeno_action/activable/p
 		XENO_STAT_CONTROL_DURATION(freeze_time, "Self root"),
 	)
 
+/datum/action/xeno_action/activable/pounce/lurker/pathogen
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
 /datum/action/xeno_action/onclick/lurker_invisibility
 	ability_stats_type = /datum/xeno_ability_stats/onclick_lurker_invisibility
 	ability_description = "Enter stealth to approach prey unseen and set up an ambush. Slashing ends it early."

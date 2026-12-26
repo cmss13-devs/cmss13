@@ -52,6 +52,29 @@
 	if(!caste)
 		return
 
+	if(hivenumber == XENO_HIVE_PATHOGEN)
+		var/progress_amount = 2
+		if(evolution_stored >= evolution_threshold)
+			if(!got_evolution_message && caste.evolution_allowed)
+				evolve_message()
+				got_evolution_message = TRUE
+
+			if(ROUND_TIME < XENO_ROUNDSTART_BOOSTED_EVO_TIME && can_gain_evo)
+				evolution_stored += progress_amount
+				return
+
+			if(evolution_stored > evolution_threshold + progress_amount)
+				evolution_stored -= progress_amount
+				return
+
+		else
+			if(can_gain_evo)
+				evolution_stored += progress_amount
+			if(evolution_stored >= evolution_threshold && caste.evolution_allowed)
+				evolve_message()
+				got_evolution_message = TRUE
+		return
+
 	var/progress_amount = 1
 	if(SSxevolution)
 		progress_amount = SSxevolution.get_evolution_boost_power(hive.hivenumber)
@@ -82,8 +105,12 @@
 	playsound_client(client, sound('sound/effects/xeno_evolveready.ogg'))
 
 	if(!get_action(src, /datum/action/xeno_action/onclick/evolve))
-		var/datum/action/xeno_action/onclick/evolve/evolve_action = new()
-		evolve_action.give_to(src)
+		if(hivenumber == XENO_HIVE_PATHOGEN)
+			var/datum/action/xeno_action/onclick/evolve/evolve_action = new /datum/action/xeno_action/onclick/evolve/pathogen()
+			evolve_action.give_to(src)
+		else
+			var/datum/action/xeno_action/onclick/evolve/evolve_action = new()
+			evolve_action.give_to(src)
 
 // Always deal 80% of damage and deal the other 20% depending on how many fire stacks mob has
 #define PASSIVE_BURN_DAM_CALC(intensity, duration, fire_stacks) intensity*(fire_stacks/duration*0.2 + 0.8)

@@ -1259,7 +1259,7 @@
 			else if(autoinjector.cannot_refill)
 				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: [autoinjector] was not manufactured with a refill receiver valve."))
 				return FALSE
-			else
+			else //if all else fails; if anyone makes a new autoinjector and it somehow does not meet any of the above conditions, this happens
 				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s custom refill receiver valve.'"))
 				return FALSE
 		else

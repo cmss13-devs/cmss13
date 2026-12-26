@@ -491,12 +491,8 @@ XENO_ABILITY_STATS(activable_transfer_plasma, datum/action/xeno_action/activable
 		button.icon_state = "template_active"
 
 /datum/action/xeno_action/onclick/place_trap
-<<<<<<< HEAD
-	name = "Place resin hole"
-=======
 	ability_description = "Shape a resin hole that can conceal a facehugger or store acid."
 	name = "Place resin hole (200)"
->>>>>>> 9fb3473bc301f4af755c5a779177c0592b723208
 	action_icon_state = "place_trap"
 	plasma_cost = 200
 	macro_path = /datum/action/xeno_action/verb/verb_resin_hole

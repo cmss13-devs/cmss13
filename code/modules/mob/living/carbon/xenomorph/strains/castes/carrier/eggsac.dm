@@ -22,11 +22,8 @@
 /datum/xeno_strain/eggsac/apply_strain(mob/living/carbon/xenomorph/carrier/carrier)
 	..() // stat modifiers
 	carrier.plasma_types = list(PLASMA_EGG)
-<<<<<<< HEAD
 	carrier.recalculate_plasma()
 	carrier.recalculate_pheromones()
-=======
->>>>>>> 9fb3473bc301f4af755c5a779177c0592b723208
 
 	if(carrier.huggers_cur)
 		playsound(carrier.loc, 'sound/voice/alien_facehugger_dies.ogg', 25, TRUE)

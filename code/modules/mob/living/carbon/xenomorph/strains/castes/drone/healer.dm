@@ -26,12 +26,9 @@
 	behavior_delegate_type = /datum/behavior_delegate/drone_healer
 
 /datum/xeno_strain/healer/apply_strain(mob/living/carbon/xenomorph/drone/drone)
-<<<<<<< HEAD
+	..() // stat modifiers
 	drone.plasma_types += PLASMA_PHEROMONE
 	drone.damage_modifier -= XENO_DAMAGE_MOD_VERY_SMALL
-=======
-	..() // stat modifiers
->>>>>>> 9fb3473bc301f4af755c5a779177c0592b723208
 	drone.tackle_chance_modifier -= 5
 	drone.max_placeable = 3
 	drone.available_fruits = list(/obj/effect/alien/resin/fruit/lesser)

@@ -860,17 +860,9 @@
 		return TRUE
 	if(legcuffed)
 		return TRUE
-	if(has_species(puller,"Human")) // If the Xeno is alive, fight back against a grab/pull
-		var/mob/living/carbon/human/H = puller
-		if(H.ally_of_hivenumber(hivenumber))
-			return TRUE
-		playsound(puller.loc, 'sound/weapons/pierce.ogg', 25, 1)
-		puller.visible_message(SPAN_WARNING("[puller] tried to pull [src] but instead gets a tail swipe to the head!"))
-		if(HAS_TRAIT(src, TRAIT_ABILITY_INVIS))
-			puller.apply_effect(caste.tacklestrength_min, WEAKEN)
-			return FALSE
-		puller.apply_effect(rand(caste.tacklestrength_min,caste.tacklestrength_max), WEAKEN)
-		return FALSE
+	if(has_species(puller, "Human"))
+		var/mob/living/carbon/human/human_puller = puller
+		return human_puller.ally_of_hivenumber(hivenumber)
 	if(issynth(puller) && (mob_size >= 4 || istype(src, /mob/living/carbon/xenomorph/warrior)))
 		var/mob/living/carbon/human/synthetic/puller_synth = puller
 		if(puller_synth.ally_of_hivenumber(hivenumber))

@@ -236,9 +236,80 @@
 /obj/effect/overlay/temp/point/big
 	icon_state = "big_arrow"
 	effect_duration = 4 SECONDS
+	var/image/hive_outline
+	var/list/outline_viewers
 
-/obj/effect/overlay/temp/point/big/greyscale
+/obj/effect/overlay/temp/point/big/Initialize(mapload, mob/owner, atom/actual_pointed_atom)
+	. = ..()
+	if(isxeno(owner))
+		setup_hive_point(owner, actual_pointed_atom)
+
+/obj/effect/overlay/temp/point/big/proc/setup_hive_point(mob/living/carbon/xenomorph/pointer, atom/target)
+	if(!pointer.hive || !pointer.check_improved_pointing())
+		return
+
 	icon_state = "big_arrow_grey"
+	color = pointer.hive.color || "#a800a8"
+
+	if(isxeno(target))
+		hive_outline = image(target.icon, target, target.icon_state, BELOW_MOB_LAYER)
+		addtimer(CALLBACK(src, PROC_REF(sync_xeno_outline)), 0.2 SECONDS, TIMER_LOOP | TIMER_DELETE_ME)
+	else if(ishuman(target))
+		var/mob/living/carbon/human/marine = target
+		if(marine.faction != FACTION_MARINE)
+			return
+
+		hive_outline = image(loc = marine, layer = BELOW_MOB_LAYER)
+		for(var/standing_overlay in marine.overlays_standing)
+			if(standing_overlay)
+				hive_outline.overlays += standing_overlay
+		RegisterSignal(marine, COMSIG_HUMAN_OVERLAY_APPLIED, PROC_REF(add_outline_overlay))
+		RegisterSignal(marine, COMSIG_HUMAN_OVERLAY_REMOVED, PROC_REF(remove_outline_overlay))
+	else
+		return
+
+	hive_outline.appearance_flags = KEEP_APART | KEEP_TOGETHER
+	hive_outline.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	hive_outline.filters += filter(type = "outline", size = 1, color = color)
+
+	outline_viewers = list()
+	for(var/mob/living/carbon/xenomorph/viewer as anything in pointer.hive.totalXenos)
+		if(!viewer.client)
+			continue
+		viewer.client.images += hive_outline
+		outline_viewers += viewer
+		RegisterSignal(viewer, list(COMSIG_MOB_LOGOUT, COMSIG_XENO_SET_HIVE), PROC_REF(remove_hive_outline))
+
+/obj/effect/overlay/temp/point/big/proc/sync_xeno_outline()
+	var/mob/living/carbon/xenomorph/target = hive_outline.loc
+	if(QDELETED(target))
+		return
+	if(hive_outline.icon != target.icon)
+		hive_outline.icon = target.icon
+	if(hive_outline.icon_state != target.icon_state)
+		hive_outline.icon_state = target.icon_state
+
+/obj/effect/overlay/temp/point/big/proc/add_outline_overlay(mob/living/carbon/human/source, cache_index, images)
+	SIGNAL_HANDLER
+	hive_outline.overlays += images
+
+/obj/effect/overlay/temp/point/big/proc/remove_outline_overlay(mob/living/carbon/human/source, cache_index, images)
+	SIGNAL_HANDLER
+	hive_outline.overlays -= images
+
+/obj/effect/overlay/temp/point/big/proc/remove_hive_outline(mob/living/carbon/xenomorph/viewer)
+	SIGNAL_HANDLER
+	UnregisterSignal(viewer, list(COMSIG_MOB_LOGOUT, COMSIG_XENO_SET_HIVE))
+	outline_viewers -= viewer
+	if(viewer.client)
+		viewer.client.images -= hive_outline
+
+/obj/effect/overlay/temp/point/big/Destroy()
+	for(var/mob/living/carbon/xenomorph/viewer as anything in outline_viewers)
+		remove_hive_outline(viewer)
+	outline_viewers = null
+	hive_outline = null
+	return ..()
 
 /obj/effect/overlay/temp/point/big/squad
 	icon_state = "big_arrow_grey"

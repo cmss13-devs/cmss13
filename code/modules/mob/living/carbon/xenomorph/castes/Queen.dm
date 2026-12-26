@@ -251,7 +251,7 @@
 			to_chat(X, message)
 
 		var/obj/effect/overlay/temp/point/big/queen/point = new(T, src, A)
-		point.color = color
+		point.setup_hive_point(Q, A)
 
 		return COMPONENT_INTERRUPT_CLICK
 
@@ -1025,14 +1025,6 @@
 /mob/living/carbon/xenomorph/queen/alter_ghost(mob/dead/observer/ghost)
 	ghost.icon = queen_standing_icon
 	return ..()
-
-/mob/living/carbon/xenomorph/queen/point_to_atom(atom/target_atom, turf/target_turf)
-	recently_pointed_to = world.time + 1 SECONDS
-
-	var/obj/effect/overlay/temp/point/big/greyscale/point = new(target_turf, src, target_atom)
-	point.color = "#a800a8"
-
-	visible_message("<b>[src]</b> points to [target_atom]", null, null, 5)
 
 #undef XENO_QUEEN_AGE_TIME
 #undef XENO_QUEEN_TEMP_AGE_DURATION

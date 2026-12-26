@@ -415,6 +415,7 @@
 	access = get_access(ACCESS_LIST_MARINE_MAIN)
 	access |= ACCESS_MARINE_DATABASE_ADMIN
 
+
 /datum/equipment_preset/uscm_ship/xo/load_gear(mob/living/carbon/human/new_human)
 	var/back_item = /obj/item/storage/backpack/satchel
 	if (new_human.client && new_human.client.prefs && (new_human.client.prefs.backbag == 1))

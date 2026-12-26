@@ -116,8 +116,6 @@
 	///Should we add the name of our squad in front of their name? Ex: Alpha Hospital Corpsman
 	var/prepend_squad_name_to_assignment = TRUE
 
-
-
 /datum/squad/marine
 	name = "Root"
 	usable = TRUE
@@ -365,10 +363,14 @@
 
 /datum/squad/clf/four
 	name = "Boa"
+
+/obj/item/squad_action_holder
+	name = "if you see this in game report it"
+	actions_types = list(/datum/action/item_action/message_squad)
+
 //###############################
 /datum/squad/New()
 	. = ..()
-
 	tracking_id = SStracking.setup_trackers()
 	SStracking.setup_trackers(null, "FT1")
 	SStracking.setup_trackers(null, "FT2")
@@ -470,22 +472,20 @@
 	to_chat(targets, html = message, type = MESSAGE_TYPE_RADIO)
 
 /// Displays a message to squad members directly on the game map
-/datum/squad/proc/send_maptext(text="", title_text="", only_leader=FALSE, list/targets_to_garble=null, garbled_text="")
-	var/message_color = chat_color
-
+/datum/squad/proc/send_maptext(text="", title_text="", only_leader=FALSE, list/targets_to_garble=null, garbled_text="", transmitter)
+	var/mob_text = "<span style='color: [COLOR_HUD_BLUE]; font-size:12pt;text-shadow: 0 0 1px [COLOR_HUD_BLUE]; font-family: \"Grand9K Pixel\", monospace;'>[text]</span>"
 	if(only_leader)
 		if(squad_leader && squad_leader.stat == CONSCIOUS && squad_leader.client)
-			squad_leader.play_screen_text("<span class='langchat' style=font-size:16pt;text-align:center valign='top'><u>[title_text]</u></span><br>[text]", /atom/movable/screen/text/screen_text/command_order, message_color)
+			squad_leader.play_screen_text("<span class='langchat' style='color: [COLOR_HUD_BLUE]; font-size:12pt; text-align:left; text-shadow: 0 0 2px [COLOR_HUD_BLUE]; font-family: \"VCR OSD Mono\";'><u>[uppertext(title_text)]:</u></span><br>" + mob_text, new /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot(null, null, transmitter), COLOR_HUD_BLUE)
 		return
 
 	for(var/mob/living/carbon/human/marine in marines_list)
 		if(marine.stat == CONSCIOUS && marine.client) //Only living and connected people in our squad
 			playsound_client(marine.client, 'sound/effects/radiostatic.ogg', marine.loc, 25, FALSE)
 			if(marine in targets_to_garble)
-				marine.play_screen_text("<span class='langchat' style=font-size:16pt;text-align:center valign='top'><u>[title_text]</u></span><br>[garbled_text]", /atom/movable/screen/text/screen_text/command_order, message_color)
+				marine.play_screen_text("<span class='langchat' style='color: [COLOR_HUD_BLUE]; font-size:12pt; text-align:left; text-shadow: 0 0 2px [COLOR_HUD_BLUE]; font-family: \"VCR OSD Mono\";'><u>[uppertext(title_text)]:</u></span><br>" + mob_text, new /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot(null, null, transmitter), COLOR_HUD_BLUE)
 			else
-				marine.play_screen_text("<span class='langchat' style=font-size:16pt;text-align:center valign='top'><u>[title_text]</u></span><br>[text]", /atom/movable/screen/text/screen_text/command_order, message_color)
-
+				marine.play_screen_text("<span class='langchat' style='color: [COLOR_HUD_BLUE]; font-size:12pt; text-align:left; text-shadow: 0 0 2px [COLOR_HUD_BLUE]; font-family: \"VCR OSD Mono\";'><u>[uppertext(title_text)]:</u></span><br>" + mob_text, new /atom/movable/screen/text/screen_text/picture/potrait_custom_mugshot(null, null, transmitter), COLOR_HUD_BLUE)
 /// Displays a message to the squad members in chat
 /datum/squad/proc/send_message(text="", transmitter=null, only_leader=FALSE, list/targets_to_garble=null, garbled_text="")
 	var/nametext = ""
@@ -514,8 +514,9 @@
 	var/garbled_text = get_garbled_announcement(text, faction)
 	var/list/targets_to_garble = get_garbled_targets(only_leader)
 
+
 	send_message("[prefix][text][postfix]", transmitter, only_leader, targets_to_garble, "[prefix][garbled_text][postfix]")
-	send_maptext(text, maptext_title, only_leader, targets_to_garble, garbled_text)
+	send_maptext(text, maptext_title, only_leader, targets_to_garble, garbled_text, transmitter)
 
 	var/garbled_count = length(targets_to_garble)
 	if(garbled_count)
@@ -534,7 +535,7 @@
 	var/list/targets_to_garble = get_garbled_targets(only_leader=FALSE)
 
 	send_message("[prefix][text][postfix]", transmitter, FALSE, targets_to_garble, "[prefix][garbled_text][postfix]")
-	send_maptext(text, maptext_title, FALSE, targets_to_garble, garbled_text)
+	send_maptext(text, maptext_title, FALSE, targets_to_garble, garbled_text, transmitter)
 
 	var/garbled_count = length(targets_to_garble)
 	if(garbled_count)
@@ -566,7 +567,7 @@
 	var/list/targets_to_garble = get_garbled_targets(only_leader=FALSE)
 
 	send_message("[prefix][text][postfix]", transmitter, FALSE, targets_to_garble, "[prefix][garbled_text][postfix]")
-	send_maptext(text, maptext_title, FALSE, targets_to_garble, garbled_text)
+	send_maptext(text, maptext_title, FALSE, targets_to_garble, garbled_text, transmitter)
 
 /// Returns a list of squad members that are without coms
 /datum/squad/proc/get_garbled_targets(only_leader=FALSE)

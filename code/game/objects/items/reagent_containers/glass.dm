@@ -424,7 +424,7 @@
 	to_chat(usr, SPAN_WARNING("As you hold down the emergency flush button, [src]'s robotic synthesizer says, 'Emergency flush protocol initiated. Please wait three seconds...'"))
 
 	if(!do_after(usr, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
-		to_chat(usr, SPAN_WARNING("You get distracted and release the emergency flush bitton too early. [src] buzzes, then its robotic synthesizer says, 'Emergency flush protocol aborted.'"))
+		to_chat(usr, SPAN_WARNING("You get distracted and release the emergency flush button too early. [src] buzzes, then its robotic synthesizer says, 'Emergency flush protocol aborted.'"))
 		return
 
 	playsound(src.loc, 'sound/effects/slosh.ogg', 25, 1, 3)

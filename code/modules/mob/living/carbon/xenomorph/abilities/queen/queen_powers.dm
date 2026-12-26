@@ -221,7 +221,20 @@
 	if(!check_and_use_plasma_owner())
 		return
 
-	for(var/mob/living/carbon/xenomorph/current_xeno in range(4, target_turf))
+	var/list/heal_area = range(heal_radius, target_turf)
+	var/list/visuals = show_radial_telegraph(
+		target_turf,
+		heal_area,
+		heal_radius,
+		/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse::telegraph_type,
+		telegraph_duration,
+		/datum/action/xeno_action/activable/queen_weed_ability/reclamation_pulse::telegraph_color,
+	)
+	for(var/obj/effect/xenomorph/xeno_telegraph/visual as anything in visuals)
+		visual.alpha *= 0.25
+		visual.show_only_to_xenos()
+
+	for(var/mob/living/carbon/xenomorph/current_xeno in heal_area)
 		if(!queen.can_not_harm(current_xeno))
 			continue
 
@@ -783,6 +796,7 @@
 	target_xeno.lock_evolve = FALSE
 
 /datum/action/xeno_action/onclick/eye
+	ability_description = "Project your eye to observe the battlefield and use abilities remotely while your body remains on the ovipositor."
 	name = "Enter Eye Form"
 	action_icon_state = "queen_eye"
 	plasma_cost = 0

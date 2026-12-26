@@ -7,7 +7,7 @@
 /datum/action/xeno_action/active_toggle/toggle_speed
 	ability_stats_type = /datum/xeno_ability_stats/toggle_speed
 	ability_description = "Spend plasma to move faster on weeds."
-	name = "Resin Walker (50)"
+	name = "Resin Walker"
 	action_icon_state = "toggle_speed"
 	plasma_cost = 50
 	macro_path = /datum/action/xeno_action/verb/verb_resin_walker

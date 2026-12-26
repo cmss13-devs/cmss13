@@ -65,6 +65,12 @@
 
 	var/cleared_amount = 0
 	for(var/i in built_structures[type])
+		if(istype(i, /obj/effect/alien/resin/brood_aegis))
+			var/obj/effect/alien/resin/brood_aegis/node = i
+			if(node.aegis_hive == hive && node.builder_ref?.resolve() == src)
+				node.dissolve_by_queen()
+				cleared_amount++
+			continue
 		cleared_amount++
 		built_structures[type] -= i
 		if(isturf(i))

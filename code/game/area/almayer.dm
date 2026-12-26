@@ -41,7 +41,7 @@
 	fake_zlevel = 1 // upperdeck
 	soundscape_playlist = SCAPE_PL_CIC
 	soundscape_interval = 50
-	flags_area = AREA_NOBURROW|AREA_NOSECURECADES
+	flags_area = AREA_NOSECURECADES|AREA_SLOW_BURROW
 
 /area/almayer/command/cichallway
 	name = "\improper Secure Command Hallway"

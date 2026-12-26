@@ -24,7 +24,7 @@
 	/// The stun applied to targets on top of you when unburrowed. Not in stats because i couldn't think of concise, clear wording
 	var/stun_on_unburrow = 1.5
 	/// Time to unburrow.
-	var/unburrow_timer = 1 SECONDS
+	var/unburrow_timer = 0.5 SECONDS
 	/// Time to dig through a wall.
 	var/wall_dig_timer = 1 SECONDS
 
@@ -80,13 +80,9 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 		return
 
 	var/area/current_area = get_area(current_turf)
-	var/dig_mult = 1
-	if((current_area.flags_area & AREA_NOBURROW) || (istype(current_area, /area/forward_base) && SSmapping.level_trait(current_turf.z, ZTRAIT_DOWN)))
-		to_chat(xenomorph, SPAN_XENODANGER("You scrape around, but it's slow and difficult in this area!"))
-		dig_mult = metal_burrow_mult
-
-	if(metal_piercing)
-		dig_mult = 1
+	if((current_area.flags_area & AREA_NOBURROW) || SSmapping.level_trait(current_turf.z, ZTRAIT_DOWN))
+		to_chat(xenomorph, SPAN_XENODANGER("You scrape around, but it's impossible to dig here!"))
+		return
 
 	if(istype(current_turf, /turf/open/floor/almayer/research/containment) || istype(current_turf, /turf/closed/wall/almayer/research/containment))
 		to_chat(xenomorph, SPAN_XENOWARNING("We can't escape this cell!"))
@@ -95,6 +91,11 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	if(xenomorph.clone) //Prevents burrowing on stairs
 		to_chat(xenomorph, SPAN_XENOWARNING("We can't burrow here!"))
 		return
+
+	var/dig_mult = 1
+	if((current_area.flags_area & AREA_SLOW_BURROW) && !metal_piercing)
+		to_chat(xenomorph, SPAN_XENODANGER("You scrape around, but it's slow and difficult in this area!"))
+		dig_mult = metal_burrow_mult
 
 	to_chat(xenomorph, SPAN_XENOWARNING("We begin burrowing ourselves into the ground."))
 	if(!do_after(xenomorph, burrowing_timer * dig_mult, INTERRUPT_MOVED, BUSY_ICON_HOSTILE))
@@ -148,6 +149,10 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	if(owner.action_busy)
 		return
 
+	if(bumping_turf.turf_flags & TURF_HULL)
+		to_chat(xeno, SPAN_XENOWARNING("It's impossible to even make a dent to [bumping_turf]."))
+		return
+
 	// Get the direction you're digging into
 	var/mob_dir = get_dir(owner, bumping_turf)
 	var/dig_dir = owner.dir & mob_dir
@@ -159,9 +164,13 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	var/entrance_dir = dig_dir ^ mob_dir
 	var/turf/turf_beyond_wall = get_step(bumping_turf, dig_dir)
 
+	if(turf_beyond_wall.turf_flags & TURF_HULL)
+		to_chat(xeno, SPAN_XENOWARNING("It's impossible to even make a dent to [bumping_turf]."))
+		return
+
 	// Into space or double dipping walls
 	if (!turf_beyond_wall || turf_beyond_wall.density)
-		to_chat(owner, SPAN_XENONOTICE("This wall leads into another wall, you can't dig through"))
+		to_chat(owner, SPAN_XENONOTICE("This wall leads into another wall, you can't dig through!"))
 		return
 
 	if(entrance_dir)
@@ -176,6 +185,8 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	owner.balloon_alert(owner, "digging through")
 	if(!do_after(owner, wall_dig_timer, INTERRUPT_MOVED))
 		return
+	if(!HAS_TRAIT(owner, TRAIT_ABILITY_BURROWED))
+		return
 	owner.forceMove(turf_beyond_wall)
 
 /datum/action/xeno_action/activable/burrow/proc/handle_burrow_movement(mob/xeno, turf/walking_turf)
@@ -184,10 +195,17 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 
 	var/area/burrower_area = get_area(xenomorph)
 
-	if((burrower_area.flags_area & AREA_NOBURROW) || is_blocked_turf(walking_turf, TRUE))
+	if(burrower_area.flags_area & AREA_NOBURROW)
+		to_chat(xenomorph, SPAN_WARNING("You're forced out of the ground!"))
+		INVOKE_ASYNC(src, PROC_REF(burrow_off))
+		log_admin("[xenomorph] was forced out of burrowing!") // TM ONLY
+		return
+	else if((burrower_area.flags_area & AREA_SLOW_BURROW) || is_blocked_turf(walking_turf, TRUE))
 		if(!metal_piercing)
 			to_chat(xenomorph, SPAN_WARNING("It's hard to scrape around in this dense area."))
-			xenomorph.next_move_slowdown = xenomorph.next_move_slowdown + (SLOWDOWN_AMT_GREENFIRE)
+			xenomorph.next_move_slowdown = xenomorph.next_move_slowdown + (SLOWDOWN_AMT_BURROW_DENSE)
+	else
+		xenomorph.next_move_slowdown = xenomorph.next_move_slowdown + (SLOWDOWN_AMT_BURROW)
 
 	var/obj/effect/alien/weeds/nearby_weeds = locate() in walking_turf
 	// Shift weed tiles around to indicate the surfing
@@ -358,7 +376,7 @@ XENO_ABILITY_STATS(rupture, datum/action/xeno_action/onclick/rupture)
 	QDEL_IN(temp_spike, 0.5 SECONDS)
 
 	for(var/mob/living/creature in spiking_turf)
-		if(xenomorph.can_not_harm(creature))
+		if(xenomorph.can_not_harm(creature) || (creature.stat == DEAD))
 			continue
 		to_chat(creature, SPAN_DANGER("Spikes burrow from the ground, impaling you!"))
 		creature.emote(isxeno(creature) ? "roar" : "scream")

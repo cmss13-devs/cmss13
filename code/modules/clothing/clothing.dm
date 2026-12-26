@@ -47,6 +47,9 @@
 	/// icons specific to this clothing item as an accessory
 	var/list/accessory_icons = null
 
+/obj/item/clothing/proc/modify_bullet_damage(damage_result, obj/projectile/bullet, ammo_flags)
+		return damage_result
+
 /obj/item/clothing/get_examine_text(mob/user)
 	. = ..()
 	for(var/obj/item/clothing/accessory/attached in accessories)
@@ -57,6 +60,10 @@
 
 	if(flags_obj & OBJ_CAN_ACCESSORIZE)
 		.+= SPAN_ORANGE("This object can be converted into an accessory. Use it in-hand to convert it!")
+
+	var/obj/item/storage/internal/pockets = get_pockets()
+	if(pockets && (pockets.storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE))
+		. += SPAN_ORANGE("Ctrl + Click to swap storage drawing method.")
 
 /obj/item/clothing/unique_action(mob/user)
 	if(flags_obj & OBJ_IS_STYLISH)
@@ -189,12 +196,12 @@
 			to_chat(usr, "Attached to \the [src] are [english_list(ties)].")
 		return
 
-/obj/item/clothing/attack_hand(mob/user as mob)
+/obj/item/clothing/attack_hand(mob/user as mob, mods)
 	//only forward to the attached accessory if the clothing is equipped (not in a storage)
 	if(LAZYLEN(accessories) && loc == user)
 		var/delegated //So that accessories don't block attack_hands unless they actually did something. Specifically meant for armor vests with medals, but can't hurt in general.
 		for(var/obj/item/clothing/accessory/A in accessories)
-			if(A.attack_hand(user))
+			if(A.attack_hand(user, mods))
 				delegated = TRUE
 		if(delegated)
 			return
@@ -326,9 +333,17 @@
 	sprite_sheets = list(SPECIES_MONKEY = 'icons/mob/humans/species/monkeys/onmob/suit_monkey_0.dmi')
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/suits_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/suits_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/suits_righthand.dmi',
 	)
-	valid_accessory_slots = list(ACCESSORY_SLOT_MEDAL, ACCESSORY_SLOT_RANK, ACCESSORY_SLOT_DECOR, ACCESSORY_SLOT_PONCHO, ACCESSORY_SLOT_MASK, ACCESSORY_SLOT_ARMBAND, ACCESSORY_SLOT_ARMOR_A, ACCESSORY_SLOT_ARMOR_L, ACCESSORY_SLOT_ARMOR_S, ACCESSORY_SLOT_ARMOR_M, ACCESSORY_SLOT_UTILITY, ACCESSORY_SLOT_PATCH)
+	valid_accessory_slots = list(
+		ACCESSORY_SLOT_MEDAL,
+		ACCESSORY_SLOT_RANK, ACCESSORY_SLOT_DECOR,
+		ACCESSORY_SLOT_PONCHO, ACCESSORY_SLOT_MASK,
+		ACCESSORY_SLOT_ARMBAND, ACCESSORY_SLOT_ARMOR_A,
+		ACCESSORY_SLOT_ARMOR_L, ACCESSORY_SLOT_ARMOR_S,
+		ACCESSORY_SLOT_ARMOR_M, ACCESSORY_SLOT_UTILITY,
+		ACCESSORY_SLOT_PATCH,
+		)
 
 /obj/item/clothing/suit/update_clothing_icon()
 	if (ismob(src.loc))
@@ -501,7 +516,7 @@
 	blood_overlay_type = "feet"
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/boots_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/boots_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/boots_righthand.dmi',
 	)
 	/// The currently inserted item.
 	var/obj/item/stored_item
@@ -623,12 +638,16 @@
 	return null
 
 /obj/item/clothing/clicked(mob/user, list/mods)
-	if(mods[ALT_CLICK] && mods[LEFT_CLICK] && loc == user && !user.get_active_hand()) //To pass quick-draw attempts to storage. See storage.dm for explanation.
-		for(var/V in verbs)
-			if(V == /obj/item/clothing/suit/storage/verb/toggle_draw_mode) //So that alt-clicks are only intercepted for clothing items with internal storage and toggleable draw modes.
-				return
 
 	var/obj/item/storage/internal/pockets = get_pockets()
+
+	if(mods[ALT_CLICK] && mods[LEFT_CLICK] && loc == user && !user.get_active_hand() && (pockets.storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE)) //To pass quick-draw attempts to storage. See storage.dm for explanation.
+		//So that alt-clicks are only intercepted for clothing items with internal storage and toggleable draw modes.
+		return
+
+	if(pockets && loc == user && mods[CTRL_CLICK] && (pockets.storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE))
+		return
+
 	if(pockets && CAN_PICKUP(user, src) && ((mods[RIGHT_CLICK] && !mods[ALT_CLICK]) || (mods[MIDDLE_CLICK] && !mods[SHIFT_CLICK])))
 		pockets.open(user)
 		return TRUE

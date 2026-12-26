@@ -3,7 +3,7 @@
 	desc = "A tripod for an M707 anti-materiel rifle's spotting scope."
 	icon_state = "vulture_tripod_deployed"
 	icon = 'icons/obj/items/binoculars.dmi'
-	density = TRUE
+	density = FALSE
 	anchored = TRUE
 	unacidable = TRUE
 	/// Weakref to the associated rifle
@@ -51,7 +51,7 @@
 		. += SPAN_NOTICE("You can remove the scope from [src] with a <b>screwdriver</b>.")
 	else
 		. += SPAN_NOTICE("You can pick up [src] by <b>dragging it to your sprite</b>.")
-	. += SPAN_NOTICE("You can rotate [src] with <b>Alt-click</b>.")
+	. += SPAN_NOTICE("<b>Alt-click</b> to rotate [src].")
 
 /obj/structure/vulture_spotter_tripod/attackby(obj/item/thing, mob/user)
 	if(istype(thing, /obj/item/device/vulture_spotter_scope))
@@ -69,12 +69,15 @@
 		return
 	var/mob/living/carbon/human/user = usr //this is us
 
-	if(!HAS_TRAIT(user, TRAIT_VULTURE_USER) && !skillless)
-		to_chat(user, SPAN_WARNING("You don't know how to use this!"))
+	if(over_object != user || !Adjacent(user) || user.is_mob_incapacitated())
 		return
 
 	if(!scope_attached)
 		fold_up(user)
+		return
+
+	if(!HAS_TRAIT(user, TRAIT_VULTURE_USER) && !skillless)
+		to_chat(user, SPAN_WARNING("You don't know how to use this!"))
 		return
 
 	try_scope(user)
@@ -161,6 +164,15 @@
 /// Handler for when the scope is being attached to the tripod
 /obj/structure/vulture_spotter_tripod/proc/on_scope_attach(mob/user, obj/item/device/vulture_spotter_scope/scope)
 	if(scope_attached)
+		return
+
+	if(istype(scope, /obj/item/device/vulture_spotter_scope/designator))
+		playsound(src, 'sound/effects/bladeinsert.ogg', 25, FALSE)
+		user.visible_message(SPAN_NOTICE("[user] attaches [scope] to [src]."), SPAN_NOTICE("You attach [scope] to [src]."))
+		var/obj/structure/vulture_spotter_tripod/tactical/designator = new(get_turf(src))
+		designator.setDir(user.dir)
+		qdel(scope)
+		qdel(src)
 		return
 
 	if(istype(scope, /obj/item/device/vulture_spotter_scope/skillless))

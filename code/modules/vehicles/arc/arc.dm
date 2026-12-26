@@ -28,6 +28,7 @@
 
 	required_skill = SKILL_VEHICLE_LARGE
 
+	uses_rubber_tires = TRUE
 	movement_sound = 'sound/vehicles/tank_driving.ogg'
 
 	luminosity = 7
@@ -80,6 +81,16 @@
 	. = ..()
 	RegisterSignal(src, COMSIG_ARC_ANTENNA_TOGGLED, PROC_REF(on_antenna_toggle))
 
+/obj/vehicle/multitile/arc/Destroy()
+	remove_xenos_on_sensors(minimap_added)
+	minimap_added = null
+	return ..()
+
+/obj/vehicle/multitile/arc/update_minimap_icon(modules_broken)
+	. = ..()
+	if(modules_broken)
+		remove_xenos_on_sensors(minimap_added)
+
 /obj/vehicle/multitile/arc/crew_mousedown(datum/source, atom/object, turf/location, control, params)
 	var/list/modifiers = params2list(params)
 	if(modifiers[SHIFT_CLICK] || modifiers[MIDDLE_CLICK] || modifiers[RIGHT_CLICK] || modifiers[BUTTON4] || modifiers[BUTTON5]) //don't step on examine, point, etc
@@ -105,43 +116,20 @@
 
 	if(antenna_deployed)
 		START_PROCESSING(SSslowobj, src)
-
 	else
 		STOP_PROCESSING(SSslowobj, src)
-
-/obj/vehicle/multitile/arc/proc/clear_tacmap()
-	for(var/datum/weakref/xeno as anything in minimap_added)
-		SSminimaps.remove_marker(xeno.resolve())
-		minimap_added.Remove(xeno)
+		remove_xenos_on_sensors(minimap_added)
 
 /obj/vehicle/multitile/arc/process()
-	var/turf/arc_turf = get_turf(src)
-	if((health <= 0) || !visible_in_tacmap || !is_ground_level(arc_turf.z))
+	if(health <= 0 || !visible_in_tacmap)
 		return
 
 	var/obj/item/hardpoint/support/arc_antenna/antenna = locate() in hardpoints
-	if(!antenna || (antenna.health <= 0))
-		clear_tacmap()
+	if(!antenna || antenna.health <= 0 || !antenna_deployed)
+		remove_xenos_on_sensors(minimap_added)
 		return
 
-	for(var/mob/living/carbon/xenomorph/current_xeno as anything in GLOB.living_xeno_list)
-		var/turf/xeno_turf = get_turf(current_xeno)
-		if(!is_ground_level(xeno_turf.z))
-			continue
-
-		var/datum/weakref/xeno_weakref = WEAKREF(current_xeno)
-
-		if(get_dist(src, current_xeno) <= sensor_radius)
-			if(xeno_weakref in minimap_added)
-				continue
-
-			SSminimaps.remove_marker(current_xeno)
-			current_xeno.add_minimap_marker(MINIMAP_FLAG_USCM|MINIMAP_FLAG_XENO)
-			minimap_added += xeno_weakref
-		else if(xeno_weakref in minimap_added)
-			SSminimaps.remove_marker(current_xeno)
-			current_xeno.add_minimap_marker()
-			minimap_added -= xeno_weakref
+	update_xenos_on_sensors_within(minimap_added, sensor_radius)
 
 /obj/vehicle/multitile/arc/relaymove(mob/user, direction)
 	if(antenna_deployed)
@@ -262,8 +250,17 @@
 	load_hardpoints(ARC)
 	handle_direction(ARC)
 	ARC.update_icon()
+	return ARC
 
 /obj/effect/vehicle_spawner/arc/load_hardpoints(obj/vehicle/multitile/arc/vehicle)
 	vehicle.add_hardpoint(new /obj/item/hardpoint/locomotion/arc_wheels)
 	vehicle.add_hardpoint(new /obj/item/hardpoint/primary/arc_sentry)
 	vehicle.add_hardpoint(new /obj/item/hardpoint/support/arc_antenna)
+
+/obj/effect/vehicle_spawner/arc/broken/spawn_vehicle()
+	var/obj/vehicle/multitile/arc/vehicle = ..()
+	load_damage(vehicle)
+	vehicle.update_icon()
+
+/obj/effect/vehicle_spawner/arc/broken/load_hardpoints(obj/vehicle/multitile/arc/vehicle)
+	return

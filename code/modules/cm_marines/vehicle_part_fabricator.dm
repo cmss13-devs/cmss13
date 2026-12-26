@@ -255,56 +255,142 @@
 
 /obj/structure/machinery/part_fabricator/dropship/ui_static_data(mob/user)
 	var/list/static_data = list()
-	static_data["Equipment"] = list()
-	var/is_ammo = 0
+	var/static/list/equipment_categories = list(
+		list("flag" = DROPSHIP_CATEGORY_WEAPON, "name" = "Weapon"),
+		list("flag" = DROPSHIP_CATEGORY_CREW_WEAPON, "name" = "Crew Weapon"),
+		list("flag" = DROPSHIP_CATEGORY_ELECTRONICS, "name" = "Electronics"),
+		list("flag" = DROPSHIP_CATEGORY_FUEL, "name" = "Fuel Equipment"),
+		list("flag" = DROPSHIP_CATEGORY_COMPUTER, "name" = "Computer"),
+	)
+	var/list/equipment_by_category = list("Uncategorized" = list())
+	for(var/list/category_data as anything in equipment_categories)
+		equipment_by_category[category_data["name"]] = list()
+
+	// Use the same exact equipment type match as loading with a powerloader.
+	var/list/ammo_families_by_equipment = list()
+	for(var/obj/structure/ship_ammo/ammo_type as anything in typesof(/obj/structure/ship_ammo))
+		var/equipment_type = initial(ammo_type.equipment_type)
+		var/ammo_family = initial(ammo_type.fabricator_ammo_family)
+		if(!equipment_type || !ammo_family || !initial(ammo_type.point_cost))
+			continue
+		if(!ammo_families_by_equipment[equipment_type])
+			ammo_families_by_equipment[equipment_type] = list()
+		ammo_families_by_equipment[equipment_type] |= ammo_family
+
+	var/is_ammo = FALSE
 	var/index = 1
 	for(var/build_type in typesof(/obj/structure/dropship_equipment))
 		var/obj/structure/dropship_equipment/dropship_equipment_data = build_type
-		if(dropship_equipment_data.faction_exclusive)
-			if(faction != dropship_equipment_data.faction_exclusive)
+		if(initial(dropship_equipment_data.faction_exclusive))
+			if(faction != initial(dropship_equipment_data.faction_exclusive))
 				continue
 
-		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/disable_combat_cas) && dropship_equipment_data.combat_equipment)
-			index +=  1
+		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/disable_combat_cas) && initial(dropship_equipment_data.combat_equipment))
+			index += 1
 			continue
 		var/build_name = initial(dropship_equipment_data.name)
-		var/build_description = initial(dropship_equipment_data.desc)
 		var/build_cost = initial(dropship_equipment_data.point_cost)
 		if(build_cost)
-			static_data["Equipment"] += list(list(
+			var/list/mounts = list()
+			var/list/details = list("Shorthand" = initial(dropship_equipment_data.shorthand) || "None")
+			if(ispath(build_type, /obj/structure/dropship_equipment/weapon))
+				var/obj/structure/dropship_equipment/weapon/weapon_type = build_type
+				details["Firing delay"] = "[initial(weapon_type.firing_delay) * 0.1] s"
+			var/equipment_data = list(
 				"name" = capitalize_first_letters(build_name),
-				"desc" = build_description,
+				"summary" = initial(dropship_equipment_data.fabricator_summary),
+				"details" = details,
 				"cost" = build_cost,
 				"index" = index,
-				"is_ammo" = is_ammo
-			))
+				"is_ammo" = is_ammo,
+			)
+
+			var/equipment_category_flags = initial(dropship_equipment_data.compatible_category_flags)
+			for(var/list/category_data as anything in equipment_categories)
+				if(!(equipment_category_flags & category_data["flag"]))
+					continue
+				var/mount = category_data["name"]
+				mounts += mount
+				equipment_by_category[mount] += list(equipment_data)
+			if(!length(mounts))
+				equipment_by_category["Uncategorized"] += list(equipment_data)
+			details["Installation mount"] = length(mounts) ? jointext(mounts, " / ") : "Not specified"
+			if(initial(dropship_equipment_data.uses_ammo))
+				var/list/accepted_families = ammo_families_by_equipment[build_type]
+				details["Accepted ammo"] = length(accepted_families) ? jointext(accepted_families, "; ") : "None listed"
 		index += 1
 
-	static_data["Ammo"] = list()
-	is_ammo = 1
+	static_data["Equipment"] = list()
+	for(var/equipment_category in equipment_by_category)
+		if(length(equipment_by_category[equipment_category]))
+			static_data["Equipment"][equipment_category] = equipment_by_category[equipment_category]
+
+	var/list/ammo_by_category = list("Uncategorized" = list())
+
+	is_ammo = TRUE
 	index = 1
 	for(var/build_type in typesof(/obj/structure/ship_ammo))
 		var/obj/structure/ship_ammo/ship_ammo_data = build_type
-		if(ship_ammo_data.faction_exclusive)
-			if(faction != ship_ammo_data.faction_exclusive)
+		if(initial(ship_ammo_data.faction_exclusive))
+			if(faction != initial(ship_ammo_data.faction_exclusive))
 				continue
-		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/disable_combat_cas) && ship_ammo_data.combat_equipment)
-			index = index + 1
+		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/disable_combat_cas) && initial(ship_ammo_data.combat_equipment))
+			index += 1
 			continue
 		var/build_name = initial(ship_ammo_data.name)
-		var/build_description = initial(ship_ammo_data.desc)
 		var/build_cost = initial(ship_ammo_data.point_cost)
 		if(build_cost)
-			static_data["Ammo"] += list(list(
+			var/ammo_data = list(
 				"name" = capitalize_first_letters(build_name),
-				"desc" = build_description,
+				"summary" = initial(ship_ammo_data.fabricator_summary),
+				"details" = get_dropship_ammo_details(ship_ammo_data),
 				"cost" = build_cost,
 				"index" = index,
-				"is_ammo" = is_ammo
-			))
+				"is_ammo" = is_ammo,
+			)
+
+			var/category = initial(ship_ammo_data.fabricator_category)
+			if(!ammo_by_category[category])
+				ammo_by_category[category] = list()
+			ammo_by_category[category] += list(ammo_data)
+
 		index += 1
 
+	static_data["Ammo"] = list()
+	for(var/ammo_category in ammo_by_category)
+		if(length(ammo_by_category[ammo_category]))
+			static_data["Ammo"][ammo_category] = ammo_by_category[ammo_category]
+
 	return static_data
+
+/// Returns the stock ammo's tooltip stats without instantiating the payload.
+/obj/structure/machinery/part_fabricator/dropship/proc/get_dropship_ammo_details(obj/structure/ship_ammo/ammo_type)
+	var/list/damage = list()
+	if(ispath(ammo_type, /obj/structure/ship_ammo/rocket/thermobaric))
+		var/obj/structure/ship_ammo/rocket/thermobaric/thermobaric_type = ammo_type
+		damage += "[initial(thermobaric_type.initial_blast_power)] + [initial(thermobaric_type.secondary_blast_power)] blast power (two stages)"
+	var/blast_power = min(initial(ammo_type.explosion_damage), EXPLOSION_MAX_POWER)
+	if(blast_power)
+		damage += "[blast_power] blast power"
+	var/impact_damage = initial(ammo_type.directhit_damage)
+	if(impact_damage)
+		damage += "[impact_damage] brute per impact"
+	var/burn = initial(ammo_type.incendiary_intensity)
+	if(burn)
+		damage += "[burn] burn over time"
+
+	var/capacity = initial(ammo_type.max_ammo_count)
+	var/ammo_name = initial(ammo_type.ammo_name)
+	var/accuracy = initial(ammo_type.accuracy_range)
+	var/travel_time = initial(ammo_type.travelling_time)
+	var/is_sentry = ispath(ammo_type, /obj/structure/ship_ammo/sentry)
+	return list(
+		"Damage" = length(damage) ? jointext(damage, "; ") : (is_sentry ? "Deploys a sentry" : "None"),
+		"Travel time" = is_sentry ? "Drop pod delivery" : "[travel_time * 0.1] s",
+		"Capacity" = "[capacity] [ammo_name][capacity == 1 ? "" : "s"]",
+		"IR laser guided" = initial(ammo_type.laser_guided) ? "Yes" : "No",
+		"Accuracy" = accuracy ? "Within [accuracy] tile[accuracy == 1 ? "" : "s"] of the signal" : "Pinpoint",
+	)
 
 /obj/structure/machinery/part_fabricator/dropship/attackby(obj/item/I, mob/user)
 	if(istype(I, /obj/item/powerloader_clamp))
@@ -353,7 +439,7 @@
 	qdel(powerloader_clamp_used.loaded)
 	powerloader_clamp_used.loaded = null
 	to_chat(user, SPAN_NOTICE("You recycle \the [thing_to_recycle] into [src], and get back [floor(recycle_points * 0.8)] points."))
-	msg_admin_niche("[key_name(user)] recycled a [thing_to_recycle] into \the [src] for [floor(recycle_points * 0.8)] points.")
+	msg_admin_niche("[key_name(user)] recycled \a [thing_to_recycle] into \the [src] for [floor(recycle_points * 0.8)] points.")
 	add_to_point_store(floor(recycle_points * 0.8))
 	playsound(loc, 'sound/machines/fax.ogg', 40, 1)
 	powerloader_clamp_used.update_icon()

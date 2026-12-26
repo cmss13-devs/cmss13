@@ -27,6 +27,8 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 	var/required_ready_players = null
 	/// The number of players required to start this gamemode when secret
 	var/required_players_secret = 0
+	/// The number of players before this gamemode is not available for voting
+	var/max_players = 0
 	var/ert_disabled = 0
 	var/force_end_at = 0
 	var/xeno_evo_speed = 0 // if not 0 - gives xeno an evo boost/nerf
@@ -62,6 +64,7 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 	if(bypass_checks)
 		return TRUE
 	var/players = 0
+
 	for(var/mob/new_player/player in GLOB.new_player_list)
 		if(player.client && player.ready)
 			players++
@@ -88,6 +91,10 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 	initialize_gamemode_modifiers()
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_MODE_PRESETUP)
 	return 1
+
+/// Whether drones still have their expanded T2 evo
+/datum/game_mode/proc/allow_early_drone_evolution()
+	return !SSobjectives.first_drop_complete
 
 ///Triggered partway through the first drop, based on DROPSHIP_DROP_MSG_DELAY. Marines are underway but haven't yet landed.
 /datum/game_mode/proc/ds_first_drop(obj/docking_port/mobile/marine_dropship)
@@ -291,6 +298,7 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 		tower.spawn_tower()
 	QDEL_LIST(GLOB.comm_tower_landmarks_net_one)
 	QDEL_LIST(GLOB.comm_tower_landmarks_net_two)
+	QDEL_LIST(GLOB.comm_tower_landmarks_survivor)
 
 /datum/game_mode/proc/send_end_round_music(musical_track)
 	if(!musical_track)
@@ -315,6 +323,9 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 
 	QDEL_LIST(GLOB.sensor_tower_landmarks)
 	QDEL_LIST(GLOB.small_sensor_tower_landmarks)
+
+/datum/game_mode/proc/on_queen_spawn(hivenumber)
+	return
 
 //////////////////////////
 //Reports player logouts//

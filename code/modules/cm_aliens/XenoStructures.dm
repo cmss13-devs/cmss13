@@ -449,13 +449,8 @@
 	addtimer(CALLBACK(src, PROC_REF(finish_open)), 3 DECISECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 
 /obj/structure/mineral_door/resin/finish_open()
-	if(!loc || QDELETED(src))
+	if(!..())
 		return
-	density = FALSE
-	opacity = FALSE
-	open = TRUE
-	update_icon()
-	isSwitchingStates = FALSE
 	layer = DOOR_OPEN_LAYER
 	addtimer(CALLBACK(src, PROC_REF(close)), close_delay, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 

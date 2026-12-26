@@ -44,23 +44,22 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 
 	return INITIALIZE_HINT_LATELOAD
 
-/turf/open_space/Enter(atom/movable/mover, atom/old_loc)
-	. = ..()
+/turf/open_space/check_movement_entry(atom/movable/mover, atom/old_loc, entry_flags, list/blockers)
+	if(!..())
+		return FALSE
+	if(!isliving(mover) || mover.can_traverse_open_space(src))
+		return TRUE
 
-	if(!isliving(mover))
-		return
-
-	if(. && mover.move_intentionally)
+	if(mover.move_intentionally)
 		var/mob/living/climber = mover
-		if(climber.a_intent == INTENT_HARM)
-			. = TRUE
-		else
-			. = FALSE
+		if(climber.a_intent != INTENT_HARM)
 			climb_down(climber)
+			return FALSE
 
-	if(. && !HAS_TRAIT(mover, TRAIT_LAUNCHED) && check_blocked())
+	if(!HAS_TRAIT(mover, TRAIT_LAUNCHED) && check_blocked())
 		to_chat(mover, SPAN_WARNING("It would be too dangerous to go that way."))
-		. = FALSE
+		return FALSE
+	return TRUE
 
 
 /turf/open_space/Entered(atom/movable/entered_movable, atom/old_loc)
@@ -146,7 +145,8 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 	below.on_climb_down(user)
 
 /turf/open_space/proc/check_fall(atom/movable/movable, kill_if_blocked=TRUE)
-	if(movable.flags_atom & NO_ZFALL)
+	SHOULD_CALL_PARENT(TRUE)
+	if((movable.flags_atom & NO_ZFALL) || movable.can_traverse_open_space(src))
 		return
 
 	if(SSticker.current_state < GAME_STATE_PLAYING)
@@ -164,6 +164,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 	if(!below)
 		return
 
+	SEND_SIGNAL(movable, COMSIG_MOVABLE_Z_FALL, below, height)
 	movable.forceMove(below)
 	movable.onZImpact(below, height)
 
@@ -171,7 +172,11 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 		var/mob/living/living_mob = movable
 		living_mob.death(create_cause_data("falling from a high place"))
 
-/turf/open_space/dropship_ramp/Enter(atom/movable/mover, atom/old_loc)
+/// Whether they can cross open space turf without falling
+/atom/movable/proc/can_traverse_open_space(turf/open_space/space)
+	return FALSE
+
+/turf/open_space/dropship_ramp/check_movement_entry(atom/movable/mover, atom/old_loc, entry_flags, list/blockers)
 	if(istype(mover, /obj/vehicle))
 		return FALSE
 	return ..()

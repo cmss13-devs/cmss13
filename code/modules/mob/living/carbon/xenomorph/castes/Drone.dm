@@ -1,5 +1,6 @@
 /datum/caste_datum/drone
 	caste_type = XENO_CASTE_DRONE
+	can_crawl_on_walk = TRUE
 	playstyle = "Spread weeds and shape resin to extend the hive. Transfer plasma to sisters who need it and use pheromones to support them while they work or fight."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,

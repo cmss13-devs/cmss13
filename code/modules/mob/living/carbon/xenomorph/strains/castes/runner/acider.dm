@@ -221,15 +221,7 @@
 	if(!drool_overlay_active)
 		return
 
-	if(bound_runner.stat == DEAD)
-		drool_applied_icon.icon_state = "Acider Runner Dead"
-	else if(bound_runner.body_position == LYING_DOWN)
-		if(!HAS_TRAIT(bound_runner, TRAIT_INCAPACITATED) && !HAS_TRAIT(bound_runner, TRAIT_FLOORED))
-			drool_applied_icon.icon_state = "Acider Runner Sleeping"
-		else
-			drool_applied_icon.icon_state = "Acider Runner Knocked Down"
-	else
-		drool_applied_icon.icon_state = "Acider Runner Walking"
+	drool_applied_icon.icon_state = bound_runner.strain_overlay_state("Acider Runner", crawling_state = "acider_drool_crawling")
 
 	bound_runner.overlays += drool_applied_icon
 
@@ -241,7 +233,6 @@
 		return
 
 	bound_runner.overlays -= acid_overlays_icon
-	acid_overlays_icon.overlays.Cut()
 
 	if(!acid_amount)
 		return
@@ -255,14 +246,10 @@
 	else if(acid_amount > resource_capacity * 0.2)
 		perc_index = 1
 
-	if(perc_index && bound_runner.stat != DEAD)
-		if(bound_runner.body_position == LYING_DOWN)
-			if(!HAS_TRAIT(bound_runner, TRAIT_INCAPACITATED) && !HAS_TRAIT(bound_runner, TRAIT_FLOORED))
-				acid_overlays_icon.overlays += icon('icons/mob/xenos/castes/tier_1/runner_strain_overlays.dmi', "acidsac_[perc_index] Sleeping")
-			else
-				acid_overlays_icon.overlays += icon('icons/mob/xenos/castes/tier_1/runner_strain_overlays.dmi', "acidsac_[perc_index] Knocked Down")
-		else
-			acid_overlays_icon.overlays += icon('icons/mob/xenos/castes/tier_1/runner_strain_overlays.dmi', "acidsac_[perc_index]")
+	if(!perc_index || bound_runner.stat == DEAD)
+		return
+
+	acid_overlays_icon.icon_state = bound_runner.strain_overlay_state("acidsac_[perc_index]", standing_state = "acidsac_[perc_index]")
 
 	bound_runner.overlays += acid_overlays_icon
 

@@ -342,14 +342,29 @@
 // Handles whether an atom is able to enter the src turf
 /turf/Enter(atom/movable/mover, atom/oldloc)
 	if(QDELETED(mover))
-		return FALSE // Prevent anything deleted from moving to limit side effects
+		return FALSE
 	if(!isturf(oldloc))
 		return FALSE
 
-	var/override = SEND_SIGNAL(mover, COMSIG_MOVABLE_TURF_ENTER, src)
-	override |= SEND_SIGNAL(src, COMSIG_TURF_ENTER, mover)
-	if(override)
-		return override & COMPONENT_TURF_ALLOW_MOVEMENT
+	var/entry_flags = SEND_SIGNAL(mover, COMSIG_MOVABLE_TURF_ENTER, src)
+	entry_flags |= SEND_SIGNAL(src, COMSIG_TURF_ENTER, mover)
+	if(!(entry_flags & COMPONENT_TURF_DEFER_MOB_COLLISIONS))
+		return check_movement_entry(mover, oldloc, entry_flags)
+
+	var/list/blockers = list()
+	if(!check_movement_entry(mover, oldloc, entry_flags, blockers))
+		return FALSE
+	if(length(blockers))
+		return mover.resolve_mob_collisions(blockers, get_dir(oldloc, src))
+	return TRUE
+
+/atom/movable/proc/resolve_mob_collisions(list/blockers, direction)
+	return FALSE
+
+/turf/proc/check_movement_entry(atom/movable/mover, atom/oldloc, entry_flags, list/blockers)
+	SHOULD_CALL_PARENT(TRUE)
+	if(entry_flags & (COMPONENT_TURF_ALLOW_MOVEMENT | COMPONENT_TURF_DENY_MOVEMENT))
+		return entry_flags & COMPONENT_TURF_ALLOW_MOVEMENT
 
 	if(isobserver(mover) || istype(mover, /obj/projectile))
 		return TRUE
@@ -423,7 +438,13 @@
 	for(var/atom/movable/obstacle as anything in src) //Then, check atoms in the target turf
 		if (!obstacle.can_block_movement)
 			continue
-		blocking_dir |= obstacle.BlockedPassDirs(mover, fdir)
+		var/blocked_dirs = obstacle.BlockedPassDirs(mover, fdir)
+		if(!blocked_dirs)
+			continue
+		if(blockers && isliving(obstacle))
+			blockers += obstacle
+			continue
+		blocking_dir |= blocked_dirs
 		if ((!fd1 || blocking_dir & fd1) && (!fd2 || blocking_dir & fd2))
 			if(!mover.Collide(obstacle))
 				return FALSE
@@ -994,20 +1015,10 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	if(isxeno(victim))
 		var/mob/living/carbon/xenomorph/xeno_victim = victim
 		if(stun_modifier > 0)
-			if(xeno_victim.mob_size >= MOB_SIZE_BIG)
-				xeno_victim.KnockDown(height * 1.5 * stun_modifier)
-				xeno_victim.Stun(height * 1.5 * stun_modifier)
-				xeno_victim.Slow(height * 3.5 * stun_modifier)
-				xeno_victim.Daze(height * 2.5 * stun_modifier)
-			else
-				xeno_victim.KnockDown(height * 0.5 * stun_modifier)
-				xeno_victim.Stun(height * 0.5 * stun_modifier)
-				xeno_victim.Superslow(height * 1 * stun_modifier)
-				xeno_victim.Slow(height * 2 * stun_modifier)
-				xeno_victim.Daze(height * 1.5 * stun_modifier)
+			xeno_victim.apply_fall_effects(height, stun_modifier)
 
 	if(damage_modifier > 0.5)
-		playsound(loc, "slam", 50, 1)
+		playsound(src, "slam", 50, 1)
 
 /// Validate that a type of object can be deployed on this turf
 /turf/proc/validate_deployment(deployment_type)

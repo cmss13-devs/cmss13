@@ -445,6 +445,14 @@
 	. = ..()
 	take_damage(20 * WEED_XENO_DAMAGEMULT)
 
+/// Click dragging onto weeds interacts with what's under it
+/obj/effect/alien/weeds/MouseDrop_T(atom/dropped, mob/user)
+	if(dropped == user && isxeno(user) && istype(loc, /turf/closed/wall)) // Preserve acid hole priority on walls.
+		return loc.MouseDrop_T(dropped, user)
+	if(try_wall_cling_drop(dropped, user))
+		return
+	return ..()
+
 /obj/effect/alien/weeds/weedwall
 	layer = RESIN_STRUCTURE_LAYER
 	plane = GAME_PLANE
@@ -462,7 +470,7 @@
 /obj/effect/alien/weeds/weedwall/MouseDrop_T(mob/current_mob, mob/user)
 	. = ..()
 
-	if(!ismob(current_mob))
+	if(!ismob(current_mob) || current_mob == user)
 		return
 
 	if(isxeno(user) && istype(user.get_active_hand(), /obj/item/grab))

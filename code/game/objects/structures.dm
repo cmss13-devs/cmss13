@@ -78,6 +78,8 @@
 	do_climb(usr)
 
 /obj/structure/MouseDrop_T(mob/target, mob/user)
+	if(try_wall_cling_drop(target, user))
+		return
 	. = ..()
 	var/mob/living/H = user
 	if(!istype(H) || target != user) //No making other people climb onto tables.
@@ -86,7 +88,7 @@
 	do_climb(target)
 
 /obj/structure/proc/can_climb(mob/living/user)
-	if(!climbable || !can_touch(user))
+	if(!climbable || !can_touch(user) || !(user.mobility_flags & MOBILITY_MOVE))
 		return FALSE
 
 	var/turf/T = get_turf(src)

@@ -5,6 +5,10 @@
 
 /// From /mob/living/rejuvenate
 #define COMSIG_LIVING_REJUVENATED "living_rejuvenated"
+/// Before a knockback applies its effects or moves the target.
+#define COMSIG_AMMO_KNOCKBACK_TARGET "ammo_knockback_target"
+/// From /mob/living/onZImpact after landing effects (turf/impact_turf, height).
+#define COMSIG_LIVING_Z_IMPACT "living_z_impact"
 /// From /mob/living/proc/IgniteMob
 #define COMSIG_LIVING_PREIGNITION "living_preignition"
 	#define COMPONENT_CANCEL_IGNITION (1<<0)

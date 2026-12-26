@@ -35,7 +35,7 @@
 	if (PF)
 		PF.flags_can_pass_all = (PASS_OVER^PASS_OVER_FIRE)|PASS_CRUSHER_CHARGE
 
-/obj/structure/machinery/door/poddoor/railing/open(forced = FALSE)
+/obj/structure/machinery/door/poddoor/railing/open(forced = FALSE, manual = FALSE)
 	if(operating && !forced) //doors can still open when emag-disabled
 		return FALSE
 	if(!loc)

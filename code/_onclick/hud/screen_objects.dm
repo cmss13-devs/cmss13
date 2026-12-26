@@ -371,6 +371,28 @@
 	name = "run/walk toggle"
 	icon = 'icons/mob/hud/human_midnight.dmi'
 	icon_state = "running"
+	maptext_x = 4
+	maptext_y = 4
+
+/atom/movable/screen/mov_intent/Destroy()
+	STOP_PROCESSING(SSfasteffects, src)
+	return ..()
+
+/atom/movable/screen/mov_intent/proc/show_cooldown()
+	if(update_cooldown_visual() != PROCESS_KILL)
+		START_PROCESSING(SSfasteffects, src)
+
+/atom/movable/screen/mov_intent/process(delta_time)
+	return update_cooldown_visual()
+
+/// Read the actual Hunt/Stalk cooldown
+/atom/movable/screen/mov_intent/proc/update_cooldown_visual()
+	var/mob/living/carbon/xenomorph/xeno = hud?.mymob
+	var/remaining = istype(xeno) ? COOLDOWN_TIMELEFT(xeno, movement_intent_cooldown) : 0
+	if(!remaining)
+		maptext = null
+		return PROCESS_KILL
+	maptext = XENO_COOLDOWN_TEXT(remaining)
 
 /atom/movable/screen/mov_intent/clicked(mob/living/user)
 	. = ..()
@@ -404,10 +426,24 @@
 			icon_state = "running"
 
 /mob/living/carbon/xenomorph/toggle_mov_intent()
-	. = ..()
-	if(.)
-		update_icons()
-		return TRUE
+	var/remaining = COOLDOWN_TIMELEFT(src, movement_intent_cooldown)
+	if(remaining > 0)
+		if(queued_movement_toggle == TIMER_ID_NULL)
+			queued_movement_toggle = addtimer(CALLBACK(src, PROC_REF(apply_queued_movement_toggle)), remaining, TIMER_STOPPABLE)
+			var/next_mode = m_intent == MOVE_INTENT_WALK ? "Hunt" : "Stalk"
+			to_chat(src, SPAN_XENONOTICE("We've queued a switch to [next_mode] in [DisplayTimeText(ceil(remaining))]."))
+		return FALSE
+	if(!..())
+		return FALSE
+	COOLDOWN_START(src, movement_intent_cooldown, 1 SECONDS)
+	hud_used?.move_intent?.show_cooldown()
+	update_icons()
+	return TRUE
+
+/mob/living/carbon/xenomorph/proc/apply_queued_movement_toggle()
+	queued_movement_toggle = TIMER_ID_NULL
+	if(stat == CONSCIOUS)
+		toggle_mov_intent()
 
 /atom/movable/screen/act_intent
 	name = "intent"

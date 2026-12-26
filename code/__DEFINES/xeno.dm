@@ -61,6 +61,8 @@
 #define XENO_TAIL_STAB 8 //macro for tail stabs
 #define XENO_BECOME_SEETHROUGH 9 // macro to become seethrough, only used by queen as of implementation
 
+#define XENO_COOLDOWN_TEXT(time_left) SMALL_FONTS_COLOR(7, round((time_left) * 0.1, 0.1), "#fffb00")
+
 
 #define NO_ACTION_CHARGES -1 // This ability does not have a limit to how many times it can be used
 
@@ -150,6 +152,7 @@
 // Stopgap usage only. Use to unilaterally buff every Xenomorph.
 // WARNING: These can fuck the entire game
 #define XENO_UNIVERSAL_HPMULT 1 // Use to unilaterally buff every caste's total HP.
+#define XENO_DOWNWARD_STUN_MULTIPLIER 1.25 // Use to unilaterally buff the stun duration when stunning targets on a lower z level
 #define XENO_UNIVERSAL_PLASMAMULT 1 // Use to unilaterally buff every caste's total PLASMA.
 #define XENO_UNIVERSAL_DAMAGEMULT 1 // Use to unilaterally buff every caste's DAMAGE.
 #define XENO_UNIVERSAL_VEHICLE_DAMAGEMULT 1.5 // Used to unilaterally buff every caste's DAMAGE against vehicles.
@@ -347,6 +350,11 @@
 #define XENO_EVASION_HIGH 20
 
 // Speeds
+#define XENO_WALK_SPEED_FACTOR 0.5
+#define XENO_WALL_CLING_POUNCE_STUN_DURATION (2.5 SECONDS)
+#define XENO_WALL_CLING_POUNCE_SHORT_STUN_DURATION (1.5 SECONDS)
+#define XENO_WALL_CLING_POUNCE_ROOT_DURATION (1 SECONDS)
+#define XENO_WALL_CLING_POUNCE_DAMAGE 10
 #define XENO_SPEED_QUEEN 0.6
 #define XENO_SPEED_TIER_1 0.4
 #define XENO_SPEED_TIER_2 0.2

@@ -1,5 +1,6 @@
 /datum/caste_datum/lurker
 	caste_type = XENO_CASTE_LURKER
+	can_crawl_on_walk = TRUE
 	playstyle = "Approach under cloak. A cloaked Pounce knocks prey down, and Crippling Strike strengthens your next slash and slows the target. Slashing breaks stealth."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,

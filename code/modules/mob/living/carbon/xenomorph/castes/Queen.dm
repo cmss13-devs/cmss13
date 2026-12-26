@@ -38,6 +38,7 @@
 		/datum/action/xeno_action/onclick/autoweeding_toggle,
 	)
 	tier = 0
+	bodyblock_pusher = TRUE
 
 	melee_damage_lower = XENO_DAMAGE_TIER_4
 	melee_damage_upper = XENO_DAMAGE_TIER_6

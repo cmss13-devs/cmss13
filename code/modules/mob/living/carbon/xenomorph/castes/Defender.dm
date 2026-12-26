@@ -212,7 +212,7 @@
 	if(!isxeno_human(target_atom) || fendy.can_not_harm(target_atom))
 		return
 
-	XENO_ACTION_CHECK_USE_PLASMA(fendy)
+	XENO_ACTION_CHECK(fendy)
 
 	if(HAS_TRAIT(fendy, TRAIT_ABILITY_FORTIFY) && !usable_while_fortified)
 		to_chat(fendy, SPAN_XENOWARNING("We cannot use headbutt while fortified."))
@@ -228,18 +228,19 @@
 	var/fortify = HAS_TRAIT(fendy, TRAIT_ABILITY_FORTIFY)
 	var/crest_defense = HAS_TRAIT(fendy, TRAIT_ABILITY_CREST)
 
-	var/distance = get_dist(fendy, carbone)
-
 	var/max_distance = 3 - (crest_defense ? 2 : 0)
-
+	var/list/turf/route = descending_launch_route(carbone, max_distance, stop_short = TRUE)
+	if(isnull(route) || (length(route) && crest_defense))
+		return
+	var/distance = length(route) ? length(route) : get_dist(fendy, carbone)
 	if(distance > max_distance)
 		return
 
 	if(!check_and_use_plasma_owner())
 		return
 
-	if(!crest_defense && distance > 1)
-		launch_with_dash_smoke(get_step_towards(carbone, fendy), 3, SPEED_SLOW, fendy, tracking = TRUE)
+	if(!crest_defense && (length(route) || distance > 1))
+		launch_beside_target(carbone, max_distance, SPEED_SLOW, route)
 		if(!fendy.Adjacent(carbone))
 			return
 

@@ -80,13 +80,16 @@
 	addtimer(CALLBACK(src, PROC_REF(finish_open)), 1 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 
 /obj/structure/mineral_door/proc/finish_open()
-	if(!loc)
-		return
+	SHOULD_CALL_PARENT(TRUE)
+	if(!loc || QDELETED(src))
+		return FALSE
 	density = FALSE
 	opacity = FALSE
 	open = TRUE
 	update_icon()
 	isSwitchingStates = FALSE
+	SEND_SIGNAL(src, COMSIG_DOOR_OPEN)
+	return TRUE
 
 /obj/structure/mineral_door/proc/close()
 	isSwitchingStates = TRUE
@@ -233,15 +236,6 @@
 	playsound(loc, 'sound/effects/doorcreaky.ogg', 25, 1)
 	flick("[mineralType]opening",src)
 	addtimer(CALLBACK(src, PROC_REF(finish_open)), 1 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
-
-/obj/structure/mineral_door/wood/finish_open()
-	if(!loc)
-		return
-	density = FALSE
-	opacity = FALSE
-	open = TRUE
-	update_icon()
-	isSwitchingStates = FALSE
 
 /obj/structure/mineral_door/wood/close()
 	isSwitchingStates = TRUE

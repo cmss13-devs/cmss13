@@ -506,12 +506,21 @@
 	RegisterSignal(src, COMSIG_ATTEMPT_MOB_PULL, PROC_REF(haul_grab_attempt))
 	RegisterSignal(src, COMSIG_LIVING_PREIGNITION, PROC_REF(haul_fire_shield))
 	RegisterSignal(src, list(COMSIG_LIVING_FLAMER_CROSSED, COMSIG_LIVING_FLAMER_FLAMED), PROC_REF(haul_fire_shield_callback))
-	layer = LYING_BETWEEN_MOB_LAYER
+	update_haul_layer()
 	add_filter("hauled_shadow", 1, color_matrix_filter(rgb(95, 95, 95)))
 	pixel_y = -7
 	next_haul_resist = 0
 
 	SEND_SIGNAL(src, COMSIG_HUMAN_HAULED, xeno)
+
+/// Keep hauled humans beneath their carrier, including while it is hiding.
+/mob/living/carbon/human/proc/update_haul_layer()
+	layer = min(LYING_BETWEEN_MOB_LAYER, hauling_xeno.layer - 0.01)
+
+/mob/living/carbon/human/can_traverse_open_space(turf/open_space/space)
+	if(HAS_TRAIT(src, TRAIT_HAULED) && hauling_xeno?.loc == space && hauling_xeno.hauled_mob?.resolve() == src)
+		return hauling_xeno.can_traverse_open_space(space)
+	return ..()
 
 /mob/living/carbon/human/proc/release_haul_death()
 	SIGNAL_HANDLER
@@ -536,10 +545,15 @@
 	pixel_y = 0
 	UnregisterSignal(src, list(COMSIG_ATTEMPT_MOB_PULL, COMSIG_LIVING_PREIGNITION, COMSIG_LIVING_FLAMER_CROSSED, COMSIG_LIVING_FLAMER_FLAMED))
 	UnregisterSignal(hauling_xeno, COMSIG_MOB_DEATH)
+	hauling_xeno.UnregisterSignal(src, COMSIG_MOB_DEATH)
 	hauling_xeno = null
 	layer = MOB_LAYER
 	remove_filter("hauled_shadow")
 	forceMove(location)
+	if(istype(loc, /turf/open_space))
+		var/turf/open_space/space = loc
+		space.check_fall(src)
+		location = get_turf(src)
 	for(var/obj/object in location)
 		if(istype(object, /obj/effect/alien/resin/trap) || istype(object, /obj/effect/alien/egg) || istype(object, /obj/effect/alien/resin/special/eggmorph))
 			object.HasProximity(src)

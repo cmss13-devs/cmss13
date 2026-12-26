@@ -11,7 +11,7 @@
 	pixel_x = -5
 	},
 /obj/item/device/defibrillator,
-/turf/open/shuttle/vehicle/dark_sterile_green_11,
+/turf/open/shuttle/vehicle/dark_sterile/green_11,
 /area/interior/vehicle/apc/med)
 "c" = (
 /obj/effect/decal/medical_decals/permanent{
@@ -22,7 +22,7 @@
 /obj/effect/decal/medical_decals/permanent{
 	icon_state = "triagedecalbottom"
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_5,
+/turf/open/shuttle/vehicle/dark_sterile/green_5,
 /area/interior/vehicle/apc/med)
 "d" = (
 /obj/effect/decal/medical_decals/permanent{
@@ -31,7 +31,7 @@
 /obj/effect/decal/medical_decals/permanent{
 	icon_state = "triagedecaltopright"
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_14,
+/turf/open/shuttle/vehicle/dark_sterile/green_14,
 /area/interior/vehicle/apc/med)
 "e" = (
 /obj/structure/interior_wall/apc{
@@ -94,7 +94,7 @@
 	icon_state = "triagedecaltop";
 	pixel_y = -2
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_7,
+/turf/open/shuttle/vehicle/dark_sterile/green_7,
 /area/interior/vehicle/apc/med)
 "n" = (
 /obj/structure/interior_wall/apc{
@@ -166,7 +166,7 @@
 	dir = 4;
 	icon_state = "triagedecaldir"
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_8,
+/turf/open/shuttle/vehicle/dark_sterile/green_8,
 /area/interior/vehicle/apc/med)
 "x" = (
 /obj/structure/interior_wall/apc{
@@ -217,7 +217,7 @@
 	pixel_x = -6;
 	pixel_y = 23
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_12,
+/turf/open/shuttle/vehicle/dark_sterile/green_12,
 /area/interior/vehicle/apc/med)
 "C" = (
 /obj/structure/interior_wall/apc{
@@ -274,7 +274,7 @@
 /obj/structure/bed/chair/comfy{
 	dir = 4
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_6,
+/turf/open/shuttle/vehicle/dark_sterile/green_6,
 /area/interior/vehicle/apc/med)
 "K" = (
 /obj/effect/landmark/interior/spawn/entrance{
@@ -322,7 +322,7 @@
 	pixel_x = -14;
 	pixel_y = 38
 	},
-/turf/open/shuttle/vehicle/dark_sterile_green_13,
+/turf/open/shuttle/vehicle/dark_sterile/green_13,
 /area/interior/vehicle/apc/med)
 "P" = (
 /obj/structure/interior_wall/apc{

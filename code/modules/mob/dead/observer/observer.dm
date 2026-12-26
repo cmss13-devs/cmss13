@@ -40,9 +40,6 @@
 	var/ghostvision = TRUE
 	var/self_visibility = TRUE
 	var/can_reenter_corpse
-	var/started_as_observer //This variable is set to 1 when you enter the game as an observer.
-							//If you died in the game and are a ghost - this will remain as null.
-							//Note that this is not a reliable way to determine if admins started as observers, since they change mobs a lot.
 	var/list/HUD_toggled = list(
 		"Medical HUD" = FALSE,
 		"Security HUD" = FALSE,
@@ -85,6 +82,8 @@
 
 /mob/dead/observer/Initialize(mapload, mob/body)
 	. = ..()
+
+	inherit_respawn_timer(body)
 
 	GLOB.observer_list += src
 
@@ -1101,6 +1100,24 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		if("Cancel")
 			return
 
+/mob/dead/observer/proc/is_alien_candidate(datum/hive_status/hive)
+	if(!(client?.prefs?.be_special & BE_ALIEN) || client.inactivity > XENO_JOIN_AFK_TIME_LIMIT)
+		return FALSE
+	var/mob/living/carbon/human/body = mind?.original
+	if(istype(body) && body.check_tod() && body.is_revivable())
+		return FALSE
+	if(admin_larva_protection && check_client_rights(client, R_MOD, FALSE))
+		return FALSE
+	return !hive?.is_banished(ckey)
+
+/mob/dead/observer/proc/check_xeno_respawn_delay(respawn_delay = SSticker.mode.get_xeno_respawn_delay(), silent = FALSE, allow_admin_bypass = TRUE)
+	var/time_left = timeofdeath + respawn_delay - world.time
+	if(time_left <= 0 || bypass_time_of_death_checks || (allow_admin_bypass && check_client_rights(client, R_ADMIN, FALSE)))
+		return TRUE
+	if(!silent)
+		to_chat(src, SPAN_WARNING("You must wait [DisplayTimeText(time_left)] before rejoining as a xenomorph."))
+	return FALSE
+
 /mob/dead/verb/join_as_alien()
 	set category = "Ghost.Join"
 	set name = "Join as Xeno"
@@ -1415,7 +1432,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	. = ..()
 	. += ""
 	if(SSticker.current_state != GAME_STATE_STARTUP)
-		. += "Game Mode: [GLOB.master_mode]"
+		. += "Game Mode: [SSticker.get_mode_name()]"
 
 	if(!SSticker.HasRoundStarted())
 		var/time_remaining = SSticker.GetTimeLeft()

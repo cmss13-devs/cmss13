@@ -463,6 +463,105 @@
 
 	hivenumber = XENO_HIVE_CORRUPTED
 
+/mob/living/carbon/xenomorph/queen/bug_hunt
+	AUTOWIKI_SKIP(TRUE)
+	counts_for_slots = FALSE
+	counts_for_roundend = FALSE
+	gib_on_ghost = FALSE
+
+	var/const/build_clearance = 3
+	var/list/build_area
+	var/build_blocker
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/mount_ovipositor()
+	..()
+	qdel(get_action(src, /datum/action/xeno_action/onclick/remove_eggsac))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/dismount_ovipositor(instant_dismount)
+	return
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/remove_predrop_building()
+	..()
+	QDEL_NULL_LIST(current_building_nodes)
+	set_resin_build_order(list(/datum/resin_construction/resin_turf/wall, /datum/resin_construction/resin_obj/door))
+	var/datum/action/xeno_action/onclick/choose_resin/choose_resin = locate() in actions
+	choose_resin?.update_button_icon(selected_resin)
+	choose_resin?.update_static_data(src)
+	var/datum/action/xeno_action/activable/secrete_resin/remote/queen/projected_resin = locate() in actions
+	if(projected_resin)
+		projected_resin.thick = FALSE
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/can_build_resin(turf/build_turf, resin_type)
+	if(!istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		return TRUE
+	if(resin_type && SSobjectives.first_drop_complete && !(resin_type in resin_build_order))
+		return FALSE
+
+	var/list/nearby = range(build_clearance, build_turf)
+	if(locate(/obj/vehicle/multitile/apc/command/movierecon) in nearby)
+		to_chat(src, SPAN_XENOWARNING("We cannot shape resin within [build_clearance] tiles of an APC."))
+		return FALSE
+	for(var/mob/living/carbon/human/human in nearby)
+		if(human.stat == DEAD)
+			continue
+		to_chat(src, SPAN_XENOWARNING("We cannot shape resin within [build_clearance] tiles of a tallhost."))
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/wait_for_resin_build(turf/build_turf, wait_time, obj/effect/alien/weeds/alien_weeds)
+	if(!wait_time || !istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		return ..()
+	if(action_busy)
+		return SECRETE_RESIN_FAIL
+
+	build_area = RANGE_TURFS(build_clearance, build_turf)
+	for(var/turf/tile as anything in build_area)
+		RegisterSignal(tile, COMSIG_TURF_ENTERED, PROC_REF(on_build_area_entered))
+	for(var/obj/vehicle/multitile/apc/command/movierecon/apc in GLOB.command_apc_list)
+		RegisterSignal(apc, COMSIG_MOVABLE_MOVED, PROC_REF(on_apc_moved))
+
+	. = ..()
+
+	for(var/turf/tile as anything in build_area)
+		UnregisterSignal(tile, COMSIG_TURF_ENTERED)
+	for(var/obj/vehicle/multitile/apc/command/movierecon/apc in GLOB.command_apc_list)
+		UnregisterSignal(apc, COMSIG_MOVABLE_MOVED)
+	build_area = null
+
+	if(!build_blocker)
+		return .
+	var/blocker = build_blocker
+	build_blocker = null
+	if(alien_weeds && QDELETED(alien_weeds))
+		REMOVE_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
+		return SECRETE_RESIN_INTERRUPT
+	to_chat(src, SPAN_XENOWARNING("[blocker] moved too close to our construction!"))
+	return SECRETE_RESIN_FAIL
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/proc/on_build_area_entered(turf/source, mob/living/carbon/human/human)
+	SIGNAL_HANDLER
+	if(build_blocker || !istype(human) || human.stat == DEAD)
+		return
+	build_blocker = "A tallhost"
+	ADD_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/proc/on_apc_moved(obj/vehicle/multitile/apc/command/movierecon/apc)
+	SIGNAL_HANDLER
+	if(build_blocker || !length(apc.locs & build_area))
+		return
+	build_blocker = "An APC"
+	ADD_TRAIT(src, TRAIT_INTERRUPT_DOAFTER, REF(src))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/Login()
+	. = ..()
+	to_chat(src, SPAN_XENOANNOUNCE("You are the off-map support Queen. You are permanently on your ovipositor and cannot detach or enter the battlefield."))
+
+/mob/living/carbon/xenomorph/queen/bug_hunt/Logout()
+	. = ..()
+	SetSleeping(0)
+	aghosted = TRUE
+	auto_queen = TRUE
+
 /mob/living/carbon/xenomorph/queen/forsaken
 	AUTOWIKI_SKIP(TRUE)
 
@@ -879,8 +978,9 @@
 	ovipositor = TRUE
 
 	// Change the existing nodes to be YELLOW.
-	for(var/obj/effect/alien/resin/building_node/build_node in current_building_nodes)
+	for(var/obj/effect/alien/resin/building_node/build_node as anything in current_building_nodes)
 		build_node.ovi_node = TRUE
+		QDEL_NULL_LIST(build_node.fill_spots)
 		build_node.create_node_image(src)
 
 	set_resin_build_order(GLOB.resin_build_order_ovipositor) // This needs to occur before we update the abilities so we can update the choose resin icon
@@ -987,8 +1087,10 @@
 		xeno_message(SPAN_XENOANNOUNCE("The Queen has shed her ovipositor, evolution progress paused."), 3, hivenumber)
 
 	// Adapt the nodes to be normal building nodes.
-	for(var/obj/effect/alien/resin/building_node/build_node in current_building_nodes)
+	for(var/obj/effect/alien/resin/building_node/build_node as anything in current_building_nodes)
 		build_node.ovi_node = FALSE
+		if(!build_node.temp_disable)
+			build_node.setup_fill_spots()
 		build_node.create_node_image(src)
 
 	SEND_SIGNAL(src, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR, instant_dismount)

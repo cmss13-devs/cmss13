@@ -346,6 +346,11 @@
 /obj/docking_port/mobile/marine_dropship/saipan/get_transit_path_type()
 	return /turf/open/space/transit/dropship/saipan
 
+/obj/docking_port/mobile/marine_dropship/alamo/typhoon
+	name = "Typhoon"
+	height = 18
+	dheight = 9
+
 /obj/docking_port/mobile/marine_dropship/morana
 	name = "Morana"
 	id = DROPSHIP_MORANA
@@ -723,6 +728,10 @@
 /datum/map_template/shuttle/saipan
 	name = "Saipan"
 	shuttle_id = DROPSHIP_SAIPAN
+
+/datum/map_template/shuttle/alamo/typhoon
+	name = "Typhoon"
+	shuttle_id = "dropship_typhoon"
 
 /datum/map_template/shuttle/morana
 	name = "Morana"

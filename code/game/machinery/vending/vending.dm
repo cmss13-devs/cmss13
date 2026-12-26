@@ -206,10 +206,44 @@ GLOBAL_LIST_EMPTY_TYPED(total_vending_machines, /obj/structure/machinery/vending
 	else
 		return "[nominative] is being affected by some power-related issue."
 
+/obj/structure/machinery/vending/proc/can_refill_box(mob/living/carbon/human/user)
+	if(is_tipped_over || inoperable() || !can_vend(user))
+		return FALSE
+	if(checking_id() && (!allowed(user) || !user.get_idcard()))
+		to_chat(user, SPAN_WARNING("Access denied."))
+		return FALSE
+	return TRUE
+
 /obj/structure/machinery/vending/attackby(obj/item/item, mob/user)
 	if(is_tipped_over)
 		to_chat(user, "Tip it back upright first!")
 		return FALSE
+
+	if(istype(item, /obj/item/ammo_box) && !istype(item, /obj/item/ammo_box/magazine/misc) && ishuman(user))
+		var/obj/item/ammo_box/box = item
+		if(!can_refill_box(user))
+			return FALSE
+		if(seconds_electrified && shock(user, 100))
+			return FALSE
+		var/list/matches = list()
+		for(var/datum/data/vending_product/product as anything in product_records)
+			if(product.price || product.amount <= 0)
+				continue
+			var/pack_size = box.refill_pack_size(product.product_path)
+			if(pack_size)
+				matches[product] = pack_size
+		var/space = box.start_vendor_refill(src, user, matches)
+		if(!space || !can_refill_box(user))
+			return TRUE
+		for(var/datum/data/vending_product/product as anything in matches)
+			if(product.price || product.amount <= 0)
+				continue
+			product.amount -= box.refill_from_stock(product.product_path, product.amount, matches[product], get_turf(src), user)
+			if(!box.remaining_capacity())
+				break
+		if(box.finish_vendor_refill(src, user, space))
+			use_power(active_power_usage)
+		return TRUE
 
 	if(HAS_TRAIT(item, TRAIT_TOOL_SCREWDRIVER))
 		if(stat == WORKING)

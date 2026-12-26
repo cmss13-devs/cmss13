@@ -88,6 +88,8 @@
 		list("Stasis Bag", floor(scale * 6), /obj/item/bodybag/cryobag, VENDOR_ITEM_REGULAR),
 		list("Syringe", floor(scale * 3), /obj/item/reagent_container/syringe, VENDOR_ITEM_REGULAR),
 	)
+	if(SSticker.bug_hunt_platoon)
+		double_stock()
 
 //MED APC version of Blood Dispenser
 /obj/structure/machinery/cm_vending/sorted/medical/blood/vehicle

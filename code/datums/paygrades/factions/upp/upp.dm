@@ -46,6 +46,20 @@
 	prefix = "StS"
 	pay_multiplier = 0.9
 
+/datum/paygrade/upp/wo
+	paygrade = PAY_SHORT_UWO
+	name = "Praporshchik"
+	prefix = "Prap."
+	pay_multiplier = 1
+	officer_grade = GRADE_OFFICER
+
+/datum/paygrade/upp/cwo
+	paygrade = PAY_SHORT_UCWO
+	name = "Starshiy Praporshchik"
+	prefix = "St. Prap."
+	pay_multiplier = 1.1
+	officer_grade = GRADE_OFFICER
+
 //UPP Commandos
 /datum/paygrade/upp/uc1
 	paygrade = PAY_SHORT_UC1

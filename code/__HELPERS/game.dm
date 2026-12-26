@@ -193,48 +193,17 @@
 	RETURN_TYPE(/list/mob/dead/observer)
 
 	var/list/mob/dead/observer/candidates = list()
+	var/respawn_delay = SSticker.mode ? SSticker.mode.get_xeno_respawn_delay() : XENO_JOIN_DEAD_TIME
 
 	for(var/mob/dead/observer/cur_obs as anything in GLOB.observer_list)
-		// Preference check
-		if(!cur_obs.client || !cur_obs.client.prefs || !(cur_obs.client.prefs.be_special & BE_ALIEN))
+		if(!cur_obs.is_alien_candidate(hive) || jobban_isbanned(cur_obs, JOB_XENOMORPH))
+			continue
+		if(!cur_obs.check_xeno_respawn_delay(respawn_delay, silent = TRUE))
 			continue
 
-		// Jobban check
-		if(jobban_isbanned(cur_obs, JOB_XENOMORPH))
+		if(abomination && !IS_TUTORIAL_COMPLETED(cur_obs, "xeno_abom_1"))
+			to_chat(cur_obs, SPAN_BOLDNOTICE("You were passed over for playing as an Abomination because you have not completed its tutorial."))
 			continue
-
-		//players that can still be revived are skipped
-		if(cur_obs.mind && cur_obs.mind.original && ishuman(cur_obs.mind.original))
-			var/mob/living/carbon/human/cur_human = cur_obs.mind.original
-			if(cur_human.check_tod() && cur_human.is_revivable())
-				continue
-
-		// copied from join as xeno
-		var/deathtime = world.time - cur_obs.timeofdeath
-		if(deathtime < XENO_JOIN_DEAD_TIME && !cur_obs.bypass_time_of_death_checks && !check_client_rights(cur_obs.client, R_ADMIN, FALSE))
-			continue
-
-		// AFK players cannot be drafted
-		if(cur_obs.client.inactivity > XENO_JOIN_AFK_TIME_LIMIT)
-			continue
-
-		// Mods with larva protection cannot be drafted
-		if(check_client_rights(cur_obs.client, R_MOD, FALSE) && cur_obs.admin_larva_protection)
-			continue
-
-		if(hive)
-			var/banished = FALSE
-			for(var/mob_name in hive.banished_ckeys)
-				if(hive.banished_ckeys[mob_name] == cur_obs.ckey)
-					banished = TRUE
-					break
-			if(banished)
-				continue
-
-		if(abomination)
-			if(!IS_TUTORIAL_COMPLETED(cur_obs, "xeno_abom_1"))
-				to_chat(cur_obs, SPAN_BOLDNOTICE("You were passed over for playing as an Abomination because you have not completed its tutorial."))
-				continue
 
 		candidates += cur_obs
 
@@ -383,14 +352,11 @@
 			This means you won't lose your relative place in the pool if you step away, disconnect, play as a facehugger/lesser, or play in the thunderdome."
 
 	// Note banishment too
-	var/datum/hive_status/cur_hive
 	for(var/hive_num in GLOB.hive_datum)
-		cur_hive = GLOB.hive_datum[hive_num]
-		for(var/mob_name in cur_hive.banished_ckeys)
-			if(cur_hive.banished_ckeys[mob_name] == candidate_observer.ckey)
-				candidate_observer.larva_pool_cached_message += "\nNOTE: You are banished from \the [cur_hive] and you may not rejoin unless \
-					the Queen re-admits you or dies. Your pool number won't update until there is a hive you aren't banished from."
-				break
+		var/datum/hive_status/cur_hive = GLOB.hive_datum[hive_num]
+		if(cur_hive.is_banished(candidate_observer.ckey))
+			candidate_observer.larva_pool_cached_message += "\nNOTE: You are banished from \the [cur_hive] and you may not rejoin unless \
+				the Queen re-admits you or dies. Your pool number won't update until there is a hive you aren't banished from."
 
 	if(!cache_only)
 		to_chat(candidate_observer, SPAN_XENONOTICE(candidate_observer.larva_pool_cached_message))

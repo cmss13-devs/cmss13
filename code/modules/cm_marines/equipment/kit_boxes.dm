@@ -442,14 +442,23 @@
 /obj/item/storage/box/kit/mini_pyro
 	name = "\improper M240 Pyrotechnician Support Kit"
 	pro_case_overlay = "flamer"
+	var/incinerator_type = /obj/item/weapon/gun/flamer/m240/underextinguisher
+	var/tank_type = /obj/item/ammo_magazine/flamer_tank
+	var/gel_tank_type = /obj/item/ammo_magazine/flamer_tank/gellied
 
 /obj/item/storage/box/kit/mini_pyro/fill_preset_inventory()
 	new /obj/item/storage/backpack/marine/engineerpack/flamethrower/kit(src)
-	new /obj/item/weapon/gun/flamer/m240/underextinguisher(src)
-	new /obj/item/ammo_magazine/flamer_tank(src)
-	new /obj/item/ammo_magazine/flamer_tank(src)
-	new /obj/item/ammo_magazine/flamer_tank/gellied(src)
+	new incinerator_type(src)
+	new tank_type(src)
+	new tank_type(src)
+	new gel_tank_type(src)
 	new /obj/item/tool/extinguisher/mini(src)
+
+/obj/item/storage/box/kit/mini_pyro/upp
+	name = "\improper LPO80 Pyrotechnician Support Kit"
+	incinerator_type = /obj/item/weapon/gun/flamer/upp/underextinguisher
+	tank_type = /obj/item/ammo_magazine/flamer_tank/upp
+	gel_tank_type = /obj/item/ammo_magazine/flamer_tank/gellied/upp
 
 
 /obj/item/storage/box/kit/mini_sniper
@@ -479,14 +488,18 @@
 /obj/item/storage/box/kit/m41aMK1_kit
 	name = "\improper M41A Mk1 Rifle Kit"
 	pro_case_overlay = "pursuit"
+	var/rifle_type = /obj/item/weapon/gun/rifle/m41aMK1
 
 /obj/item/storage/box/kit/m41aMK1_kit/fill_preset_inventory()
-	new /obj/item/weapon/gun/rifle/m41aMK1(src)
+	new rifle_type(src)
 	new /obj/item/attachable/attached_gun/shotgun(src)
 	new /obj/item/attachable/suppressor(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1/ap(src)
+
+/obj/item/storage/box/kit/m41aMK1_kit/forecon
+	rifle_type = /obj/item/weapon/gun/rifle/m41aMK1/forecon
 
 /obj/item/storage/box/kit/heavy_support
 	name = "\improper Forward HPR Shield Kit"
@@ -556,6 +569,8 @@
 /obj/item/storage/box/kit/mini_jtac
 	name = "\improper JTAC Radio Kit"
 	pro_case_overlay = "jtac"
+	var/radio_key = /obj/item/device/encryptionkey/jtac
+	var/radio_pack = /obj/item/storage/backpack/marine/satchel/rto
 
 /obj/item/storage/box/kit/mini_jtac/fill_preset_inventory()
 	new /obj/item/device/vulture_spotter_tripod(src)
@@ -566,9 +581,14 @@
 	new /obj/item/storage/box/m94/signal(src)
 	new /obj/item/storage/box/m94/signal(src)
 	new /obj/item/device/binoculars/range/designator(src)
-	new /obj/item/device/encryptionkey/jtac(src)
-	new /obj/item/storage/backpack/marine/satchel/rto(src)
+	new radio_key(src)
+	new radio_pack(src)
 	new /obj/item/pamphlet/upgradeable/jtac(src)
+
+/obj/item/storage/box/kit/mini_jtac/upp
+	name = "\improper UPP Combat Controller Kit"
+	radio_key = /obj/item/device/encryptionkey/upp/engi
+	radio_pack = /obj/item/storage/backpack/marine/satchel/rto/upp_net
 
 /obj/item/storage/box/kit/mini_intel
 	name = "\improper Field Intelligence Support Kit"
@@ -721,3 +741,40 @@
 	new /obj/item/attachable/extended_barrel(src)
 	new /obj/item/ammo_magazine/rifle/type71/ap(src)
 	new /obj/item/ammo_magazine/rifle/type71/ap(src)
+
+/obj/item/storage/box/kit/ag80
+	name = "\improper AG80 Pulse Rifle Kit"
+	pro_case_overlay = "pursuit"
+
+/obj/item/storage/box/kit/ag80/fill_preset_inventory()
+	new /obj/item/weapon/gun/rifle/ag80(src, TRUE)
+	for(var/i in 1 to 4)
+		new /obj/item/ammo_magazine/rifle/ag80/ap(src)
+
+/obj/item/storage/box/kit/type23
+	name = "\improper Type 23 Shotgun Kit"
+	pro_case_overlay = "dots"
+
+/obj/item/storage/box/kit/type23/fill_preset_inventory()
+	new /obj/item/weapon/gun/shotgun/type23(src, TRUE)
+	new /obj/item/ammo_magazine/shotgun/heavy/buckshot(src)
+	new /obj/item/ammo_magazine/shotgun/heavy/slug(src)
+	new /obj/item/ammo_magazine/shotgun/heavy/flechette(src)
+
+/obj/item/storage/box/kit/hjra12
+	name = "\improper HJRA-12 Demolition Kit"
+	pro_case_overlay = "engi"
+
+/obj/item/storage/box/kit/hjra12/fill_preset_inventory()
+	new /obj/item/weapon/gun/launcher/rocket/upp(src)
+	for(var/i in 1 to 4)
+		new /obj/item/ammo_magazine/rocket/upp(src)
+
+/obj/item/storage/box/kit/pkp_para
+	name = "\improper QYJ-72-IM Para Kit"
+	pro_case_overlay = "dots"
+
+/obj/item/storage/box/kit/pkp_para/fill_preset_inventory()
+	new /obj/item/weapon/gun/pkp/para(src, TRUE)
+	for(var/i in 1 to 4)
+		new /obj/item/ammo_magazine/pkp(src)

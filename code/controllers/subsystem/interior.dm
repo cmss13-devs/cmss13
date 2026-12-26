@@ -58,6 +58,15 @@ SUBSYSTEM_DEF(interior)
 
 	return TRUE
 
+/datum/controller/subsystem/interior/proc/get_exterior_turf(atom/target)
+	var/turf/location = get_turf(target)
+	var/datum/turf_reservation/interior/reservation = SSmapping.used_turfs[location]
+	if(!istype(reservation))
+		return location
+	for(var/datum/interior/interior as anything in interiors)
+		if(interior.reservation == reservation)
+			return get_turf(interior.exterior)
+
 /// See [/datum/controller/subsystem/interior/proc/in_interior]
 #define SSINTERIOR_TURF_IN_INTERIOR_FAST(loc) (!!SSmapping.used_turfs[loc])
 

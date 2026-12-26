@@ -53,9 +53,11 @@
 #define MAP_CONAM_81_ABYSSAL "Abyssal Station 81"
 #define MAP_CHINOOK "Chinook 91 GSO" //admin level
 #define MAP_ROSTOCK "SSV Rostock" //UPP Warship
+#define MAP_GOLDEN_ARROW "USS Halcyon"
 #define MAP_HUNTERSHIP "Hunter Ship"
 
 #define GAMEMODE_DISTRESS_SIGNAL "Distress Signal"
+#define GAMEMODE_BUG_HUNT "Bug Hunt"
 #define GAMEMODE_FORWARD_BASE "Distress Signal: Forward Base"
 #define GAMEMODE_WHISKEY_OUTPOST "Whiskey Outpost"
 #define GAMEMODE_HIVE_WARS "Hive Wars"

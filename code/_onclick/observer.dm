@@ -56,11 +56,7 @@
 				do_observe(xeno)
 				return TRUE
 
-			var/required_leave_time = XENO_LEAVE_TIMER
-			var/required_dead_time = XENO_JOIN_DEAD_TIME
-			if(islarva(xeno))
-				required_leave_time = XENO_LEAVE_TIMER_LARVA
-				required_dead_time = XENO_JOIN_DEAD_LARVA_TIME
+			var/required_leave_time = islarva(xeno) ? XENO_LEAVE_TIMER_LARVA : XENO_LEAVE_TIMER
 
 			if(xeno.away_timer < required_leave_time)
 				var/to_wait = required_leave_time - xeno.away_timer
@@ -69,27 +65,26 @@
 				do_observe(target)
 				return TRUE
 
-			if(!SSticker.mode.xeno_bypass_timer)
-				var/deathtime = world.time - timeofdeath
-				if(deathtime < required_dead_time && !bypass_time_of_death_checks)
-					to_chat(src, SPAN_WARNING("You have been dead for [DisplayTimeText(deathtime)]."))
-					to_chat(src, SPAN_WARNING("You must wait at least [required_dead_time / 600] minute\s before rejoining the game!"))
-					do_observe(target)
-					return TRUE
+			if(!SSticker.mode.xeno_bypass_timer && !check_xeno_respawn_delay(SSticker.mode.get_xeno_respawn_delay(xeno), allow_admin_bypass = FALSE))
+				do_observe(target)
+				return TRUE
 
-			if(xeno.hive)
-				for(var/mob_name in xeno.hive.banished_ckeys)
-					if(xeno.hive.banished_ckeys[mob_name] == ckey)
-						to_chat(src, SPAN_WARNING("You are banished from the [xeno.hive], you may not rejoin unless the Queen re-admits you or dies."))
-						do_observe(target)
-						return TRUE
+			if(xeno.hive?.is_banished(ckey))
+				to_chat(src, SPAN_WARNING("You are banished from the [xeno.hive], you may not rejoin unless the Queen re-admits you or dies."))
+				do_observe(target)
+				return TRUE
 
 			if(tgui_alert(src, "Are you sure you want to transfer yourself into [xeno]?", "Confirm Transfer", list("Yes", "No")) != "Yes")
 				do_observe(target)
 				return TRUE
 
-			if(QDELETED(xeno) || xeno.away_timer < required_leave_time || xeno.stat == DEAD || !(xeno in GLOB.living_xeno_list)) // Do it again, just in case
+			if(!client || !SSticker.mode.check_xeno_late_join(src))
+				return TRUE
+			if(QDELETED(xeno) || xeno.away_timer < required_leave_time || xeno.stat == DEAD || xeno.health <= 0 || xeno.aghosted || !(xeno in GLOB.living_xeno_list) || xeno.hive?.is_banished(ckey))
 				to_chat(src, SPAN_WARNING("That xenomorph can no longer be controlled. Please try another."))
+				return TRUE
+
+			if(!SSticker.mode.xeno_bypass_timer && !check_xeno_respawn_delay(SSticker.mode.get_xeno_respawn_delay(xeno), allow_admin_bypass = FALSE))
 				return TRUE
 
 			SSticker.mode.transfer_xeno(src, xeno)

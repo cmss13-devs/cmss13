@@ -115,6 +115,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	build_speed_mod = 1.2
 
 	var/boosted = FALSE
+	var/building_from_queue = FALSE
 
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/use_ability(atom/target_atom, mods)
 	if(boosted)
@@ -131,42 +132,44 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/give_to(mob/L)
 	. = ..()
 	SSticker.OnRoundstart(CALLBACK(src, PROC_REF(apply_queen_build_boost)))
-	RegisterSignal(L, COMSIG_XENO_FINISH_BUILDING, PROC_REF(build_from_queue))
-
-/datum/action/xeno_action/activable/secrete_resin/remote/queen/proc/build_from_queue(mob/living/carbon/xenomorph/queen/queen_owner, message = TRUE)
-
-	if(!length(queen_owner.current_building_nodes))
-		return
-
-	var/obj/effect/alien/resin/building_node/queued_node = queen_owner.current_building_nodes[1]
-	if(!queued_node)
-		return
-
-
-	// Build turfs (walls) before objects (doors, and others)
-	// This is because 1. Walls are the most important resin construction, 2. Walls are necessary for doors
-	if((queued_node.resin_type in typesof(/datum/resin_construction/resin_obj)))
-		for(var/obj/effect/alien/resin/building_node/other_node in queen_owner.current_building_nodes)
-			if(other_node.resin_type in typesof(/datum/resin_construction/resin_turf))
-				queued_node = other_node
-
-	if(queued_node.temp_disable && (length(queen_owner.current_building_nodes) > 1))
-		var/index_of_node = queen_owner.current_building_nodes[queued_node]
-		queued_node = queen_owner.current_building_nodes[index_of_node + 1]
-
-	// Shove the new node to the back of the list, in case it's a door and we fail to make it later
-	LAZYREMOVE(queen_owner.current_building_nodes, queued_node)
-	LAZYADD(queen_owner.current_building_nodes, queued_node)
-
-	if(queued_node.try_fill(queen_owner, build_cost = (plasma_cost != 0)) == SECRETE_RESIN_SUCCESS)
-		return build_from_queue(queen_owner, message)
+	RegisterSignal(L, COMSIG_XENO_FINISH_BUILDING, PROC_REF(try_build_from_queue))
 
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/life_tick()
-	. = ..()
-	var/mob/living/carbon/xenomorph/queen/queen_owner = owner
-	if(!queen_owner.ovipositor || queen_owner.action_busy)
-		return
-	build_from_queue(queen_owner, message = FALSE)
+	try_build_from_queue(owner)
+
+/datum/action/xeno_action/activable/secrete_resin/remote/queen/proc/try_build_from_queue(mob/living/carbon/xenomorph/queen/queen_owner)
+	SIGNAL_HANDLER
+	if(!building_from_queue && length(queen_owner.current_building_nodes))
+		INVOKE_ASYNC(src, PROC_REF(build_from_queue), queen_owner)
+
+/datum/action/xeno_action/activable/secrete_resin/remote/queen/proc/build_from_queue(mob/living/carbon/xenomorph/queen/queen_owner)
+	while(queen_owner.ovipositor && !queen_owner.action_busy && length(queen_owner.current_building_nodes) && action_cooldown_check())
+		var/list/queue = queen_owner.current_building_nodes
+		var/obj/effect/alien/resin/building_node/queued_node = queue[1]
+
+		// Walls support doors, so build them first.
+		if(ispath(queued_node.resin_type, /datum/resin_construction/resin_obj))
+			for(var/obj/effect/alien/resin/building_node/other_node as anything in queue)
+				if(ispath(other_node.resin_type, /datum/resin_construction/resin_turf))
+					queued_node = other_node
+
+		if(length(queue) > 1)
+			if(queued_node.temp_disable)
+				queued_node = next_in_list(queued_node, queue)
+			queue -= queued_node
+			queue += queued_node
+
+		building_from_queue = TRUE
+		var/result = queued_node.try_fill(queen_owner, build_cost = (plasma_cost != 0))
+		if(QDELETED(src))
+			return
+		building_from_queue = FALSE
+		if(owner != queen_owner)
+			return
+		if(result == SECRETE_RESIN_INTERRUPT)
+			apply_interrupt_penalty()
+		if(result != SECRETE_RESIN_SUCCESS)
+			return
 
 /datum/action/xeno_action/activable/secrete_resin/remote/queen/remove_from(mob/living/carbon/xenomorph/xeno)
 	..()

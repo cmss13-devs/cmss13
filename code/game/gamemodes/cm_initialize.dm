@@ -89,6 +89,8 @@ Additional game mode variables.
 	//Role Authority set up.
 	/// List of role titles to override to different roles when starting game
 	var/list/role_mappings
+	var/human_faction
+	var/list/chain_of_command
 
 	/// Current amount of survivors by type
 	var/list/survivors_by_type_amounts = list()
@@ -593,6 +595,9 @@ Additional game mode variables.
 	new_xeno.roundstart_picked = TRUE
 	new_xeno.setup_xeno_stats()
 
+/datum/game_mode/proc/get_xeno_respawn_delay(mob/living/carbon/xenomorph/xeno)
+	return islarva(xeno) ? XENO_JOIN_DEAD_LARVA_TIME : xeno_respawn_delay
+
 /datum/game_mode/proc/check_xeno_late_join(mob/xeno_candidate)
 	if(jobban_isbanned(xeno_candidate, JOB_XENOMORPH)) // User is jobbanned
 		to_chat(xeno_candidate, SPAN_WARNING("You are banned from playing aliens and cannot spawn as a xenomorph."))
@@ -692,10 +697,9 @@ Additional game mode variables.
 						to_chat(xeno_candidate, SPAN_WARNING("You must wait at least [XENO_JOIN_DEAD_LARVA_TIME / 600] minute\s before rejoining the game as a buried larva!"))
 						return FALSE
 
-				for(var/mob_name in picked_hive.banished_ckeys)
-					if(picked_hive.banished_ckeys[mob_name] == xeno_candidate.ckey)
-						to_chat(xeno_candidate, SPAN_WARNING("You are banished from \the [picked_hive], you may not rejoin unless the Queen re-admits you or dies."))
-						return FALSE
+				if(picked_hive.is_banished(xeno_candidate.ckey))
+					to_chat(xeno_candidate, SPAN_WARNING("You are banished from \the [picked_hive], you may not rejoin unless the Queen re-admits you or dies."))
+					return FALSE
 
 				if(isnewplayer(xeno_candidate))
 					var/mob/new_player/noob = xeno_candidate
@@ -726,25 +730,15 @@ Additional game mode variables.
 			to_chat(xeno_candidate, SPAN_WARNING("You cannot join if the xenomorph is in critical condition or unconscious."))
 			return FALSE
 
-		var/required_leave_time = XENO_LEAVE_TIMER
-		var/required_dead_time = XENO_JOIN_DEAD_TIME
-		if(islarva(new_xeno))
-			required_leave_time = XENO_LEAVE_TIMER_LARVA
-			required_dead_time = XENO_JOIN_DEAD_LARVA_TIME
+		var/required_leave_time = islarva(new_xeno) ? XENO_LEAVE_TIMER_LARVA : XENO_LEAVE_TIMER
 
 		if(new_xeno.away_timer < required_leave_time)
 			var/to_wait = required_leave_time - new_xeno.away_timer
 			to_chat(xeno_candidate, SPAN_WARNING("That player hasn't been away long enough. Please wait [to_wait] second\s longer."))
 			return FALSE
 
-		if(!xeno_bypass_timer)
-			var/deathtime = world.time - xeno_candidate.timeofdeath
-			if(istype(xeno_candidate, /mob/new_player))
-				deathtime = INFINITY //so new players don't have to wait to latejoin as xeno in the round's first 5 mins.
-			if(deathtime < required_dead_time && !candidate_observer.bypass_time_of_death_checks && !check_client_rights(xeno_candidate.client, R_ADMIN, FALSE))
-				to_chat(xeno_candidate, SPAN_WARNING("You have been dead for [DisplayTimeText(deathtime)]."))
-				to_chat(xeno_candidate, SPAN_WARNING("You must wait at least [required_dead_time / 600] minute\s before rejoining the game!"))
-				return FALSE
+		if(!xeno_bypass_timer && candidate_observer && !candidate_observer.check_xeno_respawn_delay(get_xeno_respawn_delay(new_xeno)))
+			return FALSE
 
 		if(tgui_alert(xeno_candidate, "Are you sure you want to transfer yourself into [new_xeno]?", "Confirm Transfer", list("Yes", "No")) != "Yes")
 			return FALSE
@@ -754,14 +748,13 @@ Additional game mode variables.
 			return FALSE
 
 	if(istype(new_xeno) && xeno_candidate?.client)
+		if(new_xeno.hive.is_banished(xeno_candidate.ckey))
+			to_chat(xeno_candidate, SPAN_WARNING("You are banished from this hive. You may not rejoin unless the Queen re-admits you or dies."))
+			return FALSE
 		if(isnewplayer(xeno_candidate))
 			var/mob/new_player/noob = xeno_candidate
 			noob.close_spawn_windows()
 			noob.spawning = TRUE
-		for(var/mob_name in new_xeno.hive.banished_ckeys)
-			if(new_xeno.hive.banished_ckeys[mob_name] == xeno_candidate.ckey)
-				to_chat(xeno_candidate, SPAN_WARNING("You are banished from this hive, You may not rejoin unless the Queen re-admits you or dies."))
-				return FALSE
 		if(transfer_xeno(xeno_candidate, new_xeno))
 			return TRUE
 	to_chat(xeno_candidate, "JAS01: Something went wrong, tell a coder.")
@@ -858,23 +851,16 @@ Additional game mode variables.
 		hive = GLOB.hive_datum[last_active_hive]
 
 	var/list/selection_list = list()
-	var/list/selection_list_structure = list()
-
-	if(hive.hive_location?.lesser_drone_spawns >= 1)
-		selection_list += "hive core"
-		selection_list_structure += hive.hive_location
-
-	for(var/obj/effect/alien/resin/special/pylon/cycled_pylon as anything in hive.hive_structures[XENO_STRUCTURE_PYLON])
-		if(cycled_pylon.lesser_drone_spawns >= 1)
-			var/pylon_number = 1
-			var/pylon_name = "[cycled_pylon.name] at [get_area(cycled_pylon)]"
-			//For renaming the pylon if we have duplicates
-			var/pylon_selection_name = pylon_name
-			while(pylon_selection_name in selection_list)
-				pylon_selection_name = "[pylon_name] ([pylon_number])"
-				pylon_number++
-			selection_list += pylon_selection_name
-			selection_list_structure += cycled_pylon
+	var/list/name_counts = list()
+	for(var/structure_type in list(XENO_STRUCTURE_CORE, XENO_STRUCTURE_PYLON))
+		var/list/structures = hive.hive_structures[structure_type]
+		for(var/obj/effect/alien/resin/special/pylon/structure as anything in structures)
+			if(structure.lesser_drone_spawns < 1)
+				continue
+			var/label = structure.name
+			if(structure_type == XENO_STRUCTURE_PYLON || length(structures) > 1)
+				label += " at [get_area_name(structure)]"
+			selection_list[avoid_assoc_duplicate_keys(label, name_counts)] = structure
 
 	if(!length(selection_list))
 		to_chat(xeno_candidate, SPAN_WARNING("The selected hive does not have enough power for a lesser drone at any hive core or pylon!"))
@@ -884,11 +870,11 @@ Additional game mode variables.
 	if(!prompt)
 		return FALSE
 
-	var/obj/effect/alien/resin/special/pylon/selected_structure = selection_list_structure[selection_list.Find(prompt)]
-
-	selected_structure.spawn_lesser_drone(xeno_candidate)
-
-	return TRUE
+	var/obj/effect/alien/resin/special/pylon/selected_structure = selection_list[prompt]
+	if(QDELETED(selected_structure))
+		to_chat(xeno_candidate, SPAN_WARNING("That spawn point is no longer available."))
+		return FALSE
+	return selected_structure.spawn_lesser_drone(xeno_candidate)
 
 /datum/game_mode/proc/transfer_xeno(xeno_candidate, mob/living/carbon/xenomorph/new_xeno)
 	if(!xeno_candidate || !isxeno(new_xeno) || QDELETED(new_xeno))
@@ -1205,9 +1191,8 @@ Additional game mode variables.
 	init_gear_scale()
 
 	//Set up attachment vendor contents related to Marine count
-	for(var/i in GLOB.cm_vending_vendors)
-		var/obj/structure/machinery/cm_vending/sorted/CVS = i
-		CVS.populate_product_list_and_boxes(gear_scale)
+	for(var/obj/structure/machinery/cm_vending/sorted/vendor as anything in GLOB.cm_vending_vendors)
+		vendor.populate_product_list_and_boxes(gear_scale)
 
 	for(var/chem_storage_network in GLOB.chemical_data.chemical_networks)
 		var/obj/structure/machinery/chem_storage/chem_storage = GLOB.chemical_data.chemical_networks[chem_storage_network]
@@ -1221,21 +1206,23 @@ Additional game mode variables.
 ///Returns a multiplier to the amount of gear that is to be distributed roundstart, stored in [/datum/game_mode/var/gear_scale]
 /datum/game_mode/proc/init_gear_scale()
 	//We take the number of marine players, deduced from other lists, and then get a scale multiplier from it, to be used in arbitrary manners to distribute equipment
+	var/faction = human_faction || FACTION_MARINE
 	var/marine_pop_size = 0
-	var/uscm_personnel_count = 0
+	var/personnel_count = 0
 	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
-		if(human.faction == FACTION_MARINE)
-			uscm_personnel_count++
-			var/datum/job/job = GET_MAPPED_ROLE(human.job)
-			if(!job)
-				stack_trace("[human] as '[human.job]' has no mapped role for init_gear_scale!")
-				continue
-			marine_pop_size += job.role_weight
+		if(human.faction != faction)
+			continue
+		personnel_count++
+		var/datum/job/job = GET_MAPPED_ROLE(human.job)
+		if(!job)
+			stack_trace("[human] as '[human.job]' has no mapped role for init_gear_scale!")
+			continue
+		marine_pop_size += job.role_weight
 
 	//This gives a decimal value representing a scaling multiplier. Cannot go below 1
 	gear_scale = max(marine_pop_size / MARINE_GEAR_SCALING_NORMAL, 1)
 	gear_scale_max = gear_scale
-	log_debug("SUPPLY: Game start detected [marine_pop_size] weighted marines (out of [uscm_personnel_count]/[length(GLOB.alive_human_list)] USCM humans), resulting in gear_scale = [gear_scale]")
+	log_debug("SUPPLY: Game start detected [marine_pop_size] weighted marines (out of [personnel_count]/[length(GLOB.alive_human_list)] [faction] humans), resulting in gear_scale = [gear_scale]")
 	return gear_scale
 
 ///Updates the [/datum/game_mode/var/gear_scale] multiplier based on joining and cryoing marines

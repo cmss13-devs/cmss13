@@ -39,7 +39,14 @@ SUBSYSTEM_DEF(vote)
 		time_remaining = floor((started_time + CONFIG_GET(number/vote_period) - world.time)/10)
 
 		if(time_remaining < 0 || length(choices) == 1)
-			result()
+			var/winner = result()
+			if(mode == "gamemode" && winner == GAMEMODE_BUG_HUNT)
+				// Run the ground map vote after the human faction vote.
+				var/datum/callback/follow_up = on_vote_end
+				on_vote_end = null
+				reset()
+				initiate_vote("human faction", "SERVER", follow_up, TRUE)
+				return
 			reset()
 
 /datum/controller/subsystem/vote/proc/reset()
@@ -107,6 +114,8 @@ SUBSYSTEM_DEF(vote)
 		for(var/option in choices_adjusted)
 			if(choices_adjusted[option] == greatest_votes)
 				. += option
+	if(mode == "human faction" && length(.) != 1)
+		return list(GLOB.bug_hunt_platoons[CONFIG_GET(string/bug_hunt_faction)])
 	return .
 
 
@@ -158,12 +167,18 @@ SUBSYSTEM_DEF(vote)
 /datum/controller/subsystem/vote/proc/result()
 	. = announce_result()
 	var/restart = FALSE
+	var/next_mode
 	if(.)
 		switch(mode)
 			if("gamemode")
 				SSticker.save_mode(.)
 				GLOB.master_mode = .
-				to_chat(world, SPAN_BOLDNOTICE("Notice: The Gamemode for next round has been set to [.]"))
+				if(. != GAMEMODE_BUG_HUNT)
+					next_mode = .
+			if("human faction")
+				var/list/factions = bug_hunt_faction_choices()
+				SSticker.save_bug_hunt_platoon(factions[.])
+				next_mode = bug_hunt_mode_name(factions[.])
 			if("restart")
 				if(. == "Restart Round")
 					restart = TRUE
@@ -179,6 +194,8 @@ SUBSYSTEM_DEF(vote)
 			if("shipmap")
 				var/datum/map_config/VM = config.maplist[SHIP_MAP][.]
 				SSmapping.changemap(VM, SHIP_MAP)
+	if(next_mode)
+		to_chat(world, SPAN_BOLDNOTICE("Notice: The Gamemode for next round has been set to [next_mode]"))
 	if(restart)
 		var/active_admins = 0
 		for(var/client/C in GLOB.admins)
@@ -235,8 +252,6 @@ SUBSYSTEM_DEF(vote)
 		carryover[i] += vote.total_votes
 
 /datum/controller/subsystem/vote/proc/initiate_vote(vote_type, initiator_key, datum/callback/on_end, send_clients_vote = FALSE)
-	var/vote_sound = 'sound/ambience/alarm4.ogg'
-	var/vote_sound_vol = 5
 	var/randomize_entries = FALSE
 
 	if(!mode)
@@ -286,10 +301,13 @@ SUBSYSTEM_DEF(vote)
 						if(initial(cur_mode.votable) && vote_cycle_met && min_players_met && max_players_met)
 							choices += initial(cur_mode.config_tag)
 						qdel(cur_mode)
+			if("human faction")
+				if(GLOB.master_mode != GAMEMODE_BUG_HUNT)
+					return FALSE
+				question = "Human Faction Vote"
+				choices = bug_hunt_faction_choices()
 			if("groundmap")
 				question = "Ground map vote"
-				vote_sound = 'sound/voice/start_your_voting.ogg'
-				vote_sound_vol = 15
 				randomize_entries = TRUE
 				var/list/maps = list()
 				for(var/i in config.maplist[GROUND_MAP])
@@ -302,7 +320,7 @@ SUBSYSTEM_DEF(vote)
 						continue
 					if(text2num(SSperf_logging?.round?.id) % VM.vote_cycle != 0)
 						continue
-					if(VM.config_max_users || VM.config_min_users)
+					if(GLOB.master_mode != GAMEMODE_BUG_HUNT && (VM.config_max_users || VM.config_min_users))
 						var/players = length(GLOB.clients)
 						if(VM.config_max_users && players > VM.config_max_users)
 							continue
@@ -368,7 +386,11 @@ SUBSYSTEM_DEF(vote)
 			text += "<br>[question]"
 		log_vote(text)
 		var/vp = CONFIG_GET(number/vote_period)
-		SEND_SOUND(world, sound(vote_sound, channel = SOUND_CHANNEL_VOX, volume = vote_sound_vol))
+		switch(mode)
+			if("gamemode", "human faction", "groundmap")
+				SEND_SOUND(world, sound('sound/voice/start_your_voting.ogg', channel = SOUND_CHANNEL_VOX, volume = 15))
+			else
+				SEND_SOUND(world, sound('sound/ambience/alarm4.ogg', channel = SOUND_CHANNEL_VOX, volume = 5))
 		to_chat(world, SPAN_CENTERBOLD("<br><br><font color='purple'><b>[text]</b><br>Type <b>vote</b> or click <a href='byond://?src=[REF(src)]'>here</a> to place your votes.<br>You have [DisplayTimeText(vp)] to vote.</font><br><br>"))
 		time_remaining = floor(vp/10)
 		for(var/c in GLOB.clients)

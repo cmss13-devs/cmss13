@@ -499,6 +499,20 @@
 /obj/item/weapon/gun/rifle/m41aMK1/ap //for making it start with ap loaded
 	current_mag = /obj/item/ammo_magazine/rifle/m41aMK1/ap
 
+/obj/item/weapon/gun/rifle/m41aMK1/forecon
+	desc = "An M41A pulse rifle in Humbrol 76 camouflage, issued to USCM Force Reconnaissance units. Uses standard 10x24mm M41A MK1 magazines."
+	icon_state = "j_mk1"
+	item_state = "j_mk1"
+	map_specific_decoration = FALSE
+	starting_attachment_types = list(/obj/item/attachable/attached_gun/grenade/mk1/recon, /obj/item/attachable/stock/rifle/collapsible)
+
+/obj/item/weapon/gun/rifle/m41aMK1/forecon/Initialize()
+	attachable_allowed += /obj/item/attachable/attached_gun/grenade/mk1/recon
+	return ..()
+
+/obj/item/weapon/gun/rifle/m41aMK1/forecon/ap
+	current_mag = /obj/item/ammo_magazine/rifle/m41aMK1/ap
+
 /obj/item/weapon/gun/rifle/m41aMK1/tactical
 	starting_attachment_types = list(/obj/item/attachable/attached_gun/grenade/mk1, /obj/item/attachable/suppressor, /obj/item/attachable/magnetic_harness, /obj/item/attachable/stock/rifle/collapsible)
 	current_mag = /obj/item/ammo_magazine/rifle/m41aMK1/ap
@@ -1576,7 +1590,59 @@
 
 
 //-------------------------------------------------------
-//UPP TYPE 71 RIFLE
+//UPP RIFLES
+
+/obj/item/weapon/gun/rifle/ag80
+	name = "\improper AG80 pulse rifle"
+	desc = "A compact pulse rifle chambered in 9.7x16mm caseless, primarily issued to UPP Naval Infantry. Developed as a direct competitor to the USCM's M41A, the AG80 trades the superior stopping power of the Type 71 for a considerably higher rate of fire and a 99-round magazine capacity. Fitted with an extendable stock and a GP-45 single-shot grenade launcher."
+	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/assault_rifles.dmi'
+	icon_state = "ag80"
+	item_state = "ag80"
+	fire_sound = 'sound/weapons/gun_ak4047.ogg'
+	reload_sound = 'sound/weapons/handling/m41_reload.ogg'
+	unload_sound = 'sound/weapons/handling/m41_unload.ogg'
+	current_mag = /obj/item/ammo_magazine/rifle/ag80
+	attachable_allowed = list(
+		/obj/item/attachable/suppressor,
+		/obj/item/attachable/bayonet/upp,
+		/obj/item/attachable/extended_barrel,
+		/obj/item/attachable/extended_barrel/vented,
+		/obj/item/attachable/heavy_barrel,
+		/obj/item/attachable/reddot,
+		/obj/item/attachable/reflex,
+		/obj/item/attachable/flashlight,
+		/obj/item/attachable/magnetic_harness,
+		/obj/item/attachable/scope,
+		/obj/item/attachable/scope/mini,
+		/obj/item/attachable/stock/rifle/collapsible/ag80,
+		/obj/item/attachable/verticalgrip,
+		/obj/item/attachable/angledgrip,
+		/obj/item/attachable/lasersight,
+		/obj/item/attachable/flashlight/grip,
+		/obj/item/attachable/flashlight/under_barrel,
+		/obj/item/attachable/gyro,
+		/obj/item/attachable/bipod,
+		/obj/item/attachable/attached_gun/grenade/ag80,
+		/obj/item/attachable/attached_gun/flamer,
+		/obj/item/attachable/attached_gun/extinguisher,
+	)
+	flags_gun_features = GUN_AUTO_EJECTOR|GUN_CAN_POINTBLANK|GUN_AMMO_COUNTER
+	starting_attachment_types = list(/obj/item/attachable/stock/rifle/collapsible/ag80, /obj/item/attachable/attached_gun/grenade/ag80)
+	start_automatic = TRUE
+
+/obj/item/weapon/gun/rifle/ag80/set_gun_attachment_offsets()
+	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 20, "rail_x" = 12, "rail_y" = 22, "under_x" = 21, "under_y" = 14, "stock_x" = 24, "stock_y" = 14)
+
+/obj/item/weapon/gun/rifle/ag80/set_gun_config_values()
+	..()
+	set_fire_delay(FIRE_DELAY_TIER_11)
+	set_burst_amount(BURST_AMOUNT_TIER_3)
+	set_burst_delay(FIRE_DELAY_TIER_11)
+	accuracy_mult = BASE_ACCURACY_MULT + HIT_ACCURACY_MULT_TIER_10
+	accuracy_mult_unwielded = BASE_ACCURACY_MULT - HIT_ACCURACY_MULT_TIER_4
+	scatter = SCATTER_AMOUNT_TIER_10
+	burst_scatter_mult = SCATTER_AMOUNT_TIER_10
+	scatter_unwielded = SCATTER_AMOUNT_TIER_4
 
 /obj/item/weapon/gun/rifle/type71
 	name = "\improper Type 71 pulse rifle"
@@ -1806,11 +1872,11 @@
 
 /obj/item/weapon/gun/rifle/type71/carbine/set_gun_config_values()
 	..()
-	set_fire_delay(FIRE_DELAY_TIER_11)//same fire rate as m41
-	damage_mult = BASE_BULLET_DAMAGE_MULT - BULLET_DAMAGE_MULT_TIER_4//same damage as m41 reg bullets probably
+	set_fire_delay(FIRE_DELAY_TIER_10)
+	accuracy_mult = BASE_ACCURACY_MULT + HIT_ACCURACY_MULT_TIER_2
+	damage_mult = BASE_BULLET_DAMAGE_MULT - BULLET_DAMAGE_MULT_TIER_4
+	scatter = SCATTER_AMOUNT_TIER_5
 	scatter_unwielded = SCATTER_AMOUNT_TIER_5
-	if(SSticker.mode && MODE_HAS_FLAG(MODE_FACTION_CLASH))
-		scatter = SCATTER_AMOUNT_TIER_5
 	recoil_unwielded = RECOIL_AMOUNT_TIER_4
 
 /obj/item/weapon/gun/rifle/type71/carbine/dual
@@ -1831,10 +1897,12 @@
 
 /obj/item/weapon/gun/rifle/type71/carbine/commando
 	name = "\improper Type 71-K 'Commando' pulse carbine"
-	desc = "A much rarer variant of the Type 71, this version contains an integrated suppressor, integrated scope, IFF capable targetting system, and extensive fine-tuning. Many parts have been replaced, filed down, and improved upon. As a result, this variant is rarely seen outside of commando units."
+	desc = "This finely tuned variant of the Type 71 features an integrated suppressor, scope, and magnetic harness, along with an IFF-capable targeting system. Many parts have been replaced, filed down, and improved upon. As a result, this variant is rarely seen outside of commando units."
 	desc_lore = "The Type 71-K is the newest, and most rare variant of the Type 71. Issued sparingly to commando and special forces units throughout the entire UPPAC, the Type 71-K features several improvements over both the Type 71-C and standard Type 71; such as an integrated suppressor, superior accuracy and fire-rate, a computerised tracking system, an attached low-power scope for precise shots, superior reliability(when properly maintained) whilst at the same time remaining lighter than the standard Type 71 rifle by use of several lighter and cut down parts."
 	icon_state = "type73"
 	item_state = "type73"
+	unacidable = TRUE
+	auto_retrieval_slot = WEAR_J_STORE
 
 	pixel_x = -2
 	hud_offset = -2

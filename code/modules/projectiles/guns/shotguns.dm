@@ -1339,16 +1339,14 @@ can cause issues with ammo types getting mixed up during the burst.
 		/obj/item/attachable/stock/shotgun,
 	)
 	map_specific_decoration = TRUE
+	var/corp_label = /datum/element/corp_label/armat
 
 /obj/item/weapon/gun/shotgun/pump/Initialize(mapload, spawn_empty)
 	. = ..()
 	pump_delay = FIRE_DELAY_TIER_5*2
 	additional_fire_group_delay += pump_delay
 
-	if(istype(src, /obj/item/weapon/gun/shotgun/pump/dual_tube/cmb))
-		AddElement(/datum/element/corp_label/henjin_garcia)
-	else
-		AddElement(/datum/element/corp_label/armat)
+	AddElement(corp_label)
 
 /obj/item/weapon/gun/shotgun/pump/set_gun_attachment_offsets()
 	attachable_offset = list("muzzle_x" = 32, "muzzle_y" = 19,"rail_x" = 10, "rail_y" = 20, "under_x" = 20, "under_y" = 14, "stock_x" = 20, "stock_y" = 14)
@@ -1428,6 +1426,50 @@ can cause issues with ammo types getting mixed up during the burst.
 		to_chat(user, SPAN_WARNING("You release the locking mechanism on [src]."))
 		pumped = FALSE
 	return ..()
+
+//-------------------------------------------------------
+
+/obj/item/weapon/gun/shotgun/pump/ks29
+	name = "\improper KS-29 riot shotgun"
+	desc = "A contemporary pump-action design based on the KS-23, a Soviet-era riot shotgun chambered in 6 gauge shells. Like its Naval Infantry sibling, it uses 8 gauge shells for better control without much loss of firepower. Its internal tube magazine holds four shells. Requires a pump, which is a Unique Action."
+	icon = 'icons/obj/items/weapons/guns/guns_by_faction/UPP/shotguns.dmi'
+	icon_state = "type23_wood"
+	item_state = "type23_wood"
+	fire_sound = 'sound/weapons/gun_type23.ogg'
+	current_mag = /obj/item/ammo_magazine/internal/shotgun/type23
+	attachable_allowed = list(
+		/obj/item/attachable/reddot,
+		/obj/item/attachable/reflex,
+		/obj/item/attachable/verticalgrip,
+		/obj/item/attachable/angledgrip,
+		/obj/item/attachable/flashlight/grip,
+		/obj/item/attachable/flashlight,
+		/obj/item/attachable/flashlight/under_barrel,
+		/obj/item/attachable/magnetic_harness,
+		/obj/item/attachable/stock/type23/wood,
+	)
+	starting_attachment_types = list(/obj/item/attachable/stock/type23/wood)
+	map_specific_decoration = FALSE
+	gauge = "8g"
+	corp_label = /datum/element/corp_label/norcomm
+
+/obj/item/weapon/gun/shotgun/pump/ks29/Initialize(mapload, spawn_empty)
+	. = ..()
+	additional_fire_group_delay = FIRE_DELAY_TIER_9 // Keep the 1.75-second cooldown when switching shotguns.
+
+/obj/item/weapon/gun/shotgun/pump/ks29/set_gun_attachment_offsets()
+	..()
+	attachable_offset["stock_x"] = 16
+	attachable_offset["stock_y"] = 15
+
+/obj/item/weapon/gun/shotgun/pump/ks29/set_gun_config_values()
+	..()
+	set_fire_delay(FIRE_DELAY_TIER_SHOTGUN_COMBAT)
+	accuracy_mult = BASE_ACCURACY_MULT
+	scatter = SCATTER_AMOUNT_TIER_4
+	scatter_unwielded = SCATTER_AMOUNT_TIER_1
+	recoil = RECOIL_AMOUNT_TIER_1
+	recoil_unwielded = RECOIL_AMOUNT_TIER_1
 
 //-------------------------------------------------------
 
@@ -1590,6 +1632,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	item_state = "hg3712"
 	fire_sound = 'sound/weapons/gun_shotgun_small.ogg'
 	current_mag = /obj/item/ammo_magazine/internal/shotgun/cmb
+	corp_label = /datum/element/corp_label/henjin_garcia
 	attachable_allowed = list(
 		/obj/item/attachable/reddot,
 		/obj/item/attachable/reflex,

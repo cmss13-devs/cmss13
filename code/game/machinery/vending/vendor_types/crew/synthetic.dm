@@ -850,6 +850,18 @@ GLOBAL_LIST_INIT(cm_vending_clothing_synth, list(
 /datum/gear/synthetic/backpack
 	category = "Backpack"
 
+/datum/gear/synthetic/backpack/equip_to_user(mob/living/carbon/human/user, override_checks = FALSE, drop_instead_of_del = TRUE)
+	if(override_checks || SSticker.bug_hunt_platoon != FACTION_UPP || !(GET_DEFAULT_ROLE(user.job) in allowed_roles))
+		return ..()
+	if(path in GLOB.bug_hunt_upp_retired_stock)
+		to_chat(user, SPAN_WARNING("[display_name] is unavailable to the UPP platoon."))
+		return
+
+	var/backpack_type = bug_hunt_upp_backpack(path)
+	if(backpack_type == path)
+		return ..()
+	user.equip_to_slot_if_possible(new backpack_type(get_turf(user)), WEAR_BACK, del_on_fail = !drop_instead_of_del, disable_warning = TRUE)
+
 /datum/gear/synthetic/backpack/industrial
 	path = /obj/item/storage/backpack/industrial
 

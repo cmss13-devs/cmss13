@@ -425,6 +425,16 @@ SUBSYSTEM_DEF(radio)
 
 ///Returns lists of Z levels that have comms
 /datum/controller/subsystem/radio/proc/get_available_tcomm_zs(frequency)
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		var/static/list/platoon_frequencies = DEPT_FREQS + SOF_FREQ
+		var/static/list/upp_frequencies = UPP_FREQS
+		var/static/list/coverage_traits = list(ZTRAIT_ADMIN, ZTRAIT_AWAY, ZTRAIT_GROUND, ZTRAIT_MARINE_MAIN_SHIP, ZTRAIT_RESERVED)
+		if((frequency in platoon_frequencies) || (SSticker.mode.human_faction == FACTION_UPP && (frequency in upp_frequencies)))
+			var/list/covered_levels = SSmapping.levels_by_any_trait(coverage_traits)
+			if(frequency == COMM_FREQ)
+				last_command_zs = covered_levels
+			return covered_levels
+
 	var/list/target_zs = SSmapping.levels_by_trait(ZTRAIT_ADMIN)
 	var/list/extra_zs = SSmapping.levels_by_trait(ZTRAIT_AWAY)
 	if(length(extra_zs))

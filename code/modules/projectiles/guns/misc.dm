@@ -26,6 +26,9 @@
 	start_semiauto = FALSE
 	start_automatic = TRUE
 
+	var/const/spinup_time = 0.5 SECONDS
+	var/spinup_end = 0
+
 /obj/item/weapon/gun/minigun/Initialize(mapload, spawn_empty)
 	. = ..()
 	if(current_mag && current_mag.current_rounds > 0)
@@ -42,6 +45,39 @@
 	damage_mult = BASE_BULLET_DAMAGE_MULT
 	recoil = RECOIL_AMOUNT_TIER_5
 	recoil_buildup_limit = RECOIL_AMOUNT_TIER_3 / RECOIL_BUILDUP_VIEWPUNCH_MULTIPLIER
+
+/obj/item/weapon/gun/minigun/proc/spin_up(mob/living/user)
+	playsound(user, 'sound/weapons/minigun_windup.ogg', firesound_volume)
+	spinup_end = world.time + spinup_time
+
+/obj/item/weapon/gun/minigun/handle_fire(atom/target, mob/living/user, params, reflex = FALSE, dual_wield, check_for_attachment_fire, akimbo, fired_by_akimbo)
+	if(!fa_firing && has_ammunition())
+		spin_up(user)
+
+	// Keep tracking the trigger and aim without firing a round during spin-up.
+	if(world.time < spinup_end)
+		return TRUE
+	return ..()
+
+// Point-blank attacks fire their first round outside the autofire loop.
+/obj/item/weapon/gun/minigun/attack(mob/living/attacked_mob, mob/living/user, dual_wield)
+	if((user.a_intent != INTENT_HARM && user.a_intent != INTENT_DISARM) || (attacked_mob == user && user.zone_selected == "mouth") || !has_ammunition())
+		return ..()
+	if(fa_firing || user.action_busy || !able_to_fire(user))
+		return ATTACKBY_HINT_NO_AFTERATTACK|ATTACKBY_HINT_UPDATE_NEXT_MOVE
+
+	var/trigger_held = user.client?.holding_click
+	spin_up(user)
+	if(!do_after(user, spinup_time, INTERRUPT_ALL_OUT_OF_RANGE, BUSY_ICON_HOSTILE, attacked_mob, NONE))
+		return ATTACKBY_HINT_NO_AFTERATTACK|ATTACKBY_HINT_UPDATE_NEXT_MOVE
+	if(fa_firing || (trigger_held && !user.client?.holding_click))
+		return ATTACKBY_HINT_NO_AFTERATTACK|ATTACKBY_HINT_UPDATE_NEXT_MOVE
+
+	. = ..()
+	if(!user.client?.holding_click)
+		stop_fire()
+	else if(last_fired == world.time)
+		set_auto_firing(TRUE)
 
 /obj/item/weapon/gun/minigun/handle_starting_attachment()
 	..()
@@ -198,12 +234,94 @@
 	force = 40 //the image of a upp machinegunner beating someone to death with a gpmg makes me laugh
 	start_semiauto = FALSE
 	start_automatic = TRUE
-	flags_gun_features = GUN_WIELDED_FIRING_ONLY|GUN_CAN_POINTBLANK|GUN_AUTO_EJECTOR|GUN_SPECIALIST|GUN_AMMO_COUNTER
+	flags_gun_features = GUN_WIELDED_FIRING_ONLY|GUN_CAN_POINTBLANK|GUN_AUTO_EJECTOR|GUN_AMMO_COUNTER
 	gun_category = GUN_CATEGORY_HEAVY
+	aim_slowdown = SLOWDOWN_ADS_LMG
 	attachable_allowed = list(
 		/obj/item/attachable/bipod/pkp,
 	)
+	starting_attachment_types = list(
+		/obj/item/attachable/bipod/pkp,
+	)
 	var/cover_open = FALSE //if the gun's feed-cover is open or not.
+	var/required_specialist_skill = SKILL_SPEC_UPP
+
+/obj/item/weapon/gun/pkp/specialist
+	name = "\improper QYJ-72 specialist machine gun"
+	desc = "A QYJ-72 issued to UPP machinegunners. It hits harder than the standard model. Deploying the bipod activates IFF and lets sustained automatic fire build up speed. The gun holds that speed for two seconds before winding down. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+	unacidable = TRUE
+	explo_proof = TRUE
+	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
+	var/const/max_spin_stage = 8
+	var/spin_stage = 1
+
+/obj/item/weapon/gun/pkp/specialist/set_gun_config_values()
+	..()
+	if(!HAS_TRAIT(src, TRAIT_GUN_BIPODDED))
+		spin_stage = 1
+		set_fire_delay(FIRE_DELAY_TIER_SMG)
+		set_burst_delay(FIRE_DELAY_TIER_SMG)
+		recoil = RECOIL_OFF
+	damage_mult = BASE_BULLET_DAMAGE_MULT + BULLET_DAMAGE_MULT_TIER_4
+
+/obj/item/weapon/gun/pkp/specialist/apply_bullet_effects(obj/projectile/projectile_to_fire, mob/user, atom/target, reflex = 0, dual_wield = 0)
+	. = ..()
+	if(!HAS_TRAIT(src, TRAIT_GUN_BIPODDED))
+		return
+	GIVE_BULLET_TRAIT(projectile_to_fire, /datum/element/bullet_trait_iff)
+
+	if(fa_firing)
+		spin_stage = min(max_spin_stage, spin_stage + 1)
+	else
+		var/spindown = max(0, world.time - last_fired - 2 SECONDS)
+		spin_stage = max(1, spin_stage - spindown * (max_spin_stage - 1) / (3 SECONDS))
+
+	var/shot_delay = FIRE_DELAY_TIER_SMG
+	if(gun_firemode == GUN_FIREMODE_AUTOMATIC && (floor(spin_stage) in list(4, 6, max_spin_stage)))
+		shot_delay = FIRE_DELAY_TIER_12
+	if(fire_delay != shot_delay)
+		set_fire_delay(shot_delay)
+
+/obj/item/weapon/gun/pkp/para
+	name = "\improper QYJ-72-IM Para machine gun"
+	desc = "A compact QYJ-72 for UPP reconnaissance units. It trades the bipod for a shorter barrel and stock. Enabling IFF halves its rate of fire. It accepts standard QYJ-72 boxes.\n<b>Alt-click to open the feed cover for reloading.</b>"
+	icon_state = "qjy72_para"
+	unacidable = TRUE
+	explo_proof = TRUE
+	flags_gun_features = parent_type::flags_gun_features|GUN_SPECIALIST
+	required_specialist_skill = SKILL_SPEC_SMARTGUN
+	attachable_allowed = list()
+	starting_attachment_types = null
+	actions_types = list(/datum/action/item_action/toggle_iff/para)
+
+/datum/action/item_action/toggle_iff/para
+	toggle_delay = 1 SECONDS
+
+/obj/item/weapon/gun/pkp/para/Initialize(mapload, spawn_empty)
+	. = ..()
+	item_state_slots[WEAR_BACK] = "m60"
+	item_state_slots[WEAR_J_STORE] = "m60"
+	AddComponent(/datum/component/iff_fire_prevention)
+	RegisterSignal(src, COMSIG_GUN_ALT_IFF_TOGGLED, PROC_REF(update_iff_fire_delay))
+	SEND_SIGNAL(src, COMSIG_GUN_ALT_IFF_TOGGLED, TRUE)
+
+/obj/item/weapon/gun/pkp/para/proc/update_iff_fire_delay(datum/source, iff_enabled)
+	SIGNAL_HANDLER
+	var/shot_delay = iff_enabled ? FIRE_DELAY_TIER_SMG * 2 : FIRE_DELAY_TIER_SMG
+	set_fire_delay(shot_delay)
+	set_burst_delay(shot_delay)
+
+/obj/item/weapon/gun/pkp/para/set_gun_config_values()
+	..()
+	update_iff_fire_delay(src, LAZYISIN(traits_to_give, "iff"))
+	set_burst_amount(BURST_AMOUNT_TIER_4)
+	accuracy_mult = BASE_ACCURACY_MULT + HIT_ACCURACY_MULT_TIER_1
+	fa_scatter_peak = FULL_AUTO_SCATTER_PEAK_TIER_4
+	fa_max_scatter = SCATTER_AMOUNT_TIER_4
+	scatter = SCATTER_AMOUNT_TIER_10
+	burst_scatter_mult = SCATTER_AMOUNT_TIER_9
+	damage_falloff_mult = 1.25
+	recoil = RECOIL_AMOUNT_TIER_5
 
 /obj/item/weapon/gun/pkp/handle_starting_attachment()
 	..()
@@ -214,12 +332,6 @@
 	harness.flags_attach_features &= ~ATTACH_REMOVABLE
 	harness.Attach(src)
 	update_attachable(harness.slot)
-
-	var/obj/item/attachable/bipod/pkp/bipod = new /obj/item/attachable/bipod/pkp(src)
-	bipod.flags_attach_features &= ~ATTACH_REMOVABLE
-	bipod.Attach(src)
-	update_attachable(bipod.slot)
-
 
 /obj/item/weapon/gun/pkp/Initialize(mapload, spawn_empty)
 	. = ..()
@@ -233,17 +345,19 @@
 
 /obj/item/weapon/gun/pkp/set_gun_config_values()
 	..()
-	fire_delay = FIRE_DELAY_TIER_11
-	burst_amount = BURST_AMOUNT_TIER_6
-	burst_delay = FIRE_DELAY_TIER_11
+	var/deployed = HAS_TRAIT(src, TRAIT_GUN_BIPODDED)
+	var/shot_delay = deployed ? FIRE_DELAY_TIER_SMG : FIRE_DELAY_TIER_LMG
+	// Cancel the folded bipod's recoil so point-blank fire doesn't shake the camera.
+	recoil = deployed ? RECOIL_AMOUNT_TIER_5 : -RECOIL_AMOUNT_TIER_5
+	set_fire_delay(shot_delay)
+	set_burst_amount(BURST_AMOUNT_TIER_6)
+	set_burst_delay(shot_delay)
 	accuracy_mult = BASE_ACCURACY_MULT + HIT_ACCURACY_MULT_TIER_3
 	accuracy_mult_unwielded = BASE_ACCURACY_MULT
 	fa_max_scatter = SCATTER_AMOUNT_TIER_8
 	scatter = SCATTER_AMOUNT_TIER_9
 	burst_scatter_mult = SCATTER_AMOUNT_TIER_8
 	scatter_unwielded = SCATTER_AMOUNT_TIER_10
-	damage_mult = BASE_BULLET_DAMAGE_MULT
-	recoil = RECOIL_AMOUNT_TIER_5
 	empty_sound = 'sound/weapons/gun_empty.ogg'
 
 /obj/item/weapon/gun/pkp/clicked(mob/user, list/mods)
@@ -266,15 +380,30 @@
 		update_icon()
 		return TRUE
 
+/obj/item/weapon/gun/pkp/proc/check_feed_cover(mob/user)
+	if(cover_open)
+		return TRUE
+	if(user)
+		balloon_alert(user, "alt-click to open feed cover")
+	return FALSE
+
+/obj/item/weapon/gun/pkp/MouseDrop_T(atom/dropping, mob/living/carbon/human/user)
+	if(istype(dropping, /obj/item/ammo_magazine/pkp) && !check_feed_cover(user))
+		return
+	return ..()
+
+/obj/item/weapon/gun/pkp/reload(mob/user, obj/item/ammo_magazine/magazine)
+	if(user && !check_feed_cover(user))
+		return
+	return ..()
+
 /obj/item/weapon/gun/pkp/replace_magazine(mob/user, obj/item/ammo_magazine/magazine)
-	if(!cover_open)
-		to_chat(user, SPAN_WARNING("[src]'s feed cover is closed! You can't put a new belt in! <b>(alt-click to open it)</b>"))
+	if(!check_feed_cover(user))
 		return
 	return ..()
 
 /obj/item/weapon/gun/pkp/unload(mob/user, reload_override, drop_override, loc_override)
-	if(!cover_open)
-		to_chat(user, SPAN_WARNING("[src]'s feed cover is closed! You can't take out the belt! <b>(alt-click to open it)</b>"))
+	if(!check_feed_cover(user))
 		return
 	return ..()
 
@@ -294,9 +423,9 @@
 	if(!skillcheck(user, SKILL_FIREARMS, SKILL_FIREARMS_TRAINED))
 		to_chat(user, SPAN_WARNING("You don't seem to know how to use [src]..."))
 		return 0
-	if(!skillcheck(user, SKILL_SPEC_WEAPONS, SKILL_SPEC_ALL) && user.skills.get_skill_level(SKILL_SPEC_WEAPONS) != SKILL_SPEC_UPP)
-		to_chat(user, SPAN_WARNING("You don't seem to know how to use [src]..."))
-		return 0
+	if((flags_gun_features & GUN_SPECIALIST) && !skillcheck(user, SKILL_SPEC_WEAPONS, required_specialist_skill))
+		to_chat(user, SPAN_WARNING("You need UPP specialist training to use [src]."))
+		return FALSE
 
 //PILLGUN
 /obj/item/weapon/gun/pill

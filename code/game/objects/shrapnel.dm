@@ -66,6 +66,8 @@
 	var/datum/ammo/shrapnel_ammo = new shrapnel_type
 
 	for(var/i = 0; i < direct_hits; i++)
+		if(QDELETED(direct_hit_target))
+			break
 		var/obj/projectile/shrapnel_proj = new(epicenter, cause_data)
 		shrapnel_proj.generate_bullet(shrapnel_ammo)
 		shrapnel_proj.ammo.on_hit_mob(direct_hit_target, shrapnel_proj)

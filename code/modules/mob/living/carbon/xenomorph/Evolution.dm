@@ -25,10 +25,6 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	var/list/castes_available = evolution_choices()
 	castes_available -= hive.blacklisted_castes
 
-	for(var/caste in castes_available)
-		if(GLOB.xeno_datum_list[caste].minimum_evolve_time > ROUND_TIME)
-			castes_available -= caste
-
 	if(!length(castes_available))
 		to_chat(src, SPAN_WARNING("The Hive is not capable of supporting any castes we can evolve to yet."))
 		return
@@ -67,10 +63,6 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 
 	if(castepick in hive.blacklisted_castes)
 		to_chat(src, SPAN_WARNING("The Hive cannot support this caste!"))
-		return
-
-	if(caste_datum.minimum_evolve_time > ROUND_TIME)
-		to_chat(src, SPAN_WARNING("The Hive cannot support this caste yet! ([floor((caste_datum.minimum_evolve_time - ROUND_TIME) / 10)] seconds remaining)"))
 		return
 
 	if(hive.restricted_castes && (castepick in hive.restricted_castes))
@@ -113,15 +105,12 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("Nuh-uhh."))
 		return
 
-	if(evolution_threshold && castepick != XENO_CASTE_QUEEN) //Does the caste have an evolution timer? Then check it
-		if(evolution_stored < evolution_threshold)
-			to_chat(src, SPAN_WARNING("We must wait before evolving. Currently at: [evolution_stored] / [evolution_threshold]."))
-			return
+	var/evolution_cost = caste_datum.tier == tier ? 0 : evolution_threshold
+	if(castepick != XENO_CASTE_QUEEN && evolution_stored < evolution_cost)
+		to_chat(src, SPAN_WARNING("We must wait before evolving. Currently at: [evolution_stored] / [evolution_cost]."))
+		return
 
-	// Used for restricting benos to evolve to drone/queen when they're the only potential queen
-	var/potential_queens = hive.get_potential_queen_count()
-
-	if(!can_evolve(castepick, potential_queens))
+	if(!can_evolve(caste_datum))
 		return
 	to_chat(src, SPAN_XENONOTICE("It looks like the hive can support our evolution to [SPAN_BOLD(castepick)]!"))
 
@@ -150,11 +139,10 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		if(!hive.allow_queen_evolve)
 			to_chat(src, SPAN_WARNING("We can't find the strength to evolve into a Queen."))
 			return
-	else if(!can_evolve(castepick, potential_queens))
+	else if(!can_evolve(caste_datum))
 		return
 
-	// subtract the threshold, keep the stored amount
-	evolution_stored -= evolution_threshold
+	evolution_stored -= evolution_cost
 
 	//From there, the new xeno exists, hopefully
 	var/mob/living/carbon/xenomorph/new_xeno = new xeno_type(get_turf(src), src)
@@ -241,19 +229,39 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 	SEND_SIGNAL(src, COMSIG_XENO_EVOLVE_TO_NEW_CASTE, new_xeno)
 
 /mob/living/carbon/xenomorph/proc/evolution_choices()
-	var/list/castes_available = caste.evolves_to.Copy()
+	var/list/tier_one_choices
+	if(tier_one_evolution_time && caste_type == XENO_CASTE_DRONE)
+		if(world.time < tier_one_evolution_time)
+			return list()
+		tier_one_choices = XENO_T1_CASTES - XENO_CASTE_DRONE
+		if(evolution_stored < evolution_threshold)
+			return tier_one_choices
 
-	// Also offer queen to any tier 1 that can evolve at all if there isn't a queen
-	if(tier == 1 && hive.allow_queen_evolve && !hive.living_xeno_queen)
-		castes_available |= XENO_CASTE_QUEEN
-
-	// Allow drones to evo into any T2 before first drop / fog drop on Forward Base.
+	var/list/castes_available
 	if(caste_type == XENO_CASTE_DRONE && SSticker.mode.allow_early_drone_evolution())
 		castes_available = caste.early_evolves_to.Copy()
-	return castes_available
+	else
+		castes_available = caste.evolves_to.Copy()
+		if(tier == 1 && hive.allow_queen_evolve && !hive.living_xeno_queen)
+			castes_available |= XENO_CASTE_QUEEN
+
+	for(var/caste_name in castes_available)
+		if(GLOB.xeno_datum_list[caste_name].minimum_evolve_time > ROUND_TIME)
+			castes_available -= caste_name
+	if(!tier_one_choices)
+		return castes_available
+	tier_one_choices += castes_available
+	return tier_one_choices
+
+/mob/living/carbon/xenomorph/proc/can_change_caste()
+	var/time_left = COOLDOWN_TIMELEFT(src, tier_one_evolution_time)
+	if(time_left)
+		to_chat(src, SPAN_XENOWARNING("We must wait [DisplayTimeText(time_left)] before changing caste."))
+		return FALSE
+	return TRUE
 
 /mob/living/carbon/xenomorph/proc/evolve_checks()
-	if(!check_state(TRUE))
+	if(!can_change_caste() || !check_state(TRUE))
 		return FALSE
 
 	if(hivenumber == XENO_HIVE_YAUTJA_BADBLOOD)
@@ -291,8 +299,9 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("We are already the apex of form and function. Go forth and spread the hive!"))
 		return FALSE
 
-	if(health < maxHealth)
-		to_chat(src, SPAN_WARNING("We must be at full health to evolve."))
+	if(health < maxHealth * hive.evolution_min_health)
+		var/required_health = hive.evolution_min_health == 1 ? "at full" : "at least [hive.evolution_min_health * 100]%"
+		to_chat(src, SPAN_WARNING("We must be [required_health] health to evolve."))
 		return FALSE
 
 	if(HAS_TRAIT(src, TRAIT_ABILITY_FORTIFY) || HAS_TRAIT(src, TRAIT_ABILITY_CREST) || HAS_TRAIT(src, TRAIT_ABILITY_INVIS) || HAS_TRAIT(src, TRAIT_ABILITY_ENCLOSED_PLATES) || HAS_TRAIT(src, TRAIT_ABILITY_REFLECTIVE_PLATES))
@@ -409,7 +418,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		GLOB.deevolved_ckeys += new_xeno.ckey
 
 /mob/living/carbon/xenomorph/proc/can_deevolve()
-	if(!check_state())
+	if(!can_change_caste() || !check_state())
 		return FALSE
 	if(is_ventcrawling)
 		to_chat(src, SPAN_XENOWARNING("We can't de-evolve here."))
@@ -441,8 +450,7 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 		to_chat(src, SPAN_WARNING("We can't de-evolve."))
 		return FALSE
 
-	var/alleged_queens = hive.get_potential_queen_count()
-	if(hive.allow_queen_evolve && !hive.living_xeno_queen && alleged_queens < 2 && isdrone(src))
+	if(hive.allow_queen_evolve && !hive.living_xeno_queen && isdrone(src) && hive.get_potential_queen_count() < 2)
 		to_chat(src, SPAN_XENONOTICE("The hive currently has no sister able to become Queen! The survival of the hive requires you to be a Drone!"))
 		return FALSE
 	return TRUE
@@ -502,52 +510,46 @@ GLOBAL_LIST_EMPTY(deevolved_ckeys)
 
 	return new_xeno
 
-// Transfer building nodes to the new xenomorph. Used in transmute() and Evolve() (why are they different..?)
-// If the new xenomorph can't build (drone -> burrower) they're just deleted.
 /mob/living/carbon/xenomorph/proc/transfer_build_nodes(mob/living/carbon/xenomorph/new_xeno)
-	// Do we have the ability to build?
-	if(locate(/datum/action/xeno_action/activable/secrete_resin) in new_xeno.actions)
-		new_xeno.current_building_nodes = current_building_nodes
-		// Were there any nodes to begin with?
-		if(new_xeno.current_building_nodes)
-			// Transfer each node's 'planter' to the new xenomorph, and recreate the client holder image for the new mob.
-			for(var/obj/effect/alien/resin/building_node/node in new_xeno.current_building_nodes)
-				// If the new xeno can't build the old construction type or a variant thereof, delete node.
-				if(!node.check_construction_type(new_xeno))
-					qdel(node)
-					continue
-				node.planter = new_xeno
-				node.create_node_image(new_xeno)
-		// Wipe away the old list completely.
-		current_building_nodes = null
-	// We don't, delete everything in the list.
-	else
-		QDEL_LIST(current_building_nodes)
+	if(!length(current_building_nodes))
+		return
+	if(!(locate(/datum/action/xeno_action/activable/secrete_resin) in new_xeno.actions))
+		QDEL_NULL_LIST(current_building_nodes)
+		return
 
-/mob/living/carbon/xenomorph/proc/can_evolve(castepick, potential_queens)
-	var/slots = hive.get_tier_slots()
-	if(tier == 1 && !slots[TIER_2][OPEN_SLOTS] && !slots[TIER_2][GUARANTEED_SLOTS][castepick] && castepick != XENO_CASTE_QUEEN)
-		to_chat(src, SPAN_WARNING("The hive cannot support another Tier 2, wait for either more aliens to be born or someone to die."))
-		return FALSE
-	else if(tier == 2 && !slots[TIER_3][OPEN_SLOTS] && !slots[TIER_3][GUARANTEED_SLOTS][castepick] && castepick != XENO_CASTE_QUEEN)
-		to_chat(src, SPAN_WARNING("The hive cannot support another Tier 3, wait for either more aliens to be born or someone to die."))
-		return FALSE
+	for(var/obj/effect/alien/resin/building_node/node as anything in current_building_nodes)
+		if(!node.check_construction_type(new_xeno))
+			qdel(node)
+			continue
+		node.UnregisterSignal(src, COMSIG_MOB_LOGGED_IN)
+		node.planter = new_xeno
+		node.RegisterSignal(new_xeno, COMSIG_MOB_LOGGED_IN, TYPE_PROC_REF(/obj/effect/alien/resin/building_node, create_node_image))
+		node.create_node_image(new_xeno)
+	new_xeno.current_building_nodes = current_building_nodes
+	current_building_nodes = null
 
-	return TRUE
+/mob/living/carbon/xenomorph/proc/can_evolve(datum/caste_datum/destination)
+	if(destination.tier != 2 && destination.tier != 3)
+		return TRUE
+	var/list/tier_slots = hive.get_tier_slots()[destination.tier == 2 ? TIER_2 : TIER_3]
+	if(tier_slots[OPEN_SLOTS] || tier_slots[GUARANTEED_SLOTS][destination.caste_type])
+		return TRUE
+
+	to_chat(src, SPAN_WARNING("The hive cannot support another Tier [destination.tier]. Wait for more aliens to be born or a slot to open."))
+	return FALSE
 
 //checks if transmuting T2 is guaranteed slot holder and prevents them from going over general T2 slot cap
 /mob/living/carbon/xenomorph/proc/can_transmute(caste_pick)
+	if(!can_change_caste())
+		return FALSE
 	if(caste_type == caste_pick)
 		to_chat(src, SPAN_WARNING("We are already [caste_pick]!"))
 		return FALSE
 
-	var/slots = hive.get_tier_slots()
-	/*
-		Find how many player's current caste xenos there are and compare with number of guaranteed slots per that caste.
-		If current caste number is less or equal the guaranteed slots number, it means they are taking the guaranteed free slot and we need to check if there are general/guaranteed slots open for the caste player picked
-		If current caste number is more than guaranteed slots number, it means that xeno takes up a regular slot and we don't need a check. It can transform into anything.
-		if it's not in the free_slots list(null), it means it takes regular slot and can transform into anything.*/
-	if(tier == 2 && (hive.get_caste_count(caste_type) <= hive.free_slots[caste.type]) && !slots[TIER_2][OPEN_SLOTS] && !slots[TIER_2][GUARANTEED_SLOTS][caste_pick])
+	if(tier != 2 || hive.get_caste_count(caste_type) > hive.free_slots[caste.type])
+		return TRUE
+	var/list/slots = hive.get_tier_slots()[TIER_2]
+	if(!slots[OPEN_SLOTS] && !slots[GUARANTEED_SLOTS][caste_pick])
 		to_chat(src, SPAN_WARNING("We cannot support another Tier 2 of this caste, wait for more sisters to be born or someone to die."))
 		return FALSE
 

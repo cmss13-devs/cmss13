@@ -829,6 +829,13 @@
 		to_chat(xeno, SPAN_XENOWARNING("It's too early to spread the hive this far."))
 		return
 
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		for(var/mob/living/carbon/human/human in turf_to_get)
+			if(human.stat == DEAD)
+				continue
+			to_chat(xeno, SPAN_XENOWARNING("We cannot plant weeds directly under a tallhost."))
+			return
+
 	var/obj/effect/alien/weeds/located_weeds = locate() in turf_to_get
 	if(located_weeds)
 		if(istype(located_weeds, /obj/effect/alien/weeds/node))
@@ -887,7 +894,7 @@
 	if(!check_and_use_plasma_owner())
 		return
 
-	new /obj/effect/alien/weeds(turf_to_get, node, FALSE, TRUE)
+	new /obj/effect/alien/weeds(turf_to_get, node, FALSE, node.can_regrow)
 	playsound(turf_to_get, "alien_resin_build", 35)
 	recently_built_turfs += turf_to_get
 	addtimer(CALLBACK(src, PROC_REF(reset_turf_cooldown), turf_to_get), turf_build_cooldown)

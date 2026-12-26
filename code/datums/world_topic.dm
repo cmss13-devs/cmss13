@@ -107,7 +107,7 @@
 	. = ..()
 	data = list()
 
-	data["mode"] = GLOB.master_mode
+	data["mode"] = SSticker.get_mode_name()
 	data["vote"] = CONFIG_GET(flag/allow_vote_mode)
 	data["ai"] = FALSE
 	data["host"] = world.host ? world.host : null

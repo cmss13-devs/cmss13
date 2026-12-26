@@ -830,6 +830,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 			continue
 		if(job.flags_startup_parameters & ROLE_HIDDEN)
 			continue
+		var/job_display_title = job.get_display_title()
 		index++
 		if((index >= limit) || (job.title in splitJobs))
 			HTML += "</table></td><td valign='top' width='20%'><table width='100%' cellpadding='1' cellspacing='0'>"
@@ -839,21 +840,21 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		var/job_classes = "[job.selection_class][department ? " job_department_[department]" : ""]"
 		HTML += "<tr class='[job_classes][is_job_leader(job.title) ? " job_leader" : ""]'><td width='40%' align='right'>"
 
-		if(jobban_isbanned(user, job.title))
-			HTML += "<del>[job.disp_title]</del></td><td width='10%' align='center'></td><td><b>BANNED</b></td></tr>"
+		if(job.is_banned(user))
+			HTML += "<del>[job_display_title]</del></td><td width='10%' align='center'></td><td><b>BANNED</b></td></tr>"
 			continue
 		else if(!job.check_whitelist_status(user))
-			HTML += "<del>[job.disp_title]</del></td><td width='10%' align='center'></td><td>WHITELISTED</td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='10%' align='center'></td><td>WHITELISTED</td></tr>"
 			continue
 		else if(!job.can_play_role(user.client))
 			var/list/missing_requirements = job.get_role_requirements(user.client)
-			HTML += "<del>[job.disp_title]</del></td><td width='10%' align='center'></td><td>TIMELOCKED</td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='10%' align='center'></td><td>TIMELOCKED</td></tr>"
 			for(var/r in missing_requirements)
 				var/datum/timelock/T = r
 				HTML += "<tr class='[job_classes]'><td width='40%' align='middle'>[T.name]</td><td width='10%' align='center'></td><td>[duration2text(missing_requirements[r])] Hours</td></tr>"
 			continue
 
-		HTML += "[job.disp_title]</td><td width='10%' align='center'>"
+		HTML += "[job_display_title]</td><td width='10%' align='center'>"
 
 		if(job.job_options)
 			if(pref_special_job_options)
@@ -948,6 +949,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		if(!job)
 			debug_log("Missing job for prefs: [role_name]")
 			continue
+		var/job_display_title = job.get_display_title()
 		index++
 		if((index >= limit) || (job.title in splitJobs))
 			HTML += "</table></td><td valign='top' width='20%'><table width='100%' cellpadding='1' cellspacing='0'>"
@@ -956,17 +958,17 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		var/department = get_job_department(job.title)
 		var/job_classes = "[job.selection_class][department ? " job_department_[department]" : ""]"
 		HTML += "<tr class='[job_classes][is_job_leader(job.title) ? " job_leader" : ""]'><td width='40%' align='right'>"
-		if(jobban_isbanned(user, job.title))
-			HTML += "<del>[job.disp_title]</del></td><td width='60%'><b>BANNED</b></td></tr>"
+		if(job.is_banned(user))
+			HTML += "<del>[job_display_title]</del></td><td width='60%'><b>BANNED</b></td></tr>"
 			continue
 		else if(!job.check_whitelist_status(user))
-			HTML += "<del>[job.disp_title]</del></td><td width='60%'>WHITELISTED</td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='60%'>WHITELISTED</td></tr>"
 			continue
 		else if(!job.can_play_role(user.client))
-			HTML += "<del>[job.disp_title]</del></td><td width='60%'>TIMELOCKED</td></tr>"
+			HTML += "<del>[job_display_title]</del></td><td width='60%'>TIMELOCKED</td></tr>"
 			continue
 
-		HTML += "[job.disp_title]</td>"
+		HTML += "[job_display_title]</td>"
 
 		var/slot_name = get_job_slot_name(job.title)
 		HTML += "<td width='60%'><a href='byond://?_src_=prefs;preference=job_slot;task=assign;target_job=[job.title];'>[slot_name]</a>"
@@ -1082,6 +1084,9 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 	return TRUE
 
 /datum/preferences/proc/assign_job_slot(mob/user, target_job)
+	var/datum/job/job = GLOB.RoleAuthority.roles_by_name[target_job]
+	if(!job)
+		return
 	var/list/slot_options = list(JOB_SLOT_RANDOMISED_TEXT = JOB_SLOT_RANDOMISED_SLOT, JOB_SLOT_CURRENT_TEXT = JOB_SLOT_CURRENT_SLOT)
 	for(var/slot in 1 to MAX_SAVE_SLOTS)
 		var/tree_key = "character[slot]"
@@ -1089,7 +1094,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 		var/slot_name = save_data?["real_name"]
 		if(slot_name)
 			slot_options["[slot_name] (slot #[slot])"] = slot
-	var/chosen_slot = tgui_input_list(user, "Assign character for [target_job] job", "Slot assignment", slot_options)
+	var/chosen_slot = tgui_input_list(user, "Assign character for [job.get_display_title()] job", "Slot assignment", slot_options)
 	if(chosen_slot)
 		pref_job_slots[target_job] = slot_options[chosen_slot]
 	set_job_slots(user)
@@ -2539,6 +2544,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 
 /// If the role being equipped into has role-specific loadout, offer the player the option to change their slot
 /datum/preferences/proc/update_slot(picked_job, timeout = FALSE)
+	picked_job = GET_DEFAULT_ROLE(picked_job)
 	if(!(picked_job in GLOB.roles_with_gear))
 		return TRUE
 

@@ -88,11 +88,15 @@
 	desc = "A gun case containing the M41A pulse rifle MK1 loaded with AP rounds. It can only use proprietary MK1 magazines."
 	storage_slots = 3
 	can_hold = list(/obj/item/weapon/gun/rifle/m41aMK1, /obj/item/ammo_magazine/rifle/m41aMK1)
+	var/rifle_type = /obj/item/weapon/gun/rifle/m41aMK1/ap
 
 /obj/item/storage/box/guncase/m41aMK1AP/fill_preset_inventory()
-	new /obj/item/weapon/gun/rifle/m41aMK1/ap(src)
+	new rifle_type(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1/ap(src)
 	new /obj/item/ammo_magazine/rifle/m41aMK1/ap(src)
+
+/obj/item/storage/box/guncase/m41aMK1AP/forecon
+	rifle_type = /obj/item/weapon/gun/rifle/m41aMK1/forecon/ap
 
 //------------
 //M85A1 grenade launcher
@@ -107,6 +111,20 @@
 	new /obj/item/storage/box/packet/flare(src)
 	new /obj/item/storage/box/packet/baton_slug(src)
 	new /obj/item/storage/box/packet/hornet(src)
+
+//------------
+//OG-74 grenade launcher
+/obj/item/storage/box/guncase/og74
+	name = "\improper OG-74 grenade launcher case"
+	desc = "A gun case containing an OG-74 grenade launcher. Comes with 3 baton slugs, 3 VShG-80 canister rounds and 3 star shells."
+	storage_slots = 4
+	can_hold = list(/obj/item/weapon/gun/launcher/grenade/og74, /obj/item/storage/box/packet)
+
+/obj/item/storage/box/guncase/og74/fill_preset_inventory()
+	new /obj/item/weapon/gun/launcher/grenade/og74(src)
+	new /obj/item/storage/box/packet/flare(src)
+	new /obj/item/storage/box/packet/baton_slug(src)
+	new /obj/item/storage/box/packet/high_explosive/upp/canister(src)
 
 //------------
 //R4T lever action rifle
@@ -170,6 +188,22 @@
 	new /obj/item/ammo_magazine/flamer_tank(src)
 	new /obj/item/attachable/attached_gun/extinguisher(src)
 
+/obj/item/storage/box/guncase/flamer/upp
+	name = "\improper LPO80 incinerator case"
+	desc = "A gun case containing a loaded LPO80 incinerator unit, two spare fuel tanks and an underbarrel extinguisher."
+	can_hold = list(
+		/obj/item/weapon/gun/flamer/upp,
+		/obj/item/ammo_magazine/flamer_tank/upp,
+		/obj/item/ammo_magazine/flamer_tank/gellied/upp,
+		/obj/item/attachable/attached_gun/extinguisher,
+	)
+
+/obj/item/storage/box/guncase/flamer/upp/fill_preset_inventory()
+	new /obj/item/weapon/gun/flamer/upp(src)
+	new /obj/item/ammo_magazine/flamer_tank/upp(src)
+	new /obj/item/ammo_magazine/flamer_tank/upp(src)
+	new /obj/item/attachable/attached_gun/extinguisher(src)
+
 //------------
 /obj/item/storage/box/guncase/m56d
 	name = "\improper M56D heavy machine gun case"
@@ -216,6 +250,30 @@
 	new /obj/item/ammo_magazine/m2c(src)
 	new /obj/item/ammo_magazine/m2c(src)
 	new /obj/item/ammo_magazine/m2c(src)
+	new /obj/item/storage/belt/marine/m2c(src)
+
+/obj/item/storage/box/guncase/pkp
+	name = "\improper QYJ-72 general purpose machine gun case"
+	desc = "A case containing a QYJ-72 with a spare belt of standard and holo-targeting ammunition."
+	storage_slots = 3
+	can_hold = list(/obj/item/weapon/gun/pkp, /obj/item/ammo_magazine/pkp)
+
+/obj/item/storage/box/guncase/pkp/fill_preset_inventory()
+	new /obj/item/weapon/gun/pkp(src)
+	new /obj/item/ammo_magazine/pkp(src)
+	new /obj/item/ammo_magazine/pkp/holo_target(src)
+
+/obj/item/storage/box/guncase/t37
+	name = "\improper T37 medium machine gun case"
+	desc = "A gun case containing an unloaded UPP T37 medium machine gun, four ammunition boxes, a loading rig and a machinegunner training pamphlet."
+	storage_slots = 7
+	can_hold = list(/obj/item/pamphlet/upgradeable/machinegunner, /obj/item/device/m2c_gun/t37, /obj/item/ammo_magazine/m2c/t37, /obj/item/storage/belt/marine/m2c)
+
+/obj/item/storage/box/guncase/t37/fill_preset_inventory()
+	new /obj/item/pamphlet/upgradeable/machinegunner(src)
+	new /obj/item/device/m2c_gun/t37(src)
+	for(var/i in 1 to 4)
+		new /obj/item/ammo_magazine/m2c/t37(src)
 	new /obj/item/storage/belt/marine/m2c(src)
 
 //------------

@@ -54,6 +54,18 @@
 /mob/new_player/ui_state(mob/user)
 	return GLOB.always_state
 
+/mob/new_player/proc/get_observe_warning()
+	if(can_return_from_observing())
+		return "Before you play a role, you can use OOC > Respawn once to return to the lobby immediately."
+	if(!SSticker?.mode && GLOB.master_mode == GAMEMODE_BUG_HUNT)
+		return "You have already used your immediate return to the lobby this round."
+	if(SSticker?.mode?.respawn_delay)
+		if(check_client_rights(client, R_ADMIN, show_msg = FALSE))
+			return "Your admin permissions let you return to the lobby immediately using OOC > Respawn."
+		if(!has_used_human_respawn())
+			return "You will have to wait [DisplayTimeText(SSticker.mode.respawn_delay)] before you can return to the lobby."
+	return "When you observe, you will not be able to join as marine."
+
 /mob/new_player/ui_data(mob/user)
 	. = ..()
 
@@ -70,9 +82,24 @@
 	.["round_starting"] = SSticker && (SSticker.current_state == GAME_STATE_SETTING_UP || SSticker.current_state == GAME_STATE_PREGAME && SSticker.time_left <= 0)
 	.["readied"] = ready
 	.["readied_up_roles_available"] = SSticker?.ui_status(user) == UI_INTERACTIVE
+	.["observe_warning"] = get_observe_warning()
 
 	.["confirmation_message"] = lobby_confirmation_message
+	if(lobby_confirmation_message)
+		.["confirmation_delay"] = ceil(COOLDOWN_SECONDSLEFT(src, lobby_confirmation_cooldown))
 
+	var/datum/game_mode/bug_hunt/mode = SSticker?.mode
+	if(istype(mode))
+		.["human_faction"] = mode.human_faction
+		if(SSticker.current_state == GAME_STATE_PLAYING)
+			var/static/warning_tick
+			var/static/join_warning
+			if(warning_tick != world.time)
+				join_warning = mode.get_xeno_join_warning()
+				warning_tick = world.time
+			.["xeno_join_warning"] = join_warning
+	else if(!SSticker?.mode && GLOB.master_mode == GAMEMODE_BUG_HUNT)
+		.["human_faction"] = SSticker?.get_bug_hunt_platoon()
 	.["upp_enabled"] = GLOB.master_mode == /datum/game_mode/extended/faction_clash/cm_vs_upp::name
 	.["xenomorph_enabled"] = GLOB.master_mode == /datum/game_mode/colonialmarines::name && client.prefs && (client.prefs.get_job_priority(JOB_XENOMORPH) || client.prefs.get_job_priority(JOB_XENOMORPH_QUEEN))
 	.["predator_enabled"] = MODE_HAS_FLAG(MODE_PREDATOR) && SSticker.mode.check_predator_late_join(src, FALSE)
@@ -156,6 +183,17 @@
 					return FALSE
 
 			late_join_ui.faction = action == "late_join_upp" ? FACTION_UPP : FACTION_NEUTRAL
+			var/datum/game_mode/bug_hunt/mode = SSticker.mode
+			if(istype(mode) && mode.get_xeno_join_warning())
+				lobby_confirmation_message = list(
+					"The teams will be unbalanced.",
+					"Are you sure you want to join the [mode.human_faction]?",
+				)
+				var/const/confirm_delay = 3 SECONDS
+				COOLDOWN_START(src, lobby_confirmation_cooldown, confirm_delay)
+				addtimer(CALLBACK(ui, TYPE_PROC_REF(/datum/tgui, send_update)), confirm_delay, TIMER_UNIQUE|TIMER_OVERRIDE)
+				execute_on_confirm = CALLBACK(late_join_ui, TYPE_PROC_REF(/datum/late_join, tgui_interact), src)
+				return TRUE
 			late_join_ui.tgui_interact(src)
 			return TRUE
 
@@ -199,7 +237,7 @@
 				if(!new_xeno)
 					lobby_confirmation_message = list(
 						"Are you sure you wish to observe to be a xeno candidate?",
-						"When you observe, you will not be able to join as marine.",
+						get_observe_warning(),
 						"It might also take some time to become a xeno or responder!",
 						)
 					execute_on_confirm = CALLBACK(src, PROC_REF(observe_for_xeno))
@@ -252,12 +290,16 @@
 			return TRUE
 
 		if("confirm")
+			if(!execute_on_confirm || COOLDOWN_TIMELEFT(src, lobby_confirmation_cooldown))
+				return FALSE
+			var/datum/callback/confirmed_action = execute_on_confirm
 			lobby_confirmation_message = null
-			execute_on_confirm?.Invoke()
 			execute_on_confirm = null
+			confirmed_action.Invoke()
 			return TRUE
 
 		if("unconfirm")
+			COOLDOWN_RESET(src, lobby_confirmation_cooldown)
 			lobby_confirmation_message = null
 			execute_on_confirm = null
 			return TRUE
@@ -282,10 +324,16 @@
 
 	attempt_observe()
 
+	var/mob/dead/observer/observer = current_client?.mob
+	if(!istype(observer))
+		return
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		SSticker.mode.attempt_to_join_as_xeno(observer)
+		return
+
 	// If a mod wants to join as a xeno, disable their larva protection so that they can enter the larva pool.
-	if(check_client_rights(current_client, R_MOD, FALSE) && current_client.mob)
-		var/mob/dead/observer/mod_observer = current_client.mob
-		mod_observer.admin_larva_protection = FALSE
+	if(check_client_rights(current_client, R_MOD, FALSE))
+		observer.admin_larva_protection = FALSE
 
 /mob/new_player/proc/lobby()
 	if(!client)

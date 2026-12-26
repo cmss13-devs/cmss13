@@ -61,6 +61,7 @@
 	var/dynamic_evolution = TRUE
 	var/evolution_rate = 3 // Only has use if dynamic_evolution is false
 	var/evolution_bonus = 0
+	var/evolution_min_health = 1
 	var/evolution_locked = FALSE
 
 	var/allow_no_queen_actions = FALSE
@@ -70,6 +71,7 @@
 	var/allow_queen_evolve = TRUE
 	/// Set to true if you want to prevent bursts and spawns of new xenos. Will also prevent healing if the queen no longer exists
 	var/hardcore = FALSE
+	var/allow_core_larva_spawning = TRUE
 	/// Set to false if you want to prevent getting burrowed larva from latejoin marines
 	var/latejoin_burrowed = TRUE
 
@@ -136,8 +138,6 @@
 	/// This number divides the total xenos counted for slots to give the max number of facehuggers
 	var/playable_hugger_max_divisor = 4
 
-	/// How many lesser drones the hive can support
-	var/lesser_drone_limit = 0
 	/// Slots available for lesser drones will never go below this number
 	var/lesser_drone_minimum = 2
 	/// This number divides the total xenos counted for slots to give the max number of lesser drones
@@ -766,14 +766,13 @@
 			if(3)
 				slots[TIER_3][GUARANTEED_SLOTS][initial(current_caste.caste_type)] = slots_free - slots_used
 
-	var/burrowed_factor = min(stored_larva, sqrt(4*stored_larva))
-	var/effective_total = floor(burrowed_factor)
-	for(var/mob/living/carbon/xenomorph/xeno as anything in totalXenos)
-		if(xeno.counts_for_slots)
-			effective_total++
+	var/effective_total = get_real_total_xeno_count()
+	if(allow_core_larva_spawning)
+		effective_total += floor(min(stored_larva, sqrt(4 * stored_larva)))
 
-	// Tier 3 slots are always 20% of the total xenos in the hive
-	slots[TIER_3][OPEN_SLOTS] = max(0, ceil(0.20*effective_total/tier_slot_divisor) - used_tier_3_slots)
+	// Tier 3 slots scale with 20% of the hive
+	if(!blacklisted_castes || length(XENO_T3_CASTES - blacklisted_castes))
+		slots[TIER_3][OPEN_SLOTS] = max(0, ceil(0.20*effective_total/tier_slot_divisor) - used_tier_3_slots)
 	// Tier 2 slots are between 30% and 50% of the hive, depending
 	// on how many T3s there are.
 	slots[TIER_2][OPEN_SLOTS] = max(0, ceil(0.5*effective_total/tier_slot_divisor) - used_tier_2_slots - used_tier_3_slots)
@@ -822,7 +821,11 @@
 	var/name_ref = initial(S.name)
 	if(!hive_structures[name_ref])
 		hive_structures[name_ref] = list()
-	if(length(hive_structures[name_ref]) >= hive_structures_limit[name_ref])
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode) && istype(S, /obj/effect/alien/resin/special/pylon/core/bug_hunt))
+		if(!mode.can_place_hive_core(S, hive_structures[name_ref]))
+			return FALSE
+	else if(length(hive_structures[name_ref]) >= hive_structures_limit[name_ref])
 		return FALSE
 	hive_structures[name_ref] += S
 	return TRUE
@@ -888,8 +891,8 @@
 			continue
 		if(should_block_game_interaction(current_human))
 			continue
-		var/datum/job/job = GLOB.RoleAuthority.roles_for_mode[current_human.job]
-		if(!job)
+		var/datum/job/job = GET_MAPPED_ROLE(current_human.job)
+		if(!(job?.title in GLOB.RoleAuthority.roles_for_mode))
 			continue
 		var/turf/turf = get_turf(current_human)
 		if(is_mainship_level(turf?.z))
@@ -1029,76 +1032,64 @@
 		return FALSE
 	return TRUE
 
-/datum/hive_status/proc/update_hugger_limit()
-	var/countable_xeno_iterator = 0
-	for(var/mob/living/carbon/xenomorph/cycled_xeno as anything in totalXenos)
-		if(cycled_xeno.counts_for_slots)
-			countable_xeno_iterator++
+/datum/hive_status/proc/is_banished(player_ckey)
+	for(var/mob_name, banished_ckey in banished_ckeys)
+		if(banished_ckey == player_ckey)
+			return TRUE
+	return FALSE
 
-	playable_hugger_limit = max(floor(countable_xeno_iterator / playable_hugger_max_divisor), playable_hugger_minimum)
-
-/datum/hive_status/proc/can_spawn_as_hugger(mob/dead/observer/user)
-	if(!GLOB.hive_datum || ! GLOB.hive_datum[hivenumber])
+/datum/hive_status/proc/check_spawn_requirements(mob/dead/observer/user, caste_name, join_delay)
+	if(!user?.client || !GLOB.hive_datum[hivenumber])
 		return FALSE
-
-	if(jobban_isbanned(user, JOB_XENOMORPH)) // User is jobbanned
+	if(jobban_isbanned(user, JOB_XENOMORPH))
 		to_chat(user, SPAN_WARNING("You are banned from playing aliens and cannot spawn as a xenomorph."))
 		return FALSE
+	if(!length(totalXenos))
+		to_chat(user, SPAN_WARNING("The hive has fallen, you can't join it!"))
+		return FALSE
+	if(is_banished(user.ckey))
+		to_chat(user, SPAN_WARNING("You are banished from \the [src], you may not rejoin unless the Queen re-admits you or dies."))
+		return FALSE
 
+	if(caste_name == XENO_CASTE_FACEHUGGER && user.bypass_time_of_death_checks_hugger)
+		return TRUE
+
+	var/mob/living/carbon/human/original_human = user.mind?.original
+	if(istype(original_human) && !original_human.undefibbable && !original_human.chestburst && HAS_TRAIT_FROM(original_human, TRAIT_NESTED, TRAIT_SOURCE_BUCKLE))
+		to_chat(user, SPAN_WARNING("You cannot become a [caste_name] until you are no longer alive in a nest."))
+		return FALSE
+
+	var/pool_delay = XENO_JOIN_DEAD_TIME
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		pool_delay = 30 SECONDS
+		join_delay = pool_delay
+
+	var/time_left = max(user.client.player_details.larva_pool_time + pool_delay, user.timeofdeath + join_delay) - world.time
+	if(time_left > 0)
+		to_chat(user, SPAN_WARNING("You ghosted too recently. You must wait [DisplayTimeText(time_left)] before becoming a [caste_name]."))
+		return FALSE
+	return TRUE
+
+/datum/hive_status/proc/confirm_hugger_spawn(mob/dead/observer/user)
+	if(!can_spawn_as_hugger(user))
+		return FALSE
+	if(tgui_alert(user, "Are you sure you want to become a facehugger?", "Confirmation", list("Yes", "No")) != "Yes")
+		return FALSE
+	return can_spawn_as_hugger(user)
+
+/datum/hive_status/proc/can_spawn_as_hugger(mob/dead/observer/user)
 	if(world.time < hugger_timelock)
 		to_chat(user, SPAN_WARNING("The hive cannot support facehuggers yet..."))
 		return FALSE
-
-	if(!user.bypass_time_of_death_checks_hugger)
-		var/mob/living/carbon/human/original_human = user.mind?.original
-		if(istype(original_human) && !original_human.undefibbable && !original_human.chestburst && HAS_TRAIT_FROM(original_human, TRAIT_NESTED, TRAIT_SOURCE_BUCKLE))
-			to_chat(user, SPAN_WARNING("You cannot become a facehugger until you are no longer alive in a nest."))
-			return FALSE
-
-		if(world.time - user.client?.player_details.larva_pool_time < XENO_JOIN_DEAD_TIME)
-			var/time_left = floor((user.client.player_details.larva_pool_time + XENO_JOIN_DEAD_TIME - world.time) / 10)
-			to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a facehugger until [XENO_JOIN_DEAD_TIME / 600] minutes have passed ([time_left] seconds remaining)."))
-			return FALSE
-
-		if(world.time - user.timeofdeath < JOIN_AS_FACEHUGGER_DELAY)
-			var/time_left = floor((user.timeofdeath + JOIN_AS_FACEHUGGER_DELAY - world.time) / 10)
-			to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a facehugger until [JOIN_AS_FACEHUGGER_DELAY / 600] minutes have passed ([time_left] seconds remaining)."))
-			return FALSE
-
-	if(length(totalXenos) <= 0)
-		//This is to prevent people from joining as Forsaken Huggers on the pred ship
-		to_chat(user, SPAN_WARNING("The hive has fallen, you can't join it!"))
+	if(!check_spawn_requirements(user, XENO_CASTE_FACEHUGGER, JOIN_AS_FACEHUGGER_DELAY))
 		return FALSE
 
-	for(var/mob_name in banished_ckeys)
-		if(banished_ckeys[mob_name] == user.ckey)
-			to_chat(user, SPAN_WARNING("You are banished from the [name], you may not rejoin unless the Queen re-admits you or dies."))
-			return FALSE
-
-	update_hugger_limit()
-
-	var/current_hugger_count = 0
-	for(var/mob/mob as anything in totalXenos)
-		if(isfacehugger(mob))
-			current_hugger_count++
-	if(playable_hugger_limit <= current_hugger_count)
-		to_chat(user, SPAN_WARNING("\The [GLOB.hive_datum[hivenumber]] cannot support more facehuggers! Limit: <b>[current_hugger_count]/[playable_hugger_limit]</b>"))
+	playable_hugger_limit = max(floor(get_real_total_xeno_count() / playable_hugger_max_divisor), playable_hugger_minimum)
+	var/current_hugger_count = count_by_type(totalXenos, /mob/living/carbon/xenomorph/facehugger)
+	if(current_hugger_count >= playable_hugger_limit)
+		to_chat(user, SPAN_WARNING("\The [src] cannot support more facehuggers! Limit: <b>[current_hugger_count]/[playable_hugger_limit]</b>"))
 		return FALSE
-
-	if(tgui_alert(user, "Are you sure you want to become a facehugger?", "Confirmation", list("Yes", "No")) != "Yes")
-		return FALSE
-
-	if(!user.client)
-		return FALSE
-
 	return TRUE
-
-/datum/hive_status/proc/get_current_playable_facehugger_count()
-	var/count = 0
-	for(var/mob/mob as anything in totalXenos)
-		if(isfacehugger(mob))
-			count++
-	return count
 
 /datum/hive_status/proc/spawn_as_hugger(mob/dead/observer/user, atom/A)
 	var/mob/living/carbon/xenomorph/facehugger/hugger = new /mob/living/carbon/xenomorph/facehugger(A.loc, null, hivenumber)
@@ -1109,44 +1100,11 @@
 	hugger.timeofdeath = user.timeofdeath // Keep old death time
 	msg_admin_niche("[key_name(hugger)] has joined as a facehugger at ([A.x],[A.y],[A.z]).")
 
-/datum/hive_status/proc/update_lesser_drone_limit()
-	var/countable_xeno_iterator = 0
-	for(var/mob/living/carbon/xenomorph/cycled_xeno as anything in totalXenos)
-		if(cycled_xeno.counts_for_slots)
-			countable_xeno_iterator++
-
-	lesser_drone_limit = max(floor(countable_xeno_iterator / playable_lesser_drones_max_divisor), lesser_drone_minimum)
+/datum/hive_status/proc/get_lesser_drone_limit()
+	return max(floor(get_real_total_xeno_count() / playable_lesser_drones_max_divisor), lesser_drone_minimum)
 
 /datum/hive_status/proc/can_spawn_as_lesser_drone(mob/dead/observer/user, obj/effect/alien/resin/special/pylon/spawning_pylon)
-	if(!GLOB.hive_datum || ! GLOB.hive_datum[hivenumber])
-		return FALSE
-
-	if(jobban_isbanned(user, JOB_XENOMORPH)) // User is jobbanned
-		to_chat(user, SPAN_WARNING("You are banned from playing aliens and cannot spawn as a xenomorph."))
-		return FALSE
-
-	for(var/mob_name in banished_ckeys)
-		if(banished_ckeys[mob_name] == user.ckey)
-			to_chat(user, SPAN_WARNING("You are banished from \the [src], you may not rejoin unless the Queen re-admits you or dies."))
-			return FALSE
-
-	var/mob/living/carbon/human/original_human = user.mind?.original
-	if(istype(original_human) && !original_human.undefibbable && !original_human.chestburst && HAS_TRAIT_FROM(original_human, TRAIT_NESTED, TRAIT_SOURCE_BUCKLE))
-		to_chat(user, SPAN_WARNING("You cannot become a lesser drone until you are no longer alive in a nest."))
-		return FALSE
-
-	if(world.time - user.client?.player_details.larva_pool_time < XENO_JOIN_DEAD_TIME)
-		var/time_left = floor((user.client.player_details.larva_pool_time + XENO_JOIN_DEAD_TIME - world.time) / 10)
-		to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a lesser drone until [XENO_JOIN_DEAD_TIME / 600] minutes have passed ([time_left] seconds remaining)."))
-		return FALSE
-
-	if(world.time - user.timeofdeath < JOIN_AS_LESSER_DRONE_DELAY)
-		var/time_left = floor((user.timeofdeath + JOIN_AS_LESSER_DRONE_DELAY - world.time) / 10)
-		to_chat(user, SPAN_WARNING("You ghosted too recently. You cannot become a lesser drone until [JOIN_AS_LESSER_DRONE_DELAY / 10] seconds have passed ([time_left] seconds remaining)."))
-		return FALSE
-
-	if(length(totalXenos) <= 0)
-		to_chat(user, SPAN_WARNING("The hive has fallen, you can't join it!"))
+	if(!check_spawn_requirements(user, XENO_CASTE_LESSER_DRONE, JOIN_AS_LESSER_DRONE_DELAY))
 		return FALSE
 
 	if(!living_xeno_queen && !allow_no_queen_actions)
@@ -1157,20 +1115,11 @@
 		to_chat(user, SPAN_WARNING("The selected core or pylon does not have enough power for a lesser drone!"))
 		return FALSE
 
-	update_lesser_drone_limit()
-
-	var/current_lesser_drone_count = 0
-	for(var/mob/mob as anything in totalXenos)
-		if(islesserdrone(mob))
-			current_lesser_drone_count++
-
-	if(lesser_drone_limit <= current_lesser_drone_count)
-		to_chat(user, SPAN_WARNING("[GLOB.hive_datum[hivenumber]] cannot support more lesser drones! Limit: <b>[current_lesser_drone_count]/[lesser_drone_limit]</b>"))
+	var/lesser_drone_limit = get_lesser_drone_limit()
+	var/current_lesser_drone_count = count_by_type(totalXenos, /mob/living/carbon/xenomorph/lesser_drone)
+	if(current_lesser_drone_count >= lesser_drone_limit)
+		to_chat(user, SPAN_WARNING("[src] cannot support more lesser drones! Limit: <b>[current_lesser_drone_count]/[lesser_drone_limit]</b>"))
 		return FALSE
-
-	if(!user.client)
-		return FALSE
-
 	return TRUE
 
 /// Get amount of real xenos, don't count lessers/huggers
@@ -1823,84 +1772,87 @@
 		return FALSE
 	return TRUE
 
-/// Call this to perform antidelay checks for this hive when a person dies or is nested (force to ignore checking person)
 /datum/hive_status/proc/check_antidelay(mob/living/carbon/human/person, force)
-	var/is_forward_base = istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base)
-	if(!force && !is_forward_base && !ishuman_strict(person))
+	if(SSticker.current_state == GAME_STATE_FINISHED)
 		return
 
-	var/turf/person_loc = get_turf(person)
-	if(!force && SSinterior.in_interior(person_loc))
-		var/datum/interior/current_interior = SSinterior.get_interior_by_coords(person_loc.x, person_loc.y, person_loc.z)
-		if(current_interior?.exterior)
-			person_loc = current_interior.exterior.loc
-
+	var/is_forward_base = istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base)
+	var/datum/game_mode/bug_hunt/bug_hunt = SSticker.mode
+	var/is_bug_hunt = istype(bug_hunt)
 	var/survive_mode = MODE_HAS_FLAG(MODE_SURVIVE)
-	var/relevant_z = force || is_mainship_level(person_loc.z) || (survive_mode && is_ground_level(person_loc.z))
-	if(is_forward_base)
-		relevant_z = force || is_ground_level(person_loc.z) || is_reserved_level(person_loc.z)
-	if((SSticker.mode?.is_in_endgame || survive_mode || is_forward_base) && SSticker.current_state != GAME_STATE_FINISHED && relevant_z)
-		var/mob/last_living_human
-		var/human_count = 0
+	if(!SSticker.mode?.is_in_endgame && !survive_mode && !is_forward_base && !is_bug_hunt)
+		return
+	if(is_bug_hunt && (!SSobjectives.first_drop_complete || bug_hunt.round_finished))
+		return
 
-		for(var/mob/living/carbon/human/cur_human as anything in GLOB.alive_human_list)
+	if(!force && !is_forward_base && !ishuman_strict(person))
+		return
+	if(!force && is_bug_hunt)
+		if(!bug_hunt.is_on_ground(person))
+			return
+	else if(!force)
+		var/turf/person_loc = SSinterior.get_exterior_turf(person) || get_turf(person)
+		if(is_forward_base)
+			if(!is_ground_level(person_loc?.z) && !is_reserved_level(person_loc?.z))
+				return
+		else if(!is_mainship_level(person_loc?.z) && !(survive_mode && is_ground_level(person_loc?.z)))
+			return
+
+	var/reveal_threshold = see_humans_on_tacmap ? 0 : get_real_total_xeno_count() * HIJACK_RATIO_FOR_TACMAP
+	var/mob/living/carbon/human/last_human
+	var/human_count = 0
+	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
+		if(!is_forward_base && (HAS_TRAIT(human, TRAIT_NESTED) || !ishuman_strict(human)))
+			continue
+		if(is_bug_hunt)
+			if(!bug_hunt.is_on_ground(human))
+				continue
+		else if(is_forward_base)
+			var/turf/human_turf = get_turf(human)
+			if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
+				continue
+			if(SSticker.mode.is_holding(human))
+				continue
+		else if(survive_mode ? !is_ground_level(human.z) : !is_mainship_level(human.z))
+			continue
+
+		human_count++
+		if(human_count > 1 && human_count >= reveal_threshold)
+			return
+		last_human = human
+
+	if(human_count < reveal_threshold)
+		xeno_announcement("There is only a handful of tallhosts left, they are now visible on our hive mind map.", XENO_HIVE_NORMAL, SPAN_ANNOUNCEMENT_HEADER_BLUE("[QUEEN_MOTHER_ANNOUNCE]"))
+		see_humans_on_tacmap = TRUE
+		tacmap_requires_queen = FALSE
+		tacmap_live_requires_queen_ovi = FALSE
+		SEND_SIGNAL(src, COMSIG_XENO_REVEAL_TACMAP)
+
+	if(human_count != 1)
+		return
+
+	if((GLOB.last_qm_callout + 2 MINUTES) < world.time)
+		GLOB.last_qm_callout = world.time
+		xeno_announcement("I sense the last tallhost hiding in [get_area_name(last_human)].", XENO_HIVE_NORMAL, SPAN_ANNOUNCEMENT_HEADER_BLUE("[QUEEN_MOTHER_ANNOUNCE]"))
+		if(last_human.client)
+			to_chat(last_human, SPAN_ANNOUNCEMENT_HEADER_BLUE("Panic creeps up your spine. You realize that you are the last survivor."))
+		notify_ghosts(header = "Last Human", message = "There is only one person left: [last_human.real_name]!", source = last_human, action = NOTIFY_ORBIT)
+	if(istype(last_human.back, /obj/item/storage/backpack/marine/satchel/scout_cloak))
+		var/obj/item/storage/backpack/marine/satchel/scout_cloak/delayer_cloak = last_human.back
+		if(delayer_cloak.camo_active)
 			if(is_forward_base)
-				var/turf/human_turf = get_turf(cur_human)
-				if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
-					continue
-				if(SSticker.mode.is_holding(cur_human))
-					continue
-			else if(!survive_mode)
-				if(!is_mainship_level(cur_human.z)) // This doesn't detect lockers or vans
-					continue
-			else
-				if(!is_ground_level(cur_human.z)) // This doesn't detect lockers or vans
-					continue
-			if(!is_forward_base && HAS_TRAIT(cur_human, TRAIT_NESTED))
-				continue
-			if(!is_forward_base && !ishuman_strict(cur_human))
-				continue
-			human_count++
-			if(last_living_human && see_humans_on_tacmap)
-				last_living_human = null
-				break
-			last_living_human = cur_human
-
-		if(!see_humans_on_tacmap && human_count < (get_real_total_xeno_count() * HIJACK_RATIO_FOR_TACMAP))
-			xeno_announcement("There is only a handful of tallhosts left, they are now visible on our hive mind map.", XENO_HIVE_NORMAL, SPAN_ANNOUNCEMENT_HEADER_BLUE("[QUEEN_MOTHER_ANNOUNCE]"))
-			see_humans_on_tacmap = TRUE
-			tacmap_requires_queen = FALSE
-			tacmap_live_requires_queen_ovi = FALSE
-			SEND_SIGNAL(src, COMSIG_XENO_REVEAL_TACMAP)
-
-		if(last_living_human && human_count == 1)
-			if((GLOB.last_qm_callout + 2 MINUTES) < world.time)
-				GLOB.last_qm_callout = world.time
-				// Tell the xenos where the human is.
-				xeno_announcement("I sense the last tallhost hiding in [get_area_name(last_living_human)].", XENO_HIVE_NORMAL, SPAN_ANNOUNCEMENT_HEADER_BLUE("[QUEEN_MOTHER_ANNOUNCE]"))
-				// Tell the human he is the last guy.
-				if(last_living_human.client)
-					to_chat(last_living_human, SPAN_ANNOUNCEMENT_HEADER_BLUE("Panic creeps up your spine. You realize that you are the last survivor."))
-				//tell the ghosts
-				notify_ghosts(header = "Last Human", message = "There is only one person left: [last_living_human.real_name]!", source = last_living_human, action = NOTIFY_ORBIT)
-			//disable delaycloaks
-			var/mob/living/carbon/human/delayer = last_living_human
-			if(istype(delayer.back, /obj/item/storage/backpack/marine/satchel/scout_cloak))
-				var/obj/item/storage/backpack/marine/satchel/scout_cloak/delayer_cloak = delayer.back
-				if(delayer_cloak.camo_active)
-					if(is_forward_base)
-						delayer_cloak.cloak_cooldown = 0
-					delayer_cloak.deactivate_camouflage(delayer)
-				if((delayer_cloak.cloak_cooldown - world.time) < 30 MINUTES)
-					to_chat(delayer, SPAN_WARNING("Your [delayer_cloak] fizzles out and breaks!"))
-				delayer_cloak.cloak_cooldown = world.time + 1 HOURS //fuck you
-			if(istype(delayer.wear_suit, /obj/item/clothing/suit/storage/marine/ghillie))
-				var/obj/item/clothing/suit/storage/marine/ghillie/delayer_armour = delayer.wear_suit
-				if(delayer_armour.camo_active)
-					delayer_armour.deactivate_camouflage(delayer)
-				if(delayer_armour.can_camo)
-					delayer_armour.can_camo = FALSE //fuck you
-					to_chat(delayer, SPAN_WARNING("Your [delayer_armour]'s camo system breaks!"))
+				delayer_cloak.cloak_cooldown = 0
+			delayer_cloak.deactivate_camouflage(last_human)
+		if((delayer_cloak.cloak_cooldown - world.time) < 30 MINUTES)
+			to_chat(last_human, SPAN_WARNING("Your [delayer_cloak] fizzles out and breaks!"))
+		delayer_cloak.cloak_cooldown = world.time + 1 HOURS
+	if(istype(last_human.wear_suit, /obj/item/clothing/suit/storage/marine/ghillie))
+		var/obj/item/clothing/suit/storage/marine/ghillie/delayer_armour = last_human.wear_suit
+		if(delayer_armour.camo_active)
+			delayer_armour.deactivate_camouflage(last_human)
+		if(delayer_armour.can_camo)
+			delayer_armour.can_camo = FALSE
+			to_chat(last_human, SPAN_WARNING("Your [delayer_armour]'s camo system breaks!"))
 
 //Xeno Resin Mark Shit, the very best place for it too :0)
 //Defines at the bottom of this list here will show up at the top in the mark menu

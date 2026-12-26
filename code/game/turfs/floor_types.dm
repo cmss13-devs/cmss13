@@ -1820,17 +1820,29 @@
 /turf/open/floor/almayer/flooredgesmooth/west
 	dir = WEST
 
-/turf/open/floor/almayer/flooredgesmooth/west
+/turf/open/floor/almayer/flooredgesmooth/northeast
 	dir = NORTHEAST
 
-/turf/open/floor/almayer/flooredgesmooth/west
+/turf/open/floor/almayer/flooredgesmooth/northwest
 	dir = NORTHWEST
 
-/turf/open/floor/almayer/flooredgesmooth/west
+/turf/open/floor/almayer/flooredgesmooth/southeast
 	dir = SOUTHEAST
 
-/turf/open/floor/almayer/flooredgesmooth/west
+/turf/open/floor/almayer/flooredgesmooth/southwest
 	dir = SOUTHWEST
+
+/turf/open/floor/almayer/flooredgesmooth/corner
+	icon_state = "floor_edge_smooth_corner"
+
+/turf/open/floor/almayer/flooredgesmooth/corner/north
+	dir = NORTH
+
+/turf/open/floor/almayer/flooredgesmooth/corner/east
+	dir = EAST
+
+/turf/open/floor/almayer/flooredgesmooth/corner/west
+	dir = WEST
 
 /turf/open/floor/almayer/flooredgesmooth2
 	icon_state = "floor_edge_smooth2"

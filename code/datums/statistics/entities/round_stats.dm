@@ -243,10 +243,14 @@
 
 /datum/entity/statistic/round/proc/track_round_end()
 	real_time_end = world.realtime
-	for(var/i in GLOB.alive_mob_list)
-		var/mob/M = i
-		if(M.mind)
-			track_final_participant(M.faction)
+	for(var/mob/participant as anything in GLOB.alive_mob_list)
+		if(!participant.mind)
+			continue
+		if(isxeno(participant))
+			var/mob/living/carbon/xenomorph/xeno = participant
+			if(!xeno.counts_for_roundend)
+				continue
+		track_final_participant(participant.faction)
 
 	save()
 

@@ -185,6 +185,34 @@
     }
   }
 
+  .LobbyScreen__confirm.Button--disabled {
+    cursor: default;
+    filter: grayscale(1);
+  }
+
+  .Button.distinctButton.Button--color--caution,
+  .Button.distinctButton.Button--color--danger {
+    &,
+    &:hover {
+      background-color: #ffdc42;
+      border-color: white;
+      color: #16090a;
+    }
+
+    &:hover,
+    &:focus {
+      filter: brightness(1.2);
+    }
+  }
+
+  .Button.distinctButton.Button--color--danger {
+    &,
+    &:hover {
+      background-color: #ff6262;
+      box-shadow: inset 0 0 0 1px white;
+    }
+  }
+
   .messageHolder {
     pointer-events: none;
   }

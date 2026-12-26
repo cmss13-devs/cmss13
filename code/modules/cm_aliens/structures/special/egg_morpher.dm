@@ -55,7 +55,7 @@
 	if(isxeno(user) || isobserver(user))
 		. += SPAN_NOTICE("\nIt has <b>[stored_huggers] facehuggers within</b>, with [max(0, huggers_to_grow_max - stored_huggers)] more to grow and a total capacity of [huggers_max_amount] facehuggers (reserved: [huggers_reserved]).")
 
-		var/current_hugger_count = linked_hive.get_current_playable_facehugger_count();
+		var/current_hugger_count = count_by_type(linked_hive.totalXenos, /mob/living/carbon/xenomorph/facehugger)
 		. += SPAN_NOTICE("There are currently [current_hugger_count] facehuggers in the hive. The hive can support a total of [linked_hive.playable_hugger_limit] facehuggers at present.")
 		if(stored_huggers < huggers_to_grow_max)
 			. += SPAN_NOTICE("It'll grow another facehugger in <b>[COOLDOWN_SECONDSLEFT(src, spawn_cooldown)] seconds.</b>")
@@ -185,9 +185,8 @@
 	if(stored_huggers <= huggers_reserved)
 		to_chat(user, SPAN_WARNING("\The [src] doesn't have any facehuggers to inhabit."))
 		return
-	if(!linked_hive.can_spawn_as_hugger(user))
+	if(!linked_hive.confirm_hugger_spawn(user) || QDELETED(src))
 		return
-	//Need to check again because time passed due to the confirmation window
 	if(stored_huggers <= huggers_reserved)
 		to_chat(user, SPAN_WARNING("\The [src] doesn't have any facehuggers to inhabit."))
 		return

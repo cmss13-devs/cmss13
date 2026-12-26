@@ -1,7 +1,7 @@
 GLOBAL_DATUM_INIT(crew_manifest, /datum/crew_manifest, new)
 
 /datum/crew_manifest
-	var/list/departments = list()
+	var/list/departments
 
 /datum/crew_manifest/New()
 	. = ..()
@@ -14,27 +14,17 @@ GLOBAL_DATUM_INIT(crew_manifest, /datum/crew_manifest, new)
 		"Medical" = GLOB.ROLES_MEDICAL,
 		"Miscellaneous" = GLOB.ROLES_MISC,
 	)
+	for(var/squad_name in GLOB.ROLES_SQUAD_ALL)
+		departments[squad_name] = GLOB.ROLES_MARINES
 
 /datum/crew_manifest/ui_static_data(mob/user)
 	. = ..()
-	var/list/marine_roles_by_squad = GLOB.ROLES_SQUAD_ALL
-
-	for(var/squad_name in marine_roles_by_squad)
-		departments[squad_name] = GLOB.ROLES_MARINES
-
-	var/list/departments_with_jobs = list()
-
-	// Populate departments_with_jobs with role orders
-	for(var/department in departments)
-		var/list/jobs = departments[department]
-		departments_with_jobs[department] = jobs.Copy()
-
-	.["departments_with_jobs"] = departments_with_jobs
-	.["departments"] = departments
+	.["departments_with_jobs"] = departments
 
 /datum/crew_manifest/ui_data()
 	. = ..()
 	var/list/data = list()
+	var/crew_faction = SSticker.mode?.human_faction || FACTION_MARINE
 
 	for(var/datum/data/record/record_entry in GLOB.data_core.general)
 		var/name = record_entry.fields["name"]
@@ -45,7 +35,7 @@ GLOBAL_DATUM_INIT(crew_manifest, /datum/crew_manifest, new)
 			continue
 
 		if(!MODE_HAS_FLAG(MODE_SURVIVE))
-			if(record_entry.fields["mob_faction"] != FACTION_MARINE && !(rank in USCM_SHARED_JOBS))
+			if(record_entry.fields["mob_faction"] != crew_faction && !(rank in USCM_SHARED_JOBS))
 				continue
 
 		var/entry_dept = null
@@ -86,7 +76,8 @@ GLOBAL_DATUM_INIT(crew_manifest, /datum/crew_manifest, new)
 		ui.open()
 
 /datum/crew_manifest/ui_state(mob/user)
-	if(ishuman(user) && (user.faction == FACTION_MARINE || (user.faction in FACTION_LIST_WY) || user.faction == FACTION_FAX))
+	var/crew_faction = SSticker.mode?.human_faction || FACTION_MARINE
+	if(ishuman(user) && (user.faction == FACTION_MARINE || (user.faction in FACTION_LIST_WY) || user.faction == FACTION_FAX || user.faction == crew_faction))
 		return GLOB.conscious_state
 	if(isnewplayer(user))
 		return GLOB.new_player_state

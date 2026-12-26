@@ -487,6 +487,9 @@
 				continue
 			gamemodes += mode::config_tag
 
+	if(GAMEMODE_DISTRESS_SIGNAL in gamemodes)
+		gamemodes |= GAMEMODE_BUG_HUNT
+
 	if (islist(json["survivor_types_mode_override"]))
 		survivor_types_mode_override = json["survivor_types_mode_override"]
 	else if ("survivor_types_mode_override" in json)

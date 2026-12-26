@@ -445,13 +445,13 @@
 	if(huggers_cur <= huggers_reserved)
 		to_chat(user, SPAN_WARNING("\The [src] has reserved the remaining facehuggers for themselves."))
 		return
-	if(!GLOB.hive_datum[hivenumber].can_spawn_as_hugger(user))
+	var/datum/hive_status/spawning_hive = hive
+	if(!spawning_hive.confirm_hugger_spawn(user) || QDELETED(src))
 		return
-	//Need to check again because time passed due to the confirmation window
-	if(!huggers_cur)
+	if(stat == DEAD || hive != spawning_hive || huggers_cur <= huggers_reserved)
 		to_chat(user, SPAN_WARNING("\The [src] doesn't have any facehuggers to inhabit."))
 		return
-	GLOB.hive_datum[hivenumber].spawn_as_hugger(user, src)
+	spawning_hive.spawn_as_hugger(user, src)
 	huggers_cur--
 
 /datum/behavior_delegate/carrier_base

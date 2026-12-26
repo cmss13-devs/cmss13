@@ -85,23 +85,31 @@
 	var/ping_overlay
 
 /obj/item/device/motiondetector/proc/get_help_text()
-	. = "Blue bubble-like indicators on your HUD will show pings locations or direction to them. The device screen will show the amount of unidentified movements detected (up to 9). Has two modes: slow long-range [SPAN_HELPFUL("([MOTION_DETECTOR_RANGE_LONG] tiles)")] and fast short-range [SPAN_HELPFUL("([MOTION_DETECTOR_RANGE_SHORT] tiles)")]. Use [SPAN_HELPFUL("Alt + Click")] on the device to switch between modes. Using the device on the adjacent multitile vehicle will start the process of recalibrating and scanning vehicle interior for unidentified movements inside."
+	. = "Blips on your HUD show the location or direction of detected movement. The device screen will show the amount of unidentified movements detected (up to 9). Has two modes: slow long-range [SPAN_HELPFUL("([MOTION_DETECTOR_RANGE_LONG] tiles)")] and fast short-range [SPAN_HELPFUL("([MOTION_DETECTOR_RANGE_SHORT] tiles)")]. Use [SPAN_HELPFUL("Alt + Click")] on the device to switch between modes. Using the device on the adjacent multitile vehicle will start the process of recalibrating and scanning vehicle interior for unidentified movements inside."
 
 /obj/item/device/motiondetector/get_examine_text(mob/user)
 	. = ..()
 	. += SPAN_INFO(get_help_text())
 
-/obj/item/device/motiondetector/Initialize()
+/obj/item/device/motiondetector/Initialize(mapload)
 	. = ..()
+	if(mapload && SSticker.bug_hunt_platoon == FACTION_UPP)
+		var/obj/item/device/motiondetector/replacement
+		if(type == /obj/item/device/motiondetector/m717)
+			replacement = new /obj/item/device/motiondetector/m717/hacked(loc)
+		else if(type == /obj/item/device/motiondetector || istype(src, /obj/item/device/motiondetector/hacked))
+			replacement = new /obj/item/device/motiondetector/upp(loc)
+		if(replacement)
+			replacement.pixel_x = pixel_x
+			replacement.pixel_y = pixel_y
+			return INITIALIZE_HINT_QDEL
+
 	range_bounds = new //Just creating a square datum
 	update_icon()
 
 /obj/item/device/motiondetector/Destroy()
 	STOP_PROCESSING(SSobj, src)
-	for(var/to_delete in blip_pool)
-		qdel(blip_pool[to_delete])
-		blip_pool.Remove(to_delete)
-	blip_pool = null
+	refresh_blip_pool()
 	range_bounds = null
 	return ..()
 
@@ -221,10 +229,7 @@
 	scan()
 
 /obj/item/device/motiondetector/proc/refresh_blip_pool()
-	for(var/X in blip_pool) //we dump and remake the blip pool every few minutes
-		if(blip_pool[X]) //to clear blips assigned to mobs that are long gone.
-			qdel(blip_pool[X])
-	blip_pool = list()
+	QDEL_LIST_ASSOC_VAL(blip_pool)
 
 /obj/item/device/motiondetector/proc/get_user()
 	if(ishuman(loc))
@@ -252,14 +257,13 @@
 	set waitfor = 0
 	if(scanning)
 		return
+	var/turf/cur_turf = get_turf(src)
+	if(!cur_turf)
+		return
 	scanning = TRUE
 	var/mob/living/carbon/human/human_user = get_user()
 
 	ping_count = 0
-
-	var/turf/cur_turf = get_turf(src)
-	if(!istype(cur_turf))
-		return
 
 	var/list/atom/movable/ping_candidates = SSmapgrids.get_movables_in_region(cur_turf.z, cur_turf.x - detector_range, cur_turf.x + detector_range, cur_turf.y - detector_range, cur_turf.y + detector_range)
 	for(var/mob/living/current_mob in ping_candidates)
@@ -295,61 +299,63 @@
 	return ping_count
 
 /obj/item/device/motiondetector/proc/show_blip(mob/user, atom/target, blip_icon)
-	set waitfor = 0
-	if(user && user.client)
+	set waitfor = FALSE
+	if(!user?.client)
+		return
 
-		blip_icon = blip_icon ? blip_icon : blip_type
+	var/obj/effect/detector_blip/blip = blip_pool[target]
+	if(!blip)
+		blip = new
+		blip.icon = initial(icon)
+		blip_pool[target] = blip
 
-		if(!blip_pool[target])
-			blip_pool[target] = new /obj/effect/detector_blip
+	var/view_range = user.client.view
+	var/offset_x = target.x - user.x
+	var/offset_y = target.y - user.y
+	if(view_range > GLOB.world_view_size)
+		var/shift_x = user.client.get_pixel_x() / world.icon_size
+		var/shift_y = user.client.get_pixel_y() / world.icon_size
+		offset_x -= shift_x < 0 ? ceil(shift_x) : floor(shift_x)
+		offset_y -= shift_y < 0 ? ceil(shift_y) : floor(shift_y)
 
-		var/obj/effect/detector_blip/DB = blip_pool[target]
-		var/c_view = user.client.view
-		var/view_x_offset = 0
-		var/view_y_offset = 0
-		if(c_view > 7)
-			if(user.client.get_pixel_x() >= 0)
-				view_x_offset = floor(user.client.get_pixel_x()/32)
-			else
-				view_x_offset = ceil(user.client.get_pixel_x()/32)
-			if(user.client.get_pixel_y() >= 0)
-				view_y_offset = floor(user.client.get_pixel_y()/32)
-			else
-				view_y_offset = ceil(user.client.get_pixel_y()/32)
+	var/direction = NONE
+	if(offset_x > view_range)
+		direction |= EAST
+	else if(offset_x < -view_range)
+		direction |= WEST
+	if(offset_y > view_range)
+		direction |= NORTH
+	else if(offset_y < -view_range)
+		direction |= SOUTH
 
-		var/diff_dir_x = 0
-		var/diff_dir_y = 0
-		if(target.x - user.x > c_view + view_x_offset)
-			diff_dir_x = 4
-		else if(target.x - user.x < -c_view + view_x_offset) diff_dir_x = 8
-		if(target.y - user.y > c_view + view_y_offset)
-			diff_dir_y = 1
-		else if(target.y - user.y < -c_view + view_y_offset) diff_dir_y = 2
-		if(diff_dir_x || diff_dir_y)
-			DB.icon_state = "[blip_icon]_blip_dir"
-			DB.setDir(diff_dir_x + diff_dir_y)
-		else
-			DB.icon_state = "[blip_icon]_blip"
-			DB.setDir(initial(DB.dir))
+	blip.icon_state = "[blip_icon || blip_type]_blip[direction ? "_dir" : ""]"
+	blip.setDir(direction || initial(blip.dir))
+	blip.overlays.Cut()
+	if(user.z != target.z)
+		var/image/arrow = image('icons/mob/hud/screen1.dmi', icon_state = "big_arrow_grey")
+		arrow.color = "#BDFDFE"
+		if(target.z > user.z)
+			arrow.transform = turn(matrix(), 180)
+		blip.overlays += arrow
 
-		DB.overlays.Cut()
-		if(user.z != target.z)
-			var/image/new_overlay = image('icons/mob/hud/screen1.dmi', icon_state = "big_arrow_grey")
-			new_overlay.color = "#BDFDFE"
+	var/center = view_range + 1
+	var/size = 2 * view_range + 1
+	blip.screen_loc = "[clamp(center + offset_x, 1, size)],[clamp(center + offset_y, 1, size)]"
+	user.client.add_to_screen(blip)
+	new /obj/effect/temp_visual/minimap_blip(get_turf(target), minimap_flag)
+	addtimer(CALLBACK(src, PROC_REF(clear_pings), user, blip), 2 SECONDS)
 
-			if(target.z > user.z)
-				new_overlay.transform = turn(matrix(), 180)
+/obj/item/device/motiondetector/proc/clear_pings(mob/user, obj/effect/detector_blip/blip)
+	if(user?.client && !QDELETED(blip))
+		user.client.remove_from_screen(blip)
 
-			DB.overlays += new_overlay
-
-		DB.screen_loc = "[clamp(c_view + 1 - view_x_offset + (target.x - user.x), 1, 2*c_view+1)],[clamp(c_view + 1 - view_y_offset + (target.y - user.y), 1, 2*c_view+1)]"
-		user.client.add_to_screen(DB)
-		new /obj/effect/temp_visual/minimap_blip(get_turf(target), minimap_flag)
-		addtimer(CALLBACK(src, PROC_REF(clear_pings), user, DB), 2 SECONDS)
-
-/obj/item/device/motiondetector/proc/clear_pings(mob/user, obj/effect/detector_blip/DB)
-	if(user.client)
-		user.client.remove_from_screen(DB)
+/obj/item/device/motiondetector/upp
+	name = "UDO-58 motion detector"
+	desc = "The Ustroystvo Dalnego Obnaruzhenia (Long Range Detection Device) is a handheld motion detector developed shortly after its USCM counterpart. It can detect movement through most obstacles at up to 28 meters and scan vehicle interiors. It filters out UPPAC Naval Infantry IFF signals."
+	icon = 'icons/obj/items/upp-items.dmi'
+	item_state = "upp_motion_detector"
+	iff_signal = FACTION_UPP
+	minimap_flag = MINIMAP_FLAG_UPP
 
 /obj/item/device/motiondetector/m717
 	name = "M717 pocket motion detector"
@@ -361,6 +367,11 @@
 	w_class = SIZE_SMALL
 	blip_type = "tracker"
 	long_range_locked = TRUE
+
+/obj/item/device/motiondetector/m717/hacked
+	name = "UPP M717 pocket motion detector"
+	iff_signal = FACTION_UPP
+	minimap_flag = MINIMAP_FLAG_UPP
 
 /obj/item/device/motiondetector/m717/hacked/contractor
 	name = "modified M717 pocket motion detector"

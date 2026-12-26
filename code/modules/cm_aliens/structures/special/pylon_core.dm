@@ -13,11 +13,13 @@
 	var/cover_range = WEED_RANGE_PYLON
 	var/node_type = /obj/effect/alien/weeds/node/pylon
 	var/obj/effect/alien/weeds/node/node
-	var/linked_turfs = list()
+	var/list/linked_turfs
 
 	var/damaged = FALSE
 	var/plasma_stored = 0
 	var/plasma_required_to_repair = 1000
+	var/repair_spawn_delay = 0
+	var/repair_cutoff = 0
 
 	protection_level = TURF_PROTECTION_CAS
 
@@ -39,22 +41,25 @@
 
 /obj/effect/alien/resin/special/pylon/Initialize(mapload, hive_ref)
 	. = ..()
+	if(. == INITIALIZE_HINT_QDEL)
+		return
 
 	node = place_node()
-	for(var/turf/A as anything in RANGE_TURFS(floor(cover_range*PYLON_COVERAGE_MULT), loc))
-		LAZYADD(A.linked_pylons, src)
-		linked_turfs += A
+	var/radius = floor(cover_range * PYLON_COVERAGE_MULT)
+	linked_turfs = RANGE_TURFS(radius, loc)
+	for(var/turf/tile as anything in linked_turfs)
+		LAZYADD(tile.linked_pylons, src)
 
 	if(light_range)
 		set_light(light_range)
 
 /obj/effect/alien/resin/special/pylon/Destroy()
-	for(var/turf/A as anything in linked_turfs)
-		LAZYREMOVE(A.linked_pylons, src)
+	for(var/turf/tile as anything in linked_turfs)
+		LAZYREMOVE(tile.linked_pylons, src)
+	linked_turfs = null
 
-	if(node)
-		QDEL_NULL(node)
-	. = ..()
+	QDEL_NULL(node)
+	return ..()
 
 /obj/effect/alien/resin/special/pylon/process(delta_time)
 	if(lesser_drone_spawns < lesser_drone_spawn_limit)
@@ -71,33 +76,40 @@
 /obj/effect/alien/resin/special/pylon/get_examine_text(mob/user)
 	. = ..()
 
-	if(!isobserver(user) && !isxeno(user))
+	if(!lesser_drone_spawn_limit || (!isobserver(user) && !isxeno(user)))
 		return
 
-	var/lesser_count = 0
-	for(var/mob/living/carbon/xenomorph/lesser_drone/lesser in linked_hive.totalXenos)
-		lesser_count++
+	var/lesser_count = count_by_type(linked_hive.totalXenos, /mob/living/carbon/xenomorph/lesser_drone)
 
 	. += "Currently holding [SPAN_NOTICE("[floor(lesser_drone_spawns)]")]/[SPAN_NOTICE("[lesser_drone_spawn_limit]")] lesser drones."
-	. += "There are currently [SPAN_NOTICE("[lesser_count]")] lesser drones in the hive. The hive can support a total of [SPAN_NOTICE("[linked_hive.lesser_drone_limit]")] lesser drones at present."
+	. += "There are currently [SPAN_NOTICE("[lesser_count]")] lesser drones in the hive. The hive can support a total of [SPAN_NOTICE("[linked_hive.get_lesser_drone_limit()]")] lesser drones at present."
 
 /obj/effect/alien/resin/special/pylon/attack_ghost(mob/dead/observer/user)
 	. = ..()
-	spawn_lesser_drone(user)
+	if(!istype(src, /obj/effect/alien/resin/special/pylon/core/bug_hunt))
+		spawn_lesser_drone(user)
+
+/obj/effect/alien/resin/special/pylon/proc/can_repair(mob/living/carbon/xenomorph/xeno)
+	if(health <= maxhealth * repair_cutoff)
+		to_chat(xeno, SPAN_XENOWARNING("\The [name] is too damaged to repair!"))
+		return FALSE
+	if(health >= maxhealth && !damaged)
+		to_chat(xeno, SPAN_XENONOTICE("\The [name] is in good condition, you don't need to repair it."))
+		return FALSE
+	return TRUE
 
 /obj/effect/alien/resin/special/pylon/proc/do_repair(mob/living/carbon/xenomorph/xeno)
-	if(!istype(xeno))
+	if(!xeno.plasma_max || !can_repair(xeno))
 		return
-	if(!xeno.plasma_max)
-		return
-	var/can_repair = damaged || health < maxhealth
-	if(!can_repair)
-		to_chat(xeno, SPAN_XENONOTICE("\The [name] is in good condition, you don't need to repair it."))
+
+	var/time_left = xeno.creation_time + repair_spawn_delay - world.time
+	if(time_left > 0)
+		to_chat(xeno, SPAN_XENOWARNING("We must wait [DisplayTimeText(time_left)] before repairing \the [src]."))
 		return
 
 	to_chat(xeno, SPAN_XENONOTICE("We begin adding the plasma to \the [name] to repair it."))
 	xeno_attack_delay(xeno)
-	if(!do_after(xeno, PYLON_REPAIR_TIME, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, src) || !can_repair)
+	if(!do_after(xeno, PYLON_REPAIR_TIME, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, src) || !can_repair(xeno))
 		return
 
 	var/amount_to_use = min(xeno.plasma_stored, (plasma_required_to_repair - plasma_stored))
@@ -112,15 +124,11 @@
 	plasma_stored = 0
 	health = initial(health)
 
-	var/obj/effect/alien/weeds/node/pylon/N = locate() in loc
-	if(!N)
-		return
-	for(var/obj/effect/alien/weeds/W in N.children)
-		if(get_dist(N, W) >= N.node_range)
-			continue
-		if(istype(W, /obj/effect/alien/weeds/weedwall))
-			continue
-		addtimer(CALLBACK(W, TYPE_PROC_REF(/obj/effect/alien/weeds, weed_expand), N), PYLON_WEEDS_REGROWTH_TIME, TIMER_UNIQUE)
+	if(node?.can_regrow)
+		for(var/obj/effect/alien/weeds/weed as anything in node.children)
+			if(istype(weed, /obj/effect/alien/weeds/weedwall) || get_dist(node, weed) >= node.node_range)
+				continue
+			addtimer(CALLBACK(weed, TYPE_PROC_REF(/obj/effect/alien/weeds, weed_expand)), PYLON_WEEDS_REGROWTH_TIME, TIMER_UNIQUE)
 
 	to_chat(xeno, SPAN_XENONOTICE("We have successfully repaired \the [name]."))
 	playsound(loc, "alien_resin_build", 25)
@@ -130,6 +138,9 @@
 	pylon_node.resin_parent = src
 	return pylon_node
 
+/obj/effect/alien/resin/special/pylon/proc/claim_spawn(mob/xeno_candidate)
+	return TRUE
+
 /obj/effect/alien/resin/special/pylon/proc/spawn_lesser_drone(mob/xeno_candidate)
 	if(!linked_hive.can_spawn_as_lesser_drone(xeno_candidate, src))
 		return FALSE
@@ -137,7 +148,7 @@
 	if(tgui_alert(xeno_candidate, "Are you sure you want to become a lesser drone?", "Confirmation", list("Yes", "No")) != "Yes")
 		return FALSE
 
-	if(!linked_hive.can_spawn_as_lesser_drone(xeno_candidate, src))
+	if(QDELETED(src) || !linked_hive.can_spawn_as_lesser_drone(xeno_candidate, src) || !claim_spawn(xeno_candidate))
 		return FALSE
 
 	var/mob/living/carbon/xenomorph/lesser_drone/new_drone = new(loc, null, linked_hive.hivenumber)
@@ -246,21 +257,122 @@
 
 	lesser_drone_spawn_limit = 10
 
+/obj/effect/alien/resin/special/pylon/core/bug_hunt
+	health = 6000
+	repair_spawn_delay = 20 SECONDS
+	repair_cutoff = 0.33
+	cover_range = /obj/effect/alien/weeds/node/pylon/core/bug_hunt::node_range
+	node_type = /obj/effect/alien/weeds/node/pylon/core/bug_hunt
+	var/attack_announced = FALSE
+	var/obj/structure/tunnel/hive_core/tunnel
+	COOLDOWN_DECLARE(xeno_spawn_cooldown)
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/Initialize(mapload, datum/hive_status/hive_ref)
+	. = ..(mapload, hive_ref || GLOB.hive_datum[XENO_HIVE_NORMAL])
+	if(. == INITIALIZE_HINT_QDEL)
+		return
+	if(!(locate(/obj/effect/landmark/queen_spawn) in loc))
+		protection_level = TURF_PROTECTION_MORTAR
+	tunnel = new(loc, linked_hive.hivenumber)
+	addtimer(CALLBACK(src, PROC_REF(lay_egg)), 30 SECONDS, TIMER_LOOP|TIMER_DELETE_ME)
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
+		mode.update_hive_core_count(linked_hive)
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/Destroy()
+	QDEL_NULL(tunnel)
+	return ..()
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/get_examine_text(mob/user)
+	. = ..()
+	if(isobserver(user))
+		. += SPAN_XENONOTICE("Click the core to spawn as a Drone, or use the 'Join as Lesser Drone' button on your HUD.")
+	else if(isxeno(user))
+		. += SPAN_XENONOTICE("Alt-click to enter or exit the tunnel.")
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/attack_ghost(mob/dead/observer/user)
+	. = ..()
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
+		mode.attempt_to_join_as_xeno(user, selected_core = src)
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/attack_alien(mob/living/carbon/xenomorph/xeno)
+	if(xeno.a_intent == INTENT_HELP)
+		return ..()
+	return XENO_NO_DELAY_ACTION
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/clicked(mob/user, list/mods)
+	if(QDELETED(tunnel))
+		return ..()
+	if(user.loc == tunnel && (mods[ALT_CLICK] || mods[CTRL_CLICK]))
+		return tunnel.clicked(user, mods)
+	var/mob/living/carbon/xenomorph/xeno = user
+	if(!mods[ALT_CLICK] || !istype(xeno) || xeno.hivenumber != linked_hive.hivenumber)
+		return ..()
+	if(isturf(xeno.loc) && xeno.next_move < world.time && !xeno.is_mob_incapacitated() && Adjacent(xeno))
+		xeno.click_adjacent(tunnel, null, mods)
+	return TRUE
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/attackby(obj/item/attack_item, mob/user)
+	if(isxeno(user))
+		return
+	return ..()
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/hitby(atom/movable/thrown)
+	if(isxeno(thrown.launch_metadata?.thrower) || istype(thrown, /obj/item/clothing/mask/facehugger))
+		return
+	return ..()
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/get_projectile_hit_boolean(obj/projectile/firing_projectile)
+	if(isxeno(firing_projectile.firer) || (firing_projectile.ammo?.flags_ammo_behavior & AMMO_XENO))
+		return FALSE
+	return ..()
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/proc/lay_egg()
+	if(length(loc.contents) <= 25)
+		new /obj/item/xeno_egg(loc, linked_hive.hivenumber)
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/proc/can_spawn_xeno()
+	return health > 0 && !COOLDOWN_TIMELEFT(src, xeno_spawn_cooldown)
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/claim_spawn(mob/xeno_candidate)
+	if(!can_spawn_xeno())
+		to_chat(xeno_candidate, SPAN_WARNING("That hive core isn't ready."))
+		return FALSE
+	COOLDOWN_START(src, xeno_spawn_cooldown, 5 SECONDS)
+	return TRUE
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/healthcheck()
+	if(!attack_announced && health < maxhealth)
+		attack_announced = TRUE
+		xeno_announcement("Our hive core at [get_area_name(src)] is under attack!", linked_hive.hivenumber, XENO_GENERAL_ANNOUNCE)
+	return ..()
+
+/obj/effect/alien/resin/special/pylon/core/bug_hunt/announce_destruction()
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
+		mode.update_hive_core_count(linked_hive)
+	xeno_announcement("Our hive core at [get_area_name(src)] has been destroyed! Vengeance!", linked_hive.hivenumber, XENO_GENERAL_ANNOUNCE)
+
 /obj/effect/alien/resin/special/pylon/core/Initialize(mapload, datum/hive_status/hive_ref)
 	. = ..()
+	if(. == INITIALIZE_HINT_QDEL)
+		linked_hive = null
+		return
 
 	if(hive_ref)
-		hive_ref.set_hive_location(src, linked_hive.hivenumber)
-
-/obj/effect/alien/resin/special/pylon/core/proc/update_minimap_icon()
-	SSminimaps.remove_marker(src)
-	SSminimaps.add_marker(src, get_minimap_flag_for_faction(linked_hive?.hivenumber), image('icons/ui_icons/map_blips.dmi', null, "core"))
+		hive_ref.set_hive_location(src)
 
 /obj/effect/alien/resin/special/pylon/core/set_hive_data(atom/focused_atom, hivenumber)
 	. = ..()
-	update_minimap_icon()
+	SSminimaps.remove_marker(src)
+	var/hud_flags = get_minimap_flag_for_faction(hivenumber)
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
+		hud_flags |= get_minimap_flag_for_faction(mode.human_faction)
+	SSminimaps.add_marker(src, hud_flags, image('icons/ui_icons/map_blips.dmi', null, "core"))
 
-/obj/effect/alien/resin/special/pylon/core/process()
+/obj/effect/alien/resin/special/pylon/core/process(delta_time)
 	. = ..()
 
 	// Handle spawning larva if core is connected to a hive
@@ -274,11 +386,12 @@
 					linked_hive.hive_ui.update_burrowed_larva()
 				qdel(worm)
 
+	if(linked_hive?.allow_core_larva_spawning)
 		var/count_spawned = 0
-		var/spawning_larva = can_spawn_larva() && (last_larva_time + spawn_cooldown) < world.time
+		var/spawning_larva = last_larva_time + spawn_cooldown < world.time && can_spawn_larva()
 		if(spawning_larva)
 			last_larva_time = world.time
-		if(spawning_larva || (last_larva_pool_time + spawn_cooldown * 4) < world.time)
+		if(spawning_larva || last_larva_pool_time + spawn_cooldown * 4 < world.time)
 			last_larva_pool_time = world.time
 			var/list/players_with_xeno_pref = get_alien_candidates(linked_hive)
 			if(spawning_larva)
@@ -303,12 +416,12 @@
 				xeno_message(SPAN_XENOANNOUNCE("The hive's power wanes. We will no longer gain burrowed larva over time."), 3, linked_hive.hivenumber)
 
 	// Hive core can repair itself over time
-	if(health < maxhealth && last_healed <= world.time)
+	if(health < maxhealth && last_healed <= world.time && health > maxhealth * repair_cutoff)
 		health += min(heal_amount, maxhealth-health)
 		last_healed = world.time + heal_interval
 
 /obj/effect/alien/resin/special/pylon/core/proc/can_spawn_larva()
-	if(linked_hive.hardcore)
+	if(!linked_hive.allow_core_larva_spawning || linked_hive.hardcore)
 		return FALSE
 
 	return linked_hive.stored_larva
@@ -416,12 +529,19 @@
 /obj/effect/alien/resin/special/pylon/core/Destroy()
 	if(linked_hive)
 		visible_message(SPAN_XENOHIGHDANGER("The resin roof withers away as \the [src] dies!"), max_distance = WEED_RANGE_CORE)
-		linked_hive.hive_location = null
+		if(linked_hive.hive_location == src)
+			linked_hive.hive_location = null
+			for(var/obj/effect/alien/resin/special/pylon/core/core as anything in linked_hive.hive_structures[XENO_STRUCTURE_CORE])
+				if(QDELETED(core))
+					continue
+				linked_hive.set_hive_location(core)
+				break
 		if(world.time < XENOMORPH_PRE_SETUP_CUTOFF && !hardcore)
 			. = ..()
 			return
-		linked_hive.hivecore_cooldown = TRUE
-		INVOKE_ASYNC(src, PROC_REF(cooldownFinish),linked_hive) // start cooldown
+		if(linked_hive.hive_structures_limit[XENO_STRUCTURE_CORE])
+			linked_hive.hivecore_cooldown = TRUE
+			INVOKE_ASYNC(src, PROC_REF(cooldownFinish), linked_hive)
 		if(hardcore)
 			xeno_message(SPAN_XENOANNOUNCE("We can no longer gain new sisters or another Queen. Additionally, we are unable to heal if our Queen is dead."), 2, linked_hive.hivenumber)
 			linked_hive.hardcore = TRUE

@@ -26,6 +26,7 @@
 	var/list/open_xeno_leader_positions = list(1, 2, 3, 4) // Ordered list of xeno leader positions (indexes in xeno_leader_list) that are not occupied
 	var/list/xeno_leader_list[4] // Ordered list (i.e. index n holds the nth xeno leader)
 	var/stored_larva = 0
+	var/stored_death = 0 //On distress signal/forwards base, these deaths are refunded upon first drop
 
 	///used by /datum/hive_status/proc/increase_larva_after_burst() to support non-integer increases to larva
 	var/partial_larva = 0

@@ -29,6 +29,9 @@
 /datum/xeno_strain/bulwark/apply_strain(mob/living/carbon/xenomorph/warrior/warrior)
 	..() // stat modifiers
 	warrior.melee_vulnerability_mult += 1.5
+	warrior.weed_food_states = list("Warrior_Bulwark_1","Warrior_Bulwark_2","Warrior_Bulwark_3")
+	warrior.weed_food_states_flipped = list("Warrior_Bulwark_1","Warrior_Bulwark_2","Warrior_Bulwark_3")
+	warrior.damage_state_prefix = icon_state_prefix
 
 //
 // bulwark config

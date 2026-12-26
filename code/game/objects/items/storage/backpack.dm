@@ -1748,3 +1748,66 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
 	max_storage_space = 15
+
+/obj/item/storage/backpack/marine/satchel/big/packmule
+	name = "\improper Pack-Mule Ruck"
+	desc = "An oversized USCM experimental logistics ruck. Reinforced frame and expanded volume allow it to carry roughly 50% more than a standard IMP pack, but the internal dividers are tuned for tools and intelligence materials only. External access panels let nearby personnel load it while it is worn."
+	icon_state = "marinebigsatch" // reuse existing sprite for now; easy to resprite later; also I don't know how to sprite :(
+	worn_accessible = FALSE
+	max_storage_space = 32 // 50% over the IMP's 21
+	can_hold = list(
+		// Intel / documents
+		/obj/item/paper,
+		/obj/item/folder,
+		/obj/item/disk,
+		/obj/item/device/motiondetector/intel,
+		/obj/item/clipboard,
+		/obj/item/document_objective/paper,
+		/obj/item/document_objective/report,
+		/obj/item/document_objective/folder,
+		/obj/item/disk/objective,
+		/obj/item/document_objective/technical_manual,
+		/obj/item/device/autopsy_scanner,
+		/obj/item/device/mass_spectrometer,
+		/obj/item/device/reagent_scanner,
+		// Tools
+		/obj/item/tool,
+		/obj/item/device/multitool,
+		/obj/item/stack/cable_coil,
+		/obj/item/stack/sheet,
+		/obj/item/explosive/plastic,
+		/obj/item/device/flashlight,
+		/obj/item/device/healthanalyzer,
+	)
+
+/obj/item/storage/backpack/marine/satchel/big/packmule/equipped(mob/user, slot, silent)
+	. = ..()
+	if(slot == WEAR_BACK && ishuman(user))
+		var/mob/living/carbon/human/H = user
+		if(!HAS_TRAIT(H, TRAIT_SUPER_STRONG))
+			to_chat(H, SPAN_WARNING("You lack the strength to wear the Pack Mule."))
+			return
+
+/obj/item/storage/backpack/marine/satchel/big/packmule/verb/load_packmule()
+	set name = "Load Pack Mule"
+	set category = "Object"
+	set src in oview(1) // adjacent
+
+	var/obj/item/storage/backpack/marine/satchel/big/packmule/PM
+	var/mob/living/carbon/human/wearer
+
+	if(istype(src, /obj/item/storage/backpack/marine/satchel/big/packmule))
+		PM = src
+		wearer = loc
+	else if(ishuman(src))
+		wearer = src
+		PM = wearer.back
+
+	if(!ishuman(wearer) || !istype(PM) || wearer.back != PM)
+		to_chat(usr, SPAN_WARNING("The Pack Mule must be worn on someone's back."))
+		return
+
+	if(usr.is_mob_incapacitated(TRUE))
+		return
+
+	PM.open(usr)

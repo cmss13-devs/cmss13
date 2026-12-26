@@ -317,6 +317,18 @@
 	max_heart_damage_dealt = 0
 	damage_heal_threshold = 35
 
+/obj/item/device/defibrillator/upgraded/synth_rigged
+	name = "jury-rigged defibrillator"
+	desc = "A carefully jury-rigged emergency defibrillator capable of delivering shocks to the heart through armor. Its output has to be adjusted on the fly to get through any obstruction. Only in the Neroid Sector does a several hundred-thousand credit Synthetic Doctor have to jury rig their own equipment."
+	min_heart_damage_dealt = 3
+	max_heart_damage_dealt = 5
+
+/obj/item/device/defibrillator/upgraded/synth_rigged/check_revive(mob/living/carbon/human/H, mob/living/carbon/human/user)
+	if(!issynth(user))
+		to_chat(user, SPAN_WARNING("You're not smart enough to adjust this rigged defib's output on the fly."))
+		return FALSE
+	return ..()
+
 /obj/item/device/defibrillator/compact_adv
 	name = "advanced compact defibrillator"
 	desc = "An advanced compact defibrillator that trades capacity for strong immediate power. Ignores armor and heals strongly and quickly, at the cost of very low charge. It does not damage the heart."

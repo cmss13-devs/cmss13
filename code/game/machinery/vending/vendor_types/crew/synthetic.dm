@@ -933,12 +933,16 @@ GLOBAL_LIST_INIT(cm_vending_clothing_synth, list(
 	vendor_theme = VENDOR_THEME_COMPANY
 	req_access = list(ACCESS_MARINE_SYNTH)
 	vendor_role = list(JOB_SYNTH)
+	vend_flags = VEND_CLUTTER_PROTECTION | VEND_CATEGORY_CHECK | VEND_TO_HAND
 
 /obj/structure/machinery/cm_vending/own_points/experimental_tools/redeem_token(obj/item/coin/marine/token, mob/user)
 	if(token.token_type == VEND_TOKEN_SYNTH)
 		if(user.drop_inv_item_to_loc(token, src))
 			available_points = 30
 			available_points_to_display = available_points
+			if(ishuman(user))
+				var/mob/living/carbon/human/H = user
+				H.vendor_buyable_categories["synth_experimental"] = 1
 			to_chat(user, SPAN_NOTICE("You insert \the [token] into \the [src]."))
 			return TRUE
 	return ..()
@@ -947,8 +951,13 @@ GLOBAL_LIST_INIT(cm_vending_clothing_synth, list(
 	return GLOB.cm_vending_synth_tools
 
 GLOBAL_LIST_INIT(cm_vending_synth_tools, list(
-	list("Breaching Hammer", 15, /obj/item/weapon/twohanded/breacher/synth, null, VENDOR_ITEM_REGULAR),
-	list("Compact Defibrillator", 15, /obj/item/device/defibrillator/compact, null, VENDOR_ITEM_REGULAR),
+	list("EXPERIMENTAL GEAR (CHOOSE 1)", 0, null, null, null),
+	list("Breaching Hammer", 15, /obj/item/weapon/twohanded/breacher/synth, "synth_experimental", VENDOR_ITEM_REGULAR),
+	list("Compact Defibrillator", 15, /obj/item/device/defibrillator/compact, "synth_experimental", VENDOR_ITEM_REGULAR),
+	list("Pack Mule Ruck", 15, /obj/item/storage/backpack/marine/satchel/big/packmule, "synth_experimental", VENDOR_ITEM_REGULAR),
+	list("Improvised Advanced Defibrillator", 15, /obj/item/device/defibrillator/upgraded/synth_rigged, "synth_experimental", VENDOR_ITEM_REGULAR),
+
+	list("RESTRICTED GEAR", 0, null, null, null),
 	list("Compact Nailgun kit", 15, /obj/effect/essentials_set/cnailgun, null, VENDOR_ITEM_REGULAR),
 	list("Telescopic Baton", 15, /obj/item/weapon/telebaton, null, VENDOR_ITEM_REGULAR),
 	list("Surgical Webbing Vest", 15, /obj/item/clothing/accessory/storage/surg_vest, null, VENDOR_ITEM_REGULAR),

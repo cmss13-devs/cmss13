@@ -329,30 +329,35 @@
 	name = MARINE_RIBBON_COMMENDATION
 	desc = "A ribbon awarded to commend conduct and actions of note, often given alongside a formal letter of commendation. This is the most basic award given by the USCM."
 	icon_state = "ribbon_commendation"
+	item_state = "ribbon_commendation"
 	awarding_faction = FACTION_MARINE
 
 /obj/item/clothing/accessory/medal/ribbon/leadership
 	name = MARINE_RIBBON_LEADERSHIP
 	desc = "A ribbon given to officers, NCOs, or squad leaders whose coordination, decision-making, or morale-keeping played a critical role in their unit's success or survival."
 	icon_state = "ribbon_leadership"
+	item_state = "ribbon_leadership"
 	awarding_faction = FACTION_MARINE
 
 /obj/item/clothing/accessory/medal/ribbon/proficiency
 	name = MARINE_RIBBON_PROFICIENCY
 	desc = "A ribbon awarded for outstanding technical expertise in the field. Engineering, medical, or logistics personnel whose skill or innovation directly contributed to mission success."
 	icon_state = "ribbon_proficiency"
+	item_state = "ribbon_proficiency"
 	awarding_faction = FACTION_MARINE
 
 /obj/item/clothing/accessory/medal/purple_heart
 	name = MARINE_MEDAL_PURPLE_HEART
 	desc = "Awarded to those wounded or killed in action. A solemn token of sacrifice and resilience given in recognition of the physical and personal cost of service."
 	icon_state = "purple_heart"
+	item_state = "purple_heart"
 	awarding_faction = FACTION_MARINE
 
 /obj/item/clothing/accessory/medal/bronze
 	name = "bronze medal"
 	desc = "A bronze medal."
 	icon_state = "bronze"
+	item_state = "bronze"
 
 /obj/item/clothing/accessory/medal/silver
 	name = "silver medal"
@@ -364,6 +369,7 @@
 	name = MARINE_MEDAL_SILVER_STAR
 	desc = "Awarded for conspicuous gallantry in action. The Silver Star recognizes those who go beyond the call of duty: charging into danger, holding the line when all seems lost, or saving lives under relentless enemy fire."
 	icon_state = "silver_star"
+	item_state = "silver_star"
 	awarding_faction = FACTION_MARINE
 
 /obj/item/clothing/accessory/medal/silver/valor
@@ -371,28 +377,31 @@
 	desc = "For acts of courage performed during combat operations. Recognizes marines who display calm, determination, and bravery under fire, contributing to the survival and morale of their squad."
 	awarding_faction = FACTION_MARINE
 
-/obj/item/clothing/accessory/medal/gold/corporate_award
-	name = WY_MEDAL_AWARD_1
-	desc = "A small gold corporate badge awarded for notable service in the interests of Weyland-Yutani."
-	icon_state = "corporate_award"
-	awarding_faction = FACTION_WY
-
-/obj/item/clothing/accessory/medal/gold/corporate_award2
-	name = WY_MEDAL_AWARD_2
-	desc = "A large gold corporate badge awarded for notable service in the interests of Weyland-Yutani."
-	icon_state = "corporate_award2"
-	awarding_faction = FACTION_WY
-
 /obj/item/clothing/accessory/medal/gold
 	name = "gold medal"
 	desc = "A prestigious golden medal."
 	icon_state = "gold"
 	item_state = "gold"
 
+/obj/item/clothing/accessory/medal/gold/corporate_award
+	name = WY_MEDAL_AWARD_1
+	desc = "A small gold corporate badge awarded for notable service in the interests of Weyland-Yutani."
+	icon_state = "corporate_award"
+	item_state = "corporate_award"
+	awarding_faction = FACTION_WY
+
+/obj/item/clothing/accessory/medal/gold/corporate_award2
+	name = WY_MEDAL_AWARD_2
+	desc = "A large gold corporate badge awarded for notable service in the interests of Weyland-Yutani."
+	icon_state = "corporate_award2"
+	item_state = "corporate_award2"
+	awarding_faction = FACTION_WY
+
 /obj/item/clothing/accessory/medal/gold/cross
 	name = MARINE_MEDAL_GALACTIC_CROSS
 	desc = "The second-highest decoration within the USCM. Granted for acts of valor performed under extreme conditions. When the mission's success or the survival of fellow marines hinged upon extraordinary courage and quick thinking."
 	icon_state = "ua_cross"
+	item_state = "ua_cross"
 	awarding_faction = FACTION_MARINE
 
 /obj/item/clothing/accessory/medal/platinum
@@ -432,21 +441,25 @@
 	name = "bronze service medal"
 	desc = "A bronze medal awarded for a marine's service within the USCM. It is a very common medal, and is typically the first medal a marine would receive."
 	icon_state = "bronze_service"
+	item_state = "bronze_service"
 
 /obj/item/clothing/accessory/medal/silver/service
 	name = "silver service medal"
 	desc = "A shiny silver medal awarded for a marine's service within the USCM. It is a somewhat common medal which signifies the amount of time a marine has spent in the line of duty."
 	icon_state = "silver_service"
+	item_state = "silver_service"
 
 /obj/item/clothing/accessory/medal/gold/service
 	name = "gold service medal"
 	desc = "A prestigious gold medal awarded for a marine's service within the USCM. It is a rare medal which signifies the amount of time a marine has spent in the line of duty."
 	icon_state = "gold_service"
+	item_state = "gold_service"
 
 /obj/item/clothing/accessory/medal/platinum/service
 	name = "platinum service medal"
 	desc = "The highest service medal that can be awarded to a marine; such medals are hand-given by USCM Generals to a marine. It signifies the sheer amount of time a marine has spent in the line of duty."
 	icon_state = "platinum_service"
+	item_state = "platinum_service"
 
 //Armbands
 /obj/item/clothing/accessory/armband

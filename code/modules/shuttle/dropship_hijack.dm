@@ -142,7 +142,7 @@
 	if(shuttle.mode != SHUTTLE_CALL)
 		return
 
-	if(shuttle.timeLeft(1) > 10 SECONDS) // This time must be less than /obj/docking_port/mobile/marine_dropship/proc/stealth_hijack_check()
+	if(shuttle.timeLeft(1) > 10 SECONDS)
 		return
 
 	if(final_announcement)

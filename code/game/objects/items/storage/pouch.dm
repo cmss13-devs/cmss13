@@ -1063,6 +1063,11 @@
 		/obj/item/device/lightreplacer = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 	)
 	can_hold_skill_only = TRUE
+	bypass_w_limit = list(
+		/obj/item/tool/shovel/etool/folded,
+		/obj/item/device/lightreplacer,
+	)
+	storage_slots = 12
 
 /obj/item/storage/pouch/medkit
 	name = "medical kit pouch"
@@ -1548,6 +1553,11 @@
 		/obj/item/stack/sandbags_empty,
 		/obj/item/device/lightreplacer,
 		/obj/item/weapon/gun/smg/nailgun/compact,
+	)
+
+	bypass_w_limit = list(
+		/obj/item/tool/shovel/etool/folded,
+		/obj/item/device/lightreplacer,
 	)
 
 /obj/item/storage/pouch/construction/full/fill_preset_inventory()

@@ -71,7 +71,9 @@ type Data = {
 export const PodLauncher = (props) => {
   return (
     <Window title="Supply Pod Menu" width={730} height={500}>
-      <PodLauncherContent />
+      <Window.Content>
+        <PodLauncherContent />
+      </Window.Content>
     </Window>
   );
 };
@@ -79,57 +81,55 @@ export const PodLauncher = (props) => {
 const PodLauncherContent = (props) => {
   const [tabPageIndex, setTabPageIndex] = useState(1);
   return (
-    <Window.Content>
-      <Flex direction="column" height="100%">
-        <Flex.Item shrink={0}>
-          <PodStatusPage />
-        </Flex.Item>
-        <Flex.Item grow={1}>
-          <Flex height="100%">
-            <Flex.Item grow={1} shrink={0} basis="14.1em">
-              <Flex height="100%" direction="column">
-                <Flex.Item grow={1}>
-                  <PresetsPage />
-                </Flex.Item>
-                <Flex.Item>
-                  <ReverseMenu
-                    tabPageIndex={tabPageIndex}
-                    setTabPageIndex={setTabPageIndex}
-                  />
-                </Flex.Item>
-                <Flex.Item>
-                  <Section>
-                    <LaunchPage />
-                  </Section>
-                </Flex.Item>
-              </Flex>
-            </Flex.Item>
-            <Flex.Item grow={3}>
-              <ViewTabHolder
-                tabPageIndex={tabPageIndex}
-                setTabPageIndex={setTabPageIndex}
-              />
-            </Flex.Item>
-            <Flex.Item basis="16em">
-              <Flex height="100%" direction="column">
-                <Flex.Item>
-                  <Timing />
-                </Flex.Item>
-                <Flex.Item>
-                  <Damage />
-                </Flex.Item>
-                <Flex.Item>
-                  <Explosion />
-                </Flex.Item>
-                <Flex.Item grow={1}>
-                  <Container />
-                </Flex.Item>
-              </Flex>
-            </Flex.Item>
-          </Flex>
-        </Flex.Item>
-      </Flex>
-    </Window.Content>
+    <Flex direction="column" height="100%">
+      <Flex.Item shrink={0}>
+        <PodStatusPage />
+      </Flex.Item>
+      <Flex.Item grow={1}>
+        <Flex height="100%">
+          <Flex.Item grow={1} shrink={0} basis="14.1em">
+            <Flex height="100%" direction="column">
+              <Flex.Item grow={1}>
+                <PresetsPage />
+              </Flex.Item>
+              <Flex.Item>
+                <ReverseMenu
+                  tabPageIndex={tabPageIndex}
+                  setTabPageIndex={setTabPageIndex}
+                />
+              </Flex.Item>
+              <Flex.Item>
+                <Section>
+                  <LaunchPage />
+                </Section>
+              </Flex.Item>
+            </Flex>
+          </Flex.Item>
+          <Flex.Item grow={3}>
+            <ViewTabHolder
+              tabPageIndex={tabPageIndex}
+              setTabPageIndex={setTabPageIndex}
+            />
+          </Flex.Item>
+          <Flex.Item basis="16em">
+            <Flex height="100%" direction="column">
+              <Flex.Item>
+                <Timing />
+              </Flex.Item>
+              <Flex.Item>
+                <Damage />
+              </Flex.Item>
+              <Flex.Item>
+                <Explosion />
+              </Flex.Item>
+              <Flex.Item grow={1}>
+                <Container />
+              </Flex.Item>
+            </Flex>
+          </Flex.Item>
+        </Flex>
+      </Flex.Item>
+    </Flex>
   );
 };
 
@@ -387,12 +387,13 @@ const ViewTabHolder = (props) => {
         </Flex.Item>
         <Flex.Item grow={1} mt={1}>
           <ByondUi
+            key={map_ref}
             winsetParams={{
               id: map_ref,
               type: 'map',
             }}
             boxProps={{
-              className: 'CameraPanel',
+              width: '100%',
               height: '100%',
             }}
           />

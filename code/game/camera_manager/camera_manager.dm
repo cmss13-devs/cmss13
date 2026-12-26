@@ -78,6 +78,7 @@
 	QDEL_LIST_ASSOC_VAL(firemission_direction_overlays)
 	cas_hud_overlays = null
 	QDEL_LIST_ASSOC_VAL(cam_plane_masters)
+	cam_plane_masters?.Cut()
 	QDEL_NULL(cam_background)
 	QDEL_NULL(cam_screen)
 	clear_camera_tracking()

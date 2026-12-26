@@ -41,12 +41,12 @@
 /obj/structure/machinery/computer/cameras/Destroy()
 	SStgui.close_uis(src)
 	current = null
-	UnregisterSignal(src, COMSIG_CAMERA_MAPNAME_ASSIGNED)
 	last_camera_turf = null
 	concurrent_users = null
 	return ..()
 
 /obj/structure/machinery/computer/cameras/proc/camera_mapname_update(source, value)
+	SIGNAL_HANDLER
 	camera_map_name = value
 
 /obj/structure/machinery/computer/cameras/attack_remote(mob/user as mob)

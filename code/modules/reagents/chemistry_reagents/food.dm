@@ -44,78 +44,91 @@
 	id = "egg"
 	description = "The contents of an egg. Salmonella not included."
 	flags = REAGENT_NO_GENERATION
+	flavor = "salty, umami, eggs"
 
 /datum/reagent/nutriment/tofu
 	name = "Tofu"
 	id = "tofu"
 	description = "Meat substitute."
 	flags = REAGENT_NO_GENERATION
+	flavor = "mild, nutty, and earthy tofu"
 
 /datum/reagent/nutriment/cheese
 	name = "Cheese"
 	id = "cheese"
 	description = "This used to be milk."
 	flags = REAGENT_NO_GENERATION
+	flavor = "umami, salty cheese"
 
 /datum/reagent/nutriment/meat
 	name = "Meat Protein"
 	id = "meatprotein"
 	description = "Proteins found in various types of meat."
 	chemclass = CHEM_CLASS_RARE
+	flavor = "umami, irony, fatty, and meaty flavors"
 
 /datum/reagent/nutriment/meat/fish
 	name = "Fish Meat"
 	id = "fish"
 	description = "It used to swim."
 	flags = REAGENT_NO_GENERATION
+	flavor = "umami, fatty, irony, and something like the ocean"
 
 /datum/reagent/nutriment/grown
 	name = "Plant Matter"
 	id = "plantmatter"
 	description = "Some sort of plant."
 	chemclass = CHEM_CLASS_RARE
+	flavor = "something herbal and vegetal"
 
 /datum/reagent/nutriment/grown/vegetable
 	name = "Vegetable"
 	id = "vegetable"
 	description = "Some sort of vegetable."
 	flags = REAGENT_NO_GENERATION
+	flavor = "an herbal, vegetal, and earthy veggie"
 
 /datum/reagent/nutriment/grown/fruit
 	name = "Fruit"
 	id = "fruit"
 	description = "Some sort of fruit."
 	flags = REAGENT_NO_GENERATION
+	flavor = "sweet, tart, sour, and juicy fruit"
 
 /datum/reagent/nutriment/grown/mushroom
 	name = "Mushroom"
 	id = "mushroom"
 	description = "Some sort of fungus."
 	flags = REAGENT_NO_GENERATION
+	flavor = "mild, earthy, shroomy, almost nutty flavors"
 
 /datum/reagent/nutriment/dough
 	name = "Dough"
 	id = "dough"
 	description = "Wet flour."
 	flags = REAGENT_NO_GENERATION
+	flavor = "starchy, lightly-salted, uncooked dough"
 
 /datum/reagent/nutriment/dough/bread
 	name = "Bread"
 	id = "bread"
 	description = "Cooked bread."
 	flags = REAGENT_NO_GENERATION
+	flavor = "yeasty, crunchy, salty, and fluffy bread"
 
 /datum/reagent/nutriment/dough/noodles
 	name = "Noodles"
 	id = "noodles"
 	description = "Cooked noodles."
 	flags = REAGENT_NO_GENERATION
+	flavor = "lightly salted noodles"
 
 /datum/reagent/nutriment/nuts
 	name = "Nuts"
 	id = "nuts"
-	description = "Some sort of grinded nut, smells like almonds."
+	description = "Some sort of ground nut, smells like almonds."
 	flags = REAGENT_NO_GENERATION
+	flavor = "nutty, earthy, sweet, and salty nuts"
 
 
 /datum/reagent/lipozine
@@ -129,6 +142,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_KETOGENIC = 4)
+	flavor = "something... sweet? You can't tell"
 
 /datum/reagent/soysauce
 	name = "Soysauce"
@@ -140,6 +154,7 @@
 	chemclass = CHEM_CLASS_RARE
 	flags = REAGENT_NO_GENERATION
 	properties = list(PROPERTY_NUTRITIOUS = 2)
+	flavor = "salty, savory soy sauce"
 
 /datum/reagent/ketchup
 	name = "Ketchup"
@@ -150,6 +165,7 @@
 	color = "#731008" // rgb: 115, 16, 8
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_NUTRITIOUS = 2)
+	flavor = "sweet, tart, tangy, and 'tomatoey' ketchup"
 
 /datum/reagent/vegemite
 	name = "Vegemite"
@@ -161,6 +177,7 @@
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_NUTRITIOUS = 3)
 	flags = REAGENT_NO_GENERATION
+	flavor = "yeasty, extremely salty, a little bitter, and umami vegemite"
 
 /datum/reagent/vegemite/reaction_mob(mob/target_mob, method=TOUCH, volume, permeable)
 	if(target_mob.faction != FACTION_TWE)
@@ -183,7 +200,7 @@
 	color = "#B31008" // rgb: 179, 16, 8
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPERTHERMIC = 1)
-	flavor = "burning heat across your tongue"
+	flavor = "heat spreading down your tongue, throat, and esophagus"
 
 /datum/reagent/condensedcapsaicin
 	name = "Condensed Capsaicin"
@@ -194,6 +211,7 @@
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPERTHERMIC = 4)
 	spray_warning = TRUE
+	flavor = "an intense, burning heat that leaves your tongue and throat numb and your esophagus and ears screaming for mercy. That was not a good idea"
 
 /datum/reagent/hotsauce
 	name = "Hot Sauce"
@@ -203,6 +221,7 @@
 	color = "#B31008" // rgb: 179, 16, 8
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPERTHERMIC = 1)
+	flavor = "vinegary, piquant, peppery, and tangy hot sauce"
 
 /datum/reagent/condensedcapsaicin/reaction_mob(mob/living/M, method=TOUCH, volume, permeable)
 	if(!istype(M, /mob/living) || has_species(M,"Horror"))
@@ -213,12 +232,12 @@
 			var/mob/living/carbon/human/victim = M
 			if(skillcheck(victim, SKILL_POLICE, SKILL_POLICE_SKILLED))
 				victim.AdjustEyeBlur(5)
-				to_chat(victim, SPAN_WARNING("Your training protects you from the pepperspray!"))
+				to_chat(victim, SPAN_WARNING("Your training protects you from the pepper spray!"))
 				return
 
 			if(victim.pain.feels_pain)
 				victim.emote("scream")
-				to_chat(victim, SPAN_WARNING("You're sprayed directly in the eyes with pepperspray!"))
+				to_chat(victim, SPAN_WARNING("You're sprayed directly in the eyes with pepper spray!"))
 				victim.EyeBlur(25)
 				victim.EyeBlind(10)
 				victim.Stun(3)
@@ -232,7 +251,7 @@
 	color = "#9dc0d8"
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPOTHERMIC = 6)
-	flavor = "bitter biting cold"
+	flavor = "bitter, biting, even burning cold that spreads across your mouth and throat and makes your brain hurt"
 
 // HYDRO HARD TIER CHEMS
 
@@ -244,6 +263,7 @@
 	color = "#B31008" // rgb: 139, 166, 233
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_ELECTROGENETIC = 7, PROPERTY_INTRAVENOUS = 1, PROPERTY_NEUROTOXIC = 0.5)
+	flavor = "something extremely bitter"
 
 /datum/reagent/thymol //some kind of thyme
 	name = "Thymol"
@@ -253,6 +273,7 @@
 	color = "#badb9e" // rgb: 139, 166, 233
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_ANTIPARASITIC = 1.5)
+	flavor = "pungence, spicy and sharp"
 
 /datum/reagent/psoralen //cabbage, doesn't make sense but eh
 	name = "Psoralen"
@@ -273,6 +294,7 @@
 	color = "#8f947b" // rgb: 139, 166, 233
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_HYPNOTIC = 7, PROPERTY_HYPOXEMIC = 6, PROPERTY_EXCRETING = 2, PROPERTY_HEPATOPEUTIC = 2)
+	flavor = "a sharp acridity that burns your mouth and throat"
 
 /datum/reagent/zygacine
 	name = "Zygacine"
@@ -284,22 +306,24 @@
 	color = "#aaaaaa" // rgb: 139, 166, 233
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_CARDIOTOXIC = 3)
+	flavor = "something horrendously bitter that lingers in the back of your tongue as if you had just ingested it"
 
 /datum/reagent/digoxin
 	name = "Digoxin"
 	id = "digoxin"
-	description = "One of the oldest chemicals to enter field in treating many heart conditions, besides few sides effects, it can be used to great effect."
+	description = "One of the oldest chemicals to enter the field in treating many heart conditions; besides a few side effects, it can be used to great effect."
 	reagent_state = LIQUID
 	overdose = LOWM_REAGENTS_OVERDOSE
 	overdose_critical = LOWM_REAGENTS_OVERDOSE_CRITICAL
 	color = "#9ec265" // rgb: 139, 166, 233
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_CARDIOPEUTIC = 3, PROPERTY_TRICHOGENIC = 1)
+	flavor = "an exceedingly bitter, chemical flavor that lingers on the back of your tongue"
 
-/datum/reagent/urishiol
-	name = "Urishiol"
-	id = "urishiol"
-	description = "Potent skin and tissue irritant causing burns which lasts weeks after the contact is made, commonly encountered in plants like Poison Ivy, Poison Oak, and similar toxicodendrons."
+/datum/reagent/urushiol
+	name = "Urushiol"
+	id = "urushiol"
+	description = "Potent skin and tissue irritant causing burns that last weeks after the contact is made, commonly encountered in plants like poison ivy, poison oak, and similar toxicodendrons."
 	overdose = LOW_REAGENTS_OVERDOSE
 	overdose_critical = LOW_REAGENTS_OVERDOSE_CRITICAL
 	custom_metabolism = AMOUNT_PER_TIME(15, 20 MINUTES)
@@ -307,6 +331,7 @@
 	color = "#c0bf90" // rgb: 139, 166, 233
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_ALLERGENIC = 6, PROPERTY_CORROSIVE = 3)
+	flavor = "and immediate prickling, burning, and itching, like you ate poison ivy"
 
 /datum/reagent/phenol
 	name = "Phenol"
@@ -318,6 +343,7 @@
 	color = "#c095c9" // rgb: 139, 166, 233
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_INTRAVENOUS = 1, PROPERTY_NEUROTOXIC = 5)
+	flavor = "something sharp and burning--never mind, it's making your mouth numb"
 
 
 //HARD TIER HYDRO END.
@@ -334,17 +360,19 @@
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
+	flavor = "salty salt"
 
 /datum/reagent/blackpepper
 	name = "Black Pepper"
 	id = "blackpepper"
-	description = "Black pepper is the world's most traded spice, and is one of the most common spices added to cuisines around the world. Its spiciness is due to the chemical compound piperine, which is a different kind of spicy from the capsaicin characteristic of chili peppers."
+	description = "Black pepper is the world's most traded spice and is one of the most common spices added to cuisines around the world. Its spiciness is due to the chemical compound piperine, which is a different kind of spicy from the capsaicin characteristic of chili peppers."
 	reagent_state = SOLID
 	chemclass = CHEM_CLASS_RARE
 	// no color (ie, black)
+	flavor = "aromatic, pungent, and tropical black pepper"
 
 /datum/reagent/coco
-	name = "Coco Powder"
+	name = "Cocoa Powder"
 	id = "coco"
 	description = "The cocoa bean or simply cocoa, which is also called the cacao bean or cacao, is the dried and fully fermented seed of Theobroma cacao, from which cocoa solids and cocoa butter can be extracted."
 	reagent_state = SOLID
@@ -352,6 +380,7 @@
 	color = "#302000" // rgb: 48, 32, 0
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_NUTRITIOUS = 2)
+	flavor = "the distinctly natural, bitter, earthy, and nutty flavors of unsweetened cocoa powder"
 
 /datum/reagent/coco_drink_hazelnut
 	name = "Chocolate Hazelnut Drink"
@@ -363,6 +392,7 @@
 	chemclass = CHEM_CLASS_RARE
 	flags = REAGENT_NO_GENERATION
 	properties = list(PROPERTY_NUTRITIOUS = 2)
+	flavor = "the distinctly rich, buttery, sweet, and mildly bitter flavor of chocolate and earthy, nutty hazelnuts"
 
 /datum/reagent/coco_drink
 	name = "Chocolate Drink"
@@ -374,6 +404,7 @@
 	chemclass = CHEM_CLASS_RARE
 	flags = REAGENT_NO_GENERATION
 	properties = list(PROPERTY_NUTRITIOUS = 2)
+	flavor = "the distinctly rich, buttery, sweet, and mildly bitter flavor of chocolate"
 
 /datum/reagent/psilocybin
 	name = "Psilocybin"
@@ -384,6 +415,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HALLUCINOGENIC = 3)
+	flavor = "something like ammonia but it's not ammonia"
 
 /datum/reagent/sprinkles
 	name = "Sprinkles"
@@ -393,6 +425,7 @@
 	color = COLOR_MAGENTA
 	properties = list(PROPERTY_NUTRITIOUS = 2)
 	flags = REAGENT_NO_GENERATION
+	flavor = "flecks of sugar"
 
 /datum/reagent/cornoil
 	name = "Corn Oil"
@@ -403,6 +436,7 @@
 	color = "#302000" // rgb: 48, 32, 0
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_NUTRITIOUS = 2)
+	flavor = "mild buttery and sweet flavors" //corn oil doesn't taste like corn, surprisingly
 
 /datum/reagent/enzyme
 	name = "Universal Enzyme"
@@ -414,6 +448,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_UNKNOWN = 2)
+	flavor = "yeast"
 
 /datum/reagent/dry_ramen
 	name = "Dry Ramen"
@@ -424,6 +459,7 @@
 	color = "#302000" // rgb: 48, 32, 0
 	properties = list(PROPERTY_NUTRITIOUS = 2)
 	flags = REAGENT_NO_GENERATION
+	flavor = "salty, umami, noodly goodness"
 
 /datum/reagent/hot_ramen
 	name = "Hot Ramen"
@@ -434,6 +470,7 @@
 	color = "#302000" // rgb: 48, 32, 0
 	properties = list(PROPERTY_NUTRITIOUS = 2, PROPERTY_HYPERTHERMIC = 1)
 	flags = REAGENT_NO_GENERATION
+	flavor = "hot, salty, umami, noodly goodness"
 
 /datum/reagent/hell_ramen
 	name = "Hell Ramen"
@@ -444,26 +481,29 @@
 	color = "#302000" // rgb: 48, 32, 0
 	properties = list(PROPERTY_NUTRITIOUS = 2, PROPERTY_HYPERTHERMIC = 4)
 	flags = REAGENT_NO_GENERATION
+	flavor = "exceedingly hot, salty, umami, noodly goodness"
 
 /datum/reagent/rice
 	name = "Rice"
 	id = "rice"
-	description = "The most widely consumed staple food on Earth. Rice is the most important grain with regard to human nutrition and caloric intake."
+	description = "The most widely consumed staple food on Earth. Rice is the most important grain regarding human nutrition and caloric intake."
 	reagent_state = SOLID
 	nutriment_factor = 1 * REAGENTS_METABOLISM
 	color = COLOR_WHITE
 	properties = list(PROPERTY_NUTRITIOUS = 2)
+	flavor = "starchy rice"
 
 /datum/reagent/buckwheat
 	name = "Buckwheat"
 	id = "buckwheat"
-	description = "A grain porridge made out of buckwheat."
+	description = "A grain porridge made from buckwheat."
 	reagent_state = SOLID
 	nutriment_factor = 1 * REAGENTS_METABOLISM
 	color = COLOR_BROWN
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_NUTRITIOUS = 2)
 	flags = REAGENT_NO_GENERATION
+	flavor = "rich, starchy, almost gummy buckwheat"
 
 /datum/reagent/cherryjelly
 	name = "Cherry Jelly"
@@ -473,6 +513,7 @@
 	nutriment_factor = 1 * REAGENTS_METABOLISM
 	color = "#801E28" // rgb: 128, 30, 40
 	properties = list(PROPERTY_NUTRITIOUS = 2)
+	flavor = "sugary tart cherry"
 
 /datum/reagent/honey
 	name = "Honey"
@@ -481,6 +522,7 @@
 	color = COLOR_YELLOW
 	chemclass = CHEM_CLASS_RARE
 	flags = REAGENT_NO_GENERATION
+	flavor = "natural, mild, sweet, and floral flavors"
 
 /datum/reagent/electrolyte_grape_beverage
 	name = "Grape Beverage"
@@ -491,6 +533,7 @@
 	chemclass = CHEM_CLASS_SPECIAL
 	properties = list(PROPERTY_NUTRITIOUS = 2)
 	flags = REAGENT_NO_GENERATION
+	flavor = "artifical concord grape flavor"
 
 /datum/reagent/electrolyte_orange_beverage
 	name = "Orange Beverage"
@@ -501,6 +544,7 @@
 	chemclass = CHEM_CLASS_SPECIAL
 	properties = list(PROPERTY_NUTRITIOUS = 2)
 	flags = REAGENT_NO_GENERATION
+	flavor = "artificial orange flavor"
 
 /datum/reagent/electrolyte_lemonlime_beverage
 	name = "Lemon-Lime Beverage"
@@ -511,6 +555,7 @@
 	chemclass = CHEM_CLASS_SPECIAL
 	properties = list(PROPERTY_NUTRITIOUS = 2)
 	flags = REAGENT_NO_GENERATION
+	flavor = "artificial lemon-lime flavor"
 
 /datum/reagent/hazelnut_beverage
 	name = "Chocolate Hazelnut Protein Beverage"
@@ -521,6 +566,7 @@
 	chemclass = CHEM_CLASS_SPECIAL
 	properties = list(PROPERTY_NUTRITIOUS = 2)
 	flags = REAGENT_NO_GENERATION
+	flavor = "chalky, earthy, sweet, nutty, and chocolatey with artificial sweetener"
 
 /datum/reagent/coco_beverage
 	name = "Chocolate Protein Beverage"
@@ -531,3 +577,4 @@
 	chemclass = CHEM_CLASS_SPECIAL
 	properties = list(PROPERTY_NUTRITIOUS = 2)
 	flags = REAGENT_NO_GENERATION
+	flavor = "chalky, sweet, and chocolatey with artificial sweetener"

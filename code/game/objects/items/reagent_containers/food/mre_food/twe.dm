@@ -77,7 +77,7 @@
 	. = ..()
 	reagents.add_reagent("fish", 5)
 	reagents.add_reagent("vegetable", 5)
-	reagents.add_reagent("potato", 3)
+	reagents.add_reagent("potatojuice", 3)
 	reagents.add_reagent("bread", 2)
 	reagents.add_reagent("cornoil", 2)
 	reagents.add_reagent("sodiumchloride", 2)

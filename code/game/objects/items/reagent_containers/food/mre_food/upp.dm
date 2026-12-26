@@ -42,7 +42,7 @@
 
 /obj/item/reagent_container/food/snacks/mre_food/upp/snack/mashed_potato/Initialize()
 	. = ..()
-	reagents.add_reagent("potato", 4)
+	reagents.add_reagent("potatojuice", 4)
 	reagents.add_reagent("milk", 2)
 	reagents.add_reagent("sodiumchloride", 1)
 

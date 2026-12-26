@@ -6,13 +6,14 @@
 /datum/reagent/medical/inaprovaline
 	name = "Inaprovaline"
 	id = "inaprovaline"
-	description = "Inaprovaline is a weak synaptic stimulant and cardiostimulant used to stabilize patients under cardiac arrest by allowing respiration when the lungs are functional. Though the body can tolerate unusually high doses of the medication, as a cardiostimulant, the side effects of overdosing at include involuntary body jerks, limb seizures, and collapsing. Critical overdoses damage cardiac tissue."
+	description = "Inaprovaline is a weak synaptic stimulant and cardiostimulant used to stabilize patients under cardiac arrest by allowing respiration when the lungs are functional. Though the body can tolerate unusually high doses of the medication, as a cardiostimulant, the side effects of overdosing include involuntary body jerks, limb seizures, and collapsing. Critical overdoses damage cardiac tissue."
 	reagent_state = LIQUID
 	color = "#e688b7" // rgb: 230, 136, 183 //changed to differentiate from Tramadol in autoinjectors and bottles
 	overdose = HIGH_REAGENTS_OVERDOSE
 	overdose_critical = HIGH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_CARDIOSTABILIZING = 3)
+	flavor = "bitter and milky medicine"
 
 /datum/reagent/medical/ryetalyn
 	name = "Ryetalyn"
@@ -24,11 +25,12 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_AIDING = 2)
+	flavor = "bitter and chalky medicine"
 
 /datum/reagent/medical/paracetamol
 	name = "Paracetamol"
 	id = "paracetamol"
-	description = "Also known as Tylenol, this is a moderate long lasting painkiller that has been commonly available since 1950. Paracetamol is capable of both analgesic and antipyretic activity but no anti-inflammatory action. Overdosing on paracetamol is toxic, may induce hallucinations, and cause acute liver failure. Side effects of Paracetamol overdoses include: Opiate Receptor Deficiency, hallucinations, and toxin damage. Critical overdoses become neurotoxic, hepatotoxic, and cause extreme difficulties in breathing."
+	description = "Also known as Tylenol, this is a moderate long-lasting painkiller that has been commonly available since 1950. Paracetamol is capable of both analgesic and antipyretic activity but no anti-inflammatory action. Overdosing on paracetamol is toxic, may induce hallucinations, and cause acute liver failure. Side effects of Paracetamol overdoses include: Opiate Receptor Deficiency, hallucinations, and toxin damage. Critical overdoses become neurotoxic, hepatotoxic, and cause extreme difficulties in breathing."
 	reagent_state = LIQUID
 	color = "#C855DC" // rgb: 200, 85, 220
 	custom_metabolism = AMOUNT_PER_TIME(15, 10 MINUTES) // Lasts 10 minutes for 15 units
@@ -36,6 +38,7 @@
 	overdose_critical = HIGH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_PAINKILLING = 1)
+	flavor = "bitter but familiar painkilling medicine"
 
 /datum/reagent/medical/tramadol
 	name = "Tramadol"
@@ -48,6 +51,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_PAINKILLING = 2.5)
+	flavor = "a familiar and extremely bitter medicine that makes you miss the flavored liquid medicines of your youth"
 
 //Changed to Common so turing will dispense. definition of common chem class "Chemicals which recipe is commonly known and made". Oxycodone is such being available from med dispenser
 /datum/reagent/medical/oxycodone
@@ -61,14 +65,16 @@
 	overdose_critical = MED_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_PAINKILLING = 4)
+	flavor = "a horrendously bitter medicine that prickles your tongue, then, suddenly, you feel reeeeally good"
 
 /datum/reagent/medical/sterilizine
 	name = "Sterilizine"
 	id = "sterilizine"
-	description = "A sterilizer used to clean wounds in preparation for surgery. Its use has mostly been outclassed to the cheaper alternative of space cleaner."
+	description = "A sterilizer used to clean wounds in preparation for surgery. Its use has mostly been outclassed by the cheaper alternative of space cleaner."
 	reagent_state = LIQUID
 	color = "#b8d2f5" // rgb: 184, 210, 245
 	chemclass = CHEM_CLASS_UNCOMMON
+	flavor = "rubbing alcohol and disinfectant"
 
 /datum/reagent/medical/leporazine
 	name = "Leporazine"
@@ -80,6 +86,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_THERMOSTABILIZING = 2)
+	flavor = "bitter medicine that's somehow sweet going down"
 
 /datum/reagent/medical/kelotane
 	name = "Kelotane"
@@ -91,6 +98,8 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_ANTICORROSIVE = 2)
+	flavor = "bitter, menthol-like medicine that pleasantly coats your throat"
+
 
 /datum/reagent/medical/dermaline
 	name = "Dermaline"
@@ -102,6 +111,7 @@
 	overdose_critical = LOWH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_ANTICORROSIVE = 3)
+	flavor = "very bitter, menthol-like medicine that coats your throat"
 
 /datum/reagent/medical/dexalin
 	name = "Dexalin"
@@ -113,6 +123,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_OXYGENATING = 4)
+	flavor = "bitter and dry medicine"
 
 /datum/reagent/medical/dexalinp
 	name = "Dexalin Plus"
@@ -124,6 +135,7 @@
 	overdose_critical = LOWH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_OXYGENATING = 6)
+	flavor = "very bitter and dry medicine"
 
 /datum/reagent/medical/tricordrazine
 	name = "Tricordrazine"
@@ -135,6 +147,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_NEOGENETIC = 1, PROPERTY_ANTICORROSIVE = 1, PROPERTY_ANTITOXIC = 1, PROPERTY_OXYGENATING = 1)
+	flavor = "medicine that is simultaneously bitter, sour, and dry"
 
 /datum/reagent/medical/anti_toxin
 	name = "Dylovene"
@@ -146,6 +159,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_ANTITOXIC = 2, PROPERTY_ANTIHALLUCINOGENIC = 2)
+	flavor = "medicine with an herbal, tannin-like bitterness, like tea"
 
 /datum/reagent/medical/adminordrazine //An OP chemical for admins
 	name = "Adminordrazine"
@@ -155,6 +169,7 @@
 	color = "#dae63b" // rgb: 218, 230, 59
 	properties = list(PROPERTY_OMNIPOTENT = 2)
 	flags = REAGENT_TYPE_MEDICAL
+	flavor = "something sublime... indescribable, even"
 
 /datum/reagent/medical/thwei //OP yautja chem
 	name = "Thwei"
@@ -214,6 +229,7 @@
 		PROPERTY_ANTICORROSIVE = 1,
 	)
 	flags = REAGENT_TYPE_MEDICAL
+	flavor = "something sweet and incredibly foreign"
 
 /datum/reagent/medical/neuraline //injected by neurostimulator implant
 	name = "Neuraline"
@@ -227,6 +243,7 @@
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_NERVESTIMULATING = 5)
 	flags = REAGENT_TYPE_MEDICAL | REAGENT_NO_GENERATION
+	flavor = "medicine that is bitter and strongly flavored of mint"
 
 /datum/reagent/medical/arithrazine
 	name = "Arithrazine"
@@ -239,6 +256,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL/2
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_ANTITOXIC = 1, PROPERTY_BIOCIDIC = 1)
+	flavor = "medicine with an herbal, tannin-like astringency, and chalkiness like charcoal"
 
 /datum/reagent/medical/russianred
 	name = "Russian Red"
@@ -250,6 +268,7 @@
 	overdose = MED_REAGENTS_OVERDOSE
 	overdose_critical = MED_REAGENTS_OVERDOSE_CRITICAL
 	properties = list(PROPERTY_ANTITOXIC = 1, PROPERTY_BIOCIDIC = 2)
+	flavor = "medicine that is astringent, dry, biting, and burns going down"
 
 /datum/reagent/medical/alkysine
 	name = "Alkysine"
@@ -262,22 +281,24 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_NEUROPEUTIC = 2)
+	flavor = "bitter, milky, and somewhat sour medicine"
 
 /datum/reagent/medical/imidazoline
 	name = "Imidazoline"
 	id = "imidazoline"
-	description = "Used for treating non-genetic eye trauma. Generally prescribed as treatment for most cases of eye trauma instead of performing a surgical operation. Imidazoline is toxic during an overdose, and is neurotoxic at critical overdosing."
+	description = "Used for treating non-genetic eye trauma. Generally prescribed as treatment for most cases of eye trauma instead of performing a surgical operation. Imidazoline is toxic during an overdose and is neurotoxic at critical overdosing."
 	reagent_state = LIQUID
 	color = "#C8A5DC" // rgb: 200, 165, 220
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_OCULOPEUTIC = 2)
+	flavor = "bittersweet medicine that reminds you of the taste of carrots"
 
 /datum/reagent/medical/peridaxon
 	name = "Peridaxon"
 	id = "peridaxon"
-	description = "Prevents symptoms caused by damaged internal organs while in the bloodstream, but does not fix the organ damage. Recommended for patients awaiting internal organ surgery. Overdosing on peridaxon at damages external tissue, and critical overdoses ironically damage internal organs."
+	description = "Prevents symptoms caused by damaged internal organs while in the bloodstream, but does not fix the organ damage. Recommended for patients awaiting internal organ surgery. Overdosing on peridoxin damages external tissue, and critical overdoses ironically damage internal organs."
 	reagent_state = LIQUID
 	color = "#403142" // rgb: 64, 49, 66
 	overdose = LOWH_REAGENTS_OVERDOSE
@@ -285,17 +306,19 @@
 	custom_metabolism = AMOUNT_PER_TIME(1, 40 SECONDS)
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_ORGANSTABILIZE = 4)
+	flavor = "bitter and dry medicine that somewhat tastes like iron"
 
 /datum/reagent/medical/bicaridine // no, it no longer cures IB while overdosing.
 	name = "Bicaridine"
 	id = "bicaridine"
-	description = "Bicaridine is an analgesic medication and can be used to treat severe external blunt trauma and to stabilize patients. Overdosing on Bicaridine will cause caustic burns and it is toxic with critical overdoses."
+	description = "Bicaridine is an analgesic medication and can be used to treat severe external blunt trauma and to stabilize patients. Overdosing on Bicaridine will cause caustic burns, and it is toxic at critical overdoses."
 	reagent_state = LIQUID
 	color = "#e7554a" // rgb: 231, 85, 74
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_NEOGENETIC = 2)
+	flavor = "bitter and sour medicine that pleasantly numbs your mouth"
 
 /datum/reagent/medical/meralyne
 	name = "Meralyne"
@@ -307,6 +330,7 @@
 	overdose_critical = LOWH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_NEOGENETIC = 3)
+	flavor = "very bitter and sour medicine that numbs your mouth"
 
 /datum/reagent/medical/adrenaline
 	name = "Epinephrine"
@@ -320,6 +344,7 @@
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_PAINKILLING = 0.75, PROPERTY_ELECTROGENETIC = 2, PROPERTY_INTRAVENOUS = 1)
 	flags = REAGENT_TYPE_MEDICAL | REAGENT_SCANNABLE
+	flavor = "a faintly bitter, tongue-numbing medicine"
 
 /datum/reagent/medical/ultrazine
 	name = "Ultrazine"
@@ -333,6 +358,7 @@
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_MUSCLESTIMULATING = 40, PROPERTY_ADDICTIVE = 8)
 	flags = REAGENT_TYPE_MEDICAL | REAGENT_NO_GENERATION
+	flavor = "an acrid substance that sticks to your tongue"
 
 /datum/reagent/medical/stimulant
 	name = "Stimulant"
@@ -346,15 +372,17 @@
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_UNKNOWN = 1)
 	flags = REAGENT_TYPE_MEDICAL | REAGENT_NO_GENERATION
+	flavor = "something like crushed amphetamine salt beads"
 
 /datum/reagent/medical/cryoxadone
 	name = "Cryoxadone"
 	id = "cryoxadone"
-	description = "Industrial grade cryogenic medicine. Treats most types of tissue damage. Its main limitation is that the patient's body temperature must be under 170K to metabolize correctly."
+	description = "Industrial-grade cryogenic medicine. Treats most types of tissue damage. Its main limitation is that the patient's body temperature must be under 170K to metabolize correctly."
 	reagent_state = LIQUID
 	color = "#4acaca" // rgb: 74, 202, 202
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_CRYOMETABOLIZING = 2, PROPERTY_NEOGENETIC = 1, PROPERTY_ANTICORROSIVE = 1, PROPERTY_ANTITOXIC = 1, PROPERTY_ANTICARCINOGENIC = 1)
+	flavor = "cryo tube fluid; medicinal and clean in a sterilizing way"
 
 /datum/reagent/medical/cryoxadone/on_mob_life(mob/living/M)
 	. = ..()
@@ -374,6 +402,7 @@
 	color = "#51b4db" // rgb: 81, 180, 219
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_CRYOMETABOLIZING = 6, PROPERTY_NEOGENETIC = 3, PROPERTY_ANTICORROSIVE = 4, PROPERTY_ANTITOXIC = 3, PROPERTY_ANTICARCINOGENIC = 3)
+	flavor = "cryo tube fluid; strongly medicinal and clean in a sterilizing way"
 
 /datum/reagent/medical/rezadone
 	name = "Rezadone"
@@ -384,6 +413,7 @@
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	properties = list(PROPERTY_NEOGENETIC = 1, PROPERTY_AIDING = 3, PROPERTY_TOXIC = 2, PROPERTY_ANTICARCINOGENIC = 2)
+	flavor = "a tremendously piquante, bitter, and violently fishy chemical that feels like pins and needles on your tongue"
 
 /datum/reagent/medical/spaceacillin
 	name = "Spaceacillin"
@@ -395,17 +425,19 @@
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	properties = list(PROPERTY_UNKNOWN = 1)
+	flavor = "an antibiotic. Bitter, chalky, and terribly hard to swallow"
 
 /datum/reagent/medical/ethylredoxrazine // FUCK YOU, ALCOHOL
 	name = "Ethylredoxrazine"
 	id = "ethylredoxrazine"
-	description = "Neutralizes the effects of alcohol and active opioids in the bloodstream, by oxidizing it into water molecules. This also helps it act as a receptor agonist, and helps mitigate and clear addictions. Despite this, it does not stop immediate intoxication. Ethylredoxrazine, ironically, becomes toxic upon overdosing."
+	description = "Neutralizes the effects of alcohol and active opioids in the bloodstream by oxidizing it into water molecules. This also helps it act as a receptor agonist and helps mitigate and clear addictions. Despite this, it does not stop immediate intoxication. Ethylredoxrazine, ironically, becomes toxic upon overdosing."
 	reagent_state = SOLID
 	color = "#605048" // rgb: 96, 80, 72
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_FOCUSING = 3, PROPERTY_ANTIADDICTIVE = 3)
+	flavor = "a buzzkiller"
 
 ///////ANTIDEPRESSANTS///////
 /datum/reagent/medical/antidepressant/methylphenidate
@@ -418,6 +450,7 @@
 	data = 0
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_PSYCHOSTIMULATING = 4)
+	flavor = "dry and bitter medicine"
 
 /datum/reagent/medical/antidepressant/citalopram
 	name = "Citalopram"
@@ -429,6 +462,7 @@
 	data = 0
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_PSYCHOSTIMULATING = 2)
+	flavor = "metallic, bitter, and salty medicine"
 
 /datum/reagent/medical/antidepressant/paroxetine
 	name = "Paroxetine"
@@ -440,6 +474,7 @@
 	data = 0
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_PSYCHOSTIMULATING = 6, PROPERTY_HALLUCINOGENIC = 6)
+	flavor = "a horrendously bitter medicine that makes you sorry you ran away from medicine spoons as a child"
 
 /datum/reagent/medical/antized
 	name = "Anti-Zed"
@@ -450,6 +485,7 @@
 	custom_metabolism = AMOUNT_PER_TIME(1, 200 SECONDS)
 	data = 0
 	properties = list(PROPERTY_CURING = 2)
+	flavor = "something that definitely makes you think brains is not food"
 
 /datum/reagent/medical/host_stabilizer
 	name = "Xenomorph embryotic secretion"
@@ -460,4 +496,5 @@
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_CRITICALSTABILIZE = 1, PROPERTY_CROSSMETABOLIZING = 2)
 	flags = REAGENT_TYPE_MEDICAL | REAGENT_NO_GENERATION
+	flavor = "something that makes you suddenly adore worms and creepy crawlies"
 

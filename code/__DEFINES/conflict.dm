@@ -194,6 +194,8 @@
 #define RESIN_XENO_DAMAGE_MULTIPLIER 4
 
 #define RESIN_EXPLOSIVE_MULTIPLIER 0.85
+// Applied to burning resin walls and doors alongside fuel specific bonuses.
+#define RESIN_FIRE_DAMAGE_MULTIPLIER 6
 
 //Projectile block probabilities for different types of cover
 #define PROJECTILE_COVERAGE_NONE 0

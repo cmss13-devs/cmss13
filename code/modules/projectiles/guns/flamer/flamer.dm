@@ -300,8 +300,7 @@
 			chem.intensityfire = clamp(chem.intensityfire, current_mag.reagents.min_fire_int, current_mag.reagents.max_fire_int)
 			chem.durationfire = clamp(chem.durationfire, current_mag.reagents.min_fire_dur, current_mag.reagents.max_fire_dur)
 
-			new /obj/flamer_fire(turfed, create_cause_data(initial(name), user), chem)
-			current_mag.reagents.remove_reagent(chem.id, 1)
+			new /obj/flamer_fire(turfed, create_cause_data(initial(name), user), chem, 0, current_mag.reagents, chem.flameshape, turfed, null, fuel_pressure)
 
 /obj/item/weapon/gun/flamer/proc/unleash_smoke(atom/target, mob/living/user)
 	last_fired = world.time
@@ -593,6 +592,8 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 	light_color = "#f88818"
 
 	var/firelevel = 12 //Tracks how much "fire" there is. Basically the timer of how long the fire burns
+	/// Fire level removed by each xeno pat
+	var/firelevel_per_pat = 5
 	var/burnlevel = 10 //Tracks how HOT the fire is. This is basically the heat level of the fire and determines the temperature.
 
 	/// After the fire is created, for 0.5 seconds this variable will be TRUE.
@@ -611,20 +612,63 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 
 	var/weather_smothering_strength = 0
 
-/obj/flamer_fire/Initialize(mapload, datum/cause_data/cause_data, datum/reagent/R, fire_spread_amount = 0, datum/reagents/obj_reagents = null, new_flameshape = FLAMESHAPE_DEFAULT, atom/target = null, datum/callback/C, fuel_pressure = 1, fire_type = FIRE_VARIANT_DEFAULT)
+/// A burning structure collapsed. Keep its remaining fuel without another direct hit.
+/obj/flamer_fire/residual
+	initial_burst = FALSE
+
+	/// Gel burns first.
+	var/datum/resin_fire_fuel/underlying_fuel
+
+/obj/flamer_fire/residual/Initialize(mapload, datum/resin_fire_fuel/active, datum/resin_fire_fuel/underlying)
+	if(!active?.fuel)
+		return ..(mapload)
+
+	firelevel = active.level
+	firelevel_per_pat = active.per_pat
+	underlying_fuel = underlying
+	. = ..(mapload, active.cause, active.fuel)
+	fire_variant = active.variant
+
+/obj/flamer_fire/residual/process(delta_time)
+	if(underlying_fuel)
+		underlying_fuel.level -= FIRE_LEVEL_DECAY(delta_time, weather_smothering_strength)
+		if(underlying_fuel.level <= 0)
+			underlying_fuel = null
 	. = ..()
-	if(!R)
-		R = new /datum/reagent/napalm/ut()
+	if(!QDELETED(src) && firelevel <= 0)
+		extinguish_active_fuel()
 
-	if(!tied_reagents)
-		create_reagents(100) // So that the expanding flames are all linked together by 1 tied_reagents object
-		tied_reagents = reagents
-		tied_reagents.locked = TRUE
+/obj/flamer_fire/proc/pat()
+	firelevel -= firelevel_per_pat
+	if(firelevel <= 0)
+		extinguish_active_fuel()
+	else
+		update_flame()
 
-	flameshape = new_flameshape
+/obj/flamer_fire/residual/pat()
+	if(underlying_fuel)
+		underlying_fuel.level -= underlying_fuel.per_pat
+	return ..()
 
-	fire_variant = fire_type
+/obj/flamer_fire/proc/extinguish_active_fuel()
+	qdel(src)
 
+/obj/flamer_fire/residual/extinguish_active_fuel()
+	if(!underlying_fuel || underlying_fuel.level <= 0)
+		return ..()
+	firelevel = underlying_fuel.level
+	firelevel_per_pat = underlying_fuel.per_pat
+	fire_variant = underlying_fuel.variant
+	weapon_cause_data = underlying_fuel.cause
+	color = null
+	particles = null
+	flame_icon = initial(flame_icon)
+	set_flame_fuel(underlying_fuel.fuel)
+	underlying_fuel = null
+	update_flame()
+
+/obj/flamer_fire/proc/set_flame_fuel(datum/reagent/R)
+	burnlevel = R.intensityfire
 	//non-dynamic flame is already colored
 	if(R.burn_sprite == "dynamic")
 		color = R.burncolor
@@ -640,6 +684,25 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 	tied_reagent = new R.type() // Can't get deleted this way
 	tied_reagent.make_alike(R)
 
+/obj/flamer_fire/Initialize(mapload, datum/cause_data/cause_data, datum/reagent/R, fire_spread_amount = 0, datum/reagents/obj_reagents = null, new_flameshape = FLAMESHAPE_DEFAULT, atom/target = null, datum/callback/C, fuel_pressure = 1, fire_type = null)
+	. = ..()
+	if(!R)
+		// Residual flames can only burn fuel left by a destroyed structure.
+		if(!initial_burst)
+			return INITIALIZE_HINT_QDEL
+		R = new /datum/reagent/napalm/ut()
+
+	if(!tied_reagents)
+		create_reagents(100) // So that the expanding flames are all linked together by 1 tied_reagents object
+		tied_reagents = reagents
+		tied_reagents.locked = TRUE
+
+	flameshape = new_flameshape
+
+	fire_variant = isnull(fire_type) ? R.fire_type : fire_type
+
+	set_flame_fuel(R)
+
 	if(obj_reagents)
 		tied_reagents = obj_reagents
 
@@ -654,27 +717,35 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 
 	icon_state = "[flame_icon]_2"
 
-	//Fire duration increases with fuel usage
-	firelevel = R.durationfire + fuel_pressure*R.durationmod
-	burnlevel = R.intensityfire
+	if(initial_burst)
+		firelevel = R.durationfire + fuel_pressure*R.durationmod
+		if(R.fire_type == FIRE_VARIANT_TYPE_B)
+			firelevel_per_pat = firelevel * 0.5
+		else if(fire_variant == FIRE_VARIANT_TYPE_B)
+			firelevel_per_pat = 10
+
+	if(tied_reagents && !tied_reagents.locked)
+		if(tied_reagents.remove_reagent(tied_reagent.id, tied_reagent.fuel_per_flame * fuel_pressure))
+			return INITIALIZE_HINT_QDEL
+
+	if(isturf(loc) && ignite_blocking_resin(loc))
+		return INITIALIZE_HINT_QDEL
 
 	//are we in weather??
 	update_in_weather_status()
 
 	update_flame()
 
-	addtimer(CALLBACK(src, PROC_REF(un_burst_flame)), 0.5 SECONDS)
 	START_PROCESSING(SSobj, src)
+	RegisterSignal(SSdcs, COMSIG_GLOB_WEATHER_CHANGE, PROC_REF(update_in_weather_status))
+	if(!initial_burst)
+		return
+
+	addtimer(CALLBACK(src, PROC_REF(un_burst_flame)), 0.5 SECONDS)
 
 	to_call = C
 
 	var/burn_dam = burnlevel*FIRE_DAMAGE_PER_LEVEL
-
-	if(tied_reagents && !tied_reagents.locked)
-		var/removed = tied_reagents.remove_reagent(tied_reagent.id, FLAME_REAGENT_USE_AMOUNT * fuel_pressure)
-		if(removed)
-			qdel(src)
-			return
 
 	if(fire_spread_amount > 0)
 		var/datum/flameshape/FS = GLOB.flameshapes[flameshape]
@@ -760,12 +831,25 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 			if(istype(SM))
 				SM.track_shot_hit(weapon_cause_data.cause_name)
 
-	RegisterSignal(SSdcs, COMSIG_GLOB_WEATHER_CHANGE, PROC_REF(update_in_weather_status))
-
 	var/turf/current_turf = get_turf(src)
 	if(istype(current_turf, /turf/open_space))
 		var/turf/open_space/current_open_turf = current_turf
 		current_open_turf.check_fall(src)
+
+/// Stops fire from spawning underneath flamed resin walls and doors
+/obj/flamer_fire/proc/ignite_blocking_resin(turf/tile, secondary = FALSE)
+	if(istype(tile, /turf/closed/wall/resin))
+		if(!(tile.turf_flags & TURF_HULL))
+			tile.AddComponent(/datum/component/resin_fire, src, secondary)
+		return TRUE
+
+	for(var/obj/structure/mineral_door/resin/door in tile)
+		if(QDELETED(door) || !door.density)
+			continue
+		if(door.health < INFINITY)
+			door.AddComponent(/datum/component/resin_fire, src, secondary)
+		return TRUE
+	return FALSE
 
 /obj/flamer_fire/Destroy()
 	STOP_PROCESSING(SSobj, src)
@@ -849,7 +933,8 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 		if(FIRE_VARIANT_TYPE_B)
 			if(isxeno(target))
 				var/mob/living/carbon/xenomorph/xeno_target = target
-				xeno_target.armor_deflection?(variant_burn_msg=" We feel the flames weakening our exoskeleton!"):(variant_burn_msg=" You feel the flaming chemicals eating into your body!")
+				if(!xeno_target.ignores_gel_debuffs(src))
+					variant_burn_msg = xeno_target.armor_deflection ? " We feel the flames weakening our exoskeleton!" : " You feel the flaming chemicals eating into your body!"
 	to_chat(target, SPAN_DANGER("You are burned![variant_burn_msg?"[variant_burn_msg]":""]"))
 	target.updatehealth()
 
@@ -893,21 +978,17 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 	for(var/atom/thing in loc)
 		thing.handle_flamer_fire(src, damage, delta_time)
 
-	//This has been made a simple loop, for the most part flamer_fire_act() just does return, but for specific items it'll cause other effects.
-
-	firelevel -= 2 + weather_smothering_strength //reduce the intensity by 2 as default or more if in weather ---- weather_smothering_strength is set as /datum/weather_event's fire_smothering_strength
-
-	return
+	firelevel -= FIRE_LEVEL_DECAY(delta_time, weather_smothering_strength)
 
 /obj/flamer_fire/proc/update_in_weather_status()
 	SIGNAL_HANDLER
-	var/area/A = get_area(src)
-	if(!A)
-		return
-	if(SSweather.is_weather_event && locate(A) in SSweather.weather_areas)
-		weather_smothering_strength = SSweather.weather_event_instance.fire_smothering_strength
-	else
-		weather_smothering_strength = 0
+	weather_smothering_strength = get_fire_smothering_strength(src)
+
+/proc/get_fire_smothering_strength(atom/source)
+	var/area/location = get_area(source)
+	if(location && SSweather.is_weather_event && (location in SSweather.weather_areas))
+		return SSweather.weather_event_instance.fire_smothering_strength
+	return 0
 
 /proc/fire_spread_recur(turf/target, datum/cause_data/cause_data, remaining_distance, direction, fire_lvl, burn_lvl, f_color, burn_sprite = "dynamic", aerial_flame_level)
 	var/direction_angle = dir2angle(direction)

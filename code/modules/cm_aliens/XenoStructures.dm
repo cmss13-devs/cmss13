@@ -400,10 +400,6 @@
 		above.place_on_top(/turf/closed/wall/resin/above)
 		upper_wall = above
 
-/obj/structure/mineral_door/resin/flamer_fire_act(dam = BURN_LEVEL_TIER_1)
-	health -= dam
-	healthcheck()
-
 /obj/structure/mineral_door/resin/bullet_act(obj/projectile/Proj)
 	health -= Proj.damage
 	..()

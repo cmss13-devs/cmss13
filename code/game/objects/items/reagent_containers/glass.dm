@@ -382,7 +382,7 @@
 				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: [autoinjector] has a defective or damaged refill receiver valve.'"))
 				return FALSE
 			if(!reagents.has_reagent(autoinjector.chemname, amount)) // Not enough reagents in the tank to refill the autoinjector.
-				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'Refill failed. [amount]u [autoinjector.chemname] is required to completely refill [autoinjector] or a partial refill may underdose the next patient.'"))
+				to_chat(user, SPAN_WARNING("[src]'s small LED blinks red and its robotic synthesizer says, 'Refill failed. [amount]u [autoinjector.chemname] is required to completely refill [autoinjector] or the next injection may underdose the next patient.'"))
 				return FALSE
 			else
 				//FINALLY, the good shit that actually fills the autoinjector!

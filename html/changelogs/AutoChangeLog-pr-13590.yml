@@ -1,0 +1,4 @@
+author: "Mary-Marilyn"
+delete-after: True
+changes:
+  - balance: "LV-1201 survivors now have a 90% chance of being FORECON instead of CLF."

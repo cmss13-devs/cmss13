@@ -24,6 +24,7 @@
 	icon = 'icons/obj/items/kitchen_tools.dmi'
 	w_class = SIZE_SMALL
 	volume = 240
+	attack_speed = 11
 	flags_atom = FPRINT|OPENCONTAINER|NOREACT
 	possible_transfer_amounts = null
 

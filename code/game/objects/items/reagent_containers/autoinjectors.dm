@@ -30,7 +30,7 @@
 	///If TRUE, this autoinjector can't be refilled by any means.
 	var/cannot_refill = FALSE
 	///If TRUE, it SHOULD be refillable, but its refill valve broke.
-	var/broken_valve = TRUE
+	var/broken_valve = FALSE
 	///If TRUE, you can see a little bit of text underneath its icon while holding it.
 	var/display_maptext = FALSE
 	var/maptext_label
@@ -55,7 +55,8 @@
 	uses_left = UL
 
 /obj/item/reagent_container/hypospray/autoinjector/attack(mob/person, mob/user)
-	if(uses_left <= 0)
+	if(reagents.total_volume <= 0 || uses_left <= 0)
+		to_chat(user, SPAN_WARNING("[src] is empty."))
 		return
 	. = ..()
 	if(!.)
@@ -95,9 +96,9 @@
 						break
 				else if(length(reagents.reagent_list) > 2)
 					if(chemical != reagents.reagent_list[length(reagents.reagent_list)])
-						reagent_list_text += "[chemical.volume / uses_left]u [chemical.name], "
+						reagent_list_text += "[chemical.volume / uses_left]u [chemical.name],"
 					else
-						reagent_list_text += "and [chemical.volume / uses_left]u [chemical.name]"
+						reagent_list_text += " and [chemical.volume / uses_left]u [chemical.name]"
 						break
 
 		if(uses_left > 0)
@@ -769,6 +770,7 @@
 	volume = 45
 	uses_left = 0
 	display_maptext = FALSE
+	mixed_chem = TRUE
 
 /obj/item/reagent_container/hypospray/autoinjector/research/get_autoinjector_examine_text(mob/user, max_uses)
 	. = list()

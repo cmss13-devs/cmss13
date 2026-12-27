@@ -168,39 +168,39 @@
 		M.update_inv_l_hand()
 		M.update_inv_r_hand()
 
-/obj/item/device/autopsy_scanner/attack(mob/living/carbon/human/M as mob, mob/living/carbon/user as mob)
-	if(!istype(M) || !M.is_mob_incapacitated())
+/obj/item/device/autopsy_scanner/attack(mob/living/carbon/human/person as mob, mob/living/carbon/user as mob)
+	if(!istype(person) || !person.is_mob_incapacitated())
 		return
 
 	var/table
-	for(var/obj/surface in get_turf(M)) //An autopsy needs a surgery table, or a field surgery bed.
+	for(var/obj/surface in get_turf(person)) //An autopsy needs a surgery table, or a field surgery bed.
 		if(surface.surgery_duration_multiplier <= SURGERY_SURFACE_MULT_ADEQUATE)
 			table = TRUE
 			break
 
 	if(!table)
-		to_chat(usr, "<b>You can't work here, you need to put [M] on a proper surgical bed.</b>")
+		to_chat(usr, "<b>You can't work here, you need to put [person] on a proper surgical bed.</b>")
 		return
 
-	if(target_name != M.name)
-		target_name = M.name
+	if(target_name != person.name)
+		target_name = person.name
 		src.wdata = list()
 		src.chemtraces = list()
 		src.timeofdeath = null
 		to_chat(user, SPAN_DANGER("A new patient has been registered. Purging data for previous patient."))
 
-	src.timeofdeath = M.timeofdeath
+	src.timeofdeath = person.timeofdeath
 
-	var/obj/limb/S = M.get_limb(user.zone_selected)
-	if(!S)
+	var/obj/limb/limb = person.get_limb(user.zone_selected)
+	if(!limb)
 		to_chat(usr, "<b>You can't scan this body part.</b>")
 		return
-	if(M.incision_depths[S.name] == SURGERY_DEPTH_SURFACE)
+	if(person.incision_depths[limb.name] == SURGERY_DEPTH_SURFACE)
 		to_chat(usr, "<b>You have to cut the limb open first!</b>")
 		return
-	for(var/mob/O in viewers(M))
-		O.show_message(SPAN_DANGER("[user.name] scans the wounds on [M.name]'s [S.display_name] with \the [src.name]"), SHOW_MESSAGE_VISIBLE)
+	for(var/mob/viewers in viewers(person))
+		viewers.show_message(SPAN_DANGER("[user.name] scans the wounds on [person.name]'s [limb.display_name] with \the [src.name]."), SHOW_MESSAGE_VISIBLE)
 
-	src.add_data(S)
+	src.add_data(limb)
 
 	return TRUE

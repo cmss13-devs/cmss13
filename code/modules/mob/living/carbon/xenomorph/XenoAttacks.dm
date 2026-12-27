@@ -3,89 +3,89 @@
 /mob/living/carbon/xenomorph/attack_ui(slot_id)
 	return
 
-/mob/living/carbon/xenomorph/attack_animal(mob/living/M as mob)
+/mob/living/carbon/xenomorph/attack_animal(mob/living/person as mob)
 
-	if(isanimal(M))
-		var/mob/living/simple_animal/S = M
-		if(!S.melee_damage_upper)
-			S.emote("[S.friendly] [src]")
+	if(isanimal(person))
+		var/mob/living/simple_animal/creature = person
+		if(!creature.melee_damage_upper)
+			creature.emote("[creature.friendly] [src]")
 		else
-			M.animation_attack_on(src)
-			M.flick_attack_overlay(src, "punch")
-			visible_message(SPAN_DANGER("[S] [S.attacktext] [src]!"), null, null, 5, CHAT_TYPE_MELEE_HIT)
-			var/damage = rand(S.melee_damage_lower, S.melee_damage_upper)
+			person.animation_attack_on(src)
+			person.flick_attack_overlay(src, "punch")
+			visible_message(SPAN_DANGER("[creature] [creature.attacktext] [src]!"), null, null, 5, CHAT_TYPE_MELEE_HIT)
+			var/damage = rand(creature.melee_damage_lower, creature.melee_damage_upper)
 			apply_damage(damage, BRUTE, enviro=TRUE)
-			last_damage_data = create_cause_data(initial(M.name), M)
-			S.attack_log += text("\[[time_stamp()]\] <font color='red'>attacked [key_name(src)]</font>")
-			attack_log += text("\[[time_stamp()]\] <font color='orange'>was attacked by [key_name(S)]</font>")
+			last_damage_data = create_cause_data(initial(person.name), person)
+			creature.attack_log += text("\[[time_stamp()]\] <font color='red'>attacked [key_name(src)]</font>")
+			attack_log += text("\[[time_stamp()]\] <font color='orange'>was attacked by [key_name(creature)]</font>")
 
-/mob/living/carbon/xenomorph/attack_hand(mob/living/carbon/human/M)
+/mob/living/carbon/xenomorph/attack_hand(mob/living/carbon/human/person)
 	if(..())
 		return TRUE
 
-	switch(M.a_intent)
+	switch(person.a_intent)
 
 		if(INTENT_HELP)
-			if(back && Adjacent(M))
-				back.add_fingerprint(M)
+			if(back && Adjacent(person))
+				back.add_fingerprint(person)
 				var/obj/item/storage/backpack = back
-				if(backpack && !M.action_busy)
+				if(backpack && !person.action_busy)
 					if((stat != DEAD) && !legcuffed) // If the Xeno is alive, fight back
-						if(!M.ally_of_hivenumber(hivenumber))
-							M.KnockDown(rand(caste.tacklestrength_min, caste.tacklestrength_max))
-							playsound(M.loc, 'sound/weapons/pierce.ogg', 25, TRUE)
-							M.visible_message(SPAN_WARNING("\The [M] tried to open \the [backpack] on [src] but instead gets a tail swipe to the head!"))
+						if(!person.ally_of_hivenumber(hivenumber))
+							person.KnockDown(rand(caste.tacklestrength_min, caste.tacklestrength_max))
+							playsound(person.loc, 'sound/weapons/pierce.ogg', 25, TRUE)
+							person.visible_message(SPAN_WARNING("\The [person] tried to open \the [backpack] on [src] but instead gets a tail swipe to the head!"))
 							return FALSE
 
-					M.visible_message(SPAN_NOTICE("\The [M] starts opening \the [backpack] on [src]"),
+					person.visible_message(SPAN_NOTICE("\The [person] starts opening \the [backpack] on [src]."),
 					SPAN_NOTICE("You begin to open \the [backpack] on [src], so you can check its contents."), null, 5, CHAT_TYPE_FLUFF_ACTION)
-					if(!do_after(M, 1 SECONDS, INTERRUPT_NO_NEEDHAND, BUSY_ICON_GENERIC, src, INTERRUPT_MOVED, BUSY_ICON_GENERIC)) //Timed opening.
-						to_chat(M, SPAN_WARNING("You were interrupted!"))
+					if(!do_after(person, 1 SECONDS, INTERRUPT_NO_NEEDHAND, BUSY_ICON_GENERIC, src, INTERRUPT_MOVED, BUSY_ICON_GENERIC)) //Timed opening.
+						to_chat(person, SPAN_WARNING("You were interrupted!"))
 						return FALSE
-					if(!Adjacent(M))
-						to_chat(M, SPAN_WARNING("You were interrupted!"))
+					if(!Adjacent(person))
+						to_chat(person, SPAN_WARNING("You were interrupted!"))
 						return FALSE
-					backpack.open(M)
+					backpack.open(person)
 					return
 			if(stat == DEAD)
-				M.visible_message(SPAN_WARNING("\The [M] pokes \the [src], but nothing happens."),
+				person.visible_message(SPAN_WARNING("\The [person] pokes \the [src], but nothing happens."),
 				SPAN_WARNING("You poke \the [src], but nothing happens."), null, 5, CHAT_TYPE_FLUFF_ACTION)
 			else
-				M.visible_message(SPAN_WARNING("\The [M] pokes \the [src]."),
+				person.visible_message(SPAN_WARNING("\The [person] pokes \the [src]."),
 				SPAN_WARNING("You poke \the [src]."), null, 5, CHAT_TYPE_FLUFF_ACTION)
 
 		if(INTENT_GRAB)
-			if(M == src || anchored)
+			if(person == src || anchored)
 				return 0
 
-			if(stat != DEAD && ishuman_strict(M))
+			if(stat != DEAD && ishuman_strict(person))
 				return 0
 
-			M.start_pulling(src)
+			person.start_pulling(src)
 
 		if(INTENT_DISARM)
-			M.animation_attack_on(src)
-			M.flick_attack_overlay(src, "disarm")
+			person.animation_attack_on(src)
+			person.flick_attack_overlay(src, "disarm")
 			//friendly lessers, huggers and larva can be pushed around
-			if(M.ally_of_hivenumber(hivenumber) && mob_size < MOB_SIZE_XENO_SMALL && prob(85))
+			if(person.ally_of_hivenumber(hivenumber) && mob_size < MOB_SIZE_XENO_SMALL && prob(85))
 				playsound(loc, 'sound/weapons/alien_knockdown.ogg', 25, 1)
-				M.visible_message(SPAN_DANGER("[M] shoves [src]!"), null, null, 5, CHAT_TYPE_COMBAT_ACTION)
+				person.visible_message(SPAN_DANGER("[person] shoves [src]!"), null, null, 5, CHAT_TYPE_COMBAT_ACTION)
 				apply_effect(1, WEAKEN)
 				return
 
 			var/shove_sound = pick('sound/weapons/punchmiss.ogg', 'sound/weapons/thudswoosh.ogg')
 			playsound(loc, shove_sound, 25, 1, 7)
-			visible_message(SPAN_DANGER("[M] tries to shove [src]!"), null, null, 5, CHAT_TYPE_COMBAT_ACTION)
+			visible_message(SPAN_DANGER("[person] tries to shove [src]!"), null, null, 5, CHAT_TYPE_COMBAT_ACTION)
 
 		if(INTENT_HARM)
-			var/datum/unarmed_attack/attack = M.species.unarmed
-			if(!attack.is_usable(M))
-				attack = M.species.secondary_unarmed
-			if(!attack.is_usable(M))
+			var/datum/unarmed_attack/attack = person.species.unarmed
+			if(!attack.is_usable(person))
+				attack = person.species.secondary_unarmed
+			if(!attack.is_usable(person))
 				return 0
 
-			M.animation_attack_on(src)
-			M.flick_attack_overlay(src, "punch")
+			person.animation_attack_on(src)
+			person.flick_attack_overlay(src, "punch")
 
 			var/damage = rand(1, 3)
 			if(prob(85))
@@ -93,14 +93,14 @@
 
 				playsound(loc, attack.attack_sound, 25, 1)
 				var/picked_verb = pick(attack.attack_verb)
-				visible_message(SPAN_DANGER("[M] [picked_verb]ed [src]!"), null, null, 5, CHAT_TYPE_MELEE_HIT)
-				log_attack("[key_name(M)] [picked_verb]ed [key_name(src)] at [get_area_name(M)]")
-				attack_log += text("\[[time_stamp()]\] <font color='orange'>was [picked_verb]ed by [key_name(M)]</font>")
-				M.attack_log += text("\[[time_stamp()]\] <font color='red'>[picked_verb]ed [key_name(src)]</font>")
+				visible_message(SPAN_DANGER("[person] [picked_verb]ed [src]!"), null, null, 5, CHAT_TYPE_MELEE_HIT)
+				log_attack("[key_name(person)] [picked_verb]ed [key_name(src)] at [get_area_name(person)]")
+				attack_log += text("\[[time_stamp()]\] <font color='orange'>was [picked_verb]ed by [key_name(person)]</font>")
+				person.attack_log += text("\[[time_stamp()]\] <font color='red'>[picked_verb]ed [key_name(src)]</font>")
 				apply_damage(damage, BRUTE)
 			else
 				playsound(loc, attack.miss_sound, 25, 1)
-				visible_message(SPAN_DANGER("[M] tried to [pick(attack.attack_verb)] [src]!"), null, null, 5, CHAT_TYPE_MELEE_HIT)
+				visible_message(SPAN_DANGER("[person] tried to [pick(attack.attack_verb)] [src]!"), null, null, 5, CHAT_TYPE_MELEE_HIT)
 
 	return
 

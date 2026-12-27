@@ -711,7 +711,7 @@ Parameters are passed from New.
 	. = ..()
 	if(href_list[VV_HK_ADD_REAGENT] && check_rights(R_VAREDIT))
 		if(!reagents)
-			var/amount = input(usr, "Specify the reagent size of [src]", "Set Reagent Size", 50) as num|null
+			var/amount = input(usr, "Specify the reagent size of [src].", "Set Reagent Size", 50) as num|null
 			if(amount)
 				create_reagents(amount)
 

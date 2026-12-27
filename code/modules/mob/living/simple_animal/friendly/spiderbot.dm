@@ -231,13 +231,13 @@
 		return -1
 
 	if(held_item)
-		to_chat(src, SPAN_DANGER("You are already holding \the [held_item]"))
+		to_chat(src, SPAN_DANGER("You are already holding \the [held_item]."))
 		return 1
 
 	var/list/items = list()
-	for(var/obj/item/I in view(1,src))
-		if(I.loc != src && I.w_class <= SIZE_SMALL && I.Adjacent(src) )
-			items.Add(I)
+	for(var/obj/item/thing in view(1,src))
+		if(thing.loc != src && thing.w_class <= SIZE_SMALL && thing.Adjacent(src) )
+			items.Add()
 
 	var/obj/selection = tgui_input_list(usr, "Select an item.", "Pickup", items)
 

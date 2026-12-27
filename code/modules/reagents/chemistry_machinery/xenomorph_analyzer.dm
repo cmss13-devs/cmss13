@@ -73,7 +73,7 @@
 		if(!do_after(user, 3 SECONDS, INTERRUPT_ALL, BUSY_ICON_GENERIC))
 			to_chat(user, SPAN_WARNING("You were interrupted!"))
 			return
-		to_chat(user, SPAN_NOTICE("You recycle [attacked_item]"))
+		to_chat(user, SPAN_NOTICE("You recycle [attacked_item]."))
 		biomass_points += plate.recyclable_value
 		qdel(attacked_item)
 		playsound(loc, 'sound/machines/fax.ogg', 15, 1)

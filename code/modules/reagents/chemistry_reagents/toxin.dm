@@ -82,7 +82,7 @@
 	custom_metabolism = AMOUNT_PER_TIME(1, 5 SECONDS)
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_HYPOXEMIC = 12, PROPERTY_NEUROTOXIC = 4, PROPERTY_HYPNOTIC = 5)
-	flavor = "bitter almonds"
+	flavor = "something acrid and bitter that stings and smells like bitter almonds"
 
 /datum/reagent/toxin/minttoxin
 	name = "Mint Toxin"
@@ -154,14 +154,14 @@
 	description = "Industrial grade inorganic plant fertilizer."
 	reagent_state = LIQUID
 	color = "#664330" // rgb: 102, 67, 48
-	flavor = "earthy and chemical, like ammonia and dirt"
+	flavor = "something earthy and chemical, like ammonia and dirt"
 
 /datum/reagent/toxin/fertilizer/eznutrient
 	name = "EZ Nutrient"
 	description = "A fertilizer that is proficient in every aspect by a mild amount."
 	id = "eznutrient"
 	properties = list(PROPERTY_TOXIC = 0.5)
-	flavor = "earthy and chemical, like ammonia and dirt, with sugar crystals"
+	flavor = "something earthy and chemical, like ammonia and dirt, with sugar crystals"
 
 /datum/reagent/toxin/fertilizer/eznutrient/reaction_hydro_tray_reagent(obj/structure/machinery/portable_atmospherics/hydroponics/processing_tray, volume)
 	. = ..()
@@ -175,7 +175,7 @@
 	name = "Left-4-Zed"
 	description = "A fertilizer that sacrifices most of the nutrients in its contents to boost health and to prolong the life expectancy."
 	id = "left4zed"
-	flavor = "earthy and chemical, like ammonia and dirt, with something herbal and grassy"
+	flavor = "something earthy and chemical, like ammonia and dirt, with something herbal and grassy"
 
 /datum/reagent/toxin/fertilizer/left4zed/reaction_hydro_tray_reagent(obj/structure/machinery/portable_atmospherics/hydroponics/processing_tray, volume)
 	. = ..()
@@ -253,7 +253,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL/2
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_HYPNOTIC = 6, PROPERTY_TOXIC = 1)
-	flavor = "dry, unbearably bitter and caustic medicine"
+	flavor = "something dry, unbearably bitter, and caustic that burns going down"
 
 /datum/reagent/toxin/potassium_chloride
 	name = "Potassium Chloride"
@@ -279,7 +279,8 @@
 	overdose = 20
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_ANTISPASMODIC = 8, PROPERTY_HYPOXEMIC = 4, PROPERTY_TOXIC = 2)
-
+	flavor = "something mildly salty with a bitter, metallic, sour, and chemical aftertaste"
+	
 /datum/reagent/toxin/potassium_phorosulfate
 	name = "Potassium Phorosulfate"
 	id = "potassium_phorosulfate"
@@ -290,7 +291,6 @@
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_ANTISPASMODIC = 10, PROPERTY_HYPOXEMIC = 4, PROPERTY_BIOCIDIC = 5)
 	flavor = "something salty with a distinctly bitter and metallic aftertaste"
-
 
 /datum/reagent/toxin/beer2 //disguised as normal beer for use by emagged brobots
 	name = "Beer"
@@ -333,7 +333,7 @@
 	reagent_state = LIQUID
 	color = "#4b1f5e"
 	chemclass = CHEM_CLASS_RARE
-	properties = list(PROPERTY_CORROSIVE = 5, PROPERTY_OXIDIZING = 3, )
+	properties = list(PROPERTY_CORROSIVE = 5, PROPERTY_OXIDIZING = 3)
 	flavor = "nothing, then a sweet and bitter, even astringent smell--your mouth is burning, now"
 
 /datum/reagent/toxin/copper_sulfate
@@ -345,7 +345,7 @@
 	color = "#1d39db"
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_CORROSIVE = 5)
-	flavor = "something metallic, bitter, and nauseatingly astringent" //odorless and tasteless
+	flavor = "something metallic, bitter, nauseatingly astringent, and now your tongue is burning" //odorless and tasteless
 
 /datum/reagent/toxin/acid/polyacid
 	name = "Polytrinic acid"
@@ -367,8 +367,7 @@
 	reagent_state = GAS
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_TOXIC = 1, PROPERTY_CARCINOGENIC = 1)
-	flavor = "something acrid, extremely pungent, and strongly of chemical, like a frog or rat you dissected in high school chemistry"
-
+	flavor = "something acrid, extremely pungent, and strongly of chemical, like a frog or rat you dissected in high school biology class"
 
 /datum/reagent/toxin/phenolformaldehyde_resin
 	name = "Phenol-Formaldehyde Resin"
@@ -398,4 +397,4 @@
 	reagent_state = LIQUID
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_CORROSIVE = 2, PROPERTY_TOXIC = 1, PROPERTY_CROSSMETABOLIZING = 3)
-	flavor = "something bitter, caustic, and sticks to the back of your throat most unpleasantly"
+	flavor = "something acidic that sticks to the back of your throat most unpleasantly"

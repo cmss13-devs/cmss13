@@ -206,7 +206,7 @@
 	maptext_label = "Tc"
 
 /obj/item/reagent_container/hypospray/autoinjector/standard/tricordrazine/random_amount
-	name = "roughed up tricordrazine autoinjector"
+	name = "roughed-up tricordrazine autoinjector"
 	desc = "An autoinjector that injects a general-use medicine for slowly treating the four types of damage. It has seen better days..."
 	broken_valve = TRUE
 
@@ -250,7 +250,7 @@
 	maptext_label = "Tr"
 
 /obj/item/reagent_container/hypospray/autoinjector/standard/tramadol/random_amount
-	name = "roughed up tramadol autoinjector"
+	name = "roughed-up tramadol autoinjector"
 	desc = "An autoinjector that injects a weak but effective painkiller for trauma. It has seen better days..."
 	broken_valve = TRUE
 
@@ -287,7 +287,7 @@
 	maptext_label = "Kl"
 
 /obj/item/reagent_container/hypospray/autoinjector/standard/kelotane/random_amount
-	name = "roughed up kelotane autoinjector"
+	name = "roughed-up kelotane autoinjector"
 	desc = "An autoinjector that injects a common burn-salving medicine. It has seen better days..."
 	broken_valve = TRUE
 
@@ -316,7 +316,7 @@
 	maptext_label = "Bi"
 
 /obj/item/reagent_container/hypospray/autoinjector/standard/bicaridine/random_amount
-	name = "roughed up bicaridine autoinjector"
+	name = "roughed-up bicaridine autoinjector"
 	desc = "An autoinjector that injects a common brute-mending medicine. It has seen better days..."
 	broken_valve = TRUE
 

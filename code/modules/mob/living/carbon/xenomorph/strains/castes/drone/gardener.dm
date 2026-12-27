@@ -290,18 +290,8 @@ XENO_ABILITY_STATS(activable_resin_surge, datum/action/xeno_action/activable/res
 	var/door_present = istype(door) && door.hivenumber == xeno.hivenumber
 	// Is my tile either a wall or a door
 	if(door_present || wall_present)
-		var/structure_to_buff = door || wall
-		var/buff_already_present = FALSE
-		if(door_present)
-			for(var/datum/effects/xeno_structure_reinforcement/sf in door.effects_list)
-				buff_already_present = TRUE
-				break
-		else if(wall_present)
-			for(var/datum/effects/xeno_structure_reinforcement/sf in wall.effects_list)
-				buff_already_present = TRUE
-				break
-
-		if(!buff_already_present)
+		var/atom/structure_to_buff = door_present ? (door.door_below || door) : (wall.wall_below || wall)
+		if(!(locate(/datum/effects/xeno_structure_reinforcement) in structure_to_buff.effects_list))
 			new /datum/effects/xeno_structure_reinforcement(structure_to_buff, xeno, ttl = 15 SECONDS)
 			xeno.visible_message(SPAN_XENODANGER("\The [xeno] surges the resin around [structure_to_buff], making it temporarily nigh unbreakable!"),
 			SPAN_XENONOTICE("We surge the resin around [structure_to_buff], making it temporarily nigh unbreakable!"), null, 5)
@@ -323,8 +313,7 @@ XENO_ABILITY_STATS(activable_resin_surge, datum/action/xeno_action/activable/res
 		SPAN_XENONOTICE("We surge the resin, creating an unstable wall!"), null, 5)
 		target_turf.place_on_top(/turf/closed/wall/resin/weak)
 		var/turf/closed/wall/resin/weak_wall = target_turf
-		weak_wall.hivenumber = xeno.hivenumber
-		set_hive_data(weak_wall, xeno.hivenumber)
+		weak_wall.set_resin_hive(xeno.hivenumber)
 
 	else if(target_turf)
 		if(channel_in_progress)

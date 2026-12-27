@@ -21,7 +21,8 @@
 /obj/structure/mineral_door/New(location)
 	..()
 	icon_state = mineralType
-	name = "[mineralType] door"
+	if(name == /obj/structure/mineral_door::name)
+		name = "[mineralType] door"
 
 
 /obj/structure/mineral_door/Collided(atom/user)

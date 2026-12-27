@@ -319,8 +319,7 @@
 
 			var/turf/closed/wall/resin/Res = get_turf(Turf)
 			if(istype(Res))
-				Res.hivenumber = src.hivenumber
-				set_hive_data(Res, Res.hivenumber)
+				Res.set_resin_hive(hivenumber)
 
 			to_chat(xeno, SPAN_NOTICE("We create a weedbound wall."))
 			playsound(placed, "alien_resin_build", 25)
@@ -331,14 +330,9 @@
 		if(!istype(Turf, /obj/structure/mineral_door))
 			var/obj/new_structure
 			if(thick_build)
-				new_structure = new /obj/structure/mineral_door/resin/weedbound/thick(Turf)
+				new_structure = new /obj/structure/mineral_door/resin/weedbound/thick(Turf, hivenumber)
 			else
-				new_structure = new /obj/structure/mineral_door/resin/weedbound/normal(Turf)
-
-			var/obj/structure/mineral_door/resin/Res = locate(/obj/structure/mineral_door/resin) in get_turf(Turf)
-			if(istype(Res))
-				Res.hivenumber = src.hivenumber
-				set_hive_data(Res, Res.hivenumber)
+				new_structure = new /obj/structure/mineral_door/resin/weedbound/normal(Turf, hivenumber)
 
 			to_chat(xeno, SPAN_NOTICE("We create a weedbound door."))
 			playsound(new_structure, "alien_resin_build", 25)
@@ -477,6 +471,8 @@
 
 /turf/closed/wall/resin/weedbound/Initialize()
 	. = ..()
+	if(!upper_wall_type)
+		return .
 	bound_weed = locate(/obj/effect/alien/weeds) in get_turf(src)
 	if(!bound_weed)
 		addtimer(CALLBACK(src, PROC_REF(check_weed_replacement)), 3 SECONDS)
@@ -486,6 +482,8 @@
 		RegisterSignal(bound_weed, COMSIG_PARENT_QDELETING, PROC_REF(on_weed_expire))
 
 /turf/closed/wall/resin/weedbound/Destroy()
+	if(!upper_wall_type)
+		return ..()
 	if(bound_weed)
 		UnregisterSignal(bound_weed, COMSIG_PARENT_QDELETING)
 		bound_weed = null
@@ -524,6 +522,13 @@
 		playsound(src, "alien_resin_break", 25)
 		ScrapeAway()
 
+/turf/closed/wall/resin/weedbound/normal
+	upper_wall_type = /turf/closed/wall/resin/weedbound/normal/above
+
+/turf/closed/wall/resin/weedbound/normal/above
+	name = "weedbound resin high wall"
+	upper_wall_type = null
+
 /turf/closed/wall/resin/weedbound/normal/spawn_nutriplasm(turf/Turf)
 	new /obj/effect/alien/resin/sticky/weak_nutriplasm(Turf)
 
@@ -540,6 +545,11 @@
 	icon_state = "thickweedboundresin"
 	damage_cap = HEALTH_WALL_XENO_THICK
 	walltype = WALL_THICK_WEEDBOUND_RESIN
+	upper_wall_type = /turf/closed/wall/resin/weedbound/thick/above
+
+/turf/closed/wall/resin/weedbound/thick/above
+	name = "thick weedbound resin high wall"
+	upper_wall_type = null
 
 /turf/closed/wall/resin/weedbound/thick/spawn_nutriplasm(turf/Turf)
 	new /obj/effect/alien/resin/sticky/strong_nutriplasm(Turf)
@@ -563,6 +573,8 @@
 
 /obj/structure/mineral_door/resin/weedbound/Initialize()
 	. = ..()
+	if(!upper_door_type)
+		return .
 	bound_weed = locate(/obj/effect/alien/weeds) in get_turf(src)
 	if(!bound_weed)
 		addtimer(CALLBACK(src, PROC_REF(check_weed_replacement)), 3 SECONDS)
@@ -572,6 +584,8 @@
 		RegisterSignal(bound_weed, COMSIG_PARENT_QDELETING, PROC_REF(on_weed_expire))
 
 /obj/structure/mineral_door/resin/weedbound/Destroy()
+	if(!upper_door_type)
+		return ..()
 	if(bound_weed)
 		UnregisterSignal(bound_weed, COMSIG_PARENT_QDELETING)
 		bound_weed = null
@@ -610,6 +624,14 @@
 		playsound(src, "alien_resin_break", 25)
 		Dismantle()
 
+/obj/structure/mineral_door/resin/weedbound/normal
+	upper_door_type = /obj/structure/mineral_door/resin/weedbound/normal/above
+
+/obj/structure/mineral_door/resin/weedbound/normal/above
+	name = "weedbound resin high door"
+	flags_atom = NO_ZFALL
+	upper_door_type = null
+
 /obj/structure/mineral_door/resin/weedbound/normal/spawn_nutriplasm(turf/Turf)
 	new /obj/effect/alien/resin/sticky/weak_nutriplasm(Turf)
 
@@ -627,6 +649,12 @@
 	mineralType = "thick weedbound resin"
 	health = HEALTH_DOOR_XENO_THICK
 	hardness = 1.9
+	upper_door_type = /obj/structure/mineral_door/resin/weedbound/thick/above
+
+/obj/structure/mineral_door/resin/weedbound/thick/above
+	name = "thick weedbound resin high door"
+	flags_atom = NO_ZFALL
+	upper_door_type = null
 
 /obj/structure/mineral_door/resin/weedbound/thick/spawn_nutriplasm(turf/Turf)
 	new /obj/effect/alien/resin/sticky/strong_nutriplasm(Turf)
@@ -741,8 +769,7 @@
 			node_loc.place_on_top(/turf/closed/wall/resin/reflective/weak)
 			var/turf/closed/wall/resin/reflective/weak/good_wall = node_loc
 			if(good_wall)
-				good_wall.hivenumber = xeno.hivenumber
-				set_hive_data(good_wall, xeno.hivenumber)
+				good_wall.set_resin_hive(xeno.hivenumber)
 			playsound(node_loc, "alien_resin_build", 25)
 
 		qdel(node)
@@ -840,6 +867,7 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 
 		if(istype(target_atom, /turf/closed/wall/resin) || istype(target_atom, /turf/closed/wall/resin/membrane))
 			var/turf/closed/wall/resin/wall = target_atom
+			wall = wall.wall_below || wall
 
 			if(wall.hivenumber != xeno.hivenumber)
 				to_chat(xeno, SPAN_XENOWARNING("[wall] does not belong to our hive!"))
@@ -876,6 +904,7 @@ XENO_ABILITY_STATS(activable_place_design, datum/action/xeno_action/activable/pl
 
 		else if(istype(target_atom, /obj/structure/mineral_door/resin))
 			var/obj/structure/mineral_door/resin/door = target_atom
+			door = door.door_below || door
 
 			if(door.hivenumber != xeno.hivenumber)
 				to_chat(xeno, SPAN_XENOWARNING("[door] does not belong to our hive!"))

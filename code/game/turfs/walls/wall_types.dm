@@ -985,9 +985,12 @@
 	var/upgrading_now = FALSE //flag to track upgrading/thickening process
 	var/datum/cause_data/construction_data
 	turf_flags = TURF_ORGANIC
-	var/turf/closed/wall/resin/above/upper_wall
+	/// High sections inherit their base variant and never grow another section.
+	var/upper_wall_type = /turf/closed/wall/resin/above
+	var/turf/closed/wall/resin/upper_wall
+	var/turf/closed/wall/resin/wall_below
 	var/boosted_regen = FALSE
-	var/should_grow_up = TRUE
+	var/regen_amount = 75
 	COOLDOWN_DECLARE(automatic_heal)
 
 /turf/closed/wall/resin/Initialize(mapload)
@@ -996,22 +999,35 @@
 	for(var/obj/effect/alien/weeds/node/weed_node in contents)
 		qdel(weed_node)
 
-	set_hive_data(src, hivenumber)
+	if(!upper_wall_type)
+		flags_atom |= NO_ZFALL
+		var/turf/closed/wall/resin/base = SSmapping.get_turf_below(src)
+		if(!istype(base) || base.upper_wall_type != type)
+			ScrapeAway()
+			return .
+		wall_below = base
+		base.upper_wall = src
+		hivenumber = base.hivenumber
+		sync_from_base()
+	else
+		if(hivenumber == XENO_HIVE_NORMAL)
+			RegisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING, PROC_REF(forsaken_handling))
+		RegisterSignal(SSdcs, COMSIG_GLOB_BOOST_XENOMORPH_WALLS, PROC_REF(enable_regeneration))
+		RegisterSignal(SSdcs, COMSIG_GLOB_STOP_BOOST_XENOMORPH_WALLS, PROC_REF(disable_regeneration))
 
-	if(hivenumber == XENO_HIVE_NORMAL)
-		RegisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING, PROC_REF(forsaken_handling))
-	RegisterSignal(SSdcs, COMSIG_GLOB_BOOST_XENOMORPH_WALLS, PROC_REF(enable_regeneration))
-	RegisterSignal(SSdcs, COMSIG_GLOB_STOP_BOOST_XENOMORPH_WALLS, PROC_REF(disable_regeneration))
+	set_hive_data(src, hivenumber)
 	if(!(turf_flags & TURF_HULL))
 		var/area/area = get_area(src)
 		if(area)
 			if(area.linked_lz)
 				AddComponent(/datum/component/resin_cleanup)
 			area.current_resin_count++
-	var/turf/above = SSmapping.get_turf_above(src)
-	if(above && istype(above,/turf/open_space) && should_grow_up)
-		above.place_on_top(/turf/closed/wall/resin/above)
-		upper_wall = above
+	if(upper_wall_type)
+		var/turf/above = SSmapping.get_turf_above(src)
+		if(istype(above, /turf/open_space))
+			var/list/layers = list()
+			layers.Add(above.baseturfs, above.type)
+			above.ChangeTurf(upper_wall_type, layers)
 
 /turf/closed/wall/resin/Destroy(force)
 	. = ..()
@@ -1019,14 +1035,20 @@
 	if(!(turf_flags & TURF_HULL))
 		var/area/area = get_area(src)
 		area?.current_resin_count--
-	if(!QDESTROYING(upper_wall))
-		upper_wall.dismantle_wall()
+	if(upper_wall)
+		upper_wall.wall_below = null
+		upper_wall.ScrapeAway()
+		upper_wall = null
+	if(wall_below)
+		wall_below.upper_wall = null
+		wall_below.ScrapeAway()
+		wall_below = null
 	var/turf/above = SSmapping.get_turf_above(src)
 	while(above && istransparentturf(above))
 		above.update_vis_contents()
 		above = SSmapping.get_turf_above(above)
 
-/turf/closed/wall/resin/process()
+/turf/closed/wall/resin/process(delta_time)
 	. = ..()
 
 	if(!boosted_regen)
@@ -1036,8 +1058,8 @@
 	if(!COOLDOWN_FINISHED(src, automatic_heal))
 		return
 
-	if(damage >= 0)
-		damage -= 75
+	if(damage > 0)
+		take_damage(-regen_amount)
 
 	COOLDOWN_START(src, automatic_heal, 10 SECONDS)
 
@@ -1062,78 +1084,46 @@
 /turf/closed/wall/resin/proc/forsaken_handling()
 	SIGNAL_HANDLER
 	if(is_ground_level(z))
-		hivenumber = XENO_HIVE_FORSAKEN
-		set_hive_data(src, XENO_HIVE_FORSAKEN)
+		set_resin_hive(XENO_HIVE_FORSAKEN)
 
 	UnregisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)
 
+/turf/closed/wall/resin/proc/set_resin_hive(hive)
+	hivenumber = hive
+	set_hive_data(src, hive)
+	upper_wall?.set_resin_hive(hive)
+
+/turf/closed/wall/resin/bullet_ping(obj/projectile/bullet, pixel_x_offset, pixel_y_offset)
+	. = ..()
+	wall_below?.bullet_ping(bullet, pixel_x_offset, pixel_y_offset)
+
+/turf/closed/wall/resin/take_damage(dam, mob/M)
+	if(wall_below)
+		return wall_below.take_damage(dam, M)
+	var/turf/closed/wall/resin/high_wall = upper_wall
+	. = ..()
+	if(istype(high_wall))
+		high_wall.sync_from_base()
+
+/turf/closed/wall/resin/proc/sync_from_base()
+	if(damage == wall_below.damage && damage_cap == wall_below.damage_cap)
+		return
+	damage = wall_below.damage
+	damage_cap = wall_below.damage_cap
+	update_icon()
+
 /turf/closed/wall/resin/above
-	flags_atom = NO_ZFALL
 	name = "resin high wall"
-	var/turf/closed/wall/resin/wall_below
-	var/obj/structure/mineral_door/resin/door_below
-	should_grow_up = FALSE
-
-/turf/closed/wall/resin/above/bullet_ping(obj/projectile/P, pixel_x_offset, pixel_y_offset)
-	. = ..()
-	if(wall_below)
-		wall_below.bullet_ping(P,pixel_x_offset,pixel_y_offset)
-	if(door_below)
-		door_below.bullet_ping(P,pixel_x_offset,pixel_y_offset)
-
-/turf/closed/wall/resin/above/Initialize(mapload)
-	. = ..()
-	var/turf/below = SSmapping.get_turf_below(src)
-	if(!below)
-		dismantle_wall()
-		return
-
-	if(istype(below, /turf/closed/wall/resin))
-		wall_below = below
-		wall_below.upper_wall = src
-		hivenumber = wall_below.hivenumber
-		set_hive_data(src, hivenumber)
-		return
-
-	for(var/obj in below.contents)
-		if(istype(obj, /obj/structure/mineral_door/resin))
-			door_below = obj
-			door_below.upper_wall = src
-			hivenumber = door_below.hivenumber
-			set_hive_data(src, hivenumber)
-			return
-
-	dismantle_wall()
-
-
-/turf/closed/wall/resin/above/Destroy(force)
-	. = ..()
-	// Keep a local copy in case we accidentally destroy ourselves, or the proc will crash
-	var/turf/closed/wall/resin/wall_below = src.wall_below
-	var/obj/structure/mineral_door/resin/door_below = src.door_below
-	if(!QDESTROYING(wall_below)) // Don't cause a delete loop
-		wall_below.upper_wall = null
-		wall_below.dismantle_wall()
-	if(door_below)
-		door_below.upper_wall = null
-		door_below.Dismantle(TRUE)
-	var/turf/above = SSmapping.get_turf_above(src)
-	if(above && istransparentturf(above))
-		above.update_vis_contents()
-
-/turf/closed/wall/resin/above/take_damage(dam, mob/M)
-	if(wall_below)
-		wall_below.take_damage(dam, M)
-		return
-	if(door_below)
-		door_below.take_damage(dam,M)
-		return
-	dismantle_wall() //something went wrong and we are floating
-
+	upper_wall_type = null
 
 /turf/closed/wall/resin/pillar
 	name = "resin pillar segment"
 	turf_flags = TURF_HULL
+	upper_wall_type = /turf/closed/wall/resin/pillar/above
+
+/turf/closed/wall/resin/pillar/above
+	name = "resin high pillar segment"
+	upper_wall_type = null
 
 /turf/closed/wall/resin/proc/set_resin_builder(mob/M)
 	if(istype(M) && should_track_build)
@@ -1158,31 +1148,31 @@
 	damage_cap = HEALTH_WALL_XENO_THICK
 	icon_state = "thickresin"
 	walltype = WALL_THICKRESIN
+	regen_amount = 100
+	upper_wall_type = /turf/closed/wall/resin/thick/above
 
-
-/turf/closed/wall/resin/thick/process()
-	. = ..()
-
-	if(!boosted_regen)
-		STOP_PROCESSING(SSobj, src)
-		return
-
-	if(!COOLDOWN_FINISHED(src, automatic_heal))
-		return
-
-	if(damage >= 0)
-		damage -= 100
-
-	COOLDOWN_START(src, automatic_heal, 10 SECONDS)
+/turf/closed/wall/resin/thick/above
+	name = "thick resin high wall"
+	upper_wall_type = null
 
 /turf/closed/wall/resin/tutorial
 	name = "tutorial resin wall"
 	desc = "Weird slime solidified into a wall. Remarkably resilient."
 	hivenumber = XENO_HIVE_TUTORIAL
+	upper_wall_type = /turf/closed/wall/resin/tutorial/above
+
+/turf/closed/wall/resin/tutorial/above
+	name = "tutorial resin high wall"
+	upper_wall_type = null
 
 /turf/closed/wall/resin/kseries
 	color = "#ffff80"
 	hivenumber = XENO_HIVE_K_SERIES
+	upper_wall_type = /turf/closed/wall/resin/kseries/above
+
+/turf/closed/wall/resin/kseries/above
+	name = "resin high wall"
+	upper_wall_type = null
 
 /turf/closed/wall/resin/tutorial/attack_alien(mob/living/carbon/xenomorph/xeno)
 	return
@@ -1195,6 +1185,11 @@
 	damage_cap = HEALTH_WALL_XENO_MEMBRANE
 	opacity = FALSE
 	alpha = 180
+	upper_wall_type = /turf/closed/wall/resin/membrane/above
+
+/turf/closed/wall/resin/membrane/above
+	name = "resin high membrane"
+	upper_wall_type = null
 
 /turf/closed/wall/resin/membrane/initialize_pass_flags(datum/pass_flags_container/PF)
 	..()
@@ -1220,6 +1215,8 @@
 		MW.group.remove_structure(MW, TRUE)
 	LAZYOR(walls, MW)
 	MW.group = src
+	if(MW.upper_wall)
+		MW.upper_wall.group = src
 	MW.update_connections(TRUE)
 	MW.update_icon()
 
@@ -1271,7 +1268,7 @@
 		if(T.weeds)
 			on_weeds = TRUE
 
-		if(LinkBlocked(MW, MW.loc, T, forget=forget))
+		if(LinkBlocked(MW, MW.loc, T, forget = forget) || MW.upper_path_blocked(T, forget))
 			failed = TRUE
 
 		for(var/a in T)
@@ -1325,6 +1322,9 @@
 
 	var/max_walls = 7
 	var/datum/movable_wall_group/group
+	var/upper_wall_type = /obj/structure/alien/movable_wall/above
+	var/obj/structure/alien/movable_wall/upper_wall
+	var/obj/structure/alien/movable_wall/wall_below
 
 	density = TRUE
 	anchored = TRUE
@@ -1337,18 +1337,60 @@
 
 	var/hivenumber = XENO_HIVE_NORMAL
 
-/obj/structure/alien/movable_wall/Initialize(mapload, hive)
+/obj/structure/alien/movable_wall/above
+	name = "shifting resin high wall"
+	flags_atom = NO_ZFALL
+	upper_wall_type = null
+
+/obj/structure/alien/movable_wall/Initialize(mapload, hive, mob/living/carbon/xenomorph/builder, obj/structure/alien/movable_wall/base_wall)
 	. = ..()
 	if(hive)
 		hivenumber = hive
 		set_hive_data(src, hive)
-	recalculate_structure()
+	if(upper_wall_type)
+		recalculate_structure()
+		if(mapload)
+			update_upper_wall()
+	else
+		if(!istype(base_wall))
+			return INITIALIZE_HINT_QDEL
+		wall_below = base_wall
+		base_wall.upper_wall = src
+		group = base_wall.group
+		health = base_wall.health
+		wall_connections = base_wall.wall_connections
+		update_icon()
 	if(!mapload)
 		update_tied_turf()
 	// COMSIG_MOVABLE_TURF_ENTERED to handle movement and ChangeTurf
 	RegisterSignal(src, COMSIG_MOVABLE_TURF_ENTERED, PROC_REF(update_tied_turf))
 	RegisterSignal(src, COMSIG_MOVABLE_XENO_START_PULLING, PROC_REF(allow_xeno_drag))
 	RegisterSignal(src, COMSIG_MOVABLE_PULLED, PROC_REF(continue_allowing_drag))
+
+/// Only the lower sections count towards the group limit and its weed requirement.
+/obj/structure/alien/movable_wall/proc/upper_path_blocked(turf/destination, list/forget)
+	var/turf/above = SSmapping.get_turf_above(destination)
+	if(!istype(above, /turf/open_space))
+		return FALSE
+	if(upper_wall)
+		return LinkBlocked(upper_wall, upper_wall.loc, above, forget)
+	// Moving out from under a ceiling grows a new section in the destination.
+	for(var/atom/movable/obstacle in above)
+		if(obstacle.density && !(obstacle in forget) && obstacle.BlockedPassDirs(src, get_dir(src, destination)))
+			return TRUE
+	return FALSE
+
+/obj/structure/alien/movable_wall/proc/update_upper_wall()
+	var/turf/above = SSmapping.get_turf_above(loc)
+	if(!istype(above, /turf/open_space))
+		if(upper_wall)
+			upper_wall.wall_below = null
+			QDEL_NULL(upper_wall)
+		return
+	if(!upper_wall)
+		new upper_wall_type(above, hivenumber, null, src)
+	else if(upper_wall.loc != above)
+		upper_wall.forceMove(above)
 
 /obj/structure/alien/movable_wall/ex_act(severity, direction)
 	take_damage(severity)
@@ -1376,6 +1418,10 @@
 		img.alpha = ((1-health/initial(health)) * 255)
 		overlays += img
 
+	if(upper_wall)
+		upper_wall.wall_connections = wall_connections
+		upper_wall.update_icon()
+
 /obj/structure/alien/movable_wall/proc/update_connections(propagate = FALSE)
 	var/list/wall_dirs = list()
 
@@ -1392,11 +1438,15 @@
 	wall_connections = dirs_to_corner_states(wall_dirs)
 
 /obj/structure/alien/movable_wall/proc/take_damage(damage)
+	if(wall_below)
+		return wall_below.take_damage(damage)
 	health -= damage
 	if(health <= 0)
 		deconstruct(FALSE)
-	else
-		update_icon()
+		return
+	if(upper_wall)
+		upper_wall.health = health
+	update_icon()
 
 /obj/structure/alien/movable_wall/attack_alien(mob/living/carbon/xenomorph/M)
 	if(islarva(M))
@@ -1436,7 +1486,7 @@
 	for(var/i in GLOB.cardinals)
 		var/turf/T = get_step(src, i)
 		var/obj/structure/alien/movable_wall/MW = locate() in T
-		if(!MW)
+		if(!MW || MW.wall_below)
 			continue
 
 		if(MW.group && !(MW.group in found_structures))
@@ -1450,10 +1500,15 @@
 	MWG.add_structure(src)
 
 /obj/structure/alien/movable_wall/Destroy()
-	if(!QDELETED(group))
+	if(!QDELETED(upper_wall))
+		qdel(upper_wall)
+	if(!QDELETED(wall_below))
+		qdel(wall_below)
+	upper_wall = null
+	wall_below = null
+	if(upper_wall_type && !QDELETED(group))
 		group.remove_structure(src)
-	else
-		group = null
+	group = null
 
 	return ..()
 
@@ -1466,6 +1521,8 @@
 	if(tied_turf)
 		UnregisterSignal(tied_turf, list(COMSIG_TURF_ENTER))
 
+	if(upper_wall_type)
+		update_upper_wall()
 	tied_turf = loc
 	RegisterSignal(loc, COMSIG_TURF_ENTER, PROC_REF(check_for_move))
 
@@ -1495,8 +1552,10 @@
 	if(!group)
 		return ..()
 
-	if(mover in group.walls)
-		return NO_BLOCKED_MOVEMENT
+	if(istype(mover, /obj/structure/alien/movable_wall))
+		var/obj/structure/alien/movable_wall/other = mover
+		if(other.group == group)
+			return NO_BLOCKED_MOVEMENT
 
 	return ..()
 
@@ -1507,18 +1566,36 @@
 	wall_type = "membrane"
 
 	opacity = FALSE
+	upper_wall_type = /obj/structure/alien/movable_wall/membrane/above
+
+/obj/structure/alien/movable_wall/membrane/above
+	name = "shifting resin high membrane"
+	flags_atom = NO_ZFALL
+	upper_wall_type = null
 
 /obj/structure/alien/movable_wall/thick
 	name = "shifting thick resin wall"
 	health = HEALTH_WALL_XENO_THICK
 	icon_state = "thickresin"
 	wall_type = "thickresin"
+	upper_wall_type = /obj/structure/alien/movable_wall/thick/above
+
+/obj/structure/alien/movable_wall/thick/above
+	name = "shifting thick resin high wall"
+	flags_atom = NO_ZFALL
+	upper_wall_type = null
 
 /obj/structure/alien/movable_wall/membrane/thick
 	name = "shifting thick resin membrane"
 	health = HEALTH_WALL_XENO_MEMBRANE_THICK
 	icon_state = "thickmembrane"
 	wall_type = "thickmembrane"
+	upper_wall_type = /obj/structure/alien/movable_wall/membrane/thick/above
+
+/obj/structure/alien/movable_wall/membrane/thick/above
+	name = "shifting thick resin high membrane"
+	flags_atom = NO_ZFALL
+	upper_wall_type = null
 
 /turf/closed/wall/resin/reflective
 	name = "resin reflective wall"
@@ -1528,6 +1605,7 @@
 	walltype = WALL_BONE_RESIN
 	damage_cap = HEALTH_WALL_XENO_MEMBRANE
 	should_track_build = TRUE
+	upper_wall_type = /turf/closed/wall/resin/reflective/above
 
 	// 75% chance of reflecting projectiles
 	var/chance_to_reflect = 75
@@ -1536,6 +1614,10 @@
 	var/brute_multiplier = 0.3
 	var/explosive_multiplier = 0.3
 	var/reflection_multiplier = 0.5
+
+/turf/closed/wall/resin/reflective/above
+	name = "resin high reflective wall"
+	upper_wall_type = null
 
 /turf/closed/wall/resin/reflective/bullet_act(obj/projectile/proj_bullet)
 	if(proj_bullet.projectile_flags & PROJECTILE_REFLECTED)
@@ -1587,6 +1669,11 @@
 	icon_state = "thickmembrane"
 	walltype = WALL_THICKMEMBRANE
 	alpha = 210
+	upper_wall_type = /turf/closed/wall/resin/membrane/thick/above
+
+/turf/closed/wall/resin/membrane/thick/above
+	name = "thick resin high membrane"
+	upper_wall_type = null
 
 
 /turf/closed/wall/resin/hitby(atom/movable/AM)
@@ -1657,27 +1744,27 @@
 	var/hive = hivenumber
 	. = ..()
 	if(.)
-		var/turf/T
-		for(var/i in GLOB.cardinals)
-			T = get_step(src, i)
-			if(!istype(T))
-				continue
-			for(var/obj/structure/mineral_door/resin/R in T)
-				R.check_resin_support()
+		check_adjacent_resin_doors()
 
 		var/turf/closed/wall/resin/W = .
 		if (istype(W))
-			W.hivenumber = hive
-			set_hive_data(W, W.hivenumber)
+			W.set_resin_hive(hive)
 
 /turf/closed/wall/resin/weak
 	name = "weak resin wall"
 	desc = "Weird slime solidified into a wall. It already looks on the verge of collapsing..."
 	damage_cap = HEALTH_WALL_XENO_WEAK
 	var/duration = 5 SECONDS
+	upper_wall_type = /turf/closed/wall/resin/weak/above
+
+/turf/closed/wall/resin/weak/above
+	name = "weak resin high wall"
+	upper_wall_type = null
 
 /turf/closed/wall/resin/weak/Initialize(mapload, ...)
 	. = ..()
+	if(wall_below)
+		return .
 	if(mapload)
 		ScrapeAway()
 		return
@@ -1688,9 +1775,16 @@
 	desc = "Weird slime with strange hardened fragments solidified into a wall. It looks like it last for moment before it will collapse."
 	damage_cap = HEALTH_WALL_XENO_REFLECTIVE_WEAK
 	var/duration = 13 SECONDS
+	upper_wall_type = /turf/closed/wall/resin/reflective/weak/above
+
+/turf/closed/wall/resin/reflective/weak/above
+	name = "weakened reflective high wall"
+	upper_wall_type = null
 
 /turf/closed/wall/resin/reflective/weak/Initialize(mapload, ...)
 	. = ..()
+	if(wall_below)
+		return .
 	if(mapload)
 		ScrapeAway()
 		return

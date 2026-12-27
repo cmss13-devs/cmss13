@@ -1,0 +1,18 @@
+@font-face {
+  font-family: tomorrow;
+  font-weight: normal;
+  src:
+    url('./tomorrow-regular.woff2') format('woff2'),
+    url('./tomorrow-regular.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: tomorrow;
+  font-weight: bold;
+  src:
+    url('./tomorrow-bold.woff2') format('woff2'),
+    url('./tomorrow-bold.ttf') format('truetype');
+}
+
+_ {
+}

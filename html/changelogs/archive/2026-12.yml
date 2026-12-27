@@ -516,3 +516,6 @@
   cuberound:
   - rscadd: tacmap tracker tracks where your sight is as xeno, queen eye, observing
       other xenos using hivemind, watching landmark
+2026-12-27:
+  Mary-Marilyn:
+  - balance: LV-1201 survivors now have a 90% chance of being FORECON instead of CLF.

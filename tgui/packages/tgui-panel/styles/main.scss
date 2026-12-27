@@ -8,8 +8,8 @@
 
 @use '~tgui/styles/colors.scss';
 @use '~tgui/styles/base.scss' with (
-  $color-bg: #212121,
-  $color-bg-section: color.adjust(#06060f),
+  $color-bg: #151b28,
+  $color-bg-section: color.adjust(#060a13),
   $color-bg-grad-spread: 0%
 );
 
@@ -71,11 +71,6 @@
 
 // Goonchat styles
 @include meta.load-css('./goon/chat-dark.scss');
-
-
-.Window {
-  background : #121837;
-}
 
 html,
 body {

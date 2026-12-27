@@ -1,0 +1,4 @@
+author: "Puckaboo2"
+delete-after: True
+changes:
+  - bugfix: "E-tools and light replacers can now fit in the engineer kit pouch and the construction pouch. E-Tools must be collapsed, however."

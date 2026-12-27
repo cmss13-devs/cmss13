@@ -429,11 +429,11 @@
 		return
 
 	if(reagents.total_volume <= 0)
-		to_chat(usr, SPAN_NOTICE("[src] buzzes and its robotic synthesizer says, 'Emergency flush protocol failed to initiate. Reason: empty tank.'"))
+		to_chat(usr, SPAN_WARNING("[src] buzzes and its robotic synthesizer says, 'Emergency flush protocol failed to initiate. Reason: Empty tank.'"))
 		playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 		return
 
-	to_chat(usr, SPAN_WARNING("As you hold down the emergency flush button, [src]'s robotic synthesizer says, 'Emergency flush protocol initiated. Please wait three seconds...'"))
+	to_chat(usr, SPAN_NOTICE("As you hold down the emergency flush button, [src]'s robotic synthesizer says, 'Emergency flush protocol initiated. Please wait three seconds...'"))
 	playsound(src, 'sound/machines/click.ogg', 15, 1)
 
 	if(!do_after(usr, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))

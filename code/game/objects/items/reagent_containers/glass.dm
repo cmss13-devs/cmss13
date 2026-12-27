@@ -364,7 +364,7 @@
 			playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 			return FALSE
 		if(reagents.total_volume <= 0)
-			to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'This unit is empty; please fill this unit with at least one unit of solution to continue.'"))
+			to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'MS-11 Smart Refill Tank is empty; please fill it with at least one unit of solution to continue.'"))
 			playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 			return FALSE
 		if(!is_type_in_list(autoinjector, chem_refill))
@@ -383,7 +383,7 @@
 				playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 				return FALSE
 			else
-				to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s custom refill receiver valve.'"))
+				to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'Unknown error. Please contact the W-Y Manufacturing department for more assistance.'"))
 				playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 				return FALSE
 		else

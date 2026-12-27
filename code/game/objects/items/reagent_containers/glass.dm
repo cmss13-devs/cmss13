@@ -402,7 +402,7 @@
 				autoinjector.update_icon()
 				playsound(src.loc, 'sound/effects/refill.ogg', 25, 1, 3)
 				playsound(src.loc, 'sound/machines/ping.ogg', 15, 0, 3)
-				to_chat(user, SPAN_HELPFUL("[src]'s robotic synthesizer says, 'Refill completed.'"))
+				to_chat(user, SPAN_HELPFUL("[src]'s robotic synthesizer says, 'Refill of [autoinjector] completed.'"))
 				return TRUE
 
 /obj/item/reagent_container/glass/minitank/update_icon()

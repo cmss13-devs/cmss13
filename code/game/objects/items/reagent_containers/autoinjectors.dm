@@ -517,7 +517,7 @@
 
 //TUTORIAL AUTOINJECTORS
 /obj/item/reagent_container/hypospray/autoinjector/tutorial
-	name = "tricordrazine EZ autoinjector (FOR TRAINING USE ONLY)"
+	name = "trainer tricordrazine EZ autoinjector"
 	chemname = "tricordrazine"
 	desc = "An EZ one-use autoinjector that injects a common wide-spectrum damage healer. To use it, click the autoinjector while it is in your hand. You can also click any person one tile near you, or yourself, to inject its contents."
 	icon_state = "empty_tutorial"
@@ -531,25 +531,25 @@
 	refill_identifier = 2
 
 /obj/item/reagent_container/hypospray/autoinjector/tutorial/tramadol
-	name = "tramadol training autoinjector (FOR TRAINING USE ONLY)"
+	name = "trainer tramadol training autoinjector"
 	chemname = "tramadol"
 	desc = "An EZ one-use autoinjector that injects a common pain-killing medicine. To use it, click the autoinjector while it is in your hand. You can also click any person one tile near you, or yourself, to inject its contents."
 	maptext_label = "OuTr"
 
 /obj/item/reagent_container/hypospray/autoinjector/tutorial/kelotane
-	name = "kelotane EZ autoinjector (FOR TRAINING USE ONLY)"
+	name = "trainer kelotane EZ autoinjector"
 	chemname = "kelotane"
 	desc = "An EZ one-use autoinjector that injects a common burn-mending medicine. To use it, click the autoinjector while it is in your hand. You can also click any person one tile near you, or yourself, to inject its contents."
 	maptext_label = "OuKl"
 
 /obj/item/reagent_container/hypospray/autoinjector/tutorial/bicaridine
-	name = "bicaridine EZ autoinjector (FOR TRAINING USE ONLY)"
+	name = "trainer bicaridine EZ autoinjector"
 	chemname = "bicaridine"
 	desc = "An EZ one-use autoinjector that injects a common brute-mending medicine. To use it, click the autoinjector while it is in your hand. You can also click any person one tile near you, or yourself, to inject its contents."
 	maptext_label = "OuBi"
 
 /obj/item/reagent_container/hypospray/autoinjector/tutorial/dexalinp //in case we ever want to add oxygen damage to the medical tutorial
-	name = "dexalin plus EZ autoinjector (FOR TRAINING USE ONLY)"
+	name = "trainer dexalin plus EZ autoinjector"
 	chemname = "dexalinp"
 	desc = "An EZ one-use autoinjector that injects an instant oxygen damage killer. To use it, click the autoinjector while it is in your hand. You can also click any person one tile near you, or yourself, to inject its contents."
 	volume = 1
@@ -557,13 +557,13 @@
 	maptext_label = "OuD+"
 
 /obj/item/reagent_container/hypospray/autoinjector/tutorial/antitoxin //in case we ever want to add toxin damage to the medical tutorial
-	name = "dylovene EZ autoinjector (FOR TRAINING USE ONLY)"
+	name = "trainer dylovene EZ autoinjector"
 	chemname = "anti_toxin"
 	desc = "An EZ one-use autoinjector that injects a common toxin damage-purging medicine. To use it, click the autoinjector while it is in your hand. You can also click any person one tile near you, or yourself, to inject its contents."
 	maptext_label = "OuDy"
 
 /obj/item/reagent_container/hypospray/autoinjector/tutorial/adrenaline //in case we ever want to add defibrillation to the medical tutorial
-	name = "epinephrine EZ autoinjector (FOR TRAINING USE ONLY)"
+	name = "trainer epinephrine EZ autoinjector"
 	chemname = "adrenaline"
 	desc = "An EZ one-use autoinjector that injects a medicine used to stabilize defibrillated patients. To use it, click the autoinjector while it is in your hand. You can also click any person one tile near you, or yourself, to inject its contents."
 	maptext_label = "OuEp"
@@ -571,7 +571,7 @@
 	volume = LOWM_REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
 
 /obj/item/reagent_container/hypospray/autoinjector/tutorial/inaprovaline //in case we ever want to treat critical patients during the the medical tutorial
-	name = "inaprovaline EZ autoinjector (FOR TRAINING USE ONLY)"
+	name = "trainer inaprovaline EZ autoinjector"
 	chemname = "inaprovaline"
 	desc = "An EZ one-use autoinjector that injects an emergency medicine used to stabilize critical patients. To use it, click the autoinjector while it is in your hand. You can also click any person one tile near you, or yourself, to inject its contents."
 	maptext_label = "OuIn"
@@ -579,7 +579,7 @@
 	volume = HIGH_REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
 
 /obj/item/reagent_container/hypospray/autoinjector/tutorial/peridaxon //in case we ever want to simulate transporting somebody to surgery.
-	name = "peridaxon EZ autoinjector (FOR TRAINING USE ONLY)"
+	name = "trainer peridaxon EZ autoinjector"
 	chemname = "peridaxon"
 	desc = "An EZ one-use autoinjector that injects an emergency medicine used to stabilize a patient's organs before surgery. To use it, click the autoinjector while it is in your hand. You can also click any person one tile near you, or yourself, to inject its contents."
 	maptext_label = "OuPr"

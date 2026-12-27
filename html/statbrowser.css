@@ -244,9 +244,9 @@ i {
 
 /* Dark theme colors */
 body.dark {
-	background-color: #131313;
-	color: #b2c4dd;
-	scrollbar-color: #3b3b3b #1c1c1c;
+	background-color: #06060f;
+	color: #9cbbe7;
+	scrollbar-color: #9cbbe7 #191e29;
 	scrollbar-base-color: #1c1c1c;
 	scrollbar-face-color: #3b3b3b;
 	scrollbar-3dlight-color: #252525;
@@ -266,45 +266,45 @@ body.dark {
 }
 
 .dark .menu-container {
-	background-color: #131313;
+	background-color: #06060f;
 }
 
 .dark .button {
-	color: rgba(255, 255, 255, 0.5);
+	color: #b2d1ffe0;
 }
 
 .dark .button:hover {
-	background-color: #252525;
+	background-color: #1f2544;
 }
 
 .dark .button.active {
-	background-color: #313131;
+	background-color: #0d1125;
 	color: #d4dfec;
 	border-bottom-color: #d4dfec;
 }
 
 .dark #under-menu {
-	background-color: #202020;
+	background-color: #130f22;
 }
 
 .dark .grid-item {
-	color: #b2c4dd;
+	color: #d4dfec;
 }
 
 .dark .grid-item-text:hover {
-	background-color: #252525;
+	background-color: #1f2544;
 }
 
 .dark .grid-item-text:active {
-	background-color: #313131;
+	background-color: #0d1125;
 }
 
 .dark #statcontent {
-	border-top-color: #1C1C1C;
+	border-top-color: #121837;
 }
 
 .dark .top-button-container {
-	border-bottom-color: #1C1C1C;
+	border-bottom-color: #121837;
 }
 
 .dark .bug-button {

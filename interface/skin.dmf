@@ -141,7 +141,7 @@ window "mapwindow"
 		is-visible = true
 		text = ""
 		align = left
-		background-color = #222222
+		background-color = #070B17
 		text-color = #ffffff
 		border = line
 

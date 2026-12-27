@@ -8,8 +8,8 @@
 
 @use '~tgui/styles/colors.scss';
 @use '~tgui/styles/base.scss' with (
-  $color-bg: hsl(0, 0%, 13%),
-  $color-bg-section: color.adjust(hsl(0, 0%, 13%), $lightness: -5%),
+  $color-bg: #212121,
+  $color-bg-section: color.adjust(#06060f),
   $color-bg-grad-spread: 0%
 );
 
@@ -46,7 +46,16 @@
 @include meta.load-css('~tgui/styles/components/Slider.scss');
 @include meta.load-css('~tgui/styles/components/Stack.scss');
 @include meta.load-css('~tgui/styles/components/Table.scss');
-@include meta.load-css('~tgui/styles/components/Tabs.scss');
+@include meta.load-css(
+  '~tgui/styles/components/Tabs.scss',
+  $with: (
+    'tab-color-selected': #0d1125,
+    'tab-color-hovered': #1f2544,
+    'text-color': #9cbbe7,
+    'text-color-selected': #d4dfec,
+    'color-default': #d4dfec
+  )
+);
 @include meta.load-css('~tgui/styles/components/TextArea.scss');
 @include meta.load-css('~tgui/styles/components/Tooltip.scss');
 
@@ -62,3 +71,13 @@
 
 // Goonchat styles
 @include meta.load-css('./goon/chat-dark.scss');
+
+
+.Window {
+  background : #121837;
+}
+
+html,
+body {
+  scrollbar-color: #9cbbe7 #191e29;
+}

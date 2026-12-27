@@ -484,6 +484,16 @@
 
 	if(close_blocked(already_closing=TRUE))
 		open()
+		return
+
+	if(health >= INFINITY)
+		return
+	for(var/obj/flamer_fire/fire in loc)
+		if(QDELETED(fire))
+			continue
+		if(fire.firelevel > 0)
+			AddComponent(/datum/component/resin_fire, fire, RESIN_FIRE_FLOOR_TRANSFER)
+		qdel(fire)
 
 /obj/structure/mineral_door/resin/Dismantle(devastated = 0)
 	qdel(src)

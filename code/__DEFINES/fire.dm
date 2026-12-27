@@ -5,3 +5,8 @@
 #define IGNITE_FAILED 0
 #define IGNITE_ON_FIRE (1<<0)
 #define IGNITE_IGNITED (1<<1)
+
+/// Sources of ignition for resin walls and doors.
+#define RESIN_FIRE_DIRECT 1
+#define RESIN_FIRE_SPREAD 2
+#define RESIN_FIRE_FLOOR_TRANSFER 3

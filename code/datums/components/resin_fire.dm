@@ -48,7 +48,7 @@
 	var/ordinary_sprite
 	var/atom/movable/vis_obj/resin_fire/flames
 
-/datum/component/resin_fire/Initialize(obj/flamer_fire/fire, secondary = FALSE)
+/datum/component/resin_fire/Initialize(obj/flamer_fire/fire, ignition_source = RESIN_FIRE_DIRECT)
 	if(!istype(parent, /turf/closed/wall/resin) && !istype(parent, /obj/structure/mineral_door/resin))
 		return COMPONENT_INCOMPATIBLE
 
@@ -59,7 +59,7 @@
 	else
 		var/obj/door = parent
 		door.vis_contents += flames
-	add_fuel(fire, secondary)
+	add_fuel(fire, ignition_source)
 	START_PROCESSING(SSfastobj, src)
 
 /datum/component/resin_fire/RegisterWithParent()
@@ -74,32 +74,18 @@
 	. = ..()
 	UnregisterSignal(parent, list(COMSIG_ATOM_ACID_SPRAY, COMSIG_PRE_TURF_CHANGE, COMSIG_PARENT_QDELETING))
 
-/datum/component/resin_fire/InheritComponent(datum/component/component, i_am_original, obj/flamer_fire/fire, secondary = FALSE)
-	add_fuel(fire, secondary)
+/datum/component/resin_fire/InheritComponent(datum/component/component, i_am_original, obj/flamer_fire/fire, ignition_source = RESIN_FIRE_DIRECT)
+	add_fuel(fire, ignition_source)
 
-/datum/component/resin_fire/proc/add_fuel(obj/flamer_fire/fire, secondary)
-	var/datum/reagent/fuel = fire.tied_reagent
-	var/strength = secondary ? RESIN_FIRE_SPREAD_MULTIPLIER : 1
-	var/stacks = RESIN_FIRE_STACKS_PER_HIT * strength
-	var/is_gel = fuel.fire_type == FIRE_VARIANT_TYPE_B
-	var/datum/resin_fire_fuel/current_fuel = is_gel ? gel : ordinary
-	var/should_refresh = !secondary || !current_fuel || current_fuel.level < fire.firelevel * strength
+/datum/component/resin_fire/proc/add_fuel(obj/flamer_fire/fire, ignition_source)
+	if(ignition_source == RESIN_FIRE_FLOOR_TRANSFER)
+		fire.transfer_fuel_to_resin(src)
+		return
 
-	fire_stacks = min(RESIN_FIRE_STACK_LIMIT, fire_stacks + stacks)
-	if(is_gel)
-		if(should_refresh)
-			gel = new(fire, strength)
-		gel_stacks = min(fire_stacks, gel_stacks + stacks)
-	else if(should_refresh)
-		ordinary = new(fire, strength)
-		switch(fuel.burn_sprite)
-			if("red", "green", "blue")
-				ordinary_sprite = fuel.burn_sprite
-			else
-				ordinary_sprite = "dynamic"
-	update_fuels()
+	var/strength = ignition_source == RESIN_FIRE_SPREAD ? RESIN_FIRE_SPREAD_MULTIPLIER : 1
+	apply_fuel(new /datum/resin_fire_fuel(fire, strength), RESIN_FIRE_STACKS_PER_HIT * strength, ignition_source)
 
-	if(secondary || !fire.initial_burst || spread_radius <= 0)
+	if(ignition_source != RESIN_FIRE_DIRECT || !fire.initial_burst || spread_radius <= 0)
 		return
 	var/turf/origin = get_turf(parent)
 	for(var/direction in GLOB.cardinals)
@@ -108,7 +94,30 @@
 			neighbor = get_step(neighbor, direction)
 			if(!neighbor)
 				break
-			fire.ignite_blocking_resin(neighbor, TRUE)
+			fire.ignite_blocking_resin(neighbor, RESIN_FIRE_SPREAD)
+
+/datum/component/resin_fire/proc/absorb_floor_fuel(datum/resin_fire_fuel/incoming)
+	var/stacks = min(RESIN_FIRE_STACKS_PER_HIT, incoming.level * (1 / RESIN_FIRE_SECONDS_PER_STACK))
+	apply_fuel(incoming, stacks, RESIN_FIRE_FLOOR_TRANSFER)
+
+/datum/component/resin_fire/proc/apply_fuel(datum/resin_fire_fuel/incoming, stacks, ignition_source)
+	var/is_gel = incoming.fuel.fire_type == FIRE_VARIANT_TYPE_B
+	var/datum/resin_fire_fuel/current_fuel = is_gel ? gel : ordinary
+	var/should_refresh = ignition_source == RESIN_FIRE_DIRECT || !current_fuel || current_fuel.level < incoming.level
+
+	fire_stacks = min(RESIN_FIRE_STACK_LIMIT, fire_stacks + stacks)
+	if(is_gel)
+		if(should_refresh)
+			gel = incoming
+		gel_stacks = min(fire_stacks, gel_stacks + stacks)
+	else if(should_refresh)
+		ordinary = incoming
+		switch(incoming.fuel.burn_sprite)
+			if("red", "green", "blue")
+				ordinary_sprite = incoming.fuel.burn_sprite
+			else
+				ordinary_sprite = "dynamic"
+	update_fuels()
 
 /datum/component/resin_fire/proc/update_fuels()
 	if(!gel_stacks)

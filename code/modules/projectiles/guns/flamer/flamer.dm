@@ -629,6 +629,14 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 	. = ..(mapload, active.cause, active.fuel)
 	fire_variant = active.variant
 
+/obj/flamer_fire/proc/transfer_fuel_to_resin(datum/component/resin_fire/burning)
+	burning.absorb_floor_fuel(new /datum/resin_fire_fuel(src, 1))
+
+/obj/flamer_fire/residual/transfer_fuel_to_resin(datum/component/resin_fire/burning)
+	..()
+	if(underlying_fuel?.level > 0)
+		burning.absorb_floor_fuel(underlying_fuel)
+
 /obj/flamer_fire/residual/process(delta_time)
 	if(underlying_fuel)
 		underlying_fuel.level -= FIRE_LEVEL_DECAY(delta_time, weather_smothering_strength)
@@ -837,17 +845,17 @@ GLOBAL_LIST_EMPTY(flamer_particles)
 		current_open_turf.check_fall(src)
 
 /// Stops fire from spawning underneath flamed resin walls and doors
-/obj/flamer_fire/proc/ignite_blocking_resin(turf/tile, secondary = FALSE)
+/obj/flamer_fire/proc/ignite_blocking_resin(turf/tile, ignition_source = RESIN_FIRE_DIRECT)
 	if(istype(tile, /turf/closed/wall/resin))
 		if(!(tile.turf_flags & TURF_HULL))
-			tile.AddComponent(/datum/component/resin_fire, src, secondary)
+			tile.AddComponent(/datum/component/resin_fire, src, ignition_source)
 		return TRUE
 
 	for(var/obj/structure/mineral_door/resin/door in tile)
 		if(QDELETED(door) || !door.density)
 			continue
 		if(door.health < INFINITY)
-			door.AddComponent(/datum/component/resin_fire, src, secondary)
+			door.AddComponent(/datum/component/resin_fire, src, ignition_source)
 		return TRUE
 	return FALSE
 

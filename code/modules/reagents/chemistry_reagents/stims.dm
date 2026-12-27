@@ -1,4 +1,3 @@
-
 /datum/reagent/stimulant
 	reagent_state = LIQUID
 	custom_metabolism = AMOUNT_PER_TIME(1, 1 MINUTES) // Consumes 1 unit per minute.
@@ -40,6 +39,7 @@
 		PROPERTY_PAINKILLING = 3,
 	)
 	flavor = "amphetamine salts on steroids"
+	
 /datum/reagent/stimulant/brain_stimulant
 	name = "Brain Stimulant"
 	id = "brain_stimulant"

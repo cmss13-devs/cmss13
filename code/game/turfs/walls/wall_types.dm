@@ -1763,6 +1763,8 @@
 
 /turf/closed/wall/resin/weak/Initialize(mapload, ...)
 	. = ..()
+	if(!istype(src, /turf/closed/wall/resin/weak))
+		return .
 	if(wall_below)
 		return .
 	if(mapload)
@@ -1783,6 +1785,8 @@
 
 /turf/closed/wall/resin/reflective/weak/Initialize(mapload, ...)
 	. = ..()
+	if(!istype(src, /turf/closed/wall/resin/reflective/weak))
+		return .
 	if(wall_below)
 		return .
 	if(mapload)

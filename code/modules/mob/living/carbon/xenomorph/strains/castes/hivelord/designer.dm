@@ -471,6 +471,8 @@
 
 /turf/closed/wall/resin/weedbound/Initialize()
 	. = ..()
+	if(!istype(src, /turf/closed/wall/resin/weedbound))
+		return .
 	if(!upper_wall_type)
 		return .
 	bound_weed = locate(/obj/effect/alien/weeds) in get_turf(src)

@@ -82,8 +82,8 @@
 	set category = "Alien.Preferences"
 
 	if(xeno_mobhud)
-		for(var/datum/mob_hud/hud in GLOB.huds)
-			hud.remove_hud_from(usr, usr)
+		for(var/datum/mob_hud/xeno/hud in GLOB.huds)
+			hud.remove_hud_from(src, src)
 	else
 		handle_xeno_hive_hud(hivenumber, TRUE)
 

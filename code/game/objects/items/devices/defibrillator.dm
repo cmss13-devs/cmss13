@@ -145,15 +145,57 @@
 			if(ghost && (!check_client || ghost.client) && (!check_can_reenter || ghost.can_reenter_corpse))
 				return ghost
 
-/mob/living/carbon/human/proc/is_revivable(ignore_heart = FALSE)
-	if(isnull(internal_organs_by_name) || isnull(internal_organs_by_name["heart"]))
-		return FALSE
-	var/datum/internal_organ/heart/heart = internal_organs_by_name["heart"]
-	var/obj/limb/head = get_limb("head")
+/// Reset keys have no time limit. Ignore treatable damage when checking for permanent death.
+/mob/living/carbon/human/proc/is_revival_blocked(ignore_organ_damage = FALSE)
+	return is_dead() && get_revival_blockers(ignore_organ_damage) != NONE
 
-	if(chestburst || !head || head.status & LIMB_DESTROYED || !ignore_heart && (!heart || heart.organ_status >= ORGAN_BROKEN) || !has_brain() || status_flags & PERMANENTLY_DEAD)
-		return FALSE
-	return TRUE
+/mob/living/carbon/human/proc/is_revivable(ignore_organ_damage = FALSE)
+	return get_revival_blockers(ignore_organ_damage, check_time = FALSE) == NONE
+
+/// Permanent blockers take priority over repairable organ damage
+/mob/living/carbon/human/proc/get_revival_blockers(ignore_organ_damage = FALSE, check_time = TRUE)
+	if(check_time && !issynth(src) && !check_tod())
+		return REVIVAL_BLOCK_PERMANENT
+	if(!internal_organs_by_name?["heart"] || !has_brain())
+		return REVIVAL_BLOCK_PERMANENT
+	var/obj/limb/head = get_limb("head")
+	if(chestburst || !head || (head.status & LIMB_DESTROYED) || (status_flags & PERMANENTLY_DEAD))
+		return REVIVAL_BLOCK_PERMANENT
+	if(ignore_organ_damage)
+		return NONE
+	var/blockers = NONE
+	if(is_heart_broken())
+		blockers |= REVIVAL_BLOCK_HEART
+	if(is_brain_dead())
+		blockers |= REVIVAL_BLOCK_BRAIN
+	return blockers
+
+/mob/living/carbon/human/proc/get_revival_diagnosis(for_defib = FALSE, blockers = get_revival_blockers())
+	if(stat != DEAD || !blockers || (blockers & REVIVAL_BLOCK_PERMANENT))
+		return
+	var/brain_failure = blockers & REVIVAL_BLOCK_BRAIN
+	var/heart_failure = blockers & REVIVAL_BLOCK_HEART
+	if(issynth(src))
+		if(heart_failure && brain_failure)
+			return "Repair the artificial heart and processor before reactivation."
+		if(heart_failure)
+			return "Repair the artificial heart before reactivation."
+		if(brain_failure)
+			return "Repair the processor before reactivation."
+		return
+	if(heart_failure)
+		if(brain_failure)
+			return for_defib ? "Patient's heart and brain are too damaged." : "Myocardial rupture and brain death. Repair both organs before revival."
+		return for_defib ? "Patient's heart is too damaged." : "Myocardial rupture. Repair the heart before revival."
+	if(brain_failure)
+		return for_defib ? "Patient's brain is too damaged." : "Brain death. Repair the brain before revival."
+
+/obj/item/device/defibrillator/proc/get_failure_message(mob/living/carbon/human/patient, after_shock = FALSE)
+	var/diagnosis = patient.get_revival_diagnosis(for_defib = TRUE)
+	if(diagnosis)
+		return "Defibrillation failed. [diagnosis] Immediate surgery is advised."
+	var/general_failure = "Patient's general condition does not allow reviving."
+	return after_shock ? "Defibrillation failed. [general_failure]" : general_failure
 
 /obj/item/device/defibrillator/proc/check_revive(mob/living/carbon/human/H, mob/living/carbon/human/user)
 	if(!ishuman(H) || isyautja(H))
@@ -174,7 +216,7 @@
 		return
 
 	if(!H.is_revivable())
-		user.visible_message(SPAN_WARNING("[icon2html(src, viewers(src))] \The [src] buzzes: Patient's general condition does not allow reviving."))
+		user.visible_message(SPAN_WARNING("[icon2html(src, viewers(src))] \The [src] buzzes: [get_failure_message(H)]"))
 		return
 
 	if((!MODE_HAS_MODIFIER(/datum/gamemode_modifier/defib_past_armor) && blocked_by_suit) && H.wear_suit && (istype(H.wear_suit, /obj/item/clothing/suit/armor) || istype(H.wear_suit, /obj/item/clothing/suit/storage/marine)) && prob(95))
@@ -250,12 +292,9 @@
 
 	if(!target.is_revivable())
 		playsound(get_turf(src), sound_failed, 25, 0)
-		if(heart && heart.organ_status >= ORGAN_BROKEN)
-			user.visible_message(SPAN_WARNING("[icon2html(src, viewers(src))] \The [src] buzzes: Defibrillation failed. Patient's heart is too damaged. Immediate surgery is advised."))
-			msg_admin_niche("[key_name_admin(user)] failed an attempt to revive [key_name_admin(target)] with [src] because of heart damage.")
-			return
-		user.visible_message(SPAN_WARNING("[icon2html(src, viewers(src))] \The [src] buzzes: Defibrillation failed. Patient's general condition does not allow reviving."))
-		msg_admin_niche("[key_name_admin(user)] failed an attempt to revive [key_name_admin(target)] with [src].")
+		var/failure_message = get_failure_message(target, after_shock = TRUE)
+		user.visible_message(SPAN_WARNING("[icon2html(src, viewers(src))] \The [src] buzzes: [failure_message]"))
+		msg_admin_niche("[key_name_admin(user)] failed an attempt to revive [key_name_admin(target)] with [src]. [failure_message]")
 		return
 
 	if(!target.client && !(target.status_flags & FAKESOUL)) //Freak case, no client at all. This is a braindead mob (like a colonist)
@@ -392,6 +431,10 @@
 	if(!noskill)
 		. += SPAN_NOTICE("You need some knowledge of electronics and circuitry to use this.")
 
+/obj/item/device/defibrillator/synthetic/get_failure_message(mob/living/carbon/human/patient, after_shock = FALSE)
+	var/diagnosis = patient.get_revival_diagnosis()
+	return diagnosis ? diagnosis : "Unit's general condition does not allow reactivation."
+
 /obj/item/device/defibrillator/synthetic/check_revive(mob/living/carbon/human/H, mob/living/carbon/human/user)
 	if(!issynth(H))
 		to_chat(user, SPAN_WARNING("You can't use \a [src] on a living being!"))
@@ -411,7 +454,7 @@
 		return FALSE
 
 	if(!H.is_revivable())
-		user.visible_message(SPAN_WARNING("[icon2html(src, viewers(src))] \The [src] buzzes: Unit's general condition does not allow reactivation."))
+		user.visible_message(SPAN_WARNING("[icon2html(src, viewers(src))] \The [src] buzzes: [get_failure_message(H)]"))
 		return FALSE
 
 	return TRUE

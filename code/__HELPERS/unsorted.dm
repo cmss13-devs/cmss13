@@ -766,6 +766,10 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 	else if(holder && indicator)
 		holder.overlays -= indicator
 
+/// Per user duration modifier applied before timing the action and its progress indicators.
+/mob/living/proc/get_do_after_multiplier()
+	return 1
+
 /*
  * do_after handles timed actions
  * The flags indicate which actions from the user and a target (if there is a target) interrupt a given action.
@@ -784,6 +788,7 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 	// This should never exist HERE, get it outta here
 	REMOVE_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER, null)
 
+	delay *= busy_user.get_do_after_multiplier()
 	SEND_SIGNAL(busy_user, COMSIG_LIVING_PRE_DOAFTER, delay)
 	if(delay == 0) // Nothing to wait for, so action passes
 		return TRUE

@@ -110,8 +110,7 @@
 /obj/item/device/flashlight/attack(mob/living/carbon/human/assestment_target, mob/living/carbon/human/user)
 	add_fingerprint(user)
 	if(on && user.zone_selected == "eyes")
-
-		if((user.getBrainLoss() >= 60) && prob(50)) //too dumb to use flashlight properly
+		if(user.fumbles_item_from_brain_damage())
 			return ..() //just hit them in the head
 
 		if (!(ishuman(user) || SSticker) && SSticker.mode.name != "monkey") //don't have dexterity

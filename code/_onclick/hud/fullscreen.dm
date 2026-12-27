@@ -136,6 +136,29 @@
 	icon_state = "impairedoverlay"
 	layer = FULLSCREEN_IMPAIRED_LAYER
 
+/// Cache the welder masks used by brain damage.
+/atom/movable/screen/fullscreen/impaired/brain_damage/Initialize(mapload, ...)
+	. = ..()
+	var/static/icon/masks
+	if(!masks)
+		var/partial_state = "[icon_state][VISION_IMPAIR_MIN]"
+		masks = icon(icon, partial_state)
+		masks.Insert(icon(icon, partial_state), icon_state = partial_state)
+		cache_mask(masks, VISION_IMPAIR_WEAK, VISION_IMPAIR_HIGH, 1)
+		cache_mask(masks, VISION_IMPAIR_MED, VISION_IMPAIR_HIGH, 2)
+		cache_mask(masks, VISION_IMPAIR_STRONG, VISION_IMPAIR_ULTRA, 2)
+		// Keep the two solid rings and add the welder pattern to the third.
+		var/icon/critical_mask = icon(masks, "[icon_state][VISION_IMPAIR_STRONG]")
+		critical_mask.Blend(icon(icon, "[icon_state][VISION_IMPAIR_MED]"), ICON_OVERLAY)
+		masks.Insert(critical_mask, icon_state = "[icon_state][VISION_IMPAIR_ULTRA]")
+	icon = masks
+
+/atom/movable/screen/fullscreen/impaired/brain_damage/proc/cache_mask(icon/masks, severity_level, welder_level, border_tiles)
+	var/icon/mask = icon(icon, "[icon_state][welder_level]")
+	var/inset = border_tiles * world.icon_size
+	mask.DrawBox(null, inset + 1, inset + 1, mask.Width() - inset, mask.Height() - inset)
+	masks.Insert(mask, icon_state = "[icon_state][severity_level]")
+
 /atom/movable/screen/fullscreen/flash
 	icon = 'icons/mob/hud/screen1.dmi'
 	screen_loc = "WEST,SOUTH to EAST,NORTH"

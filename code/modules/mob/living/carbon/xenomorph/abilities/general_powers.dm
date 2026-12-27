@@ -1320,3 +1320,100 @@
 	target_carbon.handle_blood_splatter(get_dir(owner.loc, target_carbon.loc))
 	return target_carbon
 
+/datum/action/xeno_action/activable/headbite/use_ability(atom/target_atom)
+	var/mob/living/carbon/xenomorph/xeno = owner
+
+	if(!iscarbon(target_atom))
+		return
+
+	var/mob/living/carbon/target_carbon = target_atom
+
+	XENO_ACTION_CHECK(xeno)
+
+	if(xeno.can_not_harm(target_carbon))
+		return
+
+	if(target_carbon.stat == DEAD)
+		to_chat(xeno, SPAN_XENODANGER("They are already dead!"))
+		return
+
+	if(!xeno.Adjacent(target_carbon) || (!HAS_TRAIT(target_carbon, TRAIT_KNOCKEDOUT) && target_carbon.stat != UNCONSCIOUS))
+		to_chat(xeno, SPAN_XENOHIGHDANGER("We can only headbite an unconscious, adjacent target!"))
+		return
+
+	if(xeno.action_busy)
+		return
+
+	if(target_carbon.status_flags & XENO_HOST)
+		for(var/obj/item/alien_embryo/embryo in target_carbon)
+			if(HIVE_ALLIED_TO_HIVE(xeno.hivenumber, embryo.hivenumber))
+				to_chat(xeno, SPAN_WARNING("We should not harm this host! It has a sister inside."))
+				return
+
+	xeno.visible_message(SPAN_DANGER("[xeno] grabs [target_carbon]’s head aggressively and opens their mouth..."),
+	SPAN_XENOWARNING("We grab [target_carbon]’s head aggressively and open our mouth..."))
+
+	if(!do_after(xeno, bite_time, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE, numticks = 2))
+		return
+
+	if(!xeno.Adjacent(target_carbon))
+		to_chat(xeno, SPAN_XENOHIGHDANGER("We missed! Our target moved before we could finish headbiting them!"))
+		return
+
+	if(target_carbon.stat == DEAD)
+		to_chat(xeno, SPAN_XENODANGER("They died before we could finish headbiting them!"))
+		return
+	finish_headbite(xeno, target_carbon)
+	xeno.flick_attack_overlay(target_carbon, "headbite")
+	xeno.animation_attack_on(target_carbon, pixel_offset = 16)
+	apply_cooldown()
+	return ..()
+
+/// Resolve full mask protection before either the regular bite or Vampire's execution.
+/datum/action/xeno_action/activable/headbite/proc/finish_headbite(mob/living/carbon/xenomorph/xeno, mob/living/carbon/target_carbon)
+	var/obj/item/clothing/mask/mask = target_carbon.wear_mask
+	if(istype(mask) && mask.blocks_headbite)
+		target_carbon.drop_inv_item_on_ground(mask, force = TRUE)
+		xeno.visible_message(SPAN_DANGER("[xeno]'s inner jaw slams into [target_carbon]'s [mask.name], knocking it off!"),
+			SPAN_XENOWARNING("We knock off [target_carbon]'s [mask.name] with our inner jaw!"))
+		to_chat(target_carbon, SPAN_USERDANGER("Your [mask.name] blocks the bite and flies off!"))
+		log_attack("[key_name(xeno)] knocked off [key_name(target_carbon)]'s [mask.name] with a blocked Headbite")
+	else if(apply_headbite(xeno, target_carbon))
+		xeno.visible_message(SPAN_DANGER("[xeno] pierces [target_carbon]'s head with its inner jaw!"),
+			SPAN_XENOHIGHDANGER("We pierce [target_carbon]'s head with our inner jaw!"))
+		playsound(target_carbon, 'sound/weapons/alien_bite2.ogg', 50, TRUE)
+		return TRUE
+	else
+		xeno.visible_message(SPAN_DANGER("[target_carbon]'s helmet buckles under [xeno]'s inner jaw, blocking the bite!"),
+			SPAN_XENOWARNING("[target_carbon]'s helmet blocks our inner jaw!"))
+		to_chat(target_carbon, SPAN_USERDANGER("Your helmet blocks the bite!"))
+	playsound(target_carbon, 'sound/effects/metalhit.ogg', 50, TRUE)
+	return FALSE
+
+/// Returns FALSE if the helmet blocked the secondary effects. The bite still deals brute damage.
+/datum/action/xeno_action/activable/headbite/proc/apply_headbite(mob/living/carbon/xenomorph/xeno, mob/living/carbon/target_carbon)
+	var/slash_damage = rand(xeno.melee_damage_lower, xeno.melee_damage_upper) + max(xeno.frenzy_aura, 0) * FRENZY_DAMAGE_MULTIPLIER
+	var/damage = get_xeno_damage_slash(target_carbon, slash_damage) * slash_multiplier
+	target_carbon.last_damage_data = create_cause_data("headbite", xeno)
+	if(ishuman(target_carbon))
+		var/mob/living/carbon/human/human_target = target_carbon
+		var/obj/limb/head/head = human_target.get_limb("head")
+		// The hit can knock the helmet off or clear grace by killing the target.
+		var/obj/item/clothing/head/headgear = human_target.head
+		var/brain_protected = human_target.headbite_grace_damage
+		var/applied = human_target.apply_damage(damage, BRUTE, "head", skip_random_injuries = TRUE)
+		if(applied && head && !(head.status & LIMB_DESTROYED))
+			if(istype(headgear) && headgear.try_block_headbite(helmet_fracture_chance))
+				log_attack("[key_name(xeno)] headbit [key_name(target_carbon)], denting [headgear] and blocking the skull fracture and brain damage")
+				return FALSE
+			if(!(head.status & LIMB_BROKEN))
+				head.fracture(100)
+			if(!brain_protected)
+				var/new_brain_damage = human_target.adjustBrainLoss(brain_damage, silent = TRUE)
+				if(new_brain_damage && human_target.stat != DEAD)
+					human_target.headbite_grace_damage = new_brain_damage
+					human_target.update_execute_hud()
+	else
+		target_carbon.apply_damage(damage, BRUTE, "head")
+	log_attack("[key_name(xeno)] headbit [key_name(target_carbon)]")
+	return TRUE

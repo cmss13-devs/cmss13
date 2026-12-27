@@ -116,7 +116,7 @@ XENO_ABILITY_STATS(activable_tail_stab_sentinel, datum/action/xeno_action/activa
 	ability_description = "Bite adjacent prey to stun it. Built up neurotoxin strengthens the stun."
 	name = "Draining bite"
 	action_icon_state = "draining_bite"
-	macro_path = /datum/action/xeno_action/verb/verb_headbite
+	macro_path = /datum/action/xeno_action/verb/verb_draining_bite
 	ability_primacy = XENO_PRIMARY_ACTION_3
 	action_type = XENO_ACTION_CLICK
 	xeno_cooldown = 12 SECONDS

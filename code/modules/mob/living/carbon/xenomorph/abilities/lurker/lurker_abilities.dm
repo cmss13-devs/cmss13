@@ -121,21 +121,19 @@ XENO_ABILITY_STATS(tail_jab, datum/action/xeno_action/activable/tail_jab)
 		xeno_stat_row("Base brute damage", melee_damage(ability, /datum/caste_datum/lurker, use_caste_upper = TRUE)),
 	)
 
-/datum/action/xeno_action/activable/headbite
+/datum/action/xeno_action/activable/headbite/vampire
 	ability_stats_type = /datum/xeno_ability_stats/headbite
+	headbite_hud_id = MOB_HUD_EXECUTE_VAMPIRE
+	brain_damage = 0
+	bite_time = 0.8 SECONDS
 	var/base_damage = 60
 	var/kill_healing = 150
 	ability_description = "Execute an unconscious enemy with a bite to recover health."
-	name = "Headbite"
-	action_icon_state = "headbite"
-	macro_path = /datum/action/xeno_action/verb/verb_headbite
 	ability_primacy = XENO_PRIMARY_ACTION_4
-	action_type = XENO_ACTION_CLICK
-	xeno_cooldown = 10 SECONDS
-	cooldown_message = "Both of our mouths thirst for blood!"
 
-XENO_ABILITY_STATS(headbite, datum/action/xeno_action/activable/headbite)
+XENO_ABILITY_STATS(headbite, datum/action/xeno_action/activable/headbite/vampire)
 	return list(
+		XENO_STAT_DURATION(bite_time, "Bite time"),
 		XENO_STAT_BRUTE(base_damage, "Base brute damage"),
 		XENO_STAT_HEALTH(kill_healing, "Healing on kill"),
 	)

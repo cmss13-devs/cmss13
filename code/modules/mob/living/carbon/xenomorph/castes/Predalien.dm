@@ -1,5 +1,6 @@
 /datum/caste_datum/predalien
 	caste_type = XENO_CASTE_PREDALIEN
+	headbite_type = /datum/action/xeno_action/activable/headbite/predalien
 	playstyle = "Collect Trophies from kills. Close the gap with Feral Rush, slam prey with Feral Smash, and use Roar to break nearby hunter cloaks and empower allied xenomorphs."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,

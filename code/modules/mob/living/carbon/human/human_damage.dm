@@ -31,50 +31,40 @@
 		return
 
 
-/mob/living/carbon/human/adjustBrainLoss(amount)
+/mob/living/carbon/human/proc/can_process_brain_loss()
+	return !(status_flags & GODMODE) && species.has_organ["brain"]
 
-	if(status_flags & GODMODE)
-		return FALSE //godmode
+/// Return the resulting damage after the organ applies its damage modifier.
+/mob/living/carbon/human/adjustBrainLoss(amount, silent = FALSE)
+	if(!can_process_brain_loss())
+		return FALSE
 
-	if(species.has_organ["brain"])
-		var/datum/internal_organ/brain/sponge = internal_organs_by_name["brain"]
-		if(sponge)
-			sponge.take_damage(amount)
-			sponge.damage = clamp(sponge.damage, 0, maxHealth*2)
-			brainloss = sponge.damage
-		else
-			brainloss = 200
-	else
-		brainloss = 0
+	var/datum/internal_organ/brain/brain = internal_organs_by_name["brain"]
+	if(!brain)
+		return FALSE
+	brain.take_damage(amount, silent)
+	brain.damage = clamp(brain.damage, 0, maxHealth * 2)
+	brainloss = brain.damage
+	return brainloss
 
 /mob/living/carbon/human/setBrainLoss(amount)
+	if(!can_process_brain_loss())
+		return FALSE
 
-	if(status_flags & GODMODE)
-		return FALSE //godmode
-
-	if(species.has_organ["brain"])
-		var/datum/internal_organ/brain/sponge = internal_organs_by_name["brain"]
-		if(sponge)
-			sponge.damage = clamp(amount, 0, maxHealth*2)
-			brainloss = sponge.damage
-		else
-			brainloss = 200
-	else
-		brainloss = 0
+	var/datum/internal_organ/brain/brain = internal_organs_by_name["brain"]
+	if(!brain)
+		return FALSE
+	brain.damage = clamp(amount, 0, maxHealth * 2)
+	brain.set_organ_status()
+	brainloss = brain.damage
+	return brainloss
 
 /mob/living/carbon/human/getBrainLoss()
+	if(!can_process_brain_loss())
+		return 0
 
-	if(status_flags & GODMODE)
-		return FALSE //godmode
-
-	if(species.has_organ["brain"])
-		var/datum/internal_organ/brain/sponge = internal_organs_by_name["brain"]
-		if(istype(sponge)) //Make sure they actually have a brain
-			brainloss = min(sponge.damage,maxHealth*2)
-		else
-			brainloss = 50 //No brain!
-	else
-		brainloss = 0
+	var/datum/internal_organ/brain/brain = internal_organs_by_name["brain"]
+	brainloss = istype(brain) ? min(brain.damage, maxHealth * 2) : BRAIN_DAMAGE_REVIVAL_LIMIT
 	return brainloss
 
 //These procs fetch a cumulative total damage from all limbs
@@ -374,10 +364,11 @@ This function restores all limbs.
 	Describes how human mobs get damage applied.
 	Less clear vars:
 	* permanent_kill: whether this attack causes human to become irrevivable
+	* skip_random_injuries: the attack handles fractures and internal organ damage itself
 */
 /mob/living/carbon/human/apply_damage(damage = 0, damagetype = BRUTE, def_zone = null, \
 	sharp = 0, edge = 0, obj/used_weapon = null, no_limb_loss = FALSE, \
-	permanent_kill = FALSE, mob/firer = null, force = FALSE, enviro = FALSE, chemical = FALSE
+	permanent_kill = FALSE, mob/firer = null, force = FALSE, enviro = FALSE, chemical = FALSE, skip_random_injuries = FALSE
 )
 	if(protection_aura && damage > 0)
 		damage = floor(damage * ((ORDER_HOLD_CALC_LEVEL - protection_aura) / ORDER_HOLD_CALC_LEVEL))
@@ -422,7 +413,7 @@ This function restores all limbs.
 				var/brute_mod = get_brute_mod()
 				if(brute_mod)
 					damage *= brute_mod
-			organ.take_damage(damage, 0, sharp, edge, used_weapon, no_limb_loss = no_limb_loss, attack_source = firer)
+			organ.take_damage(damage, 0, sharp, edge, used_weapon, no_limb_loss = no_limb_loss, attack_source = firer, skip_random_injuries = skip_random_injuries)
 		if(BURN)
 			damageoverlaytemp = 20
 			if(!force)

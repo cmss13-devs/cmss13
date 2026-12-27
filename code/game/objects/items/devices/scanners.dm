@@ -100,6 +100,10 @@ K9 SCANNER
 	if(!istype(target_mob, /mob/living/carbon) || isxeno(target_mob))
 		to_chat(user, SPAN_WARNING("[src] can't make sense of this creature."))
 		return
+	if(user.fumbles_item_from_brain_damage())
+		user.visible_message(SPAN_WARNING("[user] has analyzed the floor's vitals!"), SPAN_WARNING("You try to analyze the floor's vitals!"))
+		to_chat(user, SPAN_NOTICE("Health Analyzer results for the floor:<br>Overall Status: Healthy<br>Damage Specifics: 0-0-0-0<br>Key: Suffocation/Toxin/Burns/Brute<br>Body Temperature: ???"))
+		return
 	if(!popup_window)
 		last_scan = target_mob.health_scan(user, FALSE, TRUE, popup_window, alien)
 	else

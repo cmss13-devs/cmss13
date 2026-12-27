@@ -91,9 +91,12 @@
 
 /mob/living/carbon/human/set_stat(new_stat)
 	. = ..()
+	if(stat == DEAD)
+		headbite_grace_damage = 0
 	// Temporarily force triggering HUD updates so they apply immediately rather than on Life tick.
 	// Remove this once effects have been ported to trait signals (blinded, dazed, etc)
 	if(stat != .)
+		update_execute_hud()
 		handle_regular_hud_updates()
 		if(species?.flags & HAS_EYELIDS)	// Close eyes when going unconscious (e.g. damage KO); reopen on waking unless voluntarily closed
 			if(stat == UNCONSCIOUS)

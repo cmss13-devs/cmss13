@@ -1408,7 +1408,7 @@ and you're good to go.
 
 	var/original_scatter = projectile_to_fire.scatter
 	var/original_accuracy = projectile_to_fire.accuracy
-	apply_bullet_scatter(projectile_to_fire, user, reflex, dual_wield) //User can be passed as null.
+	var/scatter_angle = apply_bullet_scatter(projectile_to_fire, user, reflex, dual_wield)
 
 	curloc = get_turf(user)
 	if(QDELETED(original_target)) //If the target's destroyed, shoot at where it was last.
@@ -1422,7 +1422,7 @@ and you're good to go.
 	// turf-targeted projectiles are fired without scatter, because proc would raytrace them further away
 	var/ammo_flags = projectile_to_fire.ammo.flags_ammo_behavior | projectile_to_fire.projectile_override_flags
 	if(!(ammo_flags & AMMO_HITS_TARGET_TURF))
-		target = simulate_scatter(projectile_to_fire, target, curloc, targloc, user)
+		target = simulate_scatter(scatter_angle, target, curloc, targloc)
 
 	var/bullet_velocity = projectile_to_fire?.ammo?.shell_speed + velocity_add
 
@@ -2095,7 +2095,7 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 
 	return  TRUE
 
-//This proc calculates scatter and accuracy
+/// Apply projectile modifiers and return the maximum deviation in degrees.
 /obj/item/weapon/gun/proc/apply_bullet_scatter(obj/projectile/projectile_to_fire, mob/user, reflex = 0, dual_wield = 0)
 	var/gun_accuracy_mult = accuracy_mult_unwielded
 	var/gun_scatter = scatter_unwielded
@@ -2131,8 +2131,17 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 			var/focus_mult = focused_human.marksman_aura * 1.5 //Flat decrease of 3 % scatter per aura level
 			gun_scatter -= focus_mult
 
-	projectile_to_fire.accuracy = floor(projectile_to_fire.accuracy * gun_accuracy_mult) // Apply gun accuracy multiplier to projectile accuracy
 	projectile_to_fire.scatter += gun_scatter
+	var/scatter_angle = get_scatter_angle(projectile_to_fire, user)
+	var/shot_accuracy = projectile_to_fire.accuracy * gun_accuracy_mult
+	if(ishuman(user))
+		var/mob/living/carbon/human/shooter = user
+		var/datum/brain_damage_stage/stage = shooter.get_brain_damage_stage()
+		if(stage.aim_penalty)
+			shot_accuracy = min(shot_accuracy, HIT_ACCURACY_TIER_MAX) * (1 - stage.aim_penalty)
+		scatter_angle += max(stage.scatter_penalty, scatter_angle * stage.aim_penalty)
+	projectile_to_fire.accuracy = floor(shot_accuracy)
+	return scatter_angle
 
 /// When the gun is about to shoot this is called to play the specific gun's firing sound. Requires the firing projectile and the gun's user as the first and second argument
 /obj/item/weapon/gun/proc/play_firing_sounds(obj/projectile/projectile_to_fire, mob/user)
@@ -2162,11 +2171,15 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 		else
 			playsound(user, actual_sound, 25, firing_sndfreq)
 
-/obj/item/weapon/gun/proc/simulate_scatter(obj/projectile/projectile_to_fire, atom/target, turf/curloc, turf/targloc, mob/user, bullets_fired = 1)
-	if(curloc.z != targloc.z)
+/obj/item/weapon/gun/proc/simulate_scatter(total_scatter_angle, atom/target, turf/curloc, turf/targloc)
+	if(curloc.z != targloc.z || total_scatter_angle <= 0)
 		return target
 
-	var/fire_angle = Get_Angle(curloc, targloc)
+	var/fire_angle = Get_Angle(curloc, targloc) + rand(-total_scatter_angle, total_scatter_angle)
+	return get_angle_target_turf(curloc, fire_angle, 30)
+
+/// Maximum deviation in either direction after firing mode and shooter modifiers.
+/obj/item/weapon/gun/proc/get_scatter_angle(obj/projectile/projectile_to_fire, mob/user)
 	var/total_scatter_angle = projectile_to_fire.scatter
 
 	if((gun_firemode == GUN_FIREMODE_BURSTFIRE))//Much higher scatter on burst. Each additional bullet adds scatter
@@ -2196,13 +2209,7 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 		else // Max level skill of firearms.
 			total_scatter_angle -= 2*SCATTER_AMOUNT_TIER_8
 
-
-	//Not if the gun doesn't scatter at all, or negative scatter.
-	if(total_scatter_angle > 0)
-		fire_angle += rand(-total_scatter_angle, total_scatter_angle)
-		target = get_angle_target_turf(curloc, fire_angle, 30)
-
-	return target
+	return max(0, total_scatter_angle)
 
 /obj/item/weapon/gun/proc/update_recoil_buildup()
 	var/seconds_since_fired = max(world.timeofday - last_recoil_update, 0) * 0.1

@@ -40,7 +40,7 @@ type HumanData = {
   species?: string;
   permadead: BooleanLike;
   lung_ruptured: BooleanLike;
-  heart_broken: BooleanLike;
+  revival_diagnosis?: string;
   limb_data_lists?: Record<string, LimbData>;
   limbs_damaged: number;
   internal_bleeding: BooleanLike;
@@ -147,7 +147,7 @@ const Patient = (props) => {
     hugged,
     detail_level,
     permadead,
-    heart_broken,
+    revival_diagnosis,
     species,
     holocard,
   } = data;
@@ -167,6 +167,11 @@ const Patient = (props) => {
 
   const ghostscan = detail_level >= 2;
   const Synthetic = species === 'Synthetic';
+  const condition = permadead
+    ? revival_diagnosis || 'Permanently deceased'
+    : Synthetic
+      ? 'Central power system shutdown, reboot with a reset key possible'
+      : 'Cardiac arrest, defibrillation possible';
 
   return (
     <Section>
@@ -190,13 +195,7 @@ const Patient = (props) => {
                 <Stack.Item>Condition:</Stack.Item>
                 <Stack.Item>
                   <Box color={permadead ? 'red' : 'green'} bold>
-                    {permadead
-                      ? heart_broken
-                        ? 'Myocardial rupture, surgical intervention required'
-                        : 'Permanently deceased'
-                      : Synthetic
-                        ? 'Central power system shutdown, reboot with a reset key possible'
-                        : 'Cardiac arrest, defibrillation possible'}
+                    {condition}
                   </Box>
                 </Stack.Item>
               </Stack>
@@ -293,13 +292,7 @@ const Patient = (props) => {
           {dead ? (
             <LabeledList.Item label="Condition">
               <Box color={permadead ? 'red' : 'green'} bold>
-                {permadead
-                  ? heart_broken
-                    ? 'Myocardial rupture, surgical intervention required'
-                    : 'Permanently deceased'
-                  : Synthetic
-                    ? 'Central power system shutdown, reboot with a reset key possible'
-                    : 'Cardiac arrest, defibrillation possible'}
+                {condition}
               </Box>
             </LabeledList.Item>
           ) : null}

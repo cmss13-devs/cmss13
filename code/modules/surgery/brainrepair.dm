@@ -149,7 +149,7 @@
 
 	var/datum/internal_organ/brain/patient_brain = target.internal_organs_by_name["brain"]
 	if(patient_brain && patient_brain.damage >= BONECHIPS_MAX_DAMAGE) // severe brain damage won't be fixed by curing the hematoma
-		patient_brain.damage = BONECHIPS_MAX_DAMAGE //there's still chips in there, doc
+		patient_brain.heal_damage(patient_brain.damage - BONECHIPS_MAX_DAMAGE) //there's still chips in there, doc
 		if(target.stat == CONSCIOUS)
 			to_chat(target, SPAN_NOTICE("The agonizing pressure in your skull releases, but you still feel something rattling in there!"))
 

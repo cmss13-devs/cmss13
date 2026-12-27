@@ -44,6 +44,7 @@
 	med_hud_set_health()
 	med_hud_set_armor()
 	med_hud_set_status()
+	update_execute_hud()
 	sec_hud_set_ID()
 	sec_hud_set_security_status()
 	hud_set_squad()
@@ -1131,7 +1132,7 @@
 /// Returns whether this person has a broken heart but is otherwise revivable
 /mob/living/carbon/human/proc/is_heart_broken()
 	var/datum/internal_organ/heart/heart = internal_organs_by_name["heart"]
-	return heart && heart.organ_status >= ORGAN_BROKEN && check_tod() && is_revivable(ignore_heart = TRUE)
+	return heart && heart.organ_status >= ORGAN_BROKEN
 
 /mob/living/carbon/human/proc/is_lung_ruptured()
 	var/datum/internal_organ/lungs/L = internal_organs_by_name["lungs"]
@@ -1983,20 +1984,6 @@
 			item.showoff(src)
 			return TRUE
 	return ..()
-
-/mob/living/carbon/human/on_knockedout_trait_gain(datum/source)
-	. = ..()
-
-	update_execute_hud()
-
-	return .
-
-/mob/living/carbon/human/on_knockedout_trait_loss(datum/source)
-	. = ..()
-
-	update_execute_hud()
-
-	return .
 
 /// generates realistic-ish pulse output based on preset levels.
 /// method == GETPULSE_HAND is for hands, GETPULSE_TOOL is for machines, more accurate

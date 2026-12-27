@@ -176,7 +176,7 @@ GLOBAL_LIST_INIT(limb_types_by_name, list(
 
 	return stars_decode_html(message, clarity)
 
-/proc/slur(phrase)
+/proc/slur(phrase, strength = 100)
 	phrase = html_decode(phrase)
 	var/leng=length(phrase)
 	var/counter=length(phrase)
@@ -184,6 +184,10 @@ GLOBAL_LIST_INIT(limb_types_by_name, list(
 	var/newletter=""
 	while(counter>=1)
 		newletter=copytext(phrase,(leng-counter)+1,(leng-counter)+2)
+		if(strength < 100 && !prob(strength))
+			newphrase += newletter
+			counter--
+			continue
 		if(rand(1,3)==3)
 			if(lowertext(newletter)=="o")
 				newletter="u"

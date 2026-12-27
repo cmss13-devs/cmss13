@@ -229,6 +229,7 @@
 
 /obj/item/clothing/mask/gas/yautja/hunter
 	name = "clan mask"
+	blocks_headbite = TRUE
 	desc = "A beautifully designed metallic face mask, both ornate and functional."
 	armor_melee = CLOTHING_ARMOR_MEDIUM
 	armor_bullet = CLOTHING_ARMOR_HIGH

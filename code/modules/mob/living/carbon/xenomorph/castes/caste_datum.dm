@@ -3,6 +3,8 @@
 	var/caste_type = ""
 	/// Action typepaths granted to a newly spawned member of this caste.
 	var/list/base_actions
+	/// Headbite action granted to this caste, or null for castes without Headbite.
+	var/headbite_type = /datum/action/xeno_action/activable/headbite
 	var/display_name = ""
 	var/tier = 0
 	var/dead_icon = "Drone Dead"
@@ -154,7 +156,9 @@
 
 /// Abilities documented by this caste, including any later unlocks
 /datum/caste_datum/proc/get_preview_actions()
-	return base_actions.Copy()
+	if(!headbite_type)
+		return base_actions.Copy()
+	return base_actions | headbite_type
 
 /// Preview the destination's base form against the abilities and permanent stats of the current caste and strain.
 /datum/caste_datum/proc/show_preview(mob/living/carbon/xenomorph/xeno, mob/living/carbon/xenomorph/destination_type, confirm_action, notice)

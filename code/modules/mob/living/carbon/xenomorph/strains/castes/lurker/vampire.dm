@@ -16,19 +16,14 @@
 		/datum/action/xeno_action/onclick/lurker_assassinate,
 		/datum/action/xeno_action/activable/pounce/lurker,
 		/datum/action/xeno_action/activable/tail_stab,
+		/datum/action/xeno_action/activable/headbite,
 	)
 	actions_to_add = list(
 		/datum/action/xeno_action/activable/pounce/rush,
 		/datum/action/xeno_action/activable/flurry,
 		/datum/action/xeno_action/activable/tail_jab,
-		/datum/action/xeno_action/activable/headbite,
+		/datum/action/xeno_action/activable/headbite/vampire,
 	)
-
-/datum/xeno_strain/vampire/apply_strain(mob/living/carbon/xenomorph/lurker/lurker)
-	..() // stat modifiers
-	var/datum/mob_hud/execute_hud = GLOB.huds[MOB_HUD_EXECUTE]
-	execute_hud.add_hud_to(lurker, lurker)
-	lurker.execute_hud = TRUE
 
 /datum/action/xeno_action/activable/pounce/rush/additional_effects(mob/living/living_target) //pounce effects
 	var/mob/living/carbon/target = living_target
@@ -203,60 +198,7 @@
 	if(new_dir == xeno.dir)
 		xeno.setDir(last_dir)
 
-/datum/action/xeno_action/activable/headbite/use_ability(atom/target_atom)
-	var/mob/living/carbon/xenomorph/xeno = owner
-
-	if(!iscarbon(target_atom))
-		return
-
-	var/mob/living/carbon/target_carbon = target_atom
-
-	XENO_ACTION_CHECK(xeno)
-
-	if(xeno.can_not_harm(target_carbon))
-		return
-
-	if(target_carbon.stat == DEAD)
-		to_chat(xeno, SPAN_XENODANGER("They are already dead!"))
-		return
-
-	if(!(HAS_TRAIT(target_carbon, TRAIT_KNOCKEDOUT) || target_carbon.stat == UNCONSCIOUS)) //called knocked out because for some reason .stat seems to have a delay .
-		to_chat(xeno, SPAN_XENOHIGHDANGER("We can only headbite an unconscious, adjacent target!"))
-		return
-
-	if(!xeno.Adjacent(target_carbon))
-		to_chat(xeno, SPAN_XENOHIGHDANGER("We can only headbite an unconscious, adjacent target!"))
-		return
-
-	if(xeno.action_busy)
-		return
-
-	if(target_carbon.status_flags & XENO_HOST)
-		for(var/obj/item/alien_embryo/embryo in target_carbon)
-			if(HIVE_ALLIED_TO_HIVE(xeno.hivenumber, embryo.hivenumber))
-				to_chat(xeno, SPAN_WARNING("We should not harm this host! It has a sister inside."))
-				return
-
-	xeno.visible_message(SPAN_DANGER("[xeno] grabs [target_carbon]’s head aggressively and opens their mouth..."),
-	SPAN_XENOWARNING("We grab [target_carbon]’s head aggressively and open our mouth..."))
-
-	if(!do_after(xeno, 0.8 SECONDS, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE, numticks = 2)) // would be 0.75 but that doesn't really work with numticks
-		return
-
-	// To make sure that the headbite does nothing if the target is moved away.
-	if(!xeno.Adjacent(target_carbon))
-		to_chat(xeno, SPAN_XENOHIGHDANGER("We missed! Our target moved before we could finish headbiting them!"))
-		return
-
-	if(target_carbon.stat == DEAD)
-		to_chat(xeno, SPAN_XENODANGER("They died before we could finish headbiting them! Be more careful next time!"))
-		return
-
-	to_chat(xeno, SPAN_XENOHIGHDANGER("We pierce [target_carbon]’s head with our inner jaw!"))
-	playsound(target_carbon,'sound/weapons/alien_bite2.ogg', 50, TRUE)
-	xeno.visible_message(SPAN_DANGER("[xeno] pierces [target_carbon]’s head with its inner jaw!"))
-	xeno.flick_attack_overlay(target_carbon, "headbite")
-	xeno.animation_attack_on(target_carbon, pixel_offset = 16)
+/datum/action/xeno_action/activable/headbite/vampire/apply_headbite(mob/living/carbon/xenomorph/xeno, mob/living/carbon/target_carbon)
 	target_carbon.apply_armoured_damage(base_damage, ARMOR_MELEE, BRUTE, "head", 5) //DIE
 	target_carbon.death(create_cause_data("headbite execution", xeno), FALSE)
 	if(!xeno.on_fire)
@@ -265,5 +207,4 @@
 		xeno.flick_heal_overlay(3 SECONDS, "#00B800")
 	xeno.emote("roar")
 	log_attack("[key_name(target_carbon)] was executed by [key_name(xeno)] with a headbite!")
-	apply_cooldown()
-	return ..()
+	return TRUE

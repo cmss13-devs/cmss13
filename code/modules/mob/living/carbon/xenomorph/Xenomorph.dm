@@ -251,7 +251,6 @@
 	//////////////////////////////////////////////////////////////////
 	var/xeno_mobhud = FALSE //whether the xeno mobhud is activated or not.
 	var/xeno_hostile_hud = FALSE // 'Hostile' HUD - the verb Xenos use to see tags, etc on humans
-	var/execute_hud = FALSE // Crit HUD, only visible to vampire lurkers
 	var/list/plasma_types = list() //The types of plasma the caste contains
 	var/list/xeno_shields = list() // List of /datum/xeno_shield that holds all active shields on the Xeno.
 	var/acid_splash_cooldown = 5 SECONDS //Time it takes between acid splash retaliate procs
@@ -963,8 +962,8 @@
 
 	//and display them
 	add_to_all_mob_huds()
-	var/datum/mob_hud/MH = GLOB.huds[MOB_HUD_XENO_INFECTION]
-	MH.add_hud_to(src, src)
+	var/datum/mob_hud/infection_hud = GLOB.huds[MOB_HUD_XENO_INFECTION]
+	infection_hud.add_hud_to(src, src)
 
 // Transfer any observing players over to the xeno's new body (`target`) on evolve/de-evolve.
 /mob/living/carbon/xenomorph/transfer_observers_to(atom/target)

@@ -369,11 +369,11 @@
 			return FALSE
 		if(!is_type_in_list(autoinjector, chem_refill))
 			if(istype(autoinjector, /obj/item/reagent_container/hypospray/autoinjector/research)) //Autoinjector says, "Where's my pouch?"
-				to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s pressurized reagent canister refill receiver valve.'"))
+				to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: incompatibility with [autoinjector]'s pressurized reagent canister refill receiver valve.'"))
 				playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 				return FALSE
 			else if(is_type_in_list(autoinjector, stimpacks)) //Wait a minute...
-				to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s stimpack refill receiver valve.'"))
+				to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: incompatibility with [autoinjector]'s stimpack refill receiver valve.'"))
 				playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 				return FALSE
 			else if(istype(autoinjector, /obj/item/reagent_container/hypospray/autoinjector/yautja)) //No error message. It's a crystal, right? It totally doesn't have medicine in it.

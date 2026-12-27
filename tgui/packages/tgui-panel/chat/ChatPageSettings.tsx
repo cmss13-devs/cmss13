@@ -9,9 +9,9 @@ import {
   Button,
   Collapsible,
   Divider,
+  Flex,
   Input,
   Section,
-  Stack,
 } from 'tgui/components';
 
 import {
@@ -29,9 +29,9 @@ export const ChatPageSettings = (props) => {
   const dispatch = useDispatch();
   return (
     <Section>
-      <Stack align="center">
+      <Flex wrap align="center">
         {!page.isMain && (
-          <Stack.Item>
+          <Flex.Item mr={0.5}>
             <Button
               color="blue"
               icon="angles-left"
@@ -44,9 +44,9 @@ export const ChatPageSettings = (props) => {
                 )
               }
             />
-          </Stack.Item>
+          </Flex.Item>
         )}
-        <Stack.Item grow ml={0.5}>
+        <Flex.Item grow basis="6em" mr={0.5}>
           <Input
             width="100%"
             value={page.name}
@@ -59,9 +59,9 @@ export const ChatPageSettings = (props) => {
               )
             }
           />
-        </Stack.Item>
+        </Flex.Item>
         {!page.isMain && (
-          <Stack.Item ml={0.5}>
+          <Flex.Item mr={0.5}>
             <Button
               color="blue"
               icon="angles-right"
@@ -74,9 +74,9 @@ export const ChatPageSettings = (props) => {
                 )
               }
             />
-          </Stack.Item>
+          </Flex.Item>
         )}
-        <Stack.Item>
+        <Flex.Item mr={0.5}>
           <Button.Checkbox
             checked={page.hideUnreadCount}
             icon={page.hideUnreadCount ? 'bell-slash' : 'bell'}
@@ -92,9 +92,9 @@ export const ChatPageSettings = (props) => {
           >
             Mute
           </Button.Checkbox>
-        </Stack.Item>
+        </Flex.Item>
         {!page.isMain && (
-          <Stack.Item>
+          <Flex.Item mr={0.5}>
             <Button
               color="red"
               icon="times"
@@ -108,9 +108,9 @@ export const ChatPageSettings = (props) => {
             >
               Remove
             </Button>
-          </Stack.Item>
+          </Flex.Item>
         )}
-      </Stack>
+      </Flex>
       <Divider />
       <Section title="Messages to display">
         {MESSAGE_TYPES.filter(

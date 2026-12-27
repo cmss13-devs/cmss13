@@ -6,6 +6,7 @@ import {
   Button,
   Collapsible,
   Divider,
+  Flex,
   Input,
   LabeledList,
   Section,
@@ -48,45 +49,31 @@ export function SettingsGeneral(props) {
           ))}
         </LabeledList.Item>
         <LabeledList.Item label="Font style">
-          <Stack.Item>
-            {!freeFont ? (
-              <Collapsible
-                title={fontFamily}
-                width={'100%'}
-                buttons={
-                  <Button
-                    icon={freeFont ? 'lock-open' : 'lock'}
-                    color={freeFont ? 'good' : 'bad'}
-                    onClick={() => {
-                      setFreeFont(!freeFont);
-                    }}
-                  >
-                    Custom font
-                  </Button>
-                }
-              >
-                {FONTS.map((FONT) => (
-                  <Button
-                    key={FONT}
-                    fontFamily={FONT}
-                    selected={fontFamily === FONT}
-                    color="transparent"
-                    onClick={() =>
-                      dispatch(
-                        updateSettings({
-                          fontFamily: FONT,
-                        }),
-                      )
-                    }
-                  >
-                    {FONT}
-                  </Button>
-                ))}
-              </Collapsible>
-            ) : (
-              <Stack>
+          <Flex wrap>
+            <Flex.Item grow basis="8em">
+              {!freeFont ? (
+                <Collapsible title={fontFamily} width="100%">
+                  {FONTS.map((FONT) => (
+                    <Button
+                      key={FONT}
+                      fontFamily={FONT}
+                      selected={fontFamily === FONT}
+                      color="transparent"
+                      onClick={() =>
+                        dispatch(
+                          updateSettings({
+                            fontFamily: FONT,
+                          }),
+                        )
+                      }
+                    >
+                      {FONT}
+                    </Button>
+                  ))}
+                </Collapsible>
+              ) : (
                 <Input
-                  width={'100%'}
+                  width="100%"
                   value={fontFamily}
                   onChange={(e, value) =>
                     dispatch(
@@ -96,19 +83,20 @@ export function SettingsGeneral(props) {
                     )
                   }
                 />
-                <Button
-                  ml={0.5}
-                  icon={freeFont ? 'lock-open' : 'lock'}
-                  color={freeFont ? 'good' : 'bad'}
-                  onClick={() => {
-                    setFreeFont(!freeFont);
-                  }}
-                >
-                  Custom font
-                </Button>
-              </Stack>
-            )}
-          </Stack.Item>
+              )}
+            </Flex.Item>
+            <Flex.Item ml={0.5}>
+              <Button
+                icon={freeFont ? 'lock-open' : 'lock'}
+                color={freeFont ? 'good' : 'bad'}
+                onClick={() => {
+                  setFreeFont(!freeFont);
+                }}
+              >
+                Custom font
+              </Button>
+            </Flex.Item>
+          </Flex>
         </LabeledList.Item>
         <LabeledList.Item label="Font size" verticalAlign="middle">
           <Stack textAlign="center">
@@ -148,8 +136,8 @@ export function SettingsGeneral(props) {
         </LabeledList.Item>
       </LabeledList>
       <Divider />
-      <Stack fill>
-        <Stack.Item mt={0.15}>
+      <Flex wrap>
+        <Flex.Item mt={0.15} mr={0.5}>
           <Button
             icon="compact-disc"
             tooltip="Export chat settings"
@@ -157,8 +145,8 @@ export function SettingsGeneral(props) {
           >
             Export settings
           </Button>
-        </Stack.Item>
-        <Stack.Item mt={0.15}>
+        </Flex.Item>
+        <Flex.Item mt={0.15} mr={0.5}>
           <Button.File
             accept=".json"
             tooltip="Import chat settings"
@@ -167,8 +155,8 @@ export function SettingsGeneral(props) {
           >
             Import settings
           </Button.File>
-        </Stack.Item>
-        <Stack.Item grow mt={0.15}>
+        </Flex.Item>
+        <Flex.Item grow mt={0.15} mr={0.5}>
           <Button
             icon="save"
             tooltip="Export current tab history into HTML file"
@@ -176,8 +164,8 @@ export function SettingsGeneral(props) {
           >
             Save chat log
           </Button>
-        </Stack.Item>
-        <Stack.Item mt={0.15}>
+        </Flex.Item>
+        <Flex.Item mt={0.15}>
           <Button.Confirm
             icon="trash"
             tooltip="Erase current tab history"
@@ -185,8 +173,8 @@ export function SettingsGeneral(props) {
           >
             Clear chat
           </Button.Confirm>
-        </Stack.Item>
-      </Stack>
+        </Flex.Item>
+      </Flex>
     </Section>
   );
 }

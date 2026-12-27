@@ -363,6 +363,10 @@
 			to_chat(user, SPAN_NOTICE("[src]'s robotic synthesizer says, 'Refill failed. Reason: [autoinjector] is full."))
 			playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 			return FALSE
+		if(reagents.total_volume <= 0)
+			to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'This unit is empty; please fill this unit with at least one unit of solution to continue.'"))
+			playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
+			return FALSE
 		if(!is_type_in_list(autoinjector, chem_refill))
 			if(istype(autoinjector, /obj/item/reagent_container/hypospray/autoinjector/research)) //Autoinjector says, "Where's my pouch?"
 				to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: Incompatibility with [autoinjector]'s pressurized reagent canister refill receiver valve.'"))
@@ -387,7 +391,7 @@
 				to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'MS-11 SmartFlow Valve Compatibility Test failed. Reason: [autoinjector] has a defective or damaged refill receiver valve.'"))
 				playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 				return FALSE
-			if(!reagents.has_reagent(autoinjector.chemname, amount)) // Not enough reagents in the tank to refill the autoinjector.
+			if(reagents.total_volume > 0 && !reagents.has_reagent(autoinjector.chemname, amount)) // Not enough reagents in the tank to refill the autoinjector.
 				to_chat(user, SPAN_WARNING("[src]'s robotic synthesizer says, 'Refill failed. [amount]u [autoinjector.chemname] is required to completely refill [autoinjector] or a partial refill may underdose the next patient on the next injection.'"))
 				playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 				return FALSE

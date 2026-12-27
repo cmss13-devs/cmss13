@@ -862,7 +862,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	packet_icon = "seed-tomato"
 	plant_icon = "tomato"
 	harvest_repeat = 1
-	chems = list("tomatojuice" = list(1,10), "ketchup" = list(1,5))
+	chems = list("tomatojuice" = list(1,10))
 
 	lifespan = 25
 	maturation = 8
@@ -940,6 +940,7 @@ GLOBAL_LIST_EMPTY(gene_tag_masks)   // Gene obfuscation for delicious trial and 
 	mutants = null
 	packet_icon = "seed-eggy"
 	plant_icon = "eggy"
+	chems = list("egg" = list(1,10))
 
 	lifespan = 75
 	production = 12

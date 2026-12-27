@@ -360,7 +360,7 @@
 		//how much to subtract from the tank to refill the autoinjector
 		var/amount = (autoinjector.reagents.maximum_volume - autoinjector.reagents.total_volume)
 		if(autoinjector.reagents.total_volume >= autoinjector.reagents.maximum_volume && autoinjector.volume != 0) //Autoinjector is full!
-			to_chat(user, SPAN_NOTICE("[src]'s robotic synthesizer says, 'Refill failed. Reason: [autoinjector] is full."))
+			to_chat(user, SPAN_NOTICE("[src]'s robotic synthesizer says, 'Refill failed. Reason: [autoinjector] is full.'"))
 			playsound(src.loc, 'sound/machines/buzz-sigh.ogg', 15, 0, 3)
 			return FALSE
 		if(reagents.total_volume <= 0)

@@ -226,8 +226,8 @@
 	smokeranking = SMOKE_RANK_PATHOGEN_FOG
 	opacity = FALSE
 	time_to_live = 30 SECONDS
-	alpha = 100
-	color = "#766a6a"
+	alpha = 127
+	color = "#403737"
 	var/inhaling = FALSE
 	var/death_timer
 	var/list/spore_triggers = list()

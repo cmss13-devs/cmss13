@@ -322,7 +322,7 @@
 		var/icon_to_use = parent_mob.weed_food_icon
 		if(absorbing_weeds.hivenumber == XENO_HIVE_PATHOGEN)
 			icon_to_use = parent_mob.mycelium_food_icon
-			parent_mob.mouse_opacity = MOUSE_OPACITY_ICON
+			parent_mob.mouse_opacity = MOUSE_OPACITY_ICON // need to be able to click for zombies/evo
 		weed_appearance = new(null, is_flipped, icon_to_use, parent_mob.weed_food_states, parent_mob.weed_food_states_flipped)
 	weed_appearance.color = absorbing_weeds.color
 	parent_mob.vis_contents += weed_appearance

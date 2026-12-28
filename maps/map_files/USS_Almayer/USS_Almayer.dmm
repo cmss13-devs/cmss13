@@ -7647,7 +7647,7 @@
 "asQ" = (
 /obj/structure/sign/safety/squad/sg{
 	squad_color = "#22478b";
-	pixel_x = -16;
+	pixel_x = 32;
 	pixel_y = -23
 	},
 /turf/open/floor/plating/plating_catwalk,
@@ -8502,7 +8502,6 @@
 "avv" = (
 /obj/structure/surface/table/almayer,
 /obj/item/tool/hand_labeler,
-/obj/structure/machinery/power/apc/almayer/north,
 /turf/open/floor/almayer/red/east,
 /area/almayer/squads/alpha)
 "avw" = (
@@ -8599,7 +8598,7 @@
 "avL" = (
 /obj/structure/sign/safety/squad/sg{
 	squad_color = "#5a2d5a";
-	pixel_x = -15;
+	pixel_x = 32;
 	pixel_y = 30
 	},
 /turf/open/floor/plating/plating_catwalk,
@@ -9563,7 +9562,7 @@
 "ayr" = (
 /obj/structure/sign/safety/squad/sg{
 	squad_color = "#9c7825";
-	pixel_x = -16;
+	pixel_x = 32;
 	pixel_y = -23
 	},
 /turf/open/floor/plating/plating_catwalk,
@@ -10962,7 +10961,7 @@
 "aBR" = (
 /obj/structure/sign/safety/squad/sg{
 	squad_color = "#791e27";
-	pixel_x = -15;
+	pixel_x = 32;
 	pixel_y = 30
 	},
 /turf/open/floor/plating/plating_catwalk,
@@ -11029,6 +11028,13 @@
 "aBX" = (
 /turf/open/floor/almayer/silver/east,
 /area/almayer/command/cichallway)
+"aBY" = (
+/obj/structure/disposalpipe/segment{
+	dir = 4
+	},
+/obj/structure/machinery/power/apc/almayer/north,
+/turf/open/floor/almayer/red/north,
+/area/almayer/squads/alpha)
 "aBZ" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 5
@@ -17372,7 +17378,6 @@
 /turf/open/floor/almayer/test_floor4,
 /area/almayer/squads/bravo)
 "aTx" = (
-/obj/structure/machinery/power/apc/almayer/south,
 /obj/structure/surface/table/almayer,
 /obj/item/tool/hand_labeler,
 /turf/open/floor/almayer/orange/east,
@@ -46611,14 +46616,10 @@
 /turf/open/floor/almayer/emeraldcorner/east,
 /area/almayer/squads/charlie)
 "chO" = (
-/obj/item/device/radio/intercom{
-	freerange = 1;
-	name = "General Listening Channel";
-	pixel_y = 28
-	},
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
+/obj/structure/machinery/power/apc/almayer/north,
 /turf/open/floor/almayer/emerald/north,
 /area/almayer/squads/charlie)
 "chP" = (
@@ -48118,6 +48119,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
+/obj/structure/machinery/power/apc/almayer/south,
 /turf/open/floor/almayer/blue,
 /area/almayer/squads/delta)
 "clk" = (
@@ -49525,7 +49527,6 @@
 "cog" = (
 /obj/structure/surface/table/almayer,
 /obj/item/tool/hand_labeler,
-/obj/structure/machinery/power/apc/almayer/north,
 /turf/open/floor/almayer/emerald/east,
 /area/almayer/squads/charlie)
 "coh" = (
@@ -49549,7 +49550,6 @@
 /turf/open/floor/almayer/test_floor4,
 /area/almayer/shipboard/brig/warden_office)
 "coj" = (
-/obj/structure/machinery/power/apc/almayer/south,
 /obj/structure/surface/table/almayer,
 /obj/item/tool/hand_labeler,
 /turf/open/floor/almayer/blue/east,
@@ -69133,6 +69133,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
+/obj/structure/machinery/power/apc/almayer/south,
 /turf/open/floor/almayer/orange,
 /area/almayer/squads/bravo)
 "kiV" = (
@@ -84881,6 +84882,11 @@
 	},
 /obj/structure/machinery/light{
 	dir = 1
+	},
+/obj/item/device/radio/intercom{
+	freerange = 1;
+	name = "General Listening Channel";
+	pixel_y = 28
 	},
 /turf/open/floor/almayer/emerald/north,
 /area/almayer/squads/charlie)
@@ -153535,7 +153541,7 @@ aLT
 aLT
 aLT
 aLT
-bfx
+aBY
 rGj
 aQT
 aLT

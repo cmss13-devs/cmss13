@@ -544,7 +544,7 @@ Juice
 	name = "Nothing"
 	id = "nothing"
 	description = "Absolutely nothing."
-	flavor = "something? Hmm. Maybe nothing. Can't quite get a grasp on it."
+	flavor = "something? Hmm. Maybe nothing. Can't quite get a grasp on it"
 
 /datum/reagent/machosauce
 	name = "Macho Sauce"

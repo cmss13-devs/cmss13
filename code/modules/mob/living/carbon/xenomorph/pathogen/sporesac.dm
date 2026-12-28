@@ -225,7 +225,7 @@
 	amount = 1
 	smokeranking = SMOKE_RANK_PATHOGEN_FOG
 	opacity = FALSE
-	time_to_live = 30 SECONDS
+	time_to_live = 10 SECONDS
 	alpha = 127
 	color = "#403737"
 	var/inhaling = FALSE
@@ -244,7 +244,6 @@
 	if(manual_inject)
 		manually_injecting = TRUE
 		return
-	time_to_live = rand(30 SECONDS, 60 SECONDS)
 	create_spore_triggers()
 	addtimer(CALLBACK(src, PROC_REF(deploy_spore_triggers)), 1 SECONDS)
 
@@ -334,7 +333,6 @@
 		else
 			qdel(embryo)
 	if(!embryos)
-		icon_state = "motes_inject"
 		addtimer(CALLBACK(src, PROC_REF(decay)), 1 SECONDS)
 		var/obj/item/alien_embryo/embryo = new /obj/item/alien_embryo/bloodburster(human_passer)
 		GLOB.player_embryo_list += embryo
@@ -389,7 +387,6 @@
 		else
 			qdel(embryo)
 	if(!embryos)
-		icon_state = "motes_inject"
 		addtimer(CALLBACK(src, PROC_REF(decay)), 1 SECONDS)
 		var/obj/item/alien_embryo/embryo = new /obj/item/alien_embryo/bloodburster(pred_passer)
 		GLOB.player_embryo_list += embryo

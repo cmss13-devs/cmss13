@@ -225,7 +225,7 @@
 	amount = 1
 	smokeranking = SMOKE_RANK_PATHOGEN_FOG
 	opacity = FALSE
-	time_to_live = 10 SECONDS
+	time_to_live = 30
 	alpha = 127
 	color = "#403737"
 	var/inhaling = FALSE

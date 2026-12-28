@@ -27,7 +27,7 @@
 		if(property) //If we have APS and a 25% chance to run
 			var/obj/item/alien_embryo/embryo = locate() in contents //Check if we have an embryo in us
 			if(embryo)
-				if(prob(25) && embryo.stage == 1 && embryo.hivenumber == XENO_HIVE_PATHOGEN) //Embryo should only be noticed when you are above stage 2 (This is the standard in embryo.dm)
+				if(prob(25) && embryo.stage <= 1 && embryo.hivenumber == XENO_HIVE_PATHOGEN) //Embryo should only be noticed when you are above stage 2 (This is the standard in embryo.dm)
 					to_chat(src, SPAN_NOTICE("You feel your airways clear up. Something inside you has stopped growing.")) //Inform the marine the stasis makes it ineffective
 			break// otherwise, stop looping this handling regardless
 

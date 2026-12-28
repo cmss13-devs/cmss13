@@ -1438,7 +1438,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 		if(surgery_status & INCISION_BLEEDING)
 			surgery_flesh_overlay.color = owner?.species.incision_color_fresh
 
-		if(surgery_status & INCISION_CLAMPED)
+		else if(surgery_status & INCISION_CLAMPED)
 			surgery_flesh_overlay.color = owner?.species.incision_color_clamped
 
 		. += surgery_flesh_overlay
@@ -1459,7 +1459,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 			else
 				surgery_flesh_overlay.color = owner?.species.incision_color_fresh
 
-		if(surgery_status & INCISION_CLAMPED)
+		else if(surgery_status & INCISION_CLAMPED)
 			surgery_flesh_overlay.color = owner?.species.incision_color_clamped
 
 		. += surgery_flesh_overlay
@@ -1479,7 +1479,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 
 		if(surgery_status & INCISION_BONE_OPENED)
 			surgery_bone_overlay.icon_state = "bone_open_[icon_name]"
-		if(surgery_status & INCISION_BONE_CLOSED || surgery_status & INCISION_PELVIS_EXPOSED)
+		else if(surgery_status & INCISION_BONE_CLOSED || surgery_status & INCISION_PELVIS_EXPOSED)
 			surgery_bone_overlay.icon_state = "bone_[icon_name]"
 
 		if(status & LIMB_BROKEN)
@@ -1489,7 +1489,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 ////////////////////
 
 ///SET UP ORGANS
-		//Adds intestines and stomach overlay manually. Stomach will eventually be an organ as well. 
+		//Adds intestines and stomach overlay manually. Stomach will eventually be an organ as well.
 		if(name == "groin" && !issynth(owner))
 			if(surgery_status & INCISION_PELVIS_HIDDEN)
 				surgery_extra_organ_overlay = image('icons/mob/humans/dam_human.dmi', icon_state = "innards", layer = SURGERY_LAYER +1) //intestines.
@@ -1548,9 +1548,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 						else
 							surgery_organ_overlay.layer = SURGERY_LAYER +1
 							surgery_organ_damage_overlay.layer = SURGERY_LAYER +1
-					else if(name == "groin")
-						surgery_organ_overlay = image('icons/mob/humans/dam_human.dmi')
-						surgery_organ_damage_overlay = image('icons/mob/humans/dam_human.dmi', icon_state = "damaged_[organ.name]")
+					if(name == "groin")
 						if(surgery_status & INCISION_PELVIS_HIDDEN)
 							surgery_organ_overlay.layer = SURGERY_LAYER +2
 							surgery_organ_damage_overlay.layer = SURGERY_LAYER +2

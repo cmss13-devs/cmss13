@@ -112,9 +112,9 @@
 	icon_state = "egg_sacs_open"
 	if(!silent_release)
 		visible_message(SPAN_WARNING("[src] releases a cloud of spores into the air!"))
-		new /obj/effect/pathogen/spore_cloud(loc)
+		new /obj/effect/particle_effect/smoke/spore_cloud(loc)
 	else
-		new /obj/effect/pathogen/spore_cloud/silent(loc)
+		new /obj/effect/particle_effect/smoke/spore_cloud/silent(loc)
 
 	spore_status = SPORES_DEPLOYED
 	addtimer(CALLBACK(src, PROC_REF(reset_spores)), 2 MINUTES)
@@ -220,9 +220,14 @@
 			linked_sac.HasProximity(C)
 
 
-/obj/effect/pathogen/spore_cloud
+/obj/effect/particle_effect/smoke/spore_cloud
 	name = "blight spore cloud"
-	icon_state = "motes_air"
+	amount = 1
+	smokeranking = SMOKE_RANK_PATHOGEN_FOG
+	opacity = FALSE
+	time_to_live = 30 SECONDS
+	alpha = 100
+	color = "#766a6a"
 	var/inhaling = FALSE
 	var/death_timer
 	var/list/spore_triggers = list()
@@ -232,19 +237,18 @@
 	/// Whether this was created by a popper infecting a nested host.
 	var/manually_injecting = FALSE
 
-/obj/effect/pathogen/spore_cloud/Initialize(mapload, linked_popper_key, manual_inject)
+/obj/effect/particle_effect/smoke/spore_cloud/Initialize(mapload, linked_popper_key, manual_inject)
 	. = ..()
 	if(linked_popper_key)
 		popper_key = linked_popper_key
 	if(manual_inject)
 		manually_injecting = TRUE
 		return
-	var/airborne_duration = rand(30 SECONDS, 60 SECONDS)
-	death_timer = addtimer(CALLBACK(src, PROC_REF(decay)), airborne_duration, TIMER_OVERRIDE|TIMER_STOPPABLE|TIMER_UNIQUE)//Spores only exist for a minute maximum
+	time_to_live = rand(30 SECONDS, 60 SECONDS)
 	create_spore_triggers()
 	addtimer(CALLBACK(src, PROC_REF(deploy_spore_triggers)), 1 SECONDS)
 
-/obj/effect/pathogen/spore_cloud/silent
+/obj/effect/particle_effect/smoke/spore_cloud/silent
 	silent_inhale = TRUE
 
 /obj/effect/spore_cloud_trigger
@@ -253,9 +257,9 @@
 	anchored = TRUE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	invisibility = INVISIBILITY_MAXIMUM
-	var/obj/effect/pathogen/spore_cloud/linked_cloud
+	var/obj/effect/particle_effect/smoke/spore_cloud/linked_cloud
 
-/obj/effect/spore_cloud_trigger/New(loc, obj/effect/pathogen/spore_cloud/source_cloud)
+/obj/effect/spore_cloud_trigger/New(loc, obj/effect/particle_effect/smoke/spore_cloud/source_cloud)
 	..()
 	linked_cloud = source_cloud
 
@@ -276,7 +280,7 @@
 			linked_cloud.attempt_inhale(human_passer)
 			return TRUE
 
-/obj/effect/pathogen/spore_cloud/Crossed(atom/movable/crosser)
+/obj/effect/particle_effect/smoke/spore_cloud/Crossed(atom/movable/crosser)
 	. = ..()
 	if(!ishuman(crosser) || manually_injecting)
 		return FALSE
@@ -291,7 +295,7 @@
 		return TRUE
 	return FALSE
 
-/obj/effect/pathogen/spore_cloud/proc/attempt_inhale(mob/living/carbon/human/human_passer, forced = FALSE)
+/obj/effect/particle_effect/smoke/spore_cloud/proc/attempt_inhale(mob/living/carbon/human/human_passer, forced = FALSE)
 	if(inhaling) // Can't be inhaled by more than one person.
 		return FALSE
 	if(!can_hug(human_passer, XENO_HIVE_PATHOGEN) || isyautja(human_passer) || issynth(human_passer))
@@ -353,7 +357,7 @@
 	inhaling = FALSE
 	return FALSE
 
-/obj/effect/pathogen/spore_cloud/proc/attempt_yautja_inhale(mob/living/carbon/human/pred_passer, forced = FALSE)
+/obj/effect/particle_effect/smoke/spore_cloud/proc/attempt_yautja_inhale(mob/living/carbon/human/pred_passer, forced = FALSE)
 	if(inhaling) // Can't be inhaled by more than one person.
 		return FALSE
 	if(!can_hug(pred_passer, XENO_HIVE_PATHOGEN) || !isyautja(pred_passer))
@@ -407,17 +411,14 @@
 	inhaling = FALSE
 	return FALSE
 
-/obj/effect/pathogen/spore_cloud/flamer_fire_act()
+/obj/effect/particle_effect/smoke/spore_cloud/flamer_fire_act()
 	visible_message(SPAN_WARNING("[src] vanishes in the blaze of fire!"))
 	decay()
 
-/obj/effect/pathogen/spore_cloud/proc/decay()
-	if(death_timer)
-		deltimer(death_timer)
-	death_timer = null
+/obj/effect/particle_effect/smoke/spore_cloud/proc/decay()
 	qdel(src)
 
-/obj/effect/pathogen/spore_cloud/Destroy()
+/obj/effect/particle_effect/smoke/spore_cloud/Destroy()
 	. = ..()
 	for(var/obj/effect/spore_cloud_trigger/trigger as anything in spore_triggers)
 		trigger.linked_cloud = null
@@ -426,11 +427,11 @@
 		spore_triggers.Cut()
 	spore_triggers = null
 
-/obj/effect/pathogen/spore_cloud/proc/create_spore_triggers()
+/obj/effect/particle_effect/smoke/spore_cloud/proc/create_spore_triggers()
 	for(var/i in 1 to 8)
 		spore_triggers += new /obj/effect/spore_cloud_trigger(src, src)
 
-/obj/effect/pathogen/spore_cloud/proc/deploy_spore_triggers()
+/obj/effect/particle_effect/smoke/spore_cloud/proc/deploy_spore_triggers()
 	var/i = 1
 	var/x_coords = list(-1,-1,-1,0,0,1,1,1)
 	var/y_coords = list(1,0,-1,1,-1,1,0,-1)
@@ -442,7 +443,7 @@
 			ET.forceMove(target_turf)
 			i++
 
-/obj/effect/pathogen/spore_cloud/proc/hide_spore_triggers()
+/obj/effect/particle_effect/smoke/spore_cloud/proc/hide_spore_triggers()
 	for(var/trigger in spore_triggers)
 		var/obj/effect/spore_cloud_trigger/ET = trigger
 		ET.moveToNullspace()

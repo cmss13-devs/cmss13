@@ -134,7 +134,7 @@
 
 	stored_sporeclouds = max(0, stored_sporeclouds - 1)
 
-	var/obj/effect/pathogen/spore_cloud/cloud = new(loc)
+	var/obj/effect/particle_effect/smoke/spore_cloud/cloud = new(loc)
 	if(isyautja(human_target))//We're forcing infection here to bypass gas masks, but infectable() already makes sure they're not entirely immune.
 		cloud.attempt_yautja_inhale(human_target, TRUE)
 	else
@@ -153,7 +153,7 @@
 
 		to_chat(M, SPAN_XENONOTICE("You cause the sporecaster to release a spore cloud."))
 		stored_sporeclouds = max(0, stored_sporeclouds - 1)
-		new /obj/effect/pathogen/spore_cloud(loc)
+		new /obj/effect/particle_effect/smoke/spore_cloud(loc)
 		return XENO_NONCOMBAT_ACTION
 	..(M)
 

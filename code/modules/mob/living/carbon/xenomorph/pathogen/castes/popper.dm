@@ -105,7 +105,7 @@
 	. = ..()
 	if(spore_morphed)
 		return
-	new /obj/effect/pathogen/spore_cloud(loc, ckey)
+	new /obj/effect/particle_effect/smoke/spore_cloud(loc, ckey)
 
 /mob/living/carbon/xenomorph/popper/start_pulling(atom/movable/AM)
 	return
@@ -234,7 +234,7 @@
 		return
 	popper.use_plasma(plasma_cost)
 	playsound(popper.loc, "alien_resin_build", 25)
-	new /obj/effect/pathogen/spore_cloud(target_turf)
+	new /obj/effect/particle_effect/smoke/spore_cloud(target_turf)
 	popper.visible_message(SPAN_DANGER("[src] releases a cloud of spores!"), SPAN_XENONOTICE("We release a blight spore cloud."))
 	return ..()
 
@@ -542,7 +542,7 @@
 	if(!fatal_use && !check_and_use_plasma_owner())
 		return FALSE
 
-	var/obj/effect/pathogen/spore_cloud/silent/spores = new(target.loc, owner.ckey, TRUE)
+	var/obj/effect/particle_effect/smoke/spore_cloud/silent/spores = new(target.loc, owner.ckey, TRUE)
 	if(isyautja(target))
 		spores.attempt_yautja_inhale(target, TRUE)
 	else

@@ -346,7 +346,7 @@
 /datum/reagent/sodium
 	name = "Sodium"
 	id = "sodium"
-	description = "Chemical element of atomic number 11. Pure it is a soft and very reactive metal. Many salt compounds contain sodium, such as sodium chloride and sodium bicarbonate. There are more uses for sodium as a salt than as a metal."
+	description = "Chemical element of atomic number 11. When pure it is a soft and very reactive metal. Many salt compounds contain sodium, such as sodium chloride and sodium bicarbonate. There are more uses for sodium as a salt than as a metal."
 	reagent_state = SOLID
 	color = COLOR_GRAY
 	chemclass = CHEM_CLASS_BASIC
@@ -396,7 +396,7 @@
 	chemclass = CHEM_CLASS_BASIC
 	properties = list(PROPERTY_NUTRITIOUS = 1)
 	flags = REAGENT_TYPE_MEDICAL
-	flavor = "sugary sweetness, pure cane sugar"
+	flavor = "sugary sweetness"
 
 /datum/reagent/saccharin
 	name = "Saccharin"
@@ -443,7 +443,7 @@
 	falloff_modifier = 1
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_FUELING = 7, PROPERTY_OXIDIZING = 5, PROPERTY_VISCOUS = 4, PROPERTY_CORROSIVE = 2)
-	flavor = "a faint, sweet, and metallic odor after swallowing it"
+	flavor = "nothing but a faint, sweet, and metallic odor after swallowing it--now your tongue is burning."
 
 /datum/reagent/thermite/reaction_turf(turf/T, volume)
 	src = null

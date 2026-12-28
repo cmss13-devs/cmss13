@@ -1019,7 +1019,7 @@ GLOBAL_DATUM_INIT(hud_icon_hudfocus, /image, image('icons/mob/hud/human_status.d
 		return
 	var/static/list/grey = color_matrix_saturation(0)
 	headbite_marker.icon_state = stat == UNCONSCIOUS ? "hudheadbite" : ""
-	headbite_marker.color = headbite_grace_damage ? grey : null
+	headbite_marker.color = has_headbite_grace() ? grey : null
 	headbite_marker.alpha = 128
 	vampire_marker.icon_state = headbite_marker.icon_state
 	vampire_marker.alpha = headbite_marker.alpha

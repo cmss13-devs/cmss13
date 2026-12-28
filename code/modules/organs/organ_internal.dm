@@ -368,8 +368,22 @@
 		return
 	overlay_fullscreen("brain_damage", /atom/movable/screen/fullscreen/impaired/brain_damage, stage.vision)
 
-/// While protected, track the latest damage so even partial healing ends the grace period.
+/// Tracks damage until the first actual healing tick, even during the minimum grace period.
 /mob/living/carbon/human/var/headbite_grace_damage = 0
+/mob/living/carbon/human/var/headbite_grace_timer
+
+/mob/living/carbon/human/proc/has_headbite_grace()
+	return headbite_grace_timer || headbite_grace_damage
+
+/mob/living/carbon/human/proc/start_headbite_grace(brain_damage)
+	headbite_grace_damage = brain_damage
+	headbite_grace_timer = addtimer(CALLBACK(src, PROC_REF(finish_headbite_minimum)), 10 SECONDS, TIMER_STOPPABLE)
+	update_execute_hud()
+
+/mob/living/carbon/human/proc/finish_headbite_minimum()
+	headbite_grace_timer = null
+	if(!headbite_grace_damage)
+		update_execute_hud()
 
 /datum/internal_organ/brain/set_organ_status()
 	. = ..()
@@ -379,7 +393,7 @@
 		owner.recalculate_move_delay = TRUE
 	if(owner.headbite_grace_damage)
 		owner.headbite_grace_damage = damage < owner.headbite_grace_damage ? 0 : damage
-		if(!owner.headbite_grace_damage)
+		if(!owner.has_headbite_grace())
 			owner.update_execute_hud()
 	if(owner.stat == DEAD)
 		owner.med_hud_set_status()

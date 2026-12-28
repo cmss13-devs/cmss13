@@ -1400,7 +1400,7 @@
 		var/obj/limb/head/head = human_target.get_limb("head")
 		// The hit can knock the helmet off or clear grace by killing the target.
 		var/obj/item/clothing/head/headgear = human_target.head
-		var/brain_protected = human_target.headbite_grace_damage
+		var/brain_protected = human_target.has_headbite_grace()
 		var/applied = human_target.apply_damage(damage, BRUTE, "head", skip_random_injuries = TRUE)
 		if(applied && head && !(head.status & LIMB_DESTROYED))
 			if(istype(headgear) && headgear.try_block_headbite(helmet_fracture_chance))
@@ -1411,8 +1411,7 @@
 			if(!brain_protected)
 				var/new_brain_damage = human_target.adjustBrainLoss(brain_damage, silent = TRUE)
 				if(new_brain_damage && human_target.stat != DEAD)
-					human_target.headbite_grace_damage = new_brain_damage
-					human_target.update_execute_hud()
+					human_target.start_headbite_grace(new_brain_damage)
 	else
 		target_carbon.apply_damage(damage, BRUTE, "head")
 	log_attack("[key_name(xeno)] headbit [key_name(target_carbon)]")

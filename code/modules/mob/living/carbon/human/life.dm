@@ -92,6 +92,9 @@
 /mob/living/carbon/human/set_stat(new_stat)
 	. = ..()
 	if(stat == DEAD)
+		if(headbite_grace_timer)
+			deltimer(headbite_grace_timer)
+			headbite_grace_timer = null
 		headbite_grace_damage = 0
 	// Temporarily force triggering HUD updates so they apply immediately rather than on Life tick.
 	// Remove this once effects have been ported to trait signals (blinded, dazed, etc)

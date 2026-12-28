@@ -89,7 +89,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
-	flavor = "a robust coffee mixed with alcohol with hints of vanilla"
+	flavor = "an alcoholic, robust coffee with hints of vanilla"
 
 /datum/reagent/ethanol/kahlua/on_mob_life(mob/living/M)
 	. = ..()
@@ -249,7 +249,7 @@
 	color = "#33EE00" // rgb: 51, 238, 0
 	properties = list(PROPERTY_ALCOHOLIC = 4, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 4
-	flavor = "a strong licorice, herbal with a dry bitterness and brightness"
+	flavor = "licorice quite strongly, and herbal spices with dry bitterness and brightness"
 
 
 /datum/reagent/ethanol/pwine
@@ -371,7 +371,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1
-	flavor = "dry, peppery, sappy, piny gin and sweet tonic water"
+	flavor = "piny, peppery, herbal, and dry gin and sweet tonic water"
 
 /datum/reagent/ethanol/cuba_libre
 	name = "Cuba Libre"
@@ -380,7 +380,7 @@
 	color = "#3E1B00" // rgb: 62, 27, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
-	flavor = "sweet, oaky, silky rum and classic cola flavor"
+	flavor = "sweet, oaky, silky rum and classic cola
 
 /datum/reagent/ethanol/whiskey_cola
 	name = "Whiskey Cola"
@@ -416,7 +416,7 @@
 	color = "#A68340" // rgb: 166, 131, 64
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "creamy, roasted, boozy, velvety, vanilla-sweet iced coffee with a warm kick of vodka that goes down smooth"
+	flavor = "boozy and roasted, creamy, velvety, and vanilla-sweet iced coffee with a warm kick of vodka that goes down smooth"
 
 /datum/reagent/ethanol/screwdrivercocktail
 	name = "Screwdriver"
@@ -461,7 +461,7 @@
 	color = "#FFE48C" // rgb: 255, 228, 140
 	properties = list(PROPERTY_ALCOHOLIC = 2, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 2
-	flavor = "sweet and citrusy orange juice with complex notes from the tequila"
+	flavor = "sweet, citrusy orange juice with complex notes from the tequila"
 
 /datum/reagent/ethanol/toxins_special
 	name = "Toxins Special"
@@ -509,7 +509,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 4, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 4
-	flavor = "a clean, sweet, grain-forward alcohol with a strong burn going down that puts hair on ya chest"
+	flavor = "a sweet, clean, grain-forward alcohol with a strong burn going down that puts hair on ya chest"
 
 /datum/reagent/ethanol/b52
 	name = "B-52"
@@ -527,7 +527,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "a warm, spicy, boozey coffee with a creamy-smooth finish"
+	flavor = "a warm, spicy, boozy coffee with a creamy-smooth finish"
 
 /datum/reagent/ethanol/margarita
 	name = "Margarita"
@@ -578,7 +578,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "smooth, mild whiskey and sweet bubbly"
+	flavor = "smooth and mild whiskey and sweet bubbly"
 
 /datum/reagent/ethanol/antifreeze
 	name = "Anti-freeze"
@@ -699,7 +699,7 @@
 	color = "#A68310" // rgb: 166, 131, 16
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "smooth and sweet tropical rum, robust coffee liquor, and something irony--yeah, that's blood; there's the devil's kiss"
+	flavor = "smooth and sweet tropical rum, robust coffee liquor, and something irony--yeah, that's blood"
 
 /datum/reagent/ethanol/red_mead
 	name = "Red Mead"
@@ -730,7 +730,7 @@
 	boozepwr = 1
 	adj_temp = -2
 	target_temp = 270
-	flavor = "cold and bitter fermented hops and grains"
+	flavor = "cold, refreshing, and bitter fermented hops and grains"
 
 /datum/reagent/ethanol/grog
 	name = "Grog"
@@ -749,7 +749,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "warm and smooth whiskey, sweet and juicy watermelons, and dreamy cream for a smooth and silky finish"
+	flavor = "warm and smooth whiskey, sweet and juicy watermelons, and a smooth, dreamy cream finish"
 
 /datum/reagent/ethanol/andalusia
 	name = "Andalusia"

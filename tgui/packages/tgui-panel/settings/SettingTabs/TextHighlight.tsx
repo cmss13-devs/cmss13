@@ -85,8 +85,8 @@ function TextHighlightSetting(props) {
 
   return (
     <Stack.Item {...rest}>
-      <Stack mb={1} color="label" align="baseline">
-        <Stack.Item grow>
+      <Flex wrap mb={1} color="label" align="baseline">
+        <Flex.Item grow mr={0.5}>
           <Button
             color="transparent"
             icon="times"
@@ -100,8 +100,8 @@ function TextHighlightSetting(props) {
           >
             Delete
           </Button>
-        </Stack.Item>
-        <Stack.Item>
+        </Flex.Item>
+        <Flex.Item mr={0.5}>
           <Button.Checkbox
             checked={highlightWholeMessage}
             tooltip="If this option is selected, the entire message will be highlighted in yellow."
@@ -116,8 +116,8 @@ function TextHighlightSetting(props) {
           >
             Whole Message
           </Button.Checkbox>
-        </Stack.Item>
-        <Stack.Item>
+        </Flex.Item>
+        <Flex.Item mr={0.5}>
           <Button.Checkbox
             checked={matchWord}
             tooltipPosition="bottom-start"
@@ -133,8 +133,8 @@ function TextHighlightSetting(props) {
           >
             Exact
           </Button.Checkbox>
-        </Stack.Item>
-        <Stack.Item>
+        </Flex.Item>
+        <Flex.Item mr={0.5}>
           <Button.Checkbox
             tooltip="If this option is selected, the highlight will be case-sensitive."
             checked={matchCase}
@@ -149,11 +149,11 @@ function TextHighlightSetting(props) {
           >
             Case
           </Button.Checkbox>
-        </Stack.Item>
-        <Stack.Item>
+        </Flex.Item>
+        <Flex.Item mr={0.5}>
           <ColorBox mr={1} color={highlightColor} />
           <Input
-            width="5em"
+            width="7em"
             monospace
             placeholder="#ffffff"
             value={highlightColor}
@@ -166,8 +166,8 @@ function TextHighlightSetting(props) {
               )
             }
           />
-        </Stack.Item>
-      </Stack>
+        </Flex.Item>
+      </Flex>
       <TextArea
         height="3em"
         value={highlightText}

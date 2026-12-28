@@ -244,7 +244,7 @@ i {
 
 /* Dark theme colors */
 body.dark {
-	background-color: #06060f;
+	background-color: #060a13;
 	color: #9cbbe7;
 	scrollbar-color: #9cbbe7 #191e29;
 	scrollbar-base-color: #1c1c1c;
@@ -300,11 +300,15 @@ body.dark {
 }
 
 .dark #statcontent {
-	border-top-color: #121837;
+	border-top-color: #151b28;
 }
 
 .dark .top-button-container {
-	border-bottom-color: #121837;
+	border-bottom-color: #151b28;
+}
+
+.dark .discord-button {
+	background-color: #5468b0;
 }
 
 .dark .bug-button {

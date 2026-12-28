@@ -342,7 +342,14 @@
 
 			DB.overlays += new_overlay
 
-		DB.screen_loc = "[clamp(c_view + 1 - view_x_offset + (target.x - user.x), 1, 2*c_view+1)],[clamp(c_view + 1 - view_y_offset + (target.y - user.y), 1, 2*c_view+1)]"
+		var/inset_x = 0
+		var/inset_y = 0
+		if(diff_dir_x)
+			inset_x = diff_dir_x == EAST ? -SCREEN_BORDER_WIDTH : SCREEN_BORDER_WIDTH
+		if(diff_dir_y)
+			inset_y = diff_dir_y == NORTH ? -SCREEN_BORDER_WIDTH : SCREEN_BORDER_WIDTH
+
+		DB.screen_loc = "[clamp(c_view + 1 - view_x_offset + (target.x - user.x), 1, 2*c_view+1)]:[inset_x],[clamp(c_view + 1 - view_y_offset + (target.y - user.y), 1, 2*c_view+1)]:[inset_y]"
 		user.client.add_to_screen(DB)
 		new /obj/effect/temp_visual/minimap_blip(get_turf(target), minimap_flag)
 		addtimer(CALLBACK(src, PROC_REF(clear_pings), user, DB), 2 SECONDS)

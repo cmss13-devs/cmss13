@@ -10055,10 +10055,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/sign/safety/squad/medic{
-	squad_color = "#791e27";
-	pixel_y = 31
-	},
+/obj/structure/machinery/power/apc/almayer/north,
 /turf/open/floor/almayer/red/north,
 /area/almayer/squads/alpha)
 "azM" = (
@@ -10847,12 +10844,9 @@
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
-/obj/structure/machinery/light{
-	dir = 1
-	},
-/obj/structure/sign/safety/squad/engi{
-	pixel_y = 31;
-	squad_color = "#791e27"
+/obj/structure/sign/safety/squad/medic{
+	squad_color = "#791e27";
+	pixel_y = 31
 	},
 /turf/open/floor/almayer/red/north,
 /area/almayer/squads/alpha)
@@ -10959,12 +10953,17 @@
 /turf/open/floor/almayer/silver/north,
 /area/almayer/command/computerlab)
 "aBR" = (
-/obj/structure/sign/safety/squad/sg{
-	squad_color = "#791e27";
-	pixel_x = 32;
-	pixel_y = 30
+/obj/structure/disposalpipe/segment{
+	dir = 4
 	},
-/turf/open/floor/plating/plating_catwalk,
+/obj/structure/machinery/light{
+	dir = 1
+	},
+/obj/structure/sign/safety/squad/engi{
+	pixel_y = 31;
+	squad_color = "#791e27"
+	},
+/turf/open/floor/almayer/red/north,
 /area/almayer/squads/alpha)
 "aBS" = (
 /obj/structure/flora/pottedplant{
@@ -11020,20 +11019,21 @@
 /turf/open/floor/plating/plating_catwalk,
 /area/almayer/command/cic)
 "aBW" = (
-/obj/structure/sign/poster{
-	pixel_y = 32
+/obj/structure/sign/safety/squad/sg{
+	squad_color = "#791e27";
+	pixel_x = 32;
+	pixel_y = 30
 	},
-/turf/open/floor/almayer,
+/turf/open/floor/plating/plating_catwalk,
 /area/almayer/squads/alpha)
 "aBX" = (
 /turf/open/floor/almayer/silver/east,
 /area/almayer/command/cichallway)
 "aBY" = (
-/obj/structure/disposalpipe/segment{
-	dir = 4
+/obj/structure/sign/poster{
+	pixel_y = 32
 	},
-/obj/structure/machinery/power/apc/almayer/north,
-/turf/open/floor/almayer/red/north,
+/turf/open/floor/almayer,
 /area/almayer/squads/alpha)
 "aBZ" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
@@ -153334,7 +153334,7 @@ aLT
 bbY
 bdr
 bdz
-aBR
+aBW
 bft
 bgU
 bhG
@@ -153541,7 +153541,7 @@ aLT
 aLT
 aLT
 aLT
-aBY
+azL
 rGj
 aQT
 aLT
@@ -153953,7 +153953,7 @@ bco
 bdr
 bdA
 aLT
-azL
+aBH
 aPj
 aPl
 aLT
@@ -154571,7 +154571,7 @@ bcE
 aMC
 bdD
 aLT
-aBH
+aBR
 bgY
 aPl
 aLT
@@ -154982,7 +154982,7 @@ aLT
 aLT
 aLT
 aLT
-aBW
+aBY
 nuA
 bgY
 aQT

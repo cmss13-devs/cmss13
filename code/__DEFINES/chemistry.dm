@@ -228,6 +228,7 @@
 #define PROPERTY_NEUTRALIZING "neutralizing"
 #define PROPERTY_DISRUPTING "disrupting"
 #define PROPERTY_ANTIPARASITIC "anti-parasitic"
+#define PROPERTY_ANTIMYCELIOTIC "anti-myceliotic" // we make up words here
 #define PROPERTY_ELECTROGENETIC "electrogenetic"
 #define PROPERTY_ORGANSTABILIZE "organ-stabilizing"
 #define PROPERTY_CRITICALSTABILIZE "critical-stabilizing"

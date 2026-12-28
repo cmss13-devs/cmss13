@@ -380,7 +380,7 @@
 	color = "#3E1B00" // rgb: 62, 27, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
-	flavor = "sweet, oaky, silky rum and classic cola
+	flavor = "sweet, oaky, silky rum and classic cola"
 
 /datum/reagent/ethanol/whiskey_cola
 	name = "Whiskey Cola"

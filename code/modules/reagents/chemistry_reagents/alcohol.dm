@@ -191,7 +191,7 @@
 /datum/reagent/ethanol/tequila
 	name = "Tequila"
 	id = "tequila"
-	description = "A strong and mildly flavored Mexican-produced spirit made by fermenting agave juice. Feeling thirsty, hombre?"
+	description = "A strong and mildly flavored Mexican-produced spirit made by cooking, distilling, and fermenting blue agave. Feeling thirsty, hombre?"
 	color = "#FFFF91" // rgb: 255, 255, 145
 	properties = list(PROPERTY_ALCOHOLIC = 2, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 2
@@ -209,7 +209,7 @@
 /datum/reagent/ethanol/wine
 	name = "Wine"
 	id = "wine"
-	description = "A premium alcoholic beverage made from fermented and distilled grape juice."
+	description = "A premium alcoholic beverage made from fermented grape juice."
 	color = "#7E4043" // rgb: 126, 64, 67
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5

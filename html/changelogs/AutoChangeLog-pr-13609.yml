@@ -1,5 +1,0 @@
-author: "TrollerNoob"
-delete-after: True
-changes:
-  - rscadd: "The Queen and Xenomorph Leaders will now outline mobs they point out, similar to Leadership Marines. Only Xenomorphs from their hive can see the outline, humans and different hive xenomorphs can not."
-  - code_imp: "Command pointing default outline has been changed from blue to green to differentiate their pointing from Delta."

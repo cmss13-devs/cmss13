@@ -1,5 +1,0 @@
-author: "Drathek"
-delete-after: True
-changes:
-  - bugfix: "Fixed various new issues with minimap locator tracking client eye"
-  - code_imp: "Reduced some of the weird eye reset/set spam for xenos"

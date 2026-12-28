@@ -1,5 +1,0 @@
-author: "Drathek"
-delete-after: True
-changes:
-  - bugfix: "Fixed an edgecase with an advanced disease creation trying to pick more symptoms than available"
-  - code_imp: "Refactored symptom/advanced disease code a tiny bit"

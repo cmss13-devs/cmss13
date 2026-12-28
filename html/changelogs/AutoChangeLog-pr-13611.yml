@@ -1,5 +1,0 @@
-author: "Puckaboo2"
-delete-after: True
-changes:
-  - spellcheck: "Prevents text swapping a doctor's and patient's pronouns during surgery."
-  - spellcheck: "Prevents text using a patient's cavity or limb's pronouns in place of the doctor's and patient's pronouns."

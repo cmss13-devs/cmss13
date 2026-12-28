@@ -299,8 +299,11 @@
 		return FALSE
 	if(!can_hug(human_passer, XENO_HIVE_PATHOGEN) || isyautja(human_passer) || issynth(human_passer))
 		return FALSE
+	if(COOLDOWN_FINISHED(human_passer, infection_attempt_cooldown))
+		return FALSE
 
 	inhaling = TRUE
+	COOLDOWN_START(human_passer, infection_attempt_cooldown, 10 SECONDS)
 
 	var/obj/item/clothing/mask/mask = human_passer.wear_mask
 	var/obj/item/clothing/head/helmet = human_passer.head
@@ -362,6 +365,7 @@
 		return FALSE
 
 	inhaling = TRUE
+	COOLDOWN_START(pred_passer, infection_attempt_cooldown, 10 SECONDS)
 
 	var/obj/item/mask = pred_passer.wear_mask
 	var/obj/item/helmet = pred_passer.head

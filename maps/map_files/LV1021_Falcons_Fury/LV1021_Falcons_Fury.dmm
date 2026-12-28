@@ -7106,11 +7106,9 @@
 /turf/open/auto_turf/tyrargo_grass/layer0,
 /area/lv1021/outdoors/jungle/jungleC_clf_n)
 "arX" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2{
-	name = "LZ2: South Landing Zone"
-	},
-/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
-/area/lv1021/landing_zone_2)
+/obj/effect/landmark/survivor_spawner/lv522_forecon_synth/lv1021,
+/turf/open/auto_turf/tyrargo_grass/layer1,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
 "arY" = (
 /obj/structure/flora/jungle/plantbot1,
 /turf/open/auto_turf/tyrargo_grass/layer0,
@@ -28486,6 +28484,75 @@
 /turf/open/gm/river/soro/shallow,
 /area/lv1021/outdoors/river/central_north)
 "bsS" = (
+/obj/effect/landmark/survivor_spawner/lv522_forecon_smartgunner/lv1021,
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"bsT" = (
+/obj/effect/landmark/survivor_spawner/lv522_forecon_sniper/lv1021,
+/turf/open/auto_turf/tyrargo_grass/layer1,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"bsU" = (
+/obj/effect/landmark/survivor_spawner/lv522_forecon_major/lv1021,
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"bsV" = (
+/obj/effect/landmark/survivor_spawner/lv522_forecon_squad_leader/lv1021,
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"bsW" = (
+/obj/structure/prop/brazier/campfire{
+	fuel_stage_time = 0
+	},
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"bsX" = (
+/obj/effect/landmark/survivor_spawner/lv522_forecon_marksman/lv1021,
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"bsY" = (
+/obj/structure/bed/bedroll{
+	dir = 1
+	},
+/turf/open/auto_turf/tyrargo_grass/layer0,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"bsZ" = (
+/obj/structure/prop/tyrargo/large_tents/small_closed,
+/turf/open/auto_turf/tyrargo_grass/layer1,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"bta" = (
+/obj/effect/landmark/survivor_spawner/lv522_forecon_tech/lv1021,
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"btb" = (
+/obj/item/trash/uscm_mre{
+	pixel_x = 6;
+	pixel_y = -7
+	},
+/turf/open/auto_turf/tyrargo_grass/layer1,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"btc" = (
+/obj/structure/bed/bedroll{
+	dir = 2
+	},
+/turf/open/auto_turf/tyrargo_grass/layer1,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"btd" = (
+/obj/item/ammo_box/magazine/misc/mre/empty,
+/turf/open/auto_turf/tyrargo_grass/layer0,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"bte" = (
+/obj/structure/bed/bedroll{
+	dir = 8
+	},
+/turf/open/auto_turf/tyrargo_grass/layer1,
+/area/lv1021/outdoors/jungle/jungleC_clf_n)
+"btf" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: South Landing Zone"
+	},
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/lv1021/landing_zone_2)
+"btg" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	name = "LZ1: North-West Landing Zone"
 	},
@@ -50474,7 +50541,7 @@ hci
 hci
 hci
 hci
-bsS
+btg
 hci
 hci
 hci
@@ -62944,7 +63011,7 @@ tCf
 tCf
 tCf
 tCf
-arX
+btf
 tCf
 tCf
 tCf
@@ -63329,7 +63396,7 @@ hXu
 hXu
 hXu
 dGp
-apX
+bsY
 mxN
 mxN
 xwH
@@ -63494,9 +63561,9 @@ hXu
 hXu
 hXu
 mqH
-sIB
-dGp
 mxN
+mxN
+bsZ
 apX
 vmP
 wzQ
@@ -63661,10 +63728,10 @@ hXu
 hXu
 hXu
 mqH
-dPW
-eHM
-mxN
 apX
+apX
+mxN
+bsU
 mxN
 mxN
 wzQ
@@ -63828,11 +63895,11 @@ hXu
 hXu
 hXu
 sIB
-eHM
-eHM
-eHM
-mxN
-mxN
+apX
+apX
+apX
+ipD
+arX
 pvc
 dPW
 vqD
@@ -63996,10 +64063,10 @@ hXu
 dGp
 dGp
 apX
-apX
+btd
 pCZ
-apX
-uYW
+bsV
+ipD
 mxN
 dPW
 hnc
@@ -64164,9 +64231,9 @@ ipD
 mxN
 aca
 wGe
-apX
-aqQ
-mxN
+bta
+bsW
+bsS
 mxN
 dPW
 hnc
@@ -64330,9 +64397,9 @@ ipD
 ipD
 pxq
 rtL
-mxN
-mxN
-apX
+bte
+btb
+bsX
 mxN
 vrf
 vpJ
@@ -64498,9 +64565,9 @@ ipD
 jHr
 oPK
 hRA
+btc
 mxN
-mxN
-mxN
+bsT
 apX
 apX
 vpJ

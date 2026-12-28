@@ -1,4 +1,0 @@
-author: "cuberound"
-delete-after: True
-changes:
-  - imageadd: "Adds tacmap icon to resin marks"

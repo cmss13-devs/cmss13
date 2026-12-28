@@ -65,7 +65,7 @@
 	overdose_critical = MED_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_PAINKILLING = 4)
-	flavor = "a horrendously bitter medicine that prickles your tongue, then, suddenly, you feel reeeeally good"
+	flavor = "a horrendously bitter medicine that prickles your tongue. Suddenly, you feel reeeeally good"
 
 /datum/reagent/medical/sterilizine
 	name = "Sterilizine"
@@ -98,7 +98,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_COMMON
 	properties = list(PROPERTY_ANTICORROSIVE = 2)
-	flavor = "bitter, menthol-like medicine that pleasantly coats your throat"
+	flavor = "bitter menthol-like medicine that pleasantly coats your throat"
 
 
 /datum/reagent/medical/dermaline
@@ -111,7 +111,7 @@
 	overdose_critical = LOWH_REAGENTS_OVERDOSE_CRITICAL
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_ANTICORROSIVE = 3)
-	flavor = "very bitter, menthol-like medicine that coats your throat"
+	flavor = "very bitter menthol-like medicine that coats your throat"
 
 /datum/reagent/medical/dexalin
 	name = "Dexalin"
@@ -256,7 +256,7 @@
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL/2
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_ANTITOXIC = 1, PROPERTY_BIOCIDIC = 1)
-	flavor = "medicine with an herbal, tannin-like astringency, and chalkiness like charcoal"
+	flavor = "medicine with an extreme herbal, tannin-like astringency, and chalkiness like charcoal"
 
 /datum/reagent/medical/russianred
 	name = "Russian Red"
@@ -485,7 +485,7 @@
 	custom_metabolism = AMOUNT_PER_TIME(1, 200 SECONDS)
 	data = 0
 	properties = list(PROPERTY_CURING = 2)
-	flavor = "something that definitely makes you think brains is not food"
+	flavor = "something that makes you not think of brains as much"
 
 /datum/reagent/medical/host_stabilizer
 	name = "Xenomorph embryotic secretion"
@@ -496,5 +496,5 @@
 	chemclass = CHEM_CLASS_NONE
 	properties = list(PROPERTY_CRITICALSTABILIZE = 1, PROPERTY_CROSSMETABOLIZING = 2)
 	flags = REAGENT_TYPE_MEDICAL | REAGENT_NO_GENERATION
-	flavor = "something that makes you suddenly adore worms and creepy crawlies"
+	flavor = "something that makes you suddenly adore creepy crawlies, worms in particular"
 

@@ -41,9 +41,11 @@
 
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), sploded, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flame_radius), create_cause_data("dropship crash"), 6, sploded, 10, 5, FLAMESHAPE_DEFAULT, null)
-		var/turf/turf_above = SSmapping.get_turf_above(sploded)
-		if(turf_above)
-			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
+		if(shuttle?.multiz_ship)
+			var/turf/turf_above = SSmapping.get_turf_above(sploded)
+			if(turf_above)
+				INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
+				INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flame_radius), create_cause_data("dropship crash"), 6, turf_above, 10, 5, FLAMESHAPE_DEFAULT, null)
 
 	qdel(outer_target)
 	// landing site explosion code
@@ -54,9 +56,10 @@
 			continue
 
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), sploded, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
-		var/turf/turf_above = SSmapping.get_turf_above(sploded)
-		if(turf_above)
-			INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
+		if(shuttle?.multiz_ship)
+			var/turf/turf_above = SSmapping.get_turf_above(sploded)
+			if(turf_above)
+				INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
 
 	// Break the ultra-reinforced windows.
 	// Break the briefing windows.

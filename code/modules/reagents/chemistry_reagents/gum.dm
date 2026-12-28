@@ -31,7 +31,7 @@
 	description = "A combination of artificial flavorings made to capture the essence of a tart and sweet green apple."
 	id = "greenapple"
 	color = "#82b62e"
-	flavor = "sour green apple flavor"
+	flavor = "sour green apple"
 
 /datum/reagent/gum/spearmint
 	name = "spearmint extract"

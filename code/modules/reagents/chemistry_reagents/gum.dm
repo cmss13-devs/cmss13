@@ -38,14 +38,14 @@
 	description = "A herbal and muted mint flavoring extract from the species Mentha spicata."
 	id = "spearmint"
 	color = "#155022"
-	flavor = "sweet, cool, and herbal green mint"
+	flavor = "sweet, cool, herbal green mint"
 
 /datum/reagent/gum/peppermint
 	name = "peppermint extract"
 	description = "A sharp and biting mint flavoring extract from the hybrid species Mentha piperita."
 	id = "peppermint"
 	color = "#dd3434"
-	flavor = "sharp and intense frosty peppermint"
+	flavor = "sharp, intense frosty peppermint"
 
 /datum/reagent/gum/cinnamon
 	name = "Cinnamon"
@@ -59,7 +59,7 @@
 	description = "A manufactured collection of mixed citrus flavorings, tangy and sweet in flavor."
 	id = "citrus"
 	color = "#eeb232"
-	flavor = "mouth-watering, tangy, sweet citrus, prevailingly orange"
+	flavor = "mouthwatering tangy, sweet citrus, prevailingly orange"
 
 /datum/reagent/gum/freedom
 	name = "freedom flavoring"
@@ -73,4 +73,4 @@
 	description = "A semi-abrasive viscous compound manufactured for daily use cleaning teeth, flavored with mouthwatering, pungent mint."
 	id = "toothpaste"
 	color = "#c8eaf0"
-	flavor = "minty-fresh toothpaste"
+	flavor = "minty fresh toothpaste"

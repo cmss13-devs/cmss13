@@ -375,14 +375,14 @@
 	burn_level = BURN_LEVEL_TIER_7
 
 /obj/item/explosive/grenade/incendiary/molotov/New(loc, custom_burn_level)
-    det_time = rand(10,40) //Adds some risk to using this thing.
-    if(custom_burn_level)
-        burn_level = custom_burn_level
-    ..(loc)
+	det_time = rand(10,40) //Adds some risk to using this thing.
+	if(custom_burn_level)
+		burn_level = custom_burn_level
+	..(loc)
 
 /obj/item/explosive/grenade/incendiary/molotov/Initialize()
-    . = ..()
-    update_icon()
+	. = ..()
+	update_icon()
 
 /obj/item/explosive/grenade/incendiary/molotov/update_icon()
 	if(burn_level <= BURN_LEVEL_TIER_2)

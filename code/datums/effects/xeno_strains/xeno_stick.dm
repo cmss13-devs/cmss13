@@ -14,6 +14,7 @@
 	var/bonus_damage = 15 // Innate
 	var/image/acid_overlay
 	var/mob/living/carbon/xenomorph/ball_shooter
+	var/dispelled = FALSE
 
 /datum/effects/xeno_stick/New(atom/atom, mob/from = null, last_dmg_source = null, ttl = 3.5 SECONDS, acid_stacks)
 	. = ..(atom, from, last_dmg_source)
@@ -22,10 +23,16 @@
 	ball_shooter = from
 
 	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(qdel), src), ttl)
+	RegisterSignal(atom, COMSIG_MOB_TACKLED_DOWN, PROC_REF(dispel_ball))
 
 	acid_overlay = image(image('icons/obj/items/weapons/grenade.dmi', "neuro_nade_active"))
 
 	atom.overlays += acid_overlay
+
+/datum/effects/xeno_stick/proc/dispel_ball(mob/affected_mob, mob/xenomorph)
+	dispelled = TRUE
+	affected_mob.visible_message(SPAN_XENONOTICE("[xenomorph] clears away the ball of acid with its tackle!"))
+	qdel(src)
 
 /datum/effects/xeno_stick/validate_atom(atom/atom)
 	if (!ishuman(atom) && !isxeno(atom))
@@ -45,5 +52,18 @@
 /datum/effects/xeno_stick/Destroy()
 
 	affected_atom.overlays -= acid_overlay
-	new /obj/item/explosive/grenade/xeno_acid_grenade/instant(get_turf(affected_atom), bonus_damage, ball_shooter)
+	if(dispelled)
+		return ..()
+
+	var/obj/item/explosive/grenade/xeno_acid_grenade/sticky/nade_boom = new(get_turf(affected_atom), bonus_damage, ball_shooter)
+	var/mob/living/carbon/affected_mob = affected_atom
+
+	var/obj/projectile/self_projectile = new(get_turf(affected_mob), create_cause_data(initial(nade_boom.shrapnel_type.name), ball_shooter))
+	self_projectile.generate_bullet(new nade_boom.shrapnel_type)
+	self_projectile.damage *= 2
+	// Needed to hit resters
+	self_projectile.original = affected_mob
+	self_projectile.ammo.on_hit_mob(affected_mob, self_projectile)
+	self_projectile.handle_mob(affected_mob)
+
 	. = ..()

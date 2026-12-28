@@ -38,6 +38,30 @@
 	var/tearing_damage = 15
 	var/acid_stacks = 0
 
+// This is called after death, so we use it to level up on kills
+/datum/behavior_delegate/oppressor_praetorian/ranged_attack_additional_effects_self(mob/target_mob)
+	. = ..()
+
+	if(!ismob(target_mob))
+		return
+
+	if(target_mob.stat != DEAD)
+		return
+
+	if(HAS_TRAIT(target_mob, TRAIT_STICKY_FARMED))
+		return
+	ADD_TRAIT(target_mob, TRAIT_STICKY_FARMED, TRAIT_SOURCE_ABILITY("Sticky"))
+	RegisterSignal(target_mob, COMSIG_MOB_STAT_SET_ALIVE, PROC_REF(un_farm))
+
+	// +2 stacks on a kill
+	acid_stacks += 2
+	to_chat(bound_xeno, SPAN_XENOBOLDNOTICE("We grow stronger as our sticky ball kills another opponent! We are currently at [acid_stacks] total stacks."))
+	var/datum/action/xeno_action/activable/sticky_grenade/nade_action = get_action(bound_xeno, /datum/action/xeno_action/activable/sticky_grenade)
+	nade_action.update_stacks_maptext(src)
+
+/datum/behavior_delegate/oppressor_praetorian/proc/un_farm(mob/target_mob)
+	REMOVE_TRAIT(target_mob, TRAIT_STICKY_FARMED, TRAIT_SOURCE_ABILITY("Sticky"))
+
 /datum/behavior_delegate/oppressor_praetorian/append_to_stat()
 	. = list()
 	. += "Damage on grounded: [tearing_damage]."
@@ -431,7 +455,7 @@
 	if(target_carbon.stat == DEAD)
 		return
 
-	if((!locate(/datum/effects/xeno_slow) in target_atom.effects_list) && !(target_carbon.is_mob_incapacitated(TRUE)) && !HAS_TRAIT(target_carbon, TRAIT_IMMOBILIZED))
+	if((!locate(/datum/effects/xeno_slow) in target_atom.effects_list) && !(target_carbon.is_mob_incapacitated(TRUE)) && !HAS_TRAIT(target_carbon, TRAIT_IMMOBILIZED) && !(target_carbon.body_position == LYING_DOWN))
 		to_chat(oppressor_user, SPAN_XENODANGER("[target_carbon] is moving too fast for us to stick! We need to hit a slowed or stunned target, be it from our abilities or others'!"))
 		target_atom.balloon_alert(oppressor_user, "target not slowed!")
 		apply_cooldown(0.05)
@@ -458,8 +482,6 @@
 
 	var/effective_stacks = (OD.acid_stacks * dmg_per_stack > max_stack_damage) ? max_stack_damage : (OD.acid_stacks * dmg_per_stack)
 	new /datum/effects/xeno_stick(target_carbon, oppressor_user, ttl = fuse_time, acid_stacks = effective_stacks)
-	// Erm, not fair
-	COOLDOWN_START(target_carbon, rest_cooldown, fuse_time)
 
 	// Mark as buffed (stronger against stuck bozo)
 	var/datum/action/xeno_action/activable/oppressor_punch/buffed_punch = get_action(oppressor_user, /datum/action/xeno_action/activable/oppressor_punch)
@@ -473,6 +495,16 @@
 
 	target_carbon.visible_message(SPAN_HIGHDANGER("[target_carbon] is hit with a sticky acid grenade!"), SPAN_HIGHDANGER("You're stuck with an acid grenade!"))
 	OD.acid_stacks++
-	to_chat(oppressor_user, SPAN_XENOWARNING("Our sticky ball's strength increases. We are currently at [OD.acid_stacks] total stacks."))
+	to_chat(oppressor_user, SPAN_XENOBOLDNOTICE("Our sticky ball's strength increases. We are currently at [OD.acid_stacks] total stacks."))
+	update_stacks_maptext(OD)
+
+/datum/action/xeno_action/activable/sticky_grenade/proc/update_stacks_maptext(datum/behavior_delegate/oppressor_praetorian/OD)
+	LAZYREMOVE(button.overlays, maptext_stacks)
+	maptext_stacks = image(layer = button.layer + 0.1)
+	maptext_stacks.maptext = SMALL_FONTS_COLOR(6, "[OD.acid_stacks]", "#fffb00")
+	maptext_stacks.maptext_x = 21
+	maptext_stacks.maptext_y = 18
+	LAZYADD(button.overlays, maptext_stacks)
 
 	apply_cooldown()
+

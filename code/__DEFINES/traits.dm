@@ -272,6 +272,9 @@
 /// Mob can open xeno doors and hugger/traps ignore them
 #define TRAIT_XENO_RECOGNIZED "xeno_recognized"
 
+/// Got farmed by sticky ball like a noob, removed on revival
+#define TRAIT_STICKY_FARMED "sticky_farmed"
+
 // -- general ability traits --
 /// Xenos with this trait cannot have plasma transferred to them
 #define TRAIT_ABILITY_NO_PLASMA_TRANSFER "t_ability_no_plasma_transfer"

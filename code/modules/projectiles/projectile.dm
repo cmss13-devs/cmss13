@@ -622,7 +622,7 @@
 				ammo.on_hit_mob(target_living, src, firer)
 
 				// If we are a xeno shooting something
-				if(istype(ammo, /datum/ammo/xeno) && isxeno(firer) && target_living.stat != DEAD && ammo.apply_delegate)
+				if(istype(ammo, /datum/ammo/xeno) && isxeno(firer) && ammo.apply_delegate)
 					var/mob/living/carbon/xenomorph/xeno = firer
 					if(xeno.behavior_delegate)
 						var/datum/behavior_delegate/MD = xeno.behavior_delegate

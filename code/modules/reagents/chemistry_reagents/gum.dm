@@ -31,7 +31,7 @@
 	description = "A combination of artificial flavorings made to capture the essence of a tart and sweet green apple."
 	id = "greenapple"
 	color = "#82b62e"
-	flavor = "sour green apple flavor"
+	flavor = "sour green apple"
 
 /datum/reagent/gum/spearmint
 	name = "spearmint extract"
@@ -59,7 +59,7 @@
 	description = "A manufactured collection of mixed citrus flavorings, tangy and sweet in flavor."
 	id = "citrus"
 	color = "#eeb232"
-	flavor = "mouthwatering tangy, sweet citrus, prevailingly orange"
+	flavor = "mouthwatering, tangy, sweet citrus, prevailingly orange"
 
 /datum/reagent/gum/freedom
 	name = "freedom flavoring"

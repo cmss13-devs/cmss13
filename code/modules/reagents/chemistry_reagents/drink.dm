@@ -16,7 +16,7 @@ Juice
 	var/adj_dizzy = 0
 	var/adj_drowsy = 0
 	var/adj_sleepy = 0
-	flavor = "a refreshing drink with an aftertaste of fluid"
+	flavor = "refreshing drink, with an aftertaste of fluid"
 
 /datum/reagent/drink/on_mob_life(mob/living/M, alien, delta_time)
 	. = ..()
@@ -34,7 +34,7 @@ Juice
 /datum/reagent/drink/cold
 	name = "Cold drink"
 	adj_temp = 0
-	flavor = "a refreshing cool drink that makes you feel cold"
+	flavor = "refreshing cool drink, makes you feel cold"
 
 
 //FRUIT JUICE//
@@ -44,7 +44,7 @@ Juice
 	id = "orangejuice"
 	description = "Both delicious AND rich in Vitamin C, what more do you need?"
 	color = "#E78108" // rgb: 231, 129, 8
-	flavor = "warm, sweet tanginess, with a biting aftertaste that wakes you up!"
+	flavor = "warm sweet tanginess, with a biting aftertaste that wakes you up!"
 
 /datum/reagent/drink/orangejuice/on_mob_life(mob/living/M)
 	. = ..()
@@ -108,7 +108,7 @@ Juice
 	id = "berryjuice"
 	description = "A delicious blend of several different kinds of berries."
 	color = "#990066" // rgb: 153, 0, 102
-	flavor = "sweet, ripe, rich mixed berry"
+	flavor = "a sweet, ripe, rich mixed berry"
 
 /datum/reagent/drink/grapejuice
 	name = "Grape Juice"
@@ -164,7 +164,7 @@ Juice
 	id = "grenadine"
 	description = "Made in the modern day with a proper pomegranate substitute. Who uses real fruit, anyway?"
 	color = "#FF004F" // rgb: 255, 0, 79
-	flavor = "intense sweetness, with a bright candy-like pomegranate flavor"
+	flavor = "intense sweetness, with a bright candy-like pomegranate"
 
 
 
@@ -191,7 +191,7 @@ Juice
 	id = "soymilk"
 	description = "An opaque white liquid made from soybeans."
 	color = "#DFDFC7" // rgb: 223, 223, 199
-	flavor = "watery beans. Earthy, nutty, and almost creamy, but not quite"
+	flavor = "watery beans, almost creamy, but not quite"
 
 /datum/reagent/drink/milk/coconut
 	name = "Coconut Milk"
@@ -200,7 +200,7 @@ Juice
 	color = "#DFDFC7" // rgb: 223, 223, 199
 	chemclass = CHEM_CLASS_NONE
 	flags = REAGENT_NO_GENERATION
-	flavor = "tropical, creamy, refreshing, and mildly sweet"
+	flavor = "refreshing, tropical, creamy, mild sweetness"
 
 /datum/reagent/drink/milk/cream
 	name = "Cream"
@@ -214,7 +214,7 @@ Juice
 	id = "eggnog"
 	description = "A rich, sweet, non-alcoholic beverage traditionally consumed around Christmastime."
 	color = "#DFD7AF" // rgb: 223, 215, 175
-	flavor = "rich, creamy sweet custard, with subtle vanilla, cinnamon, and nutmeg"
+	flavor = "rich. creamy. sweet custard, with subtle vanilla, cinnamon, and nutmeg"
 
 /datum/reagent/drink/milk/chocolate
 	name = "Chocolate Milk"
@@ -230,7 +230,7 @@ Juice
 	color = "#AEE5E4" // rgb: 174, 229, 228
 	adj_temp = -2
 	target_temp = T0C
-	flavor = "sweet, cold, and creamy liquid vanilla ice cream"
+	flavor = "sweet. cold, and creamy liquid vanilla ice cream"
 
 /datum/reagent/drink/cold/milkshake/chocolate
 	name = "Chocolate Milkshake"
@@ -239,7 +239,7 @@ Juice
 	color = "#AF9B86" // rgb: 175, 155, 134
 	adj_temp = -2
 	target_temp = T0C
-	flavor = "sweet, cold, creamy, rich chocolate ice cream"
+	flavor = "sweet, cold, creamy, liquid, rich chocolate ice cream"
 
 /datum/reagent/drink/cold/milkshake/on_mob_life(mob/living/M)
 	. = ..()
@@ -277,7 +277,7 @@ Juice
 	id = "souto_lime"
 	description = "A lime flavored soda that's canned in Havana."
 	color = "#878F00"
-	flavor = "fresh tart, sweet limes"
+	flavor = "fresh tart limes"
 
 /datum/reagent/drink/souto/grape
 	name = "Grape Souto"
@@ -291,14 +291,14 @@ Juice
 	id = "souto_blueraspberry"
 	description = "A blue fruit flavored soda that's canned in Havana."
 	color = "#005B96"
-	flavor = "sweet, tangy, artificial blue raspberry flavor"
+	flavor = "sweet, tangy, artificial blue raspberry"
 
 /datum/reagent/drink/souto/peach
 	name = "Peach Souto"
 	id = "souto_peach"
 	description = "A peach flavored soda with flecks of peach pit floating inside that's canned in Havana."
 	color = "#FFE5B4"
-	flavor = "sweet, juicy, tropical, and floral peach"
+	flavor = "sweet, juicy, tropical, floral peach"
 
 /datum/reagent/drink/souto/cranberry
 	name = "Cranberry Souto"
@@ -319,7 +319,7 @@ Juice
 	id = "souto_pineapple"
 	description = "A pineapple flavored soda that's canned in Havana."
 	color = "#FEEB75"
-	flavor = "ripe, juicy, and slightly acidic tropical pineapple"
+	flavor = "ripe, juicy, slightly acidic tropical pineapple"
 
 //OTHER SODA//
 
@@ -338,7 +338,7 @@ Juice
 	description = "Grapes made into a fine drank."
 	color = "#421C52" // rgb: 98, 57, 53
 	adj_drowsy = -3
-	flavor = "fizzy, sweet artificial grape"
+	flavor = "fizzy sweet artificial grape"
 
 /datum/reagent/drink/cold/space_cola
 	name = "Space Cola"
@@ -347,7 +347,7 @@ Juice
 	reagent_state = LIQUID
 	color = "#100800" // rgb: 16, 8, 0
 	adj_drowsy = -3
-	flavor = "a complex refreshing, sweet, classic cola"
+	flavor = "a complex, refreshing, sweet, classic cola"
 
 /datum/reagent/drink/cold/wy_cola
 	name = "Fruit Beer"
@@ -389,7 +389,7 @@ Juice
 	description = "A delicious blend of 42 different flavours!"
 	color = "#102000" // rgb: 16, 32, 0
 	adj_drowsy = -6
-	flavor = "spicy, sweet, dark, and complex"
+	flavor = "fizzy, spicy, sweet, dark, and complex"
 
 /datum/reagent/drink/cold/space_up
 	name = "Space-Up"
@@ -509,7 +509,7 @@ Juice
 	adj_temp = 1
 	target_temp = T90C
 	chemclass = CHEM_CLASS_UNCOMMON
-	flavor = "bold herbal astringency with a dark aromatic spice"
+	flavor = "bold, herbal astringency with a dark aromatic spice"
 
 /datum/reagent/drink/tea/on_mob_life(mob/living/M)
 	. = ..()
@@ -584,7 +584,7 @@ Juice
 	id = "lemon_lime"
 	color = "#878F00" // rgb: 135, 40, 0
 	adj_temp = 0
-	flavor = "cool and refreshing, tangy lemon-lime citrus"
+	flavor = "cool, refreshing, tangy lemon-lime citrus"
 
 /datum/reagent/drink/cold/lemonade
 	name = "Lemonade"
@@ -598,7 +598,7 @@ Juice
 	description = "Nectar of the gods."
 	id = "chocolatesyrup"
 	color = "#7B3F00" // rgb: 123, 163, 0
-	flavor = "sweet, dark, and rich-bodied chocolate"
+	flavor = "sweet and dark, rich-bodied choco"
 
 //*****************************************************************************************************/
 //***************************************Remove When Safe**********************************************/ adding more code to these :tf:

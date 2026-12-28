@@ -407,7 +407,7 @@
 	chemclass = CHEM_CLASS_BASIC
 	properties = list(PROPERTY_NUTRITIOUS = 0)
 	flags = REAGENT_TYPE_MEDICAL
-	flavor = "sweetness with a noticeably bad and slightly bitter chemical aftertaste"
+	flavor = "sweetness, with a noticeably bad and slightly bitter chemical aftertaste"
 
 /datum/reagent/glycerol
 	name = "Glycerol"

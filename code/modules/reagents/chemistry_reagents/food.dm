@@ -200,7 +200,7 @@
 	color = "#B31008" // rgb: 179, 16, 8
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPERTHERMIC = 1)
-	flavor = "heat spreading down your tongue, throat, and esophagus"
+	flavor = "burning heat across your tongue"
 
 /datum/reagent/condensedcapsaicin
 	name = "Condensed Capsaicin"
@@ -211,7 +211,7 @@
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPERTHERMIC = 4)
 	spray_warning = TRUE
-	flavor = "an intense, burning heat that leaves your tongue and throat numb and your esophagus and ears screaming for mercy. That was not a good idea"
+	flavor = "an intense, burning heat that leaves everything it touches numb and your esophagus and ears screaming for mercy. That was not a good idea"
 
 /datum/reagent/hotsauce
 	name = "Hot Sauce"
@@ -251,7 +251,7 @@
 	color = "#9dc0d8"
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPOTHERMIC = 6)
-	flavor = "bitter, biting, even burning cold that spreads across your mouth and throat and makes your brain hurt"
+	flavor = "bitter biting cold that makes your brain hurt"
 
 // HYDRO HARD TIER CHEMS
 
@@ -369,7 +369,7 @@
 	reagent_state = SOLID
 	chemclass = CHEM_CLASS_RARE
 	// no color (ie, black)
-	flavor = "aromatic, pungent, and tropical black pepper"
+	flavor = "aromatic, pungent, tropical black pepper"
 
 /datum/reagent/coco
 	name = "Cocoa Powder"

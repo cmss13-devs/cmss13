@@ -309,6 +309,7 @@
 	ADD_TRAIT(parent_mob, TRAIT_UNDENSE, XENO_WEED_TRAIT)
 	ADD_TRAIT(parent_mob, TRAIT_MERGED_WITH_WEEDS, XENO_WEED_TRAIT)
 	parent_mob.anchored = TRUE
+	parent_mob.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	if(!parent_nest)
 		parent_mob.plane = FLOOR_PLANE
 	parent_mob.remove_from_all_mob_huds()
@@ -321,6 +322,7 @@
 		var/icon_to_use = parent_mob.weed_food_icon
 		if(absorbing_weeds.hivenumber == XENO_HIVE_PATHOGEN)
 			icon_to_use = parent_mob.mycelium_food_icon
+			parent_mob.mouse_opacity = MOUSE_OPACITY_ICON
 		weed_appearance = new(null, is_flipped, icon_to_use, parent_mob.weed_food_states, parent_mob.weed_food_states_flipped)
 	weed_appearance.color = absorbing_weeds.color
 	parent_mob.vis_contents += weed_appearance

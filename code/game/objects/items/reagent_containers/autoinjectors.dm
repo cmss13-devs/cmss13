@@ -372,7 +372,7 @@
 /obj/item/reagent_container/hypospray/autoinjector/standard/peridaxon
 	name = "peridaxon autoinjector"
 	chemname = "peridaxon"
-	desc = "An autoinjector that injects an emergency medicine used to stabilize a patient's organs before surgery."
+	desc = "An autoinjector that injects an emergency organ stabilizer for stabilizing a patient's organs before surgery."
 	amount_per_transfer_from_this = LOWH_REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
 	volume = (LOWH_REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD) * INJECTOR_USES
 	display_maptext = TRUE
@@ -457,7 +457,7 @@
 /obj/item/reagent_container/hypospray/autoinjector/ez/one_use/inaprovaline
 	name = "crit-save EZ autoinjector"
 	chemname = "inaprovaline"
-	desc = "An EZ one-use autoinjector that injects a medicine for anyone to self-administer if they anticipate passing out."
+	desc = "An EZ one-use autoinjector that injects a medicine for anyone to self-administer if they anticipate themselves passing out."
 	maptext_label = "OuIn"
 	amount_per_transfer_from_this = HIGH_REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
 	volume = HIGH_REAGENTS_OVERDOSE * INJECTOR_PERCENTAGE_OF_OD
@@ -728,7 +728,7 @@
 	if(reagents && reagents.reagent_list)
 		if(uses_left > 0)
 			if(HAS_TRAIT(user, TRAIT_YAUTJA_TECH))
-				. += SPAN_NOTICE("It injects its entire payload of [volume]u a special life-giving essence your kind calls 'Thwei.'")
+				. += SPAN_NOTICE("It injects its entire payload of [volume]u of a special life-giving essence your kind calls 'Thwei.'")
 				. += SPAN_HELPFUL("You instinctively know to avoid overdose you must not inject this more than once.")
 	else
 		if(HAS_TRAIT(user, TRAIT_YAUTJA_TECH))
@@ -781,8 +781,7 @@
 		else
 			. += SPAN_NOTICE("It is currently loaded with [uses_left]/[max_uses] injections of [amount_per_transfer_from_this]u.")
 	else
-		. += SPAN_HELPFUL("It is empty but it can be refilled with a pressurized reagent canister pouch.")
-
+		. += SPAN_HELPFUL("It is empty but it can be refilled with a pressurized reagent canister pouch with a canister inside it.")
 	if(skilllock > SKILL_MEDICAL_DEFAULT)
 		if(skillcheck(user, SKILL_MEDICAL, skilllock))
 			. += SPAN_HELPFUL("It has a lock similar to those on pill bottles but you know how to unlock it.")
@@ -887,7 +886,7 @@
 //REAGENT POUCH AUTOINJECTORS
 /obj/item/reagent_container/hypospray/autoinjector/research/reagent_pouch
 	name = "reagent canister pouch autoinjector (15u)"
-	desc = "A special autoinjector from research designed to fit inside and refill from a pressurized reagent canister pouch, provided it has a canister inside."
+	desc = "A special autoinjector from research designed to fit inside a pressurized reagent canister pouch."
 	skilllock = SKILL_MEDICAL_MEDIC
 	volume = 90
 	amount_per_transfer_from_this = 15

@@ -350,30 +350,6 @@
 		/mob/living/carbon/xenomorph/proc/set_hugger_reserve_for_morpher,
 	)
 
-	var/list/mobile_abilities = list(
-		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
-		/datum/action/xeno_action/onclick/release_haul,
-		/datum/action/xeno_action/watch_xeno,
-		/datum/action/xeno_action/activable/tail_stab,
-		/datum/action/xeno_action/activable/place_construction/not_primary, //normally fifth macro but not as important for queen
-		/datum/action/xeno_action/activable/corrosive_acid,
-		/datum/action/xeno_action/onclick/emit_pheromones,
-		/datum/action/xeno_action/activable/gut,
-		/datum/action/xeno_action/onclick/plant_weeds, //first macro, and fits near the resin structure buttons
-		/datum/action/xeno_action/onclick/choose_resin/queen_macro, //fourth macro
-		/datum/action/xeno_action/activable/secrete_resin/queen_macro, //fifth macro
-		/datum/action/xeno_action/onclick/grow_ovipositor,
-		/datum/action/xeno_action/onclick/queen_word,
-		/datum/action/xeno_action/onclick/manage_hive,
-		/datum/action/xeno_action/onclick/send_thoughts,
-		/datum/action/xeno_action/activable/info_marker/queen,
-		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
-		/datum/action/xeno_action/activable/xeno_spit/queen_macro, //third macro
-		/datum/action/xeno_action/onclick/shift_spits, //second macro
-		/datum/action/xeno_action/onclick/autoweeding_toggle,
-	)
-
 	var/breathing_counter = 0
 	var/ovipositor = FALSE //whether the Queen is attached to an ovipositor
 	var/ovi_timer = 20 SECONDS
@@ -650,7 +626,7 @@
 	UnregisterSignal(src, COMSIG_MOB_TAKE_DAMAGE)
 	refresh_combat_effective()
 
-/// When not on ovipositor, refreshes all mobile_abilities including mature_actions if applicable
+/// Restore the Queen's mobile abilities and any unlocked maturity actions.
 /mob/living/carbon/xenomorph/queen/proc/refresh_combat_abilities()
 	if(ovipositor)
 		return
@@ -662,13 +638,12 @@
 			var/datum/action/xeno_action/onclick/choose_resin/choose_resin_ability = action
 			choose_resin_ability.update_button_icon(selected_resin)
 
-	var/list/abilities_to_give = mobile_abilities.Copy()
-
+	add_abilities()
 	if(!queen_aged && queen_age_temp_timer_id == TIMER_ID_NULL)
-		var/datum/caste_datum/queen/queen_caste = caste
-		abilities_to_give -= queen_caste.mature_actions
+		return
 
-	for(var/path in abilities_to_give)
+	var/datum/caste_datum/queen/queen_caste = caste
+	for(var/path in queen_caste.mature_actions)
 		give_action(src, path)
 
 

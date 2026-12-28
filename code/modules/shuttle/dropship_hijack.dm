@@ -60,7 +60,7 @@
 
 	// Break the ultra-reinforced windows.
 	// Break the briefing windows.
-	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_HIJACK_IMPACTED)
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_HIJACK_IMPACTED, shuttle, crash_site)
 	RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_LANDED, PROC_REF(finish_landing))
 
 	// Sleep while the explosions do their job
@@ -74,6 +74,7 @@
 		sleep(10)
 
 /datum/dropship_hijack/almayer/proc/finish_landing()
+	SIGNAL_HANDLER
 	SShijack.announce_status_on_crash()
 	SSticker.hijack_ocurred()
 

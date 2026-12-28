@@ -368,7 +368,11 @@
 /obj/structure/ladder/fragile_almayer/Initialize()
 	. = ..()
 	if(is_mainship_level(z))
-		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(deconstruct))
+		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(on_hijack_imapct))
+
+/obj/structure/ladder/fragile_almayer/proc/on_hijack_imapct()
+	SIGNAL_HANDLER
+	deconstruct()
 
 /obj/structure/ladder/fragile_almayer/deconstruct()
 	new /obj/structure/prop/broken_ladder(loc)

@@ -714,6 +714,10 @@
 	var/obj/effect/drosphip_ramp_shadow/linked_shadow
 	COOLDOWN_DECLARE(ramp_movement)
 
+/obj/structure/machinery/door_control/shuttle_ramp/Initialize(mapload, ...)
+	. = ..()
+	RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_LANDED, PROC_REF(on_hijack_imapct))
+
 /obj/structure/machinery/door_control/shuttle_ramp/Destroy()
 	for(var/timer_id in ramp_timers)
 		deltimer(timer_id)
@@ -754,27 +758,46 @@
 	else if(linked_single_controller.status == SHUTTLE_DOOR_LOCKED)
 		linked_single_controller.control_doors("open")
 
-/obj/structure/machinery/door_control/shuttle_ramp/use_button(mob/living/user, force = FALSE)
-	if(inoperable())
-		to_chat(user, SPAN_WARNING("[src] doesn't seem to be working."))
+/obj/structure/machinery/door_control/shuttle_ramp/proc/on_hijack_imapct(datum/controller/subsystem/processing/dcs/source, obj/docking_port/mobile/shuttle)
+	SIGNAL_HANDLER
+	if(shuttle != linked_dropship)
+		return // Not us
+
+	// Only if theres 2 zs below crash site do we bother
+	var/count = 0
+	var/turf/crash_site_turf = get_turf(shuttle)
+	while(crash_site_turf)
+		crash_site_turf = SSmapping.get_turf_below(crash_site_turf)
+		count++
+	if(count < 3)
 		return
 
-	if(linked_dropship.is_hijacked && length(second_ramps) && !length(ramp_warnings) && !is_reserved_level(z))
-		if(tgui_alert(user, "The hatch is jammed shut. Pull the emergency eject lever?", "Door stuck!", list("Yes", "No")) == "Yes")
-			warn_ramp_movement(below=FALSE)
-			addtimer(CALLBACK(src, PROC_REF(blow_up_ramp)), 5 SECONDS)
+	// Only if it is also not deadly/space
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
+		var/turf/cabin_turf = get_turf(ramp_part)
+		if(!cabin_turf)
+			return
+		var/turf/closed/turf_below = SSmapping.get_turf_below(cabin_turf)
+		if(istype(turf_below) && turf_below.check_blocked())
+			return
+		if(istype(turf_below, /turf/open/space))
 			return
 
-	..()
+	warn_ramp_movement(below=FALSE)
+	addtimer(CALLBACK(src, PROC_REF(blow_up_ramp)), 7 SECONDS)
 
 /obj/structure/machinery/door_control/shuttle_ramp/proc/blow_up_ramp()
+	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
+		var/turf/cabin_turf = get_turf(ramp_part)
+		if(cabin_turf && prob(50))
+			cell_explosion(cabin_turf, 20, 10, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("ramp explosion"))
+	addtimer(CALLBACK(src, PROC_REF(open_up_ramp)), 2 DECISECONDS) // Just so we experience the explosion
+
+/obj/structure/machinery/door_control/shuttle_ramp/proc/open_up_ramp()
 	QDEL_LIST_ASSOC_VAL(ramp_warnings)
 	for(var/obj/deployer/shuttle/dropship/dummy_part/ramp_part as anything in second_ramps + third_ramps + fourth_ramps)
 		var/turf/cabin_turf = get_turf(ramp_part)
-		if(cabin_turf)
-			if(prob(50))
-				cell_explosion(cabin_turf, 10, 10, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("ramp explosion"))
-			cabin_turf.ChangeTurf(/turf/open_space)
+		cabin_turf?.ChangeTurf(/turf/open_space)
 		qdel(ramp_part)
 		second_ramps -= ramp_part
 		third_ramps -= ramp_part

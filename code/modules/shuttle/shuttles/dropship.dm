@@ -669,7 +669,7 @@
 			affected_mob.apply_effect(3, WEAKEN)
 
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)
-	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_HIJACK_LANDED)
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_HIJACK_LANDED, arriving_shuttle)
 
 /obj/docking_port/stationary/marine_dropship/upp
 	faction = FACTION_UPP

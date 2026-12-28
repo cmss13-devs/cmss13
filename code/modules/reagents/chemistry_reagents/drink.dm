@@ -44,7 +44,7 @@ Juice
 	id = "orangejuice"
 	description = "Both delicious AND rich in Vitamin C, what more do you need?"
 	color = "#E78108" // rgb: 231, 129, 8
-	flavor = "warm sweet tanginess, with a biting aftertaste that wakes you up!"
+	flavor = "warm sweet tangyness, with a biting aftertaste that wakes you up! "
 
 /datum/reagent/drink/orangejuice/on_mob_life(mob/living/M)
 	. = ..()
@@ -73,7 +73,7 @@ Juice
 	id = "limejuice"
 	description = "The sweet-sour juice of limes."
 	color = "#365E30" // rgb: 54, 94, 48
-	flavor = "sharp, tangy lime juice"
+	flavor = "sharp tangy lime juice"
 
 /datum/reagent/drink/limejuice/on_mob_life(mob/living/M)
 	. = ..()
@@ -108,7 +108,7 @@ Juice
 	id = "berryjuice"
 	description = "A delicious blend of several different kinds of berries."
 	color = "#990066" // rgb: 153, 0, 102
-	flavor = "a sweet, ripe, rich mixed berry"
+	flavor = "a sweet ripe rich mixed berry"
 
 /datum/reagent/drink/grapejuice
 	name = "Grape Juice"
@@ -135,14 +135,14 @@ Juice
 	id = "watermelonjuice"
 	description = "Delicious juice made from watermelon."
 	color = "#a71d1d" // rgb: 167, 29, 29
-	flavor = "refreshing, sweet, delicate, crisp, rich melon"
+	flavor = "refreshing sweet delicate crisp rich melon"
 
 /datum/reagent/drink/lemonjuice
 	name = "Lemon Juice"
 	id = "lemonjuice"
 	description = "This juice is VERY sour."
 	color = "#d1db42" // rgb: 209, 219, 66
-	flavor = "sharp sourness, distinctly lemon"
+	flavor = "sharp sourness distinctly lemon"
 
 /datum/reagent/drink/banana
 	name = "Banana Juice"
@@ -191,7 +191,7 @@ Juice
 	id = "soymilk"
 	description = "An opaque white liquid made from soybeans."
 	color = "#DFDFC7" // rgb: 223, 223, 199
-	flavor = "watery beans, almost creamy, but not quite"
+	flavor = "watery beans, almost creamy but not quite"
 
 /datum/reagent/drink/milk/coconut
 	name = "Coconut Milk"
@@ -200,7 +200,7 @@ Juice
 	color = "#DFDFC7" // rgb: 223, 223, 199
 	chemclass = CHEM_CLASS_NONE
 	flags = REAGENT_NO_GENERATION
-	flavor = "refreshing, tropical, creamy, mild sweetness"
+	flavor = "refreshing tropical creamy mild sweetness"
 
 /datum/reagent/drink/milk/cream
 	name = "Cream"
@@ -214,7 +214,7 @@ Juice
 	id = "eggnog"
 	description = "A rich, sweet, non-alcoholic beverage traditionally consumed around Christmastime."
 	color = "#DFD7AF" // rgb: 223, 215, 175
-	flavor = "rich. creamy. sweet custard, with subtle vanilla, cinnamon, and nutmeg"
+	flavor = "rich creamy sweet custard, with subtle vanilla and spice"
 
 /datum/reagent/drink/milk/chocolate
 	name = "Chocolate Milk"
@@ -230,7 +230,7 @@ Juice
 	color = "#AEE5E4" // rgb: 174, 229, 228
 	adj_temp = -2
 	target_temp = T0C
-	flavor = "sweet. cold, and creamy liquid vanilla ice cream"
+	flavor = "sweet cold and creamy liquid vanilla ice cream"
 
 /datum/reagent/drink/cold/milkshake/chocolate
 	name = "Chocolate Milkshake"
@@ -239,7 +239,7 @@ Juice
 	color = "#AF9B86" // rgb: 175, 155, 134
 	adj_temp = -2
 	target_temp = T0C
-	flavor = "sweet, cold, creamy, liquid, rich chocolate ice cream"
+	flavor = "sweet cold creamy liquid rich chocolate ice cream"
 
 /datum/reagent/drink/cold/milkshake/on_mob_life(mob/living/M)
 	. = ..()
@@ -291,21 +291,21 @@ Juice
 	id = "souto_blueraspberry"
 	description = "A blue fruit flavored soda that's canned in Havana."
 	color = "#005B96"
-	flavor = "sweet, tangy, artificial blue raspberry"
+	flavor = "sweet tangy artificial blue raspberry"
 
 /datum/reagent/drink/souto/peach
 	name = "Peach Souto"
 	id = "souto_peach"
 	description = "A peach flavored soda with flecks of peach pit floating inside that's canned in Havana."
 	color = "#FFE5B4"
-	flavor = "sweet, juicy, tropical, floral peach"
+	flavor = "sweet juicy tropical floral peach"
 
 /datum/reagent/drink/souto/cranberry
 	name = "Cranberry Souto"
 	id = "souto_cranberry"
 	description = "A cranberry flavored soda that's canned in Havana."
 	color = "#950714"
-	flavor = "sharp, biting tart cherries"
+	flavor = "sharp biting tart cherries"
 
 /datum/reagent/drink/souto/vanilla
 	name = "Vanilla Souto"
@@ -319,7 +319,7 @@ Juice
 	id = "souto_pineapple"
 	description = "A pineapple flavored soda that's canned in Havana."
 	color = "#FEEB75"
-	flavor = "ripe, juicy, slightly acidic tropical pineapple"
+	flavor = "ripe juicy slightly acidic tropical pineapple"
 
 //OTHER SODA//
 
@@ -347,7 +347,7 @@ Juice
 	reagent_state = LIQUID
 	color = "#100800" // rgb: 16, 8, 0
 	adj_drowsy = -3
-	flavor = "a complex, refreshing, sweet, classic cola"
+	flavor = "a complex refreshing sweet classic cola"
 
 /datum/reagent/drink/cold/wy_cola
 	name = "Fruit Beer"
@@ -363,7 +363,7 @@ Juice
 	description = "Cola, cola never changes."
 	color = "#100800" // rgb: 16, 8, 0
 	adj_sleepy = -2
-	flavor = "a powerfully complex sweet, slightly acidic, classic cola"
+	flavor = "a powerfully complex sweet slightly acidic classic cola"
 
 /datum/reagent/drink/cold/nuka_cola/on_mob_life(mob/living/M)
 	. = ..()
@@ -381,7 +381,7 @@ Juice
 	color = "#102000" // rgb: 16, 32, 0
 	adj_drowsy = -7
 	adj_sleepy = -1
-	flavor = "refreshing, sharp, clean, sweet, artificial citrus"
+	flavor = "refreshing sharp clean sweet artificial citrus"
 
 /datum/reagent/drink/cold/dr_gibb
 	name = "Dr. Gibb"
@@ -389,7 +389,7 @@ Juice
 	description = "A delicious blend of 42 different flavours!"
 	color = "#102000" // rgb: 16, 32, 0
 	adj_drowsy = -6
-	flavor = "fizzy, spicy, sweet, dark, and complex"
+	flavor = "spicy sweet dark complex taste"
 
 /datum/reagent/drink/cold/space_up
 	name = "Space-Up"
@@ -427,7 +427,7 @@ Juice
 	adj_temp = 1
 	target_temp = T90C
 	chemclass = CHEM_CLASS_UNCOMMON
-	flavor = "strong, roasted, aromatic, earthy bitterness"
+	flavor = "strong roasted aromatic earthy bitterness"
 
 /datum/reagent/drink/coffee/on_mob_life(mob/living/M)
 	. = ..()
@@ -459,7 +459,7 @@ Juice
 	color = "#102838" // rgb: 16, 40, 56
 	adj_temp = 0
 	chemclass = CHEM_CLASS_NONE
-	flavor = "strong, cool, refreshing, roasted, aromatic, earthy bitterness"
+	flavor = "strong cool refreshing roasted aromatic earthy bitterness"
 
 /datum/reagent/drink/coffee/soy_latte
 	name = "Soy Latte"
@@ -470,7 +470,7 @@ Juice
 	adj_temp = 1
 	target_temp = T90C
 	chemclass = CHEM_CLASS_NONE
-	flavor = "mild, roasted, aromatic, earthy bitterness, with a disappointing beany aftertaste"
+	flavor = "mild roasted aromatic earthy bitterness, with a disappointing beany aftertaste"
 
 /datum/reagent/drink/coffee/soy_latte/on_mob_life(mob/living/M)
 	. = ..()
@@ -488,7 +488,7 @@ Juice
 	adj_sleepy = 0
 	adj_temp = 1
 	target_temp = T90C
-	flavor = "mild, roasted, aromatic, earthy bitterness, with rich, warm cream"
+	flavor = "mild roasted aromatic earthy bitterness with rich warm cream"
 
 /datum/reagent/drink/coffee/cafe_latte/on_mob_life(mob/living/M)
 	. = ..()
@@ -509,7 +509,7 @@ Juice
 	adj_temp = 1
 	target_temp = T90C
 	chemclass = CHEM_CLASS_UNCOMMON
-	flavor = "bold, herbal astringency with a dark aromatic spice"
+	flavor = "bold astringency with a dark aromatic spicy taste"
 
 /datum/reagent/drink/tea/on_mob_life(mob/living/M)
 	. = ..()
@@ -524,7 +524,7 @@ Juice
 	description = "No relation to a certain rap artist/ actor."
 	color = "#104038" // rgb: 16, 64, 56
 	adj_temp = 0
-	flavor = "cool, refreshing, herbal astringency with a bold and dark aromatic spice"
+	flavor = "cool refreshing bold astringent dark aromatic taste"
 
 /datum/reagent/drink/tea_leaves
 	name = "Tea leaves"
@@ -536,7 +536,7 @@ Juice
 	adj_sleepy = -3
 	chemclass = CHEM_CLASS_NONE
 	flags = REAGENT_NO_GENERATION
-	flavor = "bold astringency with a natural and dark aromatic spice"
+	flavor = "bold astringency with a natural dark aromatic spicy taste"
 
 //OTHER//
 
@@ -544,7 +544,7 @@ Juice
 	name = "Nothing"
 	id = "nothing"
 	description = "Absolutely nothing."
-	flavor = "nothing. Even water has more flavor than this, somehow"
+	flavor = "something? Hmm. Maybe nothing. Can't quite get a grasp on it."
 
 /datum/reagent/machosauce
 	name = "Macho Sauce"
@@ -558,7 +558,7 @@ Juice
 	overdose = REAGENTS_OVERDOSE
 	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
 	properties = list(PROPERTY_HYPERTHERMIC = 8)
-	flavor = "unbearable spicy heat, giving way to acrid, metallic, and fruity"
+	flavor = "unbearable spicy heat, giving way to acrid metallic fruity"
 
 /datum/reagent/drink/cold/tonic
 	name = "Tonic Water"
@@ -568,7 +568,7 @@ Juice
 	adj_dizzy = -5
 	adj_drowsy = -3
 	adj_sleepy = -2
-	flavor = "cold and healthy, bitter and lightly sweet, hydrating crispness"
+	flavor = "cold healthy, bitter, lightly sweet, hydrating crispness"
 
 /datum/reagent/drink/cold/ice
 	name = "Ice"
@@ -584,21 +584,21 @@ Juice
 	id = "lemon_lime"
 	color = "#878F00" // rgb: 135, 40, 0
 	adj_temp = 0
-	flavor = "cool, refreshing, tangy lemon-lime citrus"
+	flavor = "cool refreshing tangy lemon-lime citrus"
 
 /datum/reagent/drink/cold/lemonade
 	name = "Lemonade"
 	description = "Oh the nostalgia..."
 	id = "lemonade"
 	color = COLOR_YELLOW
-	flavor = "classic sweet-tart citrus, distinctly lemony"
+	flavor = "classic sweet-tart citrus distinctly lemon"
 
 /datum/reagent/drink/chocolate
 	name = "Chocolate Syrup"
 	description = "Nectar of the gods."
 	id = "chocolatesyrup"
 	color = "#7B3F00" // rgb: 123, 163, 0
-	flavor = "sweet and dark, rich-bodied choco"
+	flavor = "sweet and dark, rich-bodied chocolate"
 
 //*****************************************************************************************************/
 //***************************************Remove When Safe**********************************************/ adding more code to these :tf:
@@ -638,7 +638,7 @@ Juice
 	description = "Whoah, this stuff looks volatile!"
 	reagent_state = LIQUID
 	color = "#664300" // rgb: 102, 67, 0
-	flavor = "many fruity and sweet flavors of enchanting places, baffling description"
+	flavor = "many fruity sweet flavors of enchanting places, baffling description"
 
 /datum/reagent/gargle_blaster/on_mob_life(mob/living/M)
 	. = ..()
@@ -665,7 +665,7 @@ Juice
 	description = "A strong neurotoxin that puts the subject into a death-like state."
 	reagent_state = LIQUID
 	color = "#2E2E61" // rgb: 46, 46, 97
-	flavor = "a strong chemical taste pressing up against your consciousness"
+	flavor = "a strong chemical taste, pressing up against your consciousness"
 
 /datum/reagent/neurotoxin/on_mob_life(mob/living/carbon/M)
 	. = ..()
@@ -693,7 +693,7 @@ Juice
 	description = "You just don't get it maaaan."
 	reagent_state = LIQUID
 	color = "#664300" // rgb: 102, 67, 0
-	flavor = "herbal, grassy flavor that has a warm hazy impression that's hard to pin down"
+	flavor = "herbal grassy taste, that has a warm hazy impression thats hard to pin down"
 
 /datum/reagent/hippies_delight/on_mob_life(mob/living/M)
 	. = ..()
@@ -743,7 +743,7 @@ Juice
 	description = "The secret of the sanctuary of the Librarian..."
 	id = "rewriter"
 	color = "#485000" // rgb:72, 080, 0
-	flavor = "a calming warm taste that reminds you of reading old books in a sunbeam"
+	flavor = "calming warm taste, reminds you of old books in a sunbeam"
 
 /datum/reagent/drink/cold/rewriter/on_mob_life(mob/living/M)
 	. = ..()
@@ -761,7 +761,7 @@ Juice
 	properties = list(PROPERTY_NEOGENETIC = 0.5, PROPERTY_ANTICORROSIVE = 0.5, PROPERTY_ANTITOXIC = 0.5, PROPERTY_OXYGENATING = 0.5, PROPERTY_ANTISPASMODIC = 1)
 	adj_dizzy = -3
 	chemclass = CHEM_CLASS_RARE
-	flavor = "healthy, refreshing, and slightly sweet warmness that leaves your sinuses ringing"
+	flavor = "healthy refreshing slightly sweet warmness, that leaves your sinuses ringing"
 
 /datum/reagent/drink/cold/kiraspecial
 	name = "Kira Special"
@@ -789,7 +789,7 @@ Juice
 	chemclass = CHEM_CLASS_RARE
 	adj_temp = 1
 	target_temp = T90C
-	flavor = "warm, rich, creamy chocolate that makes you wish for a cozy fire and a snowstorm outside"
+	flavor = "warm rich creamy chocolate, that makes you wish for a cozy fire and a snowstorm outside"
 
 /datum/reagent/drink/bugjuice
 	name = "Bug Juice"
@@ -799,4 +799,4 @@ Juice
 	color = "#2ca314" // rgb: 48, 32, 0
 	chemclass = CHEM_CLASS_RARE
 	flags = REAGENT_NO_GENERATION
-	flavor = "horrible and unavoidable metallic, earthy, nutty, savory, and astringent flavors crawling all over your tongue and throat"
+	flavor = "horrible unavoidable metallic astringent taste, crawling all over your tongue and throat"

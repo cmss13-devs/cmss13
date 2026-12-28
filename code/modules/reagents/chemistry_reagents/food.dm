@@ -251,7 +251,7 @@
 	color = "#9dc0d8"
 	chemclass = CHEM_CLASS_RARE
 	properties = list(PROPERTY_HYPOTHERMIC = 6)
-	flavor = "bitter biting cold that makes your brain hurt"
+	flavor = "bitter biting cold"
 
 // HYDRO HARD TIER CHEMS
 

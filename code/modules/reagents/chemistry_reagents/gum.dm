@@ -10,14 +10,14 @@
 	description = "Invented at the dawn of the 20th century, this assortment of natural and artificial fruit flavorings has become synonymous with gum."
 	id = "gum"
 	color = "#e58a9a"
-	flavor = "the classic, very sweet, aromatic, artificial fruit mix of generic gum"
+	flavor = "the classic very sweet aromal artificial fruit mix of generic gum"
 
 /datum/reagent/gum/jucyfruit
 	name = "jucyfruit flavoring"
-	description = "A mix of artificial flavorings creating a bright, warm, and tropical impression of ripe fruit, extremely pungent."
+	description = "A mix of artificial flavorings creating a bright warm tropical impression of ripe fruit, extremely pungent."
 	id = "jucyfruit"
 	color = "#ffe600"
-	flavor = "pungent, sunny-sweet, tropical, artificial fruit"
+	flavor = "pungent sunny-sweet tropical artificial fruit"
 
 /datum/reagent/gum/strawberry
 	name = "strawberry flavoring"
@@ -35,17 +35,17 @@
 
 /datum/reagent/gum/spearmint
 	name = "spearmint extract"
-	description = "A herbal and muted mint flavoring extract from the species Mentha spicata."
+	description = "A herbal muted mint flavoring, extracted from the species Mentha spicata."
 	id = "spearmint"
 	color = "#155022"
-	flavor = "sweet, cool, herbal green mint"
+	flavor = "sweet cool herby green mint"
 
 /datum/reagent/gum/peppermint
 	name = "peppermint extract"
-	description = "A sharp and biting mint flavoring extract from the hybrid species Mentha piperita."
+	description = "A sharp and biting mint flavoring, extracted from the hybrid species Mentha piperita."
 	id = "peppermint"
 	color = "#dd3434"
-	flavor = "sharp, intense frosty peppermint"
+	flavor = "sharp intense frosty peppermint"
 
 /datum/reagent/gum/cinnamon
 	name = "Cinnamon"
@@ -56,10 +56,10 @@
 
 /datum/reagent/gum/citrus
 	name = "citrus"
-	description = "A manufactured collection of mixed citrus flavorings, tangy and sweet in flavor."
+	description = "A manufactured collection of mixed citrus flavorings, tangy-sweet."
 	id = "citrus"
 	color = "#eeb232"
-	flavor = "mouthwatering, tangy, sweet citrus, prevailingly orange"
+	flavor = "mouthwatering tangy sweet citrus prevailingly orange"
 
 /datum/reagent/gum/freedom
 	name = "freedom flavoring"
@@ -70,7 +70,7 @@
 
 /datum/reagent/gum/toothpaste
 	name = "Toothpaste"
-	description = "A semi-abrasive viscous compound manufactured for daily use cleaning teeth, flavored with mouthwatering, pungent mint."
+	description = "A semi-abrasive viscous compound manufactured for daily use cleaning teeth, flavored with mouthwatering pungent mint."
 	id = "toothpaste"
 	color = "#c8eaf0"
 	flavor = "minty fresh toothpaste"

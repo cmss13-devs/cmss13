@@ -576,7 +576,7 @@ Juice
 	description = "Frozen water, your dentist wouldn't like you chewing this."
 	reagent_state = SOLID
 	color = "#619494" // rgb: 97, 148, 148
-	flavor = "refreshingly crisp cold"
+	flavor = "refreshingly crisp coldness"
 
 /datum/reagent/drink/cold/lemon_lime
 	name = "Lemon Lime"

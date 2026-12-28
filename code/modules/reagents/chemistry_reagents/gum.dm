@@ -17,7 +17,7 @@
 	description = "A mix of artificial flavorings creating a bright, warm, and tropical impression of ripe fruit, extremely pungent."
 	id = "jucyfruit"
 	color = "#ffe600"
-	flavor = "pungent, sunny-sweet, tropical, artificial fruit flavor"
+	flavor = "pungent, sunny-sweet, tropical, artificial fruit"
 
 /datum/reagent/gum/strawberry
 	name = "strawberry flavoring"

@@ -1102,9 +1102,10 @@ CLIENT_VERB(action_hide_menu)
 #endif
 
 /client/proc/set_eye(new_eye)
-	SEND_SIGNAL(src, COMSIG_CLIENT_EYE_CHANGED, new_eye)
-
+	if(eye == new_eye)
+		return
 	eye = new_eye
+	SEND_SIGNAL(src, COMSIG_CLIENT_EYE_CHANGED, new_eye)
 
 /client/proc/get_eye() as /atom
 	RETURN_TYPE(/atom)

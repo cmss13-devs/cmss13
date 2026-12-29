@@ -71,7 +71,7 @@
 	if(strain_icon_state && strain_is_overlay)
 		strain_overlay = new(null, src)
 		strain_overlay.icon = strain_icon_path
-		strain_overlay.icon_state = "[strain_icon_state] Walking"
+		strain_overlay.icon_state = "[strain_icon_state] Running"
 		vis_contents += strain_overlay
 	find_random_target()
 	ForceMoveToTarget()

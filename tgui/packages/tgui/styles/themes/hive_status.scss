@@ -150,4 +150,76 @@
   .xeno_list .Table__row .Table__cell {
     vertical-align: middle;
   }
+
+  .Tunnel__map {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #101116;
+    border: 1px solid colors.$primary;
+  }
+
+  .Tunnel__target {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 21px;
+    image-rendering: pixelated;
+    outline: 2px solid white;
+    box-shadow: 0 0 0 4px #25172f;
+  }
+
+  .Tunnel__list {
+    .Section__title {
+      border-color: colors.$primary;
+    }
+
+    .Section__rest > .Section__content {
+      overflow-y: auto;
+    }
+  }
+
+  .Tunnel__exits {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+
+  .Tunnel__exit {
+    width: calc(50% - 0.25rem);
+    margin: 0 0 0.5rem;
+    padding: 0.5rem 0.75rem;
+    background-color: #1d2128;
+    border-left: 3px solid colors.$primary;
+
+    &:hover {
+      background-color: #382e40;
+    }
+
+    &.Button--selected {
+      background-color: colors.$primary;
+      border-color: #dfb5ee;
+      color: white;
+    }
+  }
+
+  .Tunnel__blip {
+    width: 14px;
+    vertical-align: middle;
+    image-rendering: pixelated;
+  }
+
+  .Tunnel__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .Tunnel__travel {
+    background-color: #1d2128;
+    padding: 0.5rem 0.75rem;
+    border-top: 2px solid colors.$primary;
+  }
 }

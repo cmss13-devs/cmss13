@@ -4,6 +4,8 @@
 #define COMSIG_XENO_OVERWATCH_XENO "xeno_overwatch_xeno"
 #define COMSIG_XENO_STOP_OVERWATCH "xeno_stop_overwatch"
 #define COMSIG_XENO_STOP_OVERWATCH_XENO "xeno_stop_overwatch_xeno"
+/// From /mob/hologram/queen/proc/set_watch_target when the Eye starts or stops following a target.
+#define COMSIG_QUEEN_EYE_TARGET_CHANGED "queen_eye_target_changed"
 
 #define COMSIG_XENO_PRE_HEAL "xeno_pre_heal"
 	#define COMPONENT_CANCEL_XENO_HEAL (1<<0)

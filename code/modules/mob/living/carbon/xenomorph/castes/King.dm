@@ -38,7 +38,8 @@
 	tackle_min = 6
 	tackle_max = 10
 
-	minimap_icon = "xenoqueen"
+	minimap_icon = "xenoking"
+	minimap_background = "xeno_ruler"
 	organ_type = /obj/item/organ/xeno/king
 
 /mob/living/carbon/xenomorph/king

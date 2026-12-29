@@ -535,6 +535,7 @@
 		. += SPAN_NOTICE("We sense that this resin wall will collapse if the weeds it is merged with disappear.")
 
 /turf/closed/wall/resin/weedbound/thick
+	hive_map_color = MINIMAP_AREA_THICK_RESIN_WALL
 	name = "thick weedbound resin wall"
 	desc = "An oddly solidified thick resin wall with a layered pattern that reminds you of flower buds."
 	icon_state = "thickweedboundresin"
@@ -621,6 +622,7 @@
 		. += SPAN_NOTICE("We sense that this resin door will collapse if the weeds it is merged with disappear.")
 
 /obj/structure/mineral_door/resin/weedbound/thick
+	hive_map_color = MINIMAP_AREA_THICK_RESIN_DOOR
 	name = "thick weedbound resin door"
 	desc = "A weird thick resin door that solidified strangely, forming a petal-like pattern."
 	icon_state = "thick weedbound resin"

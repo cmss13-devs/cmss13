@@ -407,10 +407,11 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 	return
 
 /mob/hologram/queen/remove_from_all_mob_huds()
-	for(var/datum/mob_hud/hud in GLOB.huds)
-		if(istype(hud, /datum/mob_hud/xeno))
-			continue
-		hud.remove_from_hud(src)
+	for(var/datum/mob_hud/xeno/hud in GLOB.huds)
+		if(src in hud.hudmobs)
+			hud.remove_from_hud(src)
+		if(src in hud.hudusers)
+			hud.remove_hud_from(src, src)
 
 /mob/living/carbon/human/remove_from_all_mob_huds()
 	for(var/datum/mob_hud/hud in GLOB.huds)

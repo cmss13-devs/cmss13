@@ -180,6 +180,10 @@
 		update_fire_support_warnings()
 
 /atom/movable/screen/minimap/proc/track_personal_markers(client/viewer)
+	if(live && (hive_flag || is_observer_minimap))
+		LAZYOR(terrain_viewers, viewer)
+		var/datum/minimap_updater/updater = SSminimaps.updaters_by_datum[src]
+		updater?.apply_live_blips(src)
 	if((minimap_flags & MINIMAP_FLAG_USCM) && ishuman(viewer.mob))
 		LAZYINITLIST(personal_marker_layers)
 		personal_marker_layers |= viewer
@@ -189,6 +193,7 @@
 	release_personal_markers(viewer)
 
 /atom/movable/screen/minimap/proc/release_personal_markers(client/viewer)
+	LAZYREMOVE(terrain_viewers, viewer)
 	var/atom/movable/screen/personal_tacmap_markers/markers = personal_marker_layers?[viewer]
 	if(markers)
 		viewer?.remove_from_screen(markers)
@@ -241,14 +246,18 @@
 			points["LASER [signal.target_id]"] = signal.get_minimap_blip(display)
 	return points
 
-/// Capture current faction blips even when the displayed map has not processed its first tick.
+/// Export the same frozen markers as the static map. Drawings are exported separately.
 /atom/movable/screen/minimap/proc/publication_icon(client/publisher)
 	var/image/snapshot = image(icon)
 	snapshot.appearance = appearance
 	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[target]"]
-	var/list/public_overlays = list()
+	var/list/frozen = SSminimaps.frozen_overlay_states["[target]-[minimap_flags]"]
+	var/list/public_overlays = frozen ? frozen.Copy() : display.hive_overlays(minimap_flags, TRUE).Copy()
 	for(var/flag in bitfield2list(minimap_flags))
-		public_overlays |= display.images_raw["[flag]"]
+		if(!frozen)
+			public_overlays |= display.images_raw["[flag]"]
+		else
+			public_overlays -= SSminimaps.transmitted_drawings["[target]-[flag]"]
 		public_overlays |= display.images_raw["[flag]label"]
 	snapshot.overlays = public_overlays
 	var/icon/terrain = getFlatIcon(snapshot)
@@ -257,8 +266,7 @@
 		public_map.icon = terrain
 		public_map.plane = plane
 		public_map.filters = filters.Copy()
-		var/list/transmitted = SSminimaps.frozen_overlay_states["[target]-[minimap_flags]"]
-		for(var/image/marker as anything in public_overlays + (transmitted || list()))
+		for(var/image/marker as anything in public_overlays)
 			if(marker.maptext)
 				public_map.overlays |= marker
 		var/rendered = publisher.RenderIcon(public_map)

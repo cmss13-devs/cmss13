@@ -116,9 +116,7 @@
 		for(var/atom/movable/screen/button as anything in user_objects["close_button"])
 			qdel(button)
 
-		// Remove ceiling protection toggle action when CIC tactical map closes
-		var/datum/action/minimap_ceiling/ceiling_action = user_objects["ceiling_action"]
-		ceiling_action?.hide_from(user)
+		user.set_minimap_overlay_actions(FALSE)
 
 		// Clean up drawing tool references and mark CIC minimap inactive
 		user_map?.active_draw_tool = null
@@ -128,7 +126,7 @@
 	user.client.active_draw_tool = null
 	winset(user, "drawingtools", "reset=true")
 	user.client.using_main_tacmap = FALSE
-	UnregisterSignal(user.client, COMSIG_CLIENT_CEILING_PREF_CHANGED)
+	UnregisterSignal(user.client, COMSIG_CLIENT_MINIMAP_OVERLAY_CHANGED)
 	UnregisterSignal(user, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING))
 
 /datum/component/tacmap/proc/show_tacmap(mob/user)
@@ -138,10 +136,10 @@
 
 	// Get ceiling respective minimap
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
-	var/atom/movable/screen/minimap/user_map = SSminimaps.fetch_minimap_object(targetted_zlevel, minimap_flag, live=TRUE, popup=FALSE, drawing=drawing, ceiling=ceiling, coordinate_console=get_coordinate_console(), cic_drawings_visible=drawing)
+	var/atom/movable/screen/minimap/user_map = SSminimaps.fetch_viewer_minimap(user.client, targetted_zlevel, minimap_flag, TRUE, drawing, get_coordinate_console(), drawing)
 	if(!user_map)
 		return FALSE
-	RegisterSignal(user.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
+	RegisterSignal(user.client, COMSIG_CLIENT_MINIMAP_OVERLAY_CHANGED, PROC_REF(on_overlay_change))
 	var/atom/movable/screen/exit_map/user_close_button = new(null, src)
 
 	// Apply drawing overlays to minimap
@@ -156,25 +154,13 @@
 	user.client.add_to_screen(user_close_button)
 	user_map.show_to(user.client)
 
-	// Give ceiling protection toggle action when CIC tactical map opens
-	var/datum/action/minimap_ceiling/ceiling_action = locate() in user.actions
-	if(ceiling_action)
-		ceiling_action.unhide_from(user)
-		// Position the ceiling action right after the minimap action button incase buttons are moved due to a strain or something
-		user.actions.Remove(ceiling_action)
-		var/datum/action/minimap/minimap_action = locate() in user.actions
-		var/minimap_index = user.actions.Find(minimap_action)
-		if(minimap_index)
-			user.actions.Insert(minimap_index + 1, ceiling_action)
-		else
-			user.actions.Add(ceiling_action)
-		user.update_action_buttons()
+	user.set_minimap_overlay_actions(TRUE)
 
 	// Set up map_holder for tgui_interact
 	user.client.clear_map(map_holder?.map?.assigned_map)
-	if(map_holder?.map?.target != targetted_zlevel)
+	if(map_holder?.map?.target != targetted_zlevel || map_holder.map.hide_resin != user_map.hide_resin)
 		QDEL_NULL(map_holder)
-		map_holder = new(null, targetted_zlevel, minimap_flag, drawing=drawing, coordinate_console=get_coordinate_console())
+		map_holder = new(null, targetted_zlevel, minimap_flag, drawing=drawing, coordinate_console=get_coordinate_console(), hide_resin=user_map.hide_resin)
 		map_holder.map.update_drawing_overlay(show_cic_drawings = FALSE)
 	QDEL_NULL(ceiling_layer)
 	var/matrix/transform = matrix()
@@ -190,15 +176,14 @@
 		"map" = user_map,
 		"close_button" = user_close_button,
 		"drawing_tools" = user_drawing_tools,
-		"ceiling_action" = ceiling_action,
 		)
 
 	RegisterSignal(user, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	user.client.using_main_tacmap = TRUE
 	return TRUE
 
-/// SIGNAL_HANDLER for COMSIG_CLIENT_CEILING_PREF_CHANGED
-/datum/component/tacmap/proc/on_ceiling_change(client/target, ceiling_setting)
+/// SIGNAL_HANDLER for COMSIG_CLIENT_MINIMAP_OVERLAY_CHANGED
+/datum/component/tacmap/proc/on_overlay_change(client/target)
 	SIGNAL_HANDLER
 	INVOKE_ASYNC(src, PROC_REF(reset))
 
@@ -266,9 +251,9 @@ GLOBAL_LIST_INIT(tacmap_holders, list())
 	var/atom/movable/screen/minimap/map
 	var/owns_map = FALSE
 
-/datum/tacmap_holder/New(loc, zlevel, flags, popup=TRUE, drawing, client/for_client, uncached=FALSE, obj/structure/machinery/computer/overwatch/coordinate_console)
+/datum/tacmap_holder/New(loc, zlevel, flags, popup=TRUE, drawing, client/for_client, uncached=FALSE, obj/structure/machinery/computer/overwatch/coordinate_console, hide_resin=FALSE)
 	map_ref = "tacmap_[REF(src)]_map"
-	map = SSminimaps.fetch_minimap_object(zlevel, flags, live=TRUE, popup=popup, drawing=drawing, for_client=for_client, uncached=uncached, coordinate_console=coordinate_console)
+	map = SSminimaps.fetch_minimap_object(zlevel, flags, live=TRUE, popup=popup, drawing=drawing, for_client=for_client, uncached=uncached, coordinate_console=coordinate_console, hide_resin=hide_resin)
 	owns_map = !!for_client || uncached
 
 	if(!map)

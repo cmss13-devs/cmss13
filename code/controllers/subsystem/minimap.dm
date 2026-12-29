@@ -54,8 +54,6 @@ SUBSYSTEM_DEF(minimaps)
 	var/list/hashed_minimaps = list()
 	///list of individual client minimap copies for tracking and updates
 	var/list/atom/movable/screen/minimap/client_minimap_copies = list()
-	///list of minimap copies for ceiling
-	var/list/atom/movable/screen/minimap/ceiling_minimap_copies = list()
 	///assoc list storing frozen overlay states when updates are sent
 	var/list/frozen_overlay_states = list()
 	///firesupport area coverage, not included in frozen marker lists
@@ -91,6 +89,7 @@ SUBSYSTEM_DEF(minimaps)
 	var/static/list/shared_comms_cache
 	var/depthcount = 0
 	if(!resumed || !shared_comms_cache)
+		iteration = 0
 		shared_comms_cache = list()
 	for(var/datum/minimap_updater/updater as anything in update_targets_unsorted)
 		if(depthcount < iteration) //under high load update in chunks
@@ -106,9 +105,11 @@ SUBSYSTEM_DEF(minimaps)
 			update_targets_unsorted -= updater
 			continue
 
-		updater.apply_live_blips(target)
-		if(target.should_refresh_transient_markers())
-			target.update_fire_support_warnings(shared_comms_cache)
+		// Idle observer maps still occupy a position when the subsystem resumes.
+		if(!target.is_observer_minimap || length(target.terrain_viewers))
+			updater.apply_live_blips(target)
+			if(target.should_refresh_transient_markers())
+				target.update_fire_support_warnings(shared_comms_cache)
 		depthcount++
 		iteration++
 		if(MC_TICK_CHECK)
@@ -141,6 +142,8 @@ SUBSYSTEM_DEF(minimaps)
 			if(istype(location, /turf/open/space))
 				continue
 			var/area/turfloc = location.loc
+			if(location.weeds || istype(location, /turf/closed/wall/resin) || (locate(/obj/structure/mineral_door/resin) in location) || (locate(/obj/structure/alien/movable_wall) in location))
+				hud_data.pending_resin[location] = TRUE
 			var/base_color = location.minimap_color
 			var/ceiling_color
 			if(turfloc.ceiling >= CEILING_PROTECTION_TIER_4)
@@ -278,117 +281,111 @@ SUBSYSTEM_DEF(minimaps)
 /// Draw ordinary markers both on first display and when their positions change.
 /datum/minimap_updater/proc/apply_live_blips(atom/movable/screen/minimap/map)
 	var/list/visible = list()
+	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[map.target]"]
+	if(map.get_viewing_hive())
+		if(!map.hide_resin)
+			visible += display.hive_overlays(map.hive_flag)
+		visible += display.queen_eye_blips(map.hive_flag, map.target, watchable = TRUE)
+		// Live maps keep tracking contacts after dismount. Reveal maps already include human markers.
+		if(!(map.minimap_flags & MINIMAP_FLAG_USCM))
+			visible += display.marine_sightings(map.hive_flag, map.target)
 	if(map.is_observer_minimap)
+		if(!map.hide_resin)
+			visible += display.observer_resin_overlays()
+		visible += display.queen_eye_blips(map.minimap_flags, map.target)
 		for(var/image/blip as anything in raw_blips)
 			if(!blip.maptext)
 				visible += blip
 	else
 		visible += raw_blips
 	visible += map.current_drawing_overlays
-	map.overlays = visible
+	map.set_visible_blips(visible)
 
-/// Applies existing drawings to live minimaps after a Live Update is sent
-/datum/controller/subsystem/minimaps/proc/apply_drawings_to_live_minimaps(minimap_flag)
-	// First, copy CIC drawings to transmitted storage for this update
-	for(var/cic_hash in cic_drawings)
-		var/image/cic_drawing = cic_drawings[cic_hash]
-		if(cic_drawing)
-			var/icon/transmitted_icon = cic_drawing.icon
-			if(!cic_drawing.maptext)
-				transmitted_icon = get_drawing_snapshot(cic_drawing)
-			var/image/transmitted_copy = new(transmitted_icon, cic_drawing.icon_state, cic_drawing.layer, cic_drawing.dir)
-			transmitted_copy.pixel_x = cic_drawing.pixel_x
-			transmitted_copy.pixel_y = cic_drawing.pixel_y
-			transmitted_copy.plane = TACMAP_PLANE
-			transmitted_copy.layer = -0.6
-			transmitted_copy.alpha = cic_drawing.alpha
-			transmitted_copy.color = cic_drawing.color
-			transmitted_copy.transform = cic_drawing.transform
-			transmitted_copy.appearance_flags = cic_drawing.appearance_flags
-			transmitted_copy.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-			// Copy maptext properties for labels
-			transmitted_copy.maptext = cic_drawing.maptext
-			transmitted_copy.maptext_x = cic_drawing.maptext_x
-			transmitted_copy.maptext_y = cic_drawing.maptext_y
-			transmitted_copy.maptext_width = cic_drawing.maptext_width
-			transmitted_drawings[cic_hash] = transmitted_copy
-			// Update legacy storage
-			drawn_images[cic_hash] = transmitted_copy
+/// A map's canvas and labels share the same level and exact faction flag.
+/datum/controller/subsystem/minimaps/proc/is_map_annotation(key, hash)
+	return key == hash || string_starts_with(key, "[hash]label-")
 
-	// Now capture frozen state for latejoiners after drawings are transmitted
+/// Publish just this map's annotations, leaving other factions' snapshots intact.
+/datum/controller/subsystem/minimaps/proc/publish_map_annotations(hash, list/frozen)
+	clear_map_annotations(transmitted_drawings, hash)
+	clear_map_annotations(drawn_images, hash)
+	for(var/key in cic_drawings)
+		if(!is_map_annotation(key, hash))
+			continue
+		var/image/cic_drawing = cic_drawings[key]
+		if(!cic_drawing)
+			continue
+		var/icon/transmitted_icon = cic_drawing.icon
+		if(!cic_drawing.maptext)
+			transmitted_icon = get_drawing_snapshot(cic_drawing)
+		var/image/transmitted_copy = new(transmitted_icon, cic_drawing.icon_state, cic_drawing.layer, cic_drawing.dir)
+		transmitted_copy.pixel_x = cic_drawing.pixel_x
+		transmitted_copy.pixel_y = cic_drawing.pixel_y
+		transmitted_copy.plane = TACMAP_PLANE
+		transmitted_copy.layer = -0.6
+		transmitted_copy.alpha = cic_drawing.alpha
+		transmitted_copy.color = cic_drawing.color
+		transmitted_copy.transform = cic_drawing.transform
+		transmitted_copy.appearance_flags = cic_drawing.appearance_flags
+		transmitted_copy.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+		// Copy maptext properties for labels
+		transmitted_copy.maptext = cic_drawing.maptext
+		transmitted_copy.maptext_x = cic_drawing.maptext_x
+		transmitted_copy.maptext_y = cic_drawing.maptext_y
+		transmitted_copy.maptext_width = cic_drawing.maptext_width
+		transmitted_drawings[key] = transmitted_copy
+		// Update legacy storage
+		drawn_images[key] = transmitted_copy
+		frozen += transmitted_copy
+
+/datum/controller/subsystem/minimaps/proc/apply_drawings_to_live_minimaps(minimap_flag, share_sightings = FALSE)
+	var/hive_flag = get_minimap_hive_flag(minimap_flag)
 	for(var/z_level in minimaps_by_z)
-		var/list/frozen_overlays = list()
+		var/datum/hud_displays/display = minimaps_by_z[z_level]
+		var/list/frozen_overlays = display.hive_overlays(minimap_flag, TRUE).Copy()
+		if(hive_flag && display.hud_image)
+			frozen_overlays += display.queen_eye_blips(hive_flag, text2num(z_level))
 		for(var/flag in bitfield2list(minimap_flag))
-			// Capture ALL current blips from images_raw at this exact moment
-			for(var/image/live_blip in minimaps_by_z[z_level].images_raw["[flag]"])
-				var/image/frozen_blip = new(live_blip.icon, live_blip.icon_state, live_blip.layer, live_blip.dir)
-				frozen_blip.pixel_x = live_blip.pixel_x
-				frozen_blip.pixel_y = live_blip.pixel_y
-				frozen_blip.plane = live_blip.plane
-				frozen_blip.alpha = live_blip.alpha
-				frozen_blip.color = live_blip.color
-				frozen_blip.transform = live_blip.transform
-				frozen_blip.appearance_flags = live_blip.appearance_flags
-				frozen_blip.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-				frozen_blip.overlays = live_blip.overlays.Copy()
-				frozen_overlays += frozen_blip
+			var/list/blips = display.images_raw["[flag]"]
+			if(share_sightings && flag == hive_flag && display.hud_image)
+				blips = blips + display.marine_sightings(flag, text2num(z_level), TRUE)
+			for(var/image/live_blip as anything in blips)
+				frozen_overlays += live_blip.minimap_snapshot()
 
-			// Add transmitted drawings for frozen states
-			if(transmitted_drawings["[z_level]-[flag]"])
-				frozen_overlays += transmitted_drawings["[z_level]-[flag]"]
-
-			// Add transmitted labels
-			for(var/key in transmitted_drawings)
-				if(findtext(key, "[z_level]-[flag]label-"))
-					frozen_overlays += transmitted_drawings[key]
+			publish_map_annotations("[z_level]-[flag]", frozen_overlays)
 
 		frozen_overlay_states["[z_level]-[minimap_flag]"] = frozen_overlays
 
-	// Update existing late joiner & ceiling minimaps with the new frozen state
-	for(var/atom/movable/screen/minimap/client_map in client_minimap_copies + ceiling_minimap_copies)
-		if(client_map.live || !(client_map.minimap_flags & minimap_flag))
+	refresh_published_maps(minimap_flag)
+
+/// Copy the displayed appearance without retaining live Overwatch targets.
+/image/proc/minimap_snapshot(image/snapshot) as /image
+	if(!snapshot)
+		snapshot = new
+	snapshot.appearance = appearance
+	snapshot.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	return snapshot
+
+/// Frozen overlays already contain the published drawing and labels.
+/datum/controller/subsystem/minimaps/proc/apply_published_map(atom/movable/screen/minimap/map)
+	var/list/frozen = frozen_overlay_states["[map.target]-[map.minimap_flags]"]
+	if(isnull(frozen))
+		map.update_drawing_overlay(show_cic_drawings = FALSE)
+		return
+	map.clear_drawing_overlays()
+	map.set_visible_blips(frozen)
+
+/datum/controller/subsystem/minimaps/proc/refresh_published_maps(minimap_flag)
+	for(var/atom/movable/screen/minimap/client_map as anything in client_minimap_copies)
+		if(client_map.live || !client_map.drawing || !(client_map.minimap_flags & minimap_flag))
 			continue
-		var/frozen_key = "[client_map.target]-[client_map.minimap_flags]"
-		if(frozen_overlay_states[frozen_key] && client_map.drawing)
-			// Apply new frozen state to existing late joiner minimaps
-			var/list/safe_overlays = list()
-			for(var/image/overlay in frozen_overlay_states[frozen_key])
-				safe_overlays += overlay
-			client_map.overlays = safe_overlays
+		apply_published_map(client_map)
 
 	// Now apply transmitted drawings to live minimaps only
-	for(var/datum/minimap_updater/updater in update_targets_unsorted)
+	for(var/datum/minimap_updater/updater as anything in update_targets_unsorted)
 		var/atom/movable/screen/minimap/target = updater.minimap
 		if(istype(target) && target.live && target.minimap_flags & minimap_flag)
 			target.update_drawing_overlay(show_cic_drawings = FALSE)
-
-	// Also update non-live client & ceiling minimap copies that match this minimap flag
-	for(var/atom/movable/screen/minimap/client_map in client_minimap_copies + ceiling_minimap_copies)
-		if(!client_map.live && (client_map.minimap_flags & minimap_flag) && client_map.drawing)
-			client_map.update_drawing_overlay(show_cic_drawings = FALSE)
-
-/// Refreshes all non-live minimaps with current data
-/datum/controller/subsystem/minimaps/proc/refresh_static_minimaps(minimap_flag)
-	// Store frozen overlay state for latejoiners before updating existing minimaps
-	for(var/z_level in minimaps_by_z)
-		var/list/frozen_overlays = list()
-		for(var/flag in bitfield2list(minimap_flag))
-			frozen_overlays |= minimaps_by_z[z_level].images_raw["[flag]"]
-			if(drawn_images["[z_level]-[flag]"])
-				frozen_overlays |= drawn_images["[z_level]-[flag]"]
-			frozen_overlays |= minimaps_by_z[z_level].images_raw["[flag]label"]
-			if(drawn_images["[z_level]-[flag]label"])
-				frozen_overlays |= drawn_images["[z_level]-[flag]label"]
-		frozen_overlay_states["[z_level]-[minimap_flag]"] = frozen_overlays
-
-	// Update individual client & ceiling copies with overlay system
-	for(var/atom/movable/screen/minimap/client_map in client_minimap_copies + ceiling_minimap_copies)
-		if(client_map.live || !(client_map.minimap_flags & minimap_flag))
-			continue
-
-		// Update drawing overlays for non-live maps
-		if(client_map.drawing)
-			client_map.update_drawing_overlay(show_cic_drawings = FALSE)
 
 /// Refreshes CIC drawing overlays for real time updates
 /datum/controller/subsystem/minimaps/proc/refresh_cic_drawing_overlays(zlevel, minimap_flag)
@@ -419,6 +416,275 @@ SUBSYSTEM_DEF(minimaps)
 		LAZYREMOVE(update_targets[key], holder)
 	update_targets_unsorted -= holder
 
+/// Changes before map generation are picked up by the initial terrain scan.
+/datum/controller/subsystem/minimaps/proc/queue_resin_update(turf/location)
+	if(!isturf(location))
+		return
+	var/datum/hud_displays/display = minimaps_by_z["[location.z]"]
+	if(display?.hud_image)
+		display.pending_resin[location] = TRUE
+
+/// Both the native minimap and the Queen's popout can share cached live maps.
+/atom/movable/screen/minimap/proc/get_viewing_hive()
+	if(!live || !hive_flag)
+		return
+	for(var/client/viewer as anything in terrain_viewers)
+		var/mob/living/carbon/xenomorph/xeno = viewer?.mob
+		if(istype(xeno) && xeno.hive?.minimap_type == hive_flag && (src in viewer.screen))
+			return xeno.hive
+
+/// During overwatch the Eye is inside the watched xeno and moves with it.
+/datum/hud_displays/proc/queen_eye_blips(flags, level, watchable = FALSE) as /list
+	var/list/blips = list()
+	for(var/mob/hologram/queen/eye in GLOB.hologram_list)
+		if(!(flags & get_minimap_flag_for_faction(eye.hivenumber)))
+			continue
+		var/turf/location = get_turf(eye)
+		if(location?.z != level)
+			continue
+		var/static/image/eye_icon
+		if(!eye_icon)
+			eye_icon = image('icons/ui_icons/map_blips.dmi', icon_state = "queeneye")
+		var/image/hive_minimap_blip/background = new('icons/ui_icons/map_blips.dmi', null, "background_queeneye", ABOVE_FLOAT_LAYER)
+		if(watchable)
+			background.hive_target = WEAKREF(eye)
+		background.overlays += eye_icon
+		background.pixel_x = MINIMAP_PIXEL_FROM_WORLD(location.x) + x_offset
+		background.pixel_y = MINIMAP_PIXEL_FROM_WORLD(location.y) + y_offset
+		blips += background
+	return blips
+
+/// Share one visibility pass between all open maps for this hive and level.
+/datum/hud_displays/proc/marine_sightings(flag, level, force_refresh = FALSE) as /list
+	var/key = "[flag]"
+	if(!force_refresh && world.time < next_sighting_update[key])
+		return sightings[key]
+
+	var/list/contacts = list()
+	var/list/previous = contact_images[key]
+	var/list/current = list()
+	// The infecting hive senses its hosts even through cover, camouflage and containers.
+	for(var/mob/living/carbon/human/host as anything in GLOB.human_mob_list)
+		if(!(host.status_flags & XENO_HOST))
+			continue
+		var/turf/host_turf = get_turf(host)
+		if(host_turf?.z != level)
+			continue
+		for(var/obj/item/alien_embryo/embryo in host)
+			if(embryo.affected_mob != host || get_minimap_flag_for_faction(embryo.hivenumber) != flag)
+				continue
+			var/host_key = REF(host)
+			var/image/contact = human_contact(host_turf, previous?[host_key], TRUE)
+			current[host_key] = contact
+			contacts += contact
+			break
+
+	for(var/mob/living/carbon/xenomorph/spotter as anything in GLOB.living_xeno_list)
+		if(spotter.hive?.minimap_type != flag || spotter.stat != CONSCIOUS || spotter.blinded || spotter.eye_blind)
+			continue
+		var/client/viewer = spotter.client
+		var/atom/eye = viewer?.virtual_eye
+		if(eye?.z != level || (spotter.sight & BLIND) || HAS_TRAIT(spotter, TRAIT_HIVEMIND_INTERFERENCE) || HAS_TRAIT(spotter, TRAIT_ABILITY_BURROWED))
+			continue
+		var/list/dimensions = getviewsize(viewer.view)
+		var/center_x = eye.x + round(viewer.get_pixel_x() / world.icon_size, 1)
+		var/center_y = eye.y + round(viewer.get_pixel_y() / world.icon_size, 1)
+		var/left = center_x - floor(dimensions[1] * 0.5)
+		var/bottom = center_y - floor(dimensions[2] * 0.5)
+		var/list/candidates = SSmapgrids.get_movables_in_region(level, left, left + dimensions[1] - 1, bottom, bottom + dimensions[2] - 1)
+		collect_marine_contacts(spotter, level, candidates, contacts, current, previous)
+	contact_images[key] = current
+	sightings[key] = contacts
+	next_sighting_update[key] = world.time + MINIMAP_SIGHTING_INTERVAL
+	return contacts
+
+/// Predator/Scout cloaking grant the cloak trait. Sniper suits track camouflage separately.
+/mob/living/carbon/human/proc/is_cloaked_on_hive_map()
+	if(HAS_TRAIT(src, TRAIT_CLOAKED))
+		return TRUE
+	var/obj/item/clothing/suit/storage/marine/ghillie/ghillie = wear_suit
+	return istype(ghillie) && ghillie.camo_active
+
+/// Grid cells can span linked levels and include occupants of containers.
+/datum/hud_displays/proc/collect_marine_contacts(mob/living/carbon/xenomorph/spotter, level, list/candidates, list/contacts, list/current, list/previous)
+	var/list/visible
+	for(var/mob/living/carbon/human/marine in candidates)
+		if(marine.z != level || !isturf(marine.loc) || marine.faction != FACTION_MARINE || marine.stat == DEAD || !marine.alpha || marine.invisibility > spotter.see_invisible)
+			continue
+		var/marine_key = REF(marine)
+		if(current[marine_key])
+			continue
+		if(marine.is_cloaked_on_hive_map())
+			continue
+		if(!(spotter.sight & SEE_MOBS))
+			if(isnull(visible))
+				visible = view(spotter.client)
+			if(!(marine in visible))
+				continue
+		var/image/contact = human_contact(marine, previous?[marine_key])
+		current[marine_key] = contact
+		contacts += contact
+
+/datum/hud_displays/proc/human_contact(atom/target, image/contact, infected = FALSE) as /image
+	if(!contact)
+		contact = image('icons/ui_icons/map_blips.dmi', icon_state = "background")
+		contact.color = "#ff3838"
+	contact.pixel_x = MINIMAP_PIXEL_FROM_WORLD(target.x) + x_offset
+	contact.pixel_y = MINIMAP_PIXEL_FROM_WORLD(target.y) + y_offset
+	if(infected && !length(contact.overlays))
+		var/static/image/marker
+		if(!marker)
+			marker = image('icons/ui_icons/map_blips.dmi', icon_state = "infected")
+			marker.appearance_flags |= RESET_COLOR
+		contact.overlays += marker
+	else if(!infected && length(contact.overlays))
+		contact.overlays.Cut()
+	return contact
+
+/// Never grant private overlays to a multi hive map.
+/proc/get_minimap_hive_flag(flags)
+	var/hive_flag = flags & (MINIMAP_FLAG_ALL_XENOS | MINIMAP_FLAG_XENO_K_SERIES)
+	if(hive_flag & (hive_flag - 1))
+		return NONE
+	return hive_flag
+
+/// Observers share the existing terrain chunks without gaining hive specific markers or controls.
+/datum/hud_displays/proc/observer_resin_overlays() as /list
+	var/refresh = world.time >= next_observer_resin_refresh
+	if(refresh)
+		refresh_resin()
+		next_observer_resin_refresh = world.time + MINIMAP_RESIN_INTERVAL
+
+	var/list/visible = list()
+	for(var/key in hive_terrain)
+		var/datum/hive_minimap_terrain/terrain = hive_terrain[key]
+		if(refresh)
+			terrain.render(src)
+		visible += terrain.overlays
+	return visible
+
+/// Only visible maps and explicit publications request terrain. Keep queued changes while hidden.
+/datum/hud_displays/proc/hive_overlays(flag, publish = FALSE) as /list
+	flag = get_minimap_hive_flag(flag)
+	if(!flag)
+		return list()
+	var/key = "[flag]"
+	var/datum/hive_minimap_terrain/terrain = hive_terrain[key]
+	if(!terrain)
+		terrain = new
+		hive_terrain[key] = terrain
+	if(publish || world.time >= terrain.next_refresh)
+		refresh_resin()
+		terrain.render(src)
+		terrain.next_refresh = world.time + MINIMAP_RESIN_INTERVAL
+	return terrain.overlays
+
+/// Resolve the final occupant after turf replacements. Structures take priority over weeds.
+/datum/hud_displays/proc/refresh_resin()
+	if(!length(pending_resin))
+		return
+	for(var/turf/location as anything in pending_resin)
+		var/px = location.x * MINIMAP_SCALE + x_offset
+		var/py = location.y * MINIMAP_SCALE + y_offset
+		if(px < 1 || py < 1 || px > MINIMAP_PIXEL_SIZE || py > MINIMAP_PIXEL_SIZE)
+			continue
+		var/hive
+		var/tint
+		var/turf/closed/wall/resin/wall = location
+		var/obj/structure/mineral_door/resin/door = locate() in location
+		var/obj/structure/alien/movable_wall/moving_wall = locate() in location
+		if(istype(wall))
+			hive = wall.hivenumber
+			tint = wall.hive_map_color
+		else if(door)
+			hive = door.hivenumber
+			tint = door.hive_map_color
+		else if(moving_wall)
+			hive = moving_wall.hivenumber
+			tint = moving_wall.hive_map_color
+		else if(location.weeds)
+			hive = location.weeds.hivenumber
+			var/weed_color = location.weeds.weed_strength >= WEED_LEVEL_HIVE ? MINIMAP_AREA_HIVE_WEEDS : MINIMAP_AREA_WEEDS
+			tint = BlendRGB(hud_image.GetPixel(px, py), weed_color, 0.65)
+
+		var/flag = tint ? get_minimap_flag_for_faction(hive) : 0
+		var/key = "[flag]"
+		var/previous = resin_owners[location]
+		if(previous && previous != key)
+			hive_terrain[previous].pending[location] = null
+			resin_owners -= location
+		if(get_minimap_hive_flag(flag))
+			if(!hive_terrain[key])
+				hive_terrain[key] = new /datum/hive_minimap_terrain
+			hive_terrain[key].pending[location] = tint
+			resin_owners[location] = key
+	pending_resin.Cut()
+
+#define RESIN_CHUNK_SIZE 64
+
+/// Identifies terrain in a snapshot without hiding blips or drawings on the same layer.
+/image/hive_minimap_chunk
+
+/datum/hive_minimap_terrain
+	var/next_refresh = 0
+	/// Desired colors by turf. A null color clears the overlay and reveals the base map.
+	var/list/pending
+	var/list/painted
+	var/list/image/chunks
+	var/list/overlays
+
+/datum/hive_minimap_terrain/New()
+	..()
+	pending = list()
+	painted = list()
+	chunks = list()
+	overlays = list()
+
+/// Replace only changed chunks. Previously published images must remain immutable.
+/datum/hive_minimap_terrain/proc/render(datum/hud_displays/display)
+	if(!length(pending))
+		return
+	var/static/icon/blank
+	if(!blank)
+		blank = icon('icons/ui_icons/minimap.dmi')
+		blank.Crop(1, 1, RESIN_CHUNK_SIZE, RESIN_CHUNK_SIZE)
+	var/list/icon/changed = list()
+	for(var/turf/location as anything in pending)
+		var/tint = pending[location]
+		if(painted[location] == tint)
+			continue
+		if(tint)
+			painted[location] = tint
+		else
+			painted -= location
+		var/px = location.x * MINIMAP_SCALE + display.x_offset - 1
+		var/py = location.y * MINIMAP_SCALE + display.y_offset - 1
+		// Centering may place either edge of a tile across a chunk boundary.
+		var/right = min(px + MINIMAP_SCALE - 1, MINIMAP_PIXEL_SIZE - 1)
+		var/top = min(py + MINIMAP_SCALE - 1, MINIMAP_PIXEL_SIZE - 1)
+		for(var/left = px - px % RESIN_CHUNK_SIZE to right step RESIN_CHUNK_SIZE)
+			for(var/bottom = py - py % RESIN_CHUNK_SIZE to top step RESIN_CHUNK_SIZE)
+				var/key = "[left],[bottom]"
+				var/icon/tile = changed[key]
+				if(!tile)
+					var/image/old = chunks[key]
+					tile = icon(old?.icon || blank)
+					changed[key] = tile
+				tile.DrawBox(tint, max(1, px - left + 1), max(1, py - bottom + 1), min(RESIN_CHUNK_SIZE, right - left + 1), min(RESIN_CHUNK_SIZE, top - bottom + 1))
+	pending.Cut()
+	for(var/key in changed)
+		var/list/offset = splittext(key, ",")
+		var/image/hive_minimap_chunk/chunk = new(changed[key], layer = BELOW_FLOAT_LAYER - 1)
+		chunk.pixel_x = text2num(offset[1])
+		chunk.pixel_y = text2num(offset[2])
+		chunks[key] = chunk
+	if(length(changed))
+		overlays = list()
+		for(var/key in chunks)
+			overlays += chunks[key]
+
+#undef RESIN_CHUNK_SIZE
+
 /**
  * Holder datum for a zlevels data, concerning the overlays and the drawn level itself
  * The individual image trackers have a raw and a normal list
@@ -426,6 +692,18 @@ SUBSYSTEM_DEF(minimaps)
  * the raw lists are to speed up the Fire() of the subsystem so we don't have to filter through
  */
 /datum/hud_displays
+	/// Live sightings shared by viewers of the same hive and level.
+	var/list/sightings
+	/// Per hive images from the last scan, keyed by reference strings so deleted mobs can be collected.
+	var/list/contact_images
+	var/list/next_sighting_update
+	/// Combine growth, replacement and removal on the same tile until the next update.
+	var/list/pending_resin
+	var/next_observer_resin_refresh = 0
+	/// Map flag previously painted at each tile, for removal or hive transfers.
+	var/list/resin_owners
+	/// Independent chunk caches keyed by hive minimap flag.
+	var/list/datum/hive_minimap_terrain/hive_terrain
 	///Actual icon of the drawn zlevel with all of its atoms
 	var/icon/hud_image
 	///Assoc list of updating images; list("[flag]" = list([source] = blip)
@@ -451,6 +729,12 @@ SUBSYSTEM_DEF(minimaps)
 
 /datum/hud_displays/New()
 	..()
+	sightings = list()
+	contact_images = list()
+	next_sighting_update = list()
+	pending_resin = list()
+	resin_owners = list()
+	hive_terrain = list()
 	for(var/flag in GLOB.all_minimap_flags)
 		images_assoc["[flag]"] = list()
 		images_raw["[flag]"] = list()
@@ -583,7 +867,7 @@ SUBSYSTEM_DEF(minimaps)
 
 	// Inside some other atom handling (first call or on_z_change)
 	var/atom/movable/movable_loc = source.loc
-	if(oldloc) // Edgecase for on_z_change calling us: We should already be registered because its moving the owner again when we're registered to the container already
+	if(oldloc && !istype(movable_loc, /obj/structure/tunnel))
 		RegisterSignal(movable_loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
 	var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[movable_loc.z]"]
 	if(minimap)
@@ -634,6 +918,10 @@ SUBSYSTEM_DEF(minimaps)
 
 	return FALSE
 
+/// Pick the shared map matching this viewer's preferences. Publications always use the full map.
+/datum/controller/subsystem/minimaps/proc/fetch_viewer_minimap(client/viewer, zlevel, flags, live, drawing, obj/structure/machinery/computer/overwatch/coordinate_console, cic_drawings_visible = FALSE) as /atom/movable/screen/minimap
+	return fetch_minimap_object(zlevel, flags, live, FALSE, drawing, viewer?.prefs?.show_minimap_ceiling_protection, coordinate_console = coordinate_console, cic_drawings_visible = cic_drawings_visible, hide_resin = viewer?.prefs?.hide_minimap_resin, observer = isobserver(viewer?.mob))
+
 /**
  * Fetches a /atom/movable/screen/minimap instance or creates one if none exists
  * Note this does not destroy them when the map is unused, might be a potential thing to do?
@@ -641,7 +929,7 @@ SUBSYSTEM_DEF(minimaps)
  * * zlevel: zlevel to fetch map for
  * * flags: map flags to fetch from
  */
-/datum/controller/subsystem/minimaps/proc/fetch_minimap_object(zlevel, flags, live, popup, drawing, ceiling, client/for_client, uncached = FALSE, obj/structure/machinery/computer/overwatch/coordinate_console, cic_drawings_visible = FALSE)
+/datum/controller/subsystem/minimaps/proc/fetch_minimap_object(zlevel, flags, live, popup, drawing, ceiling, client/for_client, uncached = FALSE, obj/structure/machinery/computer/overwatch/coordinate_console, cic_drawings_visible = FALSE, hide_resin = FALSE, observer = FALSE)
 	if(!zlevel || zlevel <= 0 || !SSminimaps.initialized)
 		return null
 	if(!SSminimaps.minimaps_by_z["[zlevel]"])
@@ -651,6 +939,13 @@ SUBSYSTEM_DEF(minimaps)
 		return null
 
 	var/hash = "[zlevel]-[flags]-[!!live]-[!!popup]-[!!drawing]-[!!ceiling]"
+	// The hunter globe also uses all marker flags. Only ghosts can request all hives' terrain.
+	if(flags == MINIMAP_FLAG_ALL)
+		hide_resin = !observer || hide_resin
+	else
+		hide_resin = hide_resin && !!get_minimap_hive_flag(flags)
+	if(hide_resin)
+		hash += "-no-resin"
 	if(coordinate_console)
 		hash += "-overwatch-[REF(coordinate_console)]"
 	if(cic_drawings_visible)
@@ -662,7 +957,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(!uncached)
 		map = hashed_minimaps[hash]
 	if(!map)
-		map = new(null, null, zlevel, flags, live, popup, drawing)
+		map = new(null, null, zlevel, flags, live, popup, drawing, hide_resin)
 		map.coordinate_console = coordinate_console
 		map.is_cic_minimap = cic_drawings_visible
 		if(uncached)
@@ -674,16 +969,16 @@ SUBSYSTEM_DEF(minimaps)
 		if(ceiling)
 			var/icon/ceiling_overlay = create_ceiling_overlay(zlevel)
 			if(ceiling_overlay)
-				map.add_filter("ceiling_protection", 9, layering_filter(icon = ceiling_overlay, blend_mode = BLEND_OVERLAY))
+				if(!map.hide_resin && (map.hive_flag || map.is_observer_minimap))
+					map.ceiling_overlay = image(ceiling_overlay, layer = BELOW_FLOAT_LAYER)
+					map.overlays += map.ceiling_overlay
+				else
+					map.add_filter("ceiling_protection", 9, layering_filter(icon = ceiling_overlay, blend_mode = BLEND_OVERLAY))
 		if(!live && !popup)
 			client_minimap_copies += map
 			RegisterSignal(map, COMSIG_PARENT_QDELETING, PROC_REF(remove_client_copy))
 			if(drawing)
-				var/list/frozen = frozen_overlay_states["[zlevel]-[flags]"]
-				if(frozen)
-					map.overlays = frozen
-				else
-					map.update_drawing_overlay(show_cic_drawings = FALSE)
+				apply_published_map(map)
 	map.update_fire_support_warnings()
 	return map
 
@@ -696,17 +991,21 @@ SUBSYSTEM_DEF(minimaps)
 		var/image/selected_drawing_image = get_drawing_image(z, minimap_flag)
 		selected_drawing_image?.icon = icon('icons/ui_icons/minimap.dmi')
 		var/hash = "[z]-[minimap_flag]"
-		for(var/key in transmitted_drawings)
-			if(string_starts_with(key, hash))
-				transmitted_drawings -= key
-		for(var/key in cic_drawings)
-			if(string_starts_with(key, hash))
-				cic_drawings -= key
-		for(var/key in drawn_images)
-			if(string_starts_with(key, hash))
-				drawn_images -= key
+		clear_map_annotations(transmitted_drawings, hash, frozen_overlay_states[hash])
+		clear_map_annotations(cic_drawings, hash)
+		clear_map_annotations(drawn_images, hash)
 
-	apply_drawings_to_live_minimaps(minimap_flag)
+	// Clearing annotations must not replace the last published positions.
+	refresh_published_maps(minimap_flag)
+
+/// Faction keys may share a numeric prefix, e.g. 1 and 128.
+/datum/controller/subsystem/minimaps/proc/clear_map_annotations(list/drawings, hash, list/frozen)
+	for(var/key in drawings)
+		if(!is_map_annotation(key, hash))
+			continue
+		if(frozen)
+			frozen -= drawings[key]
+		drawings -= key
 
 ///fetches the drawing icon for a minimap flag and returns it, creating it if needed. assumes minimap_flag is ONE flag
 /datum/controller/subsystem/minimaps/proc/get_drawing_image(zlevel, minimap_flag)
@@ -753,6 +1052,8 @@ SUBSYSTEM_DEF(minimaps)
 	var/live
 	/// Minimap flags
 	var/minimap_flags
+	/// Single owning hive, excluding extra endgame faction flags.
+	var/hive_flag
 	/// Minimap target
 	var/target
 	/// Is drawing enbabled
@@ -769,6 +1070,14 @@ SUBSYSTEM_DEF(minimaps)
 	var/client/warning_client
 	/// Native viewers and their optional private marker HUD layers.
 	var/list/personal_marker_layers
+	/// Clients displaying a live hive or observer map.
+	var/list/client/terrain_viewers
+	/// Shared maps are cached separately for each overlay setting.
+	var/hide_resin = FALSE
+	/// Draw roof coverage above resin chunks and below markers, independently of published snapshots.
+	var/image/ceiling_overlay
+	/// Weak targets and their displayed coordinates, updated only when the map redraws.
+	var/list/hive_blips
 	/// Whether refresh eligibility is determined by the registered popout viewers
 	var/track_popout_viewers = FALSE
 	/// Clients currently displaying the popout map
@@ -829,7 +1138,7 @@ SUBSYSTEM_DEF(minimaps)
 
 	plane_master.transform = transform
 
-/atom/movable/screen/minimap/Initialize(mapload, datum/hud/hud_owner, target, minimap_flags, live = TRUE, popup = FALSE, drawing = TRUE)
+/atom/movable/screen/minimap/Initialize(mapload, datum/hud/hud_owner, target, minimap_flags, live = TRUE, popup = FALSE, drawing = TRUE, hide_resin = FALSE)
 	. = ..()
 	if(!SSminimaps.minimaps_by_z["[target]"])
 		return
@@ -837,6 +1146,8 @@ SUBSYSTEM_DEF(minimaps)
 	icon = SSminimaps.minimaps_by_z["[target]"].hud_image
 	src.drawing = drawing
 	src.minimap_flags = minimap_flags
+	hive_flag = get_minimap_hive_flag(minimap_flags)
+	src.hide_resin = hide_resin
 	src.target = target
 	src.live = live
 	// Set observer flag based on flags
@@ -844,17 +1155,45 @@ SUBSYSTEM_DEF(minimaps)
 		src.is_observer_minimap = TRUE
 	if(live)
 		SSminimaps.add_to_updaters(src, minimap_flags, target, drawing, labels=drawing)
-		var/datum/minimap_updater/updater = SSminimaps.updaters_by_datum[src]
-		updater.apply_live_blips(src)
+		if(!is_observer_minimap)
+			var/datum/minimap_updater/updater = SSminimaps.updaters_by_datum[src]
+			updater.apply_live_blips(src)
 
 	x_max = SSminimaps.minimaps_by_z["[target]"].x_max
 	y_max = SSminimaps.minimaps_by_z["[target]"].y_max
 
 	apply_minimap_filters()
 
-/// Applies the standard set of minimap filters
+/// Xeno minimap texture
+/atom/movable/screen/minimap/proc/hive_minimap_texture() as /icon
+	var/static/icon/texture
+	if(texture)
+		return texture
+
+	var/list/tiles = list()
+	for(var/variant in 0 to 15)
+		tiles += icon('icons/mob/xenos/weeds.dmi', "weed[variant]")
+	texture = icon('icons/ui_icons/minimap.dmi')
+	texture.Crop(1, 1, MINIMAP_PIXEL_SIZE, MINIMAP_PIXEL_SIZE)
+	var/last_tile = ceil(MINIMAP_PIXEL_SIZE / world.icon_size) - 1
+	for(var/x in 0 to last_tile)
+		for(var/y in 0 to last_tile)
+			var/index = (x + 5 * y) % length(tiles)
+			texture.Blend(tiles[index + 1], ICON_OVERLAY, x * world.icon_size + 1, y * world.icon_size + 1)
+
+	texture.MapColors(0,0,0,0, 0,0,0,0, 0,0,0,-1.5, 1,1,1,0.22, 0,0,0,0)
+	return texture
+
 /atom/movable/screen/minimap/proc/apply_minimap_filters()
 	add_filter("border_outline", 1, outline_filter(2, COLOR_BLACK))
+	if(hive_flag)
+		var/glow_color = "#9854c299"
+		add_filter("map_glow", 2, drop_shadow_filter(x = 0, y = 0, size = 3, offset = 1, color = glow_color))
+		add_filter("hive_veins", 3, layering_filter(icon = hive_minimap_texture(), color = "#be8aee6b", blend_mode = BLEND_INSET_OVERLAY))
+		animate(get_filter("map_glow"), color = "#cf9affd9", time = 2 SECONDS, easing = SINE_EASING, loop = -1)
+		animate(color = glow_color, time = 2 SECONDS, easing = SINE_EASING)
+		return
+
 	add_filter("map_glow", 2, drop_shadow_filter(x = 0, y = 0, size = 3, offset = 1, color = "#c0f7ff"))
 	add_filter("overlay1", 3, layering_filter(x = -480, y = 0, icon = 'icons/mob/hud/minimap_overlay.dmi', blend_mode = BLEND_INSET_OVERLAY))
 	add_filter("overlay2", 4, layering_filter(x = 0, y = 0, icon = 'icons/mob/hud/minimap_overlay.dmi', blend_mode = BLEND_INSET_OVERLAY))
@@ -936,6 +1275,8 @@ SUBSYSTEM_DEF(minimaps)
 	for(var/client/viewer as anything in personal_marker_layers)
 		release_personal_markers(viewer)
 	personal_marker_layers = null
+	terrain_viewers = null
+	hive_blips = null
 	popout_viewers = null
 	fire_support_warning_overlays = null
 	saved_coordinate_overlays = null
@@ -943,24 +1284,121 @@ SUBSYSTEM_DEF(minimaps)
 	cas_signal_overlays = null
 	return ..()
 
-// Handles clicks on the minimap and converts the screen position clicked to world position in COMSIG_MINIMAP_SCREEN_CLICKED args
 /atom/movable/screen/minimap/clicked(mob/user, list/mods)
-	. = TRUE // Always consider the click handled
-	if(!mods[CTRL_CLICK])
-		return // Presently we'd only care about a ctrl click but ever more is implemented change this
+	return TRUE
 
-	// we only care about absolute coords because the map is fixed to 1,1 so no client stuff
-	var/atom/movable/screen/plane_master/minimap/plane_master = user.hud_used.plane_masters["[TACMAP_PLANE]"]
-	if(!plane_master)
+/// Only interactive hive markers need a target. Tunnel targets survive publication.
+/image/hive_minimap_blip
+	var/datum/weakref/hive_target
+
+/image/hive_minimap_blip/tunnel
+
+/// A tunnel can be selected from the published map while it still belongs to the hive.
+/image/hive_minimap_blip/tunnel/minimap_snapshot()
+	var/image/hive_minimap_blip/tunnel/snapshot = new
+	snapshot.hive_target = hive_target
+	return ..(snapshot)
+
+/// Live marker images move between redraws. Keep hit testing aligned with the displayed frame.
+/atom/movable/screen/minimap/proc/set_visible_blips(list/blips)
+	if(!live && hide_resin)
+		// Never mutate the shared snapshot when a viewer hides terrain.
+		blips = blips.Copy()
+		for(var/image/hive_minimap_chunk/chunk in blips)
+			blips -= chunk
+	overlays = blips
+	if(ceiling_overlay)
+		overlays += ceiling_overlay
+	if(!hive_flag)
 		return
+	hive_blips = list()
+	for(var/image/hive_minimap_blip/blip in blips)
+		if(!blip.hive_target)
+			continue
+		hive_blips += blip.hive_target
+		hive_blips += blip.pixel_x
+		hive_blips += blip.pixel_y
 
-	var/list/pixel_coords = params2screenpixel(mods["screen-loc"])
-	var/datum/hud_displays/holder = SSminimaps.minimaps_by_z["[target]"]
-	var/x = (pixel_coords[1] - holder.x_offset + plane_master.cur_x_shift) / MINIMAP_SCALE
-	var/y = (pixel_coords[2] - holder.y_offset + plane_master.cur_y_shift) / MINIMAP_SCALE
-	var/c_x = clamp(CEILING(x, 1), 1, world.maxx)
-	var/c_y = clamp(CEILING(y, 1), 1, world.maxy)
-	SEND_SIGNAL(src, COMSIG_MINIMAP_SCREEN_CLICKED, user, mods, c_x, c_y, target)
+/atom/movable/screen/minimap/proc/hive_target_at_pixel(mob/living/carbon/xenomorph/viewer, click_x, click_y, tunnels = FALSE) as /atom
+	var/atom/closest
+	var/best_distance = INFINITY
+	for(var/index in 1 to length(hive_blips) step 3)
+		var/dx = abs(click_x - hive_blips[index + 1] - MINIMAP_BLIP_CENTER)
+		var/dy = abs(click_y - hive_blips[index + 2] - MINIMAP_BLIP_CENTER)
+		if(dx > MINIMAP_BLIP_RADIUS || dy > MINIMAP_BLIP_RADIUS)
+			continue
+		var/distance = dx * dx + dy * dy
+		if(distance >= best_distance)
+			continue
+		var/datum/weakref/target_ref = hive_blips[index]
+		var/atom/candidate = target_ref.resolve()
+		if(!candidate || candidate == viewer)
+			continue
+		if(tunnels)
+			var/obj/structure/tunnel/tunnel = candidate
+			if(!istype(tunnel) || tunnel.hive != viewer.hive || tunnel.z != target)
+				continue
+		else if(istype(candidate, /mob/hologram/queen))
+			if(viewer == viewer.hive.living_xeno_queen || candidate != viewer.hive.get_queen_eye())
+				continue
+		else
+			var/mob/living/carbon/xenomorph/sister = candidate
+			if(!viewer.can_watch_sister(sister))
+				continue
+		closest = candidate
+		best_distance = distance
+	return closest
+
+/atom/movable/screen/minimap/proc/xeno_ctrl_click(mob/living/carbon/xenomorph/viewer, click_x, click_y)
+	if(!hive_flag || hive_flag != viewer.hive?.minimap_type || !(src in viewer.client?.screen) || viewer.client.active_draw_tool)
+		return
+	var/obj/structure/tunnel/origin = viewer.loc
+	if(istype(origin))
+		var/obj/structure/tunnel/destination = hive_target_at_pixel(viewer, click_x, click_y, tunnels = TRUE)
+		if(destination)
+			origin.travel_to(viewer, destination)
+			return
+
+	if(!live || !viewer.check_state(TRUE) || viewer.buckled || should_block_game_interaction(viewer))
+		return
+	var/mob/selection = hive_target_at_pixel(viewer, click_x, click_y)
+	if(selection)
+		if(istype(selection, /mob/hologram/queen))
+			viewer.overwatch(viewer.hive.living_xeno_queen, watch_eye = selection)
+		else
+			viewer.overwatch(selection)
+		if(!viewer.observed_xeno)
+			return
+	else
+		if(viewer != viewer.hive.living_xeno_queen)
+			return
+		var/mob/hologram/queen/eye = viewer.hive.get_queen_eye()
+		if(!eye)
+			return
+		if(!eye.jump_to_weeds(viewer, turf_at_pixel(click_x, click_y)))
+			to_chat(viewer, SPAN_XENOWARNING("We can only move our Eye to our hive's weeds on this map."))
+			return
+
+	if(assigned_map)
+		return
+	var/mob/living/carbon/xenomorph/queen/queen = viewer
+	if(istype(queen) && (queen in queen.tacmap?.interactees))
+		queen.tacmap.on_unset_interaction(queen)
+		return
+	var/datum/action/minimap/action = viewer.minimap_ref?.resolve()
+	if(action?.map == src)
+		action.toggle_minimap(FALSE)
+
+/// Icon coordinates already account for panning and the popout's transform.
+/atom/movable/screen/minimap/proc/turf_at_pixel(pixel_x, pixel_y) as /turf
+	if(pixel_x < 1 || pixel_y < 1 || pixel_x > MINIMAP_PIXEL_SIZE || pixel_y > MINIMAP_PIXEL_SIZE)
+		return
+	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[target]"]
+	if(!display?.hud_image)
+		return
+	var/tile_x = floor((pixel_x - display.x_offset) / MINIMAP_SCALE)
+	var/tile_y = floor((pixel_y - display.y_offset) / MINIMAP_SCALE)
+	return locate(tile_x, tile_y, target)
 
 /atom/movable/screen/minimap_locator
 	name = "You are here"
@@ -970,7 +1408,7 @@ SUBSYSTEM_DEF(minimaps)
 	layer = INTRO_LAYER
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/atom/movable/screen/minimap/current_map
-	var/currently_tracking
+	var/atom/movable/currently_tracking
 	var/shift_x = 0
 	var/shift_y = 0
 	var/mob/living/carbon/owner = null //null so the owner is the thing we track first
@@ -990,7 +1428,7 @@ SUBSYSTEM_DEF(minimaps)
 /atom/movable/screen/minimap_locator/proc/update(atom/movable/mover, atom/oldloc, direction)
 	SIGNAL_HANDLER
 	link_locator()
-
+	icon_state = (isxeno(currently_tracking) && istype(currently_tracking.loc, /obj/structure/tunnel)) ? "border" : initial(icon_state)
 	var/turf/mover_turf = get_turf(currently_tracking)
 	var/x_coord = mover_turf.x * MINIMAP_SCALE
 	var/y_coord = mover_turf.y * MINIMAP_SCALE
@@ -998,10 +1436,9 @@ SUBSYSTEM_DEF(minimaps)
 	y_coord += SSminimaps.minimaps_by_z["[mover_turf.z]"].y_offset - shift_y
 	// + 1 because tiles start at 1
 	var/x_tile = FLOOR(x_coord/32, 1) + 1
-	// -3 to center the image
-	var/x_pixel = x_coord % 32 - 3
+	var/x_pixel = x_coord % 32 - MINIMAP_BLIP_RADIUS
 	var/y_tile = FLOOR(y_coord/32, 1) + 1
-	var/y_pixel = y_coord % 32 - 3
+	var/y_pixel = y_coord % 32 - MINIMAP_BLIP_RADIUS
 	screen_loc = "[x_tile]:[x_pixel],[y_tile]:[y_pixel]"
 
 
@@ -1011,6 +1448,8 @@ SUBSYSTEM_DEF(minimaps)
 /datum/action/minimap
 	name = "Toggle Minimap"
 	action_icon_state = "minimap"
+	/// Ceiling overlay action matching this minimap's HUD.
+	var/ceiling_action_type = /datum/action/minimap_ceiling
 	///Flags to allow the owner to see others of this type
 	var/minimap_flags = MINIMAP_FLAG_ALL
 	///marker flags this will give the target, mostly used for marine minimaps
@@ -1091,41 +1530,29 @@ SUBSYSTEM_DEF(minimaps)
 			return FALSE
 		if(!attempt_to_get_map())
 			return FALSE
-		var/atom/movable/owner_eye = owner.client?.get_eye() || owner
+		var/atom/movable/owner_eye = get_locator_eye()
 		if(owner_eye != owner)
 			override_locator(owner_eye)
-		else if(ismovableatom(owner.loc))
+		else if(ismovableatom(owner.loc) && !istype(owner.loc, /obj/structure/tunnel))
 			override_locator(owner.loc)
 		else
 			RegisterSignal(owner_eye, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
 		var/atom/movable/tracking = locator_override || owner_eye
 		if(owner.client)
-			RegisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, PROC_REF(on_ceiling_change))
+			RegisterSignal(owner.client, COMSIG_CLIENT_MINIMAP_OVERLAY_CHANGED, PROC_REF(on_overlay_change))
+			RegisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED, PROC_REF(on_update_eye))
 			if(tool_references)
 				owner.client.remove_from_screen(tool_references)
 				QDEL_NULL_LIST(tool_references)
-			var/turf/owner_turf = get_turf(owner)
 			for(var/path in tool_paths)
-				LAZYADD(tool_references, new path(null, owner_turf.z, minimap_flags, map, null))
+				LAZYADD(tool_references, new path(null, map.target, minimap_flags, map, null))
 			owner.client.add_to_screen(tool_references)
 			map.show_to(owner.client)
 			owner.client.add_to_screen(locator)
 		locator.link_locator(map, tracking)
 		locator.update(tracking, null, null)
+		owner.set_minimap_overlay_actions(TRUE)
 		locator.RegisterSignal(tracking, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
-		// Show ceiling protection toggle action when minimap opens
-		var/datum/action/minimap_ceiling/ceiling_action = locate() in owner.actions
-		if(ceiling_action)
-			ceiling_action.unhide_from(owner)
-			// Position the ceiling action right after the minimap action button incase buttons are moved due to a strain or something
-			owner.actions.Remove(ceiling_action)
-			var/minimap_index = owner.actions.Find(src)
-			if(minimap_index)
-				owner.actions.Insert(minimap_index + 1, ceiling_action)
-			else
-				owner.actions.Add(ceiling_action)
-			owner.update_action_buttons()
-		RegisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED, PROC_REF(on_update_eye))
 		RegisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	else
 		var/atom/movable/tracking = locator.currently_tracking
@@ -1134,35 +1561,35 @@ SUBSYSTEM_DEF(minimaps)
 			map?.hide_from(owner.client)
 			owner.client.remove_from_screen(tool_references)
 			QDEL_NULL_LIST(tool_references)
-			UnregisterSignal(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED)
-		// Hide ceiling protection toggle action when minimap closes
-		var/datum/action/minimap_ceiling/ceiling_action = locate() in owner.actions
-		ceiling_action?.hide_from(owner)
+			UnregisterSignal(owner.client, list(COMSIG_CLIENT_MINIMAP_OVERLAY_CHANGED, COMSIG_CLIENT_EYE_CHANGED))
+		owner.set_minimap_overlay_actions(FALSE)
 		if(locator_override)
 			clear_locator_override(reset_to_owner=FALSE)
-		else
+		else if(tracking)
 			locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
 			UnregisterSignal(tracking, COMSIG_MOVABLE_Z_CHANGED)
-		UnregisterSignal(owner.client, COMSIG_CLIENT_EYE_CHANGED)
+		locator.currently_tracking = null
 		UnregisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING))
 	minimap_displayed = force_state
 	return TRUE
+
+/// A tunnel becomes the client's eye, but the occupant is what moves between tunnels.
+/datum/action/minimap/proc/get_locator_eye() as /atom/movable
+	var/atom/eye = owner.client?.get_eye()
+	if(!ismovableatom(eye) || (eye == owner.loc && istype(eye, /obj/structure/tunnel)))
+		return owner
+	return eye
 
 /// SIGNAL_HANDLER for COMSIG_CLIENT_EYE_CHANGED to override_locator to the new eye
 /datum/action/minimap/proc/on_update_eye()
 	SIGNAL_HANDLER
 	override_locator()
 
-/// SIGNAL_HANDLER for COMSIG_CLIENT_CEILING_PREF_CHANGED.
-/// Returns TRUE if a change occured.
-/datum/action/minimap/proc/on_ceiling_change(client/target, ceiling_setting)
+/// Refresh both viewer preferences without losing the tracked eye or the selected level.
+/datum/action/minimap/proc/on_overlay_change(client/target)
 	SIGNAL_HANDLER
-
 	if(minimap_displayed && map)
-		change_map(SSminimaps.fetch_minimap_object(map.target, map.minimap_flags, map.live, FALSE, map.drawing, ceiling_setting))
-		return TRUE
-
-	return FALSE
+		change_map(SSminimaps.fetch_viewer_minimap(target, map.target, map.minimap_flags, map.live, map.drawing))
 
 /// Call this to alter the map so screen can be hidden/shown to owner, locator updated, etc.
 /// Returns TRUE if a change occured
@@ -1189,7 +1616,7 @@ SUBSYSTEM_DEF(minimaps)
 /// Overrides the minimap locator to a given atom
 /datum/action/minimap/proc/override_locator(atom/movable/to_track)
 	var/atom/movable/tracking = locator.currently_tracking
-	var/atom/movable/owner_eye = owner.client?.get_eye() || owner
+	var/atom/movable/owner_eye = get_locator_eye()
 	var/atom/movable/new_track = to_track || owner_eye
 	if(tracking == new_track)
 		return // No work to do
@@ -1237,7 +1664,7 @@ SUBSYSTEM_DEF(minimaps)
 	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED) // Remove any on_exit_check
 	UnregisterSignal(locator_override, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
 
-	var/atom/movable/new_track = owner.client?.get_eye() || owner
+	var/atom/movable/new_track = get_locator_eye()
 	if(reset_to_owner && !QDELETED(new_track))
 		RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
 		var/turf/owner_turf = get_turf(new_track)
@@ -1253,21 +1680,17 @@ SUBSYSTEM_DEF(minimaps)
 
 	locator_override = null
 
+/datum/action/minimap/proc/supports_resin_overlay()
+	return FALSE
+
 /datum/action/minimap/give_to(mob/mob)
 	. = ..()
 	try_initialize_map()
 
-	// Also give ceiling protection toggle action
-	var/datum/action/minimap_ceiling/ceiling_action = give_action(mob, /datum/action/minimap_ceiling)
-	if(ceiling_action)
-		ceiling_action.hidden = TRUE
-		mob.actions.Remove(ceiling_action)
-		var/minimap_index = mob.actions.Find(src)
-		if(minimap_index)
-			mob.actions.Insert(minimap_index + 1, ceiling_action)
-		else
-			mob.actions.Add(ceiling_action)
-		mob.update_action_buttons()
+	give_action(mob, ceiling_action_type)
+	if(supports_resin_overlay())
+		give_action(mob, /datum/action/minimap_overlay/resin)
+	mob.set_minimap_overlay_actions(FALSE)
 
 /// Attempts to initialize the minimap object for current z-level
 /datum/action/minimap/proc/try_initialize_map()
@@ -1278,7 +1701,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(!owner?.client)
 		return FALSE
 
-	var/atom/movable/tracking = locator_override || owner.client?.get_eye() || owner
+	var/atom/movable/tracking = locator_override || get_locator_eye()
 	if(default_overwatch_level)
 		if(default_overwatch_level <= 0 || default_overwatch_level > length(SSmapping.z_list))
 			return FALSE
@@ -1289,15 +1712,17 @@ SUBSYSTEM_DEF(minimaps)
 				SSminimaps.load_new_z(null, z_level)
 		if(!SSminimaps.minimaps_by_z["[default_overwatch_level]"])
 			return FALSE
-		change_map(SSminimaps.fetch_minimap_object(default_overwatch_level, minimap_flags, live=live, popup=FALSE, drawing=drawing))
+		change_map(SSminimaps.fetch_viewer_minimap(owner.client, default_overwatch_level, minimap_flags, live, drawing))
 		if(!map)
 			return FALSE
 		return TRUE
 
 	// Try to trigger z-level loading if it doesn't exist
 	var/turf/tracking_turf = get_turf(tracking)
+	if(!tracking_turf)
+		return FALSE
 	if(!SSminimaps.minimaps_by_z["[tracking_turf.z]"])
-		if(!tracking_turf || !SSmapping.z_list || tracking_turf.z > length(SSmapping.z_list))
+		if(!SSmapping.z_list || tracking_turf.z > length(SSmapping.z_list))
 			return FALSE
 		var/datum/space_level/z_level = SSmapping.z_list[tracking_turf.z]
 		if(z_level)
@@ -1307,13 +1732,15 @@ SUBSYSTEM_DEF(minimaps)
 	// Only require hud_image for ground levels
 	if(!SSminimaps.minimaps_by_z["[tracking_turf.z]"].hud_image && (is_ground_level(tracking_turf.z) || SSmapping.level_trait(tracking_turf.z, ZTRAIT_AWAY)))
 		return FALSE
-	change_map(SSminimaps.fetch_minimap_object(tracking_turf.z, minimap_flags, live=live, popup=FALSE, drawing=drawing))
+	change_map(SSminimaps.fetch_viewer_minimap(owner.client, tracking_turf.z, minimap_flags, live, drawing))
 	if(!map) // Handle null return from fetch_minimap_object
 		return FALSE
 	return TRUE
 
 /datum/action/minimap/remove_from(mob/mob)
 	toggle_minimap(FALSE)
+	if(supports_resin_overlay())
+		remove_action(mob, /datum/action/minimap_overlay/resin)
 	UnregisterSignal(locator_override || mob, COMSIG_MOVABLE_Z_CHANGED)
 	return ..()
 
@@ -1326,21 +1753,18 @@ SUBSYSTEM_DEF(minimaps)
 		toggle_minimap(force_state=TRUE)
 
 /datum/action/minimap/proc/attempt_to_get_map()
-	var/atom/movable/screen/minimap/new_map = null
-	var/ceiling = owner.client?.prefs?.show_minimap_ceiling_protection
-	if(default_overwatch_level)
-		if(!SSminimaps.minimaps_by_z["[default_overwatch_level]"] || !SSminimaps.minimaps_by_z["[default_overwatch_level]"].hud_image)
-			return null
-		new_map = SSminimaps.fetch_minimap_object(default_overwatch_level, minimap_flags, live, FALSE, drawing, ceiling)
-	else
-		var/turf/owner_turf = get_turf(owner)
-		if(!owner_turf || !SSminimaps.minimaps_by_z["[owner_turf.z]"]?.hud_image)
-			return null
-		new_map = SSminimaps.fetch_minimap_object(owner_turf.z, minimap_flags, live, FALSE, drawing, ceiling)
-	change_map(new_map)
+	var/turf/owner_turf = get_turf(locator_override || get_locator_eye())
+	var/map_level = default_overwatch_level || owner_turf?.z
+	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[map_level]"]
+	if(!display?.hud_image)
+		return null
+	change_map(SSminimaps.fetch_viewer_minimap(owner.client, map_level, minimap_flags, live, drawing))
 	return map
 
 /datum/action/minimap/xeno
+	icon_file = 'icons/mob/hud/actions_xeno.dmi'
+	button_icon_state = "template_xeno"
+	ceiling_action_type = /datum/action/minimap_ceiling/xeno
 	minimap_flags = MINIMAP_FLAG_XENO
 	live = FALSE
 	drawing = TRUE
@@ -1349,10 +1773,8 @@ SUBSYSTEM_DEF(minimaps)
 	minimap_flags = MINIMAP_FLAG_CLF|MINIMAP_FLAG_USCM|MINIMAP_FLAG_WY|MINIMAP_FLAG_PMC|MINIMAP_FLAG_UPP
 
 /datum/action/minimap/xeno/New(target, new_minimap_flags, new_marker_flags, hive_number)
-	var/minimap_flag = get_minimap_flag_for_faction(hive_number)
-	if(minimap_flag != MINIMAP_FLAG_XENO)
-		minimap_flags &= ~MINIMAP_FLAG_XENO
-		minimap_flags |= minimap_flag
+	if(hive_number)
+		minimap_flags = (minimap_flags & ~MINIMAP_FLAG_XENO) | get_minimap_flag_for_faction(hive_number)
 
 	return ..()
 
@@ -1400,15 +1822,7 @@ SUBSYSTEM_DEF(minimaps)
 		UnregisterSignal(hive.living_xeno_queen, list(COMSIG_QUEEN_MOUNT_OVIPOSITOR, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR))
 	reset()
 
-/// SIGNAL_HANDLER for COMSIG_QUEEN_MOUNT_OVIPOSITOR to trigger a refresh
-/datum/action/minimap/xeno/proc/on_queen_mount()
-	SIGNAL_HANDLER
-	if(minimap_displayed)
-		toggle_minimap(FALSE)
-		action_activate() // If minimap was open for queen before going on ovi, switch to drawing tools version
-
-/// Closes any open map and then triggers action_activate if a map was open.
-/// Also a SIGNAL_HANDLER for COMSIG_QUEEN_DISMOUNT_OVIPOSITOR and COMSIG_QUEEN_DISMOUNT_OVIPOSITOR.
+/// Reopen an active map when the Queen mounts or dismounts the ovipositor.
 /datum/action/minimap/xeno/proc/reset()
 	SIGNAL_HANDLER
 	var/had_tacmap_open = FALSE
@@ -1443,7 +1857,7 @@ SUBSYSTEM_DEF(minimaps)
 				else
 					tacmap_component.close_popout_tacmaps(queen)
 					tacmap_component.show_tacmap(queen)
-				return ..()
+				return TRUE
 	// Is a queen required for tacmap?
 	if(!is_queen && xeno.hive?.tacmap_requires_queen && (!xeno.hive.living_xeno_queen || xeno.hive.living_xeno_queen.stat == DEAD))
 		to_chat(xeno, SPAN_WARNING("Without a Queen, your connection to the hivemind is unable to focus like this!"))
@@ -1459,7 +1873,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(force_state && isxeno(owner))
 		var/mob/living/carbon/xenomorph/xeno = owner
 		// Is a queen on ovi required for live tacmap?
-		var/should_be_live = !xeno.hive.tacmap_live_requires_queen_ovi || xeno.hive?.living_xeno_queen?.ovipositor || isqueen(xeno)
+		var/should_be_live = isqueen(xeno) || !xeno.hive.tacmap_live_requires_queen_ovi || !!xeno.hive.living_xeno_queen?.ovipositor
 		// If live status changed, reset the map so it gets recreated with correct mode
 		if(live != should_be_live)
 			change_map(null)
@@ -1490,85 +1904,89 @@ SUBSYSTEM_DEF(minimaps)
 	minimap_flags = MINIMAP_FLAG_PMC
 	marker_flags = MINIMAP_FLAG_PMC
 
+/datum/action/minimap/xeno/supports_resin_overlay()
+	return !!get_minimap_hive_flag(minimap_flags)
+
 /datum/action/minimap/observer
 	minimap_flags = MINIMAP_FLAG_ALL
 	marker_flags = NONE
 	live = TRUE
 	drawing = FALSE
 
-/datum/action/minimap/observer/toggle_minimap(force_state)
-	. = ..()
-	if(.) // Something changed
-		if(minimap_displayed)
-			RegisterSignal(map, COMSIG_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
-		else if(map)
-			UnregisterSignal(map, COMSIG_MINIMAP_SCREEN_CLICKED)
+/datum/action/minimap/observer/supports_resin_overlay()
+	return TRUE
 
-/datum/action/minimap/observer/change_map(atom/movable/screen/minimap/new_linked_map)
-	if(map)
-		UnregisterSignal(map, COMSIG_MINIMAP_SCREEN_CLICKED)
-	. = ..()
-	if(map && minimap_displayed)
-		RegisterSignal(map, COMSIG_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
+/// Keep overlay buttons next to the minimap after strain or caste changes.
+/mob/proc/set_minimap_overlay_actions(visible)
+	var/datum/action/minimap/map_action = locate() in actions
+	var/list/controls = list()
+	for(var/datum/action/minimap_overlay/control in actions)
+		controls += control
+	if(visible && map_action)
+		actions -= controls
+		actions.Insert(actions.Find(map_action) + 1, controls)
+	for(var/datum/action/minimap_overlay/control as anything in controls)
+		if(visible)
+			control.unhide_from(src)
+			control.update_button_icon()
+		else
+			control.hide_from(src)
 
-/// SIGNAL_HANDLER for COMSIG_MINIMAP_SCREEN_CLICKED to jump to a coordinate
-/datum/action/minimap/observer/proc/on_map_click(atom/movable/screen/minimap/minimap, mob/user, list/mods, world_x, world_y, world_z)
-	SIGNAL_HANDLER
-	if(user != owner || !mods[CTRL_CLICK])
-		return
-	var/turf/clicked_turf = locate(world_x, world_y, world_z)
-	if(!clicked_turf)
-		toggle_minimap(FALSE)
-		return
-	// Close minimap
-	toggle_minimap(FALSE)
-	// Taken directly from observer/DblClickOn
-	owner.abstract_move(clicked_turf)
-
-/**
- * Action for toggling ceiling protection overlays on minimaps
- */
-/datum/action/minimap_ceiling
-	name = "Toggle Minimap Ceiling Overlay"
-	action_icon_state = "minimap_ceiling"
-	cooldown = 2 SECONDS // Because it writes prefs
-
-/datum/action/minimap_ceiling/give_to(mob/mob)
-	. = ..()
+/datum/action/minimap_overlay
 	hidden = TRUE
-	update_button_icon()
-	RegisterSignal(mob, COMSIG_MOB_LOGGED_IN, PROC_REF(on_login))
+	cooldown = 2 SECONDS
+	var/overlay_name
 
-/datum/action/minimap_ceiling/remove_from(mob/L)
+/datum/action/minimap_overlay/proc/is_enabled()
+	return FALSE
+
+/datum/action/minimap_overlay/proc/toggle_overlay()
+	return
+
+/datum/action/minimap_overlay/update_button_icon()
 	. = ..()
-	UnregisterSignal(L, COMSIG_MOB_LOGGED_IN)
+	if(button && owner?.client?.prefs)
+		button.icon_state = is_enabled() ? "template_on" : (button_icon_state || "template")
 
-/// SIGNAL_HANDLER for COMSIG_MOB_LOGGED_IN because actions may be given prior to client being set
-/datum/action/minimap_ceiling/proc/on_login()
-	SIGNAL_HANDLER
-	update_button_icon()
-
-/datum/action/minimap_ceiling/update_button_icon()
-	. = ..()
-	if(!button || !owner?.client?.prefs)
-		return
-
-	if(owner.client.prefs.show_minimap_ceiling_protection)
-		button.icon_state = "template_on"
-	else
-		button.icon_state = "template"
-
-/datum/action/minimap_ceiling/action_activate()
+/datum/action/minimap_overlay/action_activate()
 	. = ..()
 	if(!owner?.client?.prefs)
 		return FALSE
-
-	owner.client.prefs.show_minimap_ceiling_protection = !owner.client.prefs.show_minimap_ceiling_protection
+	toggle_overlay()
 	owner.client.prefs.save_preferences()
-	to_chat(owner, SPAN_NOTICE("Ceiling protection overlay [owner.client.prefs.show_minimap_ceiling_protection ? "enabled" : "disabled"] on minimaps."))
+	to_chat(owner, SPAN_NOTICE("[overlay_name] overlay [is_enabled() ? "enabled" : "disabled"] on minimaps."))
 	update_button_icon()
-	SEND_SIGNAL(owner.client, COMSIG_CLIENT_CEILING_PREF_CHANGED, owner.client.prefs.show_minimap_ceiling_protection)
+	SEND_SIGNAL(owner.client, COMSIG_CLIENT_MINIMAP_OVERLAY_CHANGED)
 	return TRUE
+
+/datum/action/minimap_ceiling
+	parent_type = /datum/action/minimap_overlay
+	name = "Toggle Minimap Ceiling Overlay"
+	overlay_name = "Ceiling protection"
+	action_icon_state = "minimap_ceiling"
+
+/datum/action/minimap_ceiling/is_enabled()
+	return owner.client.prefs.show_minimap_ceiling_protection
+
+/datum/action/minimap_ceiling/toggle_overlay()
+	owner.client.prefs.show_minimap_ceiling_protection = !is_enabled()
+
+/datum/action/minimap_ceiling/xeno
+	icon_file = 'icons/mob/hud/actions_xeno.dmi'
+	button_icon_state = "template_xeno"
+
+/datum/action/minimap_overlay/resin
+	name = "Toggle Minimap Resin Overlay"
+	overlay_name = "Weeds and resin"
+	icon_file = 'icons/mob/hud/actions_xeno.dmi'
+	button_icon_state = "template_xeno"
+	action_icon_state = "minimap_resin"
+
+/datum/action/minimap_overlay/resin/is_enabled()
+	return !owner.client.prefs.hide_minimap_resin
+
+/datum/action/minimap_overlay/resin/toggle_overlay()
+	owner.client.prefs.hide_minimap_resin = is_enabled()
 
 /atom/movable/screen/exit_map
 	name = "Close Minimap"
@@ -1943,13 +2361,8 @@ SUBSYSTEM_DEF(minimaps)
 
 	// Clear labels from CIC drawings system
 	for(var/key in SSminimaps.cic_drawings)
-		if(findtext(key, "[zlevel]-[minimap_flag]label-"))
+		if(string_starts_with(key, "[zlevel]-[minimap_flag]label-"))
 			SSminimaps.cic_drawings -= key
-
-	// Clear labels from transmitted drawings system
-	for(var/key in SSminimaps.transmitted_drawings)
-		if(findtext(key, "[zlevel]-[minimap_flag]label-"))
-			SSminimaps.transmitted_drawings -= key
 
 	SSminimaps.refresh_cic_drawing_overlays(zlevel, minimap_flag)
 
@@ -1967,8 +2380,6 @@ SUBSYSTEM_DEF(minimaps)
 
 ///async mousedown for the actual label placement handling
 /atom/movable/screen/minimap_tool/label/proc/async_mousedown(mob/source, atom/object, location, control, params)
-	// this is really [/atom/movable/screen/minimap/proc/get_coords_from_click] copypaste since we
-	// want to also cancel the click if they click src and I can't be bothered to make it even more generic rn
 	var/atom/movable/screen/plane_master/minimap/plane_master = source.hud_used.plane_masters["[TACMAP_PLANE]"]
 
 	if(!plane_master)
@@ -1999,10 +2410,6 @@ SUBSYSTEM_DEF(minimaps)
 			var/drawing_key = "[zlevel]-[minimap_flag]label-[nearest.x]-[nearest.y]"
 			if(SSminimaps.cic_drawings[drawing_key])
 				SSminimaps.cic_drawings -= drawing_key
-
-			// Also remove from transmitted drawings if it exists
-			if(SSminimaps.transmitted_drawings[drawing_key])
-				SSminimaps.transmitted_drawings -= drawing_key
 
 			SSminimaps.refresh_cic_drawing_overlays(zlevel, minimap_flag)
 		return
@@ -2087,11 +2494,9 @@ SUBSYSTEM_DEF(minimaps)
 	var/live = linked_map.live
 	var/drawing = linked_map.drawing
 
-	// Trigger a refresh of all non-live minimaps with new drawings
-	SSminimaps.refresh_static_minimaps(minimap_flag)
-
-	// Apply drawings to all live minimaps now that update has been sent
-	SSminimaps.apply_drawings_to_live_minimaps(minimap_flag)
+	var/mob/living/carbon/xenomorph/queen/queen = user
+	var/share_sightings = istype(queen) && queen.ovipositor && queen.hive?.minimap_type == minimap_flag && live
+	SSminimaps.apply_drawings_to_live_minimaps(minimap_flag, share_sightings)
 
 	// Figure out the recipients
 	var/list/faction_clients = list()
@@ -2212,8 +2617,7 @@ SUBSYSTEM_DEF(minimaps)
 		to_chat(user, SPAN_WARNING("This is already the highest Z-level."))
 		return
 
-	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
-	var/atom/movable/screen/minimap/new_linked_map = SSminimaps.fetch_minimap_object(linked_map.target+1, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+	var/atom/movable/screen/minimap/new_linked_map = SSminimaps.fetch_viewer_minimap(user.client, linked_map.target+1, linked_map.minimap_flags, linked_map.live, linked_map.drawing)
 	update_shown_map(user, new_linked_map)
 
 /atom/movable/screen/minimap_tool/down
@@ -2236,8 +2640,7 @@ SUBSYSTEM_DEF(minimaps)
 		to_chat(user, SPAN_WARNING("This is already the lowest Z-level."))
 		return
 
-	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
-	var/atom/movable/screen/minimap/new_linked_map = SSminimaps.fetch_minimap_object(linked_map.target-1, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+	var/atom/movable/screen/minimap/new_linked_map = SSminimaps.fetch_viewer_minimap(user.client, linked_map.target-1, linked_map.minimap_flags, linked_map.live, linked_map.drawing)
 	update_shown_map(user, new_linked_map)
 
 /atom/movable/screen/minimap_tool/proc/update_shown_map(mob/user, atom/movable/screen/minimap/new_linked_map)
@@ -2258,34 +2661,24 @@ SUBSYSTEM_DEF(minimaps)
 	if(QDELETED(src))
 		return // Seemingly even if we're removed from user's screen its still possible for them to click the deleted button while its getting recreated
 
-	var/ground_zs = SSmapping.levels_by_trait(ZTRAIT_GROUND)
-	var/ship_zs = SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
-	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
+	var/destination_trait = is_ground_level(linked_map.target) ? ZTRAIT_MARINE_MAIN_SHIP : ZTRAIT_GROUND
 	var/turf/user_turf = get_turf(user)
+	var/on_destination = SSmapping.level_trait(user_turf?.z, destination_trait)
+	var/destination_z = user_turf?.z
+	if(!on_destination)
+		var/list/levels = SSmapping.levels_by_trait(destination_trait)
+		if(!length(levels))
+			return
+		destination_z = levels[1]
 
-	var/atom/movable/screen/minimap/new_linked_map
-	if(SSmapping.level_has_any_trait(linked_map.target, list(ZTRAIT_GROUND)))
-		if(SSmapping.level_has_any_trait(user_turf?.z, list(ZTRAIT_MARINE_MAIN_SHIP)))
-			new_linked_map = SSminimaps.fetch_minimap_object(user_turf.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
-			for(var/datum/action/minimap/map in user.actions)
-				user.client.add_to_screen(map.locator)
-		else if(length(ship_zs))
-			new_linked_map = SSminimaps.fetch_minimap_object(ship_zs[1], linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
-			for(var/datum/action/minimap/map in user.actions)
-				user.client.remove_from_screen(map.locator)
+	var/atom/movable/screen/minimap/new_linked_map = SSminimaps.fetch_viewer_minimap(user.client, destination_z, linked_map.minimap_flags, linked_map.live, linked_map.drawing)
+	if(!new_linked_map)
+		return
+	for(var/datum/action/minimap/map in user.actions)
+		if(on_destination)
+			user.client.add_to_screen(map.locator)
 		else
-			return
-	else
-		if(SSmapping.level_has_any_trait(user_turf?.z, list(ZTRAIT_GROUND)))
-			new_linked_map = SSminimaps.fetch_minimap_object(user_turf.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
-			for(var/datum/action/minimap/map in user.actions)
-				user.client.add_to_screen(map.locator)
-		else if(length(ground_zs))
-			new_linked_map = SSminimaps.fetch_minimap_object(ground_zs[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
-			for(var/datum/action/minimap/map in user.actions)
-				user.client.remove_from_screen(map.locator)
-		else
-			return
+			user.client.remove_from_screen(map.locator)
 
 	update_shown_map(user, new_linked_map)
 

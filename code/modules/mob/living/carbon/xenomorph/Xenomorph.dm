@@ -567,13 +567,7 @@
 	if(hive.hivenumber != XENO_HIVE_NORMAL)
 		remove_verb(src, /mob/living/carbon/xenomorph/verb/view_tacmaps)
 
-	if(hive.see_humans_on_tacmap)
-		update_minimap_see_humans()
-	else
-		minimap_ref = WEAKREF(new minimap_type(hive_number=hive.hivenumber))
-		var/datum/action/minimap/ref = minimap_ref.resolve()
-		ref.give_to(src, ref)
-		RegisterSignal(hive, COMSIG_XENO_REVEAL_TACMAP, PROC_REF(update_minimap_see_humans))
+	setup_hive_minimap()
 
 	creation_time = world.time
 
@@ -582,16 +576,21 @@
 	RegisterSignal(src, COMSIG_MOB_SCREECH_ACT, PROC_REF(handle_screech_act))
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_XENO_SPAWN, src)
 
-/mob/living/carbon/xenomorph/proc/update_minimap_see_humans()
-	var/datum/action/minimap/ref
-	if(minimap_ref)
-		ref = minimap_ref.resolve()
-		ref.remove_from(src)
+/mob/living/carbon/xenomorph/proc/on_tacmap_reveal(datum/hive_status/source)
+	SIGNAL_HANDLER
+	if(source == hive)
+		setup_hive_minimap()
 
-	minimap_ref = WEAKREF(new /datum/action/minimap/xeno/see_humans)
-	ref = minimap_ref.resolve()
-	ref.minimap_flags |= get_minimap_flag_for_faction(hive.hivenumber)
-	ref.give_to(src, ref)
+/// Rebuild the action when faction changes so no previous hive map stays open.
+/mob/living/carbon/xenomorph/proc/setup_hive_minimap()
+	var/datum/action/minimap/old_action = minimap_ref?.resolve()
+	qdel(old_action)
+	var/map_type = hive.see_humans_on_tacmap ? /datum/action/minimap/xeno/see_humans : minimap_type
+	var/datum/action/minimap/new_action = new map_type(hive_number = hive.hivenumber)
+	minimap_ref = WEAKREF(new_action)
+	new_action.give_to(src)
+	if(!hive.see_humans_on_tacmap)
+		RegisterSignal(hive, COMSIG_XENO_REVEAL_TACMAP, PROC_REF(on_tacmap_reveal))
 
 /mob/living/carbon/xenomorph/proc/handle_screech_act(mob/self, mob/living/carbon/xenomorph/queen/queen)
 	SIGNAL_HANDLER
@@ -607,10 +606,11 @@
 		flags = get_minimap_flag_for_faction(hivenumber)
 	last_minimap_flags = flags
 
-	if(QDELETED(src) || stat == DEAD)
+	if(!flags || QDELETED(src) || stat == DEAD)
 		return
 
-	var/image/background = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_background)
+	var/image/hive_minimap_blip/background = new('icons/ui_icons/map_blips.dmi', null, caste.minimap_background)
+	background.hive_target = WEAKREF(src)
 	var/image/xeno = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_icon)
 	background.overlays += xeno
 	if(IS_XENO_LEADER(src))
@@ -998,6 +998,12 @@
 	if(!new_hive)
 		return FALSE
 
+	var/datum/hive_status/old_hive = hive
+	if(old_hive && old_hive != new_hive)
+		UnregisterSignal(old_hive, COMSIG_XENO_REVEAL_TACMAP)
+		if(observed_xeno)
+			overwatch(stop_overwatch = TRUE)
+
 	for(var/trait in _status_traits) // They can't keep getting away with this!!!
 		REMOVE_TRAIT(src, trait, TRAIT_SOURCE_HIVE)
 
@@ -1010,8 +1016,9 @@
 	if(!QDELETED(organ))
 		organ.hivenumber = new_hivenumber
 
-	if(new_hive.see_humans_on_tacmap)
-		update_minimap_see_humans()
+	if(old_hive != hive && minimap_ref)
+		setup_hive_minimap()
+		add_minimap_marker()
 
 	generate_name()
 

@@ -162,6 +162,9 @@
 	.["queen_location"] = null
 	if(assoc_hive.living_xeno_queen)
 		.["queen_location"] = get_area_name(assoc_hive.living_xeno_queen)
+	var/mob/hologram/queen/eye = assoc_hive.get_queen_eye()
+	.["queen_eye_location"] = eye ? get_area_name(eye) : null
+	.["can_watch_eye"] = eye && user != eye.linked_mob
 	.["hive_location"] = hive_location
 	.["burrowed_larva"] = burrowed_larva
 	.["evilution_level"] = evilution_level
@@ -209,6 +212,20 @@
 		return
 
 	switch(action)
+		if("watch_queen_eye")
+			var/mob/hologram/queen/eye = assoc_hive.get_queen_eye()
+			if(!eye)
+				return
+			if(isobserver(ui.user))
+				var/mob/dead/observer/ghost = ui.user
+				ghost.do_observe(eye)
+				return TRUE
+			var/mob/living/carbon/xenomorph/viewer = ui.user
+			if(!istype(viewer) || viewer.hive != assoc_hive || viewer == eye.linked_mob || !viewer.check_state(TRUE) || viewer.buckled)
+				return
+			viewer.overwatch(assoc_hive.living_xeno_queen, watch_eye = eye)
+			return TRUE
+
 		if("give_plasma")
 			var/mob/living/carbon/xenomorph/xenoTarget = locate(params["target_ref"]) in GLOB.living_xeno_list
 			var/mob/living/carbon/xenomorph/xenoSrc = ui.user

@@ -138,17 +138,25 @@
 		COMSIG_XENO_STOP_OVERWATCH_XENO
 	), PROC_REF(stop_watching))
 	RegisterSignal(Q, COMSIG_MOB_REAL_NAME_CHANGED, PROC_REF(on_name_changed))
+	RegisterSignal(Q, COMSIG_XENO_SET_HIVE, PROC_REF(on_hive_change))
 	RegisterSignal(src, COMSIG_MOVABLE_TURF_ENTER, PROC_REF(turf_weed_only))
 
-	// Default color
-	if(Q.hive.color)
-		color = Q.hive.color
+	apply_hive(Q.hive)
+	Q.sight |= SEE_TURFS|SEE_OBJS
 
-	hivenumber = Q.hivenumber
+/// The Queen's hive is still the old one when COMSIG_XENO_SET_HIVE fires.
+/mob/hologram/queen/proc/on_hive_change(mob/living/carbon/xenomorph/queen/queen, datum/hive_status/old_hive, datum/hive_status/new_hive)
+	SIGNAL_HANDLER
+	if(old_hive == new_hive)
+		return
+	remove_from_all_mob_huds()
+	apply_hive(new_hive)
+
+/mob/hologram/queen/proc/apply_hive(datum/hive_status/hive)
+	hivenumber = hive.hivenumber
+	color = hive.color || initial(color)
 	med_hud_set_status()
 	add_to_all_mob_huds()
-
-	Q.sight |= SEE_TURFS|SEE_OBJS
 
 /mob/hologram/queen/proc/exit_hologram()
 	SIGNAL_HANDLER
@@ -173,12 +181,18 @@
 	return ..()
 
 
+/mob/hologram/queen/proc/set_watch_target(mob/target)
+	SHOULD_CALL_PARENT(TRUE)
+	if(is_watching == target)
+		return
+	is_watching = target
+	SEND_SIGNAL(src, COMSIG_QUEEN_EYE_TARGET_CHANGED)
+
 /mob/hologram/queen/proc/start_watching(mob/living/carbon/xenomorph/X, mob/living/carbon/xenomorph/target)
 	SIGNAL_HANDLER
 	forceMove(target)
-	is_watching = target
-
 	RegisterSignal(target, COMSIG_PARENT_QDELETING, PROC_REF(target_watching_qdeleted))
+	set_watch_target(target)
 	return
 
 // able to stop watching here before the loc is set to null
@@ -199,7 +213,7 @@
 	if(!isturf(loc) || (turf_weed_only(src, loc) & COMPONENT_TURF_DENY_MOVEMENT))
 		forceMove(X.loc)
 
-	is_watching = null
+	set_watch_target(null)
 	X.reset_view()
 	return
 
@@ -267,11 +281,24 @@
 	if(!(turf_weed_only(src, T) & COMPONENT_TURF_ALLOW_MOVEMENT))
 		return
 
-	forceMove(T)
-	if(is_watching)
-		Q.overwatch(stop_overwatch = TRUE)
-
+	move_eye_to(Q, T)
 	return COMPONENT_INTERRUPT_CLICK
+
+/// Check the actual weeds, since the minimap can still show recently destroyed tiles.
+/mob/hologram/queen/proc/jump_to_weeds(mob/living/carbon/xenomorph/queen/queen, turf/destination)
+	if(queen != linked_mob || !queen.ovipositor || queen.hivenumber != hivenumber || !queen.check_state(TRUE))
+		return FALSE
+	if(destination?.weeds?.hivenumber != hivenumber || !SSmapping.same_z_map(queen.z, destination.z))
+		return FALSE
+	if(!(turf_weed_only(src, destination) & COMPONENT_TURF_ALLOW_MOVEMENT))
+		return FALSE
+	move_eye_to(queen, destination)
+	return TRUE
+
+/mob/hologram/queen/proc/move_eye_to(mob/living/carbon/xenomorph/queen/queen, turf/destination)
+	forceMove(destination)
+	if(is_watching)
+		queen.overwatch(stop_overwatch = TRUE)
 
 /mob/hologram/queen/handle_view(mob/M, atom/target)
 	if(M.client)

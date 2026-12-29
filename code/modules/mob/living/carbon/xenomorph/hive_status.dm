@@ -427,6 +427,7 @@
 	xeno.update_minimap_icon()
 
 	give_action(xeno, /datum/action/xeno_action/activable/info_marker)
+	give_action(xeno, /datum/action/xeno_action/activable/place_construction)
 
 	hive_ui.update_xeno_keys()
 	return TRUE
@@ -460,6 +461,9 @@
 	xeno.update_minimap_icon()
 
 	remove_action(xeno, /datum/action/xeno_action/activable/info_marker)
+	// only remov if not in default list
+	if(!is_path_in_list(/datum/action/xeno_action/activable/place_construction, xeno.caste.base_actions))
+		remove_action(xeno, /datum/action/xeno_action/activable/place_construction)
 
 	return TRUE
 

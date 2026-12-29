@@ -1243,12 +1243,16 @@ GLOBAL_LIST_INIT(allowed_helmet_items, list(
 	internal_transmitter.enabled = FALSE
 	internal_transmitter.networks_receive = networks_receive
 	internal_transmitter.networks_transmit = networks_transmit
+	internal_transmitter.sound_range = 1
+	internal_transmitter.outring_loop.extra_range = internal_transmitter.sound_range
 	internal_transmitter.outring_loop.start_length = 0 SECONDS
 	internal_transmitter.outring_loop.start_sound = null
 	internal_transmitter.outring_loop.mid_sounds = 'sound/machines/telephone/scout_ring_outgoing.ogg'
 	internal_transmitter.outring_loop.mid_length = 3 SECONDS
+	internal_transmitter.hangup_loop.extra_range = internal_transmitter.sound_range
 	internal_transmitter.hangup_loop.start_sound = 'sound/machines/telephone/scout_hang_up.ogg'
 	internal_transmitter.hangup_loop.mid_sounds = null
+	internal_transmitter.busy_loop.extra_range = internal_transmitter.sound_range
 	internal_transmitter.busy_loop.start_sound = 'sound/machines/telephone/scout_remote_hangup.ogg'
 	internal_transmitter.busy_loop.mid_sounds = null
 	internal_transmitter.call_sound = 'sound/machines/telephone/scout_ring.ogg'

@@ -1344,11 +1344,8 @@
 	if(xeno.action_busy)
 		return
 
-	if(target_carbon.status_flags & XENO_HOST)
-		for(var/obj/item/alien_embryo/embryo in target_carbon)
-			if(HIVE_ALLIED_TO_HIVE(xeno.hivenumber, embryo.hivenumber))
-				to_chat(xeno, SPAN_WARNING("We should not harm this host! It has a sister inside."))
-				return
+	if(is_protected_host(xeno, target_carbon))
+		return
 
 	xeno.visible_message(SPAN_DANGER("[xeno] grabs [target_carbon]’s head aggressively and opens their mouth..."),
 	SPAN_XENOWARNING("We grab [target_carbon]’s head aggressively and open our mouth..."))
@@ -1363,11 +1360,28 @@
 	if(target_carbon.stat == DEAD)
 		to_chat(xeno, SPAN_XENODANGER("They died before we could finish headbiting them!"))
 		return
+	// A facehugger can attach or finish implanting during the wind up.
+	if(is_protected_host(xeno, target_carbon))
+		return
+
 	finish_headbite(xeno, target_carbon)
 	xeno.flick_attack_overlay(target_carbon, "headbite")
 	xeno.animation_attack_on(target_carbon, pixel_offset = 16)
 	apply_cooldown()
 	return ..()
+
+/datum/action/xeno_action/activable/headbite/proc/is_protected_host(mob/living/carbon/xenomorph/xeno, mob/living/carbon/target_carbon)
+	var/obj/item/clothing/mask/facehugger/hugger = target_carbon.wear_mask
+	if(istype(hugger) && hugger.attached && !hugger.sterile && !hugger.impregnated && hugger.stat != DEAD)
+		to_chat(xeno, SPAN_WARNING("We cannot headbite this host while a facehugger is attached!"))
+		return TRUE
+
+	if(target_carbon.status_flags & XENO_HOST)
+		for(var/obj/item/alien_embryo/embryo in target_carbon)
+			if(HIVE_ALLIED_TO_HIVE(xeno.hivenumber, embryo.hivenumber))
+				to_chat(xeno, SPAN_WARNING("We should not harm this host! It has a sister inside."))
+				return TRUE
+	return FALSE
 
 /// Resolve full mask protection before either the regular bite or Vampire's execution.
 /datum/action/xeno_action/activable/headbite/proc/finish_headbite(mob/living/carbon/xenomorph/xeno, mob/living/carbon/target_carbon)

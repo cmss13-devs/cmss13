@@ -1311,6 +1311,8 @@
 	. = ..()
 	if(behavior_delegate)
 		behavior_delegate.on_collide(movable_atom)
+	if(ishuman(movable_atom))
+		SEND_SIGNAL(movable_atom, COMSIG_HUMAN_XENO_COLLISION, src)
 
 /mob/living/carbon/xenomorph/proc/scuttle(obj/structure/current_structure)
 	if (mob_size != MOB_SIZE_SMALL)

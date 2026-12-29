@@ -18,6 +18,8 @@
 #define COMSIG_HUMAN_CLEAR_BLOODY_FEET "human_clear_bloody_feet"
 /// from /mob/living/carbon/human/attack_alien()
 #define COMSIG_HUMAN_ALIEN_ATTACK "human_alien_attack"
+/// From /mob/living/carbon/xenomorph/Collide(): (mob/living/carbon/xenomorph/xeno)
+#define COMSIG_HUMAN_XENO_COLLISION "human_xeno_collision"
 /// From /obj/item/clothing/mask/facehugger/proc/impregnate(): (obj/item/clothing/mask/facehugger/hugger)
 #define COMSIG_HUMAN_IMPREGNATE "human_impregnate"
 	#define COMPONENT_NO_IMPREGNATE (1<<0)

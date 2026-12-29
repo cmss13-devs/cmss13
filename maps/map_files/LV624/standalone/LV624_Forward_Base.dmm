@@ -2458,10 +2458,8 @@
 /obj/structure/machinery/status_display{
 	pixel_y = 32
 	},
-/obj/structure/flora/pottedplant,
-/obj/structure/pipes/vents/pump/on,
-/turf/open/floor/almayer/blue/southwest,
-/area/forward_base/lv624/hallways/west)
+/turf/closed/wall/almayer,
+/area/forward_base/lv624/living/kitchen)
 "ht" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -2482,6 +2480,13 @@
 /obj/effect/landmark/start/marine/medic/bravo,
 /turf/open/floor/almayer/plate,
 /area/forward_base/lv624/preps/corpsman/cryo)
+"hx" = (
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/structure/machinery/processor{
+	pixel_x = -2
+	},
+/turf/open/floor/prison/kitchen,
+/area/forward_base/lv624/living/kitchen)
 "hy" = (
 /obj/effect/landmark/lv624/fog_blocker/short,
 /turf/open/gm/river,
@@ -2779,25 +2784,19 @@
 /turf/open/floor/almayer/green/southwest,
 /area/forward_base/lv624/living/cafeteria)
 "ia" = (
-/obj/structure/surface/table/reinforced/almayer_B,
-/obj/structure/machinery/microwave{
-	pixel_x = 1;
-	pixel_y = 12
-	},
 /obj/structure/machinery/light{
 	dir = 8
 	},
+/obj/structure/machinery/vending/dinnerware,
 /turf/open/floor/prison/kitchen,
 /area/forward_base/lv624/living/kitchen)
 "ib" = (
-/obj/structure/surface/table/reinforced/almayer_B,
-/obj/structure/machinery/processor{
-	pixel_x = -2
-	},
 /obj/structure/machinery/camera/autoname/almayer{
 	dir = 4;
 	name = "ship-grade camera"
 	},
+/obj/structure/machinery/cooking/ice_cream_mixer,
+/obj/item/reagent_container/cooking/icecream_bowl,
 /turf/open/floor/prison/kitchen,
 /area/forward_base/lv624/living/kitchen)
 "ic" = (
@@ -3053,19 +3052,9 @@
 /area/forward_base/lv624/living/kitchen)
 "iL" = (
 /obj/structure/surface/table/reinforced/prison,
-/obj/item/tool/kitchen/rollingpin{
-	pixel_x = -3;
-	pixel_y = 5
-	},
-/obj/item/folded_tent/mess{
-	pixel_x = 7;
-	pixel_y = -4;
-	layer = 5.21
-	},
-/obj/item/tool/kitchen/knife{
-	pixel_y = 5;
-	pixel_x = -5
-	},
+/obj/structure/machinery/cooking/grill,
+/obj/item/reagent_container/cooking/grill_grate,
+/obj/item/reagent_container/cooking/grill_grate,
 /turf/open/floor/prison/kitchen,
 /area/forward_base/lv624/living/kitchen)
 "iM" = (
@@ -3244,6 +3233,22 @@
 /area/forward_base/lv624/living/kitchen)
 "jm" = (
 /obj/structure/surface/table/reinforced/prison,
+/obj/structure/machinery/cooking/stovetop,
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6;
+	pixel_y = -2
+	},
+/obj/item/reagent_container/cooking/pan{
+	pixel_x = -6
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 7
+	},
+/obj/item/reagent_container/cooking/pot{
+	pixel_x = 7;
+	pixel_y = 10
+	},
 /turf/open/floor/prison/kitchen,
 /area/forward_base/lv624/living/kitchen)
 "jn" = (
@@ -3440,16 +3445,12 @@
 /turf/open/floor/almayer/green/south,
 /area/forward_base/lv624/living/cafeteria)
 "jS" = (
-/obj/structure/surface/table/reinforced/prison,
-/obj/item/clothing/suit/chef/classic{
-	pixel_x = -8
-	},
-/obj/item/clothing/head/chefhat{
-	pixel_x = 5
-	},
 /obj/structure/machinery/door/firedoor/border_only/almayer{
 	dir = 2
 	},
+/obj/structure/machinery/cooking/deepfryer,
+/obj/item/reagent_container/cooking/deep_basket,
+/obj/item/reagent_container/cooking/deep_basket,
 /turf/open/floor/plating,
 /area/forward_base/lv624/living/kitchen)
 "jT" = (
@@ -3693,6 +3694,30 @@
 /obj/structure/machinery/door/firedoor/border_only/almayer{
 	dir = 2
 	},
+/obj/item/tool/kitchen/rollingpin{
+	pixel_x = -3;
+	pixel_y = 5
+	},
+/obj/item/tool/kitchen/knife{
+	pixel_y = 5;
+	pixel_x = -5
+	},
+/obj/item/folded_tent/mess{
+	pixel_x = 7;
+	pixel_y = -4;
+	layer = 5.21
+	},
+/obj/item/clothing/suit/chef/classic{
+	pixel_x = -8
+	},
+/obj/item/clothing/head/chefhat{
+	pixel_x = 5
+	},
+/obj/item/reagent_container/food/condiment/saltshaker,
+/obj/item/reagent_container/food/condiment/peppermill{
+	pixel_x = 5
+	},
+/obj/item/chef_recipes,
 /turf/open/floor/plating,
 /area/forward_base/lv624/living/kitchen)
 "kw" = (
@@ -3895,14 +3920,11 @@
 /turf/open/floor/almayer/green,
 /area/forward_base/lv624/living/cafeteria)
 "kX" = (
-/obj/structure/surface/table/reinforced/prison,
-/obj/item/reagent_container/food/condiment/saltshaker,
-/obj/item/reagent_container/food/condiment/peppermill{
-	pixel_x = 5
-	},
 /obj/structure/machinery/door/firedoor/border_only/almayer{
 	dir = 2
 	},
+/obj/structure/machinery/cooking/oven,
+/obj/item/reagent_container/cooking/oven,
 /turf/open/floor/plating,
 /area/forward_base/lv624/living/kitchen)
 "kY" = (
@@ -18736,7 +18758,7 @@ hZ
 hr
 ia
 ib
-hr
+hx
 hr
 ic
 id

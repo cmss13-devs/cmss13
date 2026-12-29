@@ -92,7 +92,7 @@
 				else
 					strain_overlay.icon_state = "[strain_icon_state] Knocked Down"
 			else
-				strain_overlay.icon_state = "[strain_icon_state] Walking"
+				strain_overlay.icon_state = "[strain_icon_state] Running"
 
 		else
 
@@ -104,16 +104,16 @@
 				else
 					icon_state = "[strain_icon_state] Knocked Down"
 			else
-				icon_state = "[strain_icon_state] Walking"
+				icon_state = "[strain_icon_state] Running"
 
 /mob/living/simple_animal/hostile/alien/horde_mode/handle_icon()
 	if(strain_icon_state && !strain_is_overlay)
-		icon_state = "[strain_icon_state] Walking"
-		icon_living = "[strain_icon_state] Walking"
+		icon_state = "[strain_icon_state] Running"
+		icon_living = "[strain_icon_state] Running"
 		icon_dead = "[strain_icon_state] Dead"
 	else
-		icon_state = "Normal [caste_name] Walking"
-		icon_living = "Normal [caste_name] Walking"
+		icon_state = "Normal [caste_name] Running"
+		icon_living = "Normal [caste_name] Running"
 		icon_dead = "Normal [caste_name] Dead"
 
 

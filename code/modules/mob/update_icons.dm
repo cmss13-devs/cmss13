@@ -69,3 +69,6 @@
 
 /mob/proc/update_burst()
 	return
+
+/mob/proc/update_burst_surgery_overlay()
+	return

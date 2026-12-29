@@ -760,7 +760,7 @@ ICEY GRASS. IT LOOKS LIKE IT'S MADE OF ICE.
 /obj/structure/flora/jungle/vines/Initialize()
 	. = ..()
 	if(isclosedturf(loc))
-		alpha *= 0.5
+		alpha *= 0.75
 
 /obj/structure/flora/jungle/vines/light_1
 	icon_state = "light_1"

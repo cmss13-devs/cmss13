@@ -547,3 +547,21 @@
       in their loadouts.
   carlarcCM:
   - balance: Allows leaders to designate hive constructions
+2026-12-29:
+  TrollerNoob:
+  - rscadd: Resin walls and doors can now be properly set on fire. B-Gel fuel in particular
+      seem to be extremely effective at melting these structures. Xenomorphs can pat
+      them out if quick enough.
+  - balance: Fire now spreads to adjacent resin walls and doors when igniting them.
+  - balance: B-Gel fuel consumption increased from 1u to 3u.
+  - balance: B-Gel removed from the M240 Pyrotechnician Support Kit. It can still
+      be found in ASRS and SL vendors.
+  - balance: B-Gel on the floor is now extinguished in two pats from a Xenomorph.
+  - balance: B-Gel on the floor is now instantly extinguished by an Acid Spray.
+  - balance: B-Gel's slowdown and armor strip effect no longer affects Ravagers.
+  - balance: Floor fire no longer spawns underneath resin walls and closed resin doors
+      when flamed, but will instead spawn after the structure is destroyed.
+  - balance: M240-T Type-B Fuel Tank Crate and M240-T Type-X Fuel Tank Crate now comes
+      with 2 tanks instead of 1.
+  - imageadd: Added fire overlay sprites for resin walls/doors.
+  - refactor: Refactored acid spray to use a signal.

@@ -2,6 +2,12 @@
 // If you want to add a new one:
 // Copy the plant weeds macro, change only the 'set name =', and add a macro_path var to the corresponding ability in Abilities.dm
 
+/datum/action/xeno_action/verb/verb_skyspit()
+	set category = "Alien"
+	set name = "Skyspit"
+	set hidden = TRUE
+	handle_xeno_macro(src, /datum/action/xeno_action/onclick/skyspit::name)
+
 /datum/action/xeno_action/verb/verb_pounce()
 	set category = "Alien"
 	set name = "Pounce"

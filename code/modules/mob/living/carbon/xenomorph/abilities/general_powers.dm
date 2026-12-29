@@ -969,7 +969,11 @@
 			var/message = "Placing a construction node creates a template for special structures that can benefit the hive, which require the insertion of plasma to construct the following:<br>"
 			for(var/structure_name in xeno.hive.hive_structure_types)
 				var/datum/construction_template/xenomorph/structure_type = xeno.hive.hive_structure_types[structure_name]
-				message += "<b>[capitalize_first_letters(structure_name)]</b> - [initial(structure_type.description)]<br>"
+				message += "<b>[capitalize_first_letters(structure_name)]</b> - [initial(structure_type.description)]"
+				if(initial(structure_type.coverage_radius))
+					var/width = initial(structure_type.coverage_radius) * 2 + 1
+					message += " Covers up to a [width]x[width] area."
+				message += "<br>"
 			to_chat(xeno, SPAN_NOTICE(message))
 			return TRUE
 	XENO_ACTION_CHECK_TRUE(xeno)

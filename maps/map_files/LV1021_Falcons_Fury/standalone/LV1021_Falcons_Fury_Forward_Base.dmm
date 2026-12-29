@@ -7303,6 +7303,33 @@
 	},
 /turf/open/auto_turf/lv_grass_weedable/layer0_mud,
 /area/forward_base/lv624/tent_camp/lv1021)
+"rg" = (
+/obj/structure/surface/table/woodentable/poor,
+/obj/item/storage/toolbox/mechanical{
+	pixel_x = -5;
+	pixel_y = 7
+	},
+/obj/item/clothing/glasses/welding{
+	pixel_x = -2;
+	pixel_y = -6
+	},
+/turf/open/auto_turf/lv_grass_weedable/layer0_mud,
+/area/forward_base/underdeck/hangar/lv1021)
+"rh" = (
+/obj/structure/surface/table/woodentable/poor,
+/obj/item/device/dropship_computer{
+	pixel_x = -5;
+	pixel_y = 5
+	},
+/obj/item/device/dropship_handheld{
+	pixel_x = 8;
+	pixel_y = 1
+	},
+/obj/effect/decal/strata_decals/mud_corner{
+	dir = 5
+	},
+/turf/open/auto_turf/tyrargo_grass/layer0,
+/area/forward_base/underdeck/hangar/lv1021)
 "ta" = (
 /turf/open/auto_turf/tyrargo_grass/layer1,
 /area/forward_base/underdeck/hangar/lv1021)
@@ -54987,8 +55014,8 @@ uK
 xH
 xI
 xI
-wn
-tj
+rh
+rg
 ww
 tj
 vH

@@ -71,7 +71,7 @@ const WeaponPanel = (props: {
   const selectedTargetData = data.targets_data?.find(
     (target) => target.target_tag === data.camera_target,
   );
-  const roof = getRoofProtection(selectedTargetData?.ceiling_protection_tier);
+  const roof = getRoofProtection(selectedTargetData);
 
   // Helper function to get ammo color based on percentage
   const getAmmoColor = (currentAmmo: number, maxAmmo: number) => {
@@ -431,7 +431,8 @@ export const WeaponMfdPanel = (props: MfdProps) => {
   const { quickMode, setQuickMode } = useQuickMode(props.panelStateId);
   const hasTarget =
     data.targets_data?.some(
-      (target) => target.target_tag === data.camera_target,
+      (target) =>
+        target.target_tag === data.camera_target && !target.direct_fire_blocked,
     ) ?? false;
   const missionState = data.firemission_state ?? FiremissionState.Idle;
   const directFireBlocked =
@@ -479,11 +480,22 @@ export const WeaponMfdPanel = (props: MfdProps) => {
         >
           {getMountPointLabel(weapon)}
           <br />
-          {cooling ? 'COOL' : hasAmmo ? weapon.shorthand : 'EMPTY'}
+          {weapon.firing_blocked
+            ? 'FAULT'
+            : cooling
+              ? 'COOL'
+              : hasAmmo
+                ? weapon.shorthand
+                : 'EMPTY'}
         </span>
       ),
       borderColor: hasAmmo ? undefined : '#ff0000',
-      disabled: cooling || directFireBlocked || !hasTarget || !hasAmmo,
+      disabled:
+        weapon.firing_blocked ||
+        cooling ||
+        directFireBlocked ||
+        !hasTarget ||
+        !hasAmmo,
       onClick: () => act('fire-weapon', { eqp_tag: weapon.eqp_tag }),
     };
   };
@@ -494,8 +506,19 @@ export const WeaponMfdPanel = (props: MfdProps) => {
     ? [...weaponSlots.slice(0, 2).map(generateWeaponButton), {}, {}, {}]
     : [
         {
-          children: isOnCooldown ? 'COOLING' : !hasAmmo ? 'EMPTY' : 'FIRE',
-          disabled: isOnCooldown || directFireBlocked || !hasTarget || !hasAmmo,
+          children: weap?.firing_blocked
+            ? 'FAULT'
+            : isOnCooldown
+              ? 'COOLING'
+              : !hasAmmo
+                ? 'EMPTY'
+                : 'FIRE',
+          disabled:
+            weap?.firing_blocked ||
+            isOnCooldown ||
+            directFireBlocked ||
+            !hasTarget ||
+            !hasAmmo,
           onClick: () => act('fire-weapon', { eqp_tag: weap?.eqp_tag }),
         },
       ];

@@ -73,6 +73,8 @@
 /obj/structure/dropship_equipment/weapon/get_console_data(mob/user)
 	. = ..()
 	.["last_fired"] = last_fired
+	.["damaged"] = has_antiair_damage()
+	.["firing_blocked"] = !can_fire()
 	.["firing_delay"] = firing_delay
 
 /obj/structure/dropship_equipment/medevac_system/get_console_data(mob/user)
@@ -138,6 +140,8 @@
 
 		var/obj/item/powerloader_clamp/powerloader_clamp = item
 		if(powerloader_clamp.loaded)
+			if(!can_reload(user))
+				return TRUE
 			if(ammo_equipped)
 				if(stackable_ammo && istype(powerloader_clamp.loaded, /obj/structure/ship_ammo) && ammo_equipped.type == powerloader_clamp.loaded.type && ammo_equipped.ammo_count < ammo_equipped.max_ammo_count)
 					var/obj/structure/ship_ammo/powerloader_ammo = powerloader_clamp.loaded
@@ -145,7 +149,7 @@
 					if(!do_after(user, 1 DECISECONDS * user.get_skill_duration_multiplier(SKILL_ENGINEER), INTERRUPT_NO_NEEDHAND|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
 						to_chat(user, SPAN_WARNING("You stop topping off [src] with the ammo."))
 						return TRUE
-					if(powerloader_clamp.loaded != powerloader_ammo || ammo_equipped != loaded_ammo || loaded_ammo.ammo_count >= loaded_ammo.max_ammo_count)
+					if(!can_reload(user) || powerloader_clamp.loaded != powerloader_ammo || ammo_equipped != loaded_ammo || loaded_ammo.ammo_count >= loaded_ammo.max_ammo_count)
 						return TRUE
 					var/ammo_to_add = min(powerloader_ammo.ammo_count, loaded_ammo.max_ammo_count - loaded_ammo.ammo_count)
 					loaded_ammo.ammo_count += ammo_to_add
@@ -204,6 +208,9 @@
 
 	return TRUE
 
+/obj/structure/dropship_equipment/proc/can_reload(mob/user)
+	return TRUE
+
 /obj/structure/dropship_equipment/proc/load_ammo(obj/item/powerloader_clamp/powerloader_clamp, mob/living/user)
 	if(!uses_ammo || ammo_equipped || !istype(powerloader_clamp.loaded, /obj/structure/ship_ammo))
 		return
@@ -223,7 +230,7 @@
 	if(detachable)
 		if(!ship_base || ship_base.loc != point_loc)
 			return
-	if(!ammo_equipped && powerloader_clamp.loaded == ship_ammo && powerloader_clamp.linked_powerloader && powerloader_clamp.linked_powerloader.buckled_mob == user)
+	if(can_reload(user) && !ammo_equipped && powerloader_clamp.loaded == ship_ammo && powerloader_clamp.linked_powerloader && powerloader_clamp.linked_powerloader.buckled_mob == user)
 		ship_ammo.forceMove(src)
 		powerloader_clamp.loaded = null
 		playsound(src, 'sound/machines/hydraulics_2.ogg', 40, 1)
@@ -237,7 +244,7 @@
 	var/point_loc = ship_base ? ship_base.loc : null
 	if(!do_after(user, 3 SECONDS * user.get_skill_duration_multiplier(SKILL_ENGINEER), INTERRUPT_NO_NEEDHAND|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
 		return
-	if(point_loc && ship_base.loc != point_loc) //dropship flew away
+	if(point_loc && ship_base?.loc != point_loc) // The dropship moved or the weapon expired during unloading.
 		return
 	if(!ammo_equipped || !powerloader_clamp.linked_powerloader || powerloader_clamp.linked_powerloader.buckled_mob != user)
 		return
@@ -287,6 +294,10 @@
 
 /obj/structure/dropship_equipment/update_icon()
 	return
+
+/// Damage overlay shown on the linked hardpoint one deck below.
+/obj/structure/dropship_equipment/proc/get_damage_overlay()
+	return null
 
 /obj/structure/dropship_equipment/proc/update_equipment()
 	return
@@ -958,6 +969,17 @@
 
 /obj/structure/dropship_equipment/weapon/get_examine_text(mob/user)
 	. = ..()
+	var/datum/dropship_antiair_damage/next = get_next_repair()
+	if(next)
+		var/list/warnings = list("[src] has [length(antiair_damage)] damaged section(s). Next repair: [next.name].")
+		if(!can_reload())
+			warnings += "It cannot be reloaded."
+		if(!can_fire())
+			warnings += "It cannot fire."
+		var/deadline = get_earliest_damage_deadline()
+		if(!isnull(deadline))
+			warnings += "It will be destroyed unless repaired."
+		. += SPAN_DANGER(jointext(warnings, " "))
 	if(fire_mission_only && transport_fire_required_equipment)
 		var/obj/structure/dropship_equipment/required_equipment = transport_fire_required_equipment
 		. += SPAN_NOTICE("Can be direct fired during <b>transport</b> runs with an installed <b>[initial(required_equipment.name)]</b>.")
@@ -973,24 +995,72 @@
 		ammo_equipped.ammo_count = max(ammo_equipped.ammo_count-ammo_equipped.ammo_used_per_firing, 0)
 	update_icon()
 
-/obj/structure/dropship_equipment/weapon/proc/open_fire(obj/selected_target, mob/user = usr, datum/component/camera_manager/impact_camera)
-	set waitfor = 0
-
-	if(!linked_shuttle?.in_flyby && !can_fire_during_transport())
+/obj/structure/dropship_equipment/weapon/proc/can_direct_fire(mob/user)
+	if(!skillcheck(user, SKILL_PILOT, skill_required))
+		to_chat(user, SPAN_WARNING("You don't have the training to fire this weapon!"))
+		return FALSE
+	if(ishuman(user))
+		if(HAS_TRAIT_FROM(user, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES))
+			to_chat(user, SPAN_WARNING("Your programming prevents you from operating dropship weaponry!"))
+			return FALSE
+		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))
+			to_chat(user, SPAN_WARNING("You will not break the ceasefire by doing that!"))
+			return FALSE
+	if(linked_shuttle?.mode != SHUTTLE_CALL)
+		to_chat(user, SPAN_WARNING("Dropship can only fire while in flight."))
+		return FALSE
+	if(!linked_shuttle.in_flyby && !can_fire_during_transport())
 		to_chat(user, SPAN_WARNING("[src] requires a Fire Mission flight type to be fired."))
-		return
+		return FALSE
+	if(!ammo_equipped || ammo_equipped.ammo_count <= 0)
+		to_chat(user, SPAN_WARNING("[src] has no ammo."))
+		return FALSE
+	if(last_fired > world.time - firing_delay)
+		to_chat(user, SPAN_WARNING("[src] just fired, wait for it to cool down."))
+		return FALSE
+	return can_fire(user)
 
-	var/offset_x = 0
-	var/offset_y = 0
+/obj/structure/dropship_equipment/weapon/proc/can_direct_fire_at(turf/target, mob/user)
+	var/area/target_area = get_area(target)
+	if(!target_area || !is_ground_level(target.z) || !ammo_equipped.can_penetrate_ceiling(target_area.ceiling))
+		to_chat(user, SPAN_WARNING("INVALID TARGET: target must be visible from high altitude."))
+		return FALSE
+	if(protected_by_pylon(TURF_PROTECTION_CAS, target))
+		to_chat(user, SPAN_WARNING("INVALID TARGET: biological-pattern interference with signal."))
+		return FALSE
+	if(target.blocks_direct_fire())
+		to_chat(user, SPAN_WARNING("INVALID TARGET: interference obscures the signal."))
+		return FALSE
+	return ammo_equipped.can_fire_at(target, user)
 
-	if(linked_console)
-		offset_x += linked_console.direct_x_offset_value
-		offset_y += linked_console.direct_y_offset_value
+/// Both the selected signal and the offset aim point must be valid for this round.
+/obj/structure/dropship_equipment/weapon/proc/direct_fire_target(turf/target, mob/user)
+	if(!target || !can_direct_fire_at(target, user))
+		return null
+	if(!linked_console || (!linked_console.direct_x_offset_value && !linked_console.direct_y_offset_value))
+		return target
+	if(!linked_console.valid_direct_fire_offsets(linked_console.direct_x_offset_value, linked_console.direct_y_offset_value))
+		to_chat(user, SPAN_WARNING("INVALID TARGET: aim point outside the firing envelope."))
+		return null
+	var/turf/aim = locate(target.x + linked_console.direct_x_offset_value, target.y + linked_console.direct_y_offset_value, target.z)
+	if(!aim)
+		to_chat(user, SPAN_WARNING("INVALID TARGET: aim point out of bounds."))
+		return null
+	if(!can_direct_fire_at(aim, user))
+		return null
+	return aim
 
-	var/turf/target_turf = get_turf(selected_target)
+/obj/structure/dropship_equipment/weapon/proc/open_fire(atom/selected_target, mob/user = usr, datum/component/camera_manager/impact_camera)
+	if(!can_direct_fire(user))
+		return FALSE
+	var/turf/target_turf = direct_fire_target(get_turf(selected_target), user)
 	if(!target_turf)
-		return
-	target_turf = locate(target_turf.x + offset_x, target_turf.y + offset_y, target_turf.z)
+		return FALSE
+	fire_direct_shot(selected_target, target_turf, user, impact_camera)
+	return TRUE
+
+/obj/structure/dropship_equipment/weapon/proc/fire_direct_shot(atom/selected_target, turf/target_turf, mob/user, datum/component/camera_manager/impact_camera)
+	set waitfor = FALSE
 
 	if(firing_sound)
 		playsound(loc, firing_sound, 70, 1)
@@ -1110,6 +1180,8 @@
 
 /obj/structure/dropship_equipment/weapon/proc/open_fire_firemission(obj/selected_target, mob/user = usr)
 	set waitfor = 0
+	if(!can_fire(user))
+		return
 	var/turf/target_turf = get_turf(selected_target)
 	if(firing_sound)
 		playsound(loc, firing_sound, 70, 1)
@@ -1309,14 +1381,14 @@
 		return ..()
 
 	var/obj/item/m35_ammo_crate/crate = item
-	if(!ship_base || !crate.stored_ammo?.ammo_count || user.get_active_hand() != crate)
+	if(!ship_base || !crate.stored_ammo?.ammo_count || user.get_active_hand() != crate || !can_reload(user))
 		return TRUE
 	if(ammo_equipped?.ammo_count)
 		to_chat(user, SPAN_WARNING("Unload [ammo_equipped] first."))
 		return TRUE
 	if(!do_after(user, 3 SECONDS, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD, src))
 		return TRUE
-	if(!ship_base || ammo_equipped?.ammo_count || !crate.stored_ammo?.ammo_count || user.get_active_hand() != crate)
+	if(!ship_base || ammo_equipped?.ammo_count || !crate.stored_ammo?.ammo_count || user.get_active_hand() != crate || !can_reload(user))
 		return TRUE
 	if(!user.drop_inv_item_to_loc(crate, src))
 		return TRUE

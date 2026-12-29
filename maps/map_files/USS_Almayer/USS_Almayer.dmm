@@ -7639,6 +7639,14 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/almayer/living/offices/cryo)
+"asQ" = (
+/obj/effect/decal/cleanable/blood/oil/streak,
+/obj/item/device/multitool{
+	pixel_x = -13;
+	pixel_y = 13
+	},
+/turf/open/floor/almayer/cargo,
+/area/almayer/hallways/hangar)
 "asR" = (
 /obj/structure/surface/table/reinforced/almayer_B,
 /obj/structure/machinery/computer/shuttle/dropship/flight/remote_control{
@@ -8242,6 +8250,19 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/almayer/maint/upper/u_m_p)
+"auQ" = (
+/obj/structure/surface/table/almayer,
+/obj/item/storage/toolbox/mechanical,
+/obj/item/clothing/head/welding{
+	pixel_x = 6;
+	pixel_y = 12
+	},
+/obj/item/stack/cable_coil/cyan{
+	pixel_x = -11;
+	pixel_y = -4
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/almayer/hallways/hangar)
 "auR" = (
 /obj/structure/largecrate/random/mini/wooden{
 	pixel_y = -5;
@@ -8268,6 +8289,18 @@
 	},
 /turf/open/floor/plating/plating_catwalk,
 /area/almayer/maint/hull/lower/p_bow)
+"auT" = (
+/obj/structure/surface/table/almayer,
+/obj/item/device/dropship_computer{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/obj/item/device/dropship_handheld{
+	pixel_x = 8;
+	pixel_y = 9
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/almayer/hallways/hangar)
 "auU" = (
 /obj/structure/pipes/standard/simple/hidden/supply,
 /turf/open/floor/almayer/plating_striped/west,
@@ -8562,6 +8595,30 @@
 "avK" = (
 /turf/open/floor/almayer/blue/south,
 /area/almayer/living/bridgebunks)
+"avL" = (
+/obj/structure/surface/table/almayer,
+/obj/item/device/multitool{
+	pixel_x = 4;
+	pixel_y = 6
+	},
+/obj/item/device/dropship_handheld{
+	pixel_x = -3;
+	pixel_y = 7
+	},
+/obj/item/stack/cable_coil/green{
+	pixel_x = 10;
+	pixel_y = -7
+	},
+/obj/item/storage/toolbox/mechanical/green{
+	pixel_x = -4;
+	pixel_y = -14
+	},
+/obj/item/clothing/glasses/welding{
+	pixel_x = -3;
+	pixel_y = -9
+	},
+/turf/open/floor/almayer,
+/area/almayer/hallways/hangar)
 "avM" = (
 /obj/structure/largecrate/random/barrel/white,
 /turf/open/floor/almayer/plate,
@@ -22599,7 +22656,10 @@
 /area/almayer/hallways/hangar)
 "bfK" = (
 /obj/structure/surface/table/almayer,
-/obj/item/prop/almayer/comp_closed,
+/obj/item/device/dropship_computer{
+	pixel_x = 0;
+	pixel_y = 6
+	},
 /turf/open/floor/almayer,
 /area/almayer/hallways/hangar)
 "bfL" = (
@@ -141248,7 +141308,7 @@ gjm
 aYu
 ilG
 aYt
-bfJ
+avL
 btO
 btO
 btO
@@ -143415,7 +143475,7 @@ eXq
 eXq
 kqv
 pcl
-gHZ
+auQ
 pcl
 gHZ
 pcl
@@ -143518,8 +143578,8 @@ eXq
 eXq
 aYt
 pcl
-gHZ
-pcl
+auT
+asQ
 gpi
 pcl
 oJp

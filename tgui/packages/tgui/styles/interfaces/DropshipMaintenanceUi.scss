@@ -1,0 +1,293 @@
+@use './common/terminal_slides' as slides;
+
+$light: hsl(140, 100%, 46%);
+$dark: hsl(120, 100%, 3%);
+
+@keyframes maintenanceReady {
+  from {
+    visibility: hidden;
+  }
+}
+
+.DropshipMaintenance {
+  font: 1.15rem/1.35 monospace;
+
+  @include slides.panels($light, $dark);
+
+  .Terminal {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 0.7rem;
+    gap: 0.65rem;
+    box-sizing: border-box;
+
+    // Keep controls hidden and unfocusable until the two panels clear the screen.
+    animation: maintenanceReady slides.$duration step-end;
+  }
+
+  .TitlePanel,
+  .PanelTitle,
+  .MountStatus,
+  .SequenceTitle,
+  .Legend,
+  .Step {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+  }
+
+  .TitlePanel,
+  .Repair,
+  .MountDiagram,
+  .EmptyDisplay,
+  .ServiceNotice {
+    border: 2px solid $light;
+    background: rgba($dark, 0.6);
+  }
+
+  h1,
+  h2,
+  .ShipName,
+  .SequenceTitle,
+  .ServiceNotice b,
+  .Battery {
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .TitlePanel {
+    padding: 0.55rem 1rem;
+    gap: 1.1rem;
+
+    h1 {
+      font-size: 1.65rem;
+    }
+  }
+
+  .Manufacturer {
+    width: 5rem;
+    height: 3rem;
+    background: $light;
+    mask: url('../assets/bg-westonyamada.svg') center / cover no-repeat;
+  }
+
+  .LinkStatus {
+    color: #8aedab;
+  }
+
+  .Battery {
+    margin-left: auto;
+    width: 11rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem;
+    font-size: 1rem;
+
+    .ProgressBar {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .EmptyDisplay {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 2rem;
+    gap: 1rem;
+
+    .Manufacturer {
+      width: 16rem;
+      height: 8rem;
+    }
+
+    h2 {
+      font-size: 1.6rem;
+    }
+
+    div:last-child {
+      max-width: 34rem;
+      color: #8aedab;
+    }
+  }
+
+  .Tabs {
+    flex-shrink: 0;
+    overflow-x: auto;
+    margin: 0;
+    padding: 0;
+
+    .Tab {
+      flex-shrink: 0;
+      padding: 0 0.75rem;
+    }
+  }
+
+  .Diagnostics {
+    flex: 1;
+    overflow-y: auto;
+    container-type: size;
+  }
+
+  .Aircraft {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 0.65rem;
+  }
+
+  .Aircraft + .Aircraft,
+  .Repair + .Repair {
+    margin-top: 0.75rem;
+  }
+
+  .ShipName {
+    grid-column: 1 / -1;
+    font-weight: bold;
+    background: $light;
+    color: $dark;
+    padding: 0.25rem 0.7rem;
+  }
+
+  .PanelTitle {
+    padding: 0.6rem 0.7rem;
+    font-size: 1.25rem;
+    font-weight: bold;
+    border-bottom: 1px solid $light;
+    background: rgba($light, 0.12);
+    overflow-wrap: anywhere;
+  }
+
+  .ScanNumber,
+  .Countdown div {
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .ScanNumber {
+    color: #8aedab;
+  }
+
+  .Countdown {
+    flex: none;
+    text-align: center;
+    border: 1px solid;
+    padding: 0.1rem 0.4rem;
+    font-size: 1.5rem;
+
+    &.Urgent {
+      color: #ff7979;
+      animation: maintenanceWarning 1s steps(1) infinite;
+    }
+  }
+
+  .Installed {
+    color: #ff7979;
+    fill: currentColor;
+  }
+
+  .Removed {
+    color: #ffb454;
+    fill: currentColor;
+  }
+
+  .MountDiagram {
+    position: sticky;
+    top: 0;
+
+    svg {
+      display: block;
+      max-height: clamp(13rem, 100cqh - 10rem, 32rem);
+      stroke-width: 2;
+      font-weight: bold;
+      background-image:
+        linear-gradient(rgba($light, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba($light, 0.08) 1px, transparent 1px);
+      background-size: 1.5rem 1.5rem;
+    }
+
+    .Legend {
+      justify-content: center;
+      gap: 1.2rem;
+      padding: 0.5rem;
+      border-top: 1px solid rgba($light, 0.5);
+
+      div::before {
+        content: '■ ';
+      }
+    }
+  }
+
+  .MountStatus,
+  .RepairStatus,
+  .SequenceTitle,
+  .Step {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .RepairStatus {
+    color: #b8ffcb;
+  }
+
+  .SequenceTitle {
+    font-size: 1rem;
+    margin-top: 0.4rem;
+    border-top: 1px solid rgba($light, 0.5);
+  }
+
+  .Step {
+    justify-content: start;
+    text-transform: capitalize;
+
+    b + b {
+      margin-left: auto;
+      text-transform: uppercase;
+    }
+
+    &.Done {
+      opacity: 0.7;
+    }
+
+    &.Next {
+      color: $dark;
+      background: $light;
+      font-weight: bold;
+    }
+  }
+
+  .ServiceNotice {
+    padding: 0.6rem 0.8rem;
+    color: #b8ffcb;
+
+    b {
+      display: block;
+      color: $light;
+      margin-bottom: 0.25rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .TopPanelSlide,
+    .BottomPanelSlide {
+      display: none;
+    }
+
+    .Terminal,
+    .Countdown.Urgent {
+      animation: none;
+    }
+  }
+}
+
+@keyframes maintenanceWarning {
+  50% {
+    color: $dark;
+    background: #ff7979;
+  }
+}

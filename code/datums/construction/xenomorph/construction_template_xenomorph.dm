@@ -8,6 +8,8 @@
 	var/datum/hive_status/hive_ref
 	/// The range around this structure which needs to be clear for it to be constructed.
 	var/block_range = 1
+	/// Optional square coverage shown in the construction guide.
+	var/coverage_radius
 
 /datum/construction_template/xenomorph/set_structure_image()
 	build_icon = 'icons/mob/xenos/structures64x64.dmi'
@@ -52,6 +54,14 @@
 	build_icon_state = "pylon"
 	plasma_required = 100 * XENO_STRUCTURE_PLASMA_MULTIPLIER
 	block_range = 0
+
+/datum/construction_template/xenomorph/antiair_pylon
+	name = XENO_STRUCTURE_PYLON_ANTIAIR
+	description = "Releases an expanding cloud that obscures aerial view, disrupts signals and corrodes aircraft passing through it with firemissions. Requires hive weeds."
+	coverage_radius = /datum/antiair_field/xeno/spore_pylon::max_radius
+	build_type = /obj/effect/alien/resin/special/antiair_pylon
+	build_icon_state = "pylon_antiair"
+	plasma_required = 100 * XENO_STRUCTURE_PLASMA_MULTIPLIER
 
 /datum/construction_template/xenomorph/eggmorph
 	name = XENO_STRUCTURE_EGGMORPH

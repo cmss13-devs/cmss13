@@ -96,6 +96,7 @@ export type DropshipEquipment = {
   }>;
   icon_state?: string;
   damaged?: boolean;
+  firing_blocked?: boolean;
 };
 
 const xOffset = 40;

@@ -13,6 +13,9 @@ export type LazeTarget = {
   target_name: string;
   target_tag: number;
   ceiling_protection_tier?: number;
+  antiair?: boolean;
+  chaff?: boolean;
+  direct_fire_blocked?: boolean;
 };
 
 export type TargetContext = {
@@ -22,6 +25,8 @@ export type TargetContext = {
   firemission_y_offset: number;
   firemission_max_offset: number;
   offset_ceiling_protection_tier?: number | null;
+  offset_antiair_active?: boolean;
+  offset_chaff_active?: boolean;
 };
 
 export type FultonProps = {

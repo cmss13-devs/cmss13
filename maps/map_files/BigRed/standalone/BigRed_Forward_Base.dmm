@@ -912,6 +912,18 @@
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/squads/alpha_bravo_shared)
+"cF" = (
+/obj/structure/surface/table/almayer,
+/obj/item/device/dropship_computer{
+	pixel_x = -5;
+	pixel_y = 5
+	},
+/obj/item/device/dropship_handheld{
+	pixel_x = 8;
+	pixel_y = 1
+	},
+/turf/open/floor/plating/plating_catwalk,
+/area/forward_base/underdeck/hangar)
 "cG" = (
 /obj/structure/disposaloutlet,
 /obj/structure/disposalpipe/trunk{
@@ -10793,6 +10805,15 @@
 /turf/open/floor/almayer/cargo/southwest,
 /area/forward_base/underdeck/hangar)
 "GH" = (
+/obj/structure/surface/table/almayer,
+/obj/item/storage/toolbox/mechanical{
+	pixel_x = -5;
+	pixel_y = 7
+	},
+/obj/item/clothing/glasses/welding{
+	pixel_x = -2;
+	pixel_y = -6
+	},
 /obj/item/tool/wrench{
 	pixel_x = 9;
 	pixel_y = 5
@@ -66338,7 +66359,7 @@ Fq
 GF
 GG
 GH
-GI
+cF
 GG
 GJ
 Fq

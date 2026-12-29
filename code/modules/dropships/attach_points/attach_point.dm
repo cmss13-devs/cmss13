@@ -26,8 +26,8 @@
 	var/obj/effect/attach_point_dummy/linked_bottom_point
 
 /obj/effect/attach_point/Destroy()
-	linked_bottom_point = null
 	QDEL_NULL(installed_equipment)
+	linked_bottom_point = null
 	return ..()
 
 /obj/effect/attach_point/attackby(obj/item/I, mob/user)
@@ -130,6 +130,8 @@
 	anchored = TRUE
 	layer = ABOVE_TURF_LAYER
 	var/obj/effect/attach_point/linked_attach_point
+	/// Mirrors the installed equipment's damage without copying its other overlays.
+	var/mutable_appearance/damage_overlay
 
 /obj/effect/attach_point_dummy/omaha
 	icon = 'icons/obj/structures/machinery/omaha/misc.dmi'
@@ -138,8 +140,16 @@
 	icon = 'icons/obj/structures/machinery/midway/misc.dmi'
 
 /obj/effect/attach_point_dummy/Destroy()
+	damage_overlay = null
 	QDEL_NULL(linked_attach_point)
 	return ..()
+
+/// Equipment may already be damaged when the lower hardpoint first deploys.
+/obj/effect/attach_point_dummy/proc/link_to_mount(obj/effect/attach_point/mount)
+	linked_attach_point = mount
+	mount.linked_bottom_point = src
+	name = mount.name
+	update_icon()
 
 /obj/effect/attach_point_dummy/get_examine_text(mob/user)
 	if(linked_attach_point?.installed_equipment)
@@ -149,7 +159,16 @@
 	return ..()
 
 /obj/effect/attach_point_dummy/update_icon()
-	icon_state = linked_attach_point?.installed_equipment ? "hardpoint_closed" : initial(icon_state)
+	var/obj/structure/dropship_equipment/equipment = linked_attach_point?.installed_equipment
+	icon_state = equipment ? "hardpoint_closed" : initial(icon_state)
+	var/mutable_appearance/new_overlay = equipment?.get_damage_overlay()
+	if(damage_overlay == new_overlay)
+		return
+	if(damage_overlay)
+		overlays -= damage_overlay
+	damage_overlay = new_overlay
+	if(damage_overlay)
+		overlays += damage_overlay
 
 /obj/effect/attach_point_dummy/attack_hand(mob/user)
 	if(linked_attach_point.installed_equipment)

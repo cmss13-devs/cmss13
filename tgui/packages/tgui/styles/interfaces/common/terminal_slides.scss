@@ -1,0 +1,40 @@
+$duration: 1s;
+
+@mixin panels($light, $dark) {
+  .TopPanelSlide,
+  .BottomPanelSlide {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 50%;
+    z-index: 1;
+    background-color: $dark;
+    pointer-events: none;
+    animation: slideouttop $duration forwards;
+  }
+
+  .TopPanelSlide {
+    top: 0;
+    border-bottom: 0.5rem solid $light;
+  }
+
+  .BottomPanelSlide {
+    bottom: 0;
+    border-top: 0.5rem solid $light;
+    animation-name: slideoutbot;
+  }
+}
+
+@keyframes slideouttop {
+  to {
+    transform: translateY(-100%);
+    visibility: hidden;
+  }
+}
+
+@keyframes slideoutbot {
+  to {
+    transform: translateY(100%);
+    visibility: hidden;
+  }
+}

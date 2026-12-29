@@ -202,12 +202,14 @@
 #define SKILL_VEHICLE_DEFAULT 0
 //Can drive small vehicles (truck)
 #define SKILL_VEHICLE_SMALL 1
+/// Can drive the ARC.
+#define SKILL_VEHICLE_ARC 2
 //Can drive large vehicles (apc, tank)
-#define SKILL_VEHICLE_LARGE 2
+#define SKILL_VEHICLE_LARGE 3
 //Can drive all vehicles and man their guns
-#define SKILL_VEHICLE_CREWMAN 3
+#define SKILL_VEHICLE_CREWMAN 4
 //MAX skill
-#define SKILL_VEHICLE_MAX 3
+#define SKILL_VEHICLE_MAX SKILL_VEHICLE_CREWMAN
 
 // Intel skills
 #define SKILL_INTEL_NOVICE 0

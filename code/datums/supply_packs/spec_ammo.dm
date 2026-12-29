@@ -264,8 +264,9 @@
 	group = "Weapons Specialist Ammo"
 
 /datum/supply_packs/ammo_pyro_b
-	name = "M240-T Type-B Fuel Tank Crate (x1)"
+	name = "M240-T Type-B Fuel Tank Crate (x2)"
 	contains = list(
+		/obj/item/ammo_magazine/flamer_tank/large/B,
 		/obj/item/ammo_magazine/flamer_tank/large/B,
 	)
 	cost = 30
@@ -274,8 +275,9 @@
 	group = "Weapons Specialist Ammo"
 
 /datum/supply_packs/ammo_pyro_x
-	name = "M240-T Type-X Fuel Tank Crate (x1)"
+	name = "M240-T Type-X Fuel Tank Crate (x2)"
 	contains = list(
+		/obj/item/ammo_magazine/flamer_tank/large/X,
 		/obj/item/ammo_magazine/flamer_tank/large/X,
 	)
 	cost = 40

@@ -163,6 +163,14 @@
 	xeno.xeno_screech_action()
 	return TRUE
 
+/datum/keybinding/xenomorph/skyspit
+	hotkey_keys = list("Unbound")
+	classic_keys = list("Unbound")
+	name = "skyspit"
+	full_name = "Skyspit"
+	description = "Launch Skyspit into the air to damage dropships."
+	keybind_signal = COMSIG_KB_XENO_SKYSPIT
+
 /datum/keybinding/xenomorph/queen_announce
 	hotkey_keys = list("Unbound")
 	classic_keys = list("Unbound")

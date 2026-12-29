@@ -932,6 +932,7 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 	ability_stats_type = /datum/xeno_ability_stats/skyspit
 	action_icon_state = "skyspit"
 	macro_path = /datum/action/xeno_action/verb/verb_skyspit
+	listen_signal = COMSIG_KB_XENO_SKYSPIT
 	xeno_cooldown = 20 SECONDS
 	plasma_cost = 150
 	var/windup = 2 SECONDS

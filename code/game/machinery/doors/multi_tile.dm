@@ -305,6 +305,10 @@
 	var/linked_to_turf
 	var/obj/structure/machinery/computer/shuttle/dropship/flight/linked_console
 
+/obj/structure/machinery/door/airlock/multi_tile/almayer/dropshiprear/Destroy()
+	linked_dropship = null
+	linked_console = null
+	return ..()
 
 /obj/structure/machinery/door/airlock/multi_tile/almayer/dropshiprear/ex_act(severity)
 	return

@@ -8469,15 +8469,15 @@
 /turf/open/floor/kutjevo/plate,
 /area/kutjevo/exterior/telecomm/lz2_north)
 "wX" = (
-/turf/closed/wall/almayer,
-/area/kutjevo/interior/oob)
-"wY" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	id = "kutjevo-fb-hangar";
 	name = "LZ2: Forward Base Landing Pad"
 	},
-/turf/open_space,
-/area/template_noop)
+/turf/open/floor/plating,
+/area/forward_base/underdeck/hangar)
+"wY" = (
+/turf/closed/wall/almayer,
+/area/kutjevo/interior/oob)
 "wZ" = (
 /obj/structure/machinery/light,
 /turf/open/floor/almayer/plate,
@@ -19836,7 +19836,7 @@ kD
 mE
 wZ
 jG
-wX
+wY
 ac
 mF
 eD
@@ -20002,7 +20002,7 @@ kD
 kD
 jG
 jG
-wX
+wY
 ac
 ac
 mF
@@ -58878,7 +58878,7 @@ EU
 EU
 EU
 EU
-EU
+wX
 EU
 EU
 EU
@@ -98958,7 +98958,7 @@ Pe
 Pe
 Pe
 Pe
-wY
+Pe
 Pe
 aa
 aa

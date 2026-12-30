@@ -90,7 +90,9 @@
 /// From /obj/structure/machinery/power/power_generator/reactor/proc/set_overloading() : (set_overloading)
 #define COMSIG_GLOB_GENERATOR_SET_OVERLOADING "!generator_set_overloading"
 
+/// From /datum/dropship_hijack/almayer/proc/crash_landing(): (obj/docking_port/mobile/shuttle, obj/docking_port/stationary/crash_site)
 #define COMSIG_GLOB_HIJACK_IMPACTED "!hijack_impacted"
+/// From /obj/docking_port/stationary/marine_dropship/crash_site/on_arrival(): (obj/docking_port/mobile/shuttle)
 #define COMSIG_GLOB_HIJACK_LANDED "!hijack_landed"
 
 /// From /datum/controller/subsystem/hijack/fire()

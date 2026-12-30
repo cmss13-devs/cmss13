@@ -652,6 +652,60 @@
 	desc = "Semiotic Standard denoting the nearby presence of a fire-station."
 	icon_state = "firestation"
 
+/obj/structure/sign/safety/squad
+	name = "squad role semiotic"
+	desc = "Semiotic Standard denoting areas dedicated to a certain squad role"
+	icon_state = "squad_sl"
+	var/squad_color = "#7e7e7e"	//squad specific subtypes aren't define in lue of squad role subtypes
+	// alpha: "#791e27"
+	// bravo: "#9c7825"
+	// charlie: "#5a2d5a"
+	// delta: "#22478b"
+
+/obj/structure/sign/safety/squad/Initialize(mapload, ...)
+	. = ..()
+	update_icon()
+
+/obj/structure/sign/safety/squad/update_icon()
+	. = ..()
+	underlays.Cut()
+	var/image/background = image(icon, "squad_background")
+	background.color = squad_color
+	underlays += background
+
+/obj/structure/sign/safety/squad/sl
+	desc = "Semiotic Standard denoting areas dedicated to the squad leader"
+
+/obj/structure/sign/safety/squad/spec
+	desc = "Semiotic Standard denoting areas dedicated to the squad weapon specialist"
+	icon_state = "squad_spec_scout"
+
+/obj/structure/sign/safety/squad/spec/demo
+	icon_state = "squad_spec_demo"
+
+/obj/structure/sign/safety/squad/spec/pyro
+	icon_state = "squad_spec_pyro"
+
+/obj/structure/sign/safety/squad/spec/grenaider
+	icon_state = "squad_spec_gren"
+
+/obj/structure/sign/safety/squad/sg
+	desc = "Semiotic Standard denoting areas dedicated to the squad smart gunner"
+	icon_state = "squad_sg"
+
+/obj/structure/sign/safety/squad/ftl
+	desc = "Semiotic Standard denoting areas dedicated to the squad fire team leaders"
+	icon_state = "squad_ftl"
+
+/obj/structure/sign/safety/squad/engi
+	desc = "Semiotic Standard denoting areas dedicated to the squad combat technicians"
+	icon_state = "squad_engi"
+
+/obj/structure/sign/safety/squad/medic
+	desc = "Semiotic Standard denoting areas dedicated to the squad corpsmen"
+	icon_state = "squad_med"
+
+
 //===================//
 //   Marine signs   //
 //=================//

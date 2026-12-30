@@ -913,8 +913,12 @@
 /turf/open/floor/almayer/plate,
 /area/forward_base/squads/alpha_bravo_shared)
 "cF" = (
-/turf/open/floor/almayer,
-/area/forward_base/engineering/lower/workshop)
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	id = "bigred-fb-hangar";
+	name = "LZ1: Forward Base Landing Pad"
+	},
+/turf/open/floor/plating,
+/area/forward_base/underdeck/hangar)
 "cG" = (
 /obj/structure/disposaloutlet,
 /obj/structure/disposalpipe/trunk{
@@ -1068,12 +1072,8 @@
 /turf/open/mars_cave,
 /area/bigredv2/outside/lz1_telecomm_cas)
 "cZ" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	id = "bigred-fb-hangar";
-	name = "LZ1: Communications Landing Zone"
-	},
-/turf/open_space,
-/area/template_noop)
+/turf/open/floor/almayer,
+/area/forward_base/engineering/lower/workshop)
 "da" = (
 /obj/structure/machinery/conveyor_switch{
 	id = "lower_garbage"
@@ -21852,8 +21852,8 @@ mE
 mF
 mD
 mG
-cF
-cF
+cZ
+cZ
 jZ
 aa
 aa
@@ -68252,7 +68252,7 @@ Ih
 Ih
 Ih
 Ih
-Ih
+cF
 Ih
 Ih
 Ih
@@ -115751,7 +115751,7 @@ aa
 aa
 aa
 aa
-cZ
+aa
 aa
 aa
 aa

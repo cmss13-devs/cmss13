@@ -66,7 +66,7 @@
 		// the docking port.
 
 		for(var/obj/docking_port/mobile/port in place)
-			port.calculate_docking_port_information(src)
+			port.calculate_docking_port_information(src, port.multiz_ship)
 			SSatoms.InitializeAtoms(list(port))
 			if(register)
 				port.register()

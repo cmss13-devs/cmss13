@@ -262,3 +262,306 @@
   KCartridge:
   - bugfix: missing sprite for headset on hats
   - qol: allows ear option for USCM headset
+2026-12-11:
+  Mary-Marilyn:
+  - bugfix: Fixes various bugs with the new dropships.
+  - rscadd: Added the queen being able to send off the dropship on forward base.
+  - rscadd: Tweaked dropship ramp behavior to be less annoying to use
+2026-12-12:
+  Venuska1117:
+  - bugfix: Fixed replacing weed nodes causing weeds to be unbuildable on.
+  carlarcCM:
+  - qol: Fix legacy clan masks being invisible
+  - rscadd: Made ready players visible to the whole lobby
+  - rscadd: Added a window flash + alert to ready up at 60 seconds to roundstart.
+      Don't miss your spec roll!!
+  - code_imp: Made ovi timer a variable
+  - balance: Removed the cooldown on building without boost as queen
+  - balance: Having your building interrupted as queen will put building on cooldown
+      for seven or fifteen seconds
+  - rscadd: Added a button to clear built structures in the building menu
+  - soundtweak: Hive Surge uses WO Wave SFX instead of predalien roar
+  - bugfix: Fixes eggs blocking Queen's build queue
+  lilacrhododendron:
+  - balance: Toolbelt can hold two more items
+  - balance: Toolbelt can hold sentry laptops and empty sandbags
+  - balance: Engineer kit pouch can hold two more items
+  - balance: Engineer kit pouch can hold empty sandbags, folded e-tools, sentry laptops,
+      and light replacers.
+  - balance: Engineer kit pouch can now be found in the surplus uniform vendor
+2026-12-13:
+  Drathek:
+  - bugfix: Fixed some erroneous cell_explosion calls - namely with SHARP mines and
+      mini sentry flamer exploding
+  - bugfix: Fixed automata_cell on_turf_entered sometimes breaking
+  TrollerNoob:
+  - rscadd: The USCM's tactical minimap has undergone an extensive software update,
+      dynamically linking it to fire support systems. A deployed ARC or a communication
+      relay must be on for proper connection!
+  - rscadd: Added dynamic area markers on the minimap whenever an OB, Mortar or Firemission
+      is fired. Comms must be on.
+  - rscadd: Added markers for signal flares, lases and coordinates.
+  - rscadd: Radio Telephone Pack and Scout's Helmet gains the ability to see their
+      last gotten coordinate, or current active lase, on the minimap.
+  - rscadd: Radio Telephone Pack and Scout's Helmet can still see dynamic area markers
+      even if comms is down.
+  - rscadd: Dropship Weapon Console gains the ability to see all currently active
+      lases, signal flares, and the current targeting position on its minimap.
+  - rscadd: Overwatch Console gains the ability to see up to three saved coordinates
+      on the minimap, each squad specific. Coordinates must be gotten from a designator
+      to appear. A checkmark appears next to properly saved coordinates.
+  - qol: Mortar Targeting interface changed from X/Y/Z to Longitude/Latitude/Height.
+  carlarcCM:
+  - rscadd: 'To succesfully fire the BRUTE, two things are now necessary:'
+  - balance: '- You must be within 5 tiles of the target.'
+  - balance: '- You cannot shoot through mobs: The moment someone alive passes through
+      the laser, your blast is cancelled.'
+  - code_imp: Added a trait for interrupting doafters that is checked during the latter's
+      sleeping for loop.
+  rattybag:
+  - balance: rockets punch through lesser drones
+  - code_imp: rockets now gib lesser drones, traveling through them without detonating,
+      unless directly clicked
+2026-12-15:
+  Drathek:
+  - bugfix: Fixed ghost action not always being granted on xeno death
+  - bugfix: Fixed survive queen not always being released on xeno death
+  - bugfix: Fixed non-queen xenos not ending observation on self death
+  - bugfix: Fixed/tweaked a runtime with weather subsystem setup
+  - admin: Tweaked Change Weather verb to handle Xing out of the end weather prompt
+      and to not offer abstract weather types
+  Kugamo:
+  - maptweak: Added hotsauces to the various forward bases, in their messhalls.
+  TrollerNoob:
+  - qol: Action circle indicators now dynamically fill up based on how long the action
+      takes.
+  carlarcCM:
+  - bugfix: Replaced unusable scope with usable scope for the L42A in Falcon's Fury
+  - qol: As xeno, sing grab intent on a xeno healing fruit uproots it
+  - balance: Replaced non-USCM grenades that are stronger than HE Rockets from Cargo
+      Packs with normal nades.
+2026-12-17:
+  Puckaboo2:
+  - spellcheck: Banishes more 'this/that/a/an the apple' occurrences.
+  - bugfix: The Queen's Give Plasma ability no longer has the same cooldown text as
+      the Heal ability.
+  '[rinoglaz](https://github.com/rinoglaz)':
+  - qol: Smartgun ammo switching alerts are now color-coded.  Red for standard rounds
+      and green for armor-piercing rounds.
+  carlarcCM:
+  - rscadd: Adds an alternate screen shake preference, which replaces the shaking
+      with a slowdown, blindness, and your abilities/slashes/guns being disabled
+  - code_imp: Refactored how an inability to slash and inability to shoot guns are
+      handled
+2026-12-18:
+  BadaBoomie:
+  - rscadd: Dropship Crew Chiefs are now trained in construction.
+  Drathek:
+  - bugfix: Fixed various places where minimap markers would assume xeno faction
+  - bugfix: Fixed sensor towers revealing xenos on all Zs rather than just groundside
+  - bugfix: Made Z and movement handling a bit more robust to movement on a Z without
+      a minimap (namely when being deleted)
+  - bugfix: Fixed various issues with sensor towers/ARC/Command APC that could potentially
+      leave xenos icons
+  - bugfix: Fixed toggling leader status hiding xenos from marines
+  - bugfix: Fixed sensor tower dist checking for xenos in tunnels/pipes
+  - bugfix: Fixed some spammy minimap marker updates for sentries, headsets, recovery
+      nodes, and plasma trees
+  - bugfix: Fixed xenos not getting a minimap marker back if they're somehow revived
+      (jelly or admin)
+  - bugfix: Fixed forsaken handling not updating minimap markers
+  - balance: ARC/Command APC can now detect xenos shipside (minus some areas with
+      a flag - for now this is underdeck, and maintenance tunnels - much of middeck
+      is still valid)
+  - rscdel: Removed some dead minimap code
+  Puckaboo2:
+  - spellcheck: Adds a few missing periods and corrects grammar here and there.
+  - spellcheck: First person plural should be the default for most interactions as
+      a xenomorph.
+2026-12-19:
+  Drathek:
+  - bugfix: Fixed a place where ndatabase would fail to set the query status in the
+      case of failure
+  - server: ndatabase will now scream at you via runtimes if its failing rather than
+      silently in a hidden list
+  - admin: SSentity_manager now has more MC stat information
+  - bugfix: Fixed powerloader lights behaving weirdly if spawned in a crate
+  antlersss:
+  - code_imp: icon2base64 now uses external rust-g calls instead of slow native /savefile
+      calls.
+2026-12-20:
+  ComboTombo:
+  - spellcheck: Management no longer gets pinged when you copy-paste the hidden ERT
+      radio static message into discord
+  Puckaboo2:
+  - spellcheck: Adds missing periods to sentences.
+2026-12-21:
+  Drathek:
+  - bugfix: Fixed tacmap blips getting added to all factions on Z change
+  - bugfix: Fixed xeno tacmaps not updating automatically on queen death/ovi/deovi/etc
+  - bugfix: Fixed blips & locators not working correctly in pipes/closets
+  - bugfix: Ctrl clicking minimap as an observer now teleports you to the correct
+      Z
+  - maptweak: Added overwatch, squad distribution, and some pipes/vents to USS Runtime
+  Puckaboo2:
+  - qol: When scanning a container with a solution, advanced reagent scanners will
+      tell you how many total units the solution is and the units of each reagent
+      constituting it.
+  - spellcheck: Adds missing periods to a bunch of sentences.
+  - bugfix: Fixes a 'The flares in the flare are used' bug. It's now 'The flares in
+      flare box are used.'
+  TrollerNoob:
+  - rscadd: The USCM's aerofleet expansion program has finalized its last systems
+      update. Pilots are expected to achieve a higher degree of performance.
+  - qol: Weapon Console UI Action buttons now grey themselves out when the action
+      can not be taken.
+  - qol: Weapon Console UI Action buttons are now outlined in red when selected.
+  - qol: Firemission cooldown and execution time are now viewable in the Weapon Console.
+  - qol: Ammo indicators visually change color as ammo depletes.
+  - qol: Firemission names are now on the buttons instead of generic indicators.
+  - qol: Improved the description of laser designators to better explain their mechanics.
+  - qol: Made the M707 Tripod able to be walked through when deployed.
+  - qol: Firemission Camera no longer fades to static when a firemission ends, letting
+      you properly see the aftermath.
+  - qol: Firemission Camera now properly follows a locked on target when they move.
+  - qol: Added ceiling reader to the TARGET panel, giving information on what type
+      of strikes will work for the ceiling level.
+  - qol: Dropship Part Fabricator now has an easier to read description for both equipment
+      and ammo.
+  - qol: Quick mode added to Direct Fire panel, displaying all weapons as buttons
+      on the left and right. Simply press the weapon's button to fire it at the currently
+      selected target.
+  - qol: Grid preview option added to Firemission creation, allowing pilots to preview
+      how their Firemission setup looks like.
+  - qol: You can now manually input the X and Y when offsetting.
+  - qol: Examining a Dropship Equipment now lets you view the combat statistics of
+      its installed ammo.
+  - qol: Added more relevant information to Dropship Ammo descriptions.
+  - qol: The AN/AAQ-178 Weapon Targeting System starts on when installed.
+  - ui: Dropship Weapon Camera now has an arrow depicting which direction the firemission
+      vector is on.
+  - imageadd: Added a directional arrow CAS Camera HUD.
+  - bugfix: Unbuckling and rebuckling into a pilot seat with a Weapon Console open
+      now permits movement key offsetting again.
+  - bugfix: Meson Computer's overlay now only appears when you're viewing into an
+      obstructed roof.
+  - bugfix: Fixed movement keys not offsetting the Weapon Camera when buckled into
+      the Midway/Omaha's pilot seat.
+  - bugfix: Fixed being unable to examine the terrain in the Gunner Console's Camera.
+  - bugfix: Fixed being unable to unload the M90 rotary cannons by hand.
+  - bugfix: Fixed being unable to fire into metal ceilings with PGU-27A1 Multi-Purpose
+      35mm ammo crate.
+  cuberound:
+  - imageadd: Adds tacmap icon to resin marks
+2026-12-22:
+  Drathek:
+  - bugfix: Fixed king cocoon placement failing if the hivelocation was near map edge
+  - code_imp: Fixed an incorrect loop label breaking 516.1693 compilation
+  Mary-Marilyn:
+  - ui: Added a readied up roles panel to the pregame lobby that shows how many players
+      are interested in each role.
+  Nihisohel:
+  - rscadd: Adds a sidearm carrier pouch, which allows the storage of one pistol and
+      a magazine of any kind, provided it fits
+  - balance: Tasers can now fit in pistol pouches, doesn't apply to the commander
+      pouch though
+  - code_imp: Adds functionality (more or less) for tethering to be applied as an
+      element to storage items
+  - code_imp: Adds placeholder code for smartgun armatures, you won't see anything
+      too crazy (for now)
+  - balance: Allows firing a smartgun provided its armature is connected to the harness
+  - qol: Smartgun examine is now brought inline with the rest of the weapon examines
+  - spellcheck: Sling straps are now renamed into sling pouches, its universally been
+      called that anyhow
+  - rscadd: Tethered items can now be pulled to you, provided that they aren't anchored,
+      or resisting
+  - bugfix: Tethereds and tetherers can no longer be used as propellant
+  - imageadd: Adds some icons for tether pulling and tether detaching
+  - balance: Sling pouches no longer act as a magnetic harness, now utilizes tethering
+  - balance: Sidearm Holsters can now tether pistols, doesn't apply to the commander,
+      or carrier pouch
+  - balance: The SG Machete Holster can now tether its machete
+  - balance: The SG Machete Holster can now fit a katana and its subtypes (I guess)
+  - balance: You are now able to pull on the tether, either the tethered, or the tetherer
+      so long as it isn't anchored
+  - rscadd: Adds a new magnetic harness pouch, utilizing the old method with +2 storage
+      slots, limited only to NCO+ and limited on requisitions
+  - balance: Slightly loosens the storage restrictions on the sling pouch
+  - code_imp: Removes a redundant Z check on phone bags, doesn't actually do anything,
+      and you're going out of range of the tether when you traverse to another Z anyway
+  - qol: Pouch storage items can be worn onto pouch texts are now colored for readability
+  - imageadd: Adds new beam sprites for the new tetherable pouches
+  Puckaboo2:
+  - spellcheck: Fixed a typo where 'We' was 'Wer' and a grammar error where "our queen
+      commands us to follow" was "the queen to follow"
+2026-12-25:
+  ComboTombo:
+  - bugfix: Fixed a bug that prevented players from inserting tapes into cassette
+      players
+  Mary-Marilyn:
+  - soundtweak: The scout helmet's radio telephone can now only be heard within one
+      tile.
+  Puckaboo2:
+  - bugfix: US Army Synthetics now appear with a US Army background border on tacmaps,
+      minimaps, and HUDs.
+  - bugfix: Trichogenic and Atrichogenic are now conflicting properties.
+  Puckaboo2.:
+  - spellcheck: Synthetic battlefield executions and suicides now describe blood and
+      bone as 'milky circulatory fluids and carbon fiber'.
+  TrollerNoob:
+  - balance: Increases Flare Pouch size from 16 to 24.
+  carlarcCM:
+  - qol: Using a MOU before its cooldown is up applies a windup rather than denying
+      the action outright.
+  cuberound:
+  - rscadd: tacmap tracker tracks where your sight is as xeno, queen eye, observing
+      other xenos using hivemind, watching landmark
+2026-12-27:
+  Mary-Marilyn:
+  - balance: LV-1201 survivors now have a 90% chance of being FORECON instead of CLF.
+2026-12-28:
+  Drathek:
+  - bugfix: Fixed an edgecase with an advanced disease creation trying to pick more
+      symptoms than available
+  - code_imp: Refactored symptom/advanced disease code a tiny bit
+  - bugfix: Fixed various new issues with minimap locator tracking client eye
+  - code_imp: Reduced some of the weird eye reset/set spam for xenos
+  Nihisohel:
+  - spellcheck: partially reverts head exploding dead pan messages
+  Puckaboo2:
+  - spellcheck: '"We resin mark was commanded to be destroyed" is now "our resin mark
+      was commanded to be destroyed"'
+  - spellcheck: Prevents text swapping a doctor's and patient's pronouns during surgery.
+  - spellcheck: Prevents text using a patient's cavity or limb's pronouns in place
+      of the doctor's and patient's pronouns.
+  - bugfix: E-tools and light replacers can now fit in the engineer kit pouch and
+      the construction pouch. E-Tools must be collapsed, however.
+  TrollerNoob:
+  - rscadd: The Queen and Xenomorph Leaders will now outline mobs they point out,
+      similar to Leadership Marines. Only Xenomorphs from their hive can see the outline,
+      humans and different hive xenomorphs can not.
+  - code_imp: Command pointing default outline has been changed from blue to green
+      to differentiate their pointing from Delta.
+  axiomata7:
+  - rscadd: Synthetics are now capable of Cowboy Maxxing with the proper headwear
+      in their loadouts.
+  carlarcCM:
+  - balance: Allows leaders to designate hive constructions
+2026-12-29:
+  TrollerNoob:
+  - rscadd: Resin walls and doors can now be properly set on fire. B-Gel fuel in particular
+      seem to be extremely effective at melting these structures. Xenomorphs can pat
+      them out if quick enough.
+  - balance: Fire now spreads to adjacent resin walls and doors when igniting them.
+  - balance: B-Gel fuel consumption increased from 1u to 3u.
+  - balance: B-Gel removed from the M240 Pyrotechnician Support Kit. It can still
+      be found in ASRS and SL vendors.
+  - balance: B-Gel on the floor is now extinguished in two pats from a Xenomorph.
+  - balance: B-Gel on the floor is now instantly extinguished by an Acid Spray.
+  - balance: B-Gel's slowdown and armor strip effect no longer affects Ravagers.
+  - balance: Floor fire no longer spawns underneath resin walls and closed resin doors
+      when flamed, but will instead spawn after the structure is destroyed.
+  - balance: M240-T Type-B Fuel Tank Crate and M240-T Type-X Fuel Tank Crate now comes
+      with 2 tanks instead of 1.
+  - imageadd: Added fire overlay sprites for resin walls/doors.
+  - refactor: Refactored acid spray to use a signal.

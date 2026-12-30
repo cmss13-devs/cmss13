@@ -44,6 +44,8 @@ GLOBAL_LIST_INIT(name2reagent, build_name2reagent())
 	var/durationfire = 0
 	var/rangefire = 0 // Set to -1 if you want an infinite range
 	var/flameshape = FLAMESHAPE_LINE
+	/// Fuel consumed per flame at standard pressure.
+	var/fuel_per_flame = FLAME_REAGENT_USE_AMOUNT
 	var/fire_penetrating = FALSE // Whether it can damage fire-immune xenos
 	// For both chemical fires
 	var/burn_sprite = "dynamic"

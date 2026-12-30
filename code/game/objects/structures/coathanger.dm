@@ -8,25 +8,25 @@
 
 /obj/structure/coatrack/attack_hand(mob/user as mob)
 	if(coat)
-		user.visible_message("[user] takes [coat] off \the [src].", "You take [coat] off the \the [src]")
+		user.visible_message("[user] takes [coat] off \the [src].", "You take [coat] off the \the [src].")
 		if(!user.put_in_active_hand(coat))
 			coat.forceMove(get_turf(user))
 		coat = null
 		update_icon()
 
-/obj/structure/coatrack/attackby(obj/item/W as obj, mob/user as mob)
+/obj/structure/coatrack/attackby(obj/item/attacking_object as obj, mob/user as mob)
 	var/can_hang = 0
-	for (var/T in allowed)
-		if(istype(W,T))
+	for (var/thing in allowed)
+		if(istype(attacking_object,thing))
 			can_hang = 1
 	if (can_hang && !coat)
-		user.visible_message("[user] hangs [W] on \the [src].", "You hang [W] on the \the [src]")
-		coat = W
+		user.visible_message("[user] hangs [attacking_object] on \the [src].", "You hang [attacking_object] on the \the [src].")
+		coat = attacking_object
 		user.drop_held_item(src)
 		coat.forceMove(src)
 		update_icon()
 	else
-		to_chat(user, SPAN_NOTICE("You cannot hang [W] on [src]"))
+		to_chat(user, SPAN_NOTICE("You cannot hang [attacking_object] on \the [src]."))
 		return ..()
 
 /obj/structure/coatrack/Crossed(atom/movable/AM)

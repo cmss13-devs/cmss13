@@ -105,8 +105,7 @@ GLOBAL_REAL(SSdatabase, /datum/controller/subsystem/database_query_manager)
 	// First handle the already running queries
 	while(length(queries_current))
 		var/datum/db/query_response/Q = popleft(queries_current)
-		if(!process_query(Q))
-			queries_active -= Q
+		process_query(Q)
 		if(MC_TICK_CHECK)
 			return
 
@@ -130,6 +129,7 @@ GLOBAL_REAL(SSdatabase, /datum/controller/subsystem/database_query_manager)
 	PRIVATE_PROC(TRUE)
 	SHOULD_NOT_SLEEP(TRUE)
 	if(QDELETED(Q))
+		queries_active -= Q
 		return FALSE
 	if(Q.process(world.tick_lag))
 		queries_active -= Q

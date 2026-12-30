@@ -32,4 +32,4 @@
 
 /datum/equipment_preset/synth_k9/load_skills(mob/living/carbon/human/new_human)
 	. = ..()
-	new_human.allow_gun_usage = FALSE
+	ADD_TRAIT(new_human, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES)

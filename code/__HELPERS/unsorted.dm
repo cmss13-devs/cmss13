@@ -745,6 +745,27 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 
 
 
+/// Pass maintained_by for indefinite actions like lasing
+/proc/show_busy_indicator(atom/movable/holder, busy_type, duration, datum/maintained_by)
+	var/image/indicator = get_busy_icon(busy_type)
+	if(!indicator)
+		return
+
+	switch(busy_type)
+		if(BUSY_ICON_GENERIC, BUSY_ICON_BUILD, BUSY_ICON_FRIENDLY, BUSY_ICON_HOSTILE)
+			var/obj/effect/overlay/busy_ring/ring = new(null, indicator, duration, maintained_by)
+			holder.vis_contents += ring
+			return ring
+
+	holder.overlays += indicator
+	return indicator
+
+/proc/hide_busy_indicator(atom/movable/holder, datum/indicator)
+	if(istype(indicator, /obj/effect/overlay/busy_ring))
+		qdel(indicator)
+	else if(holder && indicator)
+		holder.overlays -= indicator
+
 /*
  * do_after handles timed actions
  * The flags indicate which actions from the user and a target (if there is a target) interrupt a given action.
@@ -759,6 +780,9 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 	// Only living mobs can perform timed actions.
 	if(!istype(busy_user) || delay < 0)
 		return FALSE
+
+	// This should never exist HERE, get it outta here
+	REMOVE_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER, null)
 
 	SEND_SIGNAL(busy_user, COMSIG_LIVING_PRE_DOAFTER, delay)
 	if(delay == 0) // Nothing to wait for, so action passes
@@ -775,17 +799,15 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 	if(has_target && istype(T))
 		target_is_mob = TRUE
 
-	var/image/busy_icon
+	var/delayfraction = ceil(delay/numticks)
+	var/expected_total_time = delayfraction*numticks
+	var/datum/busy_icon
 	if(show_busy_icon)
-		busy_icon = get_busy_icon(show_busy_icon)
-		if(busy_icon)
-			busy_user.overlays += busy_icon
+		busy_icon = show_busy_indicator(busy_user, show_busy_icon, expected_total_time)
 
-	var/image/target_icon
-	if(show_target_icon) //putting a busy overlay on top of the target
-		target_icon = get_busy_icon(show_target_icon)
-		if(target_icon)
-			target.overlays += target_icon
+	var/datum/target_icon
+	if(has_target && show_target_icon)
+		target_icon = show_busy_indicator(target, show_target_icon, expected_total_time)
 
 	if(user_flags & BEHAVIOR_IMMOBILE)
 		busy_user.status_flags |= IMMOBILE_ACTION
@@ -803,7 +825,6 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 
 	var/cur_user_zone_sel = busy_user.zone_selected
 	var/cur_target_zone_sel
-	var/delayfraction = ceil(delay/numticks)
 	var/user_orig_loc = busy_user.loc
 	var/user_orig_turf = get_turf(busy_user)
 	var/target_orig_loc
@@ -815,7 +836,6 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 	var/obj/target_holding
 	var/cur_user_lying = busy_user.body_position
 	var/cur_target_lying
-	var/expected_total_time = delayfraction*numticks
 	var/time_remaining = expected_total_time
 
 	if(has_target && istype(T))
@@ -831,6 +851,10 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 			. = FALSE
 			break
 		if(has_target && (QDELETED(target) || !istype(target))) // Checks if the target exists and is not destroyed
+			. = FALSE
+			break
+		if(HAS_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER))
+			REMOVE_TRAIT(busy_user, TRAIT_INTERRUPT_DOAFTER, null)
 			. = FALSE
 			break
 		if(user_flags & INTERRUPT_DIFF_LOC && busy_user.loc != user_orig_loc || \
@@ -934,10 +958,10 @@ GLOBAL_DATUM(action_purple_power_up, /image)
 			. = FALSE
 			break
 
-	if(busy_user && busy_icon)
-		busy_user.overlays -= busy_icon
-	if(target && target_icon)
-		target.overlays -= target_icon
+	if(busy_icon)
+		hide_busy_indicator(busy_user, busy_icon)
+	if(target_icon)
+		hide_busy_indicator(target, target_icon)
 
 	busy_user.action_busy--
 	busy_user.resisting = FALSE

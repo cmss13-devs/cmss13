@@ -271,6 +271,7 @@
 	icon = 'icons/mob/hud/xeno_markers.dmi'
 	icon_state = "marker_nub"
 	health = HEALTH_RESIN_XENO_SPIKE
+	var/minimap_icon = "marker_node"
 	var/list/xenos_tracking = list()
 	var/datum/xeno_mark_define/mark_meaning = null
 	var/image/seenMeaning //this needs to be a static image because it needs to be dynamically added/removed from xenos' huds as resin marks are created/destroyed
@@ -302,7 +303,7 @@
 
 	for(var/mob/living/carbon/xenomorph/XX in X.hive.totalXenos)
 		XX.hud_set_marks() //this should be a hud thing, but that code is too confusing so I am doing it here
-
+	update_minimap_icon()
 	addtimer(CALLBACK(src, PROC_REF(check_for_weeds)), 30 SECONDS, TIMER_UNIQUE)
 
 /obj/effect/alien/resin/marker/Destroy()
@@ -321,6 +322,10 @@
 		for(var/mob/living/carbon/xenomorph/X in xenos_tracking) //no floating references :0)
 			X.stop_tracking_resin_mark(TRUE)
 	return ..()
+
+/obj/effect/alien/resin/marker/proc/update_minimap_icon()
+	SSminimaps.remove_marker(src)
+	SSminimaps.add_marker(src, get_minimap_flag_for_faction(hivenumber), image('icons/UI_icons/map_blips.dmi', null, minimap_icon))
 
 /obj/effect/alien/resin/marker/proc/check_for_weeds()
 	var/turf/T = get_turf(src)
@@ -394,10 +399,6 @@
 	if(istype(above, /turf/open_space))
 		above.place_on_top(/turf/closed/wall/resin/above)
 		upper_wall = above
-
-/obj/structure/mineral_door/resin/flamer_fire_act(dam = BURN_LEVEL_TIER_1)
-	health -= dam
-	healthcheck()
 
 /obj/structure/mineral_door/resin/bullet_act(obj/projectile/Proj)
 	health -= Proj.damage
@@ -488,6 +489,16 @@
 
 	if(close_blocked(already_closing=TRUE))
 		open()
+		return
+
+	if(health >= INFINITY)
+		return
+	for(var/obj/flamer_fire/fire in loc)
+		if(QDELETED(fire))
+			continue
+		if(fire.firelevel > 0)
+			AddComponent(/datum/component/resin_fire, fire, RESIN_FIRE_FLOOR_TRANSFER)
+		qdel(fire)
 
 /obj/structure/mineral_door/resin/Dismantle(devastated = 0)
 	qdel(src)

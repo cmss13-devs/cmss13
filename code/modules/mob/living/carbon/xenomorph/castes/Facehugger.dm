@@ -88,6 +88,9 @@
 	GLOB.xeno_ghost_role_mobs -= src
 	return ..()
 
+/mob/living/carbon/xenomorph/facehugger/handle_death(cause, gibbed)
+	playsound(loc, 'sound/voice/alien_facehugger_dies.ogg', 25, TRUE)
+
 /mob/living/carbon/xenomorph/facehugger/Login()
 	var/last_ckey_inhabited = persistent_ckey
 	. = ..()

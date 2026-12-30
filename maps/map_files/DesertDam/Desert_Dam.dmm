@@ -10402,6 +10402,10 @@
 /obj/structure/closet/crate/foodcart,
 /turf/open/floor/prison/blue/west,
 /area/desert_dam/building/administration/gate)
+"aGE" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
+/turf/open/floor/plating,
+/area/desert_dam/exterior/landing_pad_two)
 "aGF" = (
 /obj/item/card/id/visa{
 	desc = "A United Americas entry visa. A rare commodity out here on the rim.";
@@ -14915,6 +14919,10 @@
 /obj/structure/platform/metal/kutjevo_smooth_immune/east,
 /turf/open/floor/almayer_hull,
 /area/desert_dam/building/medical/stairwell/north)
+"aUZ" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1,
+/turf/open/floor/plating,
+/area/desert_dam/exterior/landing_pad_one)
 "aVb" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -25541,10 +25549,6 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/asphalt/cement,
 /area/desert_dam/interior/dam_interior/northwestern_tunnel)
-"cbN" = (
-/obj/docking_port/stationary/marine_dropship/lz2,
-/turf/open/floor/plating,
-/area/desert_dam/exterior/landing_pad_two)
 "cbO" = (
 /obj/structure/desertdam/decals/road_edge{
 	icon_state = "road_edge_decal3"
@@ -79888,10 +79892,6 @@
 	},
 /turf/open/asphalt/cement_sunbleached/cement_sunbleached9,
 /area/desert_dam/exterior/landing_pad_two)
-"xnl" = (
-/obj/docking_port/stationary/marine_dropship/lz1,
-/turf/open/floor/plating,
-/area/desert_dam/exterior/landing_pad_one)
 "xnr" = (
 /obj/structure/prop/hybrisa/xenobiology/small/hugger,
 /turf/open/floor/prison/darkpurple2/southwest,
@@ -144853,7 +144853,7 @@ dyZ
 dyZ
 dyZ
 dyZ
-cbN
+aGE
 dyZ
 dyZ
 dyZ
@@ -147715,7 +147715,7 @@ lpi
 lpi
 lpi
 lpi
-xnl
+aUZ
 lpi
 lpi
 lpi

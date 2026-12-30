@@ -2758,6 +2758,7 @@
 /area/forward_base/living/briefing)
 "hM" = (
 /obj/structure/surface/table/reinforced/prison,
+/obj/item/reagent_container/food/condiment/hotsauce/franks/macho,
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/briefing)
 "hN" = (
@@ -3804,6 +3805,9 @@
 /obj/item/storage/box/drinkingglasses{
 	pixel_x = -6;
 	pixel_y = 6
+	},
+/obj/item/reagent_container/food/condiment/hotsauce/tabasco{
+	pixel_x = 7
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/briefing)
@@ -8478,13 +8482,9 @@
 /turf/open/floor/kutjevo/plate,
 /area/kutjevo/exterior/telecomm/lz2_north)
 "wX" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	id = "kutjevo-fb-hangar";
-	name = "LZ2: Forward Base Landing Pad";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
+	name = "LZ2: Forward Base Landing Pad"
 	},
 /turf/open/floor/plating,
 /area/forward_base/underdeck/hangar)
@@ -58869,8 +58869,8 @@ EU
 EU
 EU
 EU
-wX
 EU
+wX
 EU
 EU
 EU

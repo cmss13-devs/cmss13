@@ -29,6 +29,7 @@ else
 	map_files="-r --include=maps/**/**.dmm"
 	code_x_515="-r --include=code/**/!(_byond_version_compat).dm"
 fi
+map_json_files=(maps/*.json)
 
 echo -e "${BLUE}Using grep provider at $(which $grep)${NC}"
 
@@ -168,24 +169,22 @@ if ls -1 tgui/**/*.jsx 2>/dev/null; then
 	st=1
 fi;
 
-part "map json naming"
-if ls maps/*.json | grep -P "[A-Z]"; then
-	echo
-	echo -e "${RED}ERROR: Uppercase in a map json detected, these must be all lowercase.${NC}"
-	st=1
-fi;
-
 part "map json sanity"
-for json in maps/*.json
+for json in "${map_json_files[@]}"
 do
+	if grep -P "[A-Z]" <<< $json; then
+		echo -e "${RED}ERROR: Uppercase in a map json detected, these must be all lowercase.${NC}"
+		st=1
+	fi;
+
 	map_path=$(jq -r '.map_path' $json)
 	override_map=$(jq -r '.override_map' $json)
 	while read map_file; do
-		filename="maps/$map_path/$map_file"
-		if [ ! -f $filename ] && [ -z "$override_map" ]
+		filename="${json%/*}/$map_path/$map_file"
+		if [ ! -f "$filename" ] && [ "$override_map" = "null" ]
 		then
 			echo
-			echo -e "${RED}ERROR: found invalid file reference to $filename in _maps/$json.${NC}"
+			echo -e "${RED}ERROR: found invalid file reference to $filename in $json.${NC}"
 			st=1
 		fi
 	done < <(jq -r '[.map_file] | flatten | .[]' $json)

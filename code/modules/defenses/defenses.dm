@@ -120,7 +120,7 @@
  * @param selection: configuration value for category.
  */
 /obj/structure/machinery/defenses/proc/update_choice(mob/user, category, selection)
-	msg_admin_niche("[key_name(user)] changed the [category] of [src] at [get_location_in_text(src, FALSE)] to [selection] [ADMIN_JMP(loc)]")
+	msg_admin_niche("[key_name(user)] changed \the [category] of [src] at [get_location_in_text(src, FALSE)] to [selection] [ADMIN_JMP(loc)]")
 	if(category in selected_categories)
 		selected_categories[category] = selection
 		switch(category)

@@ -46,8 +46,7 @@ SUBSYSTEM_DEF(weather)
 	// in the weather subsystem
 	if(SSmapping.configs[GROUND_MAP].weather_holder)
 		var/weathertype = SSmapping.configs[GROUND_MAP].weather_holder
-		map_holder = new weathertype
-		setup_weather_areas()
+		force_weather_holder(weathertype)
 
 		var/correct_list = list()
 		for(var/obj/effect/decal/cleanable/cleanable as anything in cleanable_list)
@@ -76,9 +75,11 @@ SUBSYSTEM_DEF(weather)
 	if(weather_holder)
 		if(istext(weather_holder))
 			weather_holder = text2path(weather_holder)
-		if(ispath(weather_holder))
+		if(ispath(weather_holder, /datum/weather_ss_map_holder))
 			map_holder = new weather_holder
 			setup_weather_areas()
+			return
+	CRASH("Cannot force_weather_holder to '[weather_holder]'!")
 
 /// Checks that a cleanable should be cleaned up by weather. If so, it is added to the list to be cleaned
 /datum/controller/subsystem/weather/proc/add_cleanable(obj/effect/decal/cleanable/cleanable)

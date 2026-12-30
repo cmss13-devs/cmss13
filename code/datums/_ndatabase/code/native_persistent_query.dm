@@ -32,8 +32,8 @@
 
 	if(!completed)
 		completed = TRUE
-		var/status = query.Execute(db)
-		if(!status)
+		var/execution_result = query.Execute(db)
+		if(!execution_result)
 			status = DB_QUERY_BROKEN
 			error = query.ErrorMsg()
 			return

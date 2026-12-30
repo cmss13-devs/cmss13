@@ -139,7 +139,7 @@
 
 	if(LAZYLEN(removables) > 1)
 		var/use_radials = user.client.prefs?.no_radials_preference ? FALSE : TRUE
-		var/choice = use_radials ? show_radial_menu(user, targetmob, removables, require_near = FALSE) : tgui_input_list(user, "Select an accessory to remove from [src]", "Remove accessory", removables)
+		var/choice = use_radials ? show_radial_menu(user, targetmob, removables, require_near = FALSE) : tgui_input_list(user, "Select an accessory to remove from [src].", "Remove accessory", removables)
 		accessory = choice_to_accessory[choice]
 	else
 		accessory = choice_to_accessory[removables[1]]

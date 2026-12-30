@@ -38195,6 +38195,10 @@
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/gm/dirt/brown,
 /area/strata/interior/bball_cave)
+"cep" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
+/turf/open/floor/plating,
+/area/strata/exterior/landing_zones/lz2)
 "ceq" = (
 /obj/item/weapon/twohanded/folded_metal_chair{
 	pixel_y = -8
@@ -38212,6 +38216,10 @@
 /obj/item/reagent_container/food/drinks/bottle/vodka,
 /turf/open/floor/strata/orange_tile,
 /area/strata/interior/mining_outpost)
+"ces" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1,
+/turf/open/floor/plating,
+/area/strata/interior/landing_zones/lz1)
 "cew" = (
 /obj/structure/window/framed/strata/reinforced,
 /obj/structure/machinery/door/poddoor/shutters/almayer,
@@ -38591,10 +38599,6 @@
 "civ" = (
 /turf/closed/wall/wood,
 /area/strata/interior/wooden_ruins)
-"ciy" = (
-/obj/docking_port/stationary/marine_dropship/lz1,
-/turf/open/floor/plating,
-/area/strata/interior/landing_zones/lz1)
 "ciA" = (
 /turf/open/asphalt/cement/cement4,
 /area/strata/exterior/mining_outpost_exterior)
@@ -44835,10 +44839,6 @@
 	},
 /turf/open/auto_turf/strata_grass/layer1,
 /area/strata/exterior/deep_jungle/platform)
-"iUK" = (
-/obj/docking_port/stationary/marine_dropship/lz2,
-/turf/open/floor/plating,
-/area/strata/exterior/landing_zones/lz2)
 "iUN" = (
 /obj/structure/filingcabinet,
 /obj/structure/barricade/handrail/strata{
@@ -58608,7 +58608,7 @@ crE
 crE
 crE
 crE
-ciy
+ces
 crE
 crE
 crE
@@ -64998,7 +64998,7 @@ jWs
 jWs
 jWs
 jWs
-iUK
+cep
 jWs
 jWs
 jWs

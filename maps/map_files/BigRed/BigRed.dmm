@@ -78,11 +78,11 @@
 /turf/open/floor/asteroidwarning/east,
 /area/bigredv2/outside/space_port)
 "aau" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
-	name = "LZ1: Communications Landing Zone"
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Engineering Landing Zone"
 	},
 /turf/open/floor/plating,
-/area/bigredv2/outside/space_port)
+/area/bigredv2/outside/space_port_lz2)
 "aav" = (
 /obj/structure/machinery/landinglight/delaytwo{
 	dir = 8
@@ -6166,6 +6166,12 @@
 /obj/item/ashtray/bronze,
 /turf/open/floor,
 /area/bigredv2/outside/dorms)
+"axb" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Communications Landing Zone"
+	},
+/turf/open/floor/plating,
+/area/bigredv2/outside/space_port)
 "axd" = (
 /obj/structure/bed/chair{
 	dir = 8
@@ -14030,12 +14036,6 @@
 	dir = 4
 	},
 /turf/open/floor/asteroidwarning/east,
-/area/bigredv2/outside/space_port_lz2)
-"biI" = (
-/obj/docking_port/stationary/marine_dropship/lz2{
-	name = "LZ2: Engineering Landing Zone"
-	},
-/turf/open/floor/plating,
 /area/bigredv2/outside/space_port_lz2)
 "biL" = (
 /obj/effect/decal/cleanable/dirt,
@@ -45680,7 +45680,7 @@ aah
 aah
 aah
 aah
-aau
+axb
 aah
 aah
 aah
@@ -47058,7 +47058,7 @@ bie
 bie
 bie
 bie
-biI
+aau
 bie
 bie
 bie

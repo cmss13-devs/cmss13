@@ -39,7 +39,7 @@
 		thrall.client?.init_verbs()
 		thrall.set_species("Thrall")
 		thrall.vendor_buyable_categories = YAUTJA_CAN_BUY_ALL
-		thrall.allow_gun_usage = FALSE
+		ADD_TRAIT(thrall, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_THRALLED)
 		to_chat(user, SPAN_YAUTJABOLD("[icon2html(src)] \The <b>[src]</b> beeps: Your bracer is now linked to your thrall."))
 		if(notification_sound)
 			playsound(loc, 'sound/items/pred_bracer.ogg', 75, 1)

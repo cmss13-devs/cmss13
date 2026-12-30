@@ -4,7 +4,11 @@ import { useBackend } from 'tgui/backend';
 import { Button, Flex, Stack, Tabs } from 'tgui/components';
 import { Window } from 'tgui/layouts';
 
-import { DrawnMap } from './DrawnMap';
+import {
+  DrawnMap,
+  type FireSupportWarning,
+  type PersonalTacmapPoint,
+} from './DrawnMap';
 
 const PAGES = [
   {
@@ -20,6 +24,8 @@ const PAGES = [
 ];
 
 type Data = {
+  fire_support_warnings: FireSupportWarning[][];
+  personal_points: PersonalTacmapPoint[][];
   uscm_maps: string[] | null;
   uscm_drawings: string[] | null;
   xeno_maps: string[] | null;
@@ -105,7 +111,15 @@ export const TacmapViewer = (props) => {
               <DrawnMap
                 key={current_map + pageIndex}
                 flatImage={current_map}
+                personalPoints={
+                  pageIndex === 0 ? data.personal_points?.[currentZ] : undefined
+                }
                 backupImage={map_fallback}
+                fireSupportWarnings={
+                  pageIndex === 0
+                    ? (data.fire_support_warnings[currentZ] ?? [])
+                    : []
+                }
               />
               <DrawnMap
                 key={current_drawing + pageIndex + 2} // +2 because the other page is +1
@@ -122,7 +136,7 @@ export const TacmapViewer = (props) => {
                   icon="chevron-left"
                   width={3}
                   onClick={() => handleAdjustment(-1)}
-                  disabled={currentZ === 0}
+                  disabled={currentZ === 0 || ground_zs.length < 2}
                   textAlign="left"
                 />
               </Flex.Item>
@@ -131,7 +145,9 @@ export const TacmapViewer = (props) => {
                   icon="chevron-right"
                   width={3}
                   onClick={() => handleAdjustment(1)}
-                  disabled={currentZ === ground_zs.length - 1}
+                  disabled={
+                    currentZ === ground_zs.length - 1 || ground_zs.length < 2
+                  }
                   textAlign="right"
                 />
               </Flex.Item>

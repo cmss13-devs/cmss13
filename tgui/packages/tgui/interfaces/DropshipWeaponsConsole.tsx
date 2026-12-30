@@ -1,5 +1,13 @@
+import { useEffect } from 'react';
 import { useBackend } from 'tgui/backend';
-import { Box, Divider, Flex, Stack } from 'tgui/components';
+import {
+  Box,
+  Button,
+  Divider,
+  Flex,
+  NumberInput,
+  Stack,
+} from 'tgui/components';
 import { Window } from 'tgui/layouts';
 
 import { CasSim } from './CasSim';
@@ -12,8 +20,14 @@ import { MapMfdPanel } from './MfdPanels/MapPanel';
 import { MfdPanel, type MfdProps } from './MfdPanels/MultifunctionDisplay';
 import { mfdState } from './MfdPanels/stateManagers';
 import { otherMfdState } from './MfdPanels/stateManagers';
+import { useLazeTarget } from './MfdPanels/stateManagers';
 import { SupportMfdPanel } from './MfdPanels/SupportPanel';
-import { TargetAquisitionMfdPanel } from './MfdPanels/TargetAquisition';
+import {
+  directionLookup,
+  TargetAquisitionMfdPanel,
+  useStrikeDirection,
+} from './MfdPanels/TargetAquisition';
+import type { TargetContext } from './MfdPanels/types';
 import { WeaponMfdPanel } from './MfdPanels/WeaponPanel';
 
 export interface DropshipProps {
@@ -333,7 +347,7 @@ const BaseMfdPanel = (props: MfdProps) => {
           <h1>U.S.C.M.</h1>
           <h1>Dropship Weapons Control System</h1>
           <h3>UA Northbridge</h3>
-          <h3>V 0.9</h3>
+          <h3>V 1.1</h3>
         </div>
       </Box>
     </MfdPanel>
@@ -366,7 +380,125 @@ const PrimaryPanel = (props: MfdProps) => {
   }
 };
 
+const ManualOffsetInputs = () => {
+  const { act, data } = useBackend<TargetContext>();
+  const { selectedTarget } = useLazeTarget();
+  const {
+    firemission_x_offset: fmXOffsetValue,
+    firemission_y_offset: fmYOffsetValue,
+  } = data;
+
+  const maxValue = data.firemission_max_offset;
+  const minValue = -maxValue;
+
+  const handleXOffsetChange = (value: number) => {
+    if (value < minValue || value > maxValue) return;
+    act('firemission-dual-offset-camera', {
+      target_id: selectedTarget,
+      x_offset_value: value,
+      y_offset_value: fmYOffsetValue,
+    });
+  };
+
+  const handleYOffsetChange = (value: number) => {
+    if (value < minValue || value > maxValue) return;
+    act('firemission-dual-offset-camera', {
+      target_id: selectedTarget,
+      x_offset_value: fmXOffsetValue,
+      y_offset_value: value,
+    });
+  };
+
+  const handleReset = () => {
+    act('firemission-dual-offset-camera', {
+      target_id: selectedTarget,
+      x_offset_value: 0,
+      y_offset_value: 0,
+    });
+  };
+
+  return (
+    <Box className="ManualOffsetInputs">
+      <Stack vertical align="center">
+        <Stack.Item>
+          <Stack align="center">
+            <Stack.Item>
+              <Box fontSize="12px" color="#00e94e" mr={1}>
+                X:
+              </Box>
+            </Stack.Item>
+            <Stack.Item>
+              <NumberInput
+                width="3em"
+                step={1}
+                minValue={minValue}
+                maxValue={maxValue}
+                value={fmXOffsetValue}
+                onChange={handleXOffsetChange}
+                className="OffsetNumberInput"
+              />
+            </Stack.Item>
+          </Stack>
+        </Stack.Item>
+        <Stack.Item height="2px" />
+        <Stack.Item>
+          <Stack align="center">
+            <Stack.Item>
+              <Box fontSize="12px" color="#00e94e" mr={1}>
+                Y:
+              </Box>
+            </Stack.Item>
+            <Stack.Item>
+              <NumberInput
+                width="3em"
+                step={1}
+                minValue={minValue}
+                maxValue={maxValue}
+                value={fmYOffsetValue}
+                onChange={handleYOffsetChange}
+                className="OffsetNumberInput"
+              />
+            </Stack.Item>
+          </Stack>
+        </Stack.Item>
+        <Stack.Item height="5px" />
+        <Stack.Item>
+          <Button
+            content="Reset"
+            onClick={handleReset}
+            fontSize="11px"
+            width="4em"
+            height="1.5em"
+            color="#00e94e"
+            backgroundColor="transparent"
+            style={{
+              border: '1px solid #00e94e',
+              color: '#00e94e',
+            }}
+          />
+        </Stack.Item>
+      </Stack>
+    </Box>
+  );
+};
+
 export const DropshipWeaponsConsole = () => {
+  const { act } = useBackend();
+  const { panelState: leftPanel } = mfdState('left-screen');
+  const { panelState: rightPanel } = mfdState('right-screen');
+  const { strikeDirection } = useStrikeDirection();
+  const isTargetingWithCamera =
+    (leftPanel === 'target-aquisition' && rightPanel === 'camera') ||
+    (rightPanel === 'target-aquisition' && leftPanel === 'camera');
+  const cameraDirection =
+    isTargetingWithCamera && strikeDirection
+      ? (directionLookup.get(strikeDirection) ?? 0)
+      : 0;
+
+  useEffect(() => {
+    act('set-firemission-camera-direction', { direction: cameraDirection });
+  }, [act, cameraDirection]);
+
   return (
     <Window height={700} width={1420}>
       <Window.Content>
@@ -390,11 +522,15 @@ export const DropshipWeaponsConsole = () => {
                   <br />
                   Calibration
                 </Stack.Item>
+                <Stack.Item>
+                  <ManualOffsetInputs />
+                </Stack.Item>
                 <Stack.Item height="5px" />
                 <Stack.Item>
                   <FlightTimeBar />
                 </Stack.Item>
-                <Stack.Item height="280px" />
+                <Stack.Item height="10px" />
+                <Stack.Item height="260px" />
               </Stack>
             </Stack.Item>
 

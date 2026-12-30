@@ -212,7 +212,10 @@
 			to_chat(user, SPAN_WARNING("The shuttle is not responding due to an unauthorized access attempt."))
 			return
 		var/remaining_time = timeleft(door_control_cooldown) / 10
-		to_chat(user, SPAN_WARNING("The shuttle is not responding due to an unauthorized access attempt. In large text it says the lockout will be automatically removed in [remaining_time] seconds."))
+		if(shuttle.forward_base_lz)
+			to_chat(user, SPAN_WARNING("The navigation lockout is holding the dropship in flight. You have to restore the primary controls to return to the landing zone."))
+		else
+			to_chat(user, SPAN_WARNING("The shuttle is not responding due to an unauthorized access attempt. In large text it says the lockout will be automatically removed in [remaining_time] seconds."))
 		if(!skillcheck(user, SKILL_PILOT, SKILL_PILOT_EXPERT))
 			return
 		if(user.action_busy || override_being_removed)
@@ -233,7 +236,9 @@
 				door_control_cooldown = addtimer(CALLBACK(src, PROC_REF(remove_door_lock)), remaining_time SECONDS, TIMER_STOPPABLE|TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 	override_being_removed = FALSE
 	if(dropship_control_lost)
-		remove_door_lock()
+		remove_door_lock(TRUE)
+		if(dropship_control_lost)
+			return
 		to_chat(user, SPAN_NOTICE("You successfully removed the lockout!"))
 		playsound(loc, 'sound/machines/terminal_success.ogg', KEYBOARD_SOUND_VOLUME, 1)
 
@@ -296,7 +301,11 @@
 
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/attack_alien(mob/living/carbon/xenomorph/xeno)
-	if(disabled || istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base))
+	if(disabled)
+		return XENO_NONCOMBAT_ACTION
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base))
+		if(is_remote && istype(get_area(src), /area/forward_base) && xeno.caste_type == XENO_CASTE_QUEEN)
+			forward_base_alien_action(xeno)
 		return XENO_NONCOMBAT_ACTION
 
 	if(MODE_HAS_FLAG(MODE_SURVIVE))
@@ -401,6 +410,32 @@
 /obj/structure/machinery/computer/shuttle/dropship/flight/handle_tail_stab(mob/living/carbon/xenomorph/xeno, blunt_stab)
 	return TAILSTAB_COOLDOWN_NONE
 
+/obj/structure/machinery/computer/shuttle/dropship/flight/proc/forward_base_alien_action(mob/living/carbon/xenomorph/xeno)
+	if(SSticker.mode.active_lz != src)
+		to_chat(xeno, SPAN_XENONOTICE("This terminal is inactive."))
+		return
+	var/obj/docking_port/stationary/landing_zone = SSshuttle.getDock(linked_lz)
+	var/obj/docking_port/mobile/marine_dropship/shuttle = landing_zone?.get_docked()
+	if(!istype(shuttle) || shuttle.is_hijacked || shuttle.forward_base_lz || !(shuttle.mode in list(SHUTTLE_IDLE, SHUTTLE_RECHARGING)))
+		to_chat(xeno, SPAN_XENONOTICE("No metal bird is ready to launch from this nest."))
+		return
+	var/obj/structure/machinery/computer/shuttle/dropship/flight/primary = shuttle.getControlConsole()
+	if(!primary || primary.dropship_control_lost)
+		return
+	if(!do_after(xeno, 3 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
+		return
+	if(landing_zone.get_docked() != shuttle || primary.dropship_control_lost || !shuttle.start_forward_base_holding(primary))
+		return
+	shuttleId = shuttle.id
+	primary.dropship_control_lost = TRUE
+	primary.update_icon()
+	primary.door_control_cooldown = addtimer(CALLBACK(primary, PROC_REF(remove_door_lock)), SHUTTLE_LOCK_COOLDOWN, TIMER_STOPPABLE|TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
+	stop_playing_launch_announcement_alarm()
+	playsound(loc, 'sound/machines/terminal_success.ogg', KEYBOARD_SOUND_VOLUME, TRUE)
+	to_chat(xeno, SPAN_XENONOTICE("We command the metal bird to abandon the tallhost nest!"))
+	xeno_announcement("Our Queen has sent the metal bird away from the tallhost nest!", xeno.hivenumber, XENO_GENERAL_ANNOUNCE)
+	marine_announcement("WARNING. Unauthorized dropship launch detected. Restore the primary navigation controls aboard [shuttle.name] to return it to the landing zone.", "Dropship Alert", 'sound/AI/hijack.ogg', logging = ARES_LOG_SECURITY)
+
 /obj/structure/machinery/computer/shuttle/dropship/flight/update_icon()
 	. = ..()
 	if(icon_state == "console") // someday, replace this with a better check
@@ -456,11 +491,22 @@
 	// Notify the yautja too so they stop the hunt
 	elder_overseer_message("The serpent Queen has commanded the landing shuttle to depart.")
 
-/obj/structure/machinery/computer/shuttle/dropship/flight/proc/remove_door_lock()
+/obj/structure/machinery/computer/shuttle/dropship/flight/proc/remove_door_lock(manual = FALSE)
+	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttleId)
+	if(shuttle?.forward_base_lz)
+		if(!manual)
+			if(door_control_cooldown)
+				deltimer(door_control_cooldown)
+			door_control_cooldown = null
+			return
+		if(src != shuttle.forward_base_console)
+			return
+		if(!shuttle.return_from_forward_base_holding())
+			visible_message(SPAN_WARNING("[src] cannot return the dropship. The original landing zone is unavailable."))
+			return
 	if(door_control_cooldown)
 		deltimer(door_control_cooldown)
 		door_control_cooldown = null
-	var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(shuttleId)
 	if(shuttle.is_hijacked)
 		return
 	playsound(loc, 'sound/machines/terminal_success.ogg', KEYBOARD_SOUND_VOLUME, 1)
@@ -474,7 +520,7 @@
 	.["shuttle_mode"] = shuttle?.mode
 	.["flight_time"] = shuttle?.timeLeft(0)
 	.["is_disabled"] = disabled
-	if(shuttle?.is_hijacked)
+	if(shuttle?.is_hijacked || shuttle?.forward_base_lz)
 		.["is_disabled"] = TRUE
 	.["locked_down"] = FALSE
 	.["can_fly_by"] = !is_remote
@@ -533,6 +579,9 @@
 				return set_shuttle(new_shuttle)
 		return
 	var/mob/user = ui.user
+	if(shuttle?.forward_base_lz)
+		to_chat(user, SPAN_WARNING("The dropship isn't responding to controls."))
+		return
 	if (shuttle)
 		var/obj/structure/machinery/computer/shuttle/dropship/flight/comp = shuttle.getControlConsole()
 		if(comp.dropship_control_lost)

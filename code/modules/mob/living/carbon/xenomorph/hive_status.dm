@@ -26,6 +26,7 @@
 	var/list/open_xeno_leader_positions = list(1, 2, 3, 4) // Ordered list of xeno leader positions (indexes in xeno_leader_list) that are not occupied
 	var/list/xeno_leader_list[4] // Ordered list (i.e. index n holds the nth xeno leader)
 	var/stored_larva = 0
+	var/stored_death = 0 //On distress signal/forwards base, these deaths are refunded upon first drop
 
 	///used by /datum/hive_status/proc/increase_larva_after_burst() to support non-integer increases to larva
 	var/partial_larva = 0
@@ -427,6 +428,7 @@
 	xeno.update_minimap_icon()
 
 	give_action(xeno, /datum/action/xeno_action/activable/info_marker)
+	give_action(xeno, /datum/action/xeno_action/activable/place_construction)
 
 	hive_ui.update_xeno_keys()
 	return TRUE
@@ -460,6 +462,9 @@
 	xeno.update_minimap_icon()
 
 	remove_action(xeno, /datum/action/xeno_action/activable/info_marker)
+	// only remov if not in default list
+	if(!is_path_in_list(/datum/action/xeno_action/activable/place_construction, xeno.caste.base_actions))
+		remove_action(xeno, /datum/action/xeno_action/activable/place_construction)
 
 	return TRUE
 
@@ -1668,14 +1673,14 @@
 	addtimer(CALLBACK(src, PROC_REF(handle_defectors), faction), 11 SECONDS)
 
 /datum/hive_status/corrupted/proc/give_defection_choice(mob/living/carbon/xenomorph/xeno, faction)
-	if(tgui_alert(xeno, "Our Queen has broken the alliance with the [faction]. The device inside our carapace begins to suppress our connection with the Hive. Do we remove it and follow the Queen?", "Alliance broken!", list("Obey the Queen", "Obey the talls"), 10 SECONDS) == "Obey the talls")
+	if(tgui_alert(xeno, "Our Queen has broken the alliance with \the [faction]. The device inside our carapace begins to suppress our connection with the Hive. Do we remove it and follow the Queen?", "Alliance broken!", list("Obey the Queen", "Obey the talls"), 10 SECONDS) == "Obey the talls")
 		if(!xeno.iff_tag)
 			to_chat(xeno, SPAN_XENOWARNING("It's too late now. The device is gone and our service to the Queen continues."))
 			return
 		defectors += xeno
 		xeno.set_hive_and_update(XENO_HIVE_RENEGADE)
-		to_chat(xeno, SPAN_XENOANNOUNCE("You lost the connection with your Hive. Now you have no Queen, only your masters."))
-		to_chat(xeno, SPAN_NOTICE("Your instincts have changed, you seem compelled to protect [english_list(xeno.iff_tag.faction_groups, "no one")]."))
+		to_chat(xeno, SPAN_XENOANNOUNCE("You lost the connection with your Hive. Now you have no Queen, only your masters.")) //No longer a hivemind. You're an individual now. First person pronouns!
+		to_chat(xeno, SPAN_NOTICE("Your instincts have changed. You are compelled to protect [english_list(xeno.iff_tag.faction_groups, "no one")]."))
 		return
 	xeno.visible_message(SPAN_XENOWARNING("[xeno] rips out [xeno.iff_tag]!"), SPAN_XENOWARNING("We rip out [xeno.iff_tag]! For the Hive!"))
 	xeno.adjustBruteLoss(50)
@@ -1847,6 +1852,8 @@
 			if(is_forward_base)
 				var/turf/human_turf = get_turf(cur_human)
 				if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
+					continue
+				if(SSticker.mode.is_holding(cur_human))
 					continue
 			else if(!survive_mode)
 				if(!is_mainship_level(cur_human.z)) // This doesn't detect lockers or vans

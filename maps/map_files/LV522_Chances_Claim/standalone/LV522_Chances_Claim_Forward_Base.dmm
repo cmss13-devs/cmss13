@@ -2968,6 +2968,9 @@
 	pixel_x = 10;
 	pixel_y = 3
 	},
+/obj/item/reagent_container/food/condiment/hotsauce/sriracha{
+	pixel_x = -7
+	},
 /turf/open/floor/almayer/green,
 /area/forward_base/chances/living/mess_hall)
 "hm" = (
@@ -4277,6 +4280,10 @@
 /obj/item/reagent_container/food/drinks/coffeecup{
 	pixel_x = 6
 	},
+/obj/item/reagent_container/food/condiment/hotsauce/franks/macho{
+	pixel_x = -7;
+	pixel_y = 16
+	},
 /turf/open/floor/almayer,
 /area/forward_base/chances/living/mess_hall)
 "ka" = (
@@ -4448,12 +4455,9 @@
 /turf/open/floor/almayer/cargo,
 /area/forward_base/chances/command/cic)
 "kr" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	id = "chances-claim-fb-hangar";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
+	name = "LZ1: Forward Base Landing Pad"
 	},
 /turf/open/floor/plating,
 /area/forward_base/chances/underdeck/hangar)

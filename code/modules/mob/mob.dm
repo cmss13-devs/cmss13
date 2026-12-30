@@ -369,10 +369,20 @@
 				client.perspective = EYE_PERSPECTIVE
 				client.set_eye(loc)
 
+		update_dropship_roof(client.get_eye())
 		client.mouse_pointer_icon = initial(client.mouse_pointer_icon)
 
 		SEND_SIGNAL(client, COMSIG_CLIENT_RESET_VIEW, focus)
 	return
+
+/mob/proc/update_dropship_roof(atom/viewpoint = src)
+	var/atom/movable/screen/plane_master/roof_dropship/roof_plane = hud_used?.plane_masters["[DROPSHIP_ROOF_PLANE]"]
+	if(!roof_plane)
+		return
+	if(istype(get_area(viewpoint), /area/shuttle/multiz))
+		roof_plane.Hide()
+	else
+		roof_plane.Show()
 
 /mob/proc/reset_observer_view_on_deletion(atom/deleted, force)
 	SIGNAL_HANDLER
@@ -388,7 +398,7 @@
 		new /obj/effect/overlay/temp/point(turf_pointed_at, src, pointed_at)
 	else
 		recently_pointed_to = world.time + 10
-		var/outline_color = "#282d8f" // Default color for people with command skill but no squad
+		var/outline_color = "#66cc00" // Default color for people with command skill but no squad
 		if(isnull(squad)) //If they get the big arrow but aren't in a squad, they get the default green arrow
 			new /obj/effect/overlay/temp/point/big(turf_pointed_at, src, pointed_at)
 		else

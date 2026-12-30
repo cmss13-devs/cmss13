@@ -236,7 +236,7 @@
 		if(!has_chain)
 			var/obj/item/yautja/chain/chain_to_wrap = chain_wrapper
 			has_chain = TRUE
-			to_chat(user, SPAN_NOTICE("You wrap [chain_to_wrap] around [src]"))
+			to_chat(user, SPAN_NOTICE("You wrap [chain_to_wrap] around [src]!"))
 			playsound(user, 'sound/weapons/chain_whip.ogg', 50, 1)
 			qdel(chain_to_wrap)
 		else
@@ -1193,13 +1193,13 @@
 
 	var/obj/item/clothing/accessory/limb/skeleton/head/skull = attacking_item
 	if(skull_attached)
-		to_chat(user, SPAN_WARNING("You already have a [skull] mounted on [src]."))
+		to_chat(user, SPAN_WARNING("You already have \a [skull] mounted on [src]."))
 		return
 
 	if(!HAS_TRAIT(user, TRAIT_YAUTJA_TECH))
 		to_chat(user, SPAN_WARNING("Why would you want to do this!?"))
 		return
-	user.visible_message(SPAN_NOTICE("[user] mounts the [skull] with [src]."), SPAN_NOTICE("You mount [skull] to [src]."))
+	user.visible_message(SPAN_NOTICE("[user] mounts \the [skull] with [src]."), SPAN_NOTICE("You mount \the [skull] to [src]."))
 	user.drop_inv_item_to_loc(skull, src)
 	skull_attached = TRUE
 	update_icon()

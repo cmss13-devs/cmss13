@@ -24,3 +24,4 @@
 /datum/db
 
 BSQL_PROTECT_DATUM(/datum/db)
+SET_PROTECTED_DATUM(/datum/db)

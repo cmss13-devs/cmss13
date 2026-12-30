@@ -166,7 +166,6 @@
 		NEW_PLAYER_HUD,
 		)
 
-	var/allow_gun_usage = TRUE
 	var/melee_allowed = TRUE
 	var/throw_allowed = TRUE
 	var/has_used_pamphlet = FALSE //Has this person used a pamphlet?

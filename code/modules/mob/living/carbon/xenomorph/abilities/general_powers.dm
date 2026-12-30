@@ -82,9 +82,9 @@
 	if(to_convert)
 		for(var/cur_weed in to_convert)
 			var/turf/target_turf = get_turf(cur_weed)
+			qdel(cur_weed)
 			if(target_turf && !target_turf.density)
 				new /obj/effect/alien/weeds(target_turf, new_node)
-			qdel(cur_weed)
 
 	playsound(xeno.loc, "alien_resin_build", 25)
 	if(autoplanted)
@@ -304,6 +304,7 @@
 	. = list()
 	.["selected_resin"] = xeno.selected_resin
 	.["nodes"] = length(xeno.current_building_nodes) ? length(xeno.current_building_nodes) : 0
+	.["structures"] = length(xeno.built_structures)
 
 /datum/action/xeno_action/onclick/choose_resin/tgui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -354,6 +355,9 @@
 				to_chat(xeno, SPAN_XENONOTICE("We clear [length(xeno.current_building_nodes)] psychic marks from our mind."))
 				QDEL_NULL_LIST(xeno.current_building_nodes)
 			. = TRUE
+		if("clear_structures")
+			xeno.clear_built_structures()
+			. = TRUE
 		if("refresh_ui")
 			. = TRUE
 
@@ -385,6 +389,7 @@
 	switch(xeno_owner.build_resin(target_atom, null, thick, make_message, plasma_cost != 0, build_speed_mod))
 		if(SECRETE_RESIN_INTERRUPT)
 			if(xeno_cooldown || xeno_cooldown_interrupt_penalty)
+				to_chat(xeno_owner, SPAN_XENOWARNING("Our ability to secrete resin is disrupted by the sudden interruption!"))
 				apply_cooldown_override(xeno_cooldown + xeno_cooldown_interrupt_penalty)
 			return FALSE
 		if(SECRETE_RESIN_FAIL)
@@ -400,6 +405,8 @@
 /datum/action/xeno_action/activable/secrete_resin/life_tick()
 	. = ..()
 	if(owner.action_busy)
+		return
+	if(!action_cooldown_check())
 		return
 	var/obj/effect/fill_spot/fill_spot = locate() in get_turf(owner)
 	if(!fill_spot)
@@ -898,6 +905,8 @@
 
 	return alien_weeds
 
+#define XENO_CONSTRUCTION_USE_COST 100
+
 /datum/action/xeno_action/activable/place_construction/use_ability(atom/target_atom)
 	var/mob/living/carbon/xenomorph/xeno = owner
 	XENO_ACTION_CHECK(xeno)
@@ -966,7 +975,8 @@
 			to_chat(xeno, SPAN_NOTICE(message))
 			return TRUE
 	XENO_ACTION_CHECK_TRUE(xeno)
-	if(!xeno.check_plasma(400))
+	// Remember when we made half the xenos have no plasma for some reason
+	if(xeno.plasma_max && !xeno.check_plasma(XENO_CONSTRUCTION_USE_COST))
 		return FALSE
 	var/structure_type = xeno.hive.hive_structure_types[choice]
 	var/datum/construction_template/xenomorph/structure_template = new structure_type()
@@ -1033,10 +1043,12 @@
 		qdel(structure_template)
 		return FALSE
 
-	xeno.use_plasma(100)
+	xeno.use_plasma(XENO_CONSTRUCTION_USE_COST)
 	xeno.place_construction(target_turf, structure_template)
 
 	return ..()
+
+#undef XENO_CONSTRUCTION_USE_COST
 
 // XSS Spacecheck
 
@@ -1160,8 +1172,9 @@
 		to_chat(stabbing_xeno, SPAN_XENOWARNING("We must be above ground to do this."))
 		return
 
-	if(stabbing_xeno.cannot_slash)
-		return FALSE
+	if(HAS_TRAIT(stabbing_xeno, TRAIT_XENO_CANNOT_SLASH))
+		to_chat(stabbing_xeno, SPAN_XENOWARNING("We cannot use our tail stab right now!"))
+		return
 
 	var/pre_result = pre_ability_act(stabbing_xeno, targetted_atom)
 

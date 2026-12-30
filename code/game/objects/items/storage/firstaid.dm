@@ -814,7 +814,7 @@
 			broken = FALSE
 			update_icon()
 			if (surgery_skill < SKILL_MEDICAL_MASTER)
-				user.visible_message(SPAN_NOTICE("[user] successfully bends the rim of [src] back into place, fixing it."), SPAN_NOTICE("You succeed in fixing the [src]."))
+				user.visible_message(SPAN_NOTICE("[user] successfully bends the rim of [src] back into place, fixing it."), SPAN_NOTICE("You succeed in fixing [src]."))
 		else
 			to_chat(user, "You stop fixing [src].")
 		return

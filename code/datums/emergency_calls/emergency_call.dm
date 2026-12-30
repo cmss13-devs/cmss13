@@ -31,7 +31,7 @@
 	/// Probability that the message will be replaced with static. - prob(chance_hidden)
 	var/chance_hidden = 20
 	/// Message to display when distress beacon is hidden
-	var/static_message = "**STATIC** %$#&!- *!%^#$$ ^%%$# +_!@* &*%$## **STATIC** &%$#^*! @!*%$# ^%&$#@ *%&$#^ **STATIC** --SIGNAL LOST"
+	var/static_message = "**STATIC** %$#&!- *!%^#$$ ^%%$# +_!*@ &*%$## **STATIC** &%$#^*! @!*%$# ^%&$#@ *%&$#^ **STATIC** --SIGNAL LOST"
 	var/objectives //Txt of objectives to display to joined. Todo: make this into objective notes
 	var/objective_info //For additional info in the objectives txt
 	var/probability = 0

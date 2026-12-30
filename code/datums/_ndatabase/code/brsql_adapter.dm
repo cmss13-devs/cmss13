@@ -29,13 +29,11 @@
 #define COPY_AFTER_FOUND(T, loc) copytext(T, loc+1)
 
 /datum/db/adapter/brsql_adapter
-	var/list/issue_log
 	var/datum/db/connection/brsql_connection/connection
 
 	var/list/datum/db/brsql_cached_query/cached_queries
 
 /datum/db/adapter/brsql_adapter/New()
-	issue_log = list()
 	cached_queries = list()
 
 // this implementation is pretty janky, our goal here to create query we can work with, not cover every possible case.
@@ -75,12 +73,12 @@
 	var/query = getquery_systable_check()
 	var/datum/db/query_response/sys_table = SSdatabase.create_query_sync(query)
 	if(sys_table.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to create or access system table, error: '[sys_table.error]'"
+		stack_trace("Unable to create or access system table, error: '[sys_table.error]'")
 		return FALSE // OH SHIT OH FUCK
 	query = getquery_sysindex_check()
 	var/datum/db/query_response/sys_index = SSdatabase.create_query_sync(query)
 	if(sys_index.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to create or access system index table, error: '[sys_table.error]'"
+		stack_trace("Unable to create or access system index table, error: '[sys_table.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -148,7 +146,7 @@
 	var/query_gettable = getquery_systable_gettable(table_name, qpars)
 	var/datum/db/query_response/table_meta = SSdatabase.create_parametric_query_sync(query_gettable, qpars)
 	if(table_meta.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to access system table, error: '[table_meta.error]'"
+		stack_trace("Unable to access system table, error: '[table_meta.error]'")
 		return FALSE // OH SHIT OH FUCK
 	if(!length(table_meta.results)) // Table doesn't exist
 		return internal_create_table(table_name, field_types) && internal_record_table_in_sys(type_name, table_name, field_types)
@@ -176,7 +174,7 @@
 	var/query_getindex = getquery_sysindex_getindex(index_name, table_name, qpars)
 	var/datum/db/query_response/index_meta = SSdatabase.create_parametric_query_sync(query_getindex, qpars)
 	if(index_meta.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to access system index table, error: '[index_meta.error]'"
+		stack_trace("Unable to access system index table, error: '[index_meta.error]'")
 		return FALSE // OH SHIT OH FUCK
 	if(!length(index_meta.results)) // Index doesn't exist
 		return internal_create_index(index_name, table_name, fields, unique, cluster) && internal_record_index_in_sys(index_name, table_name, fields)
@@ -196,7 +194,7 @@
 	var/query = getquery_systable_maketable(table_name, field_types)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to create new table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to create new table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -205,7 +203,7 @@
 	var/query = getquery_systable_recordtable(type_name, table_name, field_types, qpars, id)
 	var/datum/db/query_response/sit_check = SSdatabase.create_parametric_query_sync(query, qpars)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to record meta for table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to record meta for table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -213,7 +211,7 @@
 	var/query = getquery_sysindex_makeindex(index_name, table_name, fields, unique, cluster)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to create new index [index_name], error: '[sit_check.error]'"
+		stack_trace("Unable to create new index [index_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -222,7 +220,7 @@
 	var/query = getquery_sysindex_recordindex(index_name, table_name, fields, qpars, id)
 	var/datum/db/query_response/sit_check = SSdatabase.create_parametric_query_sync(query, qpars)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to record meta for index [index_name], error: '[sit_check.error]'"
+		stack_trace("Unable to record meta for index [index_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -231,7 +229,7 @@
 	var/query = getcommand_droptable(table_name)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to drop table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to drop table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -239,7 +237,7 @@
 	var/query = getcommand_dropindex(index_name, table_name)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to drop index [index_name], error: '[sit_check.error]'"
+		stack_trace("Unable to drop index [index_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -247,7 +245,7 @@
 	var/query = getcommand_droptable("[BRSQL_BACKUP_PREFIX][table_name]")
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to drop table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to drop table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -256,7 +254,7 @@
 	var/query = getquery_get_rowcount(table_name)
 	var/datum/db/query_response/rowcount = SSdatabase.create_query_sync(query)
 	if(rowcount.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to get row count from table [table_name], error: '[rowcount.error]'"
+		stack_trace("Unable to get row count from table [table_name], error: '[rowcount.error]'")
 		return -1 // OH SHIT OH FUCK
 	return rowcount.results[1][BRSQL_COUNT_COLUMN_NAME]
 
@@ -264,7 +262,7 @@
 	var/query = getquery_allocate_insert(table_name, size)
 	var/datum/db/query_response/first_id = SSdatabase.create_query_sync(query)
 	if(first_id.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to allocate insert for [table_name], error: '[first_id.error]'"
+		stack_trace("Unable to allocate insert for [table_name], error: '[first_id.error]'")
 		return -1 // OH SHIT OH FUCK
 	var/value = first_id.results[1][BRSQL_COUNT_COLUMN_NAME]
 	if(!value)
@@ -275,7 +273,7 @@
 	var/query = getquery_systable_maketable("[BRSQL_BACKUP_PREFIX][table_name]", field_types)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to create backup for table [table_name], error: '[sit_check.error]'"
+		stack_trace("Unable to create backup for table [table_name], error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -287,7 +285,7 @@
 	var/query = getquery_insert_from_backup(table_name, fields)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to migrate table [table_name] to backup, error: '[sit_check.error]'"
+		stack_trace("Unable to migrate table [table_name] to backup, error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -299,7 +297,7 @@
 	var/query = getquery_insert_into_backup(table_name, fields)
 	var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 	if(sit_check.status != DB_QUERY_FINISHED)
-		issue_log += "Unable to migrate table [table_name] to backup, error: '[sit_check.error]'"
+		stack_trace("Unable to migrate table [table_name] to backup, error: '[sit_check.error]'")
 		return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -309,7 +307,7 @@
 			var/query = getquery_update_table_delete_column(table_name, field)
 			var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 			if(sit_check.status != DB_QUERY_FINISHED)
-				issue_log += "Unable to update table `[table_name]`, error: '[sit_check.error]'"
+				stack_trace("Unable to update table `[table_name]`, error: '[sit_check.error]'")
 				return FALSE // OH SHIT OH FUCK
 
 	for(var/field in field_types_new)
@@ -317,14 +315,14 @@
 			var/query = getquery_update_table_add_column(table_name, field, field_types_new[field])
 			var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 			if(sit_check.status != DB_QUERY_FINISHED)
-				issue_log += "Unable to update table `[table_name]`, error: '[sit_check.error]'"
+				stack_trace("Unable to update table `[table_name]`, error: '[sit_check.error]'")
 				return FALSE // OH SHIT OH FUCK
 		else
 			if(field_types_old[field] != field_types_new[field])
 				var/query = getquery_update_table_change_column(table_name, field, field_types_new[field])
 				var/datum/db/query_response/sit_check = SSdatabase.create_query_sync(query)
 				if(sit_check.status != DB_QUERY_FINISHED)
-					issue_log += "Unable to update table `[table_name]`, error: '[sit_check.error]'"
+					stack_trace("Unable to update table `[table_name]`, error: '[sit_check.error]'")
 					return FALSE // OH SHIT OH FUCK
 	return TRUE
 
@@ -498,7 +496,7 @@
 			calltext+="[esfield]=NULL"
 		first = FALSE
 	if(!id)
-		issue_log += "No ID passed to update query."
+		stack_trace("No ID passed to update query.")
 		return "" // AAAAAAAAAAAAAH FUCK DON'T JUST KILL THE ENTIRE FUCKING TABLE BRUH
 	return {"
 		UPDATE `[connection.database]`.`[table_name]` SET [calltext] WHERE id = [id];
@@ -536,7 +534,7 @@
 		calltext += "SELECT [local_text]"
 		first = FALSE
 	if(!found_id)
-		issue_log += "No ID passed to update query."
+		stack_trace("No ID passed to update query.")
 		return "" // AAAAAAAAAAAAAH FUCK DON'T JUST KILL THE ENTIRE FUCKING TABLE BRUH
 	return {"
 		UPDATE `[connection.database]`.`[table_name]` JOIN (WITH `__prep_update` AS ( [calltext] ) SELECT * FROM `__prep_update`) subquery ON `[table_name]`.id = subquery.id SET [update_items]

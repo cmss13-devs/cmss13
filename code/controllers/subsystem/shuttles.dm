@@ -219,7 +219,7 @@ SUBSYSTEM_DEF(shuttle)
 	var/datum/turf_reservation/proposal = SSmapping.request_turf_block_reservation(
 		transit_width,
 		transit_height,
-		z_size = 1, //if this is changed the turf uncontain code below has to be updated to support multiple zs
+		z_size = M.multiz_ship ? 2 : 1,
 		reservation_type = /datum/turf_reservation/transit,
 		turf_type_override = transit_path,
 	)
@@ -267,7 +267,7 @@ SUBSYSTEM_DEF(shuttle)
 	new_transit_dock.setDir(angle2dir(dock_angle))
 
 	// Proposals use 2 extra hidden tiles of space, from the cordons that surround them
-	transit_utilized += (proposal.width + 2) * (proposal.height + 2)
+	transit_utilized += (proposal.width + 2) * (proposal.height + 2) * proposal.z_size
 	M.assigned_transit = new_transit_dock
 	RegisterSignal(proposal, COMSIG_PARENT_QDELETING, PROC_REF(transit_space_clearing))
 
@@ -276,7 +276,7 @@ SUBSYSTEM_DEF(shuttle)
 /// Gotta manage our space brother
 /datum/controller/subsystem/shuttle/proc/transit_space_clearing(datum/turf_reservation/source)
 	SIGNAL_HANDLER
-	transit_utilized -= (source.width + 2) * (source.height + 2)
+	transit_utilized -= (source.width + 2) * (source.height + 2) * source.z_size
 
 /datum/controller/subsystem/shuttle/Recover()
 	if (istype(SSshuttle.mobile))
@@ -305,36 +305,45 @@ SUBSYSTEM_DEF(shuttle)
 	var/area/current = get_area(A)
 	if(istype(current, /area/shuttle) && !istype(current, /area/shuttle/transit))
 		return TRUE
-	for(var/obj/docking_port/mobile/M in mobile)
-		if(M.is_in_shuttle_bounds(A))
+	for(var/obj/docking_port/mobile/port as anything in mobile)
+		if(port.is_in_shuttle_bounds(A))
 			return TRUE
 
 /datum/controller/subsystem/shuttle/proc/get_containing_shuttle(atom/A)
-	var/list/mobile_cache = mobile
-	for(var/i in 1 to length(mobile_cache))
-		var/obj/docking_port/port = mobile_cache[i]
+	for(var/obj/docking_port/mobile/port as anything in mobile)
 		if(port.is_in_shuttle_bounds(A))
 			return port
 
 /datum/controller/subsystem/shuttle/proc/get_containing_dock(atom/A)
 	. = list()
-	var/list/stationary_cache = stationary
-	for(var/i in 1 to length(stationary_cache))
-		var/obj/docking_port/port = stationary_cache[i]
+	for(var/obj/docking_port/stationary/port as anything in stationary)
 		if(port.is_in_shuttle_bounds(A))
 			. += port
 
 /datum/controller/subsystem/shuttle/proc/get_dock_overlap(x0, y0, x1, y1, z)
 	. = list()
-	var/list/stationary_cache = stationary
-	for(var/i in 1 to length(stationary_cache))
-		var/obj/docking_port/port = stationary_cache[i]
-		if(!port || port.z != z)
+	for(var/obj/docking_port/stationary/port as anything in stationary)
+		if(!port)
 			continue
-		var/list/bounds = port.return_coords()
+
+		var/list/bounds = port.return_coords(upper_level=FALSE)
 		var/list/overlap = get_overlap(x0, y0, x1, y1, bounds[1], bounds[2], bounds[3], bounds[4])
 		var/list/xs = overlap[1]
 		var/list/ys = overlap[2]
+		if(length(xs) && length(ys))
+			.[port] = overlap
+			continue
+
+		// Also check upper if necessary
+		var/turf/upper_turf = locate(x0, y0, z)
+		if(!upper_turf)
+			continue
+		bounds = port.return_coords(upper_level=TRUE)
+		if(!bounds)
+			continue
+		overlap = get_overlap(x0, y0, x1, y1, bounds[1], bounds[2], bounds[3], bounds[4])
+		xs = overlap[1]
+		ys = overlap[2]
 		if(length(xs) && length(ys))
 			.[port] = overlap
 

@@ -171,6 +171,17 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 		var/mob/living/living_mob = movable
 		living_mob.death(create_cause_data("falling from a high place"))
 
+/turf/open_space/dropship_ramp/Enter(atom/movable/mover, atom/old_loc)
+	if(istype(mover, /obj/vehicle))
+		return FALSE
+	return ..()
+
+/turf/open_space/dropship_ramp/check_fall(atom/movable/movable, kill_if_blocked = TRUE)
+	var/mob/passenger = movable
+	if(movable.anchored || (istype(passenger) && passenger.buckled))
+		return
+	return ..()
+
 /// Returns a boolean whether the turf is closed and has no opening in any cardinal direction
 /turf/proc/check_blocked()
 	return FALSE

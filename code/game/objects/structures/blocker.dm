@@ -203,7 +203,7 @@
 	types = list(/obj/vehicle/multitile/)
 
 /obj/structure/blocker/forcefield/xeno_resin
-	types = list( /obj/effect/alien/weeds)
+	types = list(/obj/effect/alien/weeds)
 
 /obj/structure/blocker/forcefield/multitile_vehicles/handle_vehicle_bump(obj/vehicle/multitile/multitile_vehicle)
 	if(multitile_vehicle.vehicle_flags & VEHICLE_BYPASS_BLOCKERS)

@@ -45,6 +45,6 @@
 
 /turf/closed/wall/northpoint/concrete/hull
 	name = "concrete wall"
-	desc = "A concrete wall. This one appears to be indestructable"
+	desc = "A concrete wall. This one appears to be indestructible."
 	icon_state = "concrete_hull"
 	turf_flags = TURF_HULL

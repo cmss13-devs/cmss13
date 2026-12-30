@@ -13,7 +13,6 @@
 	unslashable = TRUE
 	unacidable = TRUE
 	explo_proof = TRUE
-//	bound_height = 64
 
 /obj/structure/prop/northpoint/concrete_wall/wired
 	icon_state = "concrete_wall_wire"

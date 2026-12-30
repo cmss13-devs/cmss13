@@ -215,12 +215,11 @@ SUBSYSTEM_DEF(shuttle)
 */
 
 	var/transit_path = M.get_transit_path_type()
-	var/transit_levels = M.multiz_ship ? 2 : 1
 
 	var/datum/turf_reservation/proposal = SSmapping.request_turf_block_reservation(
 		transit_width,
 		transit_height,
-		z_size = transit_levels,
+		z_size = M.multiz_ship ? 2 : 1,
 		reservation_type = /datum/turf_reservation/transit,
 		turf_type_override = transit_path,
 	)
@@ -229,7 +228,7 @@ SUBSYSTEM_DEF(shuttle)
 		log_debug("generate_transit_dock() failed to get a block reservation from mapping system")
 		return FALSE
 
-	var/turf/bottomleft = proposal.bottom_left_turfs[transit_levels]
+	var/turf/bottomleft = proposal.bottom_left_turfs[1]
 	// Then create a transit docking port in the middle
 	var/coords = M.return_coords(0, 0, dock_dir)
 	/*  0------2
@@ -306,36 +305,45 @@ SUBSYSTEM_DEF(shuttle)
 	var/area/current = get_area(A)
 	if(istype(current, /area/shuttle) && !istype(current, /area/shuttle/transit))
 		return TRUE
-	for(var/obj/docking_port/mobile/M in mobile)
-		if(M.is_in_shuttle_bounds(A))
+	for(var/obj/docking_port/mobile/port as anything in mobile)
+		if(port.is_in_shuttle_bounds(A))
 			return TRUE
 
 /datum/controller/subsystem/shuttle/proc/get_containing_shuttle(atom/A)
-	var/list/mobile_cache = mobile
-	for(var/i in 1 to length(mobile_cache))
-		var/obj/docking_port/port = mobile_cache[i]
+	for(var/obj/docking_port/mobile/port as anything in mobile)
 		if(port.is_in_shuttle_bounds(A))
 			return port
 
 /datum/controller/subsystem/shuttle/proc/get_containing_dock(atom/A)
 	. = list()
-	var/list/stationary_cache = stationary
-	for(var/i in 1 to length(stationary_cache))
-		var/obj/docking_port/port = stationary_cache[i]
+	for(var/obj/docking_port/stationary/port as anything in stationary)
 		if(port.is_in_shuttle_bounds(A))
 			. += port
 
 /datum/controller/subsystem/shuttle/proc/get_dock_overlap(x0, y0, x1, y1, z)
 	. = list()
-	var/list/stationary_cache = stationary
-	for(var/i in 1 to length(stationary_cache))
-		var/obj/docking_port/port = stationary_cache[i]
-		if(!port || port.z != z)
+	for(var/obj/docking_port/stationary/port as anything in stationary)
+		if(!port)
 			continue
-		var/list/bounds = port.return_coords()
+
+		var/list/bounds = port.return_coords(upper_level=FALSE)
 		var/list/overlap = get_overlap(x0, y0, x1, y1, bounds[1], bounds[2], bounds[3], bounds[4])
 		var/list/xs = overlap[1]
 		var/list/ys = overlap[2]
+		if(length(xs) && length(ys))
+			.[port] = overlap
+			continue
+
+		// Also check upper if necessary
+		var/turf/upper_turf = locate(x0, y0, z)
+		if(!upper_turf)
+			continue
+		bounds = port.return_coords(upper_level=TRUE)
+		if(!bounds)
+			continue
+		overlap = get_overlap(x0, y0, x1, y1, bounds[1], bounds[2], bounds[3], bounds[4])
+		xs = overlap[1]
+		ys = overlap[2]
 		if(length(xs) && length(ys))
 			.[port] = overlap
 

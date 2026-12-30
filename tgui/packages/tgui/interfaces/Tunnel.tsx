@@ -3,17 +3,20 @@ import { useBackend } from 'tgui/backend';
 import { Box, Button, Icon, Section, Stack } from 'tgui/components';
 import { Window } from 'tgui/layouts';
 
-type Destination = {
-  ref: string;
+type TunnelPosition = {
   name: string;
-  distance: number;
   x: number;
   y: number;
   z: number;
 };
 
+type Destination = TunnelPosition & {
+  ref: string;
+  distance: number;
+};
+
 type Data = {
-  origin: string;
+  origin: TunnelPosition;
   hive_color: string | null;
   destinations: Destination[];
   maps: Record<number, string>;
@@ -38,7 +41,7 @@ export const Tunnel = () => {
                 <Icon name="map-marker-alt" mr={0.5} /> Current tunnel
               </Stack.Item>
               <Stack.Item grow bold className="Tunnel__name">
-                {origin}
+                {origin.name}
               </Stack.Item>
               <Stack.Item>
                 <Button
@@ -136,11 +139,14 @@ function TunnelMap({
   readonly zoom: number;
 }) {
   const { data } = useBackend<Data>();
-  const { maps, marker, map_size } = data;
+  const { maps, marker, map_size, origin } = data;
   const { x, y, z } = destination;
   if (!maps[z]) {
     return <Box color="label">Map preview unavailable.</Box>;
   }
+
+  const offsetX = (origin.x - x) * zoom;
+  const offsetY = (y - origin.y) * zoom;
 
   // Move the focus toward the edge for outlying tunnels to show more of the map.
   return (
@@ -162,6 +168,29 @@ function TunnelMap({
           imageRendering: 'pixelated',
         }}
       />
+      {origin.z === z && (
+        <>
+          <svg className="Tunnel__route" width="1" height="1">
+            <line
+              x1={offsetX}
+              y1={offsetY}
+              x2={0}
+              y2={0}
+              stroke="#b4ec82"
+              strokeWidth={2}
+              strokeDasharray="5 3"
+            />
+          </svg>
+          <img
+            className="Tunnel__target Tunnel__target--origin"
+            alt="Current tunnel"
+            title={origin.name}
+            src={`data:image/png;base64,${marker}`}
+            draggable={false}
+            style={{ left: offsetX, top: offsetY }}
+          />
+        </>
+      )}
       <img
         className="Tunnel__target"
         alt="Tunnel exit"

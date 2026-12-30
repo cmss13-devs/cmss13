@@ -117,8 +117,6 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 		if(landing_port.id != DROPSHIP_LZ1 && landing_port.id != DROPSHIP_LZ2)
 			continue
 		var/turf/landing_surface = get_turf(landing_port)
-		if(landing_port.multiz_ship)
-			landing_surface = SSmapping.get_turf_below(landing_surface)
 		if(!landing_surface)
 			continue
 		landing_zone_centers += landing_surface
@@ -210,14 +208,15 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	var/obj/docking_port/mobile/marine_dropship/dropship = landing_zone.get_docked()
 	if(!istype(dropship))
 		return
-	for(var/obj/structure/machinery/door/airlock/hatch/cockpit/door in dropship.obj_shuttle_contents)
-		door.req_access = null
-		door.req_one_access = null
-	for(var/obj/structure/machinery/door_control/shuttle_ramp/ramp in dropship.obj_shuttle_contents)
-		ramp.req_one_access = null
-	for(var/obj/deployer/shuttle/dropship/ramp_button/deployer in dropship.obj_shuttle_contents)
-		if(deployer.linked_button)
-			deployer.linked_button.req_one_access = null
+	for(var/area/shuttle_area as anything in dropship.shuttle_areas)
+		for(var/obj/structure/machinery/door/airlock/hatch/cockpit/door in shuttle_area)
+			door.req_access = null
+			door.req_one_access = null
+		for(var/obj/structure/machinery/door_control/shuttle_ramp/ramp in shuttle_area)
+			ramp.req_one_access = null
+		for(var/obj/deployer/shuttle/dropship/ramp_button/deployer in shuttle_area)
+			if(deployer.linked_button)
+				deployer.linked_button.req_one_access = null
 
 /datum/game_mode/bug_hunt/proc/get_xeno_population_limit(human_count, initial_slots = INFINITY)
 	return job_slot_formula(human_count, 3, 0, 1, max(1, initial_slots))

@@ -1,0 +1,6 @@
+author: "Kugamo"
+delete-after: True
+changes:
+  - rscadd: "Added new squad role specific semiotics for all squad prep rooms."
+  - imageadd: "Sprites for squad semiotics."
+  - maptweak: "Mapped in the new squad semiotics to all squad prep rooms."

@@ -565,11 +565,11 @@
 /obj/structure/closet/secure_closet/forecon_uniform,
 /turf/open/floor/almayer/flooredge/north,
 /area/golden_arrow)
-"aX" = (
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_omaha{
+"aW" = (
+/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_1/omaha{
 	name = "Halcyon Hangar"
 	},
-/turf/open_space,
+/turf/open/floor/plating,
 /area/golden_arrow)
 "aY" = (
 /obj/structure/machinery/door/poddoor/shutters/almayer{
@@ -22228,7 +22228,7 @@ WN
 WN
 WN
 WN
-WN
+aW
 WN
 WN
 WN
@@ -32429,7 +32429,7 @@ bf
 bf
 bf
 bf
-aX
+bf
 bf
 bf
 bf

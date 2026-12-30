@@ -3020,12 +3020,6 @@
 /obj/structure/machinery/landinglight/delaythree,
 /turf/open/floor/plating,
 /area/prison/hanger/research)
-"ajB" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	name = "LZ1: Hangar Landing Zone"
-	},
-/turf/open_space,
-/area/space)
 "ajC" = (
 /obj/structure/machinery/flasher{
 	id = "suspended_EWN"
@@ -3180,12 +3174,6 @@
 /obj/structure/pipes/vents/pump/on,
 /turf/open/floor/prison,
 /area/prison/research/secret/dissection)
-"akd" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2{
-	name = "LZ2: Research Landing Zone"
-	},
-/turf/open_space,
-/area/space)
 "ake" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 4
@@ -3207,6 +3195,12 @@
 	},
 /turf/open/floor/prison/whitepurple/west,
 /area/prison/research/secret/chemistry)
+"akh" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Hangar Landing Zone"
+	},
+/turf/open/floor/plating,
+/area/prison/hanger/main)
 "aki" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 4
@@ -3232,6 +3226,12 @@
 	},
 /turf/open/floor/plating,
 /area/prison/cellblock/maxsec/south)
+"akn" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Research Landing Zone"
+	},
+/turf/open/floor/plating,
+/area/prison/hanger/research)
 "ako" = (
 /obj/structure/machinery/door/airlock/almayer/security/glass/colony{
 	density = 0;
@@ -77674,7 +77674,7 @@ amu
 amu
 amu
 amu
-amu
+akn
 amu
 amu
 amu
@@ -88321,7 +88321,7 @@ aYM
 aYM
 aYM
 aYM
-aYM
+akh
 aYM
 aYM
 aYM
@@ -131735,7 +131735,7 @@ afY
 afY
 afY
 afY
-akd
+afY
 afY
 afY
 afY
@@ -142382,7 +142382,7 @@ afY
 afY
 afY
 afY
-ajB
+afY
 afY
 afY
 afY

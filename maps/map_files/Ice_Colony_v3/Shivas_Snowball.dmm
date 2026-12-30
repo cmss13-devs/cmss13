@@ -913,10 +913,6 @@
 "adi" = (
 /turf/open/floor/shiva/yellowcorners/north,
 /area/shiva/interior/colony/research_hab)
-"adj" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1,
-/turf/open_space,
-/area/sky)
 "adk" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/prison/kitchen,
@@ -2412,12 +2408,16 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/plating,
 /area/shiva/interior/colony/medseceng)
-"aic" = (
+"aid" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1,
+/turf/open/floor/plating,
+/area/shiva/exterior/lz1_valley)
+"aie" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	name = "LZ2: Research Landing Zone"
 	},
-/turf/open_space,
-/area/sky)
+/turf/open/floor/plating,
+/area/shiva/exterior/lz2_fortress)
 "aii" = (
 /obj/structure/machinery/power/smes/buildable{
 	name = "colony distribution SMES"
@@ -28838,7 +28838,7 @@ gkY
 gkY
 gkY
 gkY
-gkY
+aie
 gkY
 gkY
 gkY
@@ -29109,7 +29109,7 @@ cQW
 cQW
 cQW
 cQW
-cQW
+aid
 cQW
 cQW
 cQW
@@ -65247,7 +65247,7 @@ vLw
 vLw
 vLw
 vLw
-aic
+vLw
 vLw
 vLw
 vLw
@@ -65518,7 +65518,7 @@ vLw
 vLw
 vLw
 vLw
-adj
+vLw
 vLw
 vLw
 vLw

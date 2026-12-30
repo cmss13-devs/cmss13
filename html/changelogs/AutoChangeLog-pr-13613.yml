@@ -1,0 +1,12 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - rscadd: "The ramp on Midway/Omaha may blow up now on hijack crash landing if the upper Z is targeted and there's no dangerous (fully enclosed) turfs below it"
+  - bugfix: "Fixed Midway/Omaha ladder/ramp buttons on groundside not working if the area wasn't powered"
+  - bugfix: "Single Z ships can now land properly on multiz pads"
+  - bugfix: "Underbelly of Midway/Omaha is now visible underneath in transit and after hijack crash"
+  - bugfix: "Removed some duplicate sfx for Midway/Omaha since the sounds should already work cross Z"
+  - bugfix: "Fixed Midway/Omaha side hatches not properly checking if they border space"
+  - maptweak: "Updated most maps to repath/move landing pads back to the ground"
+  - admin: "Force hijack verb now only offers currently loaded shuttles"
+  - code_imp: "Added some additional parameters to COMSIG_GLOB_HIJACK_IMPACTED and COMSIG_GLOB_HIJACK_LANDED and corrected some usage of them not being in a signal handler"

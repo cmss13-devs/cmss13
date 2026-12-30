@@ -364,16 +364,6 @@
 	burn_level = BURN_LEVEL_TIER_3
 	fire_type = FIRE_VARIANT_DEFAULT
 
-/obj/item/explosive/grenade/incendiary/molotov/green
-	icon_state = "molotov_green"
-	item_state = "molotov_green"
-	burn_level = BURN_LEVEL_TIER_2
-
-/obj/item/explosive/grenade/incendiary/molotov/blue
-	icon_state = "molotov_blue"
-	item_state = "molotov_blue"
-	burn_level = BURN_LEVEL_TIER_7
-
 /obj/item/explosive/grenade/incendiary/molotov/New(loc, custom_burn_level)
 	det_time = rand(10,40) //Adds some risk to using this thing.
 	if(custom_burn_level)
@@ -398,6 +388,16 @@
 /obj/item/explosive/grenade/incendiary/molotov/prime()
 	playsound(src.loc, 'sound/effects/hit_on_shattered_glass.ogg', 35, 1, 4)
 	..()
+
+/obj/item/explosive/grenade/incendiary/molotov/green
+	icon_state = "molotov_green"
+	item_state = "molotov_green"
+	burn_level = BURN_LEVEL_TIER_2
+
+/obj/item/explosive/grenade/incendiary/molotov/blue
+	icon_state = "molotov_blue"
+	item_state = "molotov_blue"
+	burn_level = BURN_LEVEL_TIER_7
 
 /*
 //================================================

@@ -47,30 +47,27 @@
 	set desc = "Clears your current built structures that are tied to you."
 	set category = "Alien"
 
-	if(!length(built_structures))
+	var/list/options = get_clearable_structures()
+	if(!length(options))
 		to_chat(usr, SPAN_WARNING("You don't have any built structures!"))
 		return
 
-	var/list/options = list()
-	for(var/i in built_structures)
-		var/atom/A = i
-		options[initial(A.name)] = i
-
-	var/input = tgui_input_list(usr, "Choose a structure type to clear", "Clear Built Structures", options, theme="hive_status")
-
+	var/input = tgui_input_list(usr, "Choose a structure to clear", "Clear Built Structures", options, theme="hive_status")
 	if(!input)
 		return
 
-	var/type = options[input]
+	var/datum/weakref/node_ref = options[input]
+	if(istype(node_ref))
+		var/obj/effect/alien/resin/brood_aegis/node = node_ref.resolve()
+		if(!node?.can_clear_from_menu(src))
+			to_chat(usr, SPAN_WARNING("[input] is no longer available."))
+			return
+		node.dissolve_by_queen()
+		return
 
+	var/type = options[input]
 	var/cleared_amount = 0
 	for(var/i in built_structures[type])
-		if(istype(i, /obj/effect/alien/resin/brood_aegis))
-			var/obj/effect/alien/resin/brood_aegis/node = i
-			if(node.aegis_hive == hive && node.builder_ref?.resolve() == src)
-				node.dissolve_by_queen()
-				cleared_amount++
-			continue
 		cleared_amount++
 		built_structures[type] -= i
 		if(isturf(i))
@@ -80,6 +77,21 @@
 		qdel(i)
 
 	to_chat(usr, SPAN_INFO("Destroyed [cleared_amount] of [input]."))
+
+/mob/living/carbon/xenomorph/proc/get_clearable_structures() as /list
+	var/list/options = list()
+	for(var/atom/structure_type as anything in built_structures)
+		if(!ispath(structure_type, /obj/effect/alien/resin/brood_aegis))
+			options[initial(structure_type.name)] = structure_type
+			continue
+
+		var/list/by_number = new /list(/obj/effect/alien/resin/brood_aegis::max_nodes)
+		for(var/obj/effect/alien/resin/brood_aegis/node as anything in built_structures[structure_type])
+			if(node.can_clear_from_menu(src))
+				by_number[node.beacon_number] = node
+		for(var/obj/effect/alien/resin/brood_aegis/node in by_number)
+			options["Brood Aegis [node.beacon_number]"] = WEAKREF(node)
+	return options
 
 
 /mob/living/carbon/xenomorph/verb/toggle_xeno_mobhud()

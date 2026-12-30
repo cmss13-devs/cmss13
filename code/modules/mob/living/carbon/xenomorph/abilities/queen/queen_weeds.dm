@@ -561,6 +561,9 @@
 	aegis_hive = null
 	return ..()
 
+/obj/effect/alien/resin/brood_aegis/proc/can_clear_from_menu(mob/living/carbon/xenomorph/builder)
+	return aegis_hive && builder.hive == aegis_hive && builder_ref?.resolve() == builder
+
 /obj/effect/alien/resin/brood_aegis/proc/dissolve_by_queen()
 	dissolved_by_queen = TRUE
 	deconstruct(FALSE)

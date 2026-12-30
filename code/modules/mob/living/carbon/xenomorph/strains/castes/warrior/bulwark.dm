@@ -31,6 +31,8 @@
 	warrior.melee_vulnerability_mult += 1.5
 	warrior.weed_food_states = list("Warrior_Bulwark_1","Warrior_Bulwark_2","Warrior_Bulwark_3")
 	warrior.weed_food_states_flipped = list("Warrior_Bulwark_1","Warrior_Bulwark_2","Warrior_Bulwark_3")
+	warrior.icon_gibbed_anim = "Bulwark gibbed-a"
+	warrior.icon_gibbed = "Bulwark gibbed-a-corpse"
 	warrior.damage_state_prefix = icon_state_prefix
 
 //

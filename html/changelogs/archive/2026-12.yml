@@ -519,3 +519,49 @@
 2026-12-27:
   Mary-Marilyn:
   - balance: LV-1201 survivors now have a 90% chance of being FORECON instead of CLF.
+2026-12-28:
+  Drathek:
+  - bugfix: Fixed an edgecase with an advanced disease creation trying to pick more
+      symptoms than available
+  - code_imp: Refactored symptom/advanced disease code a tiny bit
+  - bugfix: Fixed various new issues with minimap locator tracking client eye
+  - code_imp: Reduced some of the weird eye reset/set spam for xenos
+  Nihisohel:
+  - spellcheck: partially reverts head exploding dead pan messages
+  Puckaboo2:
+  - spellcheck: '"We resin mark was commanded to be destroyed" is now "our resin mark
+      was commanded to be destroyed"'
+  - spellcheck: Prevents text swapping a doctor's and patient's pronouns during surgery.
+  - spellcheck: Prevents text using a patient's cavity or limb's pronouns in place
+      of the doctor's and patient's pronouns.
+  - bugfix: E-tools and light replacers can now fit in the engineer kit pouch and
+      the construction pouch. E-Tools must be collapsed, however.
+  TrollerNoob:
+  - rscadd: The Queen and Xenomorph Leaders will now outline mobs they point out,
+      similar to Leadership Marines. Only Xenomorphs from their hive can see the outline,
+      humans and different hive xenomorphs can not.
+  - code_imp: Command pointing default outline has been changed from blue to green
+      to differentiate their pointing from Delta.
+  axiomata7:
+  - rscadd: Synthetics are now capable of Cowboy Maxxing with the proper headwear
+      in their loadouts.
+  carlarcCM:
+  - balance: Allows leaders to designate hive constructions
+2026-12-29:
+  TrollerNoob:
+  - rscadd: Resin walls and doors can now be properly set on fire. B-Gel fuel in particular
+      seem to be extremely effective at melting these structures. Xenomorphs can pat
+      them out if quick enough.
+  - balance: Fire now spreads to adjacent resin walls and doors when igniting them.
+  - balance: B-Gel fuel consumption increased from 1u to 3u.
+  - balance: B-Gel removed from the M240 Pyrotechnician Support Kit. It can still
+      be found in ASRS and SL vendors.
+  - balance: B-Gel on the floor is now extinguished in two pats from a Xenomorph.
+  - balance: B-Gel on the floor is now instantly extinguished by an Acid Spray.
+  - balance: B-Gel's slowdown and armor strip effect no longer affects Ravagers.
+  - balance: Floor fire no longer spawns underneath resin walls and closed resin doors
+      when flamed, but will instead spawn after the structure is destroyed.
+  - balance: M240-T Type-B Fuel Tank Crate and M240-T Type-X Fuel Tank Crate now comes
+      with 2 tanks instead of 1.
+  - imageadd: Added fire overlay sprites for resin walls/doors.
+  - refactor: Refactored acid spray to use a signal.

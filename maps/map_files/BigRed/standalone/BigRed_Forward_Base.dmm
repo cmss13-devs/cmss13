@@ -913,16 +913,11 @@
 /turf/open/floor/almayer/plate,
 /area/forward_base/squads/alpha_bravo_shared)
 "cF" = (
-/obj/structure/surface/table/almayer,
-/obj/item/device/dropship_computer{
-	pixel_x = -5;
-	pixel_y = 5
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	id = "bigred-fb-hangar";
+	name = "LZ1: Forward Base Landing Pad"
 	},
-/obj/item/device/dropship_handheld{
-	pixel_x = 8;
-	pixel_y = 1
-	},
-/turf/open/floor/plating/plating_catwalk,
+/turf/open/floor/plating,
 /area/forward_base/underdeck/hangar)
 "cG" = (
 /obj/structure/disposaloutlet,
@@ -1077,12 +1072,17 @@
 /turf/open/mars_cave,
 /area/bigredv2/outside/lz1_telecomm_cas)
 "cZ" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	id = "bigred-fb-hangar";
-	name = "LZ1: Communications Landing Zone"
+/obj/structure/surface/table/almayer,
+/obj/item/device/dropship_computer{
+	pixel_x = -5;
+	pixel_y = 5
 	},
-/turf/open_space,
-/area/template_noop)
+/obj/item/device/dropship_handheld{
+	pixel_x = 8;
+	pixel_y = 1
+	},
+/turf/open/floor/plating/plating_catwalk,
+/area/forward_base/underdeck/hangar)
 "da" = (
 /obj/structure/machinery/conveyor_switch{
 	id = "lower_garbage"
@@ -66359,7 +66359,7 @@ Fq
 GF
 GG
 GH
-cF
+cZ
 GG
 GJ
 Fq
@@ -68271,7 +68271,7 @@ Ih
 Ih
 Ih
 Ih
-Ih
+cF
 Ih
 Ih
 Ih
@@ -115770,7 +115770,7 @@ aa
 aa
 aa
 aa
-cZ
+aa
 aa
 aa
 aa

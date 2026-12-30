@@ -21,6 +21,7 @@
 	corpses_to_spawn = 0
 	flags_round_type = MODE_INFESTATION|MODE_FOG_ACTIVATED|MODE_NEW_SPAWN|MODE_SUNSET
 	static_comms_amount = 2
+	refund_early_xeno_death = TRUE
 	var/round_status_flags
 	var/next_stat_check = 0
 	var/list/running_round_stats = list()
@@ -199,9 +200,6 @@
 	var/left = marine_dropship.x - marine_dropship.dwidth - 2
 	var/right = marine_dropship.x + marine_dropship.dwidth + 2
 	var/z = marine_dropship.z
-	if(marine_dropship.multiz_ship)
-		var/turf/landing_surface = SSmapping.get_turf_below(get_turf(marine_dropship))
-		z = landing_surface.z
 
 	var/dropship_type = marine_dropship.type
 

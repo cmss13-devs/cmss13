@@ -1,7 +1,6 @@
 // Symptoms are the effects that engineered advanced diseases do.
 
 GLOBAL_LIST_INIT(list_symptoms, typesof(/datum/symptom) - /datum/symptom)
-GLOBAL_LIST_EMPTY(dictionary_symptoms)
 
 /datum/symptom
 	// Buffs/Debuffs the symptom has to the overall engineered disease.
@@ -16,9 +15,8 @@ GLOBAL_LIST_EMPTY(dictionary_symptoms)
 	var/id = ""
 
 /datum/symptom/New()
-	var/list/S = GLOB.list_symptoms
-	for(var/i = 1; i <= length(S); i++)
-		if(src.type == S[i])
+	for(var/i in 1 to length(GLOB.list_symptoms))
+		if(type == GLOB.list_symptoms[i])
 			id = "[i]"
 			return
 	CRASH("We couldn't assign an ID!")

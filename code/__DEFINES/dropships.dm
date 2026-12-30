@@ -29,6 +29,13 @@
 #define SHUTTLE_DOOR_UNLOCKED 0
 #define SHUTTLE_DOOR_LOCKED 1
 
+// Omaha/Midway /obj/deployer/shuttle/dropship/dummy_part ramp parts
+#define SHUTTLE_RAMP_FIRST "first_ramp"
+#define SHUTTLE_RAMP_SECOND "second_ramp"
+#define SHUTTLE_RAMP_THIRD "third_ramp"
+#define SHUTTLE_RAMP_FOURTH "fourth_ramp"
+#define SHUTTLE_RAMP_FIFTH "fith_ramp"
+
 /// Independent of a hive's normal ceiling protection. Spore pylons provide both effects.
 #define ANTIAIR_DAMAGE_WEAPONS (1<<0)
 #define ANTIAIR_BLOCK_CAMERA (1<<1)

@@ -5465,10 +5465,6 @@
 	},
 /turf/open/floor/strata/multi_tiles/southeast,
 /area/lv759/indoors/wy_research_complex/reception)
-"anP" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2,
-/turf/open_space,
-/area/sky)
 "anQ" = (
 /obj/structure/pipes/standard/simple/hidden/dark{
 	dir = 4
@@ -6581,10 +6577,6 @@
 	},
 /turf/open/floor/prison/cell_stripe,
 /area/lv759/indoors/colonial_marshals/armory_firingrange)
-"aqZ" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1,
-/turf/open_space,
-/area/sky)
 "ara" = (
 /obj/structure/machinery/power/apc/no_power/west,
 /turf/open/floor/hybrisa/metal/grated,
@@ -9316,6 +9308,14 @@
 	},
 /turf/open/auto_turf/hybrisa_auto_turf/layer0,
 /area/lv759/indoors/caves/north_caves)
+"axv" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
+/turf/open/floor/plating,
+/area/lv759/outdoors/landing_zone_2)
+"axw" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1,
+/turf/open/floor/plating/hybrisa/darkredfull2,
+/area/lv759/outdoors/landing_zone_1)
 "axx" = (
 /obj/structure/platform_decoration/metal/strata/west,
 /obj/effect/decal/warning_stripes{
@@ -222130,7 +222130,7 @@ clN
 clN
 clN
 clN
-clN
+axv
 clN
 clN
 clN
@@ -222756,7 +222756,7 @@ lPC
 msR
 lPC
 lPC
-lPC
+axw
 lPC
 lPC
 msR
@@ -278831,7 +278831,7 @@ sxp
 sxp
 sxp
 sxp
-anP
+sxp
 sxp
 sxp
 sxp
@@ -279457,7 +279457,7 @@ sxp
 sxp
 sxp
 sxp
-aqZ
+sxp
 sxp
 sxp
 sxp

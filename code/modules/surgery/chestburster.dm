@@ -1,4 +1,3 @@
-
 //Procedures in this file: larva removal surgery
 //////////////////////////////////////////////////////////////////
 // LARVA SURGERY //
@@ -73,6 +72,15 @@
 	log_interact(user, target, "[key_name(user)] began cutting the roots of a larva in [key_name(target)]'s [surgery.affected_limb.display_name] with [tool], attempting to begin [surgery].")
 
 /datum/surgery_step/cut_larval_pseudoroots/success(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[surgery.affected_limb.cavity] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
 	if(tool_type == /obj/item/tool/surgery/scalpel/pict_system)
 		user.affected_message(target,
 			SPAN_NOTICE("You sever the last of the pseudoroots with [tool] without spilling any of the larva's acidic blood."),
@@ -80,9 +88,9 @@
 			SPAN_NOTICE("[user] severs the last of the pseudoroots with [tool] without spilling any of the larva's acidic blood."))
 	else
 		user.affected_message(target,
-			SPAN_WARNING("As you sever the larva's pseudoroots, acid sprays into the air and lands in [target]'s [surgery.affected_limb.cavity], where it pools and sizzles across \his organs!"),
+			SPAN_WARNING("As you sever the larva's pseudoroots, acid sprays into the air and lands in [target]'s [surgery.affected_limb.cavity], where it pools and sizzles across [h_his] organs!"),
 			SPAN_WARNING("As [user] severs the larva's pseudoroots, acid sprays into the air and lands in your [surgery.affected_limb.cavity], where it pools and sizzles across your organs!"),
-			SPAN_WARNING("As [user] severs the larva's pseudoroots, acid sprays into the air and lands in [target]'s [surgery.affected_limb.cavity], where it pools and sizzles over \his exposed organs."))
+			SPAN_WARNING("As [user] severs the larva's pseudoroots, acid sprays into the air and lands in [target]'s [surgery.affected_limb.cavity], where it pools and sizzles over [h_his] exposed organs."))
 
 		if(target.stat == CONSCIOUS)
 			to_chat(target, SPAN_HIGHDANGER("Your organs are melting!"))
@@ -108,10 +116,19 @@
 	log_interact(user, target, "[key_name(user)] cut the roots of a larva in [key_name(target)]'s [surgery.affected_limb.display_name] with [tool], starting [surgery].")
 
 /datum/surgery_step/cut_larval_pseudoroots/failure(mob/living/carbon/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[surgery.affected_limb.cavity] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
 	user.affected_message(target,
-		SPAN_WARNING("Your hand slips and you accidentally slice into the larva! Acid sprays into the air and lands in [target]'s [surgery.affected_limb.cavity], where it pools and sizzles across \his organs!"),
+		SPAN_WARNING("Your hand slips and you accidentally slice into the larva! Acid sprays into the air and lands in [target]'s [surgery.affected_limb.cavity], where it pools and sizzles across [h_his] organs!"),
 		SPAN_WARNING("[user]'s hand slips and accidentally slices into the larva! Acid sprays into the air and lands in your [surgery.affected_limb.cavity], where it pools and sizzles across your organs!"),
-		SPAN_WARNING("[user]'s hand slips and accidentally slices into the larva! Acid sprays into the air and lands in [target]'s [surgery.affected_limb.cavity], where it pools and sizzles over \his organs."))
+		SPAN_WARNING("[user]'s hand slips and accidentally slices into the larva! Acid sprays into the air and lands in [target]'s [surgery.affected_limb.cavity], where it pools and sizzles over [h_his] organs."))
 
 	if(target.stat == CONSCIOUS)
 		to_chat(target, SPAN_HIGHDANGER("Your organs are melting!"))
@@ -157,6 +174,15 @@
 	failure_sound = 'sound/effects/acid_sizzle2.ogg'
 
 /datum/surgery_step/remove_larva/preop(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[tool] doesn't have a gender.
+	switch(user.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
 	if(tool)
 		user.affected_message(target,
 			SPAN_NOTICE("You try to extract the writhing larva from [target]'s chest with [tool]."),
@@ -165,8 +191,8 @@
 	else
 		user.affected_message(target,
 			SPAN_NOTICE("You try to forcefully rip the writhing larva from [target]'s chest with your [user.hand ? "left" : "right"] hand."),
-			SPAN_NOTICE("[user] tries to forcefully rip the writhing larva from your chest with \his [user.hand ? "left" : "right"] hand."),
-			SPAN_NOTICE("[user], with \his [user.hand ? "left" : "right"] hand, tries to forcefully rip the writhing larva from [target]'s chest!"))
+			SPAN_NOTICE("[user] tries to forcefully rip the writhing larva from your chest with [h_his] [user.hand ? "left" : "right"] hand."),
+			SPAN_NOTICE("[user] tries to forcefully rip the writhing larva from [target]'s chest with [h_his] [user.hand ? "left" : "right"] hand."))
 
 	if(target.stat == CONSCIOUS)
 		to_chat(target, SPAN_WARNING("The pressure caused by the larva flailing in your chest is immense! You don't think you can take it!"))
@@ -175,6 +201,24 @@
 	log_interact(user, target, "[key_name(user)] started to remove an embryo from [key_name(target)]'s ribcage.")
 
 /datum/surgery_step/remove_larva/success(mob/living/carbon/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their" //[impacted_organ.name] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
+	var/d_his = "their" //[impacted_organ.name] doesn't have a gender.
+	switch(user.gender)
+		if(MALE)
+			d_his = "his"
+		if(FEMALE)
+			d_his = "her"
+		if(PLURAL)
+			d_his = "their"
+
 	var/obj/item/alien_embryo/embryo = locate() in target
 	if(embryo)
 		if(tool)
@@ -187,9 +231,9 @@
 			impacted_organ.take_damage(5, FALSE)
 
 			user.affected_message(target,
-				SPAN_WARNING("Your burn your [user.hand ? "left" : "right"] hand and [target]'s [impacted_organ.name] with acid as you forcefully rip a wriggling parasite from \his ribcage!"),
+				SPAN_WARNING("Your burn your [user.hand ? "left" : "right"] hand and [target]'s [impacted_organ.name] with acid as you forcefully rip a wriggling parasite from [h_his] ribcage!"),
 				SPAN_WARNING("Your [impacted_organ.name] and [user]'s [user.hand ? "left" : "right"] hand are burned by acid as \he rips a wriggling parasite from your ribcage!"),
-				SPAN_WARNING("[user] burns \his [user.hand ? "left" : "right"] hand and [target]'s [impacted_organ.name] with acid while forcefully ripping a wriggling parasite out from \his ribcage!"))
+				SPAN_WARNING("[user] burns \his [user.hand ? "left" : "right"] hand and [target]'s [impacted_organ.name] with acid while forcefully ripping a wriggling parasite out from [h_his] ribcage!"))
 
 			if(target.stat == CONSCIOUS)
 				to_chat(target, SPAN_HIGHDANGER("Your [impacted_organ.name] burns like hell in your [surgery.affected_limb.cavity]!"))
@@ -222,14 +266,31 @@
 
 		target.pain.recalculate_pain()
 		SEND_SIGNAL(user, COMSIG_HUMAN_REMOVED_A_LARVA)
-		log_interact(user, target, "[key_name(user)] removed an embryo from [key_name(target)]'s ribcage with [tool ? "[tool]" : "their [user.hand ? "left" : "right"] hand"], ending [surgery].")
+		log_interact(user, target, "[key_name(user)] removed an embryo from [key_name(target)]'s ribcage with [tool ? "[tool]" : "[d_his] [user.hand ? "left" : "right"] hand"], ending [surgery].")
 
 /datum/surgery_step/remove_larva/failure(mob/living/carbon/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+	var/h_his = "their"
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
+
+	var/d_his = "their" 
+	switch(user.gender)
+		if(MALE)
+			d_his = "his"
+		if(FEMALE)
+			d_his = "her"
+		if(PLURAL)
+			d_his = "their"
 	var/datum/internal_organ/impacted_organ = pick(surgery.affected_limb.internal_organs)
 	user.affected_message(target,
-		SPAN_WARNING("Your [user.hand ? "left" : "right"] hand slips, bruising [target]'s [impacted_organ.name] and wounding the larva, who spills acid over your hand and into the surgical site!"),
-		SPAN_WARNING("[user]'s [user.hand ? "left" : "right"] hand slips, bruising your [impacted_organ.name] and wounding the larva, who spills acid over \his hand and into the surgical site!"),
-		SPAN_WARNING("[user]'s [user.hand ? "left" : "right"] hand slips, bruising [target]'s [impacted_organ.name] and wounding the larva, who spills acid over the doctor's hand and into the surgical site!"))
+		SPAN_WARNING("Your [user.hand ? "left" : "right"] hand slips, bruising [target]'s [impacted_organ.name] and wounding the larva, who spills acid over your [user.hand ? "left" : "right"] hand and into the surgical site!"),
+		SPAN_WARNING("[user]'s [user.hand ? "left" : "right"] hand slips, bruising your [impacted_organ.name] and wounding the larva, who spills acid over [h_his] [user.hand ? "left" : "right"] hand and into the surgical site!"),
+		SPAN_WARNING("[user]'s [user.hand ? "left" : "right"] hand slips, bruising [target]'s [impacted_organ.name] and wounding the larva, who spills acid over the doctor's [user.hand ? "left" : "right"] hand and into the surgical site!"))
 
 	if(target.stat == CONSCIOUS)
 		to_chat(target, SPAN_HIGHDANGER("Your [impacted_organ.name] burns like hell in your [surgery.affected_limb.cavity]!"))
@@ -247,5 +308,5 @@
 	user.apply_damage(15, BURN, hand_zone)
 	user.emote("pain")
 
-	log_interact(user, target, "[key_name(user)] failed to remove an embryo from [key_name(target)]'s ribcage with [tool ? "[tool]" : "their [user.hand ? "left" : "right"] hand"].")
+	log_interact(user, target, "[key_name(user)] failed to remove an embryo from [key_name(target)]'s ribcage with [tool ? "[tool]" : "[d_his] [user.hand ? "left" : "right"] hand"].")
 	return FALSE

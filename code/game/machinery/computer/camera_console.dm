@@ -800,11 +800,16 @@
 	var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/linked_m90
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/Initialize()
-	.=..()
-	for(var/obj/structure/bed/chair/vehicle/midway_gunner/our_chair in range(2, src.loc))
+	. = ..()
+	for(var/obj/structure/bed/chair/vehicle/midway_gunner/our_chair in range(2, loc))
 		linked_chair = our_chair
 		linked_chair.linked_gunnery_console = src
-	return
+
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/Destroy()
+	linked_dropship = null
+	linked_chair = null
+	linked_m90 = null
+	return ..()
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/attack_hand(mob/user)
 	var/mob/current_user = user_weakref?.resolve()

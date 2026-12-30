@@ -484,7 +484,7 @@
 /obj/structure/mortar/MouseDrop(over_object, src_location, over_location)
 	var/mob/living/carbon/user = usr
 	// If the user is unconscious or dead.
-	if(user.stat)
+	if(user.is_mob_incapacitated())
 		return
 	if(!ishuman(user) && !HAS_TRAIT(user, TRAIT_OPPOSABLE_THUMBS))
 		return

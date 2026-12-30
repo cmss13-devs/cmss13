@@ -21,19 +21,21 @@
 			if(evac_mob.client)
 				playsound_client(evac_mob.client, 'sound/effects/bomb_fall.ogg', vol = 50)
 
-	for(var/turf/found_turf as anything in destination.return_turfs())
+	var/list/turf/ground_turfs = destination.return_turfs()
+	for(var/turf/found_turf as anything in ground_turfs)
 		if(istype(found_turf, /turf/closed))
 			found_turf.ChangeTurf(/turf/open/floor)
 
-	for(var/mob/current_mob as anything in get_mobs_in_z_level_range(destination.return_center_turf(), 18))
-		var/relative_dir = Get_Compass_Dir(current_mob, destination.return_center_turf())
+	var/turf/desination_center = destination.return_center_turf()
+	for(var/mob/current_mob as anything in get_mobs_in_z_level_range(desination_center, 18))
+		var/relative_dir = Get_Compass_Dir(current_mob, desination_center)
 		var/final_dir = dir2text(relative_dir)
 		to_chat(current_mob, SPAN_HIGHDANGER("You hear something crashing down from above [final_dir ? "to the [final_dir]" : "nearby"]!"))
 
 	if(fires_on_crash)
 		handle_fires()
 
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), destination.return_center_turf(), length(destination.return_turfs()) * 2, 25, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("crashing shuttle")), 1.5 SECONDS)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), desination_center, length(ground_turfs) * 2, 25, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("crashing shuttle")), 1.5 SECONDS)
 
 /obj/docking_port/mobile/crashable/on_prearrival()
 	. = ..()
@@ -145,7 +147,7 @@
 		if(!cycled_mobile_port.destination)
 			continue
 
-		if(length(checked_crashable_port.return_turfs() & cycled_mobile_port.destination.return_turfs()))
+		if(length(checked_crashable_port.return_all_turfs() & cycled_mobile_port.destination.return_all_turfs()))
 			return FALSE
 
 	return TRUE

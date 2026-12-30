@@ -34343,7 +34343,7 @@
 /turf/open/floor/almayer/test_floor5,
 /area/almayer/engineering/lower/workshop/hangar)
 "bFJ" = (
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_2,
+/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_2,
 /turf/open/floor/plating,
 /area/almayer/hallways/hangar)
 "bFK" = (
@@ -34391,7 +34391,7 @@
 /turf/open/floor/plating/plating_catwalk,
 /area/almayer/engineering/lower/workshop/hangar)
 "bFR" = (
-/obj/docking_port/stationary/marine_dropship/almayer_hangar_1,
+/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_1,
 /turf/open/floor/plating,
 /area/almayer/hallways/hangar)
 "bFS" = (

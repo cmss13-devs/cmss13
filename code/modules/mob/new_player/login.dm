@@ -69,6 +69,7 @@
 	.["round_start"] = !SSticker || !SSticker.mode || SSticker.current_state <= GAME_STATE_PREGAME
 	.["round_starting"] = SSticker && (SSticker.current_state == GAME_STATE_SETTING_UP || SSticker.current_state == GAME_STATE_PREGAME && SSticker.time_left <= 0)
 	.["readied"] = ready
+	.["readied_up_roles_available"] = SSticker?.ui_status(user) == UI_INTERACTIVE
 
 	.["confirmation_message"] = lobby_confirmation_message
 
@@ -124,6 +125,11 @@
 			if(client.player_data)
 				client.player_data.tgui_interact(src)
 			return TRUE
+
+		if("readied_up_roles")
+			if(.)
+				return .
+			SSticker.tgui_interact(src)
 
 		if("manifest")
 			ViewManifest()

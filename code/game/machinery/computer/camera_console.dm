@@ -800,11 +800,16 @@
 	var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/linked_m90
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/Initialize()
-	.=..()
-	for(var/obj/structure/bed/chair/vehicle/midway_gunner/our_chair in range(2, src.loc))
+	. = ..()
+	for(var/obj/structure/bed/chair/vehicle/midway_gunner/our_chair in range(2, loc))
 		linked_chair = our_chair
 		linked_chair.linked_gunnery_console = src
-	return
+
+/obj/structure/machinery/computer/cameras/dropship/midway/gunnery/Destroy()
+	linked_dropship = null
+	linked_chair = null
+	linked_m90 = null
+	return ..()
 
 /obj/structure/machinery/computer/cameras/dropship/midway/gunnery/attack_hand(mob/user)
 	var/mob/current_user = user_weakref?.resolve()
@@ -926,6 +931,8 @@
 		target_turf = location
 	var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
 	if(target_turf && camera_component && (target_turf in camera_component.cam_screen.vis_contents))
+		if(modifiers[SHIFT_CLICK])
+			return NONE
 		fire_m90(user, target_turf)
 	return COMSIG_MOB_CLICK_CANCELED
 
@@ -954,16 +961,19 @@
 		to_chat(user, SPAN_WARNING("ERROR: Dropship can only fire while in flight."))
 		return FALSE
 
-	var/area/targ_area = get_area(target_turf)
 	var/is_outside = FALSE
 	if(target_turf)
-		if(is_ground_level(target_turf.z))
+		var/area/targ_area = get_area(target_turf)
+		if(targ_area && is_ground_level(target_turf.z))
 			switch(targ_area.ceiling)
 				if(CEILING_NONE)
 					is_outside = TRUE
 				if(CEILING_GLASS)
 					is_outside = TRUE
-		if(!is_outside) //cavebreaker doesn't care |> && !linked_m90.cavebreaker
+				else
+					var/obj/structure/ship_ammo/ammo = linked_m90.ammo_equipped
+					is_outside = ammo.cavebreaker || (ammo.metalbreaker && !CEILING_IS_PROTECTED(targ_area.ceiling, CEILING_PROTECTION_TIER_2))
+		if(!is_outside)
 			to_chat(user, SPAN_WARNING("INVALID TARGET: target must be visible from high altitude."))
 			return FALSE
 		if(protected_by_pylon(TURF_PROTECTION_CAS, target_turf))

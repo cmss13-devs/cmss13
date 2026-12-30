@@ -84,8 +84,8 @@
 	organ_regen_time = 10 MINUTES
 
 /proc/update_living_queens() // needed to update when you change a queen to a different hive
+	var/datum/hive_status/hive
 	outer_loop:
-		var/datum/hive_status/hive
 		for(var/hivenumber in GLOB.hive_datum)
 			hive = GLOB.hive_datum[hivenumber]
 			if(hive.living_xeno_queen)
@@ -251,7 +251,7 @@
 			to_chat(X, message)
 
 		var/obj/effect/overlay/temp/point/big/queen/point = new(T, src, A)
-		point.color = color
+		point.setup_hive_point(Q, A)
 
 		return COMPONENT_INTERRUPT_CLICK
 
@@ -934,12 +934,6 @@
 
 	xeno_message(SPAN_XENOANNOUNCE("The Queen has grown an ovipositor, evolution progress resumed."), 3, hivenumber)
 
-	// If minimap was open before going on ovi, switch to drawing tools version
-	var/datum/action/minimap/minimap_action = locate() in actions
-	if(minimap_action?.minimap_displayed)
-		minimap_action.toggle_minimap(FALSE)
-		tacmap?.show_tacmap(src)
-
 	START_PROCESSING(SShive_status, hive.hive_ui)
 
 	SEND_SIGNAL(src, COMSIG_QUEEN_MOUNT_OVIPOSITOR)
@@ -992,18 +986,6 @@
 	if(!instant_dismount)
 		xeno_message(SPAN_XENOANNOUNCE("The Queen has shed her ovipositor, evolution progress paused."), 3, hivenumber)
 
-	// Close tacmap drawing tools if open, and reopen the regular minimap
-	var/had_tacmap_open = FALSE
-	if(tacmap && (src in tacmap.interactees))
-		tacmap.on_unset_interaction(src)
-		tacmap.close_popout_tacmaps(src)
-		had_tacmap_open = TRUE
-
-	if(had_tacmap_open)
-		var/datum/action/minimap/minimap_action = locate() in actions
-		if(minimap_action && !minimap_action.minimap_displayed)
-			minimap_action.action_activate()
-
 	// Adapt the nodes to be normal building nodes.
 	for(var/obj/effect/alien/resin/building_node/build_node in current_building_nodes)
 		build_node.ovi_node = FALSE
@@ -1043,14 +1025,6 @@
 /mob/living/carbon/xenomorph/queen/alter_ghost(mob/dead/observer/ghost)
 	ghost.icon = queen_standing_icon
 	return ..()
-
-/mob/living/carbon/xenomorph/queen/point_to_atom(atom/target_atom, turf/target_turf)
-	recently_pointed_to = world.time + 1 SECONDS
-
-	var/obj/effect/overlay/temp/point/big/greyscale/point = new(target_turf, src, target_atom)
-	point.color = "#a800a8"
-
-	visible_message("<b>[src]</b> points to [target_atom]", null, null, 5)
 
 #undef XENO_QUEEN_AGE_TIME
 #undef XENO_QUEEN_TEMP_AGE_DURATION

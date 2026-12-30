@@ -999,6 +999,12 @@ can cause issues with ammo types getting mixed up during the burst.
 	var/max_rounds = 3
 	var/current_rounds = 0
 	COOLDOWN_DECLARE(breach_action_cooldown)
+	var/mou_cooldown = 1.1 SECONDS
+
+/obj/item/weapon/gun/shotgun/double/mou53/get_examine_text(mob/user)
+	. = ..()
+	if(mou_cooldown)
+		. += SPAN_NOTICE("It's fitted with a mechanism that prevents overstressing the gun's action, with springs that <b>prevent reloads faster than [mou_cooldown DECISECONDS_TO_SECONDS] seconds.<b>")
 
 /obj/item/weapon/gun/shotgun/double/mou53/set_gun_attachment_offsets()
 	attachable_offset = list(
@@ -1033,13 +1039,14 @@ can cause issues with ammo types getting mixed up during the burst.
 
 /obj/item/weapon/gun/shotgun/double/mou53/unique_action(mob/user)
 	if(!COOLDOWN_FINISHED(src, breach_action_cooldown))
-		to_chat(user, SPAN_WARNING("You must wait before [current_mag.chamber_closed ? "opening" : "closing"] the chamber again."))
-		return
-	COOLDOWN_START(src, breach_action_cooldown, MOU_ACTION_COOLDOWN)
+		//to_chat(user, SPAN_WARNING("You must wait before [current_mag.chamber_closed ? "opening" : "closing"] the chamber again."))
+		if(user.action_busy)
+			return
+		to_chat(user, SPAN_NOTICE("You push through [src]'s anti-stressor springs..."))
+		if(!do_after(user, COOLDOWN_TIMELEFT(src, breach_action_cooldown), INTERRUPT_INCAPACITATED, BUSY_ICON_GENERIC, src, INTERRUPT_DIFF_LOC))
+			return
+	COOLDOWN_START(src, breach_action_cooldown, mou_cooldown)
 	. = ..()
-
-
-
 
 //TWO BORE - Van Bandolier's ginormous elephant gun.
 /datum/action/item_action/specialist/twobore_brace

@@ -817,6 +817,51 @@
 	spawn_priority = SPAWN_PRIORITY_VERY_HIGH
 	archetype = INSERT_SYNTH
 
+// LV-1021 - Operation Falcon's Fury
+
+#define SNAKE_EATERS_INTRO list(\
+	"<h2>You are with the Snake Eaters, USCM FORECON!</h2>",\
+	"<span class='notice'>You ARE aware of the xenomorph threat.</span>",\
+)
+#define SNAKE_EATERS_STORY "Third Fleet sent your squad to LV-1021 to scout landing zones for the Falling Falcons. Their orders for Operation Falcon's Fury are to destroy the CLF training camp that sent fighters and weapons to Tychon.<br><br>You cleared LZ1, scouted LZ2 to the south and pulled back to your rally point north of the camp. Your platoon commander sent the report to Third Fleet. Minutes later, the CLF opened fire into the eastern jungle.<br><br>Xenomorphs overran the camp and cut off your route to extraction. You haven't been able to reach Third Fleet since. Regroup with your squad and get your people out alive."
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_tech/lv1021
+	equipment = /datum/equipment_preset/survivor/forecon/tech/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_marksman/lv1021
+	equipment = /datum/equipment_preset/survivor/forecon/marksman/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_smartgunner/lv1021
+	equipment = /datum/equipment_preset/survivor/forecon/smartgunner/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_sniper/lv1021
+	equipment = /datum/equipment_preset/survivor/forecon/sniper/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_squad_leader/lv1021
+	equipment = /datum/equipment_preset/survivor/forecon/squad_leader/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_major/lv1021
+	equipment = /datum/equipment_preset/survivor/forecon/major/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+/obj/effect/landmark/survivor_spawner/lv522_forecon_synth/lv1021
+	intro_text = SNAKE_EATERS_INTRO
+	story_text = SNAKE_EATERS_STORY
+
+#undef SNAKE_EATERS_INTRO
+#undef SNAKE_EATERS_STORY
+
 // Trijent UPP insert
 
 /obj/effect/landmark/survivor_spawner/upp

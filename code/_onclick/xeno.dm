@@ -118,11 +118,6 @@ so that it doesn't double up on the delays) so that it applies the delay immedia
 	return
 
 /mob/living/carbon/xenomorph/click(atom/target, list/mods)
-	if(istype(target, /atom/movable/screen/minimap) && mods[CTRL_CLICK] && mods[LEFT_CLICK] && !mods[SHIFT_CLICK] && !mods[ALT_CLICK])
-		var/atom/movable/screen/minimap/map = target
-		map.xeno_ctrl_click(src, text2num(mods[ICON_X]), text2num(mods[ICON_Y]))
-		return TRUE
-
 	if(queued_action && handle_queued_action(target))
 		return TRUE
 

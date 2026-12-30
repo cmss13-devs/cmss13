@@ -136,7 +136,15 @@
 
 	// Get ceiling respective minimap
 	var/ceiling = user.client.prefs?.show_minimap_ceiling_protection
-	var/atom/movable/screen/minimap/user_map = SSminimaps.fetch_viewer_minimap(user.client, targetted_zlevel, minimap_flag, TRUE, drawing, get_coordinate_console(), drawing)
+	var/atom/movable/screen/minimap/user_map = SSminimaps.fetch_viewer_minimap(
+		user.client,
+		targetted_zlevel,
+		minimap_flag,
+		live = TRUE,
+		drawing = drawing,
+		coordinate_console = get_coordinate_console(),
+		cic_drawings_visible = drawing,
+	)
 	if(!user_map)
 		return FALSE
 	RegisterSignal(user.client, COMSIG_CLIENT_MINIMAP_OVERLAY_CHANGED, PROC_REF(on_overlay_change))

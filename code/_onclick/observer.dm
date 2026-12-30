@@ -26,14 +26,6 @@
 		return TRUE
 
 	if(mods[CTRL_CLICK])
-		if(istype(target, /atom/movable/screen/minimap))
-			if(minimap?.minimap_displayed && target == minimap.map)
-				var/turf/destination = minimap.map.turf_at_pixel(text2num(mods[ICON_X]), text2num(mods[ICON_Y]))
-				if(destination)
-					minimap.toggle_minimap(FALSE)
-					abstract_move(destination)
-			return TRUE
-
 		if(target == src)
 			if(!can_reenter_corpse || !mind || !mind.current)
 				return FALSE
@@ -107,10 +99,11 @@
 			do_observe(target)
 			return TRUE
 
-		if(!istype(target, /atom/movable/screen))
-			following = null
-			abstract_move(get_turf(target))
-			return TRUE
+		if(istype(target, /atom/movable/screen))
+			return FALSE
+		following = null
+		abstract_move(get_turf(target))
+		return TRUE
 
 	if(world.time <= next_move)
 		return TRUE

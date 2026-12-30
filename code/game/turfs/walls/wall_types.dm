@@ -975,25 +975,29 @@
 	icon = 'icons/mob/xenos/structures.dmi'
 	icon_state = "resin"
 	walltype = WALL_RESIN
-	var/hive_map_color = MINIMAP_AREA_RESIN_WALL
 	damage_cap = HEALTH_WALL_XENO
 	layer = RESIN_STRUCTURE_LAYER
 	blend_turfs = list(/turf/closed/wall/resin)
 	blend_objects = list(/obj/structure/mineral_door/resin)
 	repair_materials = list()
+	turf_flags = TURF_ORGANIC
+
+	var/hive_map_color = MINIMAP_AREA_RESIN_WALL
 	var/hivenumber = XENO_HIVE_NORMAL
 	var/should_track_build = FALSE
 	var/upgrading_now = FALSE //flag to track upgrading/thickening process
 	var/datum/cause_data/construction_data
-	turf_flags = TURF_ORGANIC
 	var/turf/closed/wall/resin/above/upper_wall
 	var/boosted_regen = FALSE
 	var/should_grow_up = TRUE
 	COOLDOWN_DECLARE(automatic_heal)
 
-/turf/closed/wall/resin/Initialize(mapload)
+/turf/closed/wall/resin/set_hive_data(atom/focused_atom, hivenumber)
 	. = ..()
 	SSminimaps.queue_resin_update(src)
+
+/turf/closed/wall/resin/Initialize(mapload)
+	. = ..()
 
 	for(var/obj/effect/alien/weeds/node/weed_node in contents)
 		qdel(weed_node)
@@ -1066,7 +1070,6 @@
 	SIGNAL_HANDLER
 	if(is_ground_level(z))
 		hivenumber = XENO_HIVE_FORSAKEN
-		SSminimaps.queue_resin_update(src)
 		set_hive_data(src, XENO_HIVE_FORSAKEN)
 
 	UnregisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)

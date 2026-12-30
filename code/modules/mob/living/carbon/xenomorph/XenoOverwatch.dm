@@ -66,7 +66,8 @@
 		selected_xeno.hud_set_queen_overwatch()
 
 /// Shared by Watch Xenomorph and Hive Status.
-/datum/hive_status/proc/get_queen_eye() as /mob/hologram/queen
+/datum/hive_status/proc/get_queen_eye()
+	RETURN_TYPE(/mob/hologram/queen)
 	if(!living_xeno_queen?.ovipositor || living_xeno_queen.stat == DEAD)
 		return
 	for(var/mob/hologram/queen/eye in GLOB.hologram_list)
@@ -76,7 +77,8 @@
 /mob/living/carbon/xenomorph/proc/can_watch_sister(mob/living/carbon/xenomorph/sister)
 	return istype(sister) && !QDELETED(sister) && sister != src && hive && sister.hive == hive && sister.stat != DEAD && !should_block_game_interaction(sister)
 
-/mob/living/carbon/xenomorph/proc/overwatch_targets() as /list
+/mob/living/carbon/xenomorph/proc/overwatch_targets()
+	RETURN_TYPE(/list)
 	var/list/targets = list()
 	var/mob/hologram/queen/eye = hive?.get_queen_eye()
 	if(eye && eye.linked_mob != src)

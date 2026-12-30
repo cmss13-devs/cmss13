@@ -359,7 +359,8 @@ SUBSYSTEM_DEF(minimaps)
 	refresh_published_maps(minimap_flag)
 
 /// Copy the displayed appearance without retaining live Overwatch targets.
-/image/proc/minimap_snapshot(image/snapshot) as /image
+/image/proc/minimap_snapshot(image/snapshot)
+	RETURN_TYPE(/image)
 	if(!snapshot)
 		snapshot = new
 	snapshot.appearance = appearance
@@ -385,7 +386,7 @@ SUBSYSTEM_DEF(minimaps)
 	for(var/datum/minimap_updater/updater as anything in update_targets_unsorted)
 		var/atom/movable/screen/minimap/target = updater.minimap
 		if(istype(target) && target.live && target.minimap_flags & minimap_flag)
-			target.update_drawing_overlay(show_cic_drawings = FALSE)
+			target.update_drawing_overlay(show_cic_drawings = target.is_cic_minimap)
 
 /// Refreshes CIC drawing overlays for real time updates
 /datum/controller/subsystem/minimaps/proc/refresh_cic_drawing_overlays(zlevel, minimap_flag)
@@ -434,7 +435,8 @@ SUBSYSTEM_DEF(minimaps)
 			return xeno.hive
 
 /// During overwatch the Eye is inside the watched xeno and moves with it.
-/datum/hud_displays/proc/queen_eye_blips(flags, level, watchable = FALSE) as /list
+/datum/hud_displays/proc/queen_eye_blips(flags, level, watchable = FALSE)
+	RETURN_TYPE(/list)
 	var/list/blips = list()
 	for(var/mob/hologram/queen/eye in GLOB.hologram_list)
 		if(!(flags & get_minimap_flag_for_faction(eye.hivenumber)))
@@ -455,7 +457,8 @@ SUBSYSTEM_DEF(minimaps)
 	return blips
 
 /// Share one visibility pass between all open maps for this hive and level.
-/datum/hud_displays/proc/marine_sightings(flag, level, force_refresh = FALSE) as /list
+/datum/hud_displays/proc/marine_sightings(flag, level, force_refresh = FALSE)
+	RETURN_TYPE(/list)
 	var/key = "[flag]"
 	if(!force_refresh && world.time < next_sighting_update[key])
 		return sightings[key]
@@ -525,7 +528,8 @@ SUBSYSTEM_DEF(minimaps)
 		current[marine_key] = contact
 		contacts += contact
 
-/datum/hud_displays/proc/human_contact(atom/target, image/contact, infected = FALSE) as /image
+/datum/hud_displays/proc/human_contact(atom/target, image/contact, infected = FALSE)
+	RETURN_TYPE(/image)
 	if(!contact)
 		contact = image('icons/ui_icons/map_blips.dmi', icon_state = "background")
 		contact.color = "#ff3838"
@@ -549,7 +553,8 @@ SUBSYSTEM_DEF(minimaps)
 	return hive_flag
 
 /// Observers share the existing terrain chunks without gaining hive specific markers or controls.
-/datum/hud_displays/proc/observer_resin_overlays() as /list
+/datum/hud_displays/proc/observer_resin_overlays()
+	RETURN_TYPE(/list)
 	var/refresh = world.time >= next_observer_resin_refresh
 	if(refresh)
 		refresh_resin()
@@ -564,7 +569,8 @@ SUBSYSTEM_DEF(minimaps)
 	return visible
 
 /// Only visible maps and explicit publications request terrain. Keep queued changes while hidden.
-/datum/hud_displays/proc/hive_overlays(flag, publish = FALSE) as /list
+/datum/hud_displays/proc/hive_overlays(flag, publish = FALSE)
+	RETURN_TYPE(/list)
 	flag = get_minimap_hive_flag(flag)
 	if(!flag)
 		return list()
@@ -710,8 +716,6 @@ SUBSYSTEM_DEF(minimaps)
 	var/list/images_assoc = list()
 	///Raw list containing updating images by flag; list("[flag]" = list(blip))
 	var/list/images_raw = list()
-	///drawing image of the map
-	var/image/drawing_image
 	///Cached ceiling protection overlay to prevent lagspikes
 	var/icon/cached_ceiling_overlay
 	///x offset of the actual icon to center it to screens
@@ -867,6 +871,8 @@ SUBSYSTEM_DEF(minimaps)
 
 	// Inside some other atom handling (first call or on_z_change)
 	var/atom/movable/movable_loc = source.loc
+	// Edgecase for on_z_change calling us: We should already be registered because its moving the owner again when we're registered to the container already
+	// Tunnels are stationary, and travelling between them moves the occupant directly, so registering movement signals on them is unnecessary.
 	if(oldloc && !istype(movable_loc, /obj/structure/tunnel))
 		RegisterSignal(movable_loc, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/image, minimap_on_move))
 	var/datum/hud_displays/minimap = SSminimaps.minimaps_by_z["[movable_loc.z]"]
@@ -919,8 +925,20 @@ SUBSYSTEM_DEF(minimaps)
 	return FALSE
 
 /// Pick the shared map matching this viewer's preferences. Publications always use the full map.
-/datum/controller/subsystem/minimaps/proc/fetch_viewer_minimap(client/viewer, zlevel, flags, live, drawing, obj/structure/machinery/computer/overwatch/coordinate_console, cic_drawings_visible = FALSE) as /atom/movable/screen/minimap
-	return fetch_minimap_object(zlevel, flags, live, FALSE, drawing, viewer?.prefs?.show_minimap_ceiling_protection, coordinate_console = coordinate_console, cic_drawings_visible = cic_drawings_visible, hide_resin = viewer?.prefs?.hide_minimap_resin, observer = isobserver(viewer?.mob))
+/datum/controller/subsystem/minimaps/proc/fetch_viewer_minimap(client/viewer, zlevel, flags, live, drawing, obj/structure/machinery/computer/overwatch/coordinate_console, cic_drawings_visible = FALSE)
+	RETURN_TYPE(/atom/movable/screen/minimap)
+	return fetch_minimap_object(
+		zlevel,
+		flags,
+		live = live,
+		popup = FALSE,
+		drawing = drawing,
+		ceiling = viewer?.prefs?.show_minimap_ceiling_protection,
+		coordinate_console = coordinate_console,
+		cic_drawings_visible = cic_drawings_visible,
+		hide_resin = viewer?.prefs?.hide_minimap_resin,
+		observer = isobserver(viewer?.mob),
+	)
 
 /**
  * Fetches a /atom/movable/screen/minimap instance or creates one if none exists
@@ -960,6 +978,9 @@ SUBSYSTEM_DEF(minimaps)
 		map = new(null, null, zlevel, flags, live, popup, drawing, hide_resin)
 		map.coordinate_console = coordinate_console
 		map.is_cic_minimap = cic_drawings_visible
+		// A level or overlay variant first opened after publication missed the live refresh.
+		if(live && drawing)
+			map.update_drawing_overlay(show_cic_drawings = cic_drawings_visible)
 		if(uncached)
 			map.warning_client = for_client
 		if(!map.icon)
@@ -1165,7 +1186,8 @@ SUBSYSTEM_DEF(minimaps)
 	apply_minimap_filters()
 
 /// Xeno minimap texture
-/atom/movable/screen/minimap/proc/hive_minimap_texture() as /icon
+/atom/movable/screen/minimap/proc/hive_minimap_texture()
+	RETURN_TYPE(/icon)
 	var/static/icon/texture
 	if(texture)
 		return texture
@@ -1285,6 +1307,9 @@ SUBSYSTEM_DEF(minimaps)
 	return ..()
 
 /atom/movable/screen/minimap/clicked(mob/user, list/mods)
+	// Maps are shared. Only notify the player who clicked, including on a popout.
+	if(mods[CTRL_CLICK])
+		SEND_SIGNAL(user, COMSIG_MINIMAP_SCREEN_CLICKED, src, mods, text2num(mods[ICON_X]), text2num(mods[ICON_Y]))
 	return TRUE
 
 /// Only interactive hive markers need a target. Tunnel targets survive publication.
@@ -1319,15 +1344,12 @@ SUBSYSTEM_DEF(minimaps)
 		hive_blips += blip.pixel_x
 		hive_blips += blip.pixel_y
 
-/atom/movable/screen/minimap/proc/hive_target_at_pixel(mob/living/carbon/xenomorph/viewer, click_x, click_y, tunnels = FALSE) as /atom
+/atom/movable/screen/minimap/proc/hive_target_at_pixel(mob/living/carbon/xenomorph/viewer, click_x, click_y, tunnels = FALSE)
+	RETURN_TYPE(/atom)
 	var/atom/closest
 	var/best_distance = INFINITY
 	for(var/index in 1 to length(hive_blips) step 3)
-		var/dx = abs(click_x - hive_blips[index + 1] - MINIMAP_BLIP_CENTER)
-		var/dy = abs(click_y - hive_blips[index + 2] - MINIMAP_BLIP_CENTER)
-		if(dx > MINIMAP_BLIP_RADIUS || dy > MINIMAP_BLIP_RADIUS)
-			continue
-		var/distance = dx * dx + dy * dy
+		var/distance = blip_distance(click_x, click_y, hive_blips[index + 1], hive_blips[index + 2])
 		if(distance >= best_distance)
 			continue
 		var/datum/weakref/target_ref = hive_blips[index]
@@ -1349,6 +1371,14 @@ SUBSYSTEM_DEF(minimaps)
 		best_distance = distance
 	return closest
 
+/// Blips are image overlays, so the map receives the click. Prefer the nearest eligible overlapping marker.
+/atom/movable/screen/minimap/proc/blip_distance(click_x, click_y, blip_x, blip_y)
+	var/dx = abs(click_x - blip_x - MINIMAP_BLIP_CENTER)
+	var/dy = abs(click_y - blip_y - MINIMAP_BLIP_CENTER)
+	if(dx > MINIMAP_BLIP_RADIUS || dy > MINIMAP_BLIP_RADIUS)
+		return INFINITY
+	return dx * dx + dy * dy
+
 /atom/movable/screen/minimap/proc/xeno_ctrl_click(mob/living/carbon/xenomorph/viewer, click_x, click_y)
 	if(!hive_flag || hive_flag != viewer.hive?.minimap_type || !(src in viewer.client?.screen) || viewer.client.active_draw_tool)
 		return
@@ -1359,7 +1389,7 @@ SUBSYSTEM_DEF(minimaps)
 			origin.travel_to(viewer, destination)
 			return
 
-	if(!live || !viewer.check_state(TRUE) || viewer.buckled || should_block_game_interaction(viewer))
+	if(!live || !viewer.check_state(TRUE) || should_block_game_interaction(viewer))
 		return
 	var/mob/selection = hive_target_at_pixel(viewer, click_x, click_y)
 	if(selection)
@@ -1390,7 +1420,8 @@ SUBSYSTEM_DEF(minimaps)
 		action.toggle_minimap(FALSE)
 
 /// Icon coordinates already account for panning and the popout's transform.
-/atom/movable/screen/minimap/proc/turf_at_pixel(pixel_x, pixel_y) as /turf
+/atom/movable/screen/minimap/proc/turf_at_pixel(pixel_x, pixel_y)
+	RETURN_TYPE(/turf)
 	if(pixel_x < 1 || pixel_y < 1 || pixel_x > MINIMAP_PIXEL_SIZE || pixel_y > MINIMAP_PIXEL_SIZE)
 		return
 	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[target]"]
@@ -1531,12 +1562,8 @@ SUBSYSTEM_DEF(minimaps)
 		if(!attempt_to_get_map())
 			return FALSE
 		var/atom/movable/owner_eye = get_locator_eye()
-		if(owner_eye != owner)
-			override_locator(owner_eye)
-		else if(ismovableatom(owner.loc) && !istype(owner.loc, /obj/structure/tunnel))
+		if(!locator_override && owner_eye == owner && ismovableatom(owner.loc) && !istype(owner.loc, /obj/structure/tunnel))
 			override_locator(owner.loc)
-		else
-			RegisterSignal(owner_eye, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
 		var/atom/movable/tracking = locator_override || owner_eye
 		if(owner.client)
 			RegisterSignal(owner.client, COMSIG_CLIENT_MINIMAP_OVERLAY_CHANGED, PROC_REF(on_overlay_change))
@@ -1544,15 +1571,13 @@ SUBSYSTEM_DEF(minimaps)
 			if(tool_references)
 				owner.client.remove_from_screen(tool_references)
 				QDEL_NULL_LIST(tool_references)
-			for(var/path in tool_paths)
+			for(var/path in get_tool_paths())
 				LAZYADD(tool_references, new path(null, map.target, minimap_flags, map, null))
 			owner.client.add_to_screen(tool_references)
 			map.show_to(owner.client)
 			owner.client.add_to_screen(locator)
-		locator.link_locator(map, tracking)
-		locator.update(tracking, null, null)
+		track_locator(tracking)
 		owner.set_minimap_overlay_actions(TRUE)
-		locator.RegisterSignal(tracking, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
 		RegisterSignal(owner, list(COMSIG_MOB_GHOSTIZE, COMSIG_PARENT_QDELETING), PROC_REF(on_mob_lost))
 	else
 		var/atom/movable/tracking = locator.currently_tracking
@@ -1564,8 +1589,8 @@ SUBSYSTEM_DEF(minimaps)
 			UnregisterSignal(owner.client, list(COMSIG_CLIENT_MINIMAP_OVERLAY_CHANGED, COMSIG_CLIENT_EYE_CHANGED))
 		owner.set_minimap_overlay_actions(FALSE)
 		if(locator_override)
-			clear_locator_override(reset_to_owner=FALSE)
-		else if(tracking)
+			clear_locator_override(reset_to_owner = FALSE)
+		if(tracking)
 			locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
 			UnregisterSignal(tracking, COMSIG_MOVABLE_Z_CHANGED)
 		locator.currently_tracking = null
@@ -1574,7 +1599,8 @@ SUBSYSTEM_DEF(minimaps)
 	return TRUE
 
 /// A tunnel becomes the client's eye, but the occupant is what moves between tunnels.
-/datum/action/minimap/proc/get_locator_eye() as /atom/movable
+/datum/action/minimap/proc/get_locator_eye()
+	RETURN_TYPE(/atom/movable)
 	var/atom/eye = owner.client?.get_eye()
 	if(!ismovableatom(eye) || (eye == owner.loc && istype(eye, /obj/structure/tunnel)))
 		return owner
@@ -1613,37 +1639,42 @@ SUBSYSTEM_DEF(minimaps)
 		for(var/atom/movable/screen/minimap_tool/tool in owner.client.screen)
 			tool.linked_map = map
 
-/// Overrides the minimap locator to a given atom
-/datum/action/minimap/proc/override_locator(atom/movable/to_track)
+/datum/action/minimap/proc/get_tool_paths()
+	RETURN_TYPE(/list)
+	return tool_paths
+
+/// Move both subscriptions together before switching levels, so closing the map always cleans up the right target.
+/datum/action/minimap/proc/track_locator(atom/movable/new_track)
 	var/atom/movable/tracking = locator.currently_tracking
-	var/atom/movable/owner_eye = get_locator_eye()
-	var/atom/movable/new_track = to_track || owner_eye
-	if(tracking == new_track)
-		return // No work to do
-
-	if(locator_override)
-		clear_locator_override(reset_to_owner=FALSE)
-	else if(tracking)
-		UnregisterSignal(tracking, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
-		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
-
-	var/turf/new_turf = get_turf(new_track)
-	if(!new_turf || QDELETED(new_track))
+	if(tracking == new_track || QDELETED(new_track))
 		return
-
-	if(new_track != owner_eye)
-		locator_override = new_track
-		RegisterSignal(new_track, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/datum/action/minimap, on_locator_override_deletion))
-		RegisterSignal(owner, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/datum/action/minimap, on_exit_check))
-
-	RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
+	var/turf/new_turf = get_turf(new_track)
+	if(!new_turf)
+		return
 	var/turf/old_turf = get_turf(tracking)
-	if(old_turf?.z != new_turf.z)
+	if(tracking)
+		locator.UnregisterSignal(tracking, COMSIG_MOVABLE_MOVED)
+		UnregisterSignal(tracking, COMSIG_MOVABLE_Z_CHANGED)
+
+	locator.link_locator(map, new_track)
+	locator.RegisterSignal(new_track, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
+	RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
+	if(minimap_displayed && old_turf?.z != new_turf.z)
 		on_z_change(new_track, old_turf?.z, new_turf.z)
-	else if(minimap_displayed)
-		locator.RegisterSignal(new_track, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
-		locator.link_locator(map, new_track)
+	if(locator.currently_tracking)
 		locator.update(new_track)
+
+/// A vehicle may override the eye even while the map is closed.
+/datum/action/minimap/proc/override_locator(atom/movable/to_track)
+	var/atom/movable/owner_eye = get_locator_eye()
+	if(locator_override)
+		clear_locator_override(reset_to_owner = FALSE)
+	if(to_track && to_track != owner_eye)
+		locator_override = to_track
+		RegisterSignal(to_track, COMSIG_PARENT_QDELETING, PROC_REF(on_locator_override_deletion))
+		RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(on_exit_check))
+	if(minimap_displayed)
+		track_locator(locator_override || owner_eye)
 
 /// SIGNAL_HANDLER for the owner triggering COMSIG_MOVABLE_MOVED to clear the locator override
 /datum/action/minimap/proc/on_exit_check(atom/movable/source, oldloc, direction, Forced)
@@ -1655,30 +1686,15 @@ SUBSYSTEM_DEF(minimaps)
 	SIGNAL_HANDLER
 	clear_locator_override()
 
-/// Clear any locator override and start tracking owner again (unless specified not to)
-/datum/action/minimap/proc/clear_locator_override(reset_to_owner=TRUE)
+/// Release the container override without subscribing to movement while the map is closed.
+/datum/action/minimap/proc/clear_locator_override(reset_to_owner = TRUE)
 	if(!locator_override)
 		return
-
-	locator.UnregisterSignal(locator_override, COMSIG_MOVABLE_MOVED)
-	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED) // Remove any on_exit_check
-	UnregisterSignal(locator_override, list(COMSIG_PARENT_QDELETING, COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED))
-
-	var/atom/movable/new_track = get_locator_eye()
-	if(reset_to_owner && !QDELETED(new_track))
-		RegisterSignal(new_track, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(on_z_change))
-		var/turf/owner_turf = get_turf(new_track)
-		var/turf/locator_turf = get_turf(locator_override)
-		if(owner_turf.z != locator_turf.z)
-			on_z_change(new_track, locator_turf.z, owner_turf.z)
-		else if(minimap_displayed)
-			locator.RegisterSignal(new_track, COMSIG_MOVABLE_MOVED, TYPE_PROC_REF(/atom/movable/screen/minimap_locator, update))
-			locator.link_locator(map, new_track)
-			locator.update(new_track)
-	else
-		locator.link_locator(mover=new_track)
-
+	UnregisterSignal(owner, COMSIG_MOVABLE_MOVED)
+	UnregisterSignal(locator_override, COMSIG_PARENT_QDELETING)
 	locator_override = null
+	if(reset_to_owner && minimap_displayed)
+		track_locator(get_locator_eye())
 
 /datum/action/minimap/proc/supports_resin_overlay()
 	return FALSE
@@ -1741,16 +1757,15 @@ SUBSYSTEM_DEF(minimaps)
 	toggle_minimap(FALSE)
 	if(supports_resin_overlay())
 		remove_action(mob, /datum/action/minimap_overlay/resin)
-	UnregisterSignal(locator_override || mob, COMSIG_MOVABLE_Z_CHANGED)
+	clear_locator_override(reset_to_owner = FALSE)
 	return ..()
 
 /// SIGNAL_HANDLER for COMSIG_MOVABLE_Z_CHANGED when the tracked atom changes zlevel to update the viewed map
 /datum/action/minimap/proc/on_z_change(atom/movable/source, oldz, newz)
 	SIGNAL_HANDLER
 
-	if(minimap_displayed)
-		toggle_minimap(force_state=FALSE)
-		toggle_minimap(force_state=TRUE)
+	if(minimap_displayed && !attempt_to_get_map())
+		toggle_minimap(force_state = FALSE)
 
 /datum/action/minimap/proc/attempt_to_get_map()
 	var/turf/owner_turf = get_turf(locator_override || get_locator_eye())
@@ -1782,6 +1797,7 @@ SUBSYSTEM_DEF(minimaps)
 	. = ..()
 	if(isxeno(owner))
 		var/mob/living/carbon/xenomorph/xeno_owner = owner
+		RegisterSignal(xeno_owner, COMSIG_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
 		RegisterSignal(xeno_owner, COMSIG_XENO_SET_HIVE, PROC_REF(on_hive_change))
 		if(xeno_owner.hive)
 			RegisterSignal(xeno_owner.hive, COMSIG_HIVE_NEW_QUEEN, PROC_REF(on_new_queen))
@@ -1792,11 +1808,16 @@ SUBSYSTEM_DEF(minimaps)
 	. = ..()
 	if(isxeno(target))
 		var/mob/living/carbon/xenomorph/xeno_owner = target
-		UnregisterSignal(xeno_owner, COMSIG_XENO_SET_HIVE)
+		UnregisterSignal(xeno_owner, list(COMSIG_XENO_SET_HIVE, COMSIG_MINIMAP_SCREEN_CLICKED))
 		if(xeno_owner.hive)
 			UnregisterSignal(xeno_owner.hive, COMSIG_HIVE_NEW_QUEEN)
 			if(xeno_owner.hive.living_xeno_queen)
 				UnregisterSignal(xeno_owner.hive.living_xeno_queen, list(COMSIG_QUEEN_MOUNT_OVIPOSITOR, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR))
+
+/datum/action/minimap/xeno/proc/on_map_click(mob/living/carbon/xenomorph/viewer, atom/movable/screen/minimap/clicked_map, list/mods, click_x, click_y)
+	SIGNAL_HANDLER
+	if(mods[LEFT_CLICK] && !mods[SHIFT_CLICK] && !mods[ALT_CLICK])
+		INVOKE_ASYNC(clicked_map, TYPE_PROC_REF(/atom/movable/screen/minimap, xeno_ctrl_click), viewer, click_x, click_y)
 
 /// SIGNAL_HANDLER for COMSIG_XENO_SET_HIVE to update all signals and trigger a reset
 /datum/action/minimap/xeno/proc/on_hive_change(mob/living/carbon/xenomorph/target, datum/hive_status/old_hive, datum/hive_status/new_hive)
@@ -1822,16 +1843,21 @@ SUBSYSTEM_DEF(minimaps)
 		UnregisterSignal(hive.living_xeno_queen, list(COMSIG_QUEEN_MOUNT_OVIPOSITOR, COMSIG_QUEEN_DISMOUNT_OVIPOSITOR))
 	reset()
 
+/// A popout can outlive the main editor window.
+/datum/action/minimap/xeno/proc/close_queen_editor()
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	if(!istype(queen) || !queen.tacmap)
+		return FALSE
+	var/was_open = (queen in queen.tacmap.interactees)
+	if(was_open)
+		queen.tacmap.on_unset_interaction(queen)
+	queen.tacmap.close_popout_tacmaps(queen)
+	return was_open
+
 /// Reopen an active map when the Queen mounts or dismounts the ovipositor.
 /datum/action/minimap/xeno/proc/reset()
 	SIGNAL_HANDLER
-	var/had_tacmap_open = FALSE
-	if(isqueen(owner))
-		var/mob/living/carbon/xenomorph/queen/queen_owner = owner
-		if(queen_owner in queen_owner.tacmap?.interactees)
-			queen_owner.tacmap.on_unset_interaction(queen_owner)
-			queen_owner.tacmap.close_popout_tacmaps(queen_owner)
-			had_tacmap_open = TRUE
+	var/had_tacmap_open = close_queen_editor()
 	if(minimap_displayed)
 		had_tacmap_open = TRUE
 		toggle_minimap(FALSE)
@@ -1843,26 +1869,19 @@ SUBSYSTEM_DEF(minimaps)
 	var/mob/living/carbon/xenomorph/xeno = owner
 	if(!istype(xeno))
 		return
+	if(close_queen_editor())
+		return TRUE
 
-	// Automatically show drawing tools for ovi'd queens
-	var/is_queen = isqueen(xeno)
-	if(is_queen && minimap_flags == MINIMAP_FLAG_XENO)
-		var/mob/living/carbon/xenomorph/queen/queen = xeno
-		if(queen.ovipositor)
-			var/datum/component/tacmap/tacmap_component = queen.tacmap
-			if(tacmap_component)
-				if(queen in tacmap_component.interactees)
-					tacmap_component.on_unset_interaction(queen)
-					tacmap_component.close_popout_tacmaps(queen)
-				else
-					tacmap_component.close_popout_tacmaps(queen)
-					tacmap_component.show_tacmap(queen)
-				return TRUE
-	// Is a queen required for tacmap?
-	if(!is_queen && xeno.hive?.tacmap_requires_queen && (!xeno.hive.living_xeno_queen || xeno.hive.living_xeno_queen.stat == DEAD))
+	if(xeno.hive?.tacmap_requires_queen && (!xeno.hive.living_xeno_queen || xeno.hive.living_xeno_queen.stat == DEAD) && !isqueen(xeno))
 		to_chat(xeno, SPAN_WARNING("Without a Queen, your connection to the hivemind is unable to focus like this!"))
 		return
 
+	return ..()
+
+/datum/action/minimap/xeno/get_tool_paths()
+	var/mob/living/carbon/xenomorph/queen/queen = owner
+	if(istype(queen) && queen.ovipositor && queen.tacmap?.minimap_flag == minimap_flags)
+		return tool_paths + /atom/movable/screen/minimap_tool/queen_draw
 	return ..()
 
 /datum/action/minimap/xeno/toggle_minimap(force_state)
@@ -1873,7 +1892,7 @@ SUBSYSTEM_DEF(minimaps)
 	if(force_state && isxeno(owner))
 		var/mob/living/carbon/xenomorph/xeno = owner
 		// Is a queen on ovi required for live tacmap?
-		var/should_be_live = isqueen(xeno) || !xeno.hive.tacmap_live_requires_queen_ovi || !!xeno.hive.living_xeno_queen?.ovipositor
+		var/should_be_live = !xeno.hive.tacmap_live_requires_queen_ovi || !!xeno.hive.living_xeno_queen?.ovipositor || isqueen(xeno)
 		// If live status changed, reset the map so it gets recreated with correct mode
 		if(live != should_be_live)
 			change_map(null)
@@ -1912,6 +1931,49 @@ SUBSYSTEM_DEF(minimaps)
 	marker_flags = NONE
 	live = TRUE
 	drawing = FALSE
+
+/datum/action/minimap/observer/give_to(mob/target)
+	. = ..()
+	RegisterSignal(target, COMSIG_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
+
+/datum/action/minimap/observer/remove_from(mob/target)
+	UnregisterSignal(target, COMSIG_MINIMAP_SCREEN_CLICKED)
+	return ..()
+
+/datum/action/minimap/observer/proc/on_map_click(mob/dead/observer/viewer, atom/movable/screen/minimap/clicked_map, list/mods, click_x, click_y)
+	SIGNAL_HANDLER
+	if(!minimap_displayed || clicked_map != map)
+		return
+	var/mob/target = map.orbit_target_at_pixel(click_x, click_y)
+	var/turf/destination = map.turf_at_pixel(click_x, click_y)
+	if(!target && !destination)
+		return
+	toggle_minimap(FALSE)
+	if(target)
+		viewer.ManualFollow(target)
+	else
+		viewer.abstract_move(destination)
+
+/// Only inspect mob markers on this level when a ghost clicks, never hidden mobs on the turf.
+/atom/movable/screen/minimap/proc/orbit_target_at_pixel(click_x, click_y)
+	RETURN_TYPE(/mob)
+	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[target]"]
+	var/mob/closest
+	var/best_distance = INFINITY
+	for(var/flag in bitfield2list(minimap_flags))
+		var/list/markers = display.images_assoc["[flag]"]
+		for(var/mob/candidate in markers)
+			var/image/blip = markers[candidate]
+			var/distance = blip_distance(click_x, click_y, blip.pixel_x, blip.pixel_y)
+			if(distance < best_distance)
+				closest = candidate
+				best_distance = distance
+	for(var/image/hive_minimap_blip/eye as anything in display.queen_eye_blips(minimap_flags, target, watchable = TRUE))
+		var/distance = blip_distance(click_x, click_y, eye.pixel_x, eye.pixel_y)
+		if(distance < best_distance)
+			closest = eye.hive_target.resolve()
+			best_distance = distance
+	return closest
 
 /datum/action/minimap/observer/supports_resin_overlay()
 	return TRUE
@@ -2651,6 +2713,24 @@ SUBSYSTEM_DEF(minimaps)
 
 	var/datum/action/minimap/user_map = locate() in user.actions
 	user_map?.change_map(new_linked_map)
+
+/atom/movable/screen/minimap_tool/queen_draw
+	name = "Edit tactical map"
+	desc = "Open the drawing tools to mark and publish the minimap."
+	icon_state = "draw"
+	screen_loc = "15,8"
+
+/atom/movable/screen/minimap_tool/queen_draw/clicked(mob/user, list/mods)
+	var/mob/living/carbon/xenomorph/queen/queen = user
+	if(!istype(queen) || !queen.ovipositor || !queen.tacmap || queen.tacmap.minimap_flag != minimap_flag)
+		return TRUE
+	var/datum/action/minimap/action = queen.minimap_ref?.resolve()
+	if(!action?.minimap_displayed || action.map != linked_map)
+		return TRUE
+	queen.tacmap.targetted_zlevel = linked_map.target
+	action.toggle_minimap(FALSE)
+	queen.tacmap.show_tacmap(queen)
+	return TRUE
 
 /atom/movable/screen/minimap_tool/change_map
 	desc = "Switch ground / ship map."

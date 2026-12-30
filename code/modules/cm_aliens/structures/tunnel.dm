@@ -54,6 +54,7 @@
 	add_minimap_marker()
 
 /obj/structure/tunnel/proc/add_minimap_marker()
+	SSminimaps.remove_marker(src)
 	var/image/hive_minimap_blip/tunnel/marker = new('icons/ui_icons/map_blips.dmi', null, "xenotunnel", VERY_HIGH_FLOAT_LAYER)
 	marker.hive_target = WEAKREF(src)
 	SSminimaps.add_marker(src, hive.minimap_type, marker)
@@ -61,7 +62,6 @@
 /obj/structure/tunnel/proc/forsaken_handling()
 	SIGNAL_HANDLER
 	if(is_ground_level(z))
-		SSminimaps.remove_marker(src)
 		hive.tunnels -= src
 		hivenumber = XENO_HIVE_FORSAKEN
 		set_hive_data(src, XENO_HIVE_FORSAKEN)
@@ -179,23 +179,28 @@
 		"map_size" = MINIMAP_PIXEL_SIZE,
 	)
 
+/obj/structure/tunnel/proc/map_position()
+	RETURN_TYPE(/list)
+	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[z]"]
+	return list(
+		"name" = html_decode(tunnel_desc),
+		"z" = z,
+		"x" = x * MINIMAP_SCALE + display?.x_offset,
+		"y" = y * MINIMAP_SCALE + display?.y_offset,
+	)
+
 /obj/structure/tunnel/ui_data(mob/user)
 	var/list/destinations = list()
 	var/list/sorted_tunnels = sort_list_dist(hive.tunnels, src)
 	for(var/obj/structure/tunnel/tunnel as anything in sorted_tunnels)
 		if(!valid_destination(tunnel))
 			continue
-		var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[tunnel.z]"]
-		destinations += list(list(
-			"ref" = REF(tunnel),
-			"name" = html_decode(tunnel.tunnel_desc),
-			"distance" = round(get_dist_euclidian(src, tunnel)),
-			"z" = tunnel.z,
-			"x" = tunnel.x * MINIMAP_SCALE + display?.x_offset,
-			"y" = tunnel.y * MINIMAP_SCALE + display?.y_offset,
-		))
+		var/list/exit_data = tunnel.map_position()
+		exit_data["ref"] = REF(tunnel)
+		exit_data["distance"] = round(get_dist_euclidian(src, tunnel))
+		destinations += list(exit_data)
 	return list(
-		"origin" = html_decode(tunnel_desc),
+		"origin" = map_position(),
 		"hive_color" = hive.ui_color,
 		"destinations" = destinations,
 	)

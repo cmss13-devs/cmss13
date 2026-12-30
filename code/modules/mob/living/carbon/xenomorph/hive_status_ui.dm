@@ -221,7 +221,7 @@
 				ghost.do_observe(eye)
 				return TRUE
 			var/mob/living/carbon/xenomorph/viewer = ui.user
-			if(!istype(viewer) || viewer.hive != assoc_hive || viewer == eye.linked_mob || !viewer.check_state(TRUE) || viewer.buckled)
+			if(!istype(viewer) || viewer.hive != assoc_hive || viewer == eye.linked_mob || !viewer.check_state(TRUE))
 				return
 			viewer.overwatch(assoc_hive.living_xeno_queen, watch_eye = eye)
 			return TRUE

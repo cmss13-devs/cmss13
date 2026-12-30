@@ -32,6 +32,24 @@
 	debris = null
 	. = ..()
 
+/obj/structure/BlockedPassDirs(atom/movable/mover, target_dir)
+	return apply_wall_cling_passage(mover, ..())
+
+/obj/structure/BlockedExitDirs(atom/movable/mover, target_dir)
+	return apply_wall_cling_passage(mover, ..())
+
+/obj/structure/proc/apply_wall_cling_passage(atom/movable/mover, blocked_dirs)
+	if(!blocked_dirs || !(flags_atom & ON_BORDER) || !is_wall_cling_ledge())
+		return blocked_dirs
+	var/mob/living/climber = mover
+	if(istype(climber) && climber.is_wall_clinging_here())
+		return NO_BLOCKED_MOVEMENT
+	return blocked_dirs
+
+/// Whether a wall clinger can cross this edge in either direction.
+/obj/structure/proc/is_wall_cling_ledge()
+	return FALSE
+
 /obj/structure/attack_animal(mob/living/user)
 	if(breakable)
 		if(user.wall_smash)

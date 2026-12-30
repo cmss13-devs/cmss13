@@ -396,9 +396,13 @@
 	if(!destination || destination.density || get_surface(destination) || !get_surface(get_step(destination, wall_direction), wall_direction))
 		return null
 	for(var/atom/movable/obstacle in destination)
-		if(obstacle.density && ((obstacle.flags_atom & ON_BORDER) || obstacle.BlockedPassDirs(climber, NORTH)))
+		if(obstacle.density && obstacle.blocks_wall_climb(climber))
 			return null
 	return destination
+
+/// Vertical climbs have no horizontal entry direction, so dense borders block by default.
+/atom/movable/proc/blocks_wall_climb(mob/living/climber)
+	return (flags_atom & ON_BORDER) || BlockedPassDirs(climber, NORTH)
 
 /datum/component/wall_cling/proc/can_climb()
 	if(!surface || !can_grip() || climber.action_busy || climber.pulledby)

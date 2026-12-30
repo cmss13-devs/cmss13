@@ -32,6 +32,8 @@ require only minor tweaks.
 #define ZTRAIT_BACKGROUND_MAP "Background Map"
 
 #define ZTRAIT_FOG "Fog"
+/// Extend roundstart fog blockers through the levels above their landmarks.
+#define ZTRAIT_FOG_EXTENDS_UP "FogExtendsUp"
 #define ZTRAIT_LOCKDOWN "Lockdown"
 #define ZTRAIT_BASIC_RT "BasicRT"
 #define ZTRAIT_IN_SPACE "InSpace" // Is our ground_level considered in space or on a space station

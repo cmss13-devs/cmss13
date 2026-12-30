@@ -36,7 +36,7 @@
         "neaera",
         "stok"
     ],
-    "environment_traits": { "Fog": true },
+    "environment_traits": { "Fog": true, "FogExtendsUp": true },
     "traits": [
         {
             "Ground": true,

@@ -683,10 +683,10 @@
 	var/mob/living/carbon/xenomorph/xeno = owner
 	if(xeno.m_intent == MOVE_INTENT_WALK)
 		RegisterSignal(xeno, COMSIG_MOVABLE_PRE_THROW, PROC_REF(leave_crawl_on_launch))
-	if(xeno.wall_cling?.surface)
-		// Only this launch can transfer the grip.
+	if(xeno.xeno_crawling)
+		// Remember Stalk before takeoff switches to Hunt, even when launching from the ground.
 		end_throw_callbacks = end_throw_callbacks?.Copy() || list()
-		end_throw_callbacks += CALLBACK(xeno, TYPE_PROC_REF(/mob/living/carbon/xenomorph, cling_after_launch), xeno.wall_cling.surface)
+		end_throw_callbacks += CALLBACK(xeno, TYPE_PROC_REF(/mob/living/carbon/xenomorph, cling_after_launch), xeno.wall_cling?.surface)
 	register_launch_effects(xeno)
 	xeno.throw_atom(target, range, speed, thrower, launch_type = launch_type, pass_flags = pass_flags, end_throw_callbacks = end_throw_callbacks, collision_callbacks = collision_callbacks, tracking = tracking && !length(route), route = route)
 	UnregisterSignal(xeno, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_PRE_THROW))
@@ -757,18 +757,21 @@
 	//everyone gets (extra) timer to pounce up
 	var/jumping_up = !length(route) && target_atom.z != xeno.z
 	if(jumping_up)
+		// A stalking xeno can hit the selected wall, but cannot jump over it.
+		var/turf/destination = get_turf(target_atom)
+		var/atom/grip_target = xeno.xeno_crawling ? xeno.wall_cling?.get_surface(destination, get_dir(xeno, destination)) : null
 		var/maximum_z = max(target_atom.z, xeno.z)
 		var/list/turf/path = get_line(locate(xeno.x, xeno.y, maximum_z), locate(target_atom.x, target_atom.y, maximum_z))
 		for(var/turf/turf_in_path in path)
 			while(istype(turf_in_path, /turf/open_space))
 				turf_in_path = SSmapping.get_turf_below(turf_in_path)
 
-			if(turf_in_path.density && turf_in_path.turf_flags & TURF_HULL)
+			if(turf_in_path != grip_target && turf_in_path.density && (turf_in_path.turf_flags & TURF_HULL))
 				to_chat(xeno, SPAN_WARNING("We can't jump over an object in our path."))
 				return
 
 			for(var/obj/structure/cur_obj in turf_in_path.contents)
-				if(cur_obj.density && cur_obj.unslashable && cur_obj.unacidable)
+				if(cur_obj != grip_target && cur_obj.density && cur_obj.unslashable && cur_obj.unacidable)
 					to_chat(xeno, SPAN_WARNING("We can't jump over an object in our path."))
 					return
 

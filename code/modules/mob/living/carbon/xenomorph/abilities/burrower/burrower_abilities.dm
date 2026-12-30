@@ -21,8 +21,8 @@
 	var/burrowing_timer = 1.5 SECONDS
 	/// Multiplier applied to the above for hard areas to enter (primarily the ship map)
 	var/metal_burrow_mult = 2
-	/// The stun applied to targets on top of you when unburrowed. Not in stats because i couldn't think of concise, clear wording
-	var/stun_on_unburrow = 1.5
+	/// The stun applied to targets on top of you when unburrowed.
+	var/trample_stun = 1.5
 	/// Time to unburrow.
 	var/unburrow_timer = 0.5 SECONDS
 	/// Time to dig through a wall.
@@ -40,17 +40,14 @@
 #undef BURROWING_TIME
 
 XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
-	var/duration = /datum/action/xeno_action/activable/burrow::burrow_duration
-	var/burrowing_timer = /datum/action/xeno_action/activable/burrow::burrowing_timer
-	var/unburrow_timer = /datum/action/xeno_action/activable/burrow::unburrow_timer
 	var/metal_burrow_mult = /datum/action/xeno_action/activable/burrow::metal_burrow_mult
-	var/wall_dig_timer = /datum/action/xeno_action/activable/burrow::wall_dig_timer
 	return list(
-		XENO_STAT_VALUE("Underground duration", duration DECISECONDS_TO_SECONDS, null, "s."),
-		XENO_STAT_VALUE("Burrowing time", burrowing_timer DECISECONDS_TO_SECONDS, null, "s."),
-		XENO_STAT_VALUE("Unburrowing time", unburrow_timer DECISECONDS_TO_SECONDS, null, "s."),
-		XENO_STAT_VALUE("Wall digging time", wall_dig_timer DECISECONDS_TO_SECONDS, null, "s."),
-		XENO_STAT_VALUE("Burrowing time on dense ground", burrowing_timer * metal_burrow_mult DECISECONDS_TO_SECONDS, null, "s."),
+		XENO_STAT_DURATION(burrow_duration, "Underground duration"),
+		XENO_STAT_DURATION(burrowing_timer, "Burrowing time"),
+		XENO_STAT_DURATION(unburrow_timer, "Unburrowing time"),
+		XENO_STAT_DURATION(trample_stun, "Unburrowing trample stun"),
+		XENO_STAT_DURATION(wall_dig_timer, "Wall digging time"),
+		XENO_STAT_DURATION(burrowing_timer * metal_burrow_mult, "Burrowing time on dense ground"),
 	)
 
 /datum/action/xeno_action/activable/burrow/use_ability(atom/A)
@@ -293,7 +290,7 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	for(var/mob/living/carbon/mob in xenomorph.loc)
 		if(!xenomorph.can_not_harm(mob))
 			xenomorph.throw_carbon(mob, pick(CARDINAL_ALL_DIRS), 1, SPEED_AVERAGE, shake_camera = TRUE, immobilize = TRUE)
-			mob.apply_effect(stun_on_unburrow, WEAKEN)
+			mob.apply_effect(trample_stun, WEAKEN)
 			to_chat(mob, SPAN_HIGHDANGER("You're trampled by [xenomorph]!"))
 			to_chat(xenomorph, SPAN_XENODANGER("You trample [mob] as you dig out of [get_turf(xenomorph)]!"))
 
@@ -398,9 +395,6 @@ XENO_ABILITY_STATS(rupture, datum/action/xeno_action/onclick/rupture)
 
 /datum/action/xeno_action/onclick/tremor
 	ability_stats_type = /datum/xeno_ability_stats/tremor
-	var/impact_radius = 3
-	var/knockdown_duration = 1
-	var/slow_duration = 1
 	ability_description = "Shake the ground to disrupt the footing of nearby enemies."
 	name = "Tremor (100)"
 	action_icon_state = "stomp"
@@ -410,12 +404,15 @@ XENO_ABILITY_STATS(rupture, datum/action/xeno_action/onclick/rupture)
 	xeno_cooldown = 30 SECONDS
 	plasma_cost = 100
 	cooldown_message = "Our legs are no longer tired. We can shake the ground again."
+	var/impact_radius = 3
+	var/knockdown_duration = 1
+	var/slow_duration = 1
 
 XENO_ABILITY_STATS(tremor, datum/action/xeno_action/onclick/tremor)
 	return list(
 		XENO_STAT_TILES(impact_radius, "Radius"),
 		XENO_STAT_CONTROL_LEGACY(knockdown_duration, "Knockdown"),
-		XENO_STAT_VALUE("Slow", XENO_ABILITY_VALUE(ability, slow_duration) * /datum/controller/subsystem/human::wait * 0.1, "crowd_control", "s."),
+		XENO_STAT_CONTROL_DURATION(slow_duration, "Slow"),
 	)
 
 /datum/action/xeno_action/onclick/build_tunnel

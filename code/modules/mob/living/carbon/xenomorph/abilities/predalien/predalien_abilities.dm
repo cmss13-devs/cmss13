@@ -37,6 +37,7 @@ XENO_ABILITY_STATS(onclick_feralrush, datum/action/xeno_action/onclick/feralrush
 	var/predalien_roar = list("sound/voice/predalien_roar.ogg")
 	var/bonus_damage_scale = 2.5
 	var/bonus_speed_scale = 0.05
+	var/roar_bonus = FALSE
 
 XENO_ABILITY_STATS(onclick_predalien_roar, datum/action/xeno_action/onclick/predalien_roar)
 	return list(

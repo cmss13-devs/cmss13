@@ -82,7 +82,7 @@
 		list("Whistle", 5, /obj/item/clothing/accessory/device/whistle, null, VENDOR_ITEM_REGULAR),
 		list("Machete Scabbard (Full)", 2, /obj/item/storage/large_holster/machete/full, null, VENDOR_ITEM_REGULAR),
 		list("Stethoscope", 2, /obj/item/clothing/accessory/stethoscope, null, VENDOR_ITEM_REGULAR),
-		list("Penlight", 2, /obj/item/device/flashlight/pen, null, VENDOR_ITEM_REGULAR)
+		list("Penlight", 2, /obj/item/device/flashlight/pen, null, VENDOR_ITEM_REGULAR),
 	)
 
 //------------CLOTHING VENDOR---------------
@@ -612,6 +612,12 @@ GLOBAL_LIST_INIT(cm_vending_clothing_synth, list(
 
 /datum/gear/synthetic/headwear/trucker_red
 	path = /obj/item/clothing/head/soft/trucker/red
+
+/datum/gear/synthetic/headwear/cowboy_hat
+	path = /obj/item/clothing/head/cowboy
+
+/datum/gear/synthetic/headwear/cowboy_hat/light
+	path = /obj/item/clothing/head/cowboy/light
 
 /datum/gear/synthetic/helmet
 	category = "Helmet"

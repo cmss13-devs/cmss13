@@ -132,6 +132,8 @@ XENO_ABILITY_STATS(onclick_tail_swing, datum/action/xeno_action/onclick/tail_swi
 	var/reflective_recharge_time = null
 	/// Cooldown after activation to prevent accidental double click.
 	var/reflective_safe_click_cooldown = 0
+	/// Used to countdown BULWARK_REFLECTIVE_TIME.
+	var/reflective_start_time = -1
 
 XENO_ABILITY_STATS(onclick_reflective_shield, datum/action/xeno_action/onclick/reflective_shield)
 	return list(

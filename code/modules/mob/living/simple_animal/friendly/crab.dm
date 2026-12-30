@@ -18,9 +18,16 @@
 	stop_automated_movement = 1
 	friendly = "pinches"
 	black_market_value = 50
-	dead_black_market_value = 0
-	var/obj/item/inventory_head
-	var/obj/item/inventory_mask
+	dead_black_market_value = 40 // crab meat is a delicacy
+
+/mob/living/simple_animal/small/crab/Move(NewLoc, direct)
+	if((flags_atom & DIRLOCK))
+		var/list/perpendiculars = get_perpen_dir(dir)
+		if(length(perpendiculars) && (direct == perpendiculars[1] || direct == perpendiculars[2]))
+			next_move_slowdown -= MOVE_REDUCTION_DIRECTION_LOCKED * 2 // Crabs move faster if they dirlock and move orthogonally
+		else
+			next_move_slowdown += MOVE_REDUCTION_DIRECTION_LOCKED // * 2, due to normal slowdown
+	. = ..()
 
 /mob/living/simple_animal/small/crab/Life(delta_time)
 	..()

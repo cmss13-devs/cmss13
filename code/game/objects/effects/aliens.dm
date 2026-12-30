@@ -60,6 +60,9 @@
 
 	var/time_to_live = 10
 
+	/// Reduce fire on mobs by 10 stacks
+	var/weak_extinguish = FALSE
+
 /obj/effect/xenomorph/spray/no_stun
 	stun_duration = 0
 
@@ -72,29 +75,31 @@
 	if(hive)
 		hivenumber = hive
 
-	// check what's in our turf
+	if(istype(loc, /turf/closed/wall/resin))
+		loc.acid_spray_act()
+
+	var/duplicate_spray = FALSE
 	for(var/atom/atm in loc)
-
-		// Other acid sprays? delete ourself
-		if (atm != src && istype(atm, /obj/effect/xenomorph/spray))
-			return INITIALIZE_HINT_QDEL
-
-		// Flamer fire?
+		if(atm != src && istype(atm, /obj/effect/xenomorph/spray))
+			duplicate_spray = TRUE
+			continue
+		if(istype(atm, /obj/structure/mineral_door/resin))
+			atm.acid_spray_act()
+			continue
 		if(istype(atm, /obj/flamer_fire))
-			var/obj/flamer_fire/FF = atm
-			if((FF.firelevel > fire_level_to_extinguish) && (!FF.fire_variant)) //If fire_variant = 0, default fire extinguish behavior.
-				FF.firelevel -= fire_level_to_extinguish
-				FF.update_flame()
+			var/obj/flamer_fire/flame = atm
+			if(flame.fire_variant == FIRE_VARIANT_TYPE_B || flame.tied_reagent?.fire_type == FIRE_VARIANT_TYPE_B)
+				flame.extinguish_active_fuel()
+			else if(duplicate_spray)
+				continue
+			else if(flame.firelevel > fire_level_to_extinguish)
+				flame.firelevel -= fire_level_to_extinguish
+				flame.update_flame()
 			else
-				switch(FF.fire_variant)
-					if(FIRE_VARIANT_TYPE_B) //Armor Shredding Greenfire, extinguishes faster.
-						if(FF.firelevel > 3*fire_level_to_extinguish)
-							FF.firelevel -= 3*fire_level_to_extinguish
-							FF.update_flame()
-						else
-							qdel(atm)
-					else
-						qdel(atm)
+				qdel(flame)
+			continue
+
+		if(duplicate_spray)
 			continue
 
 		if (istype(atm, /obj/structure/barricade))
@@ -115,19 +120,22 @@
 
 		// Humans?
 		if(isliving(atm)) //For extinguishing mobs on fire
-			var/mob/living/M = atm
+			var/mob/living/mob = atm
 
-			if(M != cause_data?.resolve_mob())
-				M.ExtinguishMob()
+			if(mob != cause_data?.resolve_mob())
+				if(!weak_extinguish)
+					mob.ExtinguishMob()
+				else
+					mob.adjust_fire_stacks(-10, min_stacks = 0)
 
-			if(M.stat == DEAD) // NO. DAMAGING. DEAD. MOBS.
+			if(mob.stat == DEAD) // NO. DAMAGING. DEAD. MOBS.
 				continue
-			if (iscarbon(M))
-				var/mob/living/carbon/C = M
-				if (C.ally_of_hivenumber(hivenumber))
+			if (iscarbon(mob))
+				var/mob/living/carbon/carbon = mob
+				if (carbon.ally_of_hivenumber(hivenumber))
 					continue
-				apply_spray(M)
-				M.apply_armoured_damage(get_xeno_damage_acid(M, initial_hit_damage), ARMOR_BIO, BURN) // Deal extra damage when first placing ourselves down.
+				apply_spray(mob)
+				mob.apply_armoured_damage(get_xeno_damage_acid(mob, initial_hit_damage), ARMOR_BIO, BURN) // Deal extra damage when first placing ourselves down.
 
 			continue
 
@@ -139,6 +147,9 @@
 			var/turf/open/scorch_turf_target = loc
 			if(scorch_turf_target.scorchable)
 				scorch_turf_target.scorch(initial_hit_damage)
+
+	if(duplicate_spray)
+		return INITIALIZE_HINT_QDEL
 
 	START_PROCESSING(SSobj, src)
 	addtimer(CALLBACK(src, PROC_REF(die)), time_to_live)
@@ -166,7 +177,10 @@
 	if(isliving(AM))
 		var/mob/living/living_mob = AM
 		if(living_mob.ally_of_hivenumber(hivenumber))
-			living_mob.ExtinguishMob()
+			if(!weak_extinguish)
+				living_mob.ExtinguishMob()
+			else
+				living_mob.adjust_fire_stacks(-10, min_stacks = 0)
 		else
 			apply_spray(living_mob)
 	else if(isVehicleMultitile(AM))
@@ -263,6 +277,7 @@
 	damage_amount = 30
 	time_to_live = 2 SECONDS
 	stun_duration = 0
+	weak_extinguish = TRUE
 
 /obj/effect/xenomorph/spray/despoiler/apply_spray(mob/living/carbon/carbon)
 	. = ..()
@@ -270,25 +285,6 @@
 
 	if(!acid_effect)
 		acid_effect = new /datum/effects/acid(carbon)
-
-/obj/effect/xenomorph/spray/despoiler/empowered
-	stun_duration = 1
-
-/obj/effect/xenomorph/spray/despoiler/empowered/apply_spray(mob/living/carbon/carbon)
-	var/datum/component/acid_immunity/immunity = carbon.GetComponent(/datum/component/acid_immunity)
-
-	if(immunity)
-		return
-
-	. = ..()
-	// Prevent empowered acid spam
-	carbon.AddComponent(/datum/component/acid_immunity, 3 SECONDS)
-	var/datum/effects/acid/acid_effect = locate() in carbon.effects_list
-
-	if(!acid_effect)
-		acid_effect = new /datum/effects/acid(carbon)
-
-	acid_effect.enhance_acid()
 
 /obj/effect/xenomorph/spray/praetorian
 	name = "splatter"

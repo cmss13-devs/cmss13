@@ -22,7 +22,8 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 
 	var/phone_type = /obj/item/phone
 
-	var/range = 7
+	///set this at most to 3 if youre using a non-rotary phone, did you know rotary phones can stretch as far as 50 ft long????
+	var/range = PHONE_RANGE_SHORT
 
 	var/enabled = TRUE
 	/// Whether or not the phone is receiving calls or not. Varies between on/off or forcibly on/off.
@@ -42,9 +43,23 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	var/datum/looping_sound/telephone/hangup/hangup_loop
 	var/datum/looping_sound/telephone/ring/outring_loop
 	var/call_sound = 'sound/machines/telephone/telephone_ring.ogg'
+	var/sound_range
 
 /obj/structure/transmitter/hidden
 	do_not_disturb = PHONE_DND_FORCED
+
+/obj/structure/transmitter/get_examine_text(mob/user)
+	. = ..()
+
+	switch(range)
+		if(0 to PHONE_RANGE_SHORT)
+			. += SPAN_NOTICE("It has a short cord.")
+		if(PHONE_RANGE_ROTARY_STANDARD to PHONE_RANGE_LONG - 1)
+			. += SPAN_NOTICE("It has a medium length cord.")
+		if(PHONE_RANGE_LONG to PHONE_RANGE_HEAVY_DUTY - 1)
+			. += SPAN_NOTICE("It has a long cord.")
+		if(PHONE_RANGE_HEAVY_DUTY to INFINITY)
+			. += SPAN_NOTICE("It has a comically long cord, goddamn.")
 
 /obj/structure/transmitter/Initialize(mapload, ...)
 	. = ..()
@@ -192,7 +207,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	T.update_icon()
 
 	to_chat(user, SPAN_PURPLE("[icon2html(src, user)] Dialing [calling_phone_id].."))
-	playsound(get_turf(user), pickup_sound)
+	playsound(get_turf(user), pickup_sound, sound_range = sound_range)
 	timeout_timer_id = addtimer(CALLBACK(src, PROC_REF(reset_call), TRUE), timeout_duration, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_STOPPABLE)
 	outring_loop.start()
 
@@ -234,13 +249,13 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	if(T.attached_to && ismob(T.attached_to.loc))
 		var/mob/M = T.attached_to.loc
 		to_chat(M, SPAN_PURPLE("[icon2html(src, M)] [phone_id] has picked up."))
-		playsound(T.attached_to.loc, 'sound/machines/telephone/remote_pickup.ogg', 20)
+		playsound(T.attached_to.loc, 'sound/machines/telephone/remote_pickup.ogg', 20, sound_range = T.sound_range)
 		if(T.timeout_timer_id)
 			deltimer(T.timeout_timer_id)
 			T.timeout_timer_id = null
 
 	to_chat(user, SPAN_PURPLE("[icon2html(src, user)] Picked up a call from [T.phone_id]."))
-	playsound(get_turf(user), pickup_sound)
+	playsound(get_turf(user), pickup_sound, sound_range = sound_range)
 
 	T.outring_loop.stop()
 	user.put_in_active_hand(attached_to)
@@ -310,8 +325,8 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 
 		if(attached_to.loc == src)
 			if(next_ring < world.time)
-				playsound(loc, call_sound, 75)
-				visible_message(SPAN_WARNING("[src] rings vigorously!"))
+				playsound(loc, call_sound, 75, sound_range = sound_range)
+				visible_message(SPAN_WARNING("[src] rings vigorously!"), max_distance = sound_range)
 				next_ring = world.time + 3 SECONDS
 
 	else if(outbound_call)
@@ -323,8 +338,8 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 		var/obj/item/phone/P = T.attached_to
 
 		if(P && attached_to.loc == src && P.loc == T && next_ring < world.time)
-			playsound(get_turf(attached_to), call_sound, 20, FALSE, 14)
-			visible_message(SPAN_WARNING("[src] rings vigorously!"))
+			playsound(get_turf(attached_to), call_sound, 20, sound_range = sound_range || 14)
+			visible_message(SPAN_WARNING("[src] rings vigorously!"), max_distance = sound_range)
 			next_ring = world.time + 3 SECONDS
 
 	else
@@ -336,7 +351,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	if(ismob(attached_to.loc))
 		var/mob/M = attached_to.loc
 		M.drop_held_item(attached_to)
-		playsound(get_turf(M), pickup_sound, 100, FALSE, 7)
+		playsound(get_turf(M), pickup_sound, 100, sound_range = sound_range || 7)
 
 	attached_to.forceMove(src)
 	reset_call()
@@ -369,7 +384,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 
 	P.handle_hear(message, L, speaking)
 	attached_to.handle_hear(message, L, speaking)
-	playsound(P, "talk_phone", 5)
+	playsound(P, "talk_phone", 5, sound_range = T.sound_range)
 	log_say("TELEPHONE: [key_name(speaking)] on Phone '[phone_id]' to '[T.phone_id]' said '[message]'")
 
 /obj/structure/transmitter/attackby(obj/item/W, mob/user)
@@ -398,7 +413,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	icon = 'icons/obj/structures/phone.dmi'
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/equipment/tools_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/equipment/tools_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/equipment/tools_righthand.dmi',
 	)
 	icon_state = "rpb_phone"
 
@@ -408,10 +423,21 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	var/datum/effects/tethering/tether_effect
 
 	var/raised = FALSE
-	var/zlevel_transfer = FALSE
-	var/zlevel_transfer_timer = TIMER_ID_NULL
-	var/zlevel_transfer_timeout = 5 SECONDS
 	var/can_be_raised = TRUE // This is for items like the scout helmet where you don't need to raise it.
+
+/obj/item/phone/get_examine_text(mob/user)
+	. = ..()
+
+	if(attached_to)
+		switch(attached_to.range)
+			if(0 to PHONE_RANGE_SHORT)
+				. += SPAN_NOTICE("It has a short cord.")
+			if(PHONE_RANGE_ROTARY_STANDARD to PHONE_RANGE_LONG - 1)
+				. += SPAN_NOTICE("It has a medium length cord.")
+			if(PHONE_RANGE_LONG to PHONE_RANGE_HEAVY_DUTY - 1)
+				. += SPAN_NOTICE("It has a long cord.")
+			if(PHONE_RANGE_HEAVY_DUTY to INFINITY)
+				. += SPAN_NOTICE("It has a comically long cord, goddamn.")
 
 /obj/item/phone/Initialize(mapload)
 	. = ..()
@@ -478,14 +504,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 		if(!QDESTROYING(tether_effect))
 			qdel(tether_effect)
 		tether_effect = null
-	if(!do_zlevel_check())
-		on_beam_removed()
-
-/obj/item/phone/attack_hand(mob/user)
-	if(attached_to && get_dist(user, attached_to) > attached_to.range)
-		return FALSE
-	return ..()
-
+	on_beam_removed()
 
 /obj/item/phone/proc/on_beam_removed()
 	if(!attached_to)
@@ -578,40 +597,6 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	if(.)
 		reset_tether()
 
-/obj/item/phone/proc/do_zlevel_check()
-	if(!attached_to || !loc.z || !attached_to.z)
-		return FALSE
-
-	if(zlevel_transfer)
-		if(loc.z == attached_to.z)
-			zlevel_transfer = FALSE
-			if(zlevel_transfer_timer)
-				deltimer(zlevel_transfer_timer)
-			UnregisterSignal(attached_to, COMSIG_MOVABLE_MOVED)
-			return FALSE
-		return TRUE
-
-	if(attached_to && loc.z != attached_to.z)
-		zlevel_transfer = TRUE
-		zlevel_transfer_timer = addtimer(CALLBACK(src, PROC_REF(try_doing_tether)), zlevel_transfer_timeout, TIMER_UNIQUE|TIMER_STOPPABLE)
-		RegisterSignal(attached_to, COMSIG_MOVABLE_MOVED, PROC_REF(transmitter_move_handler))
-		return TRUE
-	return FALSE
-
-/obj/item/phone/proc/transmitter_move_handler(datum/source)
-	SIGNAL_HANDLER
-	zlevel_transfer = FALSE
-	if(zlevel_transfer_timer)
-		deltimer(zlevel_transfer_timer)
-	UnregisterSignal(attached_to, COMSIG_MOVABLE_MOVED)
-	reset_tether()
-
-/obj/item/phone/proc/try_doing_tether()
-	zlevel_transfer_timer = TIMER_ID_NULL
-	zlevel_transfer = FALSE
-	UnregisterSignal(attached_to, COMSIG_MOVABLE_MOVED)
-	reset_tether()
-
 /obj/structure/transmitter/no_dnd
 	do_not_disturb = PHONE_DND_FORBIDDEN
 
@@ -620,20 +605,24 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	name = "rotary telephone"
 	icon_state = "rotary_phone"
 	desc = "The finger plate is a little stiff."
+	range = PHONE_RANGE_ROTARY_STANDARD
 
 /obj/structure/transmitter/rotary/no_dnd
 	do_not_disturb = PHONE_DND_FORBIDDEN
+	range = PHONE_RANGE_LONG // for CIC, i guess
 
 /obj/structure/transmitter/rotary/fax_responder
 	phone_category = "Comms Relay"
 	networks_receive = list("Fax Responders")
 	pixel_x = -6
 	pixel_y = 6
+	range = PHONE_RANGE_HEAVY_DUTY // i guess
 
 /obj/structure/transmitter/touchtone
 	name = "touch-tone telephone"
 	icon_state = "rotary_phone"//placeholder
 	desc = "Ancient aliens, it's all true. I'm an expert just like you!"
+	range = PHONE_RANGE_VERYSHORT
 
 /obj/structure/transmitter/colony_net
 	networks_receive = list(FACTION_COLONIST)
@@ -643,6 +632,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	name = "rotary telephone"
 	icon_state = "rotary_phone"
 	desc = "The finger plate is a little stiff."
+	range = PHONE_RANGE_ROTARY_STANDARD
 
 /obj/structure/transmitter/upp_net
 	networks_receive = list(FACTION_UPP)
@@ -652,6 +642,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	name = "rotary telephone"
 	icon_state = "rotary_phone"
 	desc = "The finger plate is a little stiff."
+	range = PHONE_RANGE_ROTARY_STANDARD
 
 /obj/structure/transmitter/clf_net
 	networks_receive = list(FACTION_CLF)
@@ -661,6 +652,7 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	name = "rotary telephone"
 	icon_state = "rotary_phone"
 	desc = "The finger plate is a little stiff."
+	range = PHONE_RANGE_ROTARY_STANDARD
 
 /obj/structure/transmitter/wy_net
 	networks_receive = list(FACTION_WY)
@@ -670,3 +662,4 @@ GLOBAL_LIST_EMPTY_TYPED(transmitters, /obj/structure/transmitter)
 	name = "rotary telephone"
 	icon_state = "rotary_phone"
 	desc = "The finger plate is a little stiff."
+	range = PHONE_RANGE_ROTARY_STANDARD

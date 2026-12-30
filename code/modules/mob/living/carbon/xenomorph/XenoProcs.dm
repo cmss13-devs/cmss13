@@ -40,11 +40,9 @@
 //Those are dealt with in their caste files.
 /mob/living/carbon/xenomorph/get_status_tab_items()
 	. = ..()
-
-	. += "Name: [name]"
-
 	. += ""
 
+	. += "Name: [name]"
 	. += "Health: [floor(health)]/[floor(maxHealth)]"
 	. += "Armor: [floor(0.01*armor_integrity*armor_deflection)+(armor_deflection_buff-armor_deflection_debuff)]/[floor(armor_deflection)]"
 	. += "Plasma: [floor(plasma_stored)]/[floor(plasma_max)]"
@@ -55,17 +53,6 @@
 		shieldtotal += XS.amount
 
 	. += "Shield: [shieldtotal]"
-
-	if(selected_ability)
-		. += ""
-		. += "Selected Ability: [selected_ability.name]"
-		if(selected_ability.charges != NO_ACTION_CHARGES)
-			. += "Charges Left: [selected_ability.charges]"
-
-		if(selected_ability.cooldown_timer_id != TIMER_ID_NULL && client?.prefs.show_cooldown_messages)
-			. += "On Cooldown: [DisplayTimeText(timeleft(selected_ability.cooldown_timer_id))]"
-
-	. += ""
 
 	var/stored_evolution = floor(evolution_stored)
 	var/evolve_progress
@@ -494,7 +481,7 @@
 			if(eggo.status == EGG_DESTROYED || eggo.status == EGG_BURST)
 				var/obj/effect/alien/weeds/weeds_on_turf = current_turf.weeds
 				if(weeds_on_turf)
-					to_chat(src, SPAN_NOTICE("You influence the [weeds_on_turf] to consume the remains of [eggo]."))
+					to_chat(src, SPAN_NOTICE("We influence the [weeds_on_turf] to consume the remains of [eggo]."))
 					playsound(weeds_on_turf, "alien_resin_break", 25)
 					qdel(eggo)
 			if(!silent)
@@ -540,7 +527,7 @@
 	if(istype(F))
 		var/turf/TU = loc
 		if(!isturf(TU) || TU.density)
-			to_chat(src, SPAN_WARNING("You decide not to drop [F] after all."))
+			to_chat(src, SPAN_WARNING("We decide not to drop [F] after all."))
 			return
 
 	. = ..()
@@ -844,12 +831,9 @@
 	if(!applicable_nest.buckle_mob(host_to_nest, src))
 		qdel(applicable_nest)
 
+/// Update the minimap marker for this xeno (e.g. changing leader status)
 /mob/living/carbon/xenomorph/proc/update_minimap_icon()
-	if(istype(caste, /datum/caste_datum/queen))
-		return
-
-	SSminimaps.remove_marker(src)
-	add_minimap_marker()
+	add_minimap_marker(last_minimap_flags)
 
 /mob/living/carbon/xenomorph/lying_angle_on_lying_down(new_lying_angle)
 	return // Do not rotate xenos around on the floor, their sprite is already top-down'ish

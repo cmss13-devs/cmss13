@@ -152,6 +152,7 @@
 
 /obj/effect/ebeam/laser/Crossed(atom/movable/AM)
 	. = ..()
+	SEND_SIGNAL(owner, COMSIG_BEAM_LASER_CROSSED, AM)
 	if(! (prob(probability) && ishuman(AM)) )
 		return
 	var/mob/living/carbon/human/moving_human = AM

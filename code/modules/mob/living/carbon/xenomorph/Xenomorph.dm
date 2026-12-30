@@ -44,7 +44,23 @@
 	hand = 1 //Make right hand active by default. 0 is left hand, mob defines it as null normally
 	see_in_dark = 12
 	see_invisible = SEE_INVISIBLE_LIVING
-	hud_possible = list(HEALTH_HUD_XENO, PLASMA_HUD, SPECIAL_HUD, PHEROMONE_HUD, QUEEN_OVERWATCH_HUD, ARMOR_HUD_XENO, XENO_STATUS_HUD, XENO_BANISHED_HUD, XENO_HOSTILE_ACID, XENO_HOSTILE_SLOW, XENO_HOSTILE_TAG, XENO_HOSTILE_TAG_SPREAD, XENO_HOSTILE_FREEZE, HUNTER_HUD, NEW_PLAYER_HUD)
+	hud_possible = list(
+		HEALTH_HUD_XENO,
+		PLASMA_HUD,
+		SPECIAL_HUD,
+		PHEROMONE_HUD,
+		QUEEN_OVERWATCH_HUD,
+		ARMOR_HUD_XENO,
+		XENO_STATUS_HUD,
+		XENO_BANISHED_HUD,
+		XENO_HOSTILE_ACID,
+		XENO_HOSTILE_SLOW,
+		XENO_HOSTILE_TAG,
+		XENO_HOSTILE_TAG_SPREAD,
+		XENO_HOSTILE_FREEZE,
+		HUNTER_HUD,
+		NEW_PLAYER_HUD,
+		)
 	unacidable = TRUE
 	rebounds = TRUE
 	faction = FACTION_XENOMORPH
@@ -108,7 +124,7 @@
 	var/small_explosives_stun = TRUE // Have to put this here, otherwise it can't be strain specific
 	var/counts_for_slots = TRUE
 	var/counts_for_roundend = TRUE
-	var/refunds_larva_if_banished = TRUE
+	var/refunds_larva_if_banished = TRUE // Do we refund a larva if they die pre-drop or when banished.
 	var/can_hivemind_speak = TRUE
 
 	// Tackles
@@ -279,6 +295,9 @@
 	///Prefix for damage states caste.caste_type by default
 	var/damage_state_prefix
 
+	/// The last bitfield of flags used for add_minimap_marker()
+	var/last_minimap_flags = NONE
+
 
 	//////////////////////////////////////////////////////////////////
 	//
@@ -379,8 +398,6 @@
 
 	var/atom/movable/vis_obj/wound_icon_holder
 	var/atom/movable/vis_obj/xeno_pack/backpack_icon_holder
-	/// If TRUE, the xeno cannot slash anything
-	var/cannot_slash = FALSE
 	/// The world.time when the xeno was created. Carries over between strains and evolving
 	var/creation_time = 0
 
@@ -517,7 +534,9 @@
 
 	//Minimap
 	if(hivenumber != XENO_HIVE_TUTORIAL)
-		INVOKE_NEXT_TICK(src, PROC_REF(add_minimap_marker))
+		last_minimap_flags = get_minimap_flag_for_faction(hivenumber)
+		INVOKE_NEXT_TICK(src, PROC_REF(update_minimap_icon))
+		RegisterSignal(src, COMSIG_MOB_STAT_SET_ALIVE, PROC_REF(update_minimap_icon))
 
 	//Sight
 	sight |= SEE_MOBS
@@ -579,11 +598,17 @@
 	if(queen.can_not_harm(src))
 		return COMPONENT_SCREECH_ACT_CANCEL
 
-/// Adds a minimap marker for this xeno using the provided flags.
-/// If flags is 0, it will use get_minimap_flag_for_faction for this xeno
+/// Adds a minimap marker (always removes first if possible) for this xeno using the provided flags.
+/// If flags is falsey, it will use get_minimap_flag_for_faction for this xeno
 /mob/living/carbon/xenomorph/proc/add_minimap_marker(flags)
+	SSminimaps.remove_marker(src)
+
 	if(!flags)
 		flags = get_minimap_flag_for_faction(hivenumber)
+	last_minimap_flags = flags
+
+	if(QDELETED(src) || stat == DEAD)
+		return
 
 	var/image/background = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_background)
 	var/image/xeno = image('icons/ui_icons/map_blips.dmi', null, caste.minimap_icon)
@@ -591,8 +616,6 @@
 	if(IS_XENO_LEADER(src))
 		var/image/overlay = image('icons/ui_icons/map_blips.dmi', null, "xenoleader")
 		background.overlays += overlay
-		SSminimaps.add_marker(src, flags, background)
-		return
 	SSminimaps.add_marker(src, flags, background)
 
 /mob/living/carbon/xenomorph/initialize_pass_flags(datum/pass_flags_container/PF)
@@ -837,17 +860,9 @@
 		return TRUE
 	if(legcuffed)
 		return TRUE
-	if(has_species(puller,"Human")) // If the Xeno is alive, fight back against a grab/pull
-		var/mob/living/carbon/human/H = puller
-		if(H.ally_of_hivenumber(hivenumber))
-			return TRUE
-		playsound(puller.loc, 'sound/weapons/pierce.ogg', 25, 1)
-		puller.visible_message(SPAN_WARNING("[puller] tried to pull [src] but instead gets a tail swipe to the head!"))
-		if(HAS_TRAIT(src, TRAIT_ABILITY_INVIS))
-			puller.apply_effect(caste.tacklestrength_min, WEAKEN)
-			return FALSE
-		puller.apply_effect(rand(caste.tacklestrength_min,caste.tacklestrength_max), WEAKEN)
-		return FALSE
+	if(has_species(puller, "Human"))
+		var/mob/living/carbon/human/human_puller = puller
+		return human_puller.ally_of_hivenumber(hivenumber)
 	if(issynth(puller) && (mob_size >= 4 || istype(src, /mob/living/carbon/xenomorph/warrior)))
 		var/mob/living/carbon/human/synthetic/puller_synth = puller
 		if(puller_synth.ally_of_hivenumber(hivenumber))
@@ -978,6 +993,7 @@
 	for(var/trait in _status_traits) // They can't keep getting away with this!!!
 		REMOVE_TRAIT(src, trait, TRAIT_SOURCE_HIVE)
 
+	SEND_SIGNAL(src, COMSIG_XENO_SET_HIVE, hive, new_hive)
 	new_hive.add_xeno(src)
 
 	for(var/trait in new_hive.hive_inherited_traits)
@@ -1228,7 +1244,7 @@
 		var/datum/action/xeno_action/onclick/xenohide/hide = get_action(src, /datum/action/xeno_action/onclick/xenohide)
 		if (hide)
 			INVOKE_ASYNC(hide, TYPE_PROC_REF(/datum/action/xeno_action/onclick/xenohide, use_ability))
-			visible_message(SPAN_DANGER("[src] is forced out of hiding by the flames!"), SPAN_DANGER("You are forced out of hiding by the flames!"))
+			visible_message(SPAN_DANGER("[src] is forced out of hiding by the flames!"), SPAN_DANGER("We are forced out of hiding by the flames!"))
 
 	var/penetrating = fire_reagent?.fire_penetrating && !(fire_immunity & FIRE_IMMUNITY_IGNORE_PEN)
 	if(!force && !penetrating)
@@ -1371,12 +1387,12 @@
 		if(target_mounting)
 			to_chat(target, SPAN_XENOWARNING("You cannot mount [src]!"))
 			return
-		to_chat(src, SPAN_XENOWARNING("[target] cannot mount you!"))
+		to_chat(src, SPAN_XENOWARNING("[target] cannot mount us!"))
 		return
-	visible_message(SPAN_NOTICE("[target_mounting ? "[target] starts to mount [src]" : "[src] starts hoisting [target] onto [p_their()] back..."]"),
-	SPAN_NOTICE("[target_mounting ? "[target] starts to mount on your back" : "You start to lift [target] onto your back..."]"))
+	visible_message(SPAN_NOTICE("[target_mounting ? "[target] starts to mount [src]..." : "[src] starts hoisting [target] onto [p_their()] back..."]"),
+	SPAN_NOTICE("[target_mounting ? "[target] starts to mount on our back..." : "We start to lift [target] onto our back..."]"))
 	if(!do_after(target_mounting ? target : src, 5 SECONDS, NONE, BUSY_ICON_HOSTILE, target_mounting ? src : target))
-		visible_message(SPAN_WARNING("[target_mounting ? "[target] fails to mount on [src]" : "[src] fails to carry [target]!"]"))
+		visible_message(SPAN_WARNING("[target_mounting ? "[target] fails to mount on [src]!" : "[src] fails to carry [target]!"]"))
 		return
 	//Second check to make sure they're still valid to be carried
 	if(target.is_mob_incapacitated())

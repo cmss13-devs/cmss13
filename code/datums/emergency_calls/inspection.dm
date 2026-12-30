@@ -247,7 +247,7 @@
 		to_chat(mob, SPAN_ROLE_HEADER("You are a CMB Deputy!"))
 		arm_equipment(mob, /datum/equipment_preset/cmb/standard, TRUE, TRUE)
 
-	to_chat(mob, SPAN_ROLE_HEADER("You are not here to perform arrests independantly. You have no authority to do so unless granted by the [MAIN_SHIP_NAME]'s Commander or USCM High Command"))
+	to_chat(mob, SPAN_ROLE_HEADER("You are not here to perform arrests independently. You have no authority to do so unless granted by the [MAIN_SHIP_NAME]'s Commander or USCM High Command."))
 	to_chat(mob, SPAN_ROLE_HEADER("Work with the [MAIN_SHIP_NAME]'s Commander, and military police force."))
 	print_backstory(mob)
 
@@ -290,7 +290,7 @@
 		to_chat(M, SPAN_BOLD("You joined the Marshals through [pick(50; "pursuing a career during college", 40;"working for law enforcement", 10;"being recruited for your skills")]."))
 		to_chat(M, SPAN_BOLD("Following the lead of your Marshal, you have become renown for your steadfast commitment to justice, fighting against crime and corruption alike."))
 		to_chat(M, SPAN_BOLD("You have interstellar jurisdiction as a CMB Official to enforce Colonial and Earth law, but you cannot and should not override Marine Law on a Marine Ship."))
-		to_chat(M, SPAN_BOLD("You have been stationed at Anchorpoint Station for [pick(80;"several months", 10;"only a week", 10;"years")] investigating henious crimes among the frontier."))
+		to_chat(M, SPAN_BOLD("You have been stationed at Anchorpoint Station for [pick(80;"several months", 10;"only a week", 10;"years")] investigating heinous crimes among the frontier."))
 		to_chat(M, SPAN_BOLD("The Earth stretch beyond the Sol. Where others fall to corruption, you stay steadfast in your morals."))
 		to_chat(M, SPAN_BOLD("Corporate Officers chase after paychecks and promotions, but you are motivated to do your sworn duty and care for the population, no matter how far or isolated a colony may be."))
 		to_chat(M, SPAN_BOLD("Despite being stretched thin, the stalwart oath of the Marshals has continued to keep communities safe, with the CMB well respected by many. You are a representation of that oath, serve with distinction."))

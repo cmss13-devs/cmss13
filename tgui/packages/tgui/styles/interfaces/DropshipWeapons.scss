@@ -80,6 +80,155 @@
     width: 85px;
   }
 
+  .FiremissionPreview {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    gap: 8px;
+    padding: 8px;
+
+    &__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 0 0 26px;
+      gap: 8px;
+    }
+
+    &__name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &__length {
+      flex: none;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    &__plot {
+      flex: 1;
+      min-height: 0;
+    }
+
+    table {
+      width: 100%;
+      height: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    th,
+    td {
+      padding: 0;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    thead {
+      height: 24px;
+      color: #9bcaa9;
+    }
+
+    &__tileHeading,
+    &__stepHeading {
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    &__tileHeading {
+      width: 44px;
+      padding-inline-start: 3px;
+      background-color: rgba(141, 220, 163, 0.17);
+      color: #edf6a7;
+      text-align: left;
+    }
+
+    &__stepHeading {
+      width: 34px;
+      padding-inline-start: 3px;
+      background-color: rgba(141, 220, 163, 0.08);
+      box-shadow: inset 1px 0 rgba(141, 220, 163, 0.55);
+      color: #ebfff0;
+    }
+
+    tbody {
+      th {
+        border-block: 1px solid transparent;
+      }
+
+      th[scope='rowgroup'] {
+        background-color: rgba(141, 220, 163, 0.09);
+        color: #edf6a7;
+      }
+
+      th[scope='row'] {
+        color: #b5d6be;
+      }
+
+      td {
+        position: relative;
+        border: 1px solid rgba(141, 220, 163, 0.2);
+      }
+
+      tr:first-child > * {
+        border-top-color: rgba(141, 220, 163, 0.46);
+      }
+    }
+
+    [data-center] {
+      background-color: rgba(141, 220, 163, 0.17);
+      border-inline: 1px solid rgba(141, 220, 163, 0.58);
+      color: #ebfff0;
+    }
+
+    &__shots {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      gap: 1px;
+
+      &[data-overlap] {
+        grid-template: repeat(2, 13px) / repeat(2, 14px);
+
+        [data-mount^='L'] {
+          grid-column: 1;
+        }
+
+        [data-mount^='R'] {
+          grid-column: 2;
+        }
+
+        [data-mount$='1'] {
+          grid-row: 1;
+        }
+
+        [data-mount$='2'] {
+          grid-row: 2;
+        }
+      }
+    }
+
+    &__shot {
+      width: 14px;
+      height: 13px;
+      background-color: #83ef9e;
+      color: #07190b;
+      border-radius: 2px;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 13px;
+
+      &[data-mount^='R'] {
+        background-color: #ffe276;
+      }
+    }
+  }
+
   .FiremissionBadStep {
     height: 20px;
     width: 100%;
@@ -117,6 +266,37 @@
 
   .WeaponsDesc {
     text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .WeaponPanelDisplay {
+    position: relative;
+    display: flow-root;
+    height: 100%;
+  }
+
+  .WeaponPanelStatus {
+    position: absolute;
+    inset: 0 20%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    overflow-wrap: anywhere;
+    pointer-events: none;
+  }
+
+  .WeaponPanelReadout {
+    width: 60%;
+    margin-inline: auto;
+  }
+
+  .WeaponPanelDiagram {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
   .MapPanel {
@@ -163,31 +343,6 @@
       @extend .BaseSidePanel;
       border-left: 2px solid hsl(140, 100%, 46%);
     }
-  }
-
-  .mfd_button {
-    background-color: hsl(0, 0%, 8%);
-    width: 50px;
-    height: 50px;
-    font-size: normal;
-    font-family: monospace;
-    line-height: 45px;
-    border-style: outset;
-    border-color: hsla(0, 0%, 7%, 0.18);
-    box-shadow: 0px 0px 0px 4px black;
-    overflow: hidden;
-    padding: 0;
-
-    .Icon {
-      font-size: large;
-      padding-left: 8px;
-      padding-top: 12px;
-    }
-  }
-
-  .mfd_button_active {
-    @extend .mfd_button;
-    border-color: hsla(140, 100%, 46%, 0.7);
   }
 
   .ButtonPanel {
@@ -245,6 +400,130 @@
   }
   .Screw_cell_left {
     text-align: left;
+  }
+}
+
+.GunnerConsoleBackground {
+  overflow: auto;
+}
+
+.WeaponsConsole.GunnerConsole {
+  --gunner-display-size: clamp(240px, calc(50vw - 150px), 512px);
+  --gunner-accent: hsl(45, 100%, 50%);
+
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  justify-content: center;
+  align-items: start;
+  gap: 16px;
+
+  @media (max-width: 800px) {
+    --gunner-display-size: clamp(240px, calc(100vw - 150px), 512px);
+
+    grid-template-columns: max-content;
+  }
+
+  .primarypanel {
+    width: auto;
+    height: auto;
+  }
+
+  .NavigationMenu {
+    width: var(--gunner-display-size);
+    height: var(--gunner-display-size);
+    border-color: var(--gunner-accent);
+  }
+
+  .HorizontalButtonPanel .Flex__item {
+    width: calc(var(--gunner-display-size) / 5);
+  }
+
+  .VerticalButtonPanel .Flex__item {
+    width: 50px;
+    height: calc(var(--gunner-display-size) / 5);
+    line-height: normal;
+  }
+
+  .mfd_button,
+  .mfd_button_active {
+    width: min(50px, calc(var(--gunner-display-size) / 6));
+    background-color: hsl(0, 0%, 8%);
+  }
+
+  .mfd_button {
+    cursor: default;
+  }
+
+  .mfd_button_active {
+    border-color: hsl(0, 0%, 24%);
+
+    &:hover,
+    &:focus-visible {
+      background-color: hsl(0, 0%, 15%);
+    }
+  }
+
+  .WeaponPanelDisplay {
+    color: var(--gunner-accent);
+  }
+
+  .GunnerTargetLabel {
+    position: absolute;
+    top: 50%;
+    inset-inline: 2px;
+    transform: translateY(-50%);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: normal;
+    font-size: 0.8em;
+    line-height: 1.1;
+
+    &[data-selected='true'] {
+      color: var(--gunner-accent);
+      font-weight: bold;
+    }
+  }
+
+  .GunnerCamera {
+    display: grid;
+    place-items: center;
+    background-color: black;
+
+    .CameraPanel {
+      max-width: calc(var(--gunner-display-size) - 8px);
+      max-height: calc(var(--gunner-display-size) - 8px);
+    }
+  }
+}
+
+.WeaponsConsole,
+.CameraConsole {
+  .mfd_button,
+  .mfd_button_active {
+    background-color: hsl(0, 0%, 8%);
+    width: 50px;
+    height: 50px;
+    font-size: normal;
+    font-family: monospace;
+    line-height: 45px;
+    border-style: outset;
+    border-color: hsla(0, 0%, 7%, 0.18);
+    box-shadow: 0px 0px 0px 4px black;
+    overflow: hidden;
+    padding: 0;
+
+    .Icon {
+      font-size: large;
+      padding-left: 8px;
+      padding-top: 12px;
+    }
+  }
+
+  .mfd_button_active {
+    border-color: var(--mfd-active-border, hsla(140, 100%, 46%, 0.7));
   }
 }
 

@@ -11,7 +11,7 @@ can cause issues with ammo types getting mixed up during the burst.
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/guns_by_type/shotguns.dmi',
 		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/suit_storage/guns_by_type/shotguns.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/shotguns_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/shotguns_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/weapons/guns/shotguns_righthand.dmi',
 	)
 	mouse_pointer = 'icons/effects/mouse_pointer/shotgun_mouse.dmi'
 
@@ -618,7 +618,7 @@ can cause issues with ammo types getting mixed up during the burst.
 		/obj/item/attachable/magnetic_harness,
 		/obj/item/attachable/verticalgrip, //Underbarrel
 		/obj/item/attachable/flashlight/under_barrel,
-		/obj/item/attachable/stock/type23, //Stock
+		/obj/item/attachable/stock/type23, // Stock
 	)
 	flags_equip_slot = SLOT_BACK
 	map_specific_decoration = FALSE
@@ -999,9 +999,23 @@ can cause issues with ammo types getting mixed up during the burst.
 	var/max_rounds = 3
 	var/current_rounds = 0
 	COOLDOWN_DECLARE(breach_action_cooldown)
+	var/mou_cooldown = 1.1 SECONDS
+
+/obj/item/weapon/gun/shotgun/double/mou53/get_examine_text(mob/user)
+	. = ..()
+	if(mou_cooldown)
+		. += SPAN_NOTICE("It's fitted with a mechanism that prevents overstressing the gun's action, with springs that <b>prevent reloads faster than [mou_cooldown DECISECONDS_TO_SECONDS] seconds.<b>")
 
 /obj/item/weapon/gun/shotgun/double/mou53/set_gun_attachment_offsets()
-	attachable_offset = list("muzzle_x" = 33, "muzzle_y" = 18,"rail_x" = 11, "rail_y" = 21, "under_x" = 17, "under_y" = 15, "stock_x" = 10, "stock_y" = 9) //Weird stock values, make sure any new stock matches the old sprite placement in the .dmi
+	attachable_offset = list(
+		"muzzle_x" = 33,
+		"muzzle_y" = 18,"rail_x" = 11,
+		"rail_y" = 21,
+		"under_x" = 17,
+		"under_y" = 15,
+		"stock_x" = 10,
+		"stock_y" = 9,
+		) //Weird stock values, make sure any new stock matches the old sprite placement in the .dmi
 
 /obj/item/weapon/gun/shotgun/double/mou53/set_gun_config_values()
 	..()
@@ -1025,13 +1039,14 @@ can cause issues with ammo types getting mixed up during the burst.
 
 /obj/item/weapon/gun/shotgun/double/mou53/unique_action(mob/user)
 	if(!COOLDOWN_FINISHED(src, breach_action_cooldown))
-		to_chat(user, SPAN_WARNING("You must wait before [current_mag.chamber_closed ? "opening" : "closing"] the chamber again."))
-		return
-	COOLDOWN_START(src, breach_action_cooldown, MOU_ACTION_COOLDOWN)
+		//to_chat(user, SPAN_WARNING("You must wait before [current_mag.chamber_closed ? "opening" : "closing"] the chamber again."))
+		if(user.action_busy)
+			return
+		to_chat(user, SPAN_NOTICE("You push through [src]'s anti-stressor springs..."))
+		if(!do_after(user, COOLDOWN_TIMELEFT(src, breach_action_cooldown), INTERRUPT_INCAPACITATED, BUSY_ICON_GENERIC, src, INTERRUPT_DIFF_LOC))
+			return
+	COOLDOWN_START(src, breach_action_cooldown, mou_cooldown)
 	. = ..()
-
-
-
 
 //TWO BORE - Van Bandolier's ginormous elephant gun.
 /datum/action/item_action/specialist/twobore_brace
@@ -1222,7 +1237,7 @@ can cause issues with ammo types getting mixed up during the burst.
 	var/list/throw_turfs = list(
 		get_step(behind_turf, behind_angle),
 		get_step(behind_turf, turn(behind_angle, 45)),
-		get_step(behind_turf, turn(behind_angle, -45))
+		get_step(behind_turf, turn(behind_angle, -45)),
 		)
 
 	//Sift through the turfs to remove ones that don't exist, and move ones that we can't throw the whole way into to a last-resort list.

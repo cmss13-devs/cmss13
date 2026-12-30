@@ -17,11 +17,12 @@ type Data = {
   }[];
   selected_resin: string | null;
   nodes: number | null;
+  structures: number | null;
 };
 
 export const ChooseResin = (props) => {
   const { act, data } = useBackend<Data>();
-  const { constructions, selected_resin, nodes } = data;
+  const { constructions, selected_resin, nodes, structures } = data;
 
   const [compact, setCompact] = useState(false);
 
@@ -38,17 +39,29 @@ export const ChooseResin = (props) => {
         <Section
           title="Structures"
           buttons={
-            <Button
-              color="transparent"
-              tooltip="Compact Mode"
-              tooltipPosition="left"
-              selected={compact}
-              onClick={() => {
-                setCompact(!compact);
-                act('refresh_ui');
-              }}
-              icon="compress-arrows-alt"
-            />
+            <>
+              <Button
+                color="transparent"
+                tooltip="Compact Mode"
+                tooltipPosition="left"
+                selected={compact}
+                onClick={() => {
+                  setCompact(!compact);
+                  act('refresh_ui');
+                }}
+                icon="compress-arrows-alt"
+              />
+              <Button
+                color="transparent"
+                tooltip="Clear Structures"
+                tooltipPosition="left"
+                selected={structures}
+                onClick={() => {
+                  act('clear_structures');
+                }}
+                icon="rotate-left"
+              />
+            </>
           }
           scrollable
           fill

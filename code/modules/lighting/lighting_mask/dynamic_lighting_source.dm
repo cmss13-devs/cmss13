@@ -47,18 +47,18 @@
 	our_mask.attached_atom = owner
 
 	//Set light vars
-	set_light(owner.light_range, owner.light_power, owner.light_color)
+	set_light(owner.light_range, owner.light_power, owner.light_color, TRUE)
 
 	//Calculate shadows
 	our_mask.queue_mask_update()
 
 	//Set direction
 	our_mask.rotate_mask_on_holder_turn(contained_atom.dir)
-	RegisterSignal(contained_atom, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_dir_change))
-	RegisterSignal(contained_atom, COMSIG_ATOM_SET_LIGHT_RANGE, PROC_REF(set_range))
-	RegisterSignal(contained_atom, COMSIG_ATOM_SET_LIGHT_POWER, PROC_REF(set_power))
-	RegisterSignal(contained_atom, COMSIG_ATOM_SET_LIGHT_COLOR, PROC_REF(set_color))
-	RegisterSignal(contained_atom, COMSIG_ATOM_SET_LIGHT_ON, PROC_REF(on_toggle))
+	RegisterSignal(owner, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_dir_change))
+	RegisterSignal(owner, COMSIG_ATOM_SET_LIGHT_RANGE, PROC_REF(set_range))
+	RegisterSignal(owner, COMSIG_ATOM_SET_LIGHT_POWER, PROC_REF(set_power))
+	RegisterSignal(owner, COMSIG_ATOM_SET_LIGHT_COLOR, PROC_REF(set_color))
+	RegisterSignal(owner, COMSIG_ATOM_SET_LIGHT_ON, PROC_REF(on_toggle))
 
 /datum/dynamic_light_source/Destroy(force)
 	//Remove references to ourself.
@@ -90,11 +90,11 @@
 	if(contained_atom != source_atom)
 		LAZYADD(contained_atom.hybrid_light_sources, src)
 
-///Update light if changed.
-/datum/dynamic_light_source/proc/set_light(l_range, l_power, l_color = NONSENSICAL_VALUE)
+///Update light if changed. ignore_light_on will make it so range is set even if the source_atom's light_on is falsey
+/datum/dynamic_light_source/proc/set_light(l_range, l_power, l_color = NONSENSICAL_VALUE, ignore_light_on = FALSE)
 	if(!our_mask)
 		return
-	if(l_range && l_range != light_range)
+	if(l_range && l_range != light_range && (ignore_light_on || source_atom?.light_on))
 		light_range = l_range
 		our_mask.set_radius(l_range)
 		enabled_light_range = null

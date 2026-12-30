@@ -44,17 +44,11 @@ GLOBAL_LIST_EMPTY(mainship_pipes)
 GLOBAL_LIST_EMPTY(cached_maps)
 
 /proc/initiate_minimap_icons()
-	var/list/icons = list()
+	var/base64_icons = list()
 	for(var/iconstate in icon_states('icons/UI_icons/map_blips.dmi'))
-		var/icon/image = icon('icons/UI_icons/map_blips.dmi', icon_state = iconstate)
-		icons[iconstate] += image
-
-	var/list/base64_icons = list()
-	for(var/iconstate in icons)
-		base64_icons[iconstate] = icon2base64(icons[iconstate])
+		base64_icons[iconstate] = icon2base64('icons/UI_icons/map_blips.dmi', iconstate)
 
 	GLOB.minimap_icons = base64_icons
-
 
 
 // Xeno stuff //
@@ -135,7 +129,7 @@ GLOBAL_LIST_INIT_TYPED(conflicting_properties, /list, list( PROPERTY_NUTRITIOUS 
 											PROPERTY_AIDING = PROPERTY_NEUROINHIBITING, PROPERTY_OXYGENATING = PROPERTY_HYPOXEMIC, PROPERTY_ANTICARCINOGENIC = PROPERTY_CARCINOGENIC, \
 											PROPERTY_CIPHERING = PROPERTY_CIPHERING_PREDATOR, PROPERTY_TRANSFORMATIVE = PROPERTY_ANTITOXIC, PROPERTY_INTRAVENOUS = PROPERTY_HYPERMETABOLIC,\
 											PROPERTY_INTRAVENOUS = PROPERTY_HYPOMETABOLIC, PROPERTY_MUSCLESTIMULATING = PROPERTY_NERVESTIMULATING, PROPERTY_HEMOSITIC = PROPERTY_NUTRITIOUS, \
-											PROPERTY_NERVESTIMULATING = PROPERTY_WEED_RESISTANT, PROPERTY_MUSCLESTIMULATING = PROPERTY_WEED_RESISTANT))
+											PROPERTY_NERVESTIMULATING = PROPERTY_WEED_RESISTANT, PROPERTY_MUSCLESTIMULATING = PROPERTY_WEED_RESISTANT, PROPERTY_TRICHOGENIC = PROPERTY_ATRICHOGENIC))
 //list of all properties that combine into something else, now featured in global list
 GLOBAL_LIST_INIT_TYPED(combining_properties, /list, list( PROPERTY_DEFIBRILLATING = list(PROPERTY_MUSCLESTIMULATING, PROPERTY_CARDIOPEUTIC),\
 											PROPERTY_THANATOMETABOL = list(PROPERTY_HYPOXEMIC, PROPERTY_CRYOMETABOLIZING, PROPERTY_NEUROCRYOGENIC),\

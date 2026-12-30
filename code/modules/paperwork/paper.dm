@@ -13,7 +13,7 @@
 		WEAR_HEAD = 'icons/mob/humans/onmob/clothing/head/hats.dmi',
 		WEAR_AS_GARB = 'icons/mob/humans/onmob/clothing/helmet_garb/misc.dmi',
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/equipment/paperwork_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/equipment/paperwork_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/equipment/paperwork_righthand.dmi',
 	)
 	item_state_slots = list(WEAR_HEAD = "paper")
 	pickup_sound = 'sound/handling/paper_pickup.ogg'
@@ -157,7 +157,7 @@
 			to_chat(user, SPAN_WARNING("You can not do that again for a while."))
 			return
 		if(human_target.a_intent != INTENT_HELP)
-			user.visible_message(SPAN_WARNING("[human_target] stops [user] from showing them [src]"),
+			user.visible_message(SPAN_WARNING("[human_target] stops [user] from showing them [src]."),
 			SPAN_WARNING("[human_target] stops you from showing them [src]."))
 			COOLDOWN_START(src, show_paper_cooldown, 3 SECONDS)
 			return

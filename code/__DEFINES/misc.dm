@@ -67,6 +67,8 @@
 #define AREA_NOTUNNEL (1<<9)
 /// Flags the area as heavily ventilated clearing most /obj/effect/particle_effect in a few ticks.
 #define AREA_HEAVILY_VENTILATED (1<<10)
+/// used to make mobs skip sensor tacmap scans (e.g. maintenance tunnels)
+#define AREA_AVOID_SENSORS (1<<11)
 
 /// Default number of ticks for do_after
 #define DA_DEFAULT_NUM_TICKS 5
@@ -161,6 +163,15 @@
 #define SIZE_HUGE 5
 
 #define SIZE_MASSIVE 6
+
+// Phone Length
+
+#define PHONE_RANGE_VERYSHORT 2
+#define PHONE_RANGE_SHORT 3
+#define PHONE_RANGE_ROTARY_STANDARD 4
+
+#define PHONE_RANGE_LONG 8
+#define PHONE_RANGE_HEAVY_DUTY 14
 
 // Stack amounts
 #define STACK_5 5
@@ -339,3 +350,10 @@
 #define PROC_RETURN_SLEEP -1
 
 #define RIDING_OFFSET_ALL "ALL"
+
+/*
+	Cleanables
+*/
+#define CLEANABLE_BY_WATER (1<<0)
+#define CLEANABLE_BY_CLEANER (1<<1)
+#define CLEANABLE_BY_SOAP (1<<2)

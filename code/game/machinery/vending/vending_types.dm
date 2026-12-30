@@ -128,6 +128,71 @@
 	)
 	product_type = VENDOR_PRODUCT_TYPE_FOOD
 
+/obj/structure/machinery/vending/gum
+	name = "\improper Chewing Gum Machine"
+	desc = "A vending machine full of chewing gum."
+	product_slogans = "Big Bubba Gum!;Wridley's Gum!;O'bannon's Sugar Free Gum!;Souto Gum! Taste the flavor!"
+	product_ads = "Big Bubba Chew! For big league sluggers!;Wridley's Spearmint, refresh your tongue!;O'bannon's Frost! Cooler than Cool!; Big Bubba Hubba! Blow bigger bubbles!; Souto Gum! All your favorite flavors, now chewable!; Try Wridley's Big Red! Spicy Cinnamon!; Try O'bannon's Citrus, tangy and sour!"
+	icon_state = "gum"
+	icon_vend = "gum-vend"
+	products = list(
+		/obj/item/storage/gum/bigbubba/chew = 3,
+		/obj/item/storage/gum/bigbubba/hubba = 3,
+		/obj/item/storage/gum/wridleys/spearmint = 3,
+		/obj/item/storage/gum/wridleys/peppermint = 3,
+		/obj/item/storage/gum/wridleys/jucyfruit = 3,
+		/obj/item/storage/gum/wridleys/bigred = 3,
+		/obj/item/storage/gum/wridleys/usa = 3,
+		/obj/item/storage/gum/obannons/classic = 3,
+		/obj/item/storage/gum/obannons/frost = 3,
+		/obj/item/storage/gum/obannons/apple = 3,
+		/obj/item/storage/gum/obannons/berry = 3,
+		/obj/item/storage/gum/obannons/citrus = 3,
+		/obj/item/storage/gum/souto/classic = 3,
+		/obj/item/storage/gum/souto/cherry = 3,
+		/obj/item/storage/gum/souto/lime = 3,
+		/obj/item/storage/gum/souto/grape = 3,
+		/obj/item/storage/gum/souto/blueraspberry = 3,
+		/obj/item/storage/gum/souto/peach = 3,
+		/obj/item/storage/gum/souto/cranberry = 3,
+		/obj/item/storage/gum/souto/vanilla = 3,
+		/obj/item/storage/gum/souto/pineapple = 3,
+		/obj/item/storage/gum/souto/special = 3,
+		/obj/item/storage/gum/medichew/caffeine = 3,
+		/obj/item/storage/gum/medichew/nicotine = 3,
+	)
+	prices = list(
+		/obj/item/storage/gum/bigbubba/chew = 8,
+		/obj/item/storage/gum/bigbubba/hubba = 5,
+		/obj/item/storage/gum/wridleys/spearmint = 4,
+		/obj/item/storage/gum/wridleys/peppermint = 4,
+		/obj/item/storage/gum/wridleys/jucyfruit = 4,
+		/obj/item/storage/gum/wridleys/bigred = 4,
+		/obj/item/storage/gum/wridleys/usa = 4,
+		/obj/item/storage/gum/obannons/classic = 3,
+		/obj/item/storage/gum/obannons/frost = 3,
+		/obj/item/storage/gum/obannons/apple = 3,
+		/obj/item/storage/gum/obannons/berry = 3,
+		/obj/item/storage/gum/obannons/citrus = 3,
+		/obj/item/storage/gum/souto/classic = 6,
+		/obj/item/storage/gum/souto/cherry = 6,
+		/obj/item/storage/gum/souto/lime = 6,
+		/obj/item/storage/gum/souto/grape = 6,
+		/obj/item/storage/gum/souto/blueraspberry = 6,
+		/obj/item/storage/gum/souto/peach = 6,
+		/obj/item/storage/gum/souto/cranberry = 6,
+		/obj/item/storage/gum/souto/vanilla = 6,
+		/obj/item/storage/gum/souto/pineapple = 6,
+		/obj/item/storage/gum/souto/special = 9,
+		/obj/item/storage/gum/medichew/caffeine = 6,
+		/obj/item/storage/gum/medichew/nicotine = 6,
+	)
+	contraband = list(
+		/obj/item/storage/gum/medichew/marijuana = 3,
+	)
+	product_type = VENDOR_PRODUCT_TYPE_FOOD
+
+
 /obj/structure/machinery/vending/cola
 	name = "\improper Souto Softdrinks"
 	desc = "A softdrink vendor provided by Souto Soda Company, Havana."
@@ -338,7 +403,7 @@
 	AddElement(/datum/element/corp_label/koorlander)
 
 /obj/structure/machinery/vending/cigarette/koorlander/free
-		prices = list(
+	prices = list(
 		/obj/item/storage/fancy/cigarettes/kpack = 0,
 		/obj/item/storage/fancy/cigarettes/lucky_strikes = 0,
 		/obj/item/storage/fancy/cigarettes/lady_finger = 0,
@@ -598,8 +663,23 @@
 	desc = "A kitchen and restaurant equipment vendor."
 	product_ads = "Mm, food stuffs!;Food and food accessories.;Get your plates!;You like forks?;I like forks.;Woo, utensils.;You don't really need these..."
 	icon_state = "dinnerware"
-	products = list(/obj/item/tool/kitchen/tray = 8,/obj/item/tool/kitchen/utensil/fork = 6,/obj/item/tool/kitchen/knife = 3,/obj/item/reagent_container/food/drinks/drinkingglass = 8,/obj/item/clothing/suit/chef/classic = 2,/obj/item/reagent_container/food/condiment/saltshaker = 4,/obj/item/reagent_container/food/condiment/peppermill = 4,/obj/item/reagent_container/food/condiment/enzyme = 1,/obj/item/reagent_container/food/condiment = 8,/obj/item/tool/kitchen/utensil/spoon = 2,/obj/item/tool/kitchen/rollingpin = 2)
-	contraband = list(/obj/item/tool/kitchen/utensil/knife = 2, /obj/item/tool/kitchen/knife/butcher = 2)
+	products = list(
+		/obj/item/tool/kitchen/tray = 8,
+		/obj/item/tool/kitchen/utensil/fork = 6,
+		/obj/item/tool/kitchen/knife = 3,
+		/obj/item/reagent_container/food/drinks/drinkingglass = 8,
+		/obj/item/clothing/suit/chef/classic = 2,
+		/obj/item/reagent_container/food/condiment/saltshaker = 4,
+		/obj/item/reagent_container/food/condiment/peppermill = 4,
+		/obj/item/reagent_container/food/condiment/enzyme = 1,
+		/obj/item/reagent_container/food/condiment = 8,
+		/obj/item/tool/kitchen/utensil/spoon = 2,
+		/obj/item/tool/kitchen/rollingpin = 2,
+	)
+	contraband = list(
+		/obj/item/tool/kitchen/utensil/knife = 2,
+		/obj/item/tool/kitchen/knife/butcher = 2,
+	)
 
 /obj/structure/machinery/vending/dinnerware/prison
 	products = list(
@@ -728,7 +808,6 @@
 		/obj/item/storage/fancy/cigarettes/trading_card = 20,
 		/obj/item/storage/fancy/trading_card = 20,
 		/obj/item/toy/trading_card = 50,
-
 	)
 
 	contraband = list(/obj/item/toy/sword = 2)
@@ -760,7 +839,6 @@
 		/obj/item/storage/fancy/cigarettes/trading_card = 30,
 		/obj/item/storage/fancy/trading_card = 20,
 		/obj/item/toy/trading_card = 5,
-
 	)
 	product_type = VENDOR_PRODUCT_TYPE_RECREATIONAL
 

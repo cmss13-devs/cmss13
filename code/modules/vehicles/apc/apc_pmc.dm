@@ -23,7 +23,7 @@
 		"right" = list(-2, 0),
 		"rear left" = list(1, 2),
 		"rear center" = list(0, 2),
-		"rear right" = list(-1, 2)
+		"rear right" = list(-1, 2),
 	)
 
 	entrance_speed = 0.5 SECONDS
@@ -66,7 +66,7 @@
 		"bullet" = 0.6,
 		"explosive" = 0.7,
 		"blunt" = 0.7,
-		"abstract" = 1
+		"abstract" = 1,
 	)
 
 	move_max_momentum = 2
@@ -74,13 +74,7 @@
 	move_turn_momentum_loss_factor = 0.8
 
 	vehicle_ram_multiplier = VEHICLE_TRAMPLE_DAMAGE_APC_REDUCTION
-
-/obj/vehicle/multitile/apc_pmc/Initialize()
-	. = ..()
-
-	var/turf/gotten_turf = get_turf(src)
-	if(gotten_turf && gotten_turf.z)
-		SSminimaps.add_marker(src, gotten_turf.z, MINIMAP_FLAG_USCM, "apc", 'icons/ui_icons/map_blips_large.dmi')
+	minimap_icon_state = "apc"
 
 /obj/vehicle/multitile/apc_pmc/load_role_reserved_slots()
 	var/datum/role_reserved_slots/RRS = new

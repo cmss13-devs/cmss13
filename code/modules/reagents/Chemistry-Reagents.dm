@@ -44,6 +44,8 @@ GLOBAL_LIST_INIT(name2reagent, build_name2reagent())
 	var/durationfire = 0
 	var/rangefire = 0 // Set to -1 if you want an infinite range
 	var/flameshape = FLAMESHAPE_LINE
+	/// Fuel consumed per flame at standard pressure.
+	var/fuel_per_flame = FLAME_REAGENT_USE_AMOUNT
 	var/fire_penetrating = FALSE // Whether it can damage fire-immune xenos
 	// For both chemical fires
 	var/burn_sprite = "dynamic"
@@ -66,6 +68,8 @@ GLOBAL_LIST_INIT(name2reagent, build_name2reagent())
 	var/adj_temp = 0
 	/// When adj_temp is used, this is the cap to the temperature
 	var/target_temp = 310
+	/// string displayed when tasted, it should have no articles before hand
+	var/flavor
 
 	var/deleted = FALSE //If the reagent was deleted
 

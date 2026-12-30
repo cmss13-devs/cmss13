@@ -3,6 +3,65 @@
 	unacidable = TRUE
 	var/i_attached //Added for possible image attachments to objects. For hallucinations and the like.
 
+#define BUSY_RING_STEPS 20
+
+/obj/effect/overlay/busy_ring
+	icon = 'icons/mob/do_afters.dmi'
+	icon_state = "busy_generic"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	layer = FLY_LAYER
+	plane = ABOVE_GAME_PLANE
+
+/obj/effect/overlay/busy_ring/Initialize(mapload, image/indicator, duration, datum/maintained_by)
+	. = ..()
+	if(!indicator)
+		return INITIALIZE_HINT_QDEL
+
+	pixel_y = indicator.pixel_y
+	if(maintained_by)
+		icon = indicator.icon
+		icon_state = indicator.icon_state
+		RegisterSignal(maintained_by, COMSIG_PARENT_QDELETING, PROC_REF(end_maintenance))
+		return .
+
+	var/static/list/animated_rings = list()
+	if(!animated_rings[indicator.icon_state])
+		animated_rings[indicator.icon_state] = mutable_appearance(indicator.icon, indicator.icon_state)
+	underlays += animated_rings[indicator.icon_state]
+
+	var/static/icon/cover
+	if(!cover)
+		cover = build_progress_cover()
+	icon = cover
+	icon_state = "0"
+
+	var/step_time = duration / BUSY_RING_STEPS
+	animate(src, time = step_time * 0.5)
+	for(var/step in 1 to BUSY_RING_STEPS)
+		animate(icon_state = "[step]", time = 0)
+		animate(time = step == BUSY_RING_STEPS ? step_time * 0.5 : step_time)
+
+/obj/effect/overlay/busy_ring/proc/end_maintenance()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/obj/effect/overlay/busy_ring/proc/build_progress_cover()
+	// Fills clockwise
+	var/list/pixel_columns = list(17, 18, 19, 20, 20, 20, 20, 19, 18, 17, 16, 15, 14, 13, 13, 13, 13, 14, 15, 16)
+	var/list/pixel_rows = list(22, 22, 21, 20, 19, 18, 17, 16, 15, 15, 15, 15, 16, 17, 18, 19, 20, 21, 22, 22)
+	var/icon/frame = icon('icons/effects/effects.dmi', "nothing")
+	for(var/index in 1 to BUSY_RING_STEPS)
+		frame.DrawBox("#48485c", pixel_columns[index], pixel_rows[index])
+
+	var/icon/progress = icon()
+	progress.Insert(frame, icon_state = "0")
+	for(var/index in 1 to BUSY_RING_STEPS)
+		frame.DrawBox(null, pixel_columns[index], pixel_rows[index])
+		progress.Insert(frame, icon_state = "[index]")
+	return progress
+
+#undef BUSY_RING_STEPS
+
 /obj/effect/overlay/palmtree_r
 	name = "Palm tree"
 	icon = 'icons/turf/beach2.dmi'
@@ -177,9 +236,80 @@
 /obj/effect/overlay/temp/point/big
 	icon_state = "big_arrow"
 	effect_duration = 4 SECONDS
+	var/image/hive_outline
+	var/list/outline_viewers
 
-/obj/effect/overlay/temp/point/big/greyscale
+/obj/effect/overlay/temp/point/big/Initialize(mapload, mob/owner, atom/actual_pointed_atom)
+	. = ..()
+	if(isxeno(owner))
+		setup_hive_point(owner, actual_pointed_atom)
+
+/obj/effect/overlay/temp/point/big/proc/setup_hive_point(mob/living/carbon/xenomorph/pointer, atom/target)
+	if(!pointer.hive || !pointer.check_improved_pointing())
+		return
+
 	icon_state = "big_arrow_grey"
+	color = pointer.hive.color || "#a800a8"
+
+	if(isxeno(target))
+		hive_outline = image(target.icon, target, target.icon_state, BELOW_MOB_LAYER)
+		addtimer(CALLBACK(src, PROC_REF(sync_xeno_outline)), 0.2 SECONDS, TIMER_LOOP | TIMER_DELETE_ME)
+	else if(ishuman(target))
+		var/mob/living/carbon/human/marine = target
+		if(marine.faction != FACTION_MARINE)
+			return
+
+		hive_outline = image(loc = marine, layer = BELOW_MOB_LAYER)
+		for(var/standing_overlay in marine.overlays_standing)
+			if(standing_overlay)
+				hive_outline.overlays += standing_overlay
+		RegisterSignal(marine, COMSIG_HUMAN_OVERLAY_APPLIED, PROC_REF(add_outline_overlay))
+		RegisterSignal(marine, COMSIG_HUMAN_OVERLAY_REMOVED, PROC_REF(remove_outline_overlay))
+	else
+		return
+
+	hive_outline.appearance_flags = KEEP_APART | KEEP_TOGETHER
+	hive_outline.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	hive_outline.filters += filter(type = "outline", size = 1, color = color)
+
+	outline_viewers = list()
+	for(var/mob/living/carbon/xenomorph/viewer as anything in pointer.hive.totalXenos)
+		if(!viewer.client)
+			continue
+		viewer.client.images += hive_outline
+		outline_viewers += viewer
+		RegisterSignal(viewer, list(COMSIG_MOB_LOGOUT, COMSIG_XENO_SET_HIVE), PROC_REF(remove_hive_outline))
+
+/obj/effect/overlay/temp/point/big/proc/sync_xeno_outline()
+	var/mob/living/carbon/xenomorph/target = hive_outline.loc
+	if(QDELETED(target))
+		return
+	if(hive_outline.icon != target.icon)
+		hive_outline.icon = target.icon
+	if(hive_outline.icon_state != target.icon_state)
+		hive_outline.icon_state = target.icon_state
+
+/obj/effect/overlay/temp/point/big/proc/add_outline_overlay(mob/living/carbon/human/source, cache_index, images)
+	SIGNAL_HANDLER
+	hive_outline.overlays += images
+
+/obj/effect/overlay/temp/point/big/proc/remove_outline_overlay(mob/living/carbon/human/source, cache_index, images)
+	SIGNAL_HANDLER
+	hive_outline.overlays -= images
+
+/obj/effect/overlay/temp/point/big/proc/remove_hive_outline(mob/living/carbon/xenomorph/viewer)
+	SIGNAL_HANDLER
+	UnregisterSignal(viewer, list(COMSIG_MOB_LOGOUT, COMSIG_XENO_SET_HIVE))
+	outline_viewers -= viewer
+	if(viewer.client)
+		viewer.client.images -= hive_outline
+
+/obj/effect/overlay/temp/point/big/Destroy()
+	for(var/mob/living/carbon/xenomorph/viewer as anything in outline_viewers)
+		remove_hive_outline(viewer)
+	outline_viewers = null
+	hive_outline = null
+	return ..()
 
 /obj/effect/overlay/temp/point/big/squad
 	icon_state = "big_arrow_grey"
@@ -253,6 +383,11 @@
 	effect_duration = 600
 	var/obj/item/device/binoculars/range/designator/source_binoc
 
+/obj/effect/overlay/temp/laser_coordinate/Initialize(mapload, squad_name, mob/living/user)
+	. = ..()
+	if(user)
+		show_busy_indicator(user, BUSY_ICON_GENERIC, maintained_by = src)
+
 /obj/effect/overlay/temp/laser_coordinate/Destroy()
 	if(source_binoc)
 		source_binoc.laser_cooldown = world.time + source_binoc.cooldown_duration
@@ -276,6 +411,8 @@
 /obj/effect/overlay/temp/laser_target/New(loc, squad_name, _user, tracking_id)
 	..()
 	user = _user
+	if(user)
+		show_busy_indicator(user, BUSY_ICON_GENERIC, maintained_by = src)
 	if(squad_name)
 		name = "[squad_name] laser"
 	if(user && user.faction && GLOB.cas_groups[user.faction])
@@ -442,6 +579,41 @@
 	pixel_y = 4000
 	animate(src, pixel_y = 0, time = 0.8 SECONDS)
 	animate(icon_state = null, icon = null, time = 0.2 SECONDS)
+
+/// Falling projectile animation for Laser Battery
+/obj/effect/overlay/temp/cas_laser_impact
+	name = "cas laser impact animation"
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	effect_duration = 0.3 SECONDS
+	light_system = MOVABLE_LIGHT
+	light_range = 1.5
+	light_power = 0.5
+	light_color = LIGHT_COLOR_FIRE
+	light_on = TRUE
+
+/obj/effect/overlay/temp/cas_laser_impact/Initialize(mapload)
+	. = ..()
+	var/segment_scale = 2
+	var/turf/beam_turf = get_turf(src)
+	for(var/segment in 1 to (12 / segment_scale))
+		if(!beam_turf)
+			break
+		new /obj/effect/overlay/temp/cas_laser_beam_segment(beam_turf, segment_scale)
+		beam_turf = locate(beam_turf.x, beam_turf.y + segment_scale, beam_turf.z)
+
+/// Keeps the beam unbroken across mltiple tiles
+/obj/effect/overlay/temp/cas_laser_beam_segment
+	name = "cas laser beam"
+	icon = 'icons/effects/beam.dmi'
+	icon_state = "solar_beam"
+	effect_duration = 0.3 SECONDS
+
+/obj/effect/overlay/temp/cas_laser_beam_segment/Initialize(mapload, segment_scale = 1)
+	. = ..()
+	apply_transform(matrix().Scale(segment_scale, segment_scale))
+	pixel_y = world.icon_size * segment_scale * 0.5
+	animate(src, alpha = 255, time = 0.1 SECONDS)
+	animate(alpha = 0, time = 0.2 SECONDS)
 
 /// Falling projectile animation for cluster bombs.
 /obj/effect/overlay/temp/cas_cluster_impact

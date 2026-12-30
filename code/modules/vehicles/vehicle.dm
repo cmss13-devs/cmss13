@@ -9,9 +9,7 @@
 	blocks_emissive = EMISSIVE_BLOCK_GENERIC
 
 	// The mobs that are in each position/seat of the vehicle
-	var/list/mob/seats = list(
-		VEHICLE_DRIVER = null
-	)
+	var/list/mob/seats = list(VEHICLE_DRIVER = null)
 
 	var/on = 0
 	health = 100
@@ -61,25 +59,25 @@
 		else
 			. = step(src, direction)
 
-/obj/vehicle/attackby(obj/item/W, mob/user)
-	if(HAS_TRAIT(W, TRAIT_TOOL_SCREWDRIVER))
+/obj/vehicle/attackby(obj/item/tool, mob/user)
+	if(HAS_TRAIT(tool, TRAIT_TOOL_SCREWDRIVER))
 		if(!locked)
 			open = !open
 			update_icon()
 			to_chat(user, SPAN_NOTICE("Maintenance panel is now [open ? "opened" : "closed"]."))
-	else if(HAS_TRAIT(W, TRAIT_TOOL_CROWBAR) && cell && open)
+	else if(HAS_TRAIT(tool, TRAIT_TOOL_CROWBAR) && cell && open)
 		remove_cell(user)
 
-	else if(istype(W, /obj/item/cell) && !cell && open)
-		insert_cell(W, user)
-	else if(iswelder(W))
-		if(!HAS_TRAIT(W, TRAIT_TOOL_BLOWTORCH))
+	else if(istype(tool, /obj/item/cell) && !cell && open)
+		insert_cell(tool, user)
+	else if(iswelder(tool))
+		if(!HAS_TRAIT(tool, TRAIT_TOOL_BLOWTORCH))
 			to_chat(user, SPAN_WARNING("You need a stronger blowtorch!"))
 			return
-		var/obj/item/tool/weldingtool/WT = W
+		var/obj/item/tool/weldingtool/WT = tool
 		if(WT.remove_fuel(1, user))
 			if(health < maxhealth)
-				user.visible_message(SPAN_NOTICE("[user] starts to repair [src]."),SPAN_NOTICE("You start to repair [src]"))
+				user.visible_message(SPAN_NOTICE("[user] starts to repair [src]."),SPAN_NOTICE("You start to repair [src]."))
 				if(do_after(user, 20, INTERRUPT_ALL, BUSY_ICON_FRIENDLY))
 					if(!src || !WT.isOn())
 						return
@@ -88,14 +86,14 @@
 			else
 				to_chat(user, SPAN_NOTICE("[src] does not need repairs."))
 
-	else if(W.force)
-		switch(W.damtype)
+	else if(tool.force)
+		switch(tool.damtype)
 			if("fire")
-				health -= W.force * W.demolition_mod * fire_dam_coeff
+				health -= tool.force * tool.demolition_mod * fire_dam_coeff
 			if("brute")
-				health -= W.force * W.demolition_mod * brute_dam_coeff
+				health -= tool.force * tool.demolition_mod * brute_dam_coeff
 		playsound(loc, "smash.ogg", 25, 1)
-		user.visible_message(SPAN_DANGER("[user] hits [src] with [W]."),SPAN_DANGER("You hit [src] with [W]."))
+		user.visible_message(SPAN_DANGER("[user] hits [src] with [tool]."),SPAN_DANGER("You hit [src] with [tool]."))
 		healthcheck()
 	else
 		..()

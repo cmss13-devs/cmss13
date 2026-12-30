@@ -29,6 +29,7 @@
 		autoclimb = FALSE
 
 /obj/structure/barricade/handrail/proc/reset_autoclimb()
+	SIGNAL_HANDLER
 	autoclimb = initial(autoclimb)
 
 /obj/structure/barricade/handrail/update_icon()

@@ -45,7 +45,7 @@
 
 /datum/tutorial/xenomorph/abomination/proc/predalien_roar_tutorial_1()
 	hide_action(xeno, /datum/action/xeno_action/onclick/feralrush)
-	xeno.cannot_slash = TRUE
+	ADD_TRAIT(xeno, TRAIT_XENO_CANNOT_SLASH, TRAIT_SOURCE_TUTORIAL)
 	message_to_player("Your next ability is <b>Roar</b>, a versatile ability that disables any motion detectors or cloaks in a medium radius around you.")
 	message_to_player("Additionally, it gives a slash and speed bonus to any friendly xenomorphs in range.")
 	addtimer(CALLBACK(src, PROC_REF(predalien_roar_tutorial_2)), 8 SECONDS)
@@ -80,7 +80,7 @@
 /datum/tutorial/xenomorph/abomination/proc/smash_tutorial_2()
 	hide_action(xeno, /datum/action/xeno_action/onclick/predalien_roar)
 	message_to_player("Good. <b>Roar</b> will be one of your primary tools for defending against Predators. Your next ability is <b>Feral Smash</b>.")
-	xeno.cannot_slash = FALSE
+	ADD_TRAIT(xeno, TRAIT_XENO_CANNOT_SLASH, TRAIT_SOURCE_TUTORIAL)
 
 	TUTORIAL_ATOM_FROM_TRACKING(/mob/living/carbon/human, pred)
 	remove_from_tracking_atoms(pred)

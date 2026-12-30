@@ -20,7 +20,7 @@
 /obj/structure/machinery/chem_extractor/attackby(obj/item/tool, mob/user)
 	. = ..()
 	if(istype(tool, /obj/item/tool/wrench))
-		user.visible_message(SPAN_NOTICE("[user] starts undeploying [src]"), SPAN_NOTICE("You start undeploying [src]"))
+		user.visible_message(SPAN_NOTICE("[user] starts undeploying [src]."), SPAN_NOTICE("You start undeploying [src]."))
 		if(!do_after(user, 1.5 SECONDS, show_busy_icon = TRUE, target = src))
 			return
 		new /obj/item/chem_extractor(get_turf(src))
@@ -94,12 +94,12 @@
 
 /obj/item/chem_extractor/proc/deploy_extractor(mob/user, turf/position)
 	if(is_blocked(position))
-		to_chat(user, SPAN_WARNING("This spot is already occupied. Find a clear place to deploy this"))
+		to_chat(user, SPAN_WARNING("This spot is already occupied. Find a clear place to deploy this."))
 		return
 	if(!do_after(user, 3 SECONDS, show_busy_icon = TRUE))
 		return
 	if(is_blocked(position))
-		to_chat(user, SPAN_WARNING("This spot is already occupied. Find a clear place to deploy this"))
+		to_chat(user, SPAN_WARNING("This spot is already occupied. Find a clear place to deploy this."))
 		return
 	user.visible_message(SPAN_NOTICE("[user] deploys [src]."), SPAN_NOTICE("You deploy [src]."));
 	var/obj/structure/machinery/chem_extractor/extractor = new(position)

@@ -283,7 +283,7 @@
 
 	if(interactee && isatom(interactee))
 		interactee.check_eye(src)
-	else if(client && !client.adminobs)
+	else if(client && !client.adminobs && !observed_xeno) //observed_xeno will be checked with handle_overwatch
 		reset_view(null)
 
 	if(!hud_used)
@@ -354,7 +354,7 @@ Make sure their actual health updates immediately.*/
 		if(env_temperature > (T0C + 66))
 			apply_damage((env_temperature - (T0C + 66)) / 5, BURN) //Might be too high, check in testing.
 			if(prob(20))
-				to_chat(src, SPAN_WARNING("You feel a searing heat!"))
+				to_chat(src, SPAN_WARNING("We feel a searing heat!"))
 
 	if(caste)
 		if(caste.innate_healing || check_weeds_for_healing())
@@ -565,7 +565,7 @@ Make sure their actual health updates immediately.*/
 	. = ..()
 	// Temporarily force triggering HUD updates so they apply immediately rather than on Life tick.
 	// Remove this once effects have been ported to trait signals (blinded, dazed, etc)
-	if(stat != .)
+	if(stat != . && !isnull(.))
 		handle_regular_hud_updates()
 
 /mob/living/carbon/xenomorph/proc/handle_luminosity()

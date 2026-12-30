@@ -913,13 +913,9 @@
 /turf/open/floor/almayer/plate,
 /area/forward_base/squads/alpha_bravo_shared)
 "cF" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	id = "bigred-fb-hangar";
-	name = "LZ1: Communications Landing Zone";
-	width = 17;
-	height = 24;
-	dwidth = 8;
-	dheight = 12
+	name = "LZ1: Forward Base Landing Pad"
 	},
 /turf/open/floor/plating,
 /area/forward_base/underdeck/hangar)
@@ -2566,7 +2562,7 @@
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/living/briefing)
 "hA" = (
-/obj/structure/largecrate/random/case/small,
+/obj/structure/machinery/vending/gum,
 /turf/open/floor/plating/plating_catwalk,
 /area/forward_base/hallways/lower/port_midship_hallway)
 "hB" = (
@@ -2831,6 +2827,7 @@
 /area/forward_base/living/briefing)
 "ie" = (
 /obj/structure/surface/table/reinforced/prison,
+/obj/item/reagent_container/food/condiment/hotsauce/franks,
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/briefing)
 "if" = (
@@ -3964,6 +3961,9 @@
 /obj/item/reagent_container/food/condiment/peppermill{
 	pixel_y = 12;
 	pixel_x = -1
+	},
+/obj/item/reagent_container/food/condiment/hotsauce/franks/macho{
+	pixel_x = 7
 	},
 /turf/open/floor/almayer/plate,
 /area/forward_base/living/briefing)
@@ -68249,8 +68249,8 @@ Ih
 Ih
 Ih
 Ih
-cF
 Ih
+cF
 Ih
 Ih
 Ih

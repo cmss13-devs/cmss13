@@ -71,6 +71,7 @@
 #define MODE_FACTION_CLASH (1<<14)// Disables scopes, sniper sentries, OBs, shooting corpses, dragging enemy corpses, stripping enemy corpses, increase armor bullet/bomb/internal damage protection
 #define MODE_COLONY_JOE (1<<15) // Enables joes spawning on the colony
 #define MODE_SURVIVE (1<<16)
+#define MODE_SUNSET (1<<17) // Has a sunset on the ground Z at the start of the round
 
 #define ROUNDSTATUS_FOG_DOWN 1
 #define ROUNDSTATUS_PODDOORS_OPEN 2

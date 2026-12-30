@@ -281,7 +281,7 @@
 /datum/hivebuff/proc/_check_danger()
 	return get_groundside_marine_weight_ratio() >= XENO_BOON_REQUIRED_DANGER
 
-/// Gets the ratio of role weight of marines groundside / total
+/// Gets the ratio of role weight of marines groundside / total (0 if none at all)
 /proc/get_groundside_marine_weight_ratio()
 	var/groundside_weight = 0
 	var/total_marine_weight = 0
@@ -300,6 +300,9 @@
 		if(is_ground_level(turf?.z))
 			groundside_weight += job.role_weight
 		total_marine_weight += job.role_weight
+
+	if(total_marine_weight <= 0)
+		return 0 // No marines at all - what a sad day
 
 	return groundside_weight / total_marine_weight
 
@@ -435,7 +438,7 @@
 	..()
 	var/channel = get_free_channel()
 	for(var/client/player as anything in GLOB.clients)
-		playsound_client(player, 'sound/voice/predalien_roar.ogg', vol = 75, channel = channel)
+		playsound_client(player, 'sound/voice/xenos_roaring.ogg', vol = 80, channel = channel)
 	marine_announcement("Mar-- KRRSH --this is Cam-- ... What the fuck am I picking up on my signals console? Massive spike from your pos-- KZZZT --all frequencies at once! Base, do you co-- ... What the fuck is down th--", "BRIGADIER GENERAL CAMERON - CHINOOK 91 GSO STATION", 'sound/AI/commandreport.ogg')
 
 /datum/hivebuff/extra_larva
@@ -544,29 +547,8 @@
 
 /datum/hivebuff/game_ender_caste/on_engage(obj/effect/alien/resin/special/pylon/purchased_pylon)
 	var/turf/spawn_turf
-	for(var/turf/potential_turf in orange(5, hive.hive_location))
-		var/failed = FALSE
-		for(var/x_offset in -1 to 1)
-			for(var/y_offset in -1 to 1)
-				var/turf/turf_to_check = locate(potential_turf.x + x_offset, potential_turf.y + y_offset, potential_turf.z)
-				if(turf_to_check.density)
-					failed = TRUE
-					break
-				if(!turf_to_check.is_weedable)
-					failed = TRUE
-					break
-				var/area/target_area = get_area(turf_to_check)
-				if(target_area.flags_area & AREA_NOBURROW)
-					failed = TRUE
-					break
-				for(var/obj/structure/struct in turf_to_check)
-					if(struct.density)
-						failed = TRUE
-						break
-				for(var/obj/effect/alien/resin/special in turf_to_check)
-					failed = TRUE
-					break
-		if(!failed)
+	for(var/turf/potential_turf as anything in ORANGE_TURFS(5, hive.hive_location))
+		if(check_placement(potential_turf))
 			spawn_turf = potential_turf
 			break
 
@@ -580,6 +562,26 @@
 
 	new /obj/effect/alien/resin/king_cocoon(spawn_turf, hive.hivenumber)
 
+	return TRUE
+
+/datum/hivebuff/game_ender_caste/proc/check_placement(turf/potential_turf)
+	for(var/x_offset in -1 to 1)
+		for(var/y_offset in -1 to 1)
+			var/turf/turf_to_check = locate(potential_turf.x + x_offset, potential_turf.y + y_offset, potential_turf.z)
+			if(!turf_to_check)
+				return FALSE
+			if(turf_to_check.density)
+				return FALSE
+			if(!turf_to_check.is_weedable)
+				return FALSE
+			var/area/target_area = get_area(turf_to_check)
+			if(target_area.flags_area & AREA_NOBURROW)
+				return FALSE
+			for(var/obj/structure/struct in turf_to_check)
+				if(struct.density)
+					return FALSE
+			for(var/obj/effect/alien/resin/special in turf_to_check)
+				return FALSE
 	return TRUE
 
 /datum/hivebuff/fire

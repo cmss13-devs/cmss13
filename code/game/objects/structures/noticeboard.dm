@@ -33,7 +33,7 @@
 				return
 			notices++
 			update_overlays()
-			to_chat(user, SPAN_NOTICE("You pin the [attachable] to the noticeboard."))
+			to_chat(user, SPAN_NOTICE("You pin \the [attachable] to the noticeboard."))
 		else
 			to_chat(user, SPAN_WARNING("The notice board is full!"))
 	else if(istype(attachable, /obj/item/tool/pen))
@@ -63,7 +63,7 @@
 	for(var/obj/item/content in contents)
 		var/list/content_data = list(
 			name = content.name,
-			ref = REF(content)
+			ref = REF(content),
 		)
 		data["items"] += list(content_data)
 	return data

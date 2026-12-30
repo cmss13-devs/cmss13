@@ -16,12 +16,13 @@
 
 	if(!istype(old_loc, /turf/open/space))
 		var/turf/projected = get_ranged_target_turf(crosser, dir, 10)
-
 		INVOKE_ASYNC(crosser, TYPE_PROC_REF(/atom/movable, throw_atom), projected, 50, SPEED_FAST, null, TRUE)
-
-		addtimer(CALLBACK(src, PROC_REF(handle_crosser), crosser), 0.5 SECONDS)
+		handle_crosser(crosser)
 
 /turf/open/space/transit/proc/handle_crosser(atom/movable/crosser)
+	addtimer(CALLBACK(src, PROC_REF(cleanup_crosser), crosser), 0.5 SECONDS)
+
+/turf/open/space/transit/proc/cleanup_crosser(atom/movable/crosser)
 	if(QDELETED(crosser))
 		return
 	if(crosser.can_paradrop()) //let's not delete people who aren't meant to be deleted... This shouldn't happen normally, but if it does, congratulations, you gamed the system
@@ -73,9 +74,9 @@
 		else //if we somehow did not. Drop them right on the signal then, there is nothing we can do
 			deploy_turf = location
 		if(crosser.can_paradrop())
-			INVOKE_ASYNC(crosser, TYPE_PROC_REF(/atom/movable, handle_paradrop), deploy_turf, dropship.name)
+			addtimer(CALLBACK(crosser, TYPE_PROC_REF(/atom/movable, handle_paradrop), deploy_turf, dropship.name), 0.5 SECONDS)
 			return
-		INVOKE_ASYNC(crosser, TYPE_PROC_REF(/atom/movable, handle_airdrop), deploy_turf, dropship.name)
+		addtimer(CALLBACK(crosser, TYPE_PROC_REF(/atom/movable, handle_airdrop), deploy_turf, dropship.name), 0.5 SECONDS)
 		return
 
 	//find a random spot to drop them
@@ -100,16 +101,16 @@
 
 		// we found a good turf, lets drop em
 		if(crosser.can_paradrop())
-			INVOKE_ASYNC(crosser, TYPE_PROC_REF(/atom/movable, handle_paradrop), possible_turf, dropship.name)
+			addtimer(CALLBACK(crosser, TYPE_PROC_REF(/atom/movable, handle_paradrop), possible_turf, dropship.name), 0.5 SECONDS)
 			return
-		INVOKE_ASYNC(crosser, TYPE_PROC_REF(/atom/movable, handle_airdrop), possible_turf, dropship.name)
+		addtimer(CALLBACK(crosser, TYPE_PROC_REF(/atom/movable, handle_airdrop), possible_turf, dropship.name), 0.5 SECONDS)
 		return
 
 	//we didn't find a turf to drop them... This shouldn't happen usually
 	if(crosser.can_paradrop()) //don't delete them if they were supposed to paradrop
 		to_chat(crosser, SPAN_BOLDWARNING("Your harness got stuck and you got thrown back in the dropship."))
 		var/turf/projected = get_ranged_target_turf(crosser, turn(dir, 180), 15)
-		INVOKE_ASYNC(crosser, TYPE_PROC_REF(/atom/movable, throw_atom), projected, 50, SPEED_FAST, null, TRUE)
+		addtimer(CALLBACK(crosser, TYPE_PROC_REF(/atom/movable, throw_atom), projected, 50, SPEED_FAST, null, TRUE), 0.5 SECONDS)
 		return
 	return ..() // they couldn't be dropped, just delete them
 
@@ -137,6 +138,7 @@
 	return 4
 
 /atom/movable/proc/handle_paradrop(turf/target, dropship_name)
+	REMOVE_TRAIT(src, TRAIT_LAUNCHED, LAUNCHED_TRAIT)
 	clear_active_explosives()
 	ADD_TRAIT(src, TRAIT_IMMOBILIZED, TRAIT_SOURCE_DROPSHIP_INTERACTION)
 	ADD_TRAIT(src, TRAIT_UNDENSE, TRAIT_SOURCE_DROPSHIP_INTERACTION)
@@ -157,7 +159,8 @@
 	pixel_z = 360
 	forceMove(target)
 	playsound(src, 'sound/items/fulton.ogg', 30, 1)
-	animate(src, time = 3.5 SECONDS, pixel_z = 0, flags = ANIMATION_PARALLEL)
+	animate(src, pixel_z = 360, time = 0, flags = ANIMATION_END_NOW)
+	animate(pixel_z = 0, time = 3.5 SECONDS)
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/turf, ceiling_debris)), 2 SECONDS)
 	addtimer(CALLBACK(src, PROC_REF(clear_parachute), cables, chute), 3.5 SECONDS)
 
@@ -191,11 +194,13 @@
 		explosive.deconstruct(FALSE)
 
 /atom/movable/proc/handle_airdrop(turf/target, dropship_name)
+	REMOVE_TRAIT(src, TRAIT_LAUNCHED, LAUNCHED_TRAIT)
 	clear_active_explosives()
 	ADD_TRAIT(src, TRAIT_IMMOBILIZED, TRAIT_SOURCE_DROPSHIP_INTERACTION)
 	pixel_z = 360
 	forceMove(target)
-	animate(src, time = 6, pixel_z = 0, flags = ANIMATION_PARALLEL)
+	animate(src, pixel_z = 360, time = 0, flags = ANIMATION_END_NOW)
+	animate(pixel_z = 0, time = 0.6 SECONDS)
 	INVOKE_ASYNC(target, TYPE_PROC_REF(/turf, ceiling_debris))
 	REMOVE_TRAIT(src, TRAIT_IMMOBILIZED, TRAIT_SOURCE_DROPSHIP_INTERACTION)
 

@@ -228,24 +228,24 @@
 	qdel(src)
 	return
 
-/obj/item/reagent_container/food/snacks/attack_animal(mob/M)
-	if(isanimal(M))
-		if(iscorgi(M))
+/obj/item/reagent_container/food/snacks/attack_animal(mob/living_thing)
+	if(isanimal(living_thing))
+		if(iscorgi(living_thing))
 			if(bitecount == 0 || prob(50))
-				M.emote("nibbles away at [src]")
+				living_thing.emote("nibbles away at [src]")
 			bitecount++
 			if(bitecount >= 5)
-				var/sattisfaction_text = pick("burps from enjoyment", "yaps for more", "woofs twice", "looks at the area where [src] was")
-				if(sattisfaction_text)
-					M.emote("[sattisfaction_text].")
+				var/satisfaction_text = pick("burps from enjoyment", "yaps for more", "woofs twice", "looks at the area where [src] was", "sniffs around for more of [src]")
+				if(satisfaction_text)
+					living_thing.emote("[satisfaction_text].")
 				qdel(src)
-		if(ismouse(M))
-			var/mob/living/simple_animal/small/mouse/N = M
-			to_chat(N, text(SPAN_NOTICE("You nibble away at [src].")))
+		if(ismouse(living_thing))
+			var/mob/living/simple_animal/small/mouse/maus = living_thing
+			to_chat(maus, text(SPAN_NOTICE("You nibble away at [src].")))
 			if(prob(50))
-				N.visible_message("[N] nibbles away at [src].", "")
-			//N.emote("nibbles away at the [src]")
-			N.health = min(N.health + 1, N.maxHealth)
+				maus.visible_message("[maus] nibbles away at [src].", "")
+			//maus.emote("nibbles away at [src].")
+			maus.health = min(maus.health + 1, maus.maxHealth)
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -2858,7 +2858,7 @@
 	icon = 'icons/obj/items/food/pizza.dmi'
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/items/food_lefthand.dmi',
-		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/food_righthand.dmi'
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/items/food_righthand.dmi',
 	)
 	icon_state = "pizzabox1"
 
@@ -3103,23 +3103,23 @@
 		qdel(src)
 
 // Egg + flour = dough
-/obj/item/reagent_container/food/snacks/egg/attackby(obj/item/W, mob/living/user, list/mods)
-	if(istype(W, /obj/item/reagent_container/food/snacks/flour))
+/obj/item/reagent_container/food/snacks/egg/attackby(obj/item/object_in_question, mob/living/user, list/mods)
+	if(istype(object_in_question, /obj/item/reagent_container/food/snacks/flour))
 		new /obj/item/reagent_container/food/snacks/dough(get_turf(src))
 		to_chat(user, "You make some dough.")
-		qdel(W)
+		qdel(object_in_question)
 		qdel(src)
 		return TRUE
 
-	if(istype(W, /obj/item/toy/crayon))
-		var/obj/item/toy/crayon/C = W
-		var/clr = C.colorName
+	if(istype(object_in_question, /obj/item/toy/crayon))
+		var/obj/item/toy/crayon/snack = object_in_question
+		var/clr = snack.colorName
 
 		if(!(clr in list("blue","green","mime","orange","purple","rainbow","red","yellow")))
 			to_chat(usr, SPAN_NOTICE("The egg refuses to take on this color!"))
 			return
 
-		to_chat(usr, SPAN_NOTICE("You color [src] [clr]"))
+		to_chat(usr, SPAN_NOTICE("You color [src] [clr]."))
 		icon_state = "egg-[clr]"
 		egg_color = clr
 		return TRUE

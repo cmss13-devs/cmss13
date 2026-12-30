@@ -8,7 +8,7 @@
 	item_icons = list(
 		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/equipment/tanks_lefthand.dmi',
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/equipment/tanks_righthand.dmi',
-		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/misc.dmi'
+		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/misc.dmi',
 	)
 	flags_atom = FPRINT|CONDUCT
 	flags_equip_slot = SLOT_BACK
@@ -53,16 +53,16 @@
 		. += SPAN_NOTICE("\The [icon2html(src, user)][src] feels [descriptive].")
 
 
-/obj/item/tank/attackby(obj/item/W as obj, mob/user as mob)
+/obj/item/tank/attackby(obj/item/attacking_thing as obj, mob/user as mob)
 	..()
 
-	if((istype(W, /obj/item/device/analyzer)) && get_dist(user, src) <= 1)
-		for(var/mob/O in viewers(user, null))
-			to_chat(O, SPAN_DANGER("[user] has used [W] on [icon2html(src, O)] [src]"))
+	if((istype(attacking_thing, /obj/item/device/analyzer)) && get_dist(user, src) <= 1)
+		for(var/mob/object_in_question in viewers(user, null))
+			to_chat(object_in_question, SPAN_DANGER("[user] has used [attacking_thing] on [icon2html(src, object_in_question)] [src]."))
 
 		manipulated_by = user.real_name //This person is aware of the contents of the tank.
 
-		to_chat(user, SPAN_NOTICE("Results of analysis of [icon2html(src, user)]"))
+		to_chat(user, SPAN_NOTICE("Results of analysis of [icon2html(src, user)]:"))
 		if(pressure>0)
 			to_chat(user, SPAN_NOTICE("Pressure: [round(pressure,0.1)] kPa."))
 			to_chat(user, SPAN_NOTICE("[gas_type]: 100%"))

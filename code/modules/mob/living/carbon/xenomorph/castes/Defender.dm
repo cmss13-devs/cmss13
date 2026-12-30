@@ -115,6 +115,29 @@
 /datum/behavior_delegate/defender_base
 	name = "Base Defender Behavior Delegate"
 
+	// Used by append_to_start()
+	var/front_armor = 0
+	var/armor_buff = 0
+	var/speed_debuff = 0
+	var/fortify_armor = 0
+
+/datum/behavior_delegate/defender_base/append_to_stat()
+	ats_defender()
+	. = list()
+	. += "Walking Speed: -[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_CREST) ? (speed_debuff * 100) : 0]%"
+	. += "Armor Increase: +[(HAS_TRAIT(bound_xeno, TRAIT_ABILITY_CREST) ? armor_buff : 0) + (HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? fortify_armor : 0)]"
+	. += "Front Armor: +[HAS_TRAIT(bound_xeno, TRAIT_ABILITY_FORTIFY) ? front_armor : 0]"
+	. += "Explosion Stun: [bound_xeno.small_explosives_stun ? "Yes" : "No"]"
+
+/datum/behavior_delegate/defender_base/proc/ats_defender()
+	var/datum/action/xeno_action/activable/fortify/ability_action = get_action(bound_xeno, /datum/action/xeno_action/activable/fortify)
+	front_armor = ability_action.frontal_armor
+	fortify_armor = ability_action.armor_buff
+
+	var/datum/action/xeno_action/onclick/toggle_crest/crest_action = get_action(bound_xeno, /datum/action/xeno_action/onclick/toggle_crest)
+	armor_buff = crest_action.armor_buff
+	speed_debuff = crest_action.speed_debuff
+
 /datum/behavior_delegate/defender_base/on_update_icons()
 	if(bound_xeno.stat == DEAD)
 		return
@@ -161,6 +184,7 @@
 	xeno.mob_size = MOB_SIZE_BIG //knockback immune
 	if(xeno.selected_ability != src)
 		button.icon_state = "template_active"
+	display_buffed = TRUE
 	xeno.update_icons()
 	apply_cooldown()
 
@@ -175,6 +199,7 @@
 	xeno.mob_size = MOB_SIZE_XENO //no longer knockback immune
 	if(xeno.selected_ability != src)
 		button.icon_state = "template_xeno"
+	display_buffed = FALSE
 	xeno.update_icons()
 	apply_cooldown()
 
@@ -363,14 +388,14 @@
 
 /datum/action/xeno_action/activable/fortify/proc/apply_modifiers(mob/living/carbon/xenomorph/xeno, fortify_state = FALSE)
 	if(fortify_state)
-		xeno.armor_deflection_buff += 30
-		xeno.armor_explosive_buff += 60
+		xeno.armor_deflection_buff += armor_buff
+		xeno.armor_explosive_buff += explosion_res
 		ADD_TRAIT(xeno, TRAIT_IMMOBILIZED, TRAIT_SOURCE_ABILITY("Fortify"))
 		xeno.anchored = TRUE
 		xeno.small_explosives_stun = FALSE
 	else
-		xeno.armor_deflection_buff -= 30
-		xeno.armor_explosive_buff -= 60
+		xeno.armor_deflection_buff -= armor_buff
+		xeno.armor_explosive_buff -= explosion_res
 		xeno.small_explosives_stun = TRUE
 
 /datum/action/xeno_action/activable/fortify/proc/check_directional_projectile_armor(mob/living/carbon/xenomorph/defendy, list/damagedata)

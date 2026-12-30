@@ -568,17 +568,17 @@ GLOBAL_LIST_INIT(cm_vending_equipment_badblood, list(
 	if(mob_client.can_use_pred_legacies() && mob_client.prefs.predator_use_legacy != "None")
 		switch(mob_client.prefs.predator_use_legacy)
 			if("Dragon")
-				icon_state = "halfarmor_legacy_dragon"
-				LAZYSET(item_state_slots, WEAR_FACE, "halfarmor_legacy_dragon")
+				icon_state = "pred_mask_legacy_dragon"
+				LAZYSET(item_state_slots, WEAR_FACE, "pred_mask_legacy_dragon")
 			if("Swamp")
-				icon_state = "halfarmor_legacy_swamp"
-				LAZYSET(item_state_slots, WEAR_FACE, "halfarmor_legacy_swamp")
+				icon_state = "pred_mask_legacy_swamp"
+				LAZYSET(item_state_slots, WEAR_FACE, "pred_mask_legacy_swamp")
 			if("Enforcer")
-				icon_state = "halfarmor_legacy_enforcer"
-				LAZYSET(item_state_slots, WEAR_FACE, "halfarmor_legacy_enforcer")
+				icon_state = "pred_mask_legacy_enforcer"
+				LAZYSET(item_state_slots, WEAR_FACE, "pred_mask_legacy_enforcer")
 			if("Collector")
-				icon_state = "halfarmor_legacy_collector"
-				LAZYSET(item_state_slots, WEAR_FACE, "halfarmor_legacy_collector")
+				icon_state = "pred_mask_legacy_collector"
+				LAZYSET(item_state_slots, WEAR_FACE, "pred_mask_legacy_collector")
 		user.update_inv_wear_mask()
 		return
 
@@ -586,7 +586,7 @@ GLOBAL_LIST_INIT(cm_vending_equipment_badblood, list(
 		switch(mob_client.prefs.predator_use_unique)
 			if("Anubys")
 				item_icons = list(
-					WEAR_FACE = 'icons/mob/humans/onmob/hunter/pred_gear64.dmi' // fat fuckass mask
+					WEAR_FACE = 'icons/mob/humans/onmob/hunter/pred_gear64.dmi', // fat fuckass mask
 				)
 				icon_state = "pred_mask_elite_anubys"
 				LAZYSET(item_state_slots, WEAR_FACE, "pred_mask_elite_anubys")
@@ -598,7 +598,7 @@ GLOBAL_LIST_INIT(cm_vending_equipment_badblood, list(
 				LAZYSET(item_state_slots, WEAR_FACE, "pred_mask_elite_plated")
 			if("Ronin")
 				item_icons = list(
-					WEAR_FACE = 'icons/mob/humans/onmob/hunter/pred_gear64.dmi'
+					WEAR_FACE = 'icons/mob/humans/onmob/hunter/pred_gear64.dmi',
 				)
 				icon_state = "pred_mask_elite_ronin"
 				LAZYSET(item_state_slots, WEAR_FACE, "pred_mask_elite_ronin")

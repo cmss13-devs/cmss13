@@ -19,8 +19,9 @@
 	required_players = 1 //Need at least one player, but really we need 2.
 	monkey_amount = 5
 	corpses_to_spawn = 0
-	flags_round_type = MODE_INFESTATION|MODE_FOG_ACTIVATED|MODE_NEW_SPAWN
+	flags_round_type = MODE_INFESTATION|MODE_FOG_ACTIVATED|MODE_NEW_SPAWN|MODE_SUNSET
 	static_comms_amount = 2
+	refund_early_xeno_death = TRUE
 	var/round_status_flags
 	var/next_stat_check = 0
 	var/list/running_round_stats = list()
@@ -192,7 +193,7 @@
 
 	// Assumption: Shuttle origin is its center
 	// Assumption: dwidth is atleast 2 and dheight is atleast 4 otherwise there will be overlap
-	var/list/options = list()
+	var/list/turf/options = list()
 	var/list/structures_to_break = list(/obj/structure/barricade, /obj/structure/surface/table, /obj/structure/bed)
 	var/bottom = marine_dropship.y - marine_dropship.dheight - 2
 	var/top = marine_dropship.y + marine_dropship.dheight + 2
@@ -206,8 +207,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_BOTTOM_LEFT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_BOTTOM_LEFT]
 	else
-		options += get_valid_sentry_turfs(left, bottom, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(left, bottom + 2, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(left, bottom, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(left, bottom + 2, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 	// Bottom right
@@ -215,8 +216,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_BOTTOM_RIGHT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_BOTTOM_RIGHT]
 	else
-		options += get_valid_sentry_turfs(right-4, bottom, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(right-1, bottom + 2, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(right-4, bottom, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(right-1, bottom + 2, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 	// Top left
@@ -224,8 +225,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_TOP_LEFT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_TOP_LEFT]
 	else
-		options += get_valid_sentry_turfs(left, top-1, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(left, top-7, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(left, top-1, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(left, top-7, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 	// Top right
@@ -233,8 +234,8 @@
 	if(GLOB.sentry_spawns[dropship_type]?[SENTRY_TOP_RIGHT])
 		options += GLOB.sentry_spawns[dropship_type][SENTRY_TOP_RIGHT]
 	else
-		options += get_valid_sentry_turfs(right-4, top-1, z, width=5, height=2, structures_to_ignore=structures_to_break)
-		options += get_valid_sentry_turfs(right-1, top-7, z, width=2, height=6, structures_to_ignore=structures_to_break)
+		options += get_valid_sentry_turfs(right-4, top-1, z, width = 5, height = 2, structures_to_ignore = structures_to_break)
+		options += get_valid_sentry_turfs(right-1, top-7, z, width = 2, height = 6, structures_to_ignore = structures_to_break)
 	spawn_lz_sentry(pick(options), structures_to_break)
 
 ///Returns a list of non-dense turfs using the given block arguments ignoring the provided structure types
@@ -542,8 +543,9 @@
 		if(MAP_LV_624)
 			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(marine_announcement), "Attention: Initial scan over the Area of Operations indicates a localized atmospheric anomaly: a dense fog forming over in and around the river bed.\nInitial assessment algorithm predicts dissipation in T-20 minutes.", "ARES V3.2", 'sound/AI/commandreport.ogg'), 5 MINUTES) // 5 minute lobby + 5 minutes into the game means the fog drops 20 minutes from now.
 		if(MAP_LV1021_FALCONS_FURY)
-			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(marine_announcement), "Falcons, this is Snake Eaters, FORECON, we have completed our recon of the site. We have identified two viable LZs.\n\nLZ1 is north-west of the camp. The LZ is fairly open with a river to the east which you'll have to cross. We've eliminated all CLF active near this LZ for you.\n\nLZ2 is located to the south. It is on the same side of the river as the camp and is better protected. However, it is exposed to infiltration from the west and east.\n\nCaution, we've also noticed traps in the undergrowth.\n\nGood luck Falling Falcons. Pay them back for Tychon.", "Snake Eaters Platoon Commander", 'sound/AI/commandreport.ogg'), 3 MINUTES)
-			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(clf_announcement), "Fighters, this is the camp coordinator, arm up! Alien bugs are pouring out of the jungle and just killed the team I sent to the east and I’ve lost contact with our fighters west of the river. Drop whatever you are doing and secure whatever weapons and supplies you can find. We are under siege! Prepare to defend the camp at all costs!", "CLF Camp Coordinator", 'sound/AI/commandreport.ogg'), 5 SECONDS)
+			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(marine_announcement), "Falcons, this is Snake Eaters, FORECON. We've pulled back from the camp. We found two viable LZs.\n\nLZ1 is north-west of the camp. The LZ is fairly open with a river to the east which you'll have to cross. We've eliminated all CLF active near this LZ for you.\n\nLZ2 is located to the south. It is on the same side of the river as the camp and is better protected. However, it is exposed to infiltration from the west and east.\n\nCaution, we've also noticed traps in the undergrowth.\n\nGood luck Falling Falcons. Pay them back for Tychon.", "Snake Eaters Platoon Commander (Recorded)", 'sound/AI/commandreport.ogg'), 3 MINUTES)
+			if(SSnightmare.get_scenario_is_hostile_survivor())
+				addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(clf_announcement), "Fighters, this is the camp coordinator, arm up! Alien bugs are pouring out of the jungle and just killed the team I sent to the east and I’ve lost contact with our fighters west of the river. Drop whatever you are doing and secure whatever weapons and supplies you can find. We are under siege! Prepare to defend the camp at all costs!", "CLF Camp Coordinator", 'sound/AI/commandreport.ogg'), 5 SECONDS)
 		if(MAP_NORTHPOINT_HOSPITAL)
 			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(survivor_announcement), "To anyone who can hear this. A rescue team is being prepared to deploy to the quarantine area of Northpoint Hospital. All civilians are instructed to barricade themselves in place and await rescue.", "Public Broadcast", 'sound/AI/commandreport.ogg'), 10 SECONDS)
 			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(xeno_announcement), "My children. Our situation on this world is dire. The hosts of this world have diminished our hive and contained us behind these concrete walls. However, through your earlier efforts, we have exhausted these hosts. Take this time to rebuild your strength. No mere wall of concrete will contain us for long.", "everything", QUEEN_MOTHER_ANNOUNCE), 10 SECONDS)
@@ -709,6 +711,7 @@
 
 	if(SShijack?.sd_detonated)
 		round_finished = MODE_INFESTATION_DRAW_DEATH // Self destruction.
+		GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SELF_DESTRUCTION)
 		return
 	if(SShijack.withdrawal_end_time)
 		return
@@ -729,6 +732,7 @@
 		else
 			SSticker.roundend_check_paused = TRUE
 			round_finished = MODE_INFESTATION_M_MAJOR //Humans destroyed the xenomorphs.
+			GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNRISE) //the new sun
 			ares_conclude()
 			end_of_round_ert()
 
@@ -794,6 +798,7 @@
 	else
 		round_finished = MODE_INFESTATION_M_MINOR
 	log_game("Distress Signal Hive collapse!")
+	GLOB.sun_status.start_sun_behavior(behavior = SPECIAL_LIGHTING_SUNRISE)
 
 /**
  * Checks if the round is over
@@ -936,7 +941,7 @@
 	var/list/counted_humans = list(
 		"Squad Marines" = list(),
 		"Auxiliary Marines" = list(),
-		"Non-Standard Humans" = list()
+		"Non-Standard Humans" = list(),
 	)
 
 	//organize our jobs in a readable and standard way

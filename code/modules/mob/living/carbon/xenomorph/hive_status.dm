@@ -268,7 +268,8 @@
 
 /datum/hive_status/proc/evo_screech(include_interiors = FALSE)
 	for(var/mob/current_mob as anything in GLOB.mob_list)
-		if(!is_ground_level(include_interiors ? SSinterior.get_exterior_turf(current_mob)?.z : current_mob.z))
+		var/atom/location = include_interiors ? SSinterior.get_exterior_turf(current_mob) : current_mob
+		if(!is_ground_level(location?.z))
 			continue
 
 		if(!current_mob.client)

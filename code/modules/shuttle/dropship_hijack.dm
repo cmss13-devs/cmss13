@@ -25,7 +25,10 @@
 	outer_target.x = centre_x
 	outer_target.y = ALMAYER_DECK_BOUNDARY
 	var/serica = istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault)
-	var/impact_z = serica && shuttle?.multiz_ship ? SSmapping.get_turf_above(get_turf(crash_site)).z : crash_site.z
+	var/impact_z = crash_site.z
+	if(serica && shuttle?.multiz_ship)
+		var/turf/upper_deck = SSmapping.get_turf_above(get_turf(crash_site))
+		impact_z = upper_deck.z
 	outer_target.z = impact_z
 	if(serica)
 		outer_target.x = crash_site.x
@@ -135,8 +138,7 @@
 
 	// if the AA site matches target site
 	if(target_ship_section == GLOB.almayer_aa_cannon.protecting_section)
-		var/list/remaining_crash_sites = hijack_sections().Copy()
-		remaining_crash_sites -= target_ship_section
+		var/list/remaining_crash_sites = hijack_sections() - target_ship_section
 		var/new_target_ship_section = pick(remaining_crash_sites)
 		var/turf/target = get_crashsite_turf(new_target_ship_section)
 		if(target && shuttle.multiz_ship && istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))

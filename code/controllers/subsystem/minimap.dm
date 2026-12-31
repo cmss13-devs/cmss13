@@ -127,7 +127,7 @@ SUBSYSTEM_DEF(minimaps)
 	minimaps_by_z["[level]"] = new /datum/hud_displays
 	if(!is_mainship_level(level) && !is_ground_level(level) && !(SSmapping.level_trait(level, ZTRAIT_AWAY))) //todo: maybe move this around
 		return
-	draw_level(level)
+	INVOKE_ASYNC(src, PROC_REF(draw_level), level)
 
 	if(!LAZYACCESS(earlyadds, "[level]"))
 		return

@@ -33,6 +33,8 @@ GLOBAL_VAR_INIT(cas_tracking_id_increment, 0) //this var used to assign unique t
 	var/force_end_at = 0
 	var/xeno_evo_speed = 0 // if not 0 - gives xeno an evo boost/nerf
 	var/xeno_respawn_delay = XENO_JOIN_DEAD_TIME
+	/// Drawing layer for crawling xenos. Hide has its own layer when used separately.
+	var/xeno_crawl_layer = XENO_HIDING_LAYER
 	var/respawn_delay
 	var/is_in_endgame = FALSE //Set it to TRUE when we trigger DELTA alert or dropship crashes
 	/// When set and this gamemode is selected, the taskbar icon will change to the png selected here

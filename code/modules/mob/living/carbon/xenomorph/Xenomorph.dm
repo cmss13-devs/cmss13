@@ -688,9 +688,12 @@
 	set_movement_intent(m_intent)
 
 /mob/living/carbon/xenomorph/proc/update_xeno_hide_layer()
-	if(xeno_crawling || xeno_hide_active)
+	var/crawl_layer = SSticker.mode?.xeno_crawl_layer || XENO_HIDING_LAYER
+	if(xeno_crawling)
+		layer = crawl_layer
+	else if(xeno_hide_active)
 		layer = XENO_HIDING_LAYER
-	else if(layer == XENO_HIDING_LAYER)
+	else if(layer == XENO_HIDING_LAYER || layer == crawl_layer)
 		layer = initial(layer)
 		update_layer()
 	var/mob/living/carbon/human/hauled_human = hauled_mob?.resolve()

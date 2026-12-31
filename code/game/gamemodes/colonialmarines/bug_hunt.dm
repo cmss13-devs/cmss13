@@ -23,6 +23,7 @@ GLOBAL_LIST_INIT(bug_hunt_platoons, list(
 	latejoin_larva_drop = 0
 	latejoin_larva_drop_early = 0
 	xeno_respawn_delay = 60 SECONDS
+	xeno_crawl_layer = ABOVE_XENO_LAYER
 	respawn_delay = 5 MINUTES
 	human_faction = FACTION_MARINE
 	chain_of_command = list(JOB_CO, JOB_XO, JOB_SQUAD_LEADER, JOB_SQUAD_TEAM_LEADER, JOB_TANK_CREW, JOB_SQUAD_ENGI, JOB_SQUAD_MEDIC, JOB_SQUAD_MARINE)

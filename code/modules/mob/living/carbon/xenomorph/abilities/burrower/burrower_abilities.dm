@@ -2,7 +2,7 @@
 
 // Burrow
 
-#define BURROWING_TIME 7 SECONDS
+//#define BURROWING_TIME 12 SECONDS
 
 /datum/action/xeno_action/activable/burrow
 	ability_stats_type = /datum/xeno_ability_stats/burrow
@@ -12,11 +12,11 @@
 	macro_path = /datum/action/xeno_action/verb/verb_burrow
 	action_type = XENO_ACTION_CLICK
 	ability_primacy = XENO_PRIMARY_ACTION_3
-	xeno_cooldown = 2.5 SECONDS // window of vulnerability
+	xeno_cooldown = 3 SECONDS // window of vulnerability
 
 	// Stats
 	/// How long burrowing lasts.
-	var/burrow_duration = BURROWING_TIME
+	//var/burrow_duration = BURROWING_TIME
 	/// How long the timer for going into burrow state is.
 	var/burrowing_timer = 1.5 SECONDS
 	/// Multiplier applied to the above for hard areas to enter (primarily the ship map)
@@ -37,17 +37,16 @@
 	// Ignores hard area slowdown, debug only
 	var/metal_piercing = FALSE
 
-#undef BURROWING_TIME
+//#undef BURROWING_TIME
 
 XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
-	var/metal_burrow_mult = /datum/action/xeno_action/activable/burrow::metal_burrow_mult
 	return list(
-		XENO_STAT_DURATION(burrow_duration, "Underground duration"),
+//		XENO_STAT_DURATION(burrow_duration, "Underground duration"),
 		XENO_STAT_DURATION(burrowing_timer, "Burrowing time"),
+		XENO_STAT_NUMBER(metal_burrow_mult, "Dense ground multiplier"),
 		XENO_STAT_DURATION(unburrow_timer, "Unburrowing time"),
 		XENO_STAT_DURATION(trample_stun, "Unburrowing trample stun"),
 		XENO_STAT_DURATION(wall_dig_timer, "Wall digging time"),
-		XENO_STAT_DURATION(burrowing_timer * metal_burrow_mult, "Burrowing time on dense ground"),
 	)
 
 /datum/action/xeno_action/activable/burrow/use_ability(atom/A)
@@ -77,7 +76,7 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 		return
 
 	var/area/current_area = get_area(current_turf)
-	if((current_area.flags_area & AREA_NOBURROW) || SSmapping.level_trait(current_turf.z, ZTRAIT_DOWN))
+	if(current_area.flags_area & AREA_NOBURROW)
 		to_chat(xenomorph, SPAN_XENODANGER("You scrape around, but it's impossible to dig here!"))
 		return
 
@@ -125,7 +124,7 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	RegisterSignal(xenomorph, COMSIG_MOVABLE_TURF_ENTERED, PROC_REF(handle_burrow_movement))
 	// Go slower so you aren't ZOOMING around underground (subject to change)
 	xenomorph.ability_speed_modifier += XENO_SPEED_BURROW_DEBUFF
-	start_duration_display(burrow_duration)
+	//start_duration_display(burrow_duration)
 
 	var/mob/living/carbon/human/hauled = xenomorph.hauled_mob?.resolve()
 	if(hauled)
@@ -134,7 +133,7 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	xenomorph.add_traits(list(TRAIT_ABILITY_BURROWED, TRAIT_UNDENSE), TRAIT_SOURCE_ABILITY("Burrow"))
 	playsound(xenomorph.loc, 'sound/effects/burrowing_b.ogg', 25)
 	xenomorph.update_icons()
-	addtimer(CALLBACK(src, PROC_REF(burrow_off)), burrow_duration)
+	//addtimer(CALLBACK(src, PROC_REF(burrow_off)), burrow_duration)
 
 /datum/action/xeno_action/activable/burrow/proc/handle_burrow_wall_collision(mob/xeno, turf/bumping_turf)
 	SIGNAL_HANDLER
@@ -157,31 +156,72 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 		dig_dir = turn(owner.dir,180) & mob_dir
 	if(!dig_dir)
 		return
-
-	var/entrance_dir = dig_dir ^ mob_dir
 	var/turf/turf_beyond_wall = get_step(bumping_turf, dig_dir)
 
 	if(turf_beyond_wall.turf_flags & TURF_HULL)
 		to_chat(xeno, SPAN_XENOWARNING("It's impossible to even make a dent to [bumping_turf]."))
 		return
 
-	// Into space or double dipping walls
-	if (!turf_beyond_wall || turf_beyond_wall.density)
-		to_chat(owner, SPAN_XENONOTICE("This wall leads into another wall, you can't dig through!"))
+	// Into space
+	if (!turf_beyond_wall)
+		to_chat(owner, SPAN_XENONOTICE("This wall leads into nowhere!"))
 		return
 
+	if(turf_beyond_wall.density)
+		turf_beyond_wall = recursively_find_exit(1, turf_beyond_wall, bumping_turf)
+
+	if(isnull(turf_beyond_wall))
+		to_chat(owner, SPAN_XENONOTICE("The exit to this wall is too far to reach."))
+		return
+
+	var/plasma_mult = get_dist(bumping_turf, turf_beyond_wall)
+
+	/*
 	if(entrance_dir)
 		if(!step(owner, entrance_dir)) //?
 			to_chat(owner, SPAN_WARNING("You can't reach the wall."))
 			return
+	*/
 
-	INVOKE_ASYNC(src, PROC_REF(async_walldig), bumping_turf, turf_beyond_wall)
+	INVOKE_ASYNC(src, PROC_REF(async_walldig), bumping_turf, turf_beyond_wall, plasma_mult)
 
-/datum/action/xeno_action/activable/burrow/proc/async_walldig(turf/bumping_turf, turf/turf_beyond_wall)
-	to_chat(owner, SPAN_XENONOTICE("You start scraping through the thick foundation of [bumping_turf]..."))
+/datum/action/xeno_action/activable/burrow/proc/recursively_find_exit(iteration = 1, turf/turf_beyond_wall, turf/bumping_turf)
+	if(iteration > 6) // Not past the screen edge. Burrower is not god
+		return null
+
+	// We love reusing code
+	var/mob_dir = get_dir(owner, bumping_turf)
+	var/dig_dir = owner.dir & mob_dir
+	if(!dig_dir)
+		dig_dir = turn(owner.dir,180) & mob_dir
+	if(!dig_dir)
+		return null
+
+	var/turf/turf_beyond_turf_beyond_wall = get_step(turf_beyond_wall, dig_dir)
+	if(turf_beyond_turf_beyond_wall.density)
+		return recursively_find_exit(iteration = 2, turf_beyond_wall = turf_beyond_turf_beyond_wall)
+	else
+		return turf_beyond_turf_beyond_wall
+
+/datum/action/xeno_action/activable/burrow/proc/async_walldig(turf/bumping_turf, turf/turf_beyond_wall, plasma_mult = 1)
+
+	var/mob/living/carbon/xenomorph/xenowner = owner
+	var/plasma_cost = (xenowner.plasma_max * 0.1 * plasma_mult) - (xenowner.plasma_max * 0.05)
+
+	if(!check_plasma_owner(plasma_cost))
+		to_chat(owner, SPAN_XENOWARNING("You don't have enough plasma to dig through this wall!"))
+		return
+
+	to_chat(owner, SPAN_XENONOTICE("You start scraping through the thick foundation of [bumping_turf]. This will cost <b>[plasma_cost] plasma.</b>"))
 	owner.balloon_alert(owner, "digging through")
 	if(!do_after(owner, wall_dig_timer, INTERRUPT_MOVED))
 		return
+
+	// It auto-applies the turf movement cost, so we get rid of that
+	if(!check_and_use_plasma_owner(plasma_cost)) // 10% multiplied by however many walls we pass through
+		to_chat(owner, SPAN_XENOWARNING("You don't have enough plasma to dig through this wall!"))
+		return
+
 	if(!HAS_TRAIT(owner, TRAIT_ABILITY_BURROWED))
 		return
 	owner.forceMove(turf_beyond_wall)
@@ -208,11 +248,17 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	// Shift weed tiles around to indicate the surfing
 	if(nearby_weeds && HIVE_ALLIED_TO_HIVE(nearby_weeds.hivenumber, xenomorph.hivenumber))
 		nearby_weeds.update_icon()
-	else
 	// If not on weeds, summon DIRT as a warning that there is a snake below you
 	// Will still alert even if floor is already dirty, due to the decal being overriden by the second variant (half the time)
+	else if(prob(33))
 		var/obj/effect/decal/cleanable/dirt_type = pick(/obj/effect/decal/cleanable/dirt, /obj/effect/decal/cleanable/dirt/alt_dirt)
 		new dirt_type(walking_turf)
+
+	var/mob/living/carbon/xenomorph/xenowner = owner
+	if(!check_and_use_plasma_owner(xenowner.plasma_max * 0.05)) // Up to 20 tiles of movement
+		to_chat(owner, SPAN_XENOWARNING("You lack the energy to keep digging! You resurface."))
+		burrow_off()
+		return
 
 // do we need this?
 /datum/action/xeno_action/activable/burrow/proc/on_unburrow_cancel(timerid)
@@ -225,6 +271,23 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	var/mob/living/carbon/xenomorph/xenomorph = owner
 	new /obj/effect/overlay/temp/smoke_plume(get_turf(xenomorph))
 	return
+
+/datum/action/xeno_action/activable/burrow/proc/do_manual_unburrow()
+	currently_unburrowing = TRUE
+	owner.balloon_alert(owner, "digging out")
+	// Try to dig out! If we fail, set unburrowing to false, and check for forced unburrowing
+	if(!do_after(owner, unburrow_timer, INTERRUPT_MOVED))
+		currently_unburrowing = FALSE
+		// Is there a delayed unburrow queued up? If so, force it anyways
+		if(delayed_unburrow)
+			burrow_off()
+		else
+		// Force a small CD if not
+			apply_cooldown_override(xeno_cooldown * 0.1)
+
+	// Disable the unburrowing bool now that it's all done
+	currently_unburrowing = FALSE
+	burrow_off()
 
 /datum/action/xeno_action/activable/burrow/proc/burrow_off(manual_unburrow = FALSE)
 	var/mob/living/carbon/xenomorph/xenomorph = owner
@@ -244,16 +307,6 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 		currently_unburrowing = TRUE
 		// On cancelling, destroy the timer and remove the trait.
 		//RegisterSignal(xenomorph, "COMSIG_XENOMORPH_CANCEL_UNBURROW", PROC_REF(on_unburrow_cancel), timerid)
-		xenomorph.balloon_alert(xenomorph, "digging out")
-		if(!do_after(xenomorph, unburrow_timer, INTERRUPT_MOVED))
-			apply_cooldown_override(xeno_cooldown * 0.1)
-			currently_unburrowing = FALSE
-			// Keep in the unburrowed state
-			if(!delayed_unburrow)
-				return
-			else
-				// Proc was called during doafter as result of timer running out, so we will force unburrow anyways
-				delayed_unburrow = FALSE
 
 	currently_unburrowing = FALSE
 	delayed_unburrow = FALSE
@@ -280,7 +333,6 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	UnregisterSignal(xenomorph, list(COMSIG_MOVABLE_TURF_ENTER, COMSIG_MOVABLE_TURF_ENTERED))
 	// Clear slowdown
 	xenomorph.ability_speed_modifier -= XENO_SPEED_BURROW_DEBUFF
-	end_duration_display()
 
 	var/mob/living/carbon/human/hauled = xenomorph.hauled_mob?.resolve()
 	if(hauled)
@@ -289,7 +341,8 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	playsound(xenomorph.loc, 'sound/effects/burrowoff.ogg', 25)
 	for(var/mob/living/carbon/mob in xenomorph.loc)
 		if(!xenomorph.can_not_harm(mob))
-			xenomorph.throw_carbon(mob, pick(CARDINAL_ALL_DIRS), 1, SPEED_AVERAGE, shake_camera = TRUE, immobilize = TRUE)
+			INVOKE_ASYNC(xenomorph, TYPE_PROC_REF(/mob/living, throw_carbon), mob, pick(CARDINAL_ALL_DIRS), 1, SPEED_AVERAGE,/* shake_camera =*/ TRUE,/* immobilize =*/ TRUE)
+			//xenomorph.throw_carbon(mob, pick(CARDINAL_ALL_DIRS), 1, SPEED_AVERAGE, shake_camera = TRUE, immobilize = TRUE)
 			mob.apply_effect(trample_stun, WEAKEN)
 			to_chat(mob, SPAN_HIGHDANGER("You're trampled by [xenomorph]!"))
 			to_chat(xenomorph, SPAN_XENODANGER("You trample [mob] as you dig out of [get_turf(xenomorph)]!"))

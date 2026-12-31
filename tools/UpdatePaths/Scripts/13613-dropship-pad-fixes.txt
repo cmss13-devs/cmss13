@@ -1,0 +1,5 @@
+/obj/docking_port/stationary/marine_dropship/almayer_hangar_1/@SUBTYPES : /obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_1/@SUBTYPES{@OLD}
+/obj/docking_port/stationary/marine_dropship/almayer_hangar_2/@SUBTYPES : /obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_2/@SUBTYPES{@OLD}
+
+/obj/docking_port/stationary/marine_dropship/almayer_hangar_omaha/@SUBTYPES : /obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_1/omaha/@SUBTYPES{@OLD}
+/obj/docking_port/stationary/marine_dropship/almayer_hangar_midway/@SUBTYPES : /obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_2/midway/@SUBTYPES{@OLD}

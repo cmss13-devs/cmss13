@@ -31,6 +31,7 @@ type LateJoinData = {
   EvacInitiated?: BooleanLike;
   Categories: Record<string, RoleInformation[]>;
   UPPEnabled: BooleanLike;
+  Faction: string;
   PreferredSquad: string;
   SquadPreferences: string[];
 };
@@ -56,7 +57,7 @@ export const LateJoin = () => {
 
   const theme = themeDisabled
     ? 'weyland_yutani'
-    : data.UPPEnabled
+    : data.UPPEnabled || data.Faction === 'UPP'
       ? 'crtred'
       : 'crtgreen';
   return (
@@ -100,7 +101,11 @@ export const LateJoin = () => {
               data.Categories?.[department]?.length ? (
                 <RoleCategory
                   key={name}
-                  category={name}
+                  category={
+                    department === 'marines' && data.Faction === 'UPP'
+                      ? 'UPP Personnel'
+                      : name
+                  }
                   department={department}
                   roles={data.Categories[department]}
                 />

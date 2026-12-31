@@ -45,6 +45,10 @@
 	RegisterSignal(target, COMSIG_ITEM_HOLSTER, PROC_REF(holster))
 	retrieval_slot = slot
 
+/datum/element/drop_retrieval/gun/Detach(datum/source, force)
+	UnregisterSignal(source, COMSIG_ITEM_HOLSTER)
+	return ..()
+
 /datum/element/drop_retrieval/gun/proc/holster(obj/item/weapon/gun/holstered_gun, mob/user)
 	SIGNAL_HANDLER
 	if(holstered_gun.retrieve_to_slot(user, retrieval_slot, FALSE, TRUE))

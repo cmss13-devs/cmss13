@@ -75,14 +75,18 @@
 
 // Attempts to execute the given movement input
 /obj/vehicle/multitile/proc/try_move(direction, force=FALSE)
+	var/turf/new_loc = get_step(src, direction)
 	var/obj/structure/stairs/multiz/ramp
 	for(var/obj/structure/stairs/multiz/stairs in bounds(src))
 		if(stairs.not_ramp)
-			continue
+			if(!istype(SSticker.mode, /datum/game_mode/bug_hunt))
+				continue
+			// The front of a 3x3 APC reaches the other floor one step before its center.
+			if(stairs.loc != loc && stairs.loc != new_loc)
+				continue
 		ramp = stairs
 		break
 
-	var/turf/new_loc = get_step(src, direction)
 	if(ramp && new_loc)
 		new_loc = get_ramp_turf(new_loc, ramp)
 	if(!new_loc || !can_move(direction, new_loc, ramp))

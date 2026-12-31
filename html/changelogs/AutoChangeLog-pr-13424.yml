@@ -1,0 +1,4 @@
+author: "Mary-Marilyn, verbs"
+delete-after: True
+changes:
+  - rscadd: "Added Bug Hunt, a lowpop gamemode where a FORECON platoon assaults a respawning xenomorph hive and destroys its hive cores."

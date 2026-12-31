@@ -337,7 +337,25 @@
 	ammo_band_color = AMMO_BAND_COLOR_HEAP
 
 //-------------------------------------------------------
-//UPP TYPE 71 RIFLE
+//UPP RIFLES
+
+/obj/item/ammo_magazine/rifle/ag80
+	name = "\improper AG80 magazine (9.7x16mm)"
+	desc = "A 99-round 9.7x16mm caseless magazine for the AG80 pulse rifle."
+	caliber = "9.7x16mm"
+	icon = 'icons/obj/items/weapons/guns/ammo_by_faction/UPP/assault_rifles.dmi'
+	icon_state = "ag80"
+	ammo_band_icon = "+ag80_band"
+	ammo_band_icon_empty = "+ag80_band_e"
+	default_ammo = /datum/ammo/bullet/rifle/ag80
+	max_rounds = 99
+	gun_type = /obj/item/weapon/gun/rifle/ag80
+
+/obj/item/ammo_magazine/rifle/ag80/ap
+	name = "\improper AG80 AP magazine (9.7x16mm)"
+	desc = "A 99-round armor-piercing 9.7x16mm caseless magazine for the AG80 pulse rifle."
+	default_ammo = /datum/ammo/bullet/rifle/ag80/ap
+	ammo_band_color = AMMO_BAND_COLOR_AP
 
 /obj/item/ammo_magazine/rifle/type71
 	name = "\improper Type 71 magazine (10x27mm)"

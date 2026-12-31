@@ -22,6 +22,12 @@
 /// UE6, Master Serzhant/Starshyna
 #define PAY_SHORT_UE6 "UE6"
 
+// UWO, Warrant Officer/Praporshchik
+#define PAY_SHORT_UWO "UWO"
+
+// UCWO, Chief Warrant Officer/Starshiy Praporshchik
+#define PAY_SHORT_UCWO "UCWO"
+
 /// UC1, Junior Kommando
 #define PAY_SHORT_UC1 "UC1"
 

@@ -103,31 +103,38 @@
 	skull = /obj/item/skull/drone
 	pelt = /obj/item/pelt/drone
 
-/mob/living/carbon/xenomorph/drone/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber)
+/mob/living/carbon/xenomorph/drone/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, ...)
 	. = ..()
-	if(hive && !should_block_game_interaction(src))
-		if(!hive.living_xeno_queen && hive.allow_queen_evolve && !get_action(src, /datum/action/xeno_action/onclick/evolve))
-			var/datum/action/xeno_action/onclick/evolve/evolve_action = new()
-			evolve_action.give_to(src)
-		RegisterSignal(hive, COMSIG_HIVE_NEW_QUEEN, PROC_REF(handle_queen))
+	if(tier_one_evolution_time || !hive || should_block_game_interaction(src))
+		return
+
+	if(old_xeno?.caste_type == caste_type)
+		time_of_birth = old_xeno.time_of_birth
+
+	if(!hive.living_xeno_queen && hive.allow_queen_evolve)
+		give_action(src, /datum/action/xeno_action/onclick/evolve)
+	RegisterSignal(hive, COMSIG_HIVE_NEW_QUEEN, PROC_REF(handle_queen))
+
+/mob/living/carbon/xenomorph/drone/can_deevolve()
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(!tier_one_evolution_time && hivenumber == XENO_HIVE_NORMAL && istype(mode))
+		var/time_left = time_of_birth + mode.get_tier_one_evolution_delay() - world.time
+		if(time_left > 0)
+			to_chat(src, SPAN_XENOWARNING("We must wait [DisplayTimeText(time_left)] before de-evolving."))
+			return FALSE
+	return ..()
 
 /// SIGNAL_HANDLER for COMSIG_HIVE_NEW_QUEEN to handle granting/removing evolve button
 /mob/living/carbon/xenomorph/drone/proc/handle_queen(datum/hive_status/hive, mob/living/carbon/xenomorph/queen/new_queen)
 	SIGNAL_HANDLER
 
-	var/datum/action/xeno_action/onclick/evolve/evolve_action = get_action(src, /datum/action/xeno_action/onclick/evolve)
 	if(new_queen)
 		// New queen: Remove evolve action if we still need evo
-		if(evolve_action && evolution_stored < evolution_threshold)
-			qdel(evolve_action)
+		if(evolution_stored < evolution_threshold)
+			qdel(get_action(src, /datum/action/xeno_action/onclick/evolve))
 		return
-	// Queen death: Add evolve action if we don't already have it
-	if(evolve_action)
-		return
-	if(!hive.allow_queen_evolve)
-		return
-	evolve_action = new()
-	evolve_action.give_to(src)
+	if(hive.allow_queen_evolve)
+		give_action(src, /datum/action/xeno_action/onclick/evolve)
 
 /obj/item/organ/xeno/drone
 	name = "drone heart"

@@ -79,6 +79,9 @@
 				src.MouseDrop_T(G.grabbed_thing, user)   //act like they were dragged onto the closet
 			return
 
+		if(!max_hold_items)
+			return ATTACKBY_HINT_NO_AFTERATTACK
+
 		if(W.flags_item & ITEM_ABSTRACT)
 			return
 

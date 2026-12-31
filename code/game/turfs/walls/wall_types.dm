@@ -535,7 +535,7 @@
 /turf/closed/wall/mineral/bone_resin //mineral wall because, reasons bro.
 	name = "skeletal resin"
 	desc = "A wall made of molted old resin. This place is more alive than you are."
-	icon = 'icons/turf/walls/prison/bone_resin.dmi'
+	icon = 'icons/turf/walls/special_resin.dmi'
 	icon_state = "bone_resin"
 	walltype = WALL_BONE_RESIN
 	turf_flags = TURF_HULL
@@ -1523,9 +1523,9 @@
 /turf/closed/wall/resin/reflective
 	name = "resin reflective wall"
 	desc = "Weird hardened slime solidified into a fine, smooth wall."
-	icon = 'icons/turf/walls/prison/bone_resin.dmi'
+	icon = 'icons/turf/walls/special_resin.dmi'
 	icon_state = "resin"
-	walltype = WALL_BONE_RESIN
+	walltype = WALL_REFLECTIVE_RESIN
 	damage_cap = HEALTH_WALL_XENO_MEMBRANE
 	should_track_build = TRUE
 

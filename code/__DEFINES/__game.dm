@@ -419,6 +419,7 @@
 #define WALL_THICK_WEEDBOUND_RESIN "thickweedboundresin"
 #define WALL_MEMBRANE "membrane"
 #define WALL_THICKMEMBRANE "thickmembrane"
+#define WALL_REFLECTIVE_RESIN "reflective_resin"
 #define WALL_BONE_RESIN "bone_resin"
 #define WALL_CAVE "cavewall"
 #define WALL_WOOD "wood"

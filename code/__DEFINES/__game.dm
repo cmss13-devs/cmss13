@@ -60,7 +60,7 @@
 #define GAMEMODE_DISTRESS_SIGNAL "Distress Signal"
 #define GAMEMODE_BUG_HUNT "Bug Hunt"
 #define GAMEMODE_FORWARD_BASE "Distress Signal: Forward Base"
-#define GAMEMODE_GROUND_ASSAULT "Ground Assault"
+#define GAMEMODE_GROUND_ASSAULT "Distress Signal: Ground Assault"
 #define GAMEMODE_WHISKEY_OUTPOST "Whiskey Outpost"
 #define GAMEMODE_HIVE_WARS "Hive Wars"
 #define GAMEMODE_FACTION_CLASH "Faction Clash"

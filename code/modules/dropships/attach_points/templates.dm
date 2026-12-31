@@ -45,6 +45,7 @@
 /obj/effect/attach_point/weapon/dropship_omaha/left_wing
 	name = "port wing weapon attach point"
 	icon_state = "equip_base_l_wing"
+	flags_atom = FPRINT|NO_ZFALL
 	attach_id = 1
 	dir = WEST
 	firing_arc_min = -3
@@ -73,6 +74,7 @@
 /obj/effect/attach_point/weapon/dropship_omaha/right_wing
 	name = "starboard wing weapon attach point"
 	icon_state = "equip_base_r_wing"
+	flags_atom = FPRINT|NO_ZFALL
 	attach_id = 4
 	dir = EAST
 	firing_arc_min = -3
@@ -137,6 +139,7 @@
 /obj/effect/attach_point/weapon/dropship_midway/left_wing
 	name = "port wing weapon attach point"
 	icon_state = "equip_base_l_wing"
+	flags_atom = FPRINT|NO_ZFALL
 	attach_id = 1
 	dir = WEST
 	firing_arc_min = -3
@@ -165,6 +168,7 @@
 /obj/effect/attach_point/weapon/dropship_midway/right_wing
 	name = "starboard wing weapon attach point"
 	icon_state = "equip_base_r_wing";
+	flags_atom = FPRINT|NO_ZFALL
 	attach_id = 4
 	dir = EAST
 	firing_arc_min = -3

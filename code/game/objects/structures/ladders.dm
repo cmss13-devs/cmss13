@@ -429,7 +429,8 @@
 
 /obj/structure/ladder/multiz/dropship/beforeShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)
 	. = ..()
-	undeploy(TRUE)
+	if(!moving_dock.can_move_docking_ports)
+		undeploy(TRUE)
 
 /obj/structure/ladder/multiz/dropship/omaha
 	icon = 'icons/obj/structures/machinery/omaha/interior_item.dmi'

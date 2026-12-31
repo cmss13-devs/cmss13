@@ -89,6 +89,8 @@
 
 	if(!isturf(user.loc))
 		return
+	if(!can_place_barricade(user.loc, user))
+		return
 	if(istype(user.loc, /turf/open/shuttle))
 		to_chat(user, SPAN_WARNING("No. This area is needed for the dropships and personnel."))
 		return

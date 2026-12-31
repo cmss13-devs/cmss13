@@ -123,7 +123,8 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 		if(!target_area)
 			return
 
-		if(target_area.linked_lz && istype(SSticker.mode, /datum/game_mode/colonialmarines))
+		var/datum/game_mode/colonialmarines/mode = SSticker.mode
+		if(target_area.linked_lz && istype(mode) && mode.use_fixed_lzs)
 			to_chat(owner, SPAN_XENONOTICE("It's too early to spread the hive this far."))
 			return
 

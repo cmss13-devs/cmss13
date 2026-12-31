@@ -1,5 +1,11 @@
 // Snow, wood, sandbags, metal, plasteel
 
+/proc/can_place_barricade(atom/location, mob/user)
+	if(!is_serica_roof(location))
+		return TRUE
+	to_chat(user, SPAN_WARNING("You can't place a barricade on this deck."))
+	return FALSE
+
 /obj/structure/barricade
 	icon = 'icons/obj/structures/barricades.dmi'
 	climbable = TRUE
@@ -53,6 +59,15 @@
 		user.count_niche_stat(STATISTICS_NICHE_CADES)
 	addtimer(CALLBACK(src, PROC_REF(update_icon)), 0)
 	starting_maxhealth = maxhealth
+
+/obj/structure/barricade/Moved(atom/oldloc, direction, forced)
+	. = ..()
+	if(!isturf(oldloc) || !is_serica_roof(src) || is_serica_roof(oldloc))
+		return
+	if(pulledby)
+		to_chat(pulledby, SPAN_WARNING("You can't move a barricade onto this deck."))
+		pulledby.stop_pulling()
+	forceMove(oldloc)
 
 /obj/structure/barricade/metal/Initialize(mapload, mob/user)
 	. = ..()

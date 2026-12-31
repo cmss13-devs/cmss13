@@ -33,6 +33,22 @@
 	UnregisterSignal(src, COMSIG_ATOM_DIR_CHANGE)
 	..()
 
+/obj/docking_port/mobile/emergency_response/canDock(obj/docking_port/stationary/dock)
+	. = ..()
+	if(. != SHUTTLE_CAN_DOCK || !istype(dock, /obj/docking_port/stationary/emergency_response/serica))
+		return
+
+	if(SSshuttle.lockdown || SShijack.in_ftl || SShijack.crashed)
+		return SHUTTLE_DOCK_DISABLED
+	if(serica_deploying())
+		var/obj/docking_port/mobile/marine_dropship/serica/ship = SSshuttle.landed_serica
+		if(dock.shared_pad || !ship || ship.mode != SHUTTLE_IDLE || ship.liftoff_time)
+			return SHUTTLE_DOCK_DISABLED
+	else if(dock.shared_pad)
+		var/obj/docking_port/mobile/marine_dropship/transport = SSshuttle.get_template_shuttle(dock.shared_pad.roundstart_template.shuttle_id)
+		if(!transport?.is_hijacked)
+			return SHUTTLE_DOCK_DISABLED
+
 /obj/docking_port/mobile/emergency_response/register()
 	. = ..()
 
@@ -49,7 +65,7 @@
 		if(!is_ground_level(z))
 			return
 	else
-		if(!is_mainship_level(z))
+		if(!is_aboard_mainship(new_dock))
 			return
 
 	if(!distress_beacon || !distress_beacon.home_base)
@@ -296,6 +312,21 @@
 	name = "Almayer stern landing pad"
 	dir = NORTH
 	id = "almayer-ert3"
+
+/obj/docking_port/stationary/emergency_response/serica
+	name = "Serica response bay"
+	id = SERICA_RESPONSE_BAY
+	var/hangar_id
+
+/obj/docking_port/stationary/emergency_response/serica/omaha
+	name = "Omaha landing pad"
+	id = "serica-ert-omaha"
+	hangar_id = ALMAYER_DROPSHIP_LZ1
+
+/obj/docking_port/stationary/emergency_response/serica/midway
+	name = "Midway landing pad"
+	id = "serica-ert-midway"
+	hangar_id = ALMAYER_DROPSHIP_LZ2
 
 /obj/docking_port/stationary/emergency_response/port1_upp
 	name = "Rostock starboard landing pad"

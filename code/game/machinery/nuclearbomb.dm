@@ -66,6 +66,8 @@ GLOBAL_VAR_INIT(bomb_set, FALSE)
 
 	GLOB.bomb_set = TRUE //So long as there is one nuke timing, it means one nuke is armed.
 	timeleft = explosion_time - world.time
+	if(!safety)
+		SSshuttle.landed_serica?.nuclear_override(src)
 	if(world.time >= explosion_time)
 		explode()
 		return
@@ -396,6 +398,8 @@ GLOBAL_VAR_INIT(bomb_set, FALSE)
 	timeleft = initial(timeleft)
 	explosion_time = null
 	announce_to_players()
+	if(!safety)
+		SEND_SIGNAL(src, COMSIG_NUKE_DISARMED)
 
 /obj/structure/machinery/nuclearbomb/proc/explode()
 	if(safety)

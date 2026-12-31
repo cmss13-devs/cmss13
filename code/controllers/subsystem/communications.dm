@@ -423,6 +423,9 @@ SUBSYSTEM_DEF(radio)
 
 	return frequency
 
+/datum/controller/subsystem/radio/proc/is_local_ship_channel(frequency)
+	return SSshuttle.landed_serica && frequency == PUB_FREQ
+
 ///Returns lists of Z levels that have comms
 /datum/controller/subsystem/radio/proc/get_available_tcomm_zs(frequency)
 	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
@@ -440,6 +443,9 @@ SUBSYSTEM_DEF(radio)
 	if(length(extra_zs))
 		target_zs += extra_zs
 	for(var/obj/structure/machinery/telecomms/T as anything in tcomm_machines_ground)
+		// shipwide comms become planetwide comms otherwise
+		if(is_local_ship_channel(frequency))
+			break
 		if((UNIVERSAL_FREQ in T.freq_listening) || (frequency in T.freq_listening))
 			target_zs += SSmapping.levels_by_trait(ZTRAIT_GROUND)
 			if(include_reserved_in_available)
@@ -458,15 +464,24 @@ SUBSYSTEM_DEF(radio)
 /datum/controller/subsystem/radio/proc/update_cache()
 	get_available_tcomm_zs(COMM_FREQ)
 
+/datum/controller/subsystem/radio/proc/has_clear_command_signal(turf/position)
+	if(SSshuttle.landed_serica)
+		position = SSinterior.get_exterior_turf(position)
+	return (position?.z in last_command_zs) || SSshuttle.landed_serica?.radio_clarity(position) == 100
+
 /datum/controller/subsystem/radio/proc/add_tcomm_machine(obj/machine)
 	if(is_ground_level(machine.z))
 		addToListNoDupe(tcomm_machines_ground, machine)
+		if(SSshuttle.landed_serica)
+			update_cache()
 	if(is_mainship_level(machine.z))
 		addToListNoDupe(tcomm_machines_almayer, machine)
 
 /datum/controller/subsystem/radio/proc/remove_tcomm_machine(obj/machine)
 	tcomm_machines_ground -= machine
 	tcomm_machines_almayer -= machine
+	if(SSshuttle.landed_serica)
+		update_cache()
 
 /datum/controller/subsystem/radio/proc/get_frequency_span(frequency)
 	var/freq_span = freq_to_span["[frequency]"]

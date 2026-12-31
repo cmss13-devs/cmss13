@@ -1116,7 +1116,8 @@
 		wall_below.dismantle_wall()
 	if(door_below)
 		door_below.upper_wall = null
-		door_below.Dismantle(TRUE)
+		if(!QDESTROYING(door_below))
+			door_below.Dismantle(TRUE)
 	var/turf/above = SSmapping.get_turf_above(src)
 	if(above && istransparentturf(above))
 		above.update_vis_contents()

@@ -411,8 +411,9 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 		if(!effective_parent)
 			return
 
-	if(ROUND_TIME < XENO_COMM_ACQUISITION_TIME)
-		addtimer(CALLBACK(src, PROC_REF(handle_xeno_acquisition)), (XENO_COMM_ACQUISITION_TIME - ROUND_TIME), TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
+	var/acquisition_time = serica_landed() ? XENO_COMM_ACQUISITION_TIME_GROUND_ASSAULT : XENO_COMM_ACQUISITION_TIME
+	if(ROUND_TIME < acquisition_time)
+		addtimer(CALLBACK(src, PROC_REF(handle_xeno_acquisition)), (acquisition_time - ROUND_TIME), TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 		return
 
 	if(!COOLDOWN_FINISHED(src, corruption_delay))

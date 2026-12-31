@@ -329,6 +329,10 @@
 /turf/open/floor/hybrisa/carpet/rug_colorable/grey_blue
 	icon_state = "rug_colorable"
 	color = "#718184"
+/turf/open/floor/hybrisa/carpet/rug_colorable/grey_blue/center
+	icon = 'icons/turf/floors/floors.dmi'
+	icon_state = "grey"
+	color = "#697b7d"
 
 /turf/open/floor/hybrisa/carpet/rug_colorable/grey_blue/south
 	dir = SOUTH

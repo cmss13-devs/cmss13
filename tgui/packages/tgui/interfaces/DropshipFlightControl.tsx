@@ -6,6 +6,7 @@ import {
   Divider,
   Flex,
   Icon,
+  NoticeBox,
   ProgressBar,
   Section,
   Stack,
@@ -58,6 +59,7 @@ interface DropshipNavigationProps extends NavigationProps {
   can_fly_by?: 0 | 1;
   can_set_automated?: 0 | 1;
   primary_lz?: string;
+  flights_on_hold: 0 | 1;
   automated_control: AutomatedControl;
   has_flyby_skill: 0 | 1;
   playing_launch_announcement_alarm: boolean;
@@ -297,7 +299,6 @@ const DestinationSelector = (props: DestinationProps) => {
   >('locked_planet_destination', null);
 
   const toggleLockDestination = (destinationId: string) => {
-    // Find the destination and check its name for "Hangar"
     const destination = data.destinations.find(
       (dest) => dest.id === destinationId,
     );
@@ -641,7 +642,13 @@ const RenderScreen = () => {
   return (
     <Section fill scrollable>
       {data.alternative_shuttles.length > 0 && <DropshipSelector />}
-      {data.shuttle_mode === 'idle' && <DropshipDestinationSelection />}
+      {data.flights_on_hold ? (
+        <NoticeBox warning>
+          Flight clearance withheld pending Serica deployment orders.
+        </NoticeBox>
+      ) : (
+        data.shuttle_mode === 'idle' && <DropshipDestinationSelection />
+      )}
       {data.shuttle_mode === 'idle' && data.can_set_automated === 1 && (
         <AutopilotConfig />
       )}

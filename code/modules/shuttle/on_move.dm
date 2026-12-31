@@ -72,6 +72,12 @@ All ShuttleMove procs go here
 	newT.CopyOnTop(src, 1, depth, TRUE)
 	return TRUE
 
+/turf/open_space/onShuttleMove(turf/newT, list/movement_force, move_dir)
+	var/same_type = newT.type == type
+	. = ..()
+	if(. && same_type)
+		newT.update_vis_contents()
+
 /// Called on the new turf after everything has been moved
 /turf/proc/afterShuttleMove(turf/oldT, rotation)
 	//Dealing with the turf we left behind
@@ -376,6 +382,23 @@ All ShuttleMove procs go here
 /atom/movable/lighting_object/onShuttleMove()
 	return FALSE
 
+/obj/structure/stairs/multiz/onShuttleMove(turf/newT, turf/oldT, list/movement_force, move_dir, obj/docking_port/stationary/old_dock, obj/docking_port/mobile/moving_dock)
+	. = ..()
+	if(!.)
+		return
+	UnregisterSignal(oldT, COMSIG_TURF_ENTERED)
+	if(oldT.type == newT.type)
+		register_with_turf()
+
+/obj/structure/stairs/multiz/up/onShuttleMove()
+	. = ..()
+	if(.)
+		QDEL_NULL(staircase)
+
+/obj/structure/stairs/multiz/up/afterShuttleMove()
+	. = ..()
+	LateInitialize()
+
 /obj/docking_port/mobile/beforeShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)
 	. = ..()
 	if(moving_dock == src)
@@ -383,6 +406,8 @@ All ShuttleMove procs go here
 
 /obj/docking_port/stationary/onShuttleMove(turf/newT, turf/oldT, list/movement_force, move_dir, obj/docking_port/stationary/old_dock, obj/docking_port/mobile/moving_dock)
 	if(!moving_dock.can_move_docking_ports || old_dock == src)
+		return FALSE
+	if((id == DROPSHIP_LZ1 || id == DROPSHIP_LZ2) && istype(moving_dock, /obj/docking_port/mobile/marine_dropship/serica))
 		return FALSE
 	. = ..()
 
@@ -397,6 +422,8 @@ All ShuttleMove procs go here
 
 /obj/effect/attach_point/fuel/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	. = ..()
+	if(round_slot)
+		return
 	switch(dir)
 		if(NORTH)
 			if(adjusted_pixel)

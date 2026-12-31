@@ -188,7 +188,8 @@
 			if(istype(O, /obj/effect/landmark))
 				continue
 			qdel(O)
-		T.ScrapeAway()
+		if(!SSshuttle.landed_serica || !istype(destination, /area/supply/station/uscm) || !isshuttleturf(T))
+			T.ScrapeAway()
 
 	for(var/mob/living/carbon/bug in destination)
 		bug.gib(create_cause_data("squashing", initial(origin.name)))
@@ -215,7 +216,7 @@
 	for(var/turf/T in origin) // WOW so hacky - who cares. Abby
 		if(iselevator)
 			if(istype(T,/turf/open/space))
-				if(is_mainship_level(T.z))
+				if(is_aboard_mainship(T))
 					T.ChangeTurf(/turf/open/floor/almayer/empty/requisitions)
 				else
 					T.ChangeTurf(/turf/open/gm/empty)

@@ -16,6 +16,7 @@ import { Window } from 'tgui/layouts';
 type Data = {
   sections: { section_id: string }[];
   disabled: BooleanLike;
+  orbit_required: BooleanLike;
   protecting_section: string;
 };
 
@@ -35,6 +36,14 @@ const GeneralPanel = (props) => {
   const sections = data.sections;
 
   const [selectedSection, setSelectedSection] = useState<string | null>(null);
+
+  if (data.orbit_required) {
+    return (
+      <NoticeBox warning textAlign="center">
+        <Icon name="lock" /> MGAD requires orbital deployment.
+      </NoticeBox>
+    );
+  }
 
   return (
     <Section fill>

@@ -66,8 +66,10 @@ type Data = {
     minimap_eligible: BooleanLike;
   }[];
   can_launch_crates: BooleanLike;
+  supply_disabled: BooleanLike;
   has_crate_loaded: BooleanLike;
   can_launch_obs: BooleanLike;
+  ob_disabled: BooleanLike;
   ob_cooldown?: number;
   ob_loaded: BooleanLike;
   ob_safety: Boolean;
@@ -729,7 +731,10 @@ const SupplyDrop = (props) => {
 
   let crate_status = 'Crate Loaded';
   let crate_color = 'green';
-  if (data.supply_cooldown) {
+  if (data.supply_disabled) {
+    crate_status = 'Launchers offline';
+    crate_color = 'red';
+  } else if (data.supply_cooldown) {
     crate_status = 'Cooldown - ' + data.supply_cooldown / 10 + ' seconds';
     crate_color = 'yellow';
   } else if (!data.has_crate_loaded) {
@@ -784,6 +789,7 @@ const SupplyDrop = (props) => {
               width="100%"
               icon="box"
               color="yellow"
+              disabled={!!data.supply_disabled}
               onClick={() =>
                 act('dropsupply', { x: supplyX, y: supplyY, z: supplyZ })
               }
@@ -822,7 +828,10 @@ const OrbitalBombardment = (props) => {
 
   let ob_status = 'Ready';
   let ob_color = 'green';
-  if (data.ob_cooldown) {
+  if (data.ob_disabled) {
+    ob_status = 'Cannon offline';
+    ob_color = 'red';
+  } else if (data.ob_cooldown) {
     ob_status = 'Cooldown - ' + data.ob_cooldown / 10 + ' seconds';
     ob_color = 'yellow';
   } else if (data.ob_safety) {
@@ -879,7 +888,8 @@ const OrbitalBombardment = (props) => {
             <Button
               fontSize="20px"
               width="100%"
-              icon={data.ob_safety ? 'ban' : 'bomb'}
+              icon={data.ob_safety || data.ob_disabled ? 'ban' : 'bomb'}
+              disabled={!!data.ob_disabled}
               color={data.ob_safety ? 'transperant' : 'red'}
               onClick={() => act('dropbomb', { x: OBX, y: OBY, z: OBZ })}
             >

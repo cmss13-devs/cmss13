@@ -28,6 +28,8 @@ SUBSYSTEM_DEF(mapping)
 
 	// Z-manager stuff
 	var/ground_start  // should only be used for maploading-related tasks
+	/// The Serica lands on the surface, which can be above ground_start on maps with basements.
+	var/ground_surface
 	///list of all z level datums in the order of their z (z level 1 is at index 1, etc.)
 	var/list/datum/space_level/z_list
 	var/datum/space_level/transit
@@ -64,10 +66,17 @@ SUBSYSTEM_DEF(mapping)
 				configs[i] = old_config
 
 	SSticker.load_mode()
+	var/datum/map_config/ground_map = configs[GROUND_MAP]
 	if(GLOB.master_mode == GAMEMODE_BUG_HUNT)
 		configs[SHIP_MAP] = global.config.maplist?[SHIP_MAP]?[MAP_GOLDEN_ARROW] || load_map_config("maps/golden_arrow.json")
-	else if(configs[SHIP_MAP].map_name == MAP_GOLDEN_ARROW)
+	else if(GLOB.master_mode == GAMEMODE_GROUND_ASSAULT)
+		if(!(GAMEMODE_GROUND_ASSAULT in ground_map.gamemodes))
+			configs[GROUND_MAP] = load_map_config("maps/cape_river.json")
+		configs[SHIP_MAP] = load_map_config("maps/serica.json")
+	else if(configs[SHIP_MAP].map_name == MAP_GOLDEN_ARROW || (GLOB.master_mode == GAMEMODE_DISTRESS_SIGNAL && configs[SHIP_MAP].map_name == MAP_SERICA))
 		configs[SHIP_MAP] = global.config.defaultmaps[SHIP_MAP]
+	if(GLOB.master_mode == GAMEMODE_FORWARD_BASE && !(GAMEMODE_FORWARD_BASE in ground_map.gamemodes))
+		configs[GROUND_MAP] = load_map_config("maps/lv624.json")
 	world.name = "[CONFIG_GET(string/title)] - [configs[SHIP_MAP].map_name]"
 	loadWorld()
 	repopulate_sorted_areas()
@@ -220,6 +229,21 @@ SUBSYSTEM_DEF(mapping)
 
 /datum/controller/subsystem/mapping/proc/Loadground(list/errorList, name, path, files, list/traits, list/default_traits, silent = FALSE, override_map_path = "maps/")
 	LoadGroup(errorList, name, path, files, traits, default_traits, silent, override_map_path = override_map_path)
+	ground_surface = ground_start
+	if(GLOB.master_mode != GAMEMODE_GROUND_ASSAULT)
+		return
+
+	var/obj/docking_port/stationary/marine_dropship/multiz/lz1/pad = locate()
+	if(pad)
+		ground_surface = pad.z
+
+	var/datum/map_config/ship = configs[SHIP_MAP]
+	var/required_levels = configs[GROUND_MAP].environment_traits[ZTRAIT_IN_SPACE] ? 2 : length(ship.traits)
+	for(var/level in (length(traits) + 1) to (ground_surface - ground_start + required_levels))
+		var/datum/space_level/below = get_level(world.maxz)
+		below.traits[ZTRAIT_UP] = 1
+		z_trait_levels[ZTRAIT_UP] += list(below.z_value)
+		add_new_zlevel("[name] [level]", list(ZTRAIT_GROUND = TRUE, ZTRAIT_DOWN = -1))
 
 /datum/controller/subsystem/mapping/proc/loadWorld()
 	//if any of these fail, something has gone horribly, HORRIBLY, wrong

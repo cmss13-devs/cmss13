@@ -47,7 +47,19 @@
 	preferred_direction = EAST
 	port_direction = EAST
 
+/obj/docking_port/mobile/crashable/lifeboat/starboard/serica
+	name = "Serica starboard lifeboat"
+	id = MOBILE_SHUTTLE_LIFEBOAT_SERICA
+	width = 12
+
+/obj/docking_port/mobile/crashable/lifeboat/starboard/serica/enterTransit()
+	. = ..()
+	if(. && !crash_land && is_reserved_level(z))
+		check_for_survivors()
+
 /obj/docking_port/mobile/crashable/lifeboat/evac_launch(force = FALSE)
+	if(serica_deploying())
+		return FALSE
 	if(force)
 		forced_launch = TRUE
 		addtimer(CALLBACK(src, PROC_REF(check)), max(0, SShijack.sd_detonation_time - 5 SECONDS - REALTIMEOFDAY), TIMER_CLIENT_TIME)
@@ -165,6 +177,13 @@
 	id = "rostock-lifeboat1"
 	roundstart_template = /datum/map_template/shuttle/lifeboat_rostock
 
+/obj/docking_port/stationary/lifeboat_dock/serica
+	name = "Serica Starboard Lifeboat Dock"
+	dir = NORTH
+	id = "serica-lifeboat"
+	width = /obj/docking_port/mobile/crashable/lifeboat/starboard/serica::width
+	roundstart_template = /datum/map_template/shuttle/lifeboat_serica
+
 /obj/docking_port/stationary/lifeboat_dock/Initialize(mapload)
 	. = ..()
 	GLOB.lifeboat_almayer_docks += src
@@ -189,3 +208,7 @@
 /datum/map_template/shuttle/lifeboat_rostock
 	name = "Starboard door lifeboat"
 	shuttle_id = MOBILE_SHUTTLE_LIFEBOAT_ROSTOCK
+
+/datum/map_template/shuttle/lifeboat_serica
+	name = "Serica starboard lifeboat"
+	shuttle_id = MOBILE_SHUTTLE_LIFEBOAT_SERICA

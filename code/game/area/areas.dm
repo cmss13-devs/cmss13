@@ -99,6 +99,12 @@
 	/// How much destroyable resin currently exists in this area
 	var/current_resin_count = 0
 
+	var/hijack_evacuation_area = FALSE
+	///The weight this area gives towards hijack evacuation progress
+	var/hijack_evacuation_weight = 0
+	///Whether this area is additive or multiplicative towards evacuation progress
+	var/hijack_evacuation_type = EVACUATION_TYPE_NONE
+
 /area/New()
 	// This interacts with the map loader, so it needs to be set immediately
 	// rather than waiting for atoms to initialize.
@@ -118,6 +124,8 @@
 	reg_in_areas_in_z()
 	if(is_mainship_level(z))
 		GLOB.ship_areas += src
+	if(hijack_evacuation_area)
+		SShijack.progress_areas[src] = TRUE
 
 	update_base_lighting()
 

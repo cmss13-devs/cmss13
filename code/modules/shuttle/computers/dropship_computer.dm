@@ -74,7 +74,7 @@
 	for(var/obj/docking_port/stationary/marine_dropship/dock in SSshuttle.stationary)
 		if(use_factions && dock.faction != faction)
 			continue
-		if(istype(dock, /obj/docking_port/stationary/marine_dropship/crash_site))
+		if(istype(dock, /obj/docking_port/stationary/marine_dropship/crash_site) || istype(dock, /obj/docking_port/stationary/marine_dropship/serica))
 			continue
 		. += list(dock)
 
@@ -193,6 +193,8 @@
 /obj/structure/machinery/computer/shuttle/dropship/flight/proc/alternative_shuttles()
 	. = list()
 	for(var/obj/docking_port/mobile/marine_dropship/shuttle in SSshuttle.mobile)
+		if(!shuttle.allow_remote_control)
+			continue
 		if(use_factions && shuttle.faction != faction)
 			continue
 		. += list(
@@ -388,6 +390,9 @@
 		return
 
 	if(dropship_control_lost)
+		if(serica_deploying())
+			to_chat(xeno, SPAN_XENONOTICE("We cannot pursue the tallhosts unless their hive stays in the sky."))
+			return
 		//keyboard
 		for(var/i = 0; i < 5; i++)
 			if(usr.action_busy)
@@ -458,10 +463,13 @@
 			icon_state = initial(icon_state)
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/proc/hijack(mob/user, force = FALSE)
+	if(serica_deploying())
+		to_chat(user, SPAN_WARNING("The Serica must remain in orbit for a dropship hijack."))
+		return
 	// select crash location
 	var/turf/source_turf = get_turf(src)
 	var/obj/docking_port/mobile/marine_dropship/dropship = SSshuttle.getShuttle(shuttleId)
-	var/result = tgui_input_list(user, "Where to 'land'?", "Dropship Hijack", GLOB.almayer_ship_sections, timeout = 10 SECONDS)
+	var/result = tgui_input_list(user, "Where to 'land'?", "Dropship Hijack", hijack_sections(), timeout = 10 SECONDS)
 	if(!result)
 		return
 	if(!user.Adjacent(source_turf) && !force)
@@ -469,7 +477,7 @@
 	if(dropship.is_hijacked || SShijack.ground_claimed)
 		return
 	if(!force)
-		if(!is_ground_level(z))
+		if(!dropship_control_lost || !is_ground_level(z))
 			return
 		if(SSticker.current_state != GAME_STATE_PLAYING || SSticker.mode.round_finished || SShijack.hijack_status != HIJACK_OBJECTIVES_NOT_STARTED)
 			return
@@ -477,8 +485,11 @@
 	var/datum/dropship_hijack/almayer/hijack = new()
 	dropship.hijack = hijack
 	hijack.shuttle = dropship
-	SShijack.on_call_shuttle()
 	hijack.target_crash_site(result)
+	if(!hijack.crash_site)
+		QDEL_NULL(dropship.hijack)
+		return
+	SShijack.on_call_shuttle()
 
 	dropship.crashing = TRUE
 	dropship.is_hijacked = TRUE
@@ -537,7 +548,9 @@
 		.["is_disabled"] = TRUE
 	.["locked_down"] = FALSE
 	.["can_fly_by"] = !is_remote
-	.["can_set_automated"] = is_remote
+	var/on_hold = shuttle?.awaiting_serica_deployment()
+	.["flights_on_hold"] = on_hold
+	.["can_set_automated"] = is_remote && !on_hold
 	.["automated_control"] = list(
 		"is_automated" = shuttle?.automated_hangar_id != null || shuttle?.automated_lz_id != null,
 		"hangar_lz" = shuttle?.automated_hangar_id,
@@ -554,6 +567,8 @@
 	.["playing_launch_announcement_alarm"] = shuttle?.playing_launch_announcement_alarm
 
 	.["destinations"] = list()
+	if(on_hold)
+		return
 	// add flight
 	if(!is_remote)
 		.["destinations"] += list(
@@ -603,6 +618,9 @@
 
 	if(use_factions && shuttle && shuttle.faction != faction) //someone trying href
 		return FALSE
+	if((action == "move" || action == "set-automate") && shuttle?.awaiting_serica_deployment())
+		to_chat(user, SPAN_WARNING("Flights are on hold until the Serica lands or Command orders it to remain in orbit."))
+		return TRUE
 
 	switch(action)
 		if("move")

@@ -360,6 +360,8 @@ Also change the icon to reflect the amount of sheets, if possible.*/
 				return TRUE
 
 		if(ONE_TYPE_PER_BORDER)
+			if(ispath(R.result_type, /obj/structure/barricade) && !can_place_barricade(user.loc, user))
+				return TRUE
 			for(var/obj/O in user.loc) //Objects, we don't care about mobs. Turfs are checked elsewhere
 				if(O.density && !istype(O, R.result_type) && !((O.flags_atom & ON_BORDER))) //Note: If no dense items, or if dense item, both it and result must be border tiles
 					to_chat(user, SPAN_WARNING("You need a clear, open area to build \a [R.title]!"))

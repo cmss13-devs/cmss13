@@ -120,7 +120,7 @@
 /obj/structure/machinery/computer/shuttle/ert/proc/get_landing_zones()
 	. = list()
 	for(var/obj/docking_port/stationary/emergency_response/dock in SSshuttle.stationary)
-		if(!is_mainship_level(dock.z))
+		if(!is_aboard_mainship(dock))
 			continue
 
 		if(dock.is_external)
@@ -363,7 +363,7 @@
 /obj/structure/machinery/computer/shuttle/ert/small/get_landing_zones()
 	. = list()
 	for(var/obj/docking_port/stationary/emergency_response/dock in SSshuttle.stationary)
-		if(!is_mainship_level(dock.z))
+		if(!is_aboard_mainship(dock))
 			continue
 		if(istype(dock, /obj/docking_port/stationary/emergency_response/external/hangar_port))
 			continue

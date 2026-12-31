@@ -392,11 +392,16 @@
 	handle_switching_tracker_target(usr)
 
 /obj/item/device/radio/headset/proc/handle_switching_tracker_target(mob/living/carbon/human/user)
-	var/new_track = tgui_input_list(user, "Choose a new tracking target.", "Tracking Selection", tracking_options)
+	var/list/options = tracking_options
+	if(SSshuttle.landed_serica && options["Landing Zone"] == TRACKER_LZ)
+		options = tracking_options.Copy()
+		options -= "Landing Zone"
+		options["Nearest Serica ramp"] = TRACKER_LZ
+	var/new_track = tgui_input_list(user, "Choose a new tracking target.", "Tracking Selection", options)
 	if(!new_track)
 		return
 	to_chat(user, SPAN_NOTICE("You set your headset's tracker to point to <b>[new_track]</b>."))
-	locate_setting = tracking_options[new_track]
+	locate_setting = options[new_track]
 
 /obj/item/device/radio/headset/proc/update_minimap_icon()
 	SIGNAL_HANDLER
@@ -1088,7 +1093,7 @@
 
 /obj/item/device/radio/headset/almayer/marine/self_setting/post_vendor_spawn_hook(mob/living/carbon/human/user)
 	..()
-	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base))
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) || istype(get_area(user), /area/shuttle/serica))
 		self_set(user)
 
 /obj/item/device/radio/headset/almayer/marine/self_setting/proc/self_set(mob/living/carbon/human/H = loc)

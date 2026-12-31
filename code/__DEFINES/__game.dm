@@ -54,11 +54,13 @@
 #define MAP_CHINOOK "Chinook 91 GSO" //admin level
 #define MAP_ROSTOCK "SSV Rostock" //UPP Warship
 #define MAP_GOLDEN_ARROW "USS Halcyon"
+#define MAP_SERICA "USS Serica"
 #define MAP_HUNTERSHIP "Hunter Ship"
 
 #define GAMEMODE_DISTRESS_SIGNAL "Distress Signal"
 #define GAMEMODE_BUG_HUNT "Bug Hunt"
 #define GAMEMODE_FORWARD_BASE "Distress Signal: Forward Base"
+#define GAMEMODE_GROUND_ASSAULT "Ground Assault"
 #define GAMEMODE_WHISKEY_OUTPOST "Whiskey Outpost"
 #define GAMEMODE_HIVE_WARS "Hive Wars"
 #define GAMEMODE_FACTION_CLASH "Faction Clash"

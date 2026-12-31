@@ -2007,6 +2007,14 @@
 /turf/open/floor/almayer/empty/proc/enter_depths(atom/movable/AM)
 	if(!HAS_TRAIT(AM, TRAIT_LAUNCHED) && istype(get_turf(AM), /turf/open/floor/almayer/empty))
 		AM.visible_message(SPAN_WARNING("[AM] falls into the depths!"), SPAN_WARNING("You fall into the depths!"))
+		if(SSshuttle.landed_serica && isliving(AM) && istype(loc, /area/supply/station/uscm))
+			var/turf/landing = SSshuttle.landed_serica.get_asrs_exit()
+			if(landing)
+				AM.forceMove(landing)
+				AM.visible_message(SPAN_WARNING("\The [AM] tumbles out beside the landing gear!"), SPAN_WARNING("You tumble out beside the landing gear!"))
+				AM.onZImpact(landing, 1)
+				return
+
 		if(!ishuman(AM))
 			qdel(AM)
 			return
@@ -2131,6 +2139,9 @@
 /turf/open/floor/almayer/no_build/plating
 	icon_state = "plating"
 
+/turf/open/floor/almayer/no_build/grating
+	icon_state = "plating_catwalk"
+
 /turf/open/floor/almayer/no_build/plate
 	icon_state = "plate"
 
@@ -2168,6 +2179,9 @@
 
 /turf/open/floor/almayer/aicore/no_build/ai_arrow
 	icon_state = "ai_arrow"
+
+/turf/open/floor/almayer/aicore/no_build/ai_arrow/north
+	dir = NORTH
 
 /turf/open/floor/almayer/aicore/no_build/ai_arrow/east
 	dir = EAST

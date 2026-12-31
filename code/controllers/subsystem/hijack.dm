@@ -291,7 +291,7 @@ SUBSYSTEM_DEF(hijack)
 			initiate_ftl_charge()
 
 		// Calculate new progression
-		for(var/area/almayer/cycled_area as anything in current_run)
+		for(var/area/cycled_area as anything in current_run)
 			current_run -= cycled_area
 
 			var/new_area_state = cycled_area.power_equip
@@ -366,7 +366,7 @@ SUBSYSTEM_DEF(hijack)
 /datum/controller/subsystem/hijack/proc/allow_withdrawal()
 	if(withdrawal_available || hijack_status != HIJACK_OBJECTIVES_NOT_STARTED)
 		return FALSE
-	if(SSticker.mode?.config_tag != GAMEMODE_DISTRESS_SIGNAL || SSticker.current_state != GAME_STATE_PLAYING || SSticker.mode.round_finished)
+	if(!is_distress_signal() || SSticker.current_state != GAME_STATE_PLAYING || SSticker.mode.round_finished)
 		return FALSE
 	if(!SSobjectives.first_drop_complete || !is_groundside_clear())
 		return FALSE
@@ -401,8 +401,8 @@ SUBSYSTEM_DEF(hijack)
 	withdrawal_available = FALSE
 	withdrawal_end_time = 0
 
-/datum/controller/subsystem/hijack/proc/complete_withdrawal()
-	if(!withdrawal_end_time)
+/datum/controller/subsystem/hijack/proc/complete_withdrawal(from_evacuation = FALSE)
+	if(!withdrawal_end_time && !from_evacuation)
 		return FALSE
 	if(SSticker.current_state != GAME_STATE_PLAYING || SSticker.mode.round_finished)
 		return FALSE
@@ -645,8 +645,19 @@ SUBSYSTEM_DEF(hijack)
 
 //~~~~~~~~~~~~~~~~~~~~~~~~ EVAC STUFF ~~~~~~~~~~~~~~~~~~~~~~~~//
 
+/datum/controller/subsystem/hijack/proc/can_order_evacuation(mob/user)
+	if(!istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		return TRUE
+	if(serica_deploying() || in_ftl || !ishuman(user))
+		return FALSE
+	var/mob/living/carbon/human/officer = user
+	var/obj/item/held = officer.get_active_hand()
+	return (ACCESS_MARINE_SENIOR in officer.wear_id?.GetAccess()) || (ACCESS_MARINE_SENIOR in held?.GetAccess())
+
 /// Initiates evacuation by announcing and then prepping all lifepods/lifeboats
 /datum/controller/subsystem/hijack/proc/initiate_evacuation(force = FALSE)
+	if(serica_deploying())
+		return FALSE
 	if(evac_status == EVACUATION_STATUS_INITIATED || (!force && (evac_admin_denied & FLAGS_EVACUATION_DENY)))
 		return FALSE
 	if(in_ftl)
@@ -829,28 +840,33 @@ SUBSYSTEM_DEF(hijack)
 	if(!overloaded_generators && !sd_detonated)
 		shipwide_ai_announcement("Self-destruct sequence cancelled.", HIJACK_ANNOUNCE, sound('sound/AI/selfdestruct_deactivated.ogg'))
 
+/datum/controller/subsystem/hijack/proc/get_engine_room()
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		return GLOB.areas_by_type[/area/shuttle/serica/engineering]
+	return GLOB.areas_by_type[/area/almayer/engineering/lower/engine_core]
+
 /datum/controller/subsystem/hijack/proc/heat_engine_room()
 	engine_room_heated = TRUE
-	var/area/engine_room = GLOB.areas_by_type[/area/almayer/engineering/lower/engine_core]
+	var/area/engine_room = get_engine_room()
 	engine_room.firealert()
 	engine_room.temperature = T90C
 	for(var/mob/current_mob as anything in GLOB.living_player_list)
 		if(current_mob?.stat != CONSCIOUS)
 			continue
 		var/area/mob_area = get_area(current_mob)
-		if(istype(mob_area, /area/almayer/engineering/lower/engine_core))
+		if(mob_area == engine_room)
 			to_chat(current_mob, SPAN_BOLDWARNING("You feel the heat of the room increase as the fusion engines whirr louder."))
 
 /datum/controller/subsystem/hijack/proc/superheat_engine_room()
 	engine_room_superheated = TRUE
-	var/area/engine_room = GLOB.areas_by_type[/area/almayer/engineering/lower/engine_core]
+	var/area/engine_room = get_engine_room()
 	engine_room.firealert()
 	engine_room.temperature = T120C //slowly deals burn at this temp
 	for(var/mob/current_mob as anything in GLOB.living_player_list)
 		if(current_mob?.stat != CONSCIOUS)
 			continue
 		var/area/mob_area = get_area(current_mob)
-		if(istype(mob_area, /area/almayer/engineering/lower/engine_core))
+		if(mob_area == engine_room)
 			to_chat(current_mob, SPAN_BOLDWARNING("The room feels incredibly hot, you can't take much more of this!"))
 
 /// So the SD audio countdown doesn't desync from lag. Other option was to cut up the audio into separate smaller chuinks, but I didn't like that
@@ -991,6 +1007,22 @@ SUBSYSTEM_DEF(hijack)
 /// Called when pumps failed before FTL initiated to crash onto the ground map
 /datum/controller/subsystem/hijack/proc/initiate_ground_crash()
 	hijack_status = HIJACK_OBJECTIVES_GROUND_CRASH
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		var/obj/docking_port/mobile/marine_dropship/serica/ship = SSshuttle.getShuttle(DROPSHIP_SERICA)
+		if(!ship || SSmapping.configs[GROUND_MAP].environment_traits[ZTRAIT_IN_SPACE])
+			initiate_ftl_crash()
+			return
+		for(var/obj/docking_port/mobile/shuttle as anything in SSshuttle.mobile)
+			if(!shuttle.destination || !is_mainship_level(shuttle.destination.z))
+				continue
+			shuttle.remove_ripples()
+			if(shuttle.mode == SHUTTLE_IGNITING || !shuttle.previous)
+				shuttle.set_idle()
+				continue
+			shuttle.destination = shuttle.previous
+		INVOKE_ASYNC(ship, TYPE_PROC_REF(/obj/docking_port/mobile/marine_dropship/serica, crash_land))
+		return
+
 	marine_announcement("[hijack_plan == HIJACK_ROUTE_FTL ? "Tachyon quantum jump drive deactivated due to insufficient fueling." : "Fuel supply lost. Sublight engines unable to maintain altitude."] Entry into atmosphere imminent.", HIJACK_ANNOUNCE, sound('sound/mecha/internaldmgalarm.ogg'))
 	play_sfx_for_shipside_xenos('sound/mecha/internaldmgalarm.ogg')
 
@@ -1386,7 +1418,10 @@ SUBSYSTEM_DEF(hijack)
 /// Called when FTL has failed
 /datum/controller/subsystem/hijack/proc/initiate_ftl_crash()
 	hijack_status = HIJACK_OBJECTIVES_FTL_CRASH
-	shipwide_ai_announcement("Tachyon quantum jump drive deactivated due to insufficient fueling. Brace for destabilization of hyperdrive field.", HIJACK_ANNOUNCE, sound('sound/mecha/internaldmgalarm.ogg'))
+	if(!in_ftl && istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		shipwide_ai_announcement("Fuel supply lost. Orbital burn aborted. Brace for engine failure.", HIJACK_ANNOUNCE, sound('sound/mecha/internaldmgalarm.ogg'))
+	else
+		shipwide_ai_announcement("Tachyon quantum jump drive deactivated due to insufficient fueling. Brace for destabilization of hyperdrive field.", HIJACK_ANNOUNCE, sound('sound/mecha/internaldmgalarm.ogg'))
 	play_sfx_for_shipside_xenos('sound/mecha/internaldmgalarm.ogg')
 
 	addtimer(CALLBACK(src, PROC_REF(leave_ftl), TRUE), 5 SECONDS)
@@ -1477,10 +1512,18 @@ SUBSYSTEM_DEF(hijack)
 		return
 
 	hijack_status = HIJACK_OBJECTIVES_DOCKED
-	shipwide_ai_announcement(spaceport.docking_message, spaceport.name, sound('sound/misc/notice2.ogg'))
+	var/message = spaceport.docking_message
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		message = replacetext(message, "Almayer", "Serica")
+		var/side = istype(stationary, /obj/docking_port/stationary/emergency_response/external/hangar_port) ? "port" : "starboard"
+		message += "\nBoarding teams will enter through the forward [side] ramp on Deck 1."
+	shipwide_ai_announcement(message, spaceport.name, sound('sound/misc/notice2.ogg'))
 	SSshuttle.action_load(shuttle, stationary)
 
 /// Announces that the station is abandoning the ship after it has been overrun
 /datum/controller/subsystem/hijack/proc/announce_station_undocking()
-	shipwide_ai_announcement(spaceport.undocking_message, spaceport.name, sound('sound/misc/notice2.ogg'))
+	var/message = spaceport.undocking_message
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		message = replacetext(message, "Almayer", "Serica")
+	shipwide_ai_announcement(message, spaceport.name, sound('sound/misc/notice2.ogg'))
 	xeno_announcement(SPAN_XENOANNOUNCE("My children. The hosts beyond have severed their passage to this metal hive. No more will come to oppose you."), "everything", SPAN_ANNOUNCEMENT_HEADER_BLUE("[QUEEN_MOTHER_ANNOUNCE]"))

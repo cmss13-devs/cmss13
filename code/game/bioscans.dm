@@ -58,10 +58,13 @@ GLOBAL_DATUM_INIT(bioscan_data, /datum/bioscan_data, new)
 		var/atom/where = current_mob
 		if (where.z == 0 && current_mob.loc)
 			where = current_mob.loc
-		if(where.z in SSmapping.levels_by_any_trait(list(ZTRAIT_GROUND, ZTRAIT_RESERVED)))
+		if(SSshuttle.landed_serica)
+			where = SSinterior.get_exterior_turf(current_mob) || where
+		var/aboard_serica = SSshuttle.landed_serica && is_aboard_mainship(where)
+		if(!aboard_serica && (where.z in SSmapping.levels_by_any_trait(list(ZTRAIT_GROUND, ZTRAIT_RESERVED))))
 			xenos_on_planet++
 			xeno_possible_planet_locations += where
-		else if(is_mainship_level(where.z))
+		else if(aboard_serica || is_mainship_level(where.z))
 			xenos_on_ship++
 			xenos_on_ship_uncontained++
 			xeno_possible_ship_locations += where
@@ -76,10 +79,13 @@ GLOBAL_DATUM_INIT(bioscan_data, /datum/bioscan_data, new)
 		if(isspecieshuman(current_human))
 			if (where.z == 0 && current_human.loc)
 				where = current_human.loc
-			if(where.z in SSmapping.levels_by_any_trait(list(ZTRAIT_GROUND, ZTRAIT_RESERVED)))
+			if(SSshuttle.landed_serica)
+				where = SSinterior.get_exterior_turf(current_human) || where
+			var/aboard_serica = SSshuttle.landed_serica && is_aboard_mainship(where)
+			if(!aboard_serica && (where.z in SSmapping.levels_by_any_trait(list(ZTRAIT_GROUND, ZTRAIT_RESERVED))))
 				marines_on_planet++
 				marine_possible_planet_locations += where
-			else if(is_mainship_level(where.z))
+			else if(aboard_serica || is_mainship_level(where.z))
 				marines_on_ship++
 				marine_possible_ship_locations += where
 

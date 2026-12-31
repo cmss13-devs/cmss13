@@ -72,7 +72,8 @@ GLOBAL_LIST(ob_type_fuel_requirements)
 			icon_state = "OBC_unloaded"
 
 /obj/structure/orbital_cannon/proc/enable()
-	is_disabled = FALSE
+	if(!serica_landed())
+		is_disabled = FALSE
 
 /obj/structure/orbital_cannon/proc/load_tray(mob/user)
 	set waitfor = 0
@@ -211,7 +212,7 @@ GLOBAL_LIST_EMPTY(orbital_cannon_cancellation)
 /obj/structure/orbital_cannon/proc/fire_ob_cannon(turf/T, mob/user, squad_behalf)
 	set waitfor = 0
 
-	if(!chambered_tray || !loaded_tray || !tray || !tray.warhead || ob_cannon_busy)
+	if(serica_deploying() || !chambered_tray || !loaded_tray || !tray || !tray.warhead || ob_cannon_busy)
 		return
 
 	flick("OBC_firing", src)
@@ -715,7 +716,7 @@ GLOBAL_LIST_EMPTY(orbital_cannon_cancellation)
 
 /obj/structure/machinery/computer/orbital_cannon_console/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
-	if(.)
+	if(. || serica_landed())
 		return
 
 	switch(action)

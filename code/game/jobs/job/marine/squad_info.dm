@@ -16,11 +16,11 @@
 		if(squad_leader && squad_info_data["sl"]["name"] != squad_leader.real_name)
 			update_squad_leader()
 
-	var/mob/living/carbon/human/human_user = user // Assumption: Only a human can use this UI
+	var/mob/living/carbon/human/human_user = user
 	var/turf/current_turf = get_turf(user)
 	var/is_shipside = is_mainship_level(current_turf?.z)
-	var/garbled = !is_shipside && !(current_turf?.z in SSradio.last_command_zs)
-	if(!garbled) // They've now gotten a connection
+	var/garbled = !is_shipside && !SSradio.has_clear_command_signal(current_turf)
+	if(!garbled)
 		human_user.squad_primary_objective_ungarbled = TRUE
 		human_user.squad_secondary_objective_ungarbled = TRUE
 	var/primary_garbled = garbled && !human_user.squad_primary_objective_ungarbled

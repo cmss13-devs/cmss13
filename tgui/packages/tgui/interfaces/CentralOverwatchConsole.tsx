@@ -66,6 +66,7 @@ type Data = {
   secondary_objective: string[] | null;
   z_hidden: BooleanLike;
   can_launch_obs: BooleanLike;
+  ob_disabled?: BooleanLike;
   ob_cooldown?: number;
   ob_loaded: BooleanLike;
   ob_safety: Boolean;
@@ -75,10 +76,14 @@ type Data = {
   primary_lz: string;
   alert_level: number;
   evac_status: string;
+  can_order_evacuation: BooleanLike;
+  evacuation_status?: string[];
   hijack_plan: 'ftl' | 'scuttle' | 'evacuate';
   sd_unlocked: BooleanLike;
   hijack_started: BooleanLike;
   can_select_hijack_plan: BooleanLike;
+  serica: BooleanLike;
+  ground_assault: BooleanLike;
   withdrawal_available: BooleanLike;
   withdrawal_end_time: number;
   can_start_withdrawal: BooleanLike;
@@ -663,9 +668,12 @@ const ExecutivePanel = (props) => {
                 p="3px"
                 mt="1px"
                 color={data.primary_lz ? 'transperant' : 'default'}
+                disabled={!!data.ground_assault}
                 onClick={() => act(data.primary_lz ? '' : 'selectlz')}
               >
-                DESIGNATE PRIMARY LZ
+                {data.ground_assault
+                  ? data.primary_lz || 'USE CIC LANDING COMPUTER'
+                  : 'DESIGNATE PRIMARY LZ'}
               </Button>
             </Stack.Item>
             <Stack.Item>
@@ -754,6 +762,7 @@ const EmergencyPanel = (props) => {
   const AlertLevel = data.alert_level;
   const evacstatus = data.evac_status;
   const world_time = data.world_time;
+  const groundAssault = !!data.ground_assault;
 
   let emergencylockout;
   if (AlertLevel >= 2) {
@@ -765,12 +774,18 @@ const EmergencyPanel = (props) => {
 
   const minimumTimeElapsed = world_time > data.distress_time_lock;
 
-  const canRequest = // requesting distress beacon
-    data.time_request < world_time && AlertLevel === 2 && minimumTimeElapsed;
+  const canRequest =
+    !data.evacuation_status &&
+    data.time_request < world_time &&
+    AlertLevel === 2 &&
+    minimumTimeElapsed;
 
   let distress_reason;
 
-  if (AlertLevel === 3) {
+  if (data.evacuation_status) {
+    distress_reason =
+      'The distress beacon is unavailable while the Serica is on the ground.';
+  } else if (AlertLevel === 3) {
     distress_reason = 'Self-destruct in progress. Beacon disabled.';
   } else if (AlertLevel !== 2) {
     distress_reason = 'Ship is not under an active emergency.';
@@ -792,8 +807,11 @@ const EmergencyPanel = (props) => {
       <Stack vertical>
         <Stack.Item align="center">
           <Box bold italic fontSize="12px" textAlign="center">
-            The ship must be under red alert in order to enact evacuation
-            procedures
+            {data.evacuation_status
+              ? data.evacuation_status.join(' · ')
+              : groundAssault
+                ? 'Senior command can order AO evacuation 30 minutes after touchdown.'
+                : 'The ship must be under red alert in order to enact evacuation procedures'}
           </Box>
         </Stack.Item>
         <Stack.Divider />
@@ -830,24 +848,28 @@ const EmergencyPanel = (props) => {
         <Stack.Divider mb="7px" />
         <Stack.Item>
           <Box mb="10px" align="center">
-            <Stack.Item>
-              <ButtonConfirm
-                inline
-                width="100%"
-                icon="door-open"
-                color={emergencylockout ? 'transperant' : 'red'}
-                onClick={
-                  emergencylockout
-                    ? undefined
-                    : () =>
-                        act(
-                          evacstatus ? 'evacuation_cancel' : 'evacuation_start',
-                        )
-                }
-              >
-                {evacstatus ? 'CANCEL EVACUATION' : 'INITIATE EVACUATION'}
-              </ButtonConfirm>
-            </Stack.Item>
+            {!!data.can_order_evacuation && (
+              <Stack.Item>
+                <ButtonConfirm
+                  inline
+                  width="100%"
+                  icon="door-open"
+                  color={emergencylockout ? 'transperant' : 'red'}
+                  onClick={
+                    emergencylockout
+                      ? undefined
+                      : () =>
+                          act(
+                            evacstatus
+                              ? 'evacuation_cancel'
+                              : 'evacuation_start',
+                          )
+                  }
+                >
+                  {evacstatus ? 'CANCEL EVACUATION' : 'INITIATE EVACUATION'}
+                </ButtonConfirm>
+              </Stack.Item>
+            )}
             <Stack.Item>
               {data.can_select_hijack_plan ? (
                 <ButtonConfirm
@@ -873,7 +895,13 @@ const EmergencyPanel = (props) => {
                       : 'ban'
                   }
                   mt="1px"
+                  disabled={!!data.evacuation_status}
                   color="transperant"
+                  tooltip={
+                    data.evacuation_status
+                      ? 'ARES has prohibited self-destruct activation within colony limits.'
+                      : undefined
+                  }
                 >
                   {data.sd_unlocked
                     ? 'REACTOR SCUTTLING AVAILABLE'
@@ -883,7 +911,7 @@ const EmergencyPanel = (props) => {
                 </Button>
               )}
             </Stack.Item>
-            {!!data.withdrawal_available && (
+            {!!(data.withdrawal_available || data.can_start_withdrawal) && (
               <Stack.Item>
                 {data.withdrawal_end_time ? (
                   <Button
@@ -908,11 +936,19 @@ const EmergencyPanel = (props) => {
                     color="red"
                     mt="1px"
                     disabled={!data.can_start_withdrawal}
-                    tooltip="Initiate AO withdrawal."
-                    confirmContent="Confirm AO withdrawal?"
+                    tooltip={
+                      groundAssault
+                        ? 'Main engine startup requires 20 minutes and working reactors.'
+                        : 'Initiate AO withdrawal.'
+                    }
+                    confirmContent={
+                      groundAssault
+                        ? 'Begin charging the engines?'
+                        : 'Confirm AO withdrawal?'
+                    }
                     onClick={() => act('withdrawal_start')}
                   >
-                    WITHDRAW FROM AO
+                    {groundAssault ? 'START AO EVACUATION' : 'WITHDRAW FROM AO'}
                   </ButtonConfirm>
                 )}
               </Stack.Item>
@@ -947,7 +983,7 @@ const EmergencyPanel = (props) => {
                 </Button.Confirm>
               )}
             </Stack.Item>
-            {!!data.hijack_started && (
+            {!!data.hijack_started && !groundAssault && (
               <Stack.Item>
                 {data.can_select_hijack_plan ? (
                   <ButtonConfirm
@@ -1257,7 +1293,11 @@ const CommandMonitor = (props) => {
     <Section
       fill
       fontSize="14px"
-      title="USS ALMAYER - COMMAND PERSONNEL"
+      title={
+        data.serica
+          ? 'USS SERICA - COMMAND PERSONNEL'
+          : 'USS ALMAYER - COMMAND PERSONNEL'
+      }
       scrollable
     >
       <Stack vertical fill height="100%" width="100%">
@@ -1344,7 +1384,10 @@ const OrbitalBombardment = (props) => {
   if (data.ob_warhead) {
     ob_warhead = capitalize(data.ob_warhead) + ' Shell Loaded';
   }
-  if (data.ob_cooldown) {
+  if (data.ob_disabled) {
+    ob_status = 'Offline';
+    ob_color = 'red';
+  } else if (data.ob_cooldown) {
     ob_status = 'Cooldown - ' + data.ob_cooldown / 10 + ' seconds';
     ob_color = 'yellow';
   } else if (!data.ob_loaded) {
@@ -1357,8 +1400,8 @@ const OrbitalBombardment = (props) => {
       <Stack justify={'space-between'} m="10px">
         <Stack.Item fontSize="13px" bold width="50%">
           Orbital Bombardment Subsystem:
-          <Box color="green" bold m="2px">
-            [ Fully Operational ]
+          <Box color={data.ob_disabled ? 'red' : 'green'} bold m="2px">
+            [ {data.ob_disabled ? 'Offline' : 'Fully Operational'} ]
           </Box>
           Warhead Status:
           <Box color={ob_color} bold m="2px">
@@ -1389,7 +1432,9 @@ const OrbitalBombardment = (props) => {
                   p="5px"
                   m="4px"
                 >
-                  Keycard Override Required
+                  {data.ob_disabled
+                    ? 'Cannon offline'
+                    : 'Keycard Override Required'}
                 </Button>
               </Table.Cell>
             </Table>
@@ -1400,8 +1445,8 @@ const OrbitalBombardment = (props) => {
       <Stack justify={'space-between'} m="10px">
         <Stack.Item fontSize="13px" bold width="50%" mt="5px">
           IX-50 MGAD Cannon Subsystem:
-          <Box color="green" bold m="2px">
-            [ Fully Operational ]
+          <Box color={data.ground_assault ? 'red' : 'green'} bold m="2px">
+            [ {data.ground_assault ? 'Offline' : 'Fully Operational'} ]
           </Box>
           Currently Targeting:
           <Box color={data.aa_targeting ? 'green' : 'red'} bold m="2px">

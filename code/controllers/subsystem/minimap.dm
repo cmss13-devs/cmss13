@@ -127,6 +127,31 @@ SUBSYSTEM_DEF(minimaps)
 	minimaps_by_z["[level]"] = new /datum/hud_displays
 	if(!is_mainship_level(level) && !is_ground_level(level) && !(SSmapping.level_trait(level, ZTRAIT_AWAY))) //todo: maybe move this around
 		return
+	draw_level(level)
+
+	if(!LAZYACCESS(earlyadds, "[level]"))
+		return
+
+	for(var/datum/callback/callback as anything in LAZYACCESS(earlyadds, "[level]"))
+		callback.Invoke()
+	LAZYREMOVE(earlyadds, "[level]")
+
+/datum/controller/subsystem/minimaps/proc/refresh_level(level)
+	var/datum/hud_displays/hud_data = minimaps_by_z["[level]"]
+	if(!hud_data?.hud_image)
+		return
+	draw_level(level)
+	for(var/atom/movable/screen/minimap/map in updaters_by_datum + client_minimap_copies)
+		if(map.target != level)
+			continue
+		map.icon = hud_data.hud_image
+		if(map.get_filter("ceiling_protection"))
+			map.add_filter("ceiling_protection", 9, layering_filter(icon = hud_data.cached_ceiling_overlay, blend_mode = BLEND_OVERLAY))
+	for(var/atom/movable/screen/minimap_ceiling_layer/ceiling as anything in hud_data.ceiling_layers)
+		if(ceiling.enabled)
+			ceiling.icon = hud_data.cached_ceiling_overlay
+
+/datum/controller/subsystem/minimaps/proc/draw_level(level)
 	var/datum/hud_displays/hud_data = minimaps_by_z["[level]"]
 	var/icon/icon_gen = new('icons/ui_icons/minimap.dmi') //600x600 blank icon template for drawing on the map
 	var/icon/ceiling_overlay = icon('icons/ui_icons/minimap.dmi')
@@ -136,6 +161,8 @@ SUBSYSTEM_DEF(minimaps)
 	var/ymax = 1
 
 	for(var/xval = 1 to world.maxx)
+		if(hud_data.hud_image)
+			CHECK_TICK
 		for(var/yval = 1 to world.maxy) //Scan all the turfs and draw as needed
 			var/turf/location = locate(xval,yval,level)
 			if(istype(location, /turf/open/space))
@@ -181,6 +208,17 @@ SUBSYSTEM_DEF(minimaps)
 	xmax = min(xmax * MINIMAP_SCALE, MINIMAP_PIXEL_SIZE)
 	ymax = min(ymax * MINIMAP_SCALE, MINIMAP_PIXEL_SIZE)
 
+	var/datum/hud_displays/reference
+	if(hud_data.hud_image)
+		reference = hud_data
+	else if(GLOB.master_mode == GAMEMODE_GROUND_ASSAULT && is_ground_level(level) && level > SSmapping.ground_surface && !SSmapping.configs[GROUND_MAP].environment_traits[ZTRAIT_IN_SPACE])
+		reference = minimaps_by_z["[SSmapping.ground_surface]"]
+	if(reference)
+		xmin = reference.scaled_x_min
+		ymin = reference.scaled_y_min
+		xmax = reference.x_max
+		ymax = reference.y_max
+
 	icon_gen.Scale(icon_gen.Width() * MINIMAP_SCALE, icon_gen.Height() * MINIMAP_SCALE) //scale it up x2 to make it easer to see
 	icon_gen.Crop(xmin, ymin, MINIMAP_PIXEL_SIZE + xmin - 1, MINIMAP_PIXEL_SIZE + ymin - 1) //then trim it down also cutting anything unused on the bottom left
 	// ditto for the ceiling
@@ -205,14 +243,6 @@ SUBSYSTEM_DEF(minimaps)
 	// Cache the overlay for all clients to use
 	hud_data.hud_image = icon_gen //done making the image!
 	hud_data.cached_ceiling_overlay = ceiling_overlay
-
-	//lateload icons
-	if(!LAZYACCESS(earlyadds, "[level]"))
-		return
-
-	for(var/datum/callback/callback as anything in LAZYACCESS(earlyadds, "[level]"))
-		callback.Invoke()
-	LAZYREMOVE(earlyadds, "[level]")
 
 /// Creates ceiling protection overlay for a specific z-level
 /datum/controller/subsystem/minimaps/proc/create_ceiling_overlay(z_level)
@@ -436,6 +466,8 @@ SUBSYSTEM_DEF(minimaps)
 	var/image/drawing_image
 	///Cached ceiling protection overlay to prevent lagspikes
 	var/icon/cached_ceiling_overlay
+	/// Ceiling overlays currently attached to pop-out maps for this level
+	var/list/ceiling_layers
 	///x offset of the actual icon to center it to screens
 	var/x_offset = 0
 	///y offset of the actual icons to keep it to screens
@@ -880,6 +912,15 @@ SUBSYSTEM_DEF(minimaps)
 	assigned_map = map_ref
 	screen_loc = "[map_ref]:1,1"
 	transform = map_transform
+	var/datum/hud_displays/hud_data = SSminimaps.minimaps_by_z["[target_zlevel]"]
+	if(hud_data && istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		LAZYADD(hud_data.ceiling_layers, src)
+
+/atom/movable/screen/minimap_ceiling_layer/Destroy()
+	var/datum/hud_displays/hud_data = SSminimaps.minimaps_by_z["[target_zlevel]"]
+	if(hud_data)
+		LAZYREMOVE(hud_data.ceiling_layers, src)
+	return ..()
 
 /atom/movable/screen/minimap_ceiling_layer/proc/set_enabled(new_enabled)
 	enabled = new_enabled
@@ -2264,7 +2305,22 @@ SUBSYSTEM_DEF(minimaps)
 	var/turf/user_turf = get_turf(user)
 
 	var/atom/movable/screen/minimap/new_linked_map
-	if(SSmapping.level_has_any_trait(linked_map.target, list(ZTRAIT_GROUND)))
+	var/obj/docking_port/mobile/marine_dropship/serica/ship = SSshuttle.landed_serica
+	if(ship)
+		// Deck 1 and the colony share a map, so the first separate ship map is Deck 2.
+		user_turf = SSinterior.get_exterior_turf(user)
+		var/target_z = ship.z
+		if(linked_map.target == ship.z)
+			target_z = is_aboard_mainship(user_turf) && user_turf.z > ship.z ? user_turf.z : ship.z + 1
+		new_linked_map = SSminimaps.fetch_minimap_object(target_z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+		if(!new_linked_map)
+			return
+		for(var/datum/action/minimap/map in user.actions)
+			if(target_z == user_turf?.z)
+				user.client.add_to_screen(map.locator)
+			else
+				user.client.remove_from_screen(map.locator)
+	else if(SSmapping.level_has_any_trait(linked_map.target, list(ZTRAIT_GROUND)))
 		if(SSmapping.level_has_any_trait(user_turf?.z, list(ZTRAIT_MARINE_MAIN_SHIP)))
 			new_linked_map = SSminimaps.fetch_minimap_object(user_turf.z, linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
@@ -2281,7 +2337,7 @@ SUBSYSTEM_DEF(minimaps)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.add_to_screen(map.locator)
 		else if(length(ground_zs))
-			new_linked_map = SSminimaps.fetch_minimap_object(ground_zs[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
+			new_linked_map = SSminimaps.fetch_minimap_object(GLOB.master_mode == GAMEMODE_GROUND_ASSAULT ? SSmapping.ground_surface : ground_zs[1] , linked_map.minimap_flags, linked_map.live, FALSE, linked_map.drawing, ceiling)
 			for(var/datum/action/minimap/map in user.actions)
 				user.client.remove_from_screen(map.locator)
 		else

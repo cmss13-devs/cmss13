@@ -33,6 +33,7 @@ SUBSYSTEM_DEF(shuttle)
 	var/transit_utilized = 0
 
 	var/obj/docking_port/mobile/vehicle_elevator/vehicle_elevator
+	var/obj/docking_port/mobile/marine_dropship/serica/landed_serica
 
 	var/list/hidden_shuttle_turfs = list() //all turfs hidden from navigation computers associated with a list containing the image hiding them and the type of the turf they are pretending to be
 	var/list/hidden_shuttle_turf_images = list() //only the images from the above list
@@ -291,6 +292,7 @@ SUBSYSTEM_DEF(shuttle)
 		transit_request_failures = SSshuttle.transit_request_failures
 
 	lockdown = SSshuttle.lockdown
+	landed_serica = SSshuttle.landed_serica
 
 	selected = SSshuttle.selected
 
@@ -330,13 +332,13 @@ SUBSYSTEM_DEF(shuttle)
 		var/list/overlap = get_overlap(x0, y0, x1, y1, bounds[1], bounds[2], bounds[3], bounds[4])
 		var/list/xs = overlap[1]
 		var/list/ys = overlap[2]
-		if(length(xs) && length(ys))
+		if(port.z == z && length(xs) && length(ys))
 			.[port] = overlap
 			continue
 
 		// Also check upper if necessary
-		var/turf/upper_turf = locate(x0, y0, z)
-		if(!upper_turf)
+		var/turf/upper_turf = SSmapping.get_turf_above(port.loc)
+		if(upper_turf?.z != z)
 			continue
 		bounds = port.return_coords(upper_level=TRUE)
 		if(!bounds)

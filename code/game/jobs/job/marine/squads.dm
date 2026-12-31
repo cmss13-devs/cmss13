@@ -572,12 +572,12 @@
 /datum/squad/proc/get_garbled_targets(only_leader=FALSE)
 	var/list/targets = only_leader ? list(squad_leader) : marines_list
 	var/list/targets_to_garble = list()
-	var/list/coms_zs = SSradio.get_available_tcomm_zs(COMM_FREQ)
+	SSradio.update_cache()
 
 	for(var/mob/current_mob in targets)
 		var/turf/current_turf = get_turf(current_mob)
 		var/is_shipside = is_mainship_level(current_turf?.z)
-		if(!is_shipside && !(current_turf?.z in coms_zs))
+		if(!is_shipside && !SSradio.has_clear_command_signal(current_turf))
 			if(!istype(current_mob.back, /obj/item/storage/backpack/marine/satchel/rto))
 				targets_to_garble += current_mob
 

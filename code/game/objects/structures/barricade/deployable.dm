@@ -126,6 +126,8 @@
 
 	if(usr.action_busy)
 		return
+	if(!can_place_barricade(user.loc, user))
+		return
 
 	for(var/obj/structure/barricade/B in usr.loc)
 		if(B.dir == user.dir)

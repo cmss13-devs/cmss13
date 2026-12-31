@@ -95,7 +95,7 @@
 					hear += M
 	return hear
 
-/proc/get_mobs_in_radio_ranges(list/obj/item/device/radio/radios)
+/proc/get_mobs_in_radio_ranges(list/obj/item/device/radio/radios, local_signal = 0)
 
 	set background = 1
 
@@ -106,8 +106,17 @@
 		if(R)
 			var/turf/speaker = get_turf(R)
 			if(speaker)
+				var/clarity
+				if(local_signal)
+					clarity = SSshuttle.landed_serica?.radio_clarity(SSinterior.get_exterior_turf(speaker))
+					if(!clarity)
+						continue
+					clarity = min(local_signal, clarity)
 				for(var/turf/T in hear(R.canhear_range,speaker))
-					speaker_coverage[T] = T
+					if(local_signal)
+						speaker_coverage[T] = max(speaker_coverage[T], clarity)
+					else
+						speaker_coverage[T] = T
 
 
 	// Try to find all the players who can hear the message
@@ -119,7 +128,10 @@
 			if(ear)
 				// Ghostship is magic: Ghosts can hear radio chatter from anywhere
 				if(speaker_coverage[ear] || (istype(M, /mob/dead/observer) && (M.client) && (M.client.prefs) && (M.client.prefs.toggles_chat & CHAT_GHOSTRADIO)))
-					. |= M // Since we're already looping through mobs, why bother using |= ? This only slows things down.
+					if(local_signal)
+						.[M] = isobserver(M) ? 100 : speaker_coverage[ear]
+					else
+						. |= M // Since we're already looping through mobs, why bother using |= ? This only slows things down.
 	return .
 
 /proc/inLineOfSight(X1,Y1,X2,Y2,Z=1,PX1=16.5,PY1=16.5,PX2=16.5,PY2=16.5)

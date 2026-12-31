@@ -131,6 +131,8 @@
 			. = TRUE
 
 /datum/tech/proc/on_tree_insertion(datum/techtree/tree)
+	if(MAIN_SHIP_NAME == MAP_SERICA && announce_name == /datum/tech::announce_name)
+		announce_name = "SERICA SPECIAL ASSETS AUTHORIZED"
 	holder = tree
 	background_icon = tree.background_icon
 	background_icon_locked = tree.background_icon_locked

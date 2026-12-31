@@ -16,7 +16,7 @@
 	shipwide_ai_announcement(input, name, 'sound/AI/ares_online.ogg')
 
 /datum/game_mode/proc/request_ert(user, ares = FALSE)
-	if(!user)
+	if(!user || SSshuttle.landed_serica)
 		return FALSE
 	message_admins("[key_name(user)] has requested a Distress Beacon! [ares ? SPAN_ORANGE("(via ARES)") : ""] ([SSticker.mode.ert_dispatched ? SPAN_RED("A random ERT was dispatched previously.") : SPAN_GREEN("No previous random ERT dispatched.")]) [CC_MARK(user)] (<A href='byond://?_src_=admin_holder;[HrefToken(forceGlobal = TRUE)];distress=\ref[user]'>SEND</A>) (<A href='byond://?_src_=admin_holder;[HrefToken(forceGlobal = TRUE)];ccdeny=\ref[user]'>DENY</A>) [ADMIN_JMP_USER(user)] [CC_REPLY(user)]")
 	return TRUE
@@ -315,25 +315,37 @@
 	if(shuttle && auto_shuttle_launch)
 		var/obj/structure/machinery/computer/shuttle/ert/comp = shuttle.getControlConsole()
 		var/list/lzs = comp.get_landing_zones()
-		if(!length(lzs))
+		if(!length(lzs) && !istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
 			message_admins("Auto shuttle launch set for ert [name] but no lzs allowed.")
 			return
 
 		var/list/active_lzs = list()
 		for(var/obj/docking_port/stationary/dock as anything in lzs)
-			// filter for almayer only
-			if(!is_mainship_level(dock.z))
+			// filter for mainship only
+			if(!is_aboard_mainship(dock))
 				continue
 			// filter for free lzs
 			if(shuttle.canDock(dock) != SHUTTLE_CAN_DOCK)
 				continue
+			if(istype(dock, /obj/docking_port/stationary/emergency_response/serica))
+				if(dock.has_incoming())
+					continue
+				if(dock.id == SERICA_RESPONSE_BAY)
+					active_lzs = list(dock)
+					break
 			active_lzs += list(dock)
 
-		if(!length(active_lzs))
+		if(length(active_lzs))
+			SSshuttle.moveShuttleToDock(shuttle, pick(active_lzs), TRUE)
+
+		if(!shuttle.destination && istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+			shuttle.jumpToNullSpace()
+			shuttle = null
+			name_of_spawn = /obj/effect/landmark/ert_spawns/serica
+			item_spawn = name_of_spawn
+		else if(!length(active_lzs))
 			message_admins("Auto shuttle launch set for ert [name] but no lzs available.")
 			return
-
-		SSshuttle.moveShuttleToDock(shuttle, pick(active_lzs), TRUE)
 
 	var/i = 0
 	if(length(picked_candidates))

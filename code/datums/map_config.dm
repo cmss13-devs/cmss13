@@ -478,12 +478,14 @@
 				continue
 			gamemodes += g
 		gamemodes += GAMEMODE_EXTENDED
+		if(!override_map && (GAMEMODE_DISTRESS_SIGNAL in gamemodes))
+			gamemodes |= GAMEMODE_GROUND_ASSAULT
 	else if(!isnull(json["gamemodes"]))
 		log_world("map_config gamemodes is not a list!")
 		return
 	else
 		for(var/datum/game_mode/mode as anything in subtypesof(/datum/game_mode))
-			if(mode::config_tag == GAMEMODE_FORWARD_BASE) // do NOT select a map not made for this mode
+			if(mode::config_tag in list(GAMEMODE_FORWARD_BASE, GAMEMODE_GROUND_ASSAULT))
 				continue
 			gamemodes += mode::config_tag
 

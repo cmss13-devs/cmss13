@@ -69,6 +69,8 @@
 
 	data["alert_level"] = GLOB.security_level
 	data["evac_status"] = SShijack.evac_status
+	data["can_order_evacuation"] = SShijack.can_order_evacuation(user)
+	data["serica_landed"] = !!SSshuttle.landed_serica
 	data["endtime"] = announcement_cooldown
 	data["distresstime"] = distress_cooldown
 	data["worldtime"] = world.time
@@ -139,7 +141,7 @@
 			. = TRUE
 
 		if("evacuation_start")
-			if(announcement_faction != FACTION_MARINE)
+			if(announcement_faction != FACTION_MARINE || !SShijack.can_order_evacuation(user))
 				return
 
 			if(GLOB.security_level < SEC_LEVEL_RED)
@@ -160,8 +162,8 @@
 			. = TRUE
 
 		if("distress")
-			if(!SSticker.mode)
-				return FALSE //Not a game mode?
+			if(!SSticker.mode || SSshuttle.landed_serica)
+				return FALSE
 
 			if(SShijack.in_ftl)
 				to_chat(user, SPAN_WARNING("The ship's hyperdrive is currently active - a beacon cannot be launched."))

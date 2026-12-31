@@ -15,6 +15,7 @@ import { Window } from 'tgui/layouts';
 
 type Data = {
   can_pick_squad: BooleanLike;
+  supply_disabled: BooleanLike;
   squad_list: { squad_name: string; squad_color: string }[];
   current_squad: String;
   launch_cooldown: number;
@@ -114,11 +115,16 @@ export const SupplyDropConsole = () => {
                   ${data.crate_name} loaded.`
                 : 'No crate loaded.'}
             </NoticeBox>
-            {(timeLeft < 0 && (
+            {data.supply_disabled ? (
+              <NoticeBox danger textAlign="center">
+                Supply pod launchers offline. Insufficient altitude for orbital
+                deployment.
+              </NoticeBox>
+            ) : timeLeft < 0 ? (
               <NoticeBox success textAlign="center">
                 Ready to fire!
               </NoticeBox>
-            )) || (
+            ) : (
               <ProgressBar
                 width="100%"
                 value={timeLeftPct}
@@ -136,7 +142,7 @@ export const SupplyDropConsole = () => {
             <Button
               fontSize="20px"
               textAlign="center"
-              disabled={!!cantFire}
+              disabled={!!data.supply_disabled || !!cantFire}
               fluid
               icon="paper-plane"
               color="good"

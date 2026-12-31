@@ -115,8 +115,12 @@
 		for(var/tab_item in species_tab_items)
 			. += tab_item
 
-	if(faction == FACTION_MARINE & !isnull(SSticker) && !isnull(SSticker.mode) && !isnull(SSticker.mode.active_lz) && !isnull(SSticker.mode.active_lz.loc) && !isnull(SSticker.mode.active_lz.loc.loc))
-		. += "Primary LZ: [SSticker.mode.active_lz.loc.loc.name]"
+	if(faction == FACTION_MARINE && SSshuttle.landed_serica)
+		var/obj/docking_port/mobile/marine_dropship/serica/ship = SSshuttle.landed_serica
+		. += "Primary LZ: [MAIN_SHIP_NAME] [ship.ramps_locked ? "(ramps sealed)" : "boarding ramps"]"
+		. += ship.evacuation_status()
+	else if(faction == FACTION_MARINE & !isnull(SSticker) && !isnull(SSticker.mode) && !isnull(SSticker.mode.active_lz) && !isnull(SSticker.mode.active_lz.loc) && !isnull(SSticker.mode.active_lz.loc.loc))
+		. += "Primary LZ: [SSticker.mode.primary_lz_name()]"
 
 	if(faction == FACTION_MARINE & !isnull(SSticker) && !isnull(SSticker.mode))
 		. += "Operation Name: [GLOB.round_statistics.round_name]"
@@ -127,8 +131,8 @@
 		if(assigned_squad.primary_objective || assigned_squad.secondary_objective)
 			var/turf/current_turf = get_turf(src)
 			var/is_shipside = is_mainship_level(current_turf?.z)
-			var/garbled = !is_shipside && !(current_turf?.z in SSradio.last_command_zs)
-			if(!garbled) // They've now gotten a connection
+			var/garbled = !is_shipside && !SSradio.has_clear_command_signal(current_turf)
+			if(!garbled)
 				squad_primary_objective_ungarbled = TRUE
 				squad_secondary_objective_ungarbled = TRUE
 			var/primary_garbled = garbled && !squad_primary_objective_ungarbled
@@ -1466,17 +1470,21 @@
 			if(assigned_squad)
 				H = assigned_squad.squad_leader
 		if(TRACKER_LZ)
-			var/obj/structure/machinery/computer/shuttle/dropship/flight/primary_lz_console = SSticker.mode.active_lz
-			if(!primary_lz_console) //no LZ selected
+			var/atom/primary_lz_console = SSticker.mode.active_lz
+			var/atom/origin = src
+			if(SSshuttle.landed_serica)
+				origin = SSinterior.get_exterior_turf(src)
+				primary_lz_console = SSshuttle.landed_serica.nearest_boarding_ramp(origin)
+			if(!primary_lz_console)
 				hud_used.locate_leader.icon_state = "trackoff"
-			else if(!SSmapping.same_z_map(src.z, primary_lz_console.z) || get_dist(src,primary_lz_console) < 1)
+			else if(!SSmapping.same_z_map(origin.z, primary_lz_console.z) || get_dist(origin,primary_lz_console) < 1)
 				hud_used.locate_leader.icon_state = "trackondirect_lz"
 			else
-				hud_used.locate_leader.setDir(Get_Compass_Dir(src,primary_lz_console))
+				hud_used.locate_leader.setDir(Get_Compass_Dir(origin,primary_lz_console))
 				hud_used.locate_leader.icon_state = "trackon_lz"
-				if(primary_lz_console.z > z)
+				if(primary_lz_console.z > origin.z)
 					hud_used.locate_leader.overlays |= image('icons/mob/hud/screen1.dmi', "up")
-				if(primary_lz_console.z < z)
+				if(primary_lz_console.z < origin.z)
 					hud_used.locate_leader.overlays |= image('icons/mob/hud/screen1.dmi', "down")
 			return
 		if(TRACKER_FTL)

@@ -350,6 +350,7 @@
 
 	M.set_interaction(src)
 	M.reset_view(src)
+	SEND_SIGNAL(loc, COMSIG_TURF_VEHICLE_SEATED, src)
 	give_action(M, /datum/action/human_action/vehicle_unbuckle)
 	return TRUE
 

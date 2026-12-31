@@ -352,6 +352,11 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 /mob/living/carbon/human/regenerate_icons()
 	if(monkeyizing)
 		return
+	UpdateDamageIcon()
+	update_damage_overlays()
+	update_surgery_overlays()
+	update_burst()
+	update_burst_surgery_overlay()
 	update_inv_w_uniform()
 	update_inv_wear_id()
 	update_inv_gloves()
@@ -370,14 +375,11 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 	update_inv_legcuffed()
 	update_inv_pockets()
 	update_fire()
+	update_burst()
 	update_hair()
 	update_body()
 	update_targeted()
 	update_med_icon()
-	UpdateDamageIcon()
-	update_surgery_overlays()
-	update_burst()
-	update_burst_surgery_overlay()
 
 
 /* --------------------------------------- */
@@ -784,18 +786,16 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 	var/bursting_icon = "stand"
 	if(isyautja(src))
 		bursting_icon = "yautja_stand"
-
 	for(var/obj/limb/chest/chest as anything in limbs)
 		if(chest.surgery_status)
 			return
-		else
-			switch(chestburst)
-				if(1)
-					standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "burst_[bursting_icon]", "layer" = -BURST_LAYER)
-				if(2)
-					standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "bursted_[bursting_icon]", "layer" = -BURST_LAYER)
-				else
-					return
+		switch(chestburst)
+			if(1)
+				standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "burst_[bursting_icon]", "layer" = -BURST_LAYER)
+			if(2)
+				standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "bursted_[bursting_icon]", "layer" = -BURST_LAYER)
+			else
+				return
 	overlays_standing[BURST_LAYER] = standing
 	apply_overlay(BURST_LAYER)
 
@@ -803,17 +803,17 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 	remove_overlay(SURGERY_BURST_LAYER)
 	var/image/standing
 	var/bursting_icon = "stand"
-	for(var/obj/limb/chest/chest as anything in limbs)
-		if(isyautja(src))
-			bursting_icon = "yautja_stand"
-		if(chest.surgery_status)
-			switch(chestburst)
-				if(1)
-					standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "burst_[bursting_icon]", "layer" = SURGERY_BURST_LAYER + 3)
-				if(2)
-					standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "bursted_[bursting_icon]", "layer" = SURGERY_BURST_LAYER + 3)
-				else
-					return
+	if(isyautja(src))
+		bursting_icon = "yautja_stand"
+
+	switch(chestburst)
+		if(1)
+			standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "burst_[bursting_icon]", "layer" = -BURST_LAYER)
+		if(2)
+			standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "bursted_[bursting_icon]", "layer" = -BURST_LAYER)
+		else
+			return
+
 	overlays_standing[SURGERY_BURST_LAYER] = standing
 	apply_overlay(SURGERY_BURST_LAYER)
 

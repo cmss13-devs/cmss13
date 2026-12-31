@@ -1431,7 +1431,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 ///////////////////
 // SET UP OVERLAYS FOR INCISIONS
 	if(surgery_status & INCISION_MADE) //sets up the initial incision sprite
-		surgery_flesh_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER)
+		surgery_flesh_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER_1)
 		surgery_flesh_overlay.icon_state = "incision_[icon_name]"
 
 		if(surgery_status & INCISION_BLEEDING)
@@ -1445,7 +1445,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 
 // SET UP WIDENED INCISIONS
 	if(surgery_status & INCISION_WIDENED) //adds the widened incision or body cavity if chest/pelvis/skull
-		surgery_flesh_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER)
+		surgery_flesh_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER_1)
 		if(issynth(owner))
 			if(name == "groin" || name == "chest") //synths have unique body cavities; they're filled with hydraulic tubes and other junk.
 				surgery_flesh_overlay.icon_state = "incision_wide_[icon_name]_s"
@@ -1468,11 +1468,11 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 		if(name == "head" || name == "chest" || name == "groin")
 			surgery_bone_overlay = image('icons/mob/humans/dam_human.dmi')
 			if(name == "head")
-				surgery_bone_overlay.layer = SURGERY_LAYER + 2 // incision, then organs, then bones
+				surgery_bone_overlay.layer = SURGERY_LAYER_3 // incision, then organs, then bones
 			if(name == "chest")
-				surgery_bone_overlay.layer = SURGERY_LAYER + 3 //+3 because lungs will be overlayed first, then heart, then bones)
+				surgery_bone_overlay.layer = SURGERY_LAYER_4 //+3 because lungs will be overlayed first, then heart, then bones)
 			else
-				surgery_bone_overlay.layer = SURGERY_LAYER + 1 //incision, then bones on top for groin
+				surgery_bone_overlay.layer = SURGERY_LAYER_2 //incision, then bones on top for groin
 
 		surgery_bone_overlay.icon_state = "bone_[icon_name]"
 
@@ -1491,12 +1491,12 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 		//Adds intestines and stomach overlay manually. Stomach will eventually be an organ as well.
 		if(name == "groin" && !issynth(owner))
 			if(surgery_status & INCISION_PELVIS_HIDDEN)
-				surgery_extra_organ_overlay = image('icons/mob/humans/dam_human.dmi', icon_state = "innards", layer = SURGERY_LAYER + 1) //intestines.
+				surgery_extra_organ_overlay = image('icons/mob/humans/dam_human.dmi', icon_state = "innards", layer = SURGERY_LAYER_2) //intestines.
 			else if(surgery_status & INCISION_PELVIS_EXPOSED) //organs were moved away
 				surgery_extra_organ_overlay = null
 
 		if(name == "chest" && !issynth(owner))
-			surgery_extra_organ_overlay = image('icons/mob/humans/dam_human.dmi', icon_state = "stomach", layer = SURGERY_LAYER + 1) //stomach
+			surgery_extra_organ_overlay = image('icons/mob/humans/dam_human.dmi', icon_state = "stomach", layer = SURGERY_LAYER_2) //stomach
 		. += surgery_extra_organ_overlay
 
 		//Add the rest of the organs.
@@ -1504,11 +1504,11 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 			for(var/datum/internal_organ/organ as anything in internal_organs)
 				if(name == "head")
 					if(surgery_status & INCISION_BONE_OPENED)
-						surgery_organ_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER + 1)
-						surgery_organ_damage_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER + 3)
+						surgery_organ_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER_2)
+						surgery_organ_damage_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER_4)
 						if(organ.damage > 0)
 							if(organ.damage >= BONECHIPS_MAX_DAMAGE)
-								surgery_extra_bone_overlay = image('icons/mob/humans/dam_human.dmi', icon_state = "[organ.name]_bonechips", layer = SURGERY_LAYER + 2)
+								surgery_extra_bone_overlay = image('icons/mob/humans/dam_human.dmi', icon_state = "[organ.name]_bonechips", layer = SURGERY_LAYER_3)
 								surgery_organ_damage_overlay.icon_state = "[organ.name]_hematoma_severe"
 								surgery_organ_damage_overlay.color = owner?.species.incision_color_fresh
 							if(organ.damage <= BONECHIPS_MAX_DAMAGE)
@@ -1529,15 +1529,15 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 
 					if(name == "chest")
 						if(organ.name == "heart" || organ.name == "liver")
-							surgery_organ_overlay.layer = SURGERY_LAYER + 2
-							surgery_organ_damage_overlay.layer = SURGERY_LAYER + 2
+							surgery_organ_overlay.layer = SURGERY_LAYER_3
+							surgery_organ_damage_overlay.layer = SURGERY_LAYER_3
 						else
-							surgery_organ_overlay.layer = SURGERY_LAYER + 1
-							surgery_organ_damage_overlay.layer = SURGERY_LAYER + 1
+							surgery_organ_overlay.layer = SURGERY_LAYER_2
+							surgery_organ_damage_overlay.layer = SURGERY_LAYER_2
 					if(name == "groin")
 						if(surgery_status & INCISION_PELVIS_HIDDEN)
-							surgery_organ_overlay.layer = SURGERY_LAYER + 2
-							surgery_organ_damage_overlay.layer = SURGERY_LAYER + 2
+							surgery_organ_overlay.layer = SURGERY_LAYER_3
+							surgery_organ_damage_overlay.layer = SURGERY_LAYER_3
 						else if(surgery_status & INCISION_PELVIS_EXPOSED)
 							surgery_organ_overlay = null
 							surgery_organ_damage_overlay = null
@@ -1566,7 +1566,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 
 // SET UP INTERNALLY BLEEDING OVERLAYS
 		if(surgery_status & INCISION_INT_BLEEDING) //internally bleeding limbs can only be identified after widening the incision
-			surgery_ib_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER + 3)
+			surgery_ib_overlay = image('icons/mob/humans/dam_human.dmi', layer = SURGERY_LAYER_4)
 			surgery_ib_overlay.color = owner?.species.incision_color_fresh
 
 			if(issynth(owner))

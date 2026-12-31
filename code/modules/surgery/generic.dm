@@ -444,9 +444,9 @@
 	possible_locs = list("chest","head")
 	required_surgery_skill = SKILL_SURGERY_ASSISTANT
 	steps = list(
-		/datum/surgery_step/saw_encased,
 		/datum/surgery_step/cauterize/abort, //fuck, forgot I don't have enough bone gel/rods
 		/datum/surgery_step/suture_incision/abort, //ditto
+		/datum/surgery_step/saw_encased,
 		/datum/surgery_step/open_encased_step,
 		/datum/surgery_step/mend_encased,
 	)
@@ -473,13 +473,12 @@
 	failure_sound = 'sound/effects/bone_break4.ogg'
 
 
-/datum/surgery_step/saw_encased/skip_step_criteria(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery)
+/datum/surgery_step/saw_encased/skip_step_criteria(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, datum/surgery/surgery)
 	var/obj/limb/affecting = target.get_limb(check_zone(user.zone_selected))
 	if(affecting.status & LIMB_BROKEN)
 		return TRUE //Don't need the saw if it's already fractured.
 
-
-/datum/surgery_step/saw_encased/preop(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+/datum/surgery_step/saw_encased/preop(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
 	if(surgery.affected_limb.name == "head")
 		user.affected_message(target,
 			SPAN_NOTICE("You begin to cut a circular opening in [target]'s [surgery.affected_limb.encased] with [tool]."),
@@ -518,7 +517,6 @@
 				target.emote("pain") //BRO!?
 			else
 				target.emote("scream") //MY! ARRRRRRMMMM! - Scout from Team Fortress 2
-
 	else
 		user.affected_message(target,
 			SPAN_WARNING("You shatter [target]'s [surgery.affected_limb.encased]!"),
@@ -552,9 +550,6 @@
 	preop_sound = 'sound/surgery/retractor1.ogg'
 	success_sound = 'sound/surgery/retractor2.ogg'
 	failure_sound = 'sound/effects/bone_break4.ogg'
-
-/datum/surgery_step/open_encased_step/skip_step_criteria(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, datum/surgery/surgery)
-	return TRUE
 
 /datum/surgery_step/open_encased_step/preop(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
 	if(surgery.affected_limb.name == "head")
@@ -614,15 +609,31 @@
 
 /datum/surgery_step/open_encased_step/failure(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
 	if(surgery.affected_limb.status & LIMB_BROKEN)
-		user.affected_message(target,
-			SPAN_WARNING("Your hand slips, damaging [target]'s [surgery.affected_limb.encased] even more!"),
-			SPAN_WARNING("[user]'s hand slips, damaging your [surgery.affected_limb.encased] even more!"),
-			SPAN_WARNING("[user]'s hand slips, damaging [target]'s [surgery.affected_limb.encased] even more!"))
+		if(surgery.affected_limb.name == "chest")
+			user.affected_message(target,
+				SPAN_WARNING("You violently force [target]'s broken ribs open with [tool]!"),
+				SPAN_WARNING("[user] violently forces your broken ribs open with [tool]!"),
+				SPAN_WARNING("[user] violently forces [target]'s broken ribs open with [tool]!"))
+			target.apply_damage(15, BRUTE, target_zone)
+			surgery.affected_limb.surgery_status &= ~INCISION_BONE_CLOSED
+			surgery.affected_limb.surgery_status |= INCISION_BONE_OPENED
+			target.update_surgery_overlays()
+			target.incision_depths[target_zone] = SURGERY_DEPTH_DEEP
+			complete(target, surgery) //This finishes the surgery.
+			log_interact(user, target, "[key_name(user)] forced [key_name(target)]'s ribs open with [surgery.affected_limb.encased] [tool].")
+			return TRUE
+		else //We're not prying skulls open any more. We're moving flaps.
+			user.affected_message(target,
+				SPAN_WARNING("Your hand slips, damaging [target]'s [surgery.affected_limb.encased] even more!"),
+				SPAN_WARNING("[user]'s hand slips, damaging your [surgery.affected_limb.encased] even more!"),
+				SPAN_WARNING("[user]'s hand slips, damaging [target]'s [surgery.affected_limb.encased] even more!"))
+			log_interact(user, target, "[key_name(user)] failed to open [key_name(target)]'s [surgery.affected_limb.encased].")
 	else
 		user.affected_message(target,
 			SPAN_WARNING("Your hand slips, cracking [target]'s [surgery.affected_limb.encased]!"),
 			SPAN_WARNING("[user]'s hand slips, cracking your [surgery.affected_limb.encased]!"),
 			SPAN_WARNING("[user]'s hand slips, cracking [target]'s [surgery.affected_limb.encased]!"))
+		log_interact(user, target, "[key_name(user)] failed to open [key_name(target)]'s [surgery.affected_limb.encased].")
 
 		if(target.stat == CONSCIOUS)
 			if (target.pain.reduction_pain >= surgery.pain_reduction_required) //if patient is under the proper anesthesia
@@ -631,10 +642,8 @@
 				target.emote("scream") //MAN WHAT THE HELL!?
 		surgery.affected_limb.fracture(100)
 
-	target.update_surgery_overlays()
 	target.apply_damage(15, BRUTE, target_zone)
-	log_interact(user, target, "[key_name(user)] failed to open [key_name(target)]'s [surgery.affected_limb.encased].")
-
+	target.update_surgery_overlays()
 //------------------------------------
 /datum/surgery/open_encased/groin
 	name = "Move Organs Away"

@@ -149,3 +149,12 @@
 
 				S.show_message(rendered, SHOW_MESSAGE_AUDIBLE)
 
+	if(GLOB.replay_recording)
+		var/mob/living/carbon/xenomorph/xeno = src
+		if(isqueen(src) || hive.leading_cult_sl == src)
+			replay_recorder_chat(null, null, null, SPAN_XENOQUEEN("Hivemind, [src.name] hisses, <span class='normal'>'[message]'</span>"), TRUE)
+		else if(istype(xeno) && IS_XENO_LEADER(xeno))
+			replay_recorder_chat(null, null, null, SPAN_XENOLEADER("Hivemind, Leader [src.name] hisses, <span class='normal'>'[message]'</span>"), TRUE)
+		else
+			replay_recorder_chat(null, null, null, SPAN_XENO("Hivemind, [src.name] hisses, <span class='normal'>'[message]'</span>"), TRUE)
+

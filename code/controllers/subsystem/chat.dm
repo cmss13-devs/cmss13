@@ -80,7 +80,7 @@ SUBSYSTEM_DEF(chat)
 		LAZYADDASSOCLIST(client_to_payloads, client.ckey, generate_payload(client, message_data))
 		replay_ckeys?.Add(client.ckey)
 	if(length(replay_ckeys))
-		replay_record_chat(replay_ckeys, message_data)
+		replay_recorder_chat(replay_ckeys, message_data["type"], message_data["text"], message_data["html"])
 
 /datum/controller/subsystem/chat/proc/send_immediate(send_target, list/message_data, confidential = FALSE)
 	var/list/targets = islist(send_target) ? send_target : list(send_target)
@@ -92,7 +92,7 @@ SUBSYSTEM_DEF(chat)
 		send_payload_to_client(client, generate_payload(client, message_data))
 		replay_ckeys?.Add(client.ckey)
 	if(length(replay_ckeys))
-		replay_record_chat(replay_ckeys, message_data)
+		replay_recorder_chat(replay_ckeys, message_data["type"], message_data["text"], message_data["html"])
 
 /datum/controller/subsystem/chat/proc/handle_resend(client/client, sequence)
 	var/list/client_history = client_to_reliability_history[client.ckey]

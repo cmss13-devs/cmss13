@@ -54,15 +54,6 @@ GLOBAL_VAR(replay_path)
 		log_world("Replay recorder: finished [GLOB.replay_path]")
 	return error
 
-/// Records a chat message SSchat sent to `ckeys`. SSchat leaves out confidential ones (staff logs, asay, tickets and PMs, anything sent to GLOB.admins).
-/proc/replay_record_chat(list/ckeys, list/message)
-	replay_recorder_chat(ckeys, message["type"], message["text"], message["html"])
-
-/// Records one copy of a message everyone could read, such as OOC.
-/proc/replay_record_global_chat(html, type)
-	if(GLOB.replay_recording)
-		replay_recorder_chat(null, type, null, html, TRUE)
-
 /// `event` is "login", "logout" or "mob" (the client now controls `mob`).
 /proc/replay_record_client(event, client/client, mob/mob)
 	if(GLOB.replay_recording && client)

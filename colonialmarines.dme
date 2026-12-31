@@ -2575,6 +2575,7 @@
 #include "code\modules\recycling\disposal.dm"
 #include "code\modules\recycling\recycler.dm"
 #include "code\modules\recycling\sortingmachinery.dm"
+#include "code\modules\replays\replay_ghost_chat.dm"
 #include "code\modules\replays\replay_recorder.dm"
 #include "code\modules\replays\replay_recorder_control.dm"
 #include "code\modules\round_recording\debug_verbs.dm"

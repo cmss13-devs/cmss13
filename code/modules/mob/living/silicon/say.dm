@@ -80,6 +80,7 @@
 			else if((possible_listening_mob.stat == DEAD || isobserver(possible_listening_mob)) && (possible_listening_mob.client?.prefs?.toggles_chat & CHAT_GHOSTEARS))
 				if(possible_listening_mob.client)
 					to_chat(possible_listening_mob, "<b>[src]</b> transmits, \")[message]\"")
+		REPLAY_RECORD_GLOBAL_CHAT("<b>[src]</b> transmits, \")[message]\"", null)
 		return
 
 	switch(message_mode)

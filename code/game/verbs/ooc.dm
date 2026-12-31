@@ -69,7 +69,7 @@ CLIENT_VERB(ooc, msg as text)
 	msg = process_chat_markup(msg, list("*"))
 	var/ooc_prefix = handle_ooc_prefix()
 	var/ooc_html = "<font color='[display_colour]'><span class='ooc linkify'>[ooc_prefix]<span class='prefix'>OOC: [username()]</span>: <span class='message'>[msg]</span></span></font>"
-	replay_record_global_chat(ooc_html)
+	REPLAY_RECORD_GLOBAL_CHAT(ooc_html, null)
 	for(var/client/C in GLOB.clients)
 		if(C.prefs.toggles_chat & CHAT_OOC)
 			to_chat(C, ooc_html)

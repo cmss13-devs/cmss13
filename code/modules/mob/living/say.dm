@@ -174,6 +174,8 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			langchat_speech(message, listening, speaking, additional_styles = langchat_override ? list(langchat_override) : list("langchat"))
 		for(var/mob/possible_listening_mob as anything in listening)
 			possible_listening_mob.hear_say(message, verb, speaking, alt_name, italics, src, speech_sound, sound_vol, message_mode)
+		if(GLOB.replay_recording)
+			replay_ghost_say(message, verb, speaking, alt_name, italics, src, message_mode)
 
 		for(var/obj/hearing_obj as anything in listening_obj)
 			if(hearing_obj) //It's possible that it could be deleted in the meantime.

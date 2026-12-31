@@ -216,7 +216,7 @@
 
 
 	/* ###### Begin formatting and sending the message ###### */
-	if (length(heard_masked) || length(heard_normal) || length(heard_voice) || length(heard_garbled) || length(heard_gibberish))
+	if (length(heard_masked) || length(heard_normal) || length(heard_voice) || length(heard_garbled) || length(heard_gibberish) || GLOB.replay_recording)
 
 		/* --- Some miscellaneous variables to format the string output --- */
 		var/part_a = "<span class='[SSradio.get_frequency_span(display_freq)]'><span class='name'>" // goes in the actual output
@@ -238,6 +238,10 @@
 		// --- Filter the message; place it in quotes apply a verb ---
 
 		/* ###### Send the message ###### */
+
+		if(data != 3 && listening_device != LISTENING_BUG_NEVER)
+			if(GLOB.replay_recording)
+				replay_ghost_radio(message, verbage, speaking, part_a, part_b, M, compression > 0, (!M || !ishuman(M) || vmask) ? name : realname, volume)
 
 		/* --- Process all the mobs that heard a masked voice (understood) --- */
 		if (length(heard_masked))

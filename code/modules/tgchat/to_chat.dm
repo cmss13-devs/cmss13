@@ -110,3 +110,4 @@
 		if(target)
 			jmp_message = "[message] [OBSERVER_JMP(observer, target)]"
 		to_chat(observer, FONT_SIZE_LARGE(SPAN_DEADSAY("<b>ALERT:</b> [jmp_message]")))
+	REPLAY_RECORD_GLOBAL_CHAT(FONT_SIZE_LARGE(SPAN_DEADSAY("<b>ALERT:</b> [message]")), null)

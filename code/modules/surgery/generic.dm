@@ -293,6 +293,7 @@
 
 	surgery.affected_limb.surgery_status |= INCISION_WIDENED
 	surgery.affected_limb.surgery_status &= ~INCISION_MADE
+	target.update_surgery_overlays()
 	target.regenerate_icons()
 	log_interact(user, target, "[key_name(user)] retracted skin in [key_name(target)]'s [surgery.affected_limb.display_name], ending [surgery].")
 

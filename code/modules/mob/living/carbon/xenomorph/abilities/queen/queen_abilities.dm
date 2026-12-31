@@ -289,6 +289,8 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	var/telegraph_type = /obj/effect/xenomorph/xeno_telegraph/attack/queen
 	var/telegraph_color = "#B176FF"
 	var/xeno_only_telegraph = FALSE
+	/// Lets xenos see the ability's telegraph through walls
+	var/show_through_walls_to_xenos = FALSE
 	var/target_warning = "select a weeded tile"
 	var/line_prompt = "Select another weed tile to choose the lane's direction. Select the origin again to cancel."
 	var/patch_radius = 1
@@ -447,13 +449,15 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 /datum/action/xeno_action/activable/queen_weed_ability/proc/show_telegraph(list/fields, turf/center)
 	var/list/affected_tiles = list()
 	var/radius = 1
-	var/duration
+	var/duration = 0
 	for(var/obj/effect/queen_weed_field/field as anything in fields)
 		affected_tiles += get_turf(field)
 		radius = max(radius, get_dist(center, field))
-		duration = field.telegraph
+		var/field_duration = field.telegraph
 		if(field.keep_telegraph)
-			duration += field.is_hive() ? field.hive_lifetime : field.lifetime
+			field_duration += field.is_hive() ? field.hive_lifetime : field.lifetime
+		// Closing Bloom's segments activate in sequence and remove their own warnings.
+		duration = max(duration, field_duration)
 	var/list/visuals = show_radial_telegraph(center, affected_tiles, line_targeting ? 1 : radius, telegraph_type, duration, telegraph_color)
 	for(var/obj/effect/xenomorph/xeno_telegraph/visual as anything in visuals)
 		if(xeno_only_telegraph)
@@ -462,6 +466,9 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 			if(field.loc == visual.loc)
 				LAZYADD(field.warning_visuals, visual)
 				break
+	if(show_through_walls_to_xenos && length(visuals))
+		var/obj/effect/xenomorph/xeno_telegraph/queen_weed_outline/outline = new(null, duration)
+		outline.show_outline(center, visuals)
 	return visuals
 
 /datum/action/xeno_action/activable/queen_weed_ability/proc/collect_turfs(turf/center, direction, turf/endpoint)
@@ -492,6 +499,7 @@ XENO_ABILITY_STATS(screech, datum/action/xeno_action/onclick/screech)
 	action_icon_state = "weed_ripple"
 	ability_description = "Knock down, daze, slow, and push enemies away on weeds. Has more range and strenth on Hive weeds."
 	field_type = /obj/effect/queen_weed_field/weed_ripple
+	show_through_walls_to_xenos = TRUE
 	patch_radius = 2
 	hive_patch_radius = 3
 	target_warning = "select a weeded floor"
@@ -509,14 +517,6 @@ XENO_ABILITY_STATS(queen_weeds/weed_ripple, datum/action/xeno_action/activable/q
 		XENO_STAT_VALUE("Hive slow duration", /obj/effect/queen_weed_field/weed_ripple::hive_slow_duration * 0.1, "crowd_control", "s."),
 	)
 
-/datum/action/xeno_action/activable/queen_weed_ability/weed_ripple/show_telegraph(list/fields, turf/center)
-	var/list/visuals = ..()
-	if(length(visuals))
-		var/obj/effect/queen_weed_field/field = fields[1]
-		var/obj/effect/xenomorph/xeno_telegraph/weed_ripple/outline = new(null, field.telegraph)
-		outline.show_outline(center, visuals)
-	return visuals
-
 /datum/action/xeno_action/activable/queen_weed_ability/closing_bloom
 	macro_path = /datum/action/xeno_action/verb/verb_closing_bloom
 	ability_primacy = XENO_PRIMARY_ACTION_2
@@ -527,6 +527,7 @@ XENO_ABILITY_STATS(queen_weeds/weed_ripple, datum/action/xeno_action/activable/q
 	action_icon_state = "closing_bloom"
 	ability_description = "Grow a temporary barrier from a resin structure or a weeded wall towards a selected direction. Xenos, prone mobs, and projectiles can pass through. Has more range and health on Hive weeds."
 	field_type = /obj/effect/queen_weed_field/closing_bloom
+	show_through_walls_to_xenos = TRUE
 	target_warning = "select a resin structure, weeded wall or window"
 	line_prompt = "Select a purple arrow or any tile in that direction to grow the resin lattice chain. Select the anchor again to cancel."
 	line_targeting = TRUE

@@ -773,7 +773,7 @@
 		purple_border = create_border(list("#373737" = "#4C266D", "#434343" = "#623585", "#565656" = "#8651AC", "#7E7E7E" = "#B176FF"))
 	return purple_border
 
-/obj/effect/xenomorph/xeno_telegraph/weed_ripple
+/obj/effect/xenomorph/xeno_telegraph/queen_weed_outline
 	icon = null
 	blocks_emissive = EMISSIVE_BLOCK_NONE
 	plane = ABOVE_LIGHTING_PLANE
@@ -782,7 +782,7 @@
 	/// Each tile can lose its weeds independently.
 	var/list/segments
 
-/obj/effect/xenomorph/xeno_telegraph/weed_ripple/proc/show_outline(turf/origin, list/visuals)
+/obj/effect/xenomorph/xeno_telegraph/queen_weed_outline/proc/show_outline(turf/origin, list/visuals)
 	center = origin
 	segments = list()
 	for(var/obj/effect/xenomorph/xeno_telegraph/visual as anything in visuals)
@@ -796,36 +796,36 @@
 		RegisterSignal(visual, COMSIG_PARENT_QDELETING, PROC_REF(remove_segment))
 	show_to_xenos()
 
-/obj/effect/xenomorph/xeno_telegraph/weed_ripple/get_viewer_image(client/recipient)
-	var/image/weed_ripple/visual = new
+/obj/effect/xenomorph/xeno_telegraph/queen_weed_outline/get_viewer_image(client/recipient)
+	var/image/queen_weed_outline/visual = new
 	visual.center = center
 	visual.vis_contents += src
-	visual.RegisterSignal(recipient, COMSIG_CLIENT_EYE_CHANGED, TYPE_PROC_REF(/image/weed_ripple, follow_eye))
-	visual.RegisterSignal(recipient, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/image/weed_ripple, on_disconnect))
+	visual.RegisterSignal(recipient, COMSIG_CLIENT_EYE_CHANGED, TYPE_PROC_REF(/image/queen_weed_outline, follow_eye))
+	visual.RegisterSignal(recipient, COMSIG_PARENT_QDELETING, TYPE_PROC_REF(/image/queen_weed_outline, on_disconnect))
 	visual.follow_eye(recipient, recipient.get_eye())
 	return visual
 
-/obj/effect/xenomorph/xeno_telegraph/weed_ripple/proc/remove_segment(obj/effect/xenomorph/xeno_telegraph/visual)
+/obj/effect/xenomorph/xeno_telegraph/queen_weed_outline/proc/remove_segment(obj/effect/xenomorph/xeno_telegraph/visual)
 	SIGNAL_HANDLER
 	overlays -= segments[visual]
 	segments -= visual
 	if(!length(segments))
 		qdel(src)
 
-/obj/effect/xenomorph/xeno_telegraph/weed_ripple/Destroy()
+/obj/effect/xenomorph/xeno_telegraph/queen_weed_outline/Destroy()
 	center = null
 	segments = null
 	return ..()
 
 /// Anchor to the visible eye turf so walls between the viewer and the ripple cannot hide it.
-/image/weed_ripple
+/image/queen_weed_outline
 	plane = ABOVE_LIGHTING_PLANE
 	layer = ABOVE_LIGHTING_LAYER
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/turf/center
 	var/atom/eye
 
-/image/weed_ripple/proc/follow_eye(client/viewer, atom/new_eye)
+/image/queen_weed_outline/proc/follow_eye(client/viewer, atom/new_eye)
 	SIGNAL_HANDLER
 	if(ismovable(eye))
 		UnregisterSignal(eye, COMSIG_MOVABLE_MOVED)
@@ -834,7 +834,7 @@
 		RegisterSignal(eye, COMSIG_MOVABLE_MOVED, PROC_REF(update_position))
 	update_position()
 
-/image/weed_ripple/proc/update_position()
+/image/queen_weed_outline/proc/update_position()
 	SIGNAL_HANDLER
 	var/turf/anchor = get_turf(eye)
 	if(!anchor || anchor.z != center.z)
@@ -844,11 +844,11 @@
 	pixel_x = (center.x - anchor.x) * world.icon_size
 	pixel_y = (center.y - anchor.y) * world.icon_size
 
-/image/weed_ripple/proc/on_disconnect()
+/image/queen_weed_outline/proc/on_disconnect()
 	SIGNAL_HANDLER
 	qdel(src)
 
-/image/weed_ripple/Destroy()
+/image/queen_weed_outline/Destroy()
 	vis_contents.Cut()
 	loc = null
 	eye = null

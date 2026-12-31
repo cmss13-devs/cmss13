@@ -33,7 +33,7 @@
 	else if(dir == NORTH)
 		pixel_y = 7
 
-	icon_state = "sandbag[build_stage]"
+	icon_state = faction_icon_state("sandbag[build_stage]")
 	if(dir > 2)
 		layer = OBJ_LAYER //This prevents cades from becoming invisible under a north/south facing plasteel cade.
 

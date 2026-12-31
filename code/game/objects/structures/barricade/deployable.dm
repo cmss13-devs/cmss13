@@ -165,6 +165,7 @@
 			SPAN_NOTICE("You finish deploying [singular_name]."))
 
 	var/obj/structure/barricade/deployable/cade = new(user.loc)
+	cade.set_faction_appearance(user.faction)
 	cade.setDir(user.dir)
 	cade.health = pop(stack_health)
 	cade.maxhealth = maxhealth

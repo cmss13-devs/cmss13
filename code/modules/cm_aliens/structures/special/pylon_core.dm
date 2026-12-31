@@ -11,7 +11,7 @@
 	light_range = 2
 	block_range = 0
 	var/cover_range = WEED_RANGE_PYLON
-	var/node_type = /obj/effect/alien/weeds/node/pylon
+	var/node_type = /obj/effect/alien/weeds/node/hive/pylon
 	var/obj/effect/alien/weeds/node/node
 	var/linked_turfs = list()
 
@@ -112,7 +112,7 @@
 	plasma_stored = 0
 	health = initial(health)
 
-	var/obj/effect/alien/weeds/node/pylon/N = locate() in loc
+	var/obj/effect/alien/weeds/node/hive/pylon/N = locate() in loc
 	if(!N)
 		return
 	for(var/obj/effect/alien/weeds/W in N.children)
@@ -126,7 +126,7 @@
 	playsound(loc, "alien_resin_build", 25)
 
 /obj/effect/alien/resin/special/pylon/proc/place_node()
-	var/obj/effect/alien/weeds/node/pylon/pylon_node = new node_type(loc, null, null, linked_hive)
+	var/obj/effect/alien/weeds/node/hive/pylon/pylon_node = new node_type(loc, null, null, linked_hive)
 	pylon_node.resin_parent = src
 	return pylon_node
 
@@ -224,7 +224,7 @@
 	health = 1200
 	light_range = 4
 	cover_range = WEED_RANGE_CORE
-	node_type = /obj/effect/alien/weeds/node/pylon/core
+	node_type = /obj/effect/alien/weeds/node/hive/pylon/core
 	var/hardcore = FALSE
 	var/next_attacked_message = 5 SECONDS
 	var/last_attacked_message = 0

@@ -208,7 +208,7 @@
 				var/admin_log = SPAN_STAFF_IC("<b>ADMINS/MODS: [SPAN_RED("[key_name(user)] replied to [conversation.user]'s ARES message")] [SPAN_GREEN("via Remote Interface")] with: [SPAN_BLUE(message)] </b>")
 				for(var/client/admin in GLOB.admins)
 					if((R_ADMIN|R_MOD) & admin.admin_holder.rights)
-						to_chat(admin, admin_log)
+						to_chat(admin, admin_log, confidential = TRUE)
 
 		if("read_record")
 			var/datum/ares_record/deleted_talk/conversation = locate(params["record"])

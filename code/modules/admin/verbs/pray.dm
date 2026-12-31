@@ -23,7 +23,7 @@
 	log_admin(msg)
 	for(var/client/admin in GLOB.admins)
 		if(AHOLD_IS_MOD(admin.admin_holder))
-			to_chat(admin, SPAN_STAFF_IC(msg))
+			to_chat(admin, SPAN_STAFF_IC(msg), confidential = TRUE)
 			if(admin.prefs.toggles_sound & SOUND_ARES_MESSAGE)
 				admin << 'sound/machines/terminal_alert.ogg'
 
@@ -35,5 +35,5 @@
 	log_admin(msg)
 	for(var/client/C in GLOB.admins)
 		if((R_ADMIN|R_MOD) & C.admin_holder.rights)
-			to_chat(C, msg)
+			to_chat(C, msg, confidential = TRUE)
 			C << 'sound/effects/sos-morse-code.ogg'

@@ -65,7 +65,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 
 	var/datum/mentorhelp/existing = GLOB.mentorhelp_manager.get_active_ticket_by_ckey(thread_author.ckey)
 	if(existing)
-		to_chat(thread_author, SPAN_WARNING("You already have an active mentor help ticket. Please wait for a mentor to respond."))
+		to_chat(thread_author, SPAN_WARNING("You already have an active mentor help ticket. Please wait for a mentor to respond."), confidential = TRUE)
 		qdel(src)
 		return
 
@@ -130,7 +130,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 // Helper to check that the thread is still open
 /datum/mentorhelp/proc/check_open(client/C)
 	if(!open)
-		to_chat(C, SPAN_NOTICE("This mentorhelp thread is closed!"))
+		to_chat(C, SPAN_NOTICE("This mentorhelp thread is closed!"), confidential = TRUE)
 		return FALSE
 	return TRUE
 
@@ -257,7 +257,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 				if(author_key)
 					msg_to_send = replacetext(msg_to_send, author_key, get_author_ic_name())
 			var/displaymsg = "[SPAN_MENTORHELP("<span class='prefix'>MENTOR LOG:</span> <span class='message'>[msg_to_send]</span>")]"
-			to_chat(receiver, displaymsg)
+			to_chat(receiver, displaymsg, confidential = TRUE)
 
 	if(!to_mentors)
 		if(author_key)
@@ -319,13 +319,13 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 		feedback_recipient_text = "<a href='byond://?src=\ref[src];action=message'>[display_text]</a>"
 	else
 		feedback_recipient_text = "mentors"
-	to_chat(sender, "[SPAN_MENTORHELP("<span class='prefix'>MentorHelp:</span> Message to [feedback_recipient_text]:")] [SPAN_MENTORBODY(msg)]")
+	to_chat(sender, "[SPAN_MENTORHELP("<span class='prefix'>MentorHelp:</span> Message to [feedback_recipient_text]:")] [SPAN_MENTORBODY(msg)]", confidential = TRUE)
 
 	// Recipient direct message
 	if(recipient)
 		if(with_sound && (recipient.prefs?.toggles_sound & SOUND_ADMINHELP))
 			sound_to(recipient, 'sound/effects/mhelp.ogg')
-		to_chat(recipient, wrap_message(msg, sender, recipient))
+		to_chat(recipient, wrap_message(msg, sender, recipient), confidential = TRUE)
 
 	for(var/client/admin_client in GLOB.admins)
 		var/formatted = msg
@@ -351,7 +351,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 
 		if(soundfile && with_sound && (admin_client.prefs?.toggles_sound & SOUND_ADMINHELP))
 			sound_to(admin_client, soundfile)
-		to_chat(admin_client, formatted)
+		to_chat(admin_client, formatted, confidential = TRUE)
 	return
 
 // Makes the sender input a message and sends it
@@ -369,7 +369,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 
 		// Some other mentor is already taking care of this thread
 		else if(mentor != sender)
-			to_chat(sender, SPAN_MENTORHELP("<b>NOTICE:</b> A mentor is already handling this thread!"))
+			to_chat(sender, SPAN_MENTORHELP("<b>NOTICE:</b> A mentor is already handling this thread!"), confidential = TRUE)
 			return
 
 	var/target = mentor
@@ -421,7 +421,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 	// Already marked
 	if(mentor)
 		if(mentor == thread_mentor)
-			to_chat(thread_mentor, SPAN_MENTORHELP("<b>NOTICE:</b> You are already handling this thread!"))
+			to_chat(thread_mentor, SPAN_MENTORHELP("<b>NOTICE:</b> You are already handling this thread!"), confidential = TRUE)
 			return
 		var/choice = tgui_alert(thread_mentor, "This mentorhelp is already claimed by [mentor.username()]. Do you want to override and take over?", "Claim Mentorhelp", list("Override", "Cancel"))
 		if(choice != "Override")
@@ -435,7 +435,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 		log_mhelp("[mentor.key] has overridden [prev_mentor.key] on [author_key]'s mentorhelp")
 		notify("[SPAN_GREEN(mentor.username())] has overridden [SPAN_GREEN(prev_mentor.username())] on [SPAN_RED(author_key)]'s mentorhelp.",
 			unformatted_text = "[mentor.username()] has overridden [prev_mentor.username()] on [author_key]'s mentorhelp.")
-		to_chat(author, SPAN_MENTORHELP("NOTICE: [get_display_name(author, mentor)] has taken over your thread and is preparing to respond."))
+		to_chat(author, SPAN_MENTORHELP("NOTICE: [get_display_name(author, mentor)] has taken over your thread and is preparing to respond."), confidential = TRUE)
 		return
 
 	if(!thread_mentor)
@@ -460,7 +460,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 	log_mhelp("[mentor.key] has marked [author_key]'s mentorhelp")
 	notify("[SPAN_GREEN(mentor.username())] has marked [SPAN_RED(author_key)]'s mentorhelp.",
 		unformatted_text = "[mentor.username()] has marked [author_key]'s mentorhelp.")
-	to_chat(author, SPAN_MENTORHELP("NOTICE: [get_display_name(author, mentor)] has marked your thread and is preparing to respond."))
+	to_chat(author, SPAN_MENTORHELP("NOTICE: [get_display_name(author, mentor)] has marked your thread and is preparing to respond."), confidential = TRUE)
 
 // Unmarks the mentorhelp thread and notifies the author that the thread is no longer being handled by a mentor
 /datum/mentorhelp/proc/unmark(client/thread_mentor)
@@ -481,7 +481,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 	log_mhelp("[mentor.key] has unmarked [author_key]'s mentorhelp")
 	notify("[SPAN_GREEN(mentor.username())] has unmarked [SPAN_RED(author_key)]'s mentorhelp.",
 		unformatted_text = "[mentor.username()] has unmarked [author_key]'s mentorhelp.")
-	to_chat(author, SPAN_MENTORHELP("NOTICE: [get_display_name(author, mentor)] has unmarked your thread and is no longer responding to it."))
+	to_chat(author, SPAN_MENTORHELP("NOTICE: [get_display_name(author, mentor)] has unmarked your thread and is no longer responding to it."), confidential = TRUE)
 	mentor = null
 	mentor_key = ""
 	mentor_ic_name = ""
@@ -495,7 +495,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 		return
 
 	if(open)
-		to_chat(usr, SPAN_WARNING("This ticket is already open!"))
+		to_chat(usr, SPAN_WARNING("This ticket is already open!"), confidential = TRUE)
 		return
 
 	if(GLOB.mentorhelp_manager.get_active_ticket_by_ckey(author_key))
@@ -552,7 +552,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 
 	// Make sure it's being closed by staff or the mentor handling the thread
 	if(mentor && closer && (closer != mentor) && (closer != author) && !CLIENT_IS_STAFF(closer))
-		to_chat(closer, SPAN_MENTORHELP("<b>NOTICE:</b> Another mentor is handling this thread!"))
+		to_chat(closer, SPAN_MENTORHELP("<b>NOTICE:</b> Another mentor is handling this thread!"), confidential = TRUE)
 		return
 
 	if(!open)
@@ -568,16 +568,16 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 	if(closer)
 		log_mhelp("[closer.key] closed [author_key]'s mentorhelp")
 		if(closer == author)
-			to_chat(author, SPAN_NOTICE("You have closed your mentorhelp thread."))
+			to_chat(author, SPAN_NOTICE("You have closed your mentorhelp thread."), confidential = TRUE)
 			notify("[SPAN_RED(author_key)] closed their mentorhelp thread.",
 				unformatted_text = "[author_key] closed their mentorhelp thread.")
 			return
 		else
-			to_chat(author, SPAN_NOTICE("Your mentorhelp thread has been closed by [get_display_name(author, closer)]."))
+			to_chat(author, SPAN_NOTICE("Your mentorhelp thread has been closed by [get_display_name(author, closer)]."), confidential = TRUE)
 			notify("[SPAN_GREEN(closer.username())] closed [SPAN_RED(author_key)]'s mentorhelp thread.",
 				unformatted_text = "[closer.username()] closed [author_key]'s mentorhelp thread.")
 			return
-	to_chat(author, SPAN_NOTICE("Your mentorhelp thread has been closed."))
+	to_chat(author, SPAN_NOTICE("Your mentorhelp thread has been closed."), confidential = TRUE)
 	notify("[SPAN_RED(author_key)]'s mentorhelp thread has been closed.",
 			unformatted_text = "[author_key]'s mentorhelp thread has been closed.")
 	closed_at = REALTIMEOFDAY
@@ -649,7 +649,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 	if(!mentor)
 		mark(responder)
 	else if(mentor != responder)
-		to_chat(responder, SPAN_NOTICE("<b>NOTICE:</b> A mentor is already handling this thread!"))
+		to_chat(responder, SPAN_NOTICE("<b>NOTICE:</b> A mentor is already handling this thread!"), confidential = TRUE)
 		return
 
 	var/choice = tgui_input_list(usr, "Which autoresponse option do you want to send to the player?", "Autoresponse", GLOB.mentorreplies)
@@ -671,7 +671,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 	if(!mentor)
 		mark(responder)
 	else if(mentor != responder)
-		to_chat(responder, SPAN_NOTICE("<b>NOTICE:</b> A mentor is already handling this thread!"))
+		to_chat(responder, SPAN_NOTICE("<b>NOTICE:</b> A mentor is already handling this thread!"), confidential = TRUE)
 		return
 
 	var/msg = "- MentorHelp marked as [response.title]! -"
@@ -683,7 +683,7 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 /proc/message_mentors(message)
 	for(var/client/mentor in GLOB.clients)
 		if(CLIENT_IS_MENTOR(mentor))
-			to_chat(mentor, message)
+			to_chat(mentor, message, confidential = TRUE)
 	return TRUE
 
 /proc/mentorhelp_by_id(id)
@@ -709,11 +709,11 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 		return
 
 	if(mentor && mentor != deferrer)
-		to_chat(deferrer, SPAN_WARNING("This ticket is currently marked by [mentor.username()]. Please override their mark to interact with this ticket!"))
+		to_chat(deferrer, SPAN_WARNING("This ticket is currently marked by [mentor.username()]. Please override their mark to interact with this ticket!"), confidential = TRUE)
 		return
 
 	if(author.current_ticket)
-		to_chat(deferrer, SPAN_WARNING("This user already has an active adminhelp ticket. Please close it first or use the existing one."))
+		to_chat(deferrer, SPAN_WARNING("This user already has an active adminhelp ticket. Please close it first or use the existing one."), confidential = TRUE)
 		return
 
 	var/options = tgui_alert(deferrer, "Use the first message in this ticket, or a custom option?", "Defer to Admins", list("First Message", "Custom"))
@@ -741,9 +741,9 @@ GLOBAL_DATUM_INIT(mentorhelp_manager, /datum/mentorhelp_manager, new)
 
 	notify("[SPAN_RED(deferrer.username())] deferred this ticket to admins.",
 		unformatted_text = "[deferrer.username()] deferred this ticket to admins.")
-	to_chat(author, SPAN_MENTORHELP("[get_display_name(author, deferrer)] has deferred your ticket to Admins."))
+	to_chat(author, SPAN_MENTORHELP("[get_display_name(author, deferrer)] has deferred your ticket to Admins."), confidential = TRUE)
 	log_mhelp("[deferrer.key] deferred [author_key]'s mentorhelp to admins.")
 	for(var/client/admin in GLOB.admins)
 		if(CLIENT_IS_MENTOR(admin) || CLIENT_IS_STAFF(admin))
-			to_chat(admin, SPAN_MENTORHELP("[get_display_name(admin, deferrer)] has deferred [get_display_name(admin, author)]'s ticket to Admins."))
+			to_chat(admin, SPAN_MENTORHELP("[get_display_name(admin, deferrer)] has deferred [get_display_name(admin, author)]'s ticket to Admins."), confidential = TRUE)
 	close(deferrer)

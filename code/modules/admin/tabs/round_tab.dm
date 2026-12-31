@@ -225,7 +225,7 @@
 		<hr>
 		[SPAN_CENTERBOLD("Staff-Only Alert: <EM>[usr.key]</EM> has made the round end early - [winstate]")]
 		<hr>
-		"})
+		"}, confidential = TRUE)
 	return
 
 /datum/admins/proc/delay()
@@ -244,7 +244,7 @@
 		for(var/client/C in GLOB.admins)
 			to_chat(C, {"<hr>
 			[SPAN_CENTERBOLD("Staff-Only Alert: <EM>[usr.key]</EM> [SSticker.delay_end ? "delayed the round end" : "has made the round end normally"]")]
-			<hr>"})
+			<hr>"}, confidential = TRUE)
 		return
 	else
 		SSticker.delay_start = !SSticker.delay_start

@@ -301,10 +301,10 @@ GLOBAL_LIST_INIT(maintenance_categories, list(
 
 	for(var/client/admin in GLOB.admins)
 		if((R_ADMIN|R_MOD) & admin.admin_holder.rights)
-			to_chat(admin, msg)
+			to_chat(admin, msg, confidential = TRUE)
 			var/admin_user = GLOB.ares_link.admin_interface.logged_in
 			if(admin_user && !fake)
-				to_chat(admin, SPAN_STAFF_IC("<b>ADMINS/MODS: [SPAN_RED("[admin_user] is logged in to ARES Remote Interface! They may be replying to this message!")]</b>"))
+				to_chat(admin, SPAN_STAFF_IC("<b>ADMINS/MODS: [SPAN_RED("[admin_user] is logged in to ARES Remote Interface! They may be replying to this message!")]</b>"), confidential = TRUE)
 
 /obj/structure/machinery/computer/ares_console/proc/response_from_ares(text, ref)
 	var/datum/ares_record/talk_log/conversation = locate(ref)

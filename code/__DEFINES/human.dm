@@ -226,6 +226,7 @@
 
 #define TOTAL_LAYERS 50
 #define MAX_HEAD_GARB_LAYERS 6
+#define MAX_SURGERY_LAYERS 6
 //////////////////////////////////
 
 //Synthetic Defines

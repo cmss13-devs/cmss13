@@ -285,6 +285,7 @@
 		msg_admin_niche("[key_name_admin(user)] successfully revived [key_name_admin(target)] with [src].")
 		playsound(get_turf(src), sound_success, 25, 0)
 		user.track_life_saved(user.job)
+		target.update_surgery_overlays()
 		if(!user.statistic_exempt && ishuman(target))
 			user.life_revives_total++
 		target.handle_revive()

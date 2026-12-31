@@ -21,6 +21,7 @@
 	corpses_to_spawn = 0
 	flags_round_type = MODE_INFESTATION|MODE_FOG_ACTIVATED|MODE_NEW_SPAWN|MODE_SUNSET
 	static_comms_amount = 2
+	refund_early_xeno_death = TRUE
 	var/round_status_flags
 	var/next_stat_check = 0
 	var/list/running_round_stats = list()
@@ -201,9 +202,6 @@
 	var/left = marine_dropship.x - marine_dropship.dwidth - 2
 	var/right = marine_dropship.x + marine_dropship.dwidth + 2
 	var/z = marine_dropship.z
-	if(marine_dropship.multiz_ship)
-		var/turf/landing_surface = SSmapping.get_turf_below(get_turf(marine_dropship))
-		z = landing_surface.z
 
 	var/dropship_type = marine_dropship.type
 
@@ -432,16 +430,14 @@
 	if(commander) // pre-provided commander overrides the automatic selection.
 		person_in_charge = commander
 	else
-		//Get all mobs, make it into a list of all active mobs by jobs. Filter by job order.
-		var/list/living_players = GLOB.living_player_list.Copy()
+		var/list/command_roles = chain_of_command || CHAIN_OF_COMMAND_ROLES
 		var/list/mobs_by_jobs = list()
-		for(var/mob/living/person as anything in living_players)
-			if(person.job)
-				if(!islist(mobs_by_jobs[person.job]))
-					mobs_by_jobs[person.job] = list()
-				mobs_by_jobs[person.job] += person
+		for(var/mob/living/person as anything in GLOB.living_player_list)
+			if(!person.job || (human_faction && person.faction != human_faction))
+				continue
+			LAZYADD(mobs_by_jobs[person.job], person)
 
-		for(var/job_by_chain in CHAIN_OF_COMMAND_ROLES)
+		for(var/job_by_chain in command_roles)
 			if(mobs_by_jobs[job_by_chain])
 				var/list/mob/living/candidates = list()
 				for(var/mob/living/candidate as anything in mobs_by_jobs[job_by_chain])
@@ -547,8 +543,9 @@
 		if(MAP_LV_624)
 			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(marine_announcement), "Attention: Initial scan over the Area of Operations indicates a localized atmospheric anomaly: a dense fog forming over in and around the river bed.\nInitial assessment algorithm predicts dissipation in T-20 minutes.", "ARES V3.2", 'sound/AI/commandreport.ogg'), 5 MINUTES) // 5 minute lobby + 5 minutes into the game means the fog drops 20 minutes from now.
 		if(MAP_LV1021_FALCONS_FURY)
-			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(marine_announcement), "Falcons, this is Snake Eaters, FORECON, we have completed our recon of the site. We have identified two viable LZs.\n\nLZ1 is north-west of the camp. The LZ is fairly open with a river to the east which you'll have to cross. We've eliminated all CLF active near this LZ for you.\n\nLZ2 is located to the south. It is on the same side of the river as the camp and is better protected. However, it is exposed to infiltration from the west and east.\n\nCaution, we've also noticed traps in the undergrowth.\n\nGood luck Falling Falcons. Pay them back for Tychon.", "Snake Eaters Platoon Commander", 'sound/AI/commandreport.ogg'), 3 MINUTES)
-			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(clf_announcement), "Fighters, this is the camp coordinator, arm up! Alien bugs are pouring out of the jungle and just killed the team I sent to the east and I’ve lost contact with our fighters west of the river. Drop whatever you are doing and secure whatever weapons and supplies you can find. We are under siege! Prepare to defend the camp at all costs!", "CLF Camp Coordinator", 'sound/AI/commandreport.ogg'), 5 SECONDS)
+			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(marine_announcement), "Falcons, this is Snake Eaters, FORECON. We've pulled back from the camp. We found two viable LZs.\n\nLZ1 is north-west of the camp. The LZ is fairly open with a river to the east which you'll have to cross. We've eliminated all CLF active near this LZ for you.\n\nLZ2 is located to the south. It is on the same side of the river as the camp and is better protected. However, it is exposed to infiltration from the west and east.\n\nCaution, we've also noticed traps in the undergrowth.\n\nGood luck Falling Falcons. Pay them back for Tychon.", "Snake Eaters Platoon Commander (Recorded)", 'sound/AI/commandreport.ogg'), 3 MINUTES)
+			if(SSnightmare.get_scenario_is_hostile_survivor())
+				addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(clf_announcement), "Fighters, this is the camp coordinator, arm up! Alien bugs are pouring out of the jungle and just killed the team I sent to the east and I’ve lost contact with our fighters west of the river. Drop whatever you are doing and secure whatever weapons and supplies you can find. We are under siege! Prepare to defend the camp at all costs!", "CLF Camp Coordinator", 'sound/AI/commandreport.ogg'), 5 SECONDS)
 
 //This is processed each tick, but check_win is only checked 5 ticks, so we don't go crazy with scanning for mobs.
 /datum/game_mode/colonialmarines/process()

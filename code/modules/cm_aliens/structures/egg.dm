@@ -115,37 +115,37 @@
 		. += "Ctrl + Click egg to retrieve child into your empty hand if you can carry it."
 	if(isobserver(user) || isxeno(user) && status == EGG_GROWN)
 		var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
-		var/current_hugger_count = hive.get_current_playable_facehugger_count();
+		var/current_hugger_count = count_by_type(hive.totalXenos, /mob/living/carbon/xenomorph/facehugger)
 		. += "There are currently [SPAN_NOTICE("[current_hugger_count]")] facehuggers in the hive. The hive can support a total of [SPAN_NOTICE("[hive.playable_hugger_limit]")] facehuggers at present."
 
-/obj/effect/alien/egg/attack_alien(mob/living/carbon/xenomorph/M)
+/obj/effect/alien/egg/attack_alien(mob/living/carbon/xenomorph/beno)
 	if(status == EGG_BURST || status == EGG_DESTROYED)
-		M.animation_attack_on(src)
-		M.visible_message(SPAN_XENONOTICE("[M] clears the hatched egg."),
+		beno.animation_attack_on(src)
+		beno.visible_message(SPAN_XENONOTICE("[beno] clears the hatched egg."),
 		SPAN_XENONOTICE("We clear the hatched egg."))
 		playsound(src.loc, "alien_resin_break", 25)
 		qdel(src)
 		return XENO_NONCOMBAT_ACTION
 
-	if(M.hivenumber != hivenumber)
-		M.animation_attack_on(src)
-		M.visible_message(SPAN_XENOWARNING("[M] crushes \the [src]"),
-			SPAN_XENOWARNING("We crush \the [src]"))
+	if(beno.hivenumber != hivenumber)
+		beno.animation_attack_on(src)
+		beno.visible_message(SPAN_XENOWARNING("[beno] crushes \the [src]."),
+			SPAN_XENOWARNING("We crush \the [src]."))
 		Burst(TRUE)
 		return XENO_ATTACK_ACTION
 
-	if(!istype(M))
-		return attack_hand(M)
+	if(!istype(beno))
+		return attack_hand(beno)
 
 	switch(status)
 		if(EGG_GROWING)
-			to_chat(M, SPAN_XENOWARNING("The child is not developed yet."))
+			to_chat(beno, SPAN_XENOWARNING("The child is not developed yet."))
 			return XENO_NO_DELAY_ACTION
 		if(EGG_GROWN)
-			if(islarva(M))
-				to_chat(M, SPAN_XENOWARNING("We nudge the egg, but nothing happens."))
+			if(islarva(beno))
+				to_chat(beno, SPAN_XENOWARNING("We nudge the egg, but nothing happens."))
 				return
-			to_chat(M, SPAN_XENONOTICE("We retrieve the child."))
+			to_chat(beno, SPAN_XENONOTICE("We retrieve the child."))
 			Burst(FALSE)
 	return XENO_NONCOMBAT_ACTION
 
@@ -351,13 +351,13 @@
 		to_chat(user, SPAN_WARNING("This egg cannot support active facehuggers!"))
 		return
 
-	if(!GLOB.hive_datum[hivenumber].can_spawn_as_hugger(user))
+	var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
+	if(!hive.confirm_hugger_spawn(user) || QDELETED(src))
 		return
-	//Need to check again because time passed due to the confirmation window
-	if(status != EGG_GROWN)
+	if(status != EGG_GROWN || !huggers_can_spawn || hivenumber != hive.hivenumber)
 		to_chat(user, SPAN_WARNING("\The [src] doesn't have any facehuggers to inhabit."))
 		return
-	GLOB.hive_datum[hivenumber].spawn_as_hugger(user, src)
+	hive.spawn_as_hugger(user, src)
 	Burst(FALSE, FALSE, null, TRUE)
 
 //The invisible traps around the egg to tell it there's a mob right next to it.

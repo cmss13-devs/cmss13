@@ -1,6 +1,6 @@
 SUBSYSTEM_DEF(sound)
 	name       = "Sound"
-	wait       = 2
+	wait       = 0.05 SECONDS
 	flags      = SS_POST_FIRE_TIMING
 	priority   = SS_PRIORITY_SOUND
 	init_order = SS_INIT_SOUND
@@ -17,7 +17,9 @@ SUBSYSTEM_DEF(sound)
 
 /datum/controller/subsystem/sound/fire(resumed = FALSE)
 	if(!resumed) // Controller first firing for this tick
-		run_queue = template_queue.Copy()
+		if(!length(template_queue))
+			return
+		run_queue = template_queue
 		template_queue = list()
 		run_hearers = null // null explicitely indicates we need to do ranging!
 

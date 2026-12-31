@@ -28,7 +28,11 @@ GLOBAL_DATUM_INIT(tacmap_viewer, /datum/tacmap_viewer, new)
 
 /datum/tacmap_viewer/ui_static_data(mob/user)
 	. = list()
+#ifndef RUNTIME_MAP
 	.["ground_zs"] = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+#else
+	.["ground_zs"] = SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
+#endif
 
 /datum/tacmap_viewer/ui_data(mob/user)
 	var/list/data = list()

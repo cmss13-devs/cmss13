@@ -131,7 +131,7 @@
 
 
 //Throwing Shiet
-/obj/effect/acid_hole/attackby(obj/item/W, mob/user)
+/obj/effect/acid_hole/attackby(obj/item/weapon, mob/user)
 
 	var/mob_dir = get_dir(user, src)
 	var/crawl_dir = dir & mob_dir
@@ -142,46 +142,46 @@
 	var/turf/Target = get_step(src, crawl_dir)
 
 	//Throwing Grenades
-	if(istype(W,/obj/item/explosive/grenade))
-		var/obj/item/explosive/grenade/G = W
+	if(istype(weapon,/obj/item/explosive/grenade))
+		var/obj/item/explosive/grenade/throwable = weapon
 
 		if(!Target ||Target.density)
 			to_chat(user, SPAN_WARNING("This hole leads nowhere!"))
 			return
 
-		to_chat(user, SPAN_NOTICE("You take the position to throw [G]."))
+		to_chat(user, SPAN_NOTICE("You take the position to throw [throwable]."))
 		if(do_after(user,10, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
 			if(Target.density)
 				return
-			user.visible_message(SPAN_WARNING("[user] throws [G] through [src]!"),
-								SPAN_WARNING("You throw [G] through [src]"))
+			user.visible_message(SPAN_WARNING("[user] throws [throwable] through [src]!"),
+								SPAN_WARNING("You throw [throwable] through [src]."))
 			user.drop_held_item()
-			G.forceMove(Target)
-			G.setDir(pick(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST))
-			step_away(G,src,rand(2,5))
-			if(!G.active)
-				G.activate(user)
+			throwable.forceMove(Target)
+			throwable.setDir(pick(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST))
+			step_away(throwable,src,rand(2,5))
+			if(!throwable.active)
+				throwable.activate(user)
 		return
 
 	//Throwing Flares and flashlights
-	else if(istype(W,/obj/item/device/flashlight))
-		var/obj/item/device/flashlight/F = W
+	else if(istype(weapon,/obj/item/device/flashlight))
+		var/obj/item/device/flashlight/light_thing = weapon
 
 		if(!Target ||Target.density)
 			to_chat(user, SPAN_WARNING("This hole leads nowhere!"))
 			return
 
-		to_chat(user, SPAN_NOTICE("You take the position to throw [F]."))
+		to_chat(user, SPAN_NOTICE("You take the position to throw [light_thing]."))
 		if(do_after(user,10, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
 			if(Target.density)
 				return
-			user.visible_message(SPAN_WARNING("[user] throws [F] through [src]!"),
-								SPAN_WARNING("You throw [F] through [src]"))
+			user.visible_message(SPAN_WARNING("[user] throws [light_thing] through [src]!"),
+								SPAN_WARNING("You throw [light_thing] through [src]."))
 			user.drop_held_item()
-			F.forceMove(Target)
-			F.setDir(pick(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST))
-			step_away(F,src,rand(1,5))
-			F.set_light(0)
-			if(F.on && loc != user)
-				F.set_light_on(F.on)
+			light_thing.forceMove(Target)
+			light_thing.setDir(pick(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST))
+			step_away(light_thing,src,rand(1,5))
+			light_thing.set_light(0)
+			if(light_thing.on && loc != user)
+				light_thing.set_light_on(light_thing.on)
 		return

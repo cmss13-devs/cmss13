@@ -583,7 +583,7 @@
 
 	apply_eyelid_state(EYELID_CLOSED_VOLUNTARILY)
 	overlay_fullscreen("blind", /atom/movable/screen/fullscreen/blind)
-	to_chat(src, SPAN_INFO("You feel yourself doze off, entering a shallow sleep. Use *wake to wake up"))
+	to_chat(src, SPAN_INFO("You feel yourself doze off, entering a shallow sleep. Use *wake to wake up."))
 	RegisterSignal(src, COMSIG_MOB_MOVE_OR_LOOK, PROC_REF(naping_move_or_look))	//these actions will move you closer to waking if preformed
 	RegisterSignal(src, COMSIG_LIVING_SPEAK, PROC_REF(napping_speech))
 

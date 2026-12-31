@@ -540,6 +540,7 @@
 			if(stat >= UNCONSCIOUS)
 				ADD_TRAIT(src, TRAIT_IMMOBILIZED, TRAIT_KNOCKEDOUT) //adding trait sources should come before removing to avoid unnecessary updates
 		if(DEAD)
+			respawn_start = null
 			SEND_SIGNAL(src, COMSIG_MOB_STAT_SET_ALIVE)
 //			remove_from_dead_mob_list()
 //			add_to_alive_mob_list()
@@ -785,10 +786,10 @@
 			to_chat(target, SPAN_WARNING("You cannot mount [src]!"))
 			return
 		return
-	visible_message(SPAN_NOTICE("[target_mounting ? "[target] starts to mount [src]" : "[src] starts hoisting [target] onto [p_their()] back..."]"),
-	SPAN_NOTICE("[target_mounting ? "[target] starts to mount on your back" : "You start to lift [target] onto your back..."]"))
+	visible_message(SPAN_NOTICE("[target_mounting ? "[target] starts to mount [src]..." : "[src] starts hoisting [target] onto [p_their()] back..."]"),
+	SPAN_NOTICE("[target_mounting ? "[target] starts to mount on your back..." : "You start to lift [target] onto your back..."]"))
 	if(!do_after(target_mounting ? target : src, 5 SECONDS, NONE, BUSY_ICON_HOSTILE, target_mounting ? src : target))
-		visible_message(SPAN_WARNING("[target_mounting ? "[target] fails to mount on [src]" : "[src] fails to carry [target]!"]"))
+		visible_message(SPAN_WARNING("[target_mounting ? "[target] fails to mount on [src]!" : "[src] fails to carry [target]!"]"))
 		return
 	//Second check to make sure they're still valid to be carried
 	if(target.is_mob_incapacitated())

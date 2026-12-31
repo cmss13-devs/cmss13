@@ -42,31 +42,31 @@
 	create_reagents(5)
 	return
 
-/obj/item/tool/kitchen/utensil/attack(mob/living/carbon/M as mob, mob/living/carbon/user as mob)
-	if(!istype(M))
+/obj/item/tool/kitchen/utensil/attack(mob/living/carbon/person as mob, mob/living/carbon/user as mob)
+	if(!istype(person))
 		return ..()
 
 	if(user.a_intent != INTENT_HELP)
 		return ..()
 
 	if (reagents.total_volume > 0)
-		var/fullness = M.nutrition + (M.reagents.get_reagent_amount("nutriment") * 25)
-		if(issynth(M) || isyautja(M))
+		var/fullness = person.nutrition + (person.reagents.get_reagent_amount("nutriment") * 25)
+		if(issynth(person) || isyautja(person))
 			fullness = 200 //Synths and yautja never get full
 		if(fullness > NUTRITION_HIGH)
-			to_chat(user, SPAN_WARNING("[user == M ? "You" : "They"] don't feel like eating more right now."))
+			to_chat(user, SPAN_WARNING("[user == person ? "You" : "They"] don't feel like eating more right now."))
 			return
 		reagents.set_source_mob(user)
-		reagents.trans_to_ingest(M, reagents.total_volume)
-		if(M == user)
-			for(var/mob/O in viewers(M, null))
-				O.show_message(SPAN_NOTICE("[user] eats some [loaded] from \the [src]."), SHOW_MESSAGE_VISIBLE)
-				M.reagents.add_reagent("nutriment", 1)
+		reagents.trans_to_ingest(person, reagents.total_volume)
+		if(person == user)
+			for(var/mob/viewer in viewers(person, null))
+				viewer.show_message(SPAN_NOTICE("[user] eats some [loaded] from \the [src]."), SHOW_MESSAGE_VISIBLE)
+				person.reagents.add_reagent("nutriment", 1)
 		else
-			for(var/mob/O in viewers(M, null))
-				O.show_message(SPAN_NOTICE("[user] feeds [M] some [loaded] from \the [src]"), SHOW_MESSAGE_VISIBLE)
-				M.reagents.add_reagent("nutriment", 1)
-		playsound(M.loc,'sound/items/eatfood.ogg', 15, 1)
+			for(var/mob/viewer in viewers(person, null))
+				viewer.show_message(SPAN_NOTICE("[user] feeds [person] some [loaded] from \the [src]."), SHOW_MESSAGE_VISIBLE)
+				person.reagents.add_reagent("nutriment", 1)
+		playsound(person.loc,'sound/items/eatfood.ogg', 15, 1)
 		overlays.Cut()
 		return
 	else

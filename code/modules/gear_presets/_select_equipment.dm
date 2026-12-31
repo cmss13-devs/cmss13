@@ -23,6 +23,9 @@
 	var/list/faction_group
 	var/origin_override
 
+	var/hud_icon
+	var/hud_color
+
 	var/minimap_icon = "private"
 	var/minimap_background = "background"
 	var/always_minimap_visible = TRUE
@@ -235,6 +238,19 @@
 		new_human.name = origin.correct_name(new_human.name, new_human.gender)
 	if(origin_override)
 		new_human.origin = origin_override
+	if(count_participant && SSticker.mode?.respawn_delay)
+		var/datum/player_details/player = GLOB.player_details[new_human.persistent_ckey]
+		if(player && (new_human.real_name in player.played_names))
+			var/datum/origin/character_origin = GLOB.origins[new_human.origin] || GLOB.origins[ORIGIN_USCM]
+			var/spawn_name
+			do
+				spawn_name = character_origin.generate_human_name(new_human.gender)
+				if(issynth(new_human))
+					spawn_name = splittext(spawn_name, " ")[1]
+			while(spawn_name in player.played_names)
+			new_human.change_real_name(new_human, spawn_name)
+			to_chat(new_human, SPAN_NOTICE("You've already used that name this round. You're now [spawn_name]."))
+		log_played_names(new_human.persistent_ckey, new_human.real_name)
 	load_skills(new_human, mob_client) //skills are set before equipment because of skill restrictions on certain clothes.
 	load_languages(new_human, mob_client)
 	load_age(new_human, mob_client)
@@ -1048,7 +1064,8 @@ GLOBAL_LIST_INIT(rebel_rifles, list(
 		list("Large Magazine Pouch", 0, /obj/item/storage/pouch/magazine/large, MARINE_CAN_BUY_POUCH, VENDOR_ITEM_REGULAR),
 		list("Medium General Pouch", 0, /obj/item/storage/pouch/general/medium, MARINE_CAN_BUY_POUCH, VENDOR_ITEM_REGULAR),
 		list("Pistol Magazine Pouch", 0, /obj/item/storage/pouch/magazine/pistol, MARINE_CAN_BUY_POUCH, VENDOR_ITEM_REGULAR),
-		list("Pistol Pouch", 0, /obj/item/storage/pouch/pistol, MARINE_CAN_BUY_POUCH, VENDOR_ITEM_REGULAR),
+		list("Sidearm Holster", 0, /obj/item/storage/pouch/pistol, MARINE_CAN_BUY_POUCH, VENDOR_ITEM_REGULAR),
+		list("Sidearm Carrier", 0, /obj/item/storage/pouch/pistol/mag_carrier, MARINE_CAN_BUY_POUCH, VENDOR_ITEM_REGULAR),
 
 		list("ATTACHMENTS (CHOOSE 1)", 0, null, null, null),
 		list("Angled Grip", 0, /obj/item/attachable/angledgrip, MARINE_CAN_BUY_ATTACHMENT, VENDOR_ITEM_REGULAR),

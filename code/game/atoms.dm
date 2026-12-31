@@ -372,7 +372,7 @@ directive is properly returned.
 
 //Xeno Abilities Proc's.
 /atom/proc/acid_spray_act()
-	return
+	SEND_SIGNAL(src, COMSIG_ATOM_ACID_SPRAY)
 
 /atom/proc/corrosive_acid_act()
 	return
@@ -711,7 +711,7 @@ Parameters are passed from New.
 	. = ..()
 	if(href_list[VV_HK_ADD_REAGENT] && check_rights(R_VAREDIT))
 		if(!reagents)
-			var/amount = input(usr, "Specify the reagent size of [src]", "Set Reagent Size", 50) as num|null
+			var/amount = input(usr, "Specify the reagent size of [src].", "Set Reagent Size", 50) as num|null
 			if(amount)
 				create_reagents(amount)
 

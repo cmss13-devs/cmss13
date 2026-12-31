@@ -271,6 +271,7 @@
 	icon = 'icons/mob/hud/xeno_markers.dmi'
 	icon_state = "marker_nub"
 	health = HEALTH_RESIN_XENO_SPIKE
+	var/minimap_icon = "marker_node"
 	var/list/xenos_tracking = list()
 	var/datum/xeno_mark_define/mark_meaning = null
 	var/image/seenMeaning //this needs to be a static image because it needs to be dynamically added/removed from xenos' huds as resin marks are created/destroyed
@@ -302,7 +303,7 @@
 
 	for(var/mob/living/carbon/xenomorph/XX in X.hive.totalXenos)
 		XX.hud_set_marks() //this should be a hud thing, but that code is too confusing so I am doing it here
-
+	update_minimap_icon()
 	addtimer(CALLBACK(src, PROC_REF(check_for_weeds)), 30 SECONDS, TIMER_UNIQUE)
 
 /obj/effect/alien/resin/marker/Destroy()
@@ -321,6 +322,10 @@
 		for(var/mob/living/carbon/xenomorph/X in xenos_tracking) //no floating references :0)
 			X.stop_tracking_resin_mark(TRUE)
 	return ..()
+
+/obj/effect/alien/resin/marker/proc/update_minimap_icon()
+	SSminimaps.remove_marker(src)
+	SSminimaps.add_marker(src, get_minimap_flag_for_faction(hivenumber), image('icons/UI_icons/map_blips.dmi', null, minimap_icon))
 
 /obj/effect/alien/resin/marker/proc/check_for_weeds()
 	var/turf/T = get_turf(src)
@@ -408,10 +413,6 @@
 		var/turf/above = SSmapping.get_turf_above(loc)
 		if(istype(above, /turf/open_space))
 			new upper_door_type(above, hivenumber, null, src)
-
-/obj/structure/mineral_door/resin/flamer_fire_act(dam = BURN_LEVEL_TIER_1)
-	health -= dam
-	healthcheck()
 
 /obj/structure/mineral_door/resin/bullet_act(obj/projectile/Proj)
 	health -= Proj.damage
@@ -508,6 +509,16 @@
 	upper_door?.finish_close()
 	if(either_side_blocked(already_closing = TRUE))
 		open()
+		return
+
+	if(health >= INFINITY)
+		return
+	for(var/obj/flamer_fire/fire in loc)
+		if(QDELETED(fire))
+			continue
+		if(fire.firelevel > 0)
+			AddComponent(/datum/component/resin_fire, fire, RESIN_FIRE_FLOOR_TRANSFER)
+		qdel(fire)
 
 /obj/structure/mineral_door/resin/Dismantle(devastated = 0)
 	qdel(src)
@@ -806,6 +817,14 @@
 	firing_cooldown = 6 SECONDS
 
 	acid_type = /obj/effect/xenomorph/spray/strong
+
+/obj/effect/alien/resin/acid_pillar/strong/bug_hunt
+	health = HEALTH_RESIN_XENO_ACID_PILLAR * 3
+
+/obj/effect/alien/resin/acid_pillar/strong/bug_hunt/BlockedPassDirs(atom/movable/mover, target_dir)
+	if(istype(mover, /obj/vehicle))
+		return BLOCKED_MOVEMENT
+	return ..()
 
 /obj/effect/alien/resin/shield_pillar
 	name = "shield pillar"
@@ -1193,10 +1212,7 @@
 			return FALSE
 	else if(candidate.client.get_total_xeno_playtime() >= KING_PLAYTIME_HOURS && skip_playtime)
 		return FALSE // We do this under the assumption we tried it the other way already so don't ask twice
-	for(var/mob_name in hive.banished_ckeys)
-		if(hive.banished_ckeys[mob_name] == candidate.ckey)
-			return FALSE
-	return TRUE
+	return !hive.is_banished(candidate.ckey)
 
 /**
  * Returns TRUE if a valid candidate accepts a TGUI alert asking them to be King.
@@ -1303,9 +1319,10 @@
 			return
 
 	// Then observers
-	var/list/observer_list_copy = shuffle(get_alien_candidates(hive))
+	var/list/observers = get_alien_candidates(hive, sorted = FALSE)
+	shuffle_inplace(observers)
 
-	for(var/mob/candidate in observer_list_copy)
+	for(var/mob/dead/observer/candidate as anything in observers)
 		if(try_roll_candidate(hive, candidate, playtime_restricted = TRUE))
 			chosen_candidate = candidate.client
 			rolling_candidates = FALSE
@@ -1318,7 +1335,7 @@
 			rolling_candidates = FALSE
 			return
 
-	for(var/mob/candidate in observer_list_copy)
+	for(var/mob/dead/observer/candidate as anything in observers)
 		if(try_roll_candidate(hive, candidate, playtime_restricted = FALSE))
 			chosen_candidate = candidate.client
 			rolling_candidates = FALSE

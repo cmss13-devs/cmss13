@@ -1,11 +1,20 @@
 import type { BooleanLike } from 'common/react';
 import { useBackend } from 'tgui/backend';
-import { Box, Button, Flex, LabeledList, Section } from 'tgui/components';
+import {
+  Box,
+  Button,
+  Flex,
+  LabeledList,
+  Section,
+  Tooltip,
+} from 'tgui/components';
 import { Window } from 'tgui/layouts';
 
 type DataEntry = {
   name: string;
-  desc: string;
+  desc?: string;
+  summary?: string;
+  details?: Record<string, string>;
   cost: number;
   index: number;
   is_ammo: BooleanLike;
@@ -31,6 +40,57 @@ export const PartFabricator = () => {
   );
 };
 
+const FabricatorPart = (props: {
+  readonly part: DataEntry;
+  readonly cost: number;
+}) => {
+  const { act } = useBackend<Data>();
+  const { part, cost } = props;
+  const tooltip = part.details ? (
+    <>
+      {part.summary && (
+        <span style={{ display: 'block', marginBottom: '0.4em' }}>
+          {part.summary}
+        </span>
+      )}
+      {Object.entries(part.details).map(([label, value]) => (
+        <span key={label} style={{ display: 'block' }}>
+          <b>{label}:</b> {value}
+        </span>
+      ))}
+    </>
+  ) : (
+    part.desc
+  );
+
+  return (
+    <LabeledList.Item
+      label={
+        tooltip ? (
+          <Tooltip content={tooltip}>
+            <span>{part.name}:</span>
+          </Tooltip>
+        ) : (
+          part.name
+        )
+      }
+      className="underline"
+      buttons={
+        <Button
+          icon="wrench"
+          tooltip={tooltip}
+          tooltipPosition="left"
+          onClick={() =>
+            act('produce', { index: part.index, is_ammo: part.is_ammo })
+          }
+        >
+          Fabricate ({cost})
+        </Button>
+      }
+    />
+  );
+};
+
 const GeneralPanel = () => {
   const { act, data } = useBackend<Data>();
   const { points, omnisentrygun_price, Equipment, Ammo, BuildQueue } = data;
@@ -50,25 +110,10 @@ const GeneralPanel = () => {
                       {[...equipmentList]
                         .sort((a, b) => a.name.localeCompare(b.name))
                         .map((equipment) => (
-                          <LabeledList.Item
+                          <FabricatorPart
                             key={equipment.name}
-                            label={equipment.name}
-                            className="underline"
-                            buttons={
-                              <Button
-                                icon="wrench"
-                                tooltip={equipment.desc}
-                                tooltipPosition="left"
-                                onClick={() =>
-                                  act('produce', {
-                                    index: equipment.index,
-                                    is_ammo: equipment.is_ammo,
-                                  })
-                                }
-                              >
-                                {'Fabricate  (' + equipment.cost + ')'}
-                              </Button>
-                            }
+                            part={equipment}
+                            cost={equipment.cost}
                           />
                         ))}
                     </LabeledList>
@@ -94,25 +139,10 @@ const GeneralPanel = () => {
                             ? omnisentrygun_price
                             : ammo.cost;
                         return (
-                          <LabeledList.Item
+                          <FabricatorPart
                             key={ammo.name}
-                            label={ammo.name}
-                            className="underline"
-                            buttons={
-                              <Button
-                                icon="wrench"
-                                tooltip={ammo.desc}
-                                tooltipPosition="left"
-                                onClick={() =>
-                                  act('produce', {
-                                    index: ammo.index,
-                                    is_ammo: ammo.is_ammo,
-                                  })
-                                }
-                              >
-                                Fabricate ({fabricationCost})
-                              </Button>
-                            }
+                            part={ammo}
+                            cost={fabricationCost}
                           />
                         );
                       })}

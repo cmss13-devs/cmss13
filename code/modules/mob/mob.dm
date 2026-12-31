@@ -398,7 +398,7 @@
 		new /obj/effect/overlay/temp/point(turf_pointed_at, src, pointed_at)
 	else
 		recently_pointed_to = world.time + 10
-		var/outline_color = "#282d8f" // Default color for people with command skill but no squad
+		var/outline_color = "#66cc00" // Default color for people with command skill but no squad
 		if(isnull(squad)) //If they get the big arrow but aren't in a squad, they get the default green arrow
 			new /obj/effect/overlay/temp/point/big(turf_pointed_at, src, pointed_at)
 		else
@@ -1035,6 +1035,19 @@ note dizziness decrements automatically in the mob's Life() proc.
 /mob/proc/get_status_tab_items()
 	. = list()
 	SEND_SIGNAL(src, COMSIG_MOB_GET_STATUS_TAB_ITEMS, .)
+
+	if(stat != DEAD || isnewplayer(src) || (!SSticker.mode?.respawn_delay && !can_return_from_observing()))
+		return
+	if(is_human_respawn_blocked())
+		. += "Human respawn: Used"
+		return
+	var/time_left = get_respawn_time_left()
+	if(isnull(time_left))
+		return
+	if(time_left > 0)
+		. += "Respawn: [duration2text_sec(CEILING(time_left, 1 SECONDS))]"
+	else
+		. += "Respawn: Ready (OOC > Respawn)"
 
 /mob/proc/get_role_name()
 	return

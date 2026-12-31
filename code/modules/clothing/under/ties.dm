@@ -589,7 +589,7 @@
 
 /obj/item/clothing/accessory/patch/forecon
 	name = "USCM Force Reconnaissance patch"
-	desc = "A fire-resistant shoulder patch, worn by the men and women of the USS Hanyut, USCM FORECON."
+	desc = "A fire-resistant shoulder patch worn by members of USCM Force Reconnaissance."
 	icon_state = "forecon_patch"
 
 /obj/item/clothing/accessory/patch/royal_marines
@@ -920,7 +920,7 @@
 /obj/item/clothing/accessory/storage/get_examine_text(mob/user)
 	. = ..()
 	if(hold.storage_flags & STORAGE_ALLOW_DRAWING_METHOD_TOGGLE)
-		. += "\nCtrl + Click to swap storage drawing method."
+		. += SPAN_ORANGE("Ctrl + Click to swap storage drawing method.")
 
 /obj/item/storage/internal/accessory/webbing
 	bypass_w_limit = list(

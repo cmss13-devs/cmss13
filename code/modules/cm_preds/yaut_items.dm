@@ -854,7 +854,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 		to_chat(user, SPAN_WARNING("You have not been shown how to use the relay beacon, best not fiddle with it."))
 		return
 
-	var/clan = ship_to_tele[tgui_input_list(H, "Select a ship to teleport to", "[src]", ship_to_tele)]
+	var/clan = ship_to_tele[tgui_input_list(H, "Select a ship to teleport to.", "[src]", ship_to_tele)]
 
 	// Getting an arrival point
 	var/turf/target_turf
@@ -973,7 +973,7 @@ GLOBAL_VAR_INIT(youngblood_timer_yautja, 0)
 		to_chat(user, SPAN_WARNING("There are no available hunting grounds to select."))
 		return
 
-	var/choice = tgui_input_list(user, "Which hunting grounds do you choose.", "[src]", potential_hunting_grounds)
+	var/choice = tgui_input_list(user, "Which hunting grounds do you choose?", "[src]", potential_hunting_grounds)
 	if(!choice)
 		to_chat(user, SPAN_WARNING("You have not chosen any hunting grounds."))
 		return

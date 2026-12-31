@@ -77,6 +77,12 @@
 	},
 /turf/open/floor/asteroidwarning/east,
 /area/bigredv2/outside/space_port)
+"aau" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Engineering Landing Zone"
+	},
+/turf/open/floor/plating,
+/area/bigredv2/outside/space_port_lz2)
 "aav" = (
 /obj/structure/machinery/landinglight/delaytwo{
 	dir = 8
@@ -6145,18 +6151,6 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
-"awW" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2{
-	name = "LZ2: Engineering Landing Zone"
-	},
-/turf/open_space,
-/area/sky)
-"awX" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	name = "LZ1: Communications Landing Zone"
-	},
-/turf/open_space,
-/area/sky)
 "awY" = (
 /obj/structure/bed/chair{
 	dir = 4
@@ -6172,6 +6166,12 @@
 /obj/item/ashtray/bronze,
 /turf/open/floor,
 /area/bigredv2/outside/dorms)
+"axb" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Communications Landing Zone"
+	},
+/turf/open/floor/plating,
+/area/bigredv2/outside/space_port)
 "axd" = (
 /obj/structure/bed/chair{
 	dir = 8
@@ -45680,7 +45680,7 @@ aah
 aah
 aah
 aah
-aah
+axb
 aah
 aah
 aah
@@ -47058,7 +47058,7 @@ bie
 bie
 bie
 bie
-bie
+aau
 bie
 bie
 bie
@@ -93180,7 +93180,7 @@ wso
 wso
 wso
 wso
-awX
+wso
 wso
 wso
 wso
@@ -94558,7 +94558,7 @@ wso
 wso
 wso
 wso
-awW
+wso
 wso
 wso
 wso

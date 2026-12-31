@@ -42,6 +42,10 @@
 	name = "RECON Movie APC"
 	interior_id = "apc_movierecon"
 
+/datum/map_template/interior/uppapc
+	name = "ZSL-68"
+	interior_id = "uppapc"
+
 /datum/map_template/interior/tank
 	name = "Tank"
 	interior_id = "tank"

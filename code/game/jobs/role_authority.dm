@@ -179,15 +179,23 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 	GLOB.players_preassigned = assign_roles(temp_roles_for_mode.Copy(), unassigned_players.Copy(), TRUE)
 
 	// Even though we pass a copy of temp_roles_for_mode, job counters still change, so we reset them here.
+	var/datum/game_mode/bug_hunt/bug_hunt = istype(G, /datum/game_mode/bug_hunt) ? G : null
+	var/marine_count = 0
 	for(var/title in temp_roles_for_mode)
-		var/datum/job/J = temp_roles_for_mode[title]
-		J.current_positions = 0
+		var/datum/job/job = temp_roles_for_mode[title]
+		if(bug_hunt && !(title in GLOB.ROLES_XENO))
+			marine_count += job.current_positions
+		job.current_positions = 0
 
 	// Set up limits for other roles based on our balancing weight number.
 	// Set the xeno starting amount based on marines assigned
 	var/datum/job/antag/xenos/XJ = temp_roles_for_mode[JOB_XENOMORPH]
 	if(istype(XJ) && !isnull(XJ.scaled))
-		XJ.set_spawn_positions(GLOB.players_preassigned)
+		if(bug_hunt)
+			XJ.spawn_positions = bug_hunt.get_xeno_population_limit(marine_count, XJ.spawn_positions)
+			XJ.total_positions = XJ.spawn_positions
+		else
+			XJ.set_spawn_positions(GLOB.players_preassigned)
 
 	// Limit the number of SQUAD MARINE roles players can roll initially (somereason)
 	var/datum/job/SMJ = GET_MAPPED_ROLE(JOB_SQUAD_MARINE)
@@ -250,6 +258,9 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 		SSticker.mode.flags_round_type |= MODE_COLONY_JOE
 
 	// Assign the roles, this time for real, respecting limits we have established.
+	if(bug_hunt)
+		for(var/mob/new_player/player as anything in unassigned_players)
+			player.job = null
 	var/list/roles_left = assign_roles(temp_roles_for_mode, unassigned_players)
 
 	var/alternate_option_assigned = 0;
@@ -383,14 +394,47 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 			J.current_positions++
 			return TRUE
 
+/datum/authority/branch/role/proc/tally_readied_up_roles()
+	var/static/list/priorities = list(HIGH_PRIORITY, MED_PRIORITY, LOW_PRIORITY)
+	var/list/role_candidates = list()
+	for(var/mob/new_player/player as anything in GLOB.new_player_list)
+		if(player.ready && !player.job && player.client)
+			role_candidates += player
+
+	var/list/datum/job/active_jobs = roles_by_name & GLOB.gamemode_roles[GLOB.master_mode]
+	var/list/mode_role_mappings = GLOB.gamemode_role_mappings[GLOB.master_mode]
+	var/list/list/list/readied_up_roles = list()
+	for(var/role_name in active_jobs)
+		var/datum/job/job = active_jobs[role_name]
+		if(job.flags_startup_parameters & ROLE_HIDDEN)
+			continue
+
+		var/list/priority_counts = list(0, 0, 0)
+		for(var/mob/new_player/player as anything in role_candidates)
+			var/priority = player.client.prefs.get_job_priority(job.title)
+			if((priority in priorities) && check_role_entry(player, job, ignore_positions = TRUE))
+				priority_counts[priority]++
+
+		var/department = get_job_department(job.title) || get_job_department(mode_role_mappings?[job.type]) || "other"
+
+		LAZYINITLIST(readied_up_roles[department])
+		APPEND_RAW(readied_up_roles[department], list(
+			"title" = job.disp_title,
+			"total" = priority_counts[HIGH_PRIORITY] + priority_counts[MED_PRIORITY] + priority_counts[LOW_PRIORITY],
+			"high" = priority_counts[HIGH_PRIORITY],
+			"medium" = priority_counts[MED_PRIORITY],
+			"low" = priority_counts[LOW_PRIORITY],
+		))
+	return readied_up_roles
+
 /datum/authority/branch/role/proc/check_role_entry(mob/new_player/M, datum/job/J, latejoin=FALSE, faction, ignore_positions=FALSE)
-	if(jobban_isbanned(M, J.title))
+	if(latejoin && M.is_human_respawn_blocked() && SSticker.mode?.role_mappings?[J.type])
 		return FALSE
-	if(J.role_ban_alternative && jobban_isbanned(M, J.role_ban_alternative))
+	if(J.is_banned(M))
 		return FALSE
 	if(!J.can_play_role(M.client))
 		return FALSE
-	if(!J.can_play_role_in_scenario(M.client))
+	if(SSticker.mode && !J.can_play_role_in_scenario(M.client))
 		return FALSE
 	if(!J.check_whitelist_status(M))
 		return FALSE
@@ -460,7 +504,7 @@ I hope it's easier to tell what the heck this proc is even doing, unlike previou
 		return
 	var/list/available_squads = list()
 	var/datum/equipment_preset/job_preset = GLOB.equipment_presets.gear_path_presets_list[job.gear_preset]
-	for(var/datum/squad/squad in squads)
+	for(var/datum/squad/squad as anything in squads)
 		if(!squad.roundstart || !squad.usable || squad.name == "Root" || squad.faction != job_preset?.faction)
 			continue
 		var/squad_name = squad.equivalent_name || squad.name

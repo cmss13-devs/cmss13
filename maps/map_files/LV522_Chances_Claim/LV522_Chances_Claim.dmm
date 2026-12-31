@@ -2324,18 +2324,18 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/corsat/marked,
 /area/lv522/indoors/b_block/bar)
-"aip" = (
+"air" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	name = "LZ2: Southeast Landing Zone"
 	},
-/turf/open_space,
-/area/sky)
-"aiq" = (
+/turf/open/floor/plating,
+/area/shuttle/drop2/lv522)
+"ais" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	name = "LZ1: Southwest Landing Zone"
 	},
-/turf/open_space,
-/area/sky)
+/turf/open/floor/plating,
+/area/shuttle/drop1/lv522)
 "aiw" = (
 /obj/structure/desertdam/decals/road_edge{
 	icon_state = "road_edge_decal3";
@@ -51993,7 +51993,7 @@ sYH
 sYH
 sYH
 sYH
-sYH
+ais
 sYH
 sYH
 sYH
@@ -81261,7 +81261,7 @@ aIp
 aIp
 aIp
 aIp
-aIp
+air
 aIp
 aIp
 aIp
@@ -91752,7 +91752,7 @@ rzq
 rzq
 rzq
 rzq
-aiq
+rzq
 rzq
 rzq
 rzq
@@ -121020,7 +121020,7 @@ rzq
 rzq
 rzq
 rzq
-aip
+rzq
 rzq
 rzq
 rzq

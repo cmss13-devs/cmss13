@@ -309,7 +309,7 @@
 
 	if(do_after(user, 10, INTERRUPT_ALL, BUSY_ICON_HOSTILE) && isturf(ladder_dest?.loc))
 		user.visible_message(SPAN_WARNING("[user] throws [item] [ladder_dir_name] [src]!"),
-		SPAN_WARNING("You throw [item] [ladder_dir_name] [src]"))
+		SPAN_WARNING("You throw [item] [ladder_dir_name] [src]."))
 		user.drop_held_item()
 		item.forceMove(ladder_dest.loc)
 		item.setDir(pick(NORTH, SOUTH, EAST, WEST, NORTHEAST, NORTHWEST, SOUTHEAST, SOUTHWEST))
@@ -368,7 +368,11 @@
 /obj/structure/ladder/fragile_almayer/Initialize()
 	. = ..()
 	if(is_mainship_level(z))
-		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(deconstruct))
+		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(on_hijack_imapct))
+
+/obj/structure/ladder/fragile_almayer/proc/on_hijack_imapct()
+	SIGNAL_HANDLER
+	deconstruct()
 
 /obj/structure/ladder/fragile_almayer/deconstruct()
 	new /obj/structure/prop/broken_ladder(loc)
@@ -480,7 +484,6 @@
 	down.update_icon()
 	deployed = TRUE
 	playsound(loc, 'sound/machines/freesoundstock_step_ladder.ogg', 30, 0)
-	playsound(turf_below.loc, 'sound/machines/freesoundstock_step_ladder.ogg', 50, 0)
 
 /obj/structure/ladder/multiz/dropship/proc/undeploy(forced_adjusting = FALSE)
 	if(currently_adjusting && !forced_adjusting)

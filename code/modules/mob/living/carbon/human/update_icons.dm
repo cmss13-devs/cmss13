@@ -799,7 +799,7 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 	overlays_standing[BURST_LAYER] = standing
 	apply_overlay(BURST_LAYER)
 
-/mob/living/carbon/human/update_burst_surgery_overlay()
+/mob/living/carbon/human/update_burst_surgery_overlay() //burst layer won't appear
 	remove_overlay(SURGERY_BURST_LAYER)
 	var/image/standing
 	var/bursting_icon = "stand"
@@ -808,9 +808,9 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 
 	switch(chestburst)
 		if(1)
-			standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "burst_[bursting_icon]", "layer" = -BURST_LAYER)
+			standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "burst_[bursting_icon]", "layer" = -SURGERY_BURST_LAYER)
 		if(2)
-			standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "bursted_[bursting_icon]", "layer" = -BURST_LAYER)
+			standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "bursted_[bursting_icon]", "layer" = -SURGERY_BURST_LAYER)
 		else
 			return
 

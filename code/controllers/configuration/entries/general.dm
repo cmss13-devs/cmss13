@@ -519,3 +519,7 @@ The default value assumes youtube-dl is in your system PATH
 	protection = CONFIG_ENTRY_LOCKED
 	key_mode = KEY_MODE_TEXT_UNALTERED
 	value_mode = VALUE_MODE_TEXT
+
+/// Hides every ckey in replay recordings behind an alias sealed under this key. Replay viewers show the real ckeys once given the same key.
+/datum/config_entry/string/replay_ckey_key
+	protection = CONFIG_ENTRY_HIDDEN|CONFIG_ENTRY_LOCKED|CONFIG_ENTRY_SENSITIVE

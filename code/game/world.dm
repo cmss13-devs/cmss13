@@ -138,6 +138,7 @@ GLOBAL_LIST_INIT(reboot_sfx, file2list("config/reboot_sfx.txt"))
 		log_game("Round ID: [GLOB.round_id]")
 
 	log_runtime(GLOB.revdata.get_log_message())
+	replay_start()
 
 /world/proc/initialize_tgs()
 	TgsNew(new /datum/tgs_event_handler/impl, TGS_SECURITY_TRUSTED)
@@ -217,6 +218,7 @@ GLOBAL_LIST_INIT(reboot_sfx, file2list("config/reboot_sfx.txt"))
 	send_reboot_sound()
 	spawn(30)
 		Master.Shutdown()
+		replay_stop()
 		var/server = CONFIG_GET(string/server)
 
 		for(var/thing in GLOB.clients)

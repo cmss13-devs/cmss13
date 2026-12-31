@@ -224,3 +224,7 @@ IGNORED_CIDS 4055623708
 
 ## Extra line of info to append to showrevinfo verb
 # CODE_MODIFICATIONS_MESSAGE Additional code modifications available at <a href='https://google.com'>https://google.com</a>.
+
+## Replay recordings go to data/replay/ while replay_recorder.dll (libreplay_recorder.so on Linux) sits beside the .dmb.
+## Hides ckeys in them behind aliases sealed under this key. Keep it long and random.
+#REPLAY_CKEY_KEY

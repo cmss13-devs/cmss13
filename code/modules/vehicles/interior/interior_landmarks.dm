@@ -236,6 +236,8 @@
 		return
 
 	vehicle.camera_int = CAM
+	if(vehicle.camera?.c_tag)
+		CAM.c_tag = vehicle.camera.c_tag + " interior"
 	CAM.setDir(dir)
 	CAM.alpha = alpha
 	CAM.update_icon()

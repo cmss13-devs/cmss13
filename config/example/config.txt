@@ -196,6 +196,9 @@ AUTOOOCMUTE
 ## Default gamemode to auto-switch back to after a round has concluded
 GAMEMODE_DEFAULT Extended
 
+## Default platoon for Bug Hunt when no platoon is selected by vote.
+#BUG_HUNT_FACTION USCM
+
 ## How long the mob will take to chestburst, in seconds
 #EMBRYO_BURST_TIMER 450
 

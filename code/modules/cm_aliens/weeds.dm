@@ -234,6 +234,8 @@
 		var/turf/T = get_step(src, dirn)
 		if(!istype(T))
 			continue
+		if(node.grown_turfs?[T])
+			continue
 		if(!T.is_weedable)
 			continue
 		if(!spread_on_semiweedable && T.is_weedable < FULLY_WEEDABLE)
@@ -507,6 +509,9 @@
 	plane = FLOOR_PLANE
 	var/static/staticnode
 	var/overlay_node = TRUE
+	var/can_regrow = TRUE
+	/// Nodes that grow only once must skip cleared tiles even while their initial spread is still running.
+	var/list/grown_turfs
 
 	// Which weeds are being kept alive by this node?
 	var/list/obj/effect/alien/weeds/children = list()
@@ -516,6 +521,8 @@
 		return
 	weed.parent = src
 	children += weed
+	if(!can_regrow)
+		LAZYSET(grown_turfs, weed.loc, TRUE)
 
 /obj/effect/alien/weeds/node/proc/remove_child(obj/effect/alien/weeds/weed)
 	if(!weed || !istype(weed) || !(weed in children))
@@ -657,7 +664,7 @@
 	return
 
 /obj/effect/alien/weeds/node/pylon/proc/set_parent_damaged()
-	if(!resin_parent)
+	if(!can_regrow || !resin_parent)
 		return
 
 	var/obj/effect/alien/resin/special/pylon/parent_pylon = resin_parent
@@ -665,6 +672,10 @@
 
 /obj/effect/alien/weeds/node/pylon/core
 	node_range = WEED_RANGE_CORE
+
+/obj/effect/alien/weeds/node/pylon/core/bug_hunt
+	node_range = WEED_RANGE_CORE * 1.5
+	can_regrow = FALSE
 
 /obj/effect/alien/weeds/node/pylon/hunted
 	hivenumber = XENO_HIVE_HUNTED

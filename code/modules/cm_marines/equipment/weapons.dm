@@ -38,6 +38,19 @@
 		new /obj/item/ammo_magazine/smartgun(src)
 	update_icon()
 
+/obj/item/storage/box/m56a2_system/upp
+	name = "\improper RFVS37 command smartgun system case"
+	desc = "A case containing an RFVS37 command smartgun, head rig, battery, training pamphlet and loaded Type 41 drum rig. The harness is built into the commander's UM5 armor."
+	storage_slots = 5
+
+/obj/item/storage/box/m56a2_system/upp/fill_preset_inventory()
+	new /obj/item/clothing/glasses/night/m56_goggles/upp(src)
+	new /obj/item/weapon/gun/smartgun/co/upp(src)
+	new /obj/item/smartgun_battery(src)
+	new /obj/item/pamphlet/skill/cosmartgun/upp(src)
+	var/obj/item/storage/belt/marine/upp/drum_rig/rig = new(src)
+	new /obj/item/ammo_magazine/smartgun/upp(rig)
+	new /obj/item/ammo_magazine/smartgun/upp(rig)
 
 /obj/item/storage/box/m56a2c_system
 	name = "\improper M56A2C smartgun system case"

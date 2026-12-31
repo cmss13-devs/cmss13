@@ -50,6 +50,7 @@
 	/// The actual inventory for this vendor as a list of lists
 	/// 1: name 2: amount 3: type 4: flag
 	var/list/listed_products = list()
+	var/list/platoon_products
 	/// Partial stacks to hold on to as an associated list of type : amount
 	var/list/partial_product_stacks = list()
 
@@ -72,7 +73,11 @@ IN_USE used for vending/denying
 
 /obj/structure/machinery/cm_vending/Initialize()
 	. = ..()
-	cm_build_inventory(get_listed_products(), 1, 3)
+	if(SSticker.bug_hunt_platoon == FACTION_UPP)
+		var/area/vendor_area = get_area(src)
+		if(is_mainship_level(z) || istype(vendor_area, /area/shuttle/multiz/drop_omaha/omaha) || istype(vendor_area, /area/interior/vehicle/apc))
+			configure_bug_hunt_upp()
+	cm_build_inventory(get_vend_products(), 1, 3)
 
 	// Make us uninteractable if hidden by a door
 	for(var/obj/structure/machinery/door/door in loc)
@@ -520,7 +525,7 @@ GLOBAL_LIST_EMPTY(vending_products)
 		return vendor_inventory_ui_data(user)
 
 	. = list()
-	var/list/ui_listed_products = get_listed_products(user)
+	var/list/ui_listed_products = get_vend_products(user)
 	// list format
 	// (
 	// name: str
@@ -576,15 +581,11 @@ GLOBAL_LIST_EMPTY(vending_products)
 				return TRUE
 
 			var/index=params["prod_index"]
-			var/list/topic_listed_products = get_listed_products(user)
+			var/list/topic_listed_products = get_vend_products(user)
 			var/list/itemspec = topic_listed_products[index]
 
-			var/turf/target_turf = get_appropriate_vend_turf(user)
-			if(vend_flags & VEND_CLUTTER_PROTECTION)
-				if(length(target_turf.contents) > 25)
-					to_chat(user, SPAN_WARNING("The floor is too cluttered, make some space."))
-					vend_fail()
-					return FALSE
+			if(!check_vend_space(user, get_appropriate_vend_turf(user)))
+				return FALSE
 			if(HAS_TRAIT(user,TRAIT_OPPOSABLE_THUMBS)) // the big monster 7 ft with thumbs does not care for squads
 				vendor_successful_vend(itemspec, user)
 				add_fingerprint(user)
@@ -816,6 +817,18 @@ GLOBAL_LIST_EMPTY(vending_products)
 /obj/structure/machinery/cm_vending/proc/get_listed_products(mob/user)
 	return listed_products
 
+/obj/structure/machinery/cm_vending/proc/get_vend_products(mob/user)
+	return platoon_products || get_listed_products(user)
+
+/obj/structure/machinery/cm_vending/proc/check_vend_space(mob/user, turf/output)
+	if(!output)
+		return FALSE
+	if(!(vend_flags & VEND_CLUTTER_PROTECTION) || length(output.contents) <= 25)
+		return TRUE
+	to_chat(user, SPAN_WARNING("The floor is too cluttered, make some space."))
+	vend_fail()
+	return FALSE
+
 /obj/structure/machinery/cm_vending/proc/can_access_to_vend(mob/user, display = TRUE, ignore_hack = FALSE)
 	if(HAS_TRAIT(user, TRAIT_OPPOSABLE_THUMBS)) // We're just going to skip the mess of access checks assuming xenos with thumbs are human and just allow them to access because it's funny
 		return TRUE
@@ -935,6 +948,7 @@ GLOBAL_LIST_EMPTY(vending_products)
 	 * The 1.0 scale is estimated because it is a divided by the scale rather than repopulating the list at 1.0 scale - anything that is a fixed amount won't necessarily be correct.
 	 */
 	var/list/list/dynamic_stock_multipliers
+	var/upp_platoon_catalog
 	///indicates someone is performing a restock that isn't instant
 	var/being_restocked = FALSE
 
@@ -952,8 +966,12 @@ GLOBAL_LIST_EMPTY(vending_products)
 ///this proc, well, populates product list based on roundstart amount of players
 /obj/structure/machinery/cm_vending/sorted/proc/populate_product_list_and_boxes(scale)
 	dynamic_stock_multipliers = list()
-	if(vend_flags & VEND_STOCK_DYNAMIC)
-		populate_product_list(1.0)
+	var/dynamic_stock = vend_flags & VEND_STOCK_DYNAMIC
+	var/catalog_scale = dynamic_stock ? 1 : scale
+	populate_product_list(catalog_scale)
+	if(upp_platoon_catalog)
+		listed_products = call(upp_platoon_catalog)(catalog_scale, listed_products)
+	if(dynamic_stock)
 		for(var/list/vendspec in listed_products)
 			var/multiplier = vendspec[2]
 			if(multiplier > 0)
@@ -962,7 +980,6 @@ GLOBAL_LIST_EMPTY(vending_products)
 				dynamic_stock_multipliers[vendspec] = list(multiplier, awarded)
 				vendspec[2] = awarded // Override starting amount
 	else
-		populate_product_list(scale)
 		for(var/list/vendspec in listed_products)
 			var/amount = vendspec[2]
 			if(amount > -1)
@@ -1036,6 +1053,47 @@ GLOBAL_LIST_EMPTY(vending_products)
 	. = ..(user)
 	.["vendor_type"] = "sorted"
 	.["displayed_categories"] = vendor_user_inventory_list(user, null, 4)
+
+/obj/structure/machinery/cm_vending/sorted/proc/can_refill_box(mob/user, turf/output)
+	return operable(TIPPED_OVER|IN_USE) && can_access_to_vend(user) && check_vend_space(user, output)
+
+/obj/structure/machinery/cm_vending/sorted/attackby(obj/item/item, mob/user)
+	if(!istype(item, /obj/item/ammo_box) || istype(item, /obj/item/ammo_box/magazine/misc) || (vend_flags & VEND_PROPS))
+		return ..()
+	if(!ishuman(user))
+		return FALSE
+	if(!can_refill_box(user, get_appropriate_vend_turf(user)))
+		return FALSE
+
+	var/obj/item/ammo_box/box = item
+	var/list/matches = list()
+	for(var/list/product as anything in get_vend_products(user))
+		if(product[2] <= 0)
+			continue
+		var/pack_size = box.refill_pack_size(product[3])
+		if(!pack_size)
+			continue
+		if(ispath(product[3], /obj/item/ammo_box/rounds))
+			matches.Insert(1, list(product)) // Use loose stock before emptying magazines.
+		matches[product] = pack_size
+
+	var/space = box.start_vendor_refill(src, user, matches)
+	if(!space)
+		return TRUE
+	var/turf/output = get_appropriate_vend_turf(user)
+	if(!can_refill_box(user, output))
+		return TRUE
+	for(var/list/product as anything in matches)
+		if(product[2] <= 0)
+			continue
+		product[2] -= box.refill_from_stock(product[3], product[2], matches[product], output, user)
+		if(vend_flags & VEND_LOAD_AMMO_BOXES)
+			update_derived_from_ammo(product)
+		if(!box.remaining_capacity())
+			break
+
+	box.finish_vendor_refill(src, user, space)
+	return TRUE
 
 /obj/structure/machinery/cm_vending/sorted/MouseDrop_T(atom/movable/dropped_thing, mob/user)
 
@@ -1268,6 +1326,13 @@ GLOBAL_LIST_INIT(cm_vending_gear_corresponding_types_list, list(
 		/obj/item/ammo_box/magazine/incen/empty = /obj/item/ammo_box/magazine/incen,
 		/obj/item/ammo_box/magazine/le/empty = /obj/item/ammo_box/magazine/le,
 
+		/obj/item/ammo_box/magazine/ag80/empty = /obj/item/ammo_box/magazine/ag80,
+		/obj/item/ammo_box/magazine/ag80/ap/empty = /obj/item/ammo_box/magazine/ag80/ap,
+		/obj/item/ammo_box/magazine/pkp/empty = /obj/item/ammo_box/magazine/pkp,
+		/obj/item/ammo_box/magazine/pkp/holo/empty = /obj/item/ammo_box/magazine/pkp/holo,
+		/obj/item/ammo_box/magazine/plastic/empty = /obj/item/ammo_box/magazine/plastic,
+		/obj/item/ammo_box/magazine/plastic/breaching/empty = /obj/item/ammo_box/magazine/plastic/breaching,
+
 		/obj/item/ammo_box/magazine/shotgun/beanbag/empty = /obj/item/ammo_box/magazine/shotgun/beanbag,
 		/obj/item/ammo_box/magazine/shotgun/buckshot/empty = /obj/item/ammo_box/magazine/shotgun/buckshot,
 		/obj/item/ammo_box/magazine/shotgun/flechette/empty = /obj/item/ammo_box/magazine/shotgun/flechette,
@@ -1340,7 +1405,7 @@ GLOBAL_LIST_INIT(cm_vending_gear_corresponding_types_list, list(
 	// allowed to buy flag
 	// item priority (mandatory/recommended/regular)
 	// )
-	var/list/ui_listed_products = get_listed_products(user)
+	var/list/ui_listed_products = get_vend_products(user)
 
 	for (var/i in 1 to length(ui_listed_products))
 		var/list/myprod = ui_listed_products[i] //we take one list from listed_products
@@ -1515,7 +1580,7 @@ GLOBAL_LIST_INIT(cm_vending_gear_corresponding_types_list, list(
 // Unload ALL the items throwing them around randomly, optionally destroying the vendor
 /obj/structure/machinery/cm_vending/proc/catastrophic_failure(throw_objects = TRUE, destroy = FALSE)
 	stat |= IN_USE
-	var/list/products = get_listed_products()
+	var/list/products = get_vend_products()
 	var/i = 1
 	while(i <= length(products))
 		sleep(0.5)

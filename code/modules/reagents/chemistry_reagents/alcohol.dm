@@ -1,5 +1,4 @@
 
-
 /*boozepwr chart
 1-2 = non-toxic alcohol
 3 = medium-toxic
@@ -28,7 +27,7 @@
 	var/accumulated_alcohol = 0
 	///This is when the properties are gonna hit. Drink in moderation.
 	var/effect_start = 150
-	flavor = "alcohol and burning"
+	flavor = "sharp, bitter, and faintly sweet alcohol that intensely burns everything going down"
 
 
 /datum/reagent/ethanol/on_mob_life(mob/living/M, alien)
@@ -54,7 +53,7 @@
 			affectedbook.dat = null
 			to_chat(usr, "The solution dissolves the ink on the book.")
 		else
-			to_chat(usr, "It wasn't enough...")
+			to_chat(usr, "There wasn't enough alcohol to dissolve the ink...")
 	return
 
 /**
@@ -89,7 +88,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
-	flavor = "an alcoholic, robust coffee with hints of vanilla"
+	flavor = "a sweet, boozy, coffee with hints of vanilla, caramel, and chocolate, and a warm, rummy finish"
 
 /datum/reagent/ethanol/kahlua/on_mob_life(mob/living/M)
 	. = ..()
@@ -249,7 +248,7 @@
 	color = "#33EE00" // rgb: 51, 238, 0
 	properties = list(PROPERTY_ALCOHOLIC = 4, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 4
-	flavor = "licorice quite strongly, and herbal spices with dry bitterness and brightness"
+	flavor = "a strong licorice and herbal spices with dry bitterness and brightness"
 
 
 /datum/reagent/ethanol/pwine
@@ -430,7 +429,7 @@
 /datum/reagent/ethanol/booger
 	name = "Booger"
 	id = "booger"
-	description = "A tropical silly-sounding drink that is much more delicious than its namesake." //man this sounds bomb asl, give me some - Puckaboo2
+	description = "A tropical and silly-sounding drink that is much more delicious than its namesake." //man this sounds bomb asl, give me some - Puckaboo2
 	color = "#8CFF8C" // rgb: 140, 255, 140
 	properties = list(PROPERTY_ALCOHOLIC = 1.5, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 1.5
@@ -749,7 +748,7 @@
 	color = "#664300" // rgb: 102, 67, 0
 	properties = list(PROPERTY_ALCOHOLIC = 3, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 3
-	flavor = "warm and smooth whiskey, sweet and juicy watermelons, and a smooth, dreamy cream finish"
+	flavor = "warm and smooth whiskey, sweet and juicy watermelons, and a silky, dreamy cream finish"
 
 /datum/reagent/ethanol/andalusia
 	name = "Andalusia"
@@ -852,7 +851,7 @@
 	color = "#FFFF91" // rgb: 255, 255, 140
 	properties = list(PROPERTY_ALCOHOLIC = 4, PROPERTY_FUELING = 3, PROPERTY_OXIDIZING = 3, PROPERTY_FLOWING = 2)
 	boozepwr = 4
-	flavor = "the creamiest and sugariest banana--HONK!!!"
+	flavor = "the creamiest and sugariest banana shake--HONK!!!"
 
 /datum/reagent/ethanol/silencer
 	name = "Silencer"

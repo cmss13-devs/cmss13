@@ -119,6 +119,7 @@ There are several things that need to be remembered:
 	appearance_flags |= KEEP_TOGETHER // sanity
 
 	update_damage_overlays()
+	update_surgery_overlays()
 
 	var/list/needs_update = list()
 	for(var/obj/limb/part as anything in limbs)
@@ -376,8 +377,8 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 	update_inv_pockets()
 	update_fire()
 	update_burst()
-	update_hair()
 	update_body()
+	update_hair()
 	update_targeted()
 	update_med_icon()
 

@@ -294,7 +294,7 @@
 	surgery.affected_limb.surgery_status |= INCISION_WIDENED
 	surgery.affected_limb.surgery_status &= ~INCISION_MADE
 	target.update_surgery_overlays()
-	target.regenerate_icons()
+
 	log_interact(user, target, "[key_name(user)] retracted skin in [key_name(target)]'s [surgery.affected_limb.display_name], ending [surgery].")
 
 /datum/surgery_step/retract_skin/failure(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
@@ -345,7 +345,7 @@
 		playsound(get_turf(target), tool.hitsound, 25, TRUE)
 	target.apply_damage(15, BRUTE, target_zone)
 	target.update_surgery_overlays()
-	target.regenerate_icons()
+
 	log_interact(user, target, "[key_name(user)] violently retracted skin in [key_name(target)]'s [surgery.affected_limb.display_name], ending [surgery].")
 	return TRUE //Failing to finish this step doesn't fail it, it just means you do it a lot more violently.
 
@@ -607,7 +607,8 @@
 	surgery.affected_limb.surgery_status &= ~INCISION_BONE_CLOSED
 	surgery.affected_limb.surgery_status |= INCISION_BONE_OPENED
 	target.update_surgery_overlays()
-	target.regenerate_icons()
+	target.update_surgery_overlays()
+
 	target.incision_depths[target_zone] = SURGERY_DEPTH_DEEP
 	complete(target, surgery) //This finishes the surgery.
 	log_interact(user, target, "[key_name(user)] opened [key_name(target)]'s [surgery.affected_limb.encased], ending [surgery].")
@@ -623,7 +624,7 @@
 			surgery.affected_limb.surgery_status &= ~INCISION_BONE_CLOSED
 			surgery.affected_limb.surgery_status |= INCISION_BONE_OPENED
 			target.update_surgery_overlays()
-			target.regenerate_icons()
+
 			target.incision_depths[target_zone] = SURGERY_DEPTH_DEEP
 			complete(target, surgery) //This finishes the surgery.
 			log_interact(user, target, "[key_name(user)] forced [key_name(target)]'s ribs open with [surgery.affected_limb.encased] [tool].")
@@ -648,9 +649,9 @@
 				target.emote("scream") //MAN WHAT THE HELL!?
 		surgery.affected_limb.fracture(100)
 
-		target.apply_damage(15, BRUTE, target_zone)
-		target.update_surgery_overlays()
-		target.regenerate_icons()
+	target.apply_damage(15, BRUTE, target_zone)
+	target.update_surgery_overlays()
+
 //------------------------------------
 /datum/surgery/open_encased/groin
 	name = "Move Organs Away"
@@ -706,7 +707,7 @@
 	surgery.affected_limb.surgery_status &= ~INCISION_PELVIS_HIDDEN
 	surgery.affected_limb.surgery_status |= INCISION_PELVIS_EXPOSED
 	target.update_surgery_overlays()
-	target.regenerate_icons()
+
 	target.incision_depths[target_zone] = SURGERY_DEPTH_DEEP
 	complete(target, surgery) //This finishes the surgery.
 	log_interact(user, target, "[key_name(user)] moved organs away from [key_name(target)]'s [surgery.affected_limb.cavity], ending [surgery].")
@@ -738,8 +739,6 @@
 	for(var/datum/internal_organ/int_organ as anything in surgery.affected_limb.internal_organs)
 		if(int_organ && int_organ.damage > 0)
 			int_organ.take_damage(dam_amt,0)
-			target.update_surgery_overlays()
-			target.update_damage_overlays()
 
 	log_interact(user, target, "[key_name(user)] failed to move [key_name(target)]'s [internals_type] away from the [surgery.affected_limb.cavity].")
 
@@ -796,7 +795,7 @@
 	surgery.affected_limb.surgery_status &= ~INCISION_BONE_OPENED
 	surgery.affected_limb.surgery_status |= INCISION_BONE_CLOSED
 	target.update_surgery_overlays()
-	target.regenerate_icons()
+
 	target.incision_depths[target_zone] = SURGERY_DEPTH_SHALLOW
 	log_interact(user, target, "[key_name(user)] closed [key_name(target)]'s [surgery.affected_limb.encased], beginning [surgery].")
 
@@ -820,7 +819,7 @@
 		surgery.affected_limb.fracture(100)
 
 	target.update_surgery_overlays()
-	target.regenerate_icons()
+
 	target.apply_damage(15, BRUTE, target_zone)
 	log_interact(user, target, "[key_name(user)] failed to close [key_name(target)]'s [surgery.affected_limb.encased], aborting [surgery].")
 
@@ -1012,7 +1011,7 @@
 				target.emote("scream") //MAN WHAT THE HELL!?
 		surgery.affected_limb.fracture(100)
 	target.update_surgery_overlays()
-	target.regenerate_icons()
+
 	target.apply_damage(10, BRUTE, target_zone)
 	log_interact(user, target, "[key_name(user)] failed to mend [key_name(target)]'s [surgery.affected_limb.encased].")
 

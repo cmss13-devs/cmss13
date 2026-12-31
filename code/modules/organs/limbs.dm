@@ -1542,23 +1542,23 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 							surgery_organ_overlay = null
 							surgery_organ_damage_overlay = null
 
-					if(organ.organ_status)
-						if(organ.organ_status != 0)
-							switch(organ.organ_status)
-								if(ORGAN_LITTLE_BRUISED)
-									surgery_organ_damage_overlay.icon_state = "damaged_[organ.name]" //A good hangover would do you well.
-								if(ORGAN_BRUISED)
-									surgery_organ_damage_overlay.icon_state = "bruised_[organ.name]" //Maybe you should lay off the celebratory free shots.
-								if(ORGAN_BROKEN)
-									surgery_organ_damage_overlay.icon_state = "broken_[organ.name]" //ewww it's all black and crusty and gangrenous. Did you drink an entire keg!?
-						else
-							surgery_organ_damage_overlay.icon = null
+				if(organ.organ_status)
+					if(organ.organ_status != 0)
+						switch(organ.organ_status)
+							if(ORGAN_LITTLE_BRUISED)
+								surgery_organ_damage_overlay.icon_state = "damaged_[organ.name]" //A good hangover would do you well.
+							if(ORGAN_BRUISED)
+								surgery_organ_damage_overlay.icon_state = "bruised_[organ.name]" //Maybe you should lay off the celebratory free shots.
+							if(ORGAN_BROKEN)
+								surgery_organ_damage_overlay.icon_state = "broken_[organ.name]" //ewww it's all black and crusty and gangrenous. Did you drink an entire keg!?
+					else
+						surgery_organ_damage_overlay.icon = null
 
-					if(surgery_organ_overlay && organ)
-						surgery_organ_overlay.icon_state = "[organ.name]"
-						//Adds prosthetic organs, if any
-						if(organ.robotic == ORGAN_ROBOT)
-							surgery_organ_overlay.icon_state += "_r"
+				if(surgery_organ_overlay && organ)
+					surgery_organ_overlay.icon_state = "[organ.name]"
+					//Adds prosthetic organs, if any
+					if(organ.robotic == ORGAN_ROBOT)
+						surgery_organ_overlay.icon_state += "_r"
 
 				. += surgery_organ_overlay
 				. += surgery_organ_damage_overlay

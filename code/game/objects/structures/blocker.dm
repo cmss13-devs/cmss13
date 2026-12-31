@@ -74,9 +74,9 @@
 	while(above)
 		if((locate(/obj/structure/blocker/fog) in above) || (locate(/obj/effect/landmark/lv624/fog_blocker) in above))
 			break
-		// Keep the barrier in place if the wall on this tile is dismantled.
-		current.upper_fog = new /obj/structure/blocker/fog/upper(above)
-		current = current.upper_fog
+		if(istype(above, /turf/open_space))
+			current.upper_fog = new /obj/structure/blocker/fog/upper(above)
+			current = current.upper_fog
 		above = SSmapping.get_turf_above(above)
 
 /obj/structure/blocker/fog/attack_hand(mob/M)

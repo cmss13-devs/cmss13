@@ -9,9 +9,9 @@
 	TEST_ASSERT_EQUAL(xeno_defender.armor_deflection_buff, base_armor_deflection_buff + toggle_crest_ability.armor_buff, "armor buff was not applied")
 	TEST_ASSERT_EQUAL(xeno_defender.mob_size, MOB_SIZE_BIG, "mob size was not changed to big")
 	if(!toggle_crest_ability.display_buffed)
-		TEST_ASSERT_EQUAL(toggle_crest_ability.button.icon_state, "template_active", "ability button was not set to template_active")
+		TEST_ASSERT_EQUAL(toggle_crest_ability.button.icon_state, "template_xeno_active", "ability button was not set to template_xeno_active")
 	else
-		TEST_ASSERT_EQUAL(toggle_crest_ability.button.icon_state, "template_active_buffed", "ability button was not set to template_active_buffed or template_active")
+		TEST_ASSERT_EQUAL(toggle_crest_ability.button.icon_state, "template_xeno_active_buffed", "ability button was not set to template_xeno_active_buffed or template_xeno_active")
 
 /datum/unit_test/lower_crest/Run()
 	var/mob/living/carbon/xenomorph/defender/xeno_defender = allocate(/mob/living/carbon/xenomorph/defender)

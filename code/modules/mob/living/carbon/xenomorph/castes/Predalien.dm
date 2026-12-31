@@ -3,7 +3,6 @@
 	playstyle = "Collect Trophies from kills. Close the gap with Feral Rush, slam prey with Feral Smash, and use Roar to break nearby hunter cloaks and empower allied xenomorphs."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab,

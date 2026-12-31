@@ -143,7 +143,7 @@
 	to_chat(xeno_player, SPAN_XENOWARNING("We raise our plates and form a shield!"))
 	xeno_player.ability_speed_modifier += speed_debuff
 	xeno_player.mob_size = MOB_SIZE_BIG //knockback immune
-	button.icon_state = "template_active"
+	button.icon_state = "template_xeno_active"
 	behavior.frontal_armor += BULWARK_FRONTDIR_ARMOR
 	behavior.sided_armor -= BULWARK_SIDEDIR_ARMOR
 	xeno_player.damage_modifier -= XENO_DAMAGE_MOD_BULWARK
@@ -330,7 +330,7 @@
 	xeno_player.flags_atom |= DIRLOCK
 	xeno_player.update_icons()
 	xeno_player.create_shield(BULWARK_REFLECTIVE_TIME, "shield2")
-	button.icon_state = "template_active"
+	button.icon_state = "template_xeno_active"
 	reflective_start_time = world.time
 	reflective_safe_click_cooldown = world.time + 1 SECONDS
 

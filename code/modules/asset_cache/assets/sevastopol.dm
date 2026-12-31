@@ -17,3 +17,14 @@
 	parents = list(
 		"chakrapetch.css" = file("tgui/packages/chakrapetch/chakrapetch.css"),
 	)
+
+/datum/asset/simple/namespaced/tomorrow
+	assets = list(
+		"tomorrow-bold.woff2" = file("tgui/packages/tomorrow/tomorrow-bold.woff2"),
+		"tomorrow-bold.ttf" = file("tgui/packages/tomorrow/tomorrow-bold.ttf"),
+		"tomorrow-regular.woff2" = file("tgui/packages/tomorrow/tomorrow-regular.woff2"),
+		"tomorrow-regular.ttf" = file("tgui/packages/tomorrow/tomorrow-regular.ttf"),
+	)
+	parents = list(
+		"tomorrow.css" = file("tgui/packages/tomorrow/tomorrow.css"),
+	)

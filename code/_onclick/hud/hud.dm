@@ -17,19 +17,27 @@
 
 	var/atom/movable/screen/r_hand_hud_object
 	var/atom/movable/screen/l_hand_hud_object
+	var/atom/movable/screen/inventory/mirror/r_hand_hud_mirror
+	var/atom/movable/screen/inventory/mirror/l_hand_hud_mirror
 	var/atom/movable/screen/action_intent
+	var/atom/movable/screen/backhud
 	var/atom/movable/screen/mov_intent/move_intent
 	var/atom/movable/screen/alien_plasma_display
 	var/atom/movable/screen/alien_armor_display
+	var/atom/movable/screen/alien_evo_display
 	var/atom/movable/screen/locate_leader
 	var/atom/movable/screen/locate_marker
 	var/atom/movable/screen/locate_nuke
 	var/atom/movable/screen/pred_power_icon
 
+	var/atom/movable/screen/alien_backhud
+	var/atom/movable/screen/alien_health_doll
+
 	var/atom/movable/screen/frame_hud
 	var/atom/movable/screen/pulse_line
 
 	var/atom/movable/screen/slowed_icon
+	var/atom/movable/screen/fracture_icon
 	var/atom/movable/screen/bleeding_icon
 	var/atom/movable/screen/transfusion_icon
 	var/atom/movable/screen/shrapnel_icon
@@ -51,13 +59,13 @@
 	var/atom/movable/screen/throw_icon
 	var/atom/movable/screen/oxygen_icon
 	var/atom/movable/screen/fire_icon
-	var/atom/movable/screen/healths
+	var/atom/movable/screen/healths/healths
 	var/atom/movable/screen/bodytemp_icon
 
-	var/atom/movable/screen/gun_setting_icon
-	var/atom/movable/screen/gun_item_use_icon
-	var/atom/movable/screen/gun_move_icon
-	var/atom/movable/screen/gun_run_icon
+	var/atom/movable/screen/gun_ammo_counter
+
+	var/atom/movable/screen/surgery_mode
+	var/atom/movable/screen/minimap_button
 
 	var/list/atom/movable/screen/plane_master/plane_masters = list() // see "appearance_flags" in the ref, assoc list of "[plane]" = object
 	///Assoc list of controller groups, associated with key string group name with value of the plane master controller ref
@@ -65,6 +73,8 @@
 
 	var/list/static_inventory = list() //the screen objects which are static
 	var/list/toggleable_inventory = list() //the screen objects which can be hidden
+	var/alist/inventory_by_slot = alist() // slot => inventory icon object
+	var/alist/mirror_inventory_by_slot = alist() // quickbar mirror for the main window
 	var/list/atom/movable/screen/hotkeybuttons = list() //the buttons that can be used via hotkeys
 	var/list/infodisplay = list() //the screen objects that display mob info (health, alien plasma, etc...)
 
@@ -73,13 +83,17 @@
 
 	var/list/equip_slots = list()
 
+	var/list/screen_border = list()
+
+
 	var/atom/movable/screen/screentip/overwatch/overwatch_text
 
 
 /datum/hud/New(mob/owner)
 	mymob = owner
-	hide_actions_toggle = new
-	hide_actions_toggle.update_button_icon(owner)
+	if(!isxeno(owner))
+		hide_actions_toggle = new
+		hide_actions_toggle.update_button_icon(owner)
 
 	for(var/mytype in subtypesof(/atom/movable/screen/plane_master)- /atom/movable/screen/plane_master/rendering_plate - /atom/movable/screen/plane_master/open_space)
 		var/atom/movable/screen/plane_master/instance = new mytype()
@@ -122,19 +136,31 @@
 			qdel(thing)
 		infodisplay.Cut()
 
+	if(length(inventory_by_slot))
+		QDEL_LIST_ASSOC_VAL(inventory_by_slot)
+	mirror_inventory_by_slot.Cut()
+	if(length(screen_border))
+		QDEL_LIST(screen_border)
+
 	mymob = null
 	qdel(hide_actions_toggle)
 	hide_actions_toggle = null
 
 	r_hand_hud_object = null
 	l_hand_hud_object = null
+	r_hand_hud_mirror = null
+	l_hand_hud_mirror = null
 	action_intent = null
 	move_intent = null
 	alien_plasma_display = null
 	alien_armor_display = null
+	alien_evo_display = null
 	locate_leader = null
 	locate_marker = null
 	pred_power_icon = null
+
+	alien_backhud = null
+	alien_health_doll = null
 
 	module_store_icon = null
 
@@ -143,6 +169,7 @@
 
 	slowed_icon = null
 	shrapnel_icon = null
+	fracture_icon = null
 	bleeding_icon = null
 	transfusion_icon = null
 	tethering_icon = null
@@ -164,10 +191,12 @@
 	healths = null
 	bodytemp_icon = null
 
-	gun_setting_icon = null
-	gun_item_use_icon = null
-	gun_move_icon = null
-	gun_run_icon = null
+	gun_ammo_counter = null
+
+	surgery_mode = null
+	minimap_button = null
+
+	backhud = null
 
 	QDEL_LIST_ASSOC_VAL(plane_masters)
 	QDEL_LIST_ASSOC_VAL(plane_master_controllers)
@@ -192,6 +221,7 @@
 	if(!screenmob.client)
 		return FALSE
 
+	screenmob.s_active?.storage_close(screenmob)
 	screenmob.client.clear_screen()
 	screenmob.client.apply_clickcatcher()
 
@@ -212,25 +242,6 @@
 				screenmob.client.add_to_screen(hotkeybuttons)
 			if(length(infodisplay))
 				screenmob.client.add_to_screen(infodisplay)
-
-		if(HUD_STYLE_REDUCED) //Reduced HUD
-			hud_shown = 0 //Governs behavior of other procs
-			if(length(static_inventory))
-				screenmob.client.remove_from_screen(static_inventory)
-			if(length(toggleable_inventory))
-				screenmob.client.remove_from_screen(toggleable_inventory)
-			if(length(hotkeybuttons))
-				screenmob.client.remove_from_screen(hotkeybuttons)
-			if(length(infodisplay))
-				screenmob.client.add_to_screen(infodisplay)
-
-			//These ones are a part of 'static_inventory', 'toggleable_inventory' or 'hotkeybuttons' but we want them to stay
-			if(l_hand_hud_object)
-				screenmob.client.add_to_screen(l_hand_hud_object) //we want the hands to be visible
-			if(r_hand_hud_object)
-				screenmob.client.add_to_screen(r_hand_hud_object) //we want the hands to be visible
-			if(action_intent)
-				screenmob.client.add_to_screen(action_intent) //we want the intent switcher visible
 
 		if(HUD_STYLE_NOHUD) //No HUD
 			hud_shown = 0 //Governs behavior of other procs
@@ -293,130 +304,204 @@
 		to_chat(usr, SPAN_WARNING("This mob type does not use a HUD."))
 
 
-/datum/hud/proc/draw_act_intent(datum/custom_hud/ui_datum, ui_alpha)
+/datum/hud/proc/draw_act_intent(datum/custom_hud/ui_datum, ui_icon, ui_loc)
 	var/atom/movable/screen/using = new /atom/movable/screen/act_intent/corner()
-	using.icon = ui_datum.ui_style_icon
-	if(ui_alpha)
-		using.alpha = ui_alpha
+	if(ui_icon)
+		using.icon = ui_icon
+	else
+		using.icon = ui_datum.ui_style_icon
 	using.icon_state = "intent_"+ intent_text(mymob.a_intent)
-	using.screen_loc = ui_datum.ui_acti
+	if(ui_loc)
+		using.screen_loc = ui_loc
+	else
+		using.screen_loc = ui_datum.ui_acti
 	static_inventory += using
 	action_intent = using
 
-/datum/hud/proc/draw_mov_intent(datum/custom_hud/ui_datum, ui_alpha, ui_color)
+/datum/hud/proc/draw_mov_intent(datum/custom_hud/ui_datum, ui_icon, ui_loc)
 	var/atom/movable/screen/using = new /atom/movable/screen/mov_intent()
-	using.icon = ui_datum.ui_style_icon
-	using.screen_loc = ui_datum.ui_movi
-	if(ui_alpha)
-		using.alpha = ui_alpha
-	if(ui_color)
-		using.color = ui_color
+	if(ui_icon)
+		using.icon = ui_icon
+	else
+		using.icon = ui_datum.ui_style_icon
+	if(ui_loc)
+		using.screen_loc = ui_loc
+	else
+		using.screen_loc = ui_datum.ui_movi
 	using.icon_state = (mymob.m_intent == MOVE_INTENT_RUN ? "running" : "walking")
 	static_inventory += using
 	move_intent = using
 
-/datum/hud/proc/draw_drop(datum/custom_hud/ui_datum, ui_alpha, ui_color)
+/datum/hud/proc/draw_drop(datum/custom_hud/ui_datum, ui_icon, ui_loc)
 	var/atom/movable/screen/using = new /atom/movable/screen/drop()
-	using.icon = ui_datum.ui_style_icon
-	using.screen_loc = ui_datum.ui_drop_throw
-	if(ui_alpha)
-		using.alpha = ui_alpha
-	if(ui_color)
-		using.color = ui_color
+	if(ui_icon)
+		using.icon = ui_icon
+	else
+		using.icon = ui_datum.ui_style_icon
+	if(ui_loc)
+		using.screen_loc = ui_loc
+	else
+		using.screen_loc = ui_datum.ui_dropbutton
 	static_inventory += using
 
-/datum/hud/proc/draw_throw(datum/custom_hud/ui_datum, ui_alpha, ui_color)
+/datum/hud/proc/draw_throw(datum/custom_hud/ui_datum, ui_icon, ui_loc)
 	throw_icon = new /atom/movable/screen/throw_catch()
-	throw_icon.icon = ui_datum.ui_style_icon
-	throw_icon.screen_loc = ui_datum.ui_drop_throw
-	if(ui_alpha)
-		throw_icon.alpha = ui_alpha
-	if(ui_color)
-		throw_icon.color = ui_color
+	if(ui_icon)
+		throw_icon.icon = ui_icon
+	else
+		throw_icon.icon = ui_datum.ui_style_icon
+	if(ui_loc)
+		throw_icon.screen_loc = ui_loc
+	else
+		throw_icon.screen_loc = ui_datum.ui_drop_throw
 	hotkeybuttons += throw_icon
 
-/datum/hud/proc/draw_pull(datum/custom_hud/ui_datum)
+/datum/hud/proc/draw_pull(datum/custom_hud/ui_datum, ui_loc, ui_icon)
 	pull_icon = new /atom/movable/screen/pull()
-	pull_icon.icon = ui_datum.ui_style_icon
-	pull_icon.screen_loc = ui_datum.ui_pull
+	if(ui_icon)
+		pull_icon.icon = ui_icon
+	else
+		pull_icon.icon = ui_datum.ui_style_icon
+	if(ui_loc)
+		pull_icon.screen_loc = ui_loc
+	else
+		pull_icon.screen_loc = ui_datum.ui_pull
 	pull_icon.update_icon(mymob)
 	hotkeybuttons += pull_icon
 
-/datum/hud/proc/draw_resist(datum/custom_hud/ui_datum, ui_alpha, ui_color)
+/datum/hud/proc/draw_resist(datum/custom_hud/ui_datum, ui_icon)
 	var/atom/movable/screen/using = new /atom/movable/screen/resist()
-	using.icon = ui_datum.ui_style_icon
+	if(ui_icon)
+		using.icon = ui_icon
+	else
+		using.icon = ui_datum.ui_style_icon
 	using.screen_loc = ui_datum.ui_resist
-	if(ui_alpha)
-		using.alpha = ui_alpha
-	if(ui_color)
-		using.color = ui_color
 	hotkeybuttons += using
 
-/datum/hud/proc/draw_left_hand(datum/custom_hud/ui_datum, ui_alpha, ui_color)
+/datum/hud/proc/draw_rest(datum/custom_hud/ui_datum)
+	var/atom/movable/screen/using = new /atom/movable/screen/rest()
+	using.icon = 'icons/mob/hud/cm_hud/cm_hud_marine_buttons.dmi'
+	using.screen_loc = ui_datum.ui_rest
+	hotkeybuttons += using
+
+/datum/hud/proc/draw_left_hand(datum/custom_hud/ui_datum, ui_icon, ui_loc)
 	var/atom/movable/screen/inventory/inv_box = new /atom/movable/screen/inventory()
 	inv_box.name = WEAR_L_HAND
-	inv_box.icon = ui_datum.ui_style_icon
+	if(ui_icon)
+		inv_box.icon = ui_icon
+	else
+		inv_box.icon = ui_datum.ui_style_icon
 	inv_box.setDir(EAST)
-	inv_box.screen_loc = ui_datum.ui_lhand
+	if(ui_loc)
+		inv_box.screen_loc = ui_loc
+	else
+		inv_box.screen_loc = ui_datum.ui_lhand
 	inv_box.icon_state = "hand_inactive"
 	if(mymob && mymob.hand)
 		inv_box.icon_state = "hand_active"
-	if(ui_alpha)
-		inv_box.alpha = ui_alpha
-	if(ui_color)
-		inv_box.color = ui_color
 	inv_box.layer = HUD_LAYER
 	inv_box.slot_id = WEAR_L_HAND
 	l_hand_hud_object = inv_box
 	static_inventory += inv_box
 
-/datum/hud/proc/draw_right_hand(datum/custom_hud/ui_datum, ui_alpha, ui_color)
+/datum/hud/proc/draw_right_hand(datum/custom_hud/ui_datum, ui_icon, ui_loc)
 	var/atom/movable/screen/inventory/inv_box = new /atom/movable/screen/inventory()
 	inv_box.name = WEAR_R_HAND
-	inv_box.icon = ui_datum.ui_style_icon
+	if(ui_icon)
+		inv_box.icon = ui_icon
+	else
+		inv_box.icon = ui_datum.ui_style_icon
 	inv_box.setDir(WEST)
-	inv_box.screen_loc = ui_datum.ui_rhand
+	if(ui_loc)
+		inv_box.screen_loc = ui_loc
+	else
+		inv_box.screen_loc = ui_datum.ui_rhand
 	inv_box.icon_state = "hand_inactive"
 	if(mymob && !mymob.hand) //This being 0 or null means the right hand is in use
 		inv_box.icon_state = "hand_active"
-	if(ui_alpha)
-		inv_box.alpha = ui_alpha
-	if(ui_color)
-		inv_box.color = ui_color
 	inv_box.layer = HUD_LAYER
 	inv_box.slot_id = WEAR_R_HAND
 	r_hand_hud_object = inv_box
 	static_inventory += inv_box
 
-/datum/hud/proc/draw_swaphand(handswap_part, handswap_part_loc, datum/custom_hud/ui_datum, ui_alpha, ui_color)
+/datum/hud/proc/draw_swaphand(handswap_part, handswap_part_loc, datum/custom_hud/ui_datum, ui_icon)
 	var/atom/movable/screen/using = new /atom/movable/screen/inventory()
 	using.name = "hand"
-	using.icon = ui_datum.ui_style_icon
+	if(ui_icon)
+		using.icon = ui_icon
+	else
+		using.icon = ui_datum.ui_style_icon
 	using.icon_state = handswap_part
 	using.screen_loc = handswap_part_loc
-	if(ui_alpha)
-		using.alpha = ui_alpha
-	if(ui_color)
-		using.color = ui_color
 	using.layer = HUD_LAYER
 	static_inventory += using
 
-/datum/hud/proc/draw_healths(datum/custom_hud/ui_datum, ui_alpha)
+/datum/hud/proc/draw_healths(datum/custom_hud/ui_datum, ui_icon, ui_loc)
 	healths = new /atom/movable/screen/healths()
-	healths.icon = ui_datum.ui_style_icon
-	healths.screen_loc = ui_datum.UI_HEALTH_LOC
+	if(ui_icon)
+		healths.icon = ui_icon
+	else
+		healths.icon = ui_datum.ui_style_icon
+	if(ui_loc)
+		healths.screen_loc = ui_loc
+	else
+		healths.screen_loc = ui_datum.UI_HEALTH_LOC
 	infodisplay += healths
 
-/datum/hud/proc/draw_zone_sel(datum/custom_hud/ui_datum, ui_alpha, ui_color)
+/datum/hud/proc/draw_zone_sel(datum/custom_hud/ui_datum, ui_icon, ui_loc)
 	zone_sel = new /atom/movable/screen/zone_sel()
-	zone_sel.icon = ui_datum.ui_style_icon
-	zone_sel.screen_loc = ui_datum.ui_zonesel
-	if(ui_alpha)
-		zone_sel.alpha = ui_alpha
-	if(ui_color)
-		zone_sel.color = ui_color
+	if(ui_icon)
+		zone_sel.icon = ui_icon
+	else
+		zone_sel.icon = ui_datum.ui_style_icon
+	if(ui_loc)
+		zone_sel.screen_loc = ui_loc
+	else
+		zone_sel.screen_loc = ui_datum.ui_zonesel
 	zone_sel.update_icon(mymob)
 	static_inventory += zone_sel
+
+/datum/hud/proc/draw_screen_border(datum/custom_hud/ui_datum, ui_icon, ui_loc)
+	for(var/i in 1 to 4)
+		var/atom/movable/screen/border_beam/beam = new /atom/movable/screen/border_beam()
+		switch(i)
+			if(1)
+				beam.dir = SOUTH
+				beam.screen_loc = "SOUTHWEST to NORTHWEST"
+			if(2)
+				beam.dir = NORTH
+				beam.screen_loc = "NORTHWEST to NORTHEAST"
+			if(3)
+				beam.dir = EAST
+				beam.screen_loc = "NORTHEAST to SOUTHEAST"
+			if(4)
+				beam.dir = WEST
+				beam.screen_loc = "SOUTHEAST to SOUTHWEST"
+		screen_border += beam
+
+	for(var/i in 1 to 4)
+		var/atom/movable/screen/border_corner/corner = new /atom/movable/screen/border_corner()
+		switch(i)
+			if(1)
+				corner.dir = SOUTH
+				corner.screen_loc = "SOUTHWEST"
+			if(2)
+				corner.dir = NORTH
+				corner.screen_loc = "NORTHWEST"
+			if(3)
+				corner.dir = EAST
+				corner.screen_loc = "NORTHEAST"
+			if(4)
+				corner.dir = WEST
+				corner.screen_loc = "SOUTHEAST"
+		corner.layer += 0.1
+		screen_border += corner
+
+	infodisplay += screen_border
+	return TRUE
+
+/datum/hud/proc/draw_backhud(datum/custom_hud/ui_datum)
+	return TRUE
 
 // Re-render all alerts - also called in /datum/hud/show_hud() because it's needed there
 /datum/hud/proc/reorganize_alerts(mob/viewmob)
@@ -435,20 +520,21 @@
 	for(var/category in alerts)
 		var/atom/movable/screen/alert/alert = alerts[category]
 		c++
-		switch(c)
-			if(1)
-				. = ui_alert1
-			if(2)
-				. = ui_alert2
-			if(3)
-				. = ui_alert3
-			if(4)
-				. = ui_alert4
-			if(5)
-				. = ui_alert5 // Right now there's 5 slots
-			else
-				. = ""
-		alert.screen_loc = .
+		if(!alert.override_screen_loc)
+			switch(c)
+				if(1)
+					. = ui_alert1
+				if(2)
+					. = ui_alert2
+				if(3)
+					. = ui_alert3
+				if(4)
+					. = ui_alert4
+				if(5)
+					. = ui_alert5 // Right now there's 5 slots
+				else
+					. = ""
+			alert.screen_loc = .
 		screenmob.client.add_to_screen(alert)
 	if(!viewmob)
 		for(var/obs in mymob.observers)

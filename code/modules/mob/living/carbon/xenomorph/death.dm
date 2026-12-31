@@ -42,6 +42,8 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 			hud_used.healths.icon_state = "health_dead"
 		if(hud_used && hud_used.alien_plasma_display)
 			hud_used.alien_plasma_display.icon_state = "power_display_empty"
+		if(hud_used && hud_used.alien_evo_display)
+			hud_used.alien_evo_display.icon_state = "evo_0"
 		update_icons()
 
 	// Update dropship HUD overlays to show dead state

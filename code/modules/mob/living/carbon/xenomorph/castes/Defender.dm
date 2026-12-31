@@ -3,7 +3,6 @@
 	playstyle = "Lower your crest to gain armor and resist knockback while moving slowly. Fortify to hold ground, then leave the stance to headbutt targets away or sweep enemies off your flanks."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab/slam,
@@ -183,7 +182,7 @@
 	xeno.armor_deflection_buff += armor_buff
 	xeno.mob_size = MOB_SIZE_BIG //knockback immune
 	if(xeno.selected_ability != src)
-		button.icon_state = "template_active"
+		button.icon_state = "template_xeno_active"
 	display_buffed = TRUE
 	xeno.update_icons()
 	apply_cooldown()
@@ -340,13 +339,13 @@
 	..()
 	var/mob/living/carbon/xenomorph/xeno = owner
 	if(HAS_TRAIT(xeno, TRAIT_ABILITY_FORTIFY) && xeno.selected_ability != src)
-		button.icon_state = "template_active"
+		button.icon_state = "template_xeno_active"
 
 /datum/action/xeno_action/activable/fortify/action_deselect()
 	..()
 	var/mob/living/carbon/xenomorph/xeno = owner
 	if(HAS_TRAIT(xeno, TRAIT_ABILITY_FORTIFY))
-		button.icon_state = "template_active"
+		button.icon_state = "template_xeno_active"
 
 /datum/action/xeno_action/activable/fortify/proc/start_fortify()
 	var/mob/living/carbon/xenomorph/xeno = owner
@@ -357,7 +356,7 @@
 	ADD_TRAIT(xeno, TRAIT_ABILITY_FORTIFY, TRAIT_SOURCE_ABILITY("fortify"))
 	to_chat(xeno, SPAN_XENOWARNING("We tuck ourselves into a defensive stance."))
 	if(xeno.selected_ability != src)
-		button.icon_state = "template_active"
+		button.icon_state = "template_xeno_active"
 
 	apply_modifiers(xeno, TRUE)
 	xeno.mob_size = MOB_SIZE_IMMOBILE //knockback immune

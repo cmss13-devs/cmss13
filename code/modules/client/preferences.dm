@@ -26,6 +26,12 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 	"King" = BE_KING,
 ))
 
+GLOBAL_LIST_INIT(quickbar_slot_options, list(
+	"Belt",
+	"Hands",
+	"Pouches",
+))
+
 /datum/preferences
 	/// The json savefile for this datum
 	var/datum/json_savefile/savefile
@@ -92,8 +98,6 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 	var/flash_overlay_pref = FLASH_OVERLAY_WHITE
 	var/crit_overlay_pref = CRIT_OVERLAY_WHITE
 	var/allow_flashing_lights_pref = FALSE
-	var/UI_style_color = "#ffffff"
-	var/UI_style_alpha = 255
 	var/View_MC = FALSE
 	var/window_skin = 0
 	var/list/observer_huds = list(
@@ -308,6 +312,9 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 
 	/// if this client has tooltips enabled
 	var/tooltips = TRUE
+
+	/// which slots are mirrored on the main window bottom quickbar
+	var/list/quickbar_slots = list("Belt", "Hands", "Pouches")
 
 	/// A list of tutorials that the client has completed, saved across rounds
 	var/list/completed_tutorials = list()
@@ -613,15 +620,15 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 			dat += "<b>Say Input Color:</b> <a href='byond://?_src_=prefs;preference=inputcolor'><b>[tgui_say_light_mode ? "Lightmode" : "Darkmode (default)"]</b></a><br>"
 
 			dat += "<h2><b><u>UI Customization:</u></b></h2>"
-			dat += "<b>Style:</b> <a href='byond://?_src_=prefs;preference=ui'><b>[UI_style]</b></a><br>"
-			dat += "<b>Color:</b> <a href='byond://?_src_=prefs;preference=UIcolor'><b>[UI_style_color]</b> <table style='display:inline;' bgcolor='[UI_style_color]'><tr><td>__</td></tr></table></a><br>"
-			dat += "<b>Alpha:</b> <a href='byond://?_src_=prefs;preference=UIalpha'><b>[UI_style_alpha]</b></a><br><br>"
 			dat += "<b>Stylesheet:</b> <a href='byond://?_src_=prefs;preference=stylesheet'><b>[stylesheet]</b></a><br>"
 			dat += "<b>Hide Statusbar:</b> <a href='byond://?_src_=prefs;preference=hide_statusbar'><b>[hide_statusbar ? "TRUE" : "FALSE"]</b></a><br>"
 			dat += "<b>Prefer input drop down menus to radial menus, where possible:</b> <a href='byond://?_src_=prefs;preference=no_radials_preference'><b>[no_radials_preference ? "TRUE" : "FALSE"]</b></a><br>"
 			if(!no_radials_preference)
 				dat += "<b>Hide Radial Menu Labels:</b> <a href='byond://?_src_=prefs;preference=no_radial_labels_preference'><b>[no_radial_labels_preference ? "TRUE" : "FALSE"]</b></a><br>"
 			dat += "<b>Custom Cursors:</b> <a href='byond://?_src_=prefs;preference=customcursors'><b>[custom_cursors ? "Enabled" : "Disabled"]</b></a><br>"
+
+			var/quickbar_detail = length(quickbar_slots) ? jointext(quickbar_slots, ", ") : "Disabled"
+			dat += "<b>Quickbar Slots:</b> <a href='byond://?_src_=prefs;preference=quickbar_slots'><b>[quickbar_detail]</b></a><br>"
 
 			dat += "<h2><b><u>Chat Settings:</u></b></h2>"
 			if(CONFIG_GET(flag/ooc_country_flags))
@@ -708,8 +715,6 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 					</b> <a href='byond://?_src_=prefs;preference=toggle_prefs;flag=[TOGGLE_MIDDLE_MOUSE_SWAP_HANDS]'><b>[toggle_prefs & TOGGLE_MIDDLE_MOUSE_SWAP_HANDS ? "On" : "Off"]</b></a><br>"
 			dat += "<b>Toggle Vendors Vending to Hands: \
 					</b> <a href='byond://?_src_=prefs;preference=toggle_prefs;flag=[TOGGLE_VEND_ITEM_TO_HAND]'><b>[toggle_prefs & TOGGLE_VEND_ITEM_TO_HAND ? "On" : "Off"]</b></a><br>"
-			dat += "<b>Toggle Semi-Auto Ammo Display Limiter: \
-					</b> <a href='byond://?_src_=prefs;preference=toggle_prefs;flag=[TOGGLE_AMMO_DISPLAY_TYPE]'><b>[toggle_prefs & TOGGLE_AMMO_DISPLAY_TYPE ? "On" : "Off"]</b></a><br>"
 			dat += "<b>Toggle Alternate Screenshake: \
 					</b> <a href='byond://?_src_=prefs;preference=toggle_prefs;flag=[TOGGLE_ALT_SCREENSHAKE]'><b>[toggle_prefs & TOGGLE_ALT_SCREENSHAKE ? "On" : "Off"]</b></a><br>"
 			dat += "<a href='byond://?src=\ref[src];action=proccall;procpath=/client/proc/switch_item_animations'>Toggle Item Animations Detail Level</a><br>"
@@ -1888,17 +1893,6 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 					if(ui_style_choice)
 						UI_style = ui_style_choice
 
-				if("UIcolor")
-					var/UI_style_color_new = input(user, "Choose your UI color, dark colors are not recommended!", UI_style_color) as color|null
-					if(UI_style_color_new)
-						UI_style_color = UI_style_color_new
-
-				if("UIalpha")
-					var/UI_style_alpha_new = tgui_input_number(user, "Select a new alpha (transparency) parameter for your UI, between 50 and 255", "Select alpha", 255, 255, 50)
-					if(!UI_style_alpha_new || !(UI_style_alpha_new <= 255 && UI_style_alpha_new >= 50))
-						return
-					UI_style_alpha = UI_style_alpha_new
-
 				if("stylesheet")
 					var/stylesheet_new = tgui_input_list(user, "Select a stylesheet to use (affects non-NanoUI interfaces)", "Select a stylesheet", GLOB.stylesheets)
 					stylesheet = stylesheet_new
@@ -2101,6 +2095,17 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 
 				if("customcursors")
 					owner?.do_toggle_custom_cursors(owner?.mob)
+
+				if("quickbar_slots")
+					var/new_quickbar_slots = tgui_input_checkboxes(user, "Choose which slots to display on the main window quickbar (uncheck all to disable).", "Quickbar Slots", GLOB.quickbar_slot_options, min_checked = 0)
+					if(isnull(new_quickbar_slots))
+						return
+					quickbar_slots = new_quickbar_slots
+					save_preferences()
+
+					if(istype(owner?.mob?.hud_used, /datum/hud/human))
+						var/datum/hud/human/human_hud = owner.mob.hud_used
+						human_hud.refresh_main_window_quickbar()
 
 				if("save")
 					if(save_cooldown > world.time)

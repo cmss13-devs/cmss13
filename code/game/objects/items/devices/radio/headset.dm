@@ -299,11 +299,13 @@
 				SStracking.start_misc_tracking(user)
 			if(minimap_type)
 				add_minimap(user)
+				user?.hud_used.minimap_button.icon_state = "minimap"
 			else
 				INVOKE_NEXT_TICK(src, PROC_REF(update_minimap_icon), wearer)
 		else if(FACTION_SURVIVOR in user.faction_group)
 			if(minimap_type)
 				add_minimap(user)
+				user?.hud_used.minimap_button.icon_state = "minimap"
 			else
 				INVOKE_NEXT_TICK(src, PROC_REF(update_minimap_icon), wearer)
 
@@ -332,6 +334,7 @@
 
 		if(minimap_type)
 			remove_minimap(wearer)
+			user?.hud_used?.minimap_button?.icon_state = "minimap_off"
 		else
 			SSminimaps.remove_marker(wearer)
 	wearer = null

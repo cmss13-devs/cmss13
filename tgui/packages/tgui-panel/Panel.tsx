@@ -84,7 +84,7 @@ export const Panel = (props) => {
           </Stack.Item>
         )}
         {settings.visible && (
-          <Stack.Item>
+          <Stack.Item minHeight={0} overflow="auto">
             <SettingsPanel />
           </Stack.Item>
         )}

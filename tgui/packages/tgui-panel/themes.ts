@@ -6,9 +6,9 @@
 
 export const THEMES = ['dark', 'light'];
 
-const COLOR_DARK_BG = '#202020';
-const COLOR_DARK_BG_DARKER = '#171717';
-const COLOR_DARK_TEXT = '#a4bad6';
+const COLOR_DARK_BG = '#151b28';
+const COLOR_DARK_BG_DARKER = '#060a13';
+const COLOR_DARK_TEXT = '#9CBBE7';
 
 let setClientThemeTimer: NodeJS.Timeout;
 

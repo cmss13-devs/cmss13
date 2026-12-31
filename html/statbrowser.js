@@ -232,7 +232,6 @@ function createStatusTab(name, end) {
 
 	//END ORDERING
 	SendTabToByond(name);
-	under_menu.style.height = menu.clientHeight + "px";
 }
 
 function removeStatusTab(name) {
@@ -246,7 +245,6 @@ function removeStatusTab(name) {
 	}
 	menu.removeChild(document.getElementById(name));
 	TakeTabFromByond(name);
-	under_menu.style.height = menu.clientHeight + "px";
 }
 
 function sortVerbs() {
@@ -261,9 +259,9 @@ function sortVerbs() {
 	});
 }
 
-window.onload = window.onresize = function () {
+new ResizeObserver(function () {
 	under_menu.style.height = menu.clientHeight + "px";
-};
+}).observe(menu);
 
 function addPermanentTab(name, end) {
 	if (!permanent_tabs.includes(name)) {

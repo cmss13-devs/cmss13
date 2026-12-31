@@ -171,7 +171,7 @@
 		. = ..()
 		if(.)
 			ADD_TRAIT(xeno, TRAIT_ABILITY_PRE_DASH, TRAIT_SOURCE_ABILITY("pre_dash"))
-			button.icon_state = "template_active"
+			button.icon_state = "template_xeno_active"
 			addtimer(CALLBACK(src, PROC_REF(timeout)), time_until_timeout)
 	else
 		damage_nearby_targets()
@@ -194,7 +194,7 @@
 		return
 
 	REMOVE_TRAIT(dash_user, TRAIT_ABILITY_PRE_DASH, TRAIT_SOURCE_ABILITY("pre_dash"))
-	button.icon_state = dash_user.selected_ability == src ? "template_on" : "template_xeno"
+	button.icon_state = dash_user.selected_ability == src ? "template_xeno_active" : "template_xeno"
 
 	var/list/target_mobs = list()
 	var/list/list_of_targets = orange(1, dash_user)

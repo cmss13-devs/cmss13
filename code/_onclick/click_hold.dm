@@ -108,6 +108,10 @@
 	LAZYADD(mouse_trace_history, over_obj)
 
 /client/MouseDrop(datum/src_object, datum/over_object, src_location, over_location, src_control, over_control, params)
+	// workaround for https://www.byond.com/forum/post/2993957
+	// This will only apply to non-default map, since for default byond already handles this internally
+	if(src_object && src_object == over_object && length(mouse_trace_history) <= 1)
+		return Click(src_object, src_location, src_control, params)
 	. = ..()
 	if(HAS_TRAIT(usr, TRAIT_HAULED))
 		if(!isweapon(src_object) && !isgun(src_object))

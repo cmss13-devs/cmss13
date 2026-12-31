@@ -1344,6 +1344,8 @@ SUBSYSTEM_DEF(minimaps)
 	minimap_flags = MINIMAP_FLAG_XENO
 	live = FALSE
 	drawing = TRUE
+	icon_file = 'icons/mob/hud/actions_xeno.dmi'
+	button_icon_state = "template_xeno"
 
 /datum/action/minimap/xeno/see_humans
 	minimap_flags = MINIMAP_FLAG_CLF|MINIMAP_FLAG_USCM|MINIMAP_FLAG_WY|MINIMAP_FLAG_PMC|MINIMAP_FLAG_UPP
@@ -1495,6 +1497,7 @@ SUBSYSTEM_DEF(minimaps)
 	marker_flags = NONE
 	live = TRUE
 	drawing = FALSE
+	icon_file = 'icons/mob/hud/cm_hud/cm_hud_ghost_buttons.dmi'
 
 /datum/action/minimap/observer/toggle_minimap(force_state)
 	. = ..()
@@ -1573,7 +1576,7 @@ SUBSYSTEM_DEF(minimaps)
 /atom/movable/screen/exit_map
 	name = "Close Minimap"
 	desc = "Close the minimap."
-	icon = 'icons/ui_icons/minimap_buttons.dmi'
+	icon = 'icons/mob/hud/cm_hud/cm_hud_minimap_buttons.dmi'
 	icon_state = "close"
 	screen_loc = "RIGHT,TOP"
 	plane = ABOVE_TACMAP_PLANE
@@ -1588,7 +1591,7 @@ SUBSYSTEM_DEF(minimaps)
 	. = ..()
 	add_filter("mouseover", 1, outline_filter(1, COLOR_WHITE))
 	if(desc)
-		openToolTip(usr, src, params, title = name, content = desc, special="offset_left")
+		openToolTip(usr, src, params, title = name, content = desc, special = "offset_left")
 
 /atom/movable/screen/exit_map/MouseExited(location, control, params)
 	. = ..()
@@ -1601,7 +1604,7 @@ SUBSYSTEM_DEF(minimaps)
 	return TRUE
 
 /atom/movable/screen/minimap_tool
-	icon = 'icons/ui_icons/minimap_buttons.dmi'
+	icon = 'icons/mob/hud/cm_hud/cm_hud_minimap_buttons.dmi'
 	layer = TACMAP_LAYER
 	plane = ABOVE_TACMAP_PLANE
 	///x offset of the minimap icon for this zlevel. mostly used for shorthand
@@ -1646,9 +1649,9 @@ SUBSYSTEM_DEF(minimaps)
 
 /atom/movable/screen/minimap_tool/MouseEntered(location, control, params)
 	. = ..()
-	add_filter("mouseover", 1, outline_filter(1, COLOR_WHITE))
+	add_filter("mouseover", 1, outline_filter(1, COLOR_HUD_BLUE))
 	if(desc)
-		openToolTip(usr, src, params, title = name, content = desc, special="offset_left")
+		openToolTip(usr, src, params, title = name, content = desc, special = "offset_left")
 
 /atom/movable/screen/minimap_tool/MouseExited(location, control, params)
 	. = ..()

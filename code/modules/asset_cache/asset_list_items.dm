@@ -466,7 +466,7 @@
 		icon_sprite.Scale(128, 128)
 		Insert(icon_state, icon_sprite)
 
-	var/icon/retrieved_icon = icon('icons/mob/hud/human_dark.dmi', "intent_all")
+	var/icon/retrieved_icon = icon('icons/mob/hud/cm_hud/cm_hud_marine_buttons.dmi', "intent_all")
 	retrieved_icon.Scale(128, 128)
 	Insert("intents", retrieved_icon)
 

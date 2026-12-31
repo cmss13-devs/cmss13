@@ -3,7 +3,6 @@
 	playstyle = "Scout from long range and bombard an area with corrosive or weakening gas. Your selected gas also determines what Acid Shroud releases and what Toxic Tail Stab injects."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab/boiler,

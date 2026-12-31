@@ -3,7 +3,6 @@
 	playstyle = "Fight at range with acid spit and use Spray Acid to cover an approach. Charge Spit trades range for a stronger shot and gives you a brief burst of speed and armor."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab/spitter,

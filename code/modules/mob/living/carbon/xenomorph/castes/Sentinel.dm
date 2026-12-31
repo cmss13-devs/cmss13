@@ -3,7 +3,6 @@
 	playstyle = "Build neurotoxin on 1 target with spit and Toxic Slash. Draining Bite turns stacks into a longer knockdown, while Catalytic Shock Tailstab spends them for burn damage and can boost your speed and armor."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab/sentinel,
@@ -236,7 +235,7 @@
 		behavior.buffed_slashes = behavior.max_buffed_slashes
 
 	to_chat(paraslash_user, SPAN_XENOHIGHDANGER("Our next three slashes will apply neurotoxin!"))
-	button.icon_state = "template_active"
+	button.icon_state = "template_xeno_active"
 
 	behavior.slash_duration_start_time = world.time
 	addtimer(CALLBACK(src, PROC_REF(unbuff_slash)), buff_duration)

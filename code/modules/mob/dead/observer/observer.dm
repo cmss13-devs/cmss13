@@ -61,7 +61,7 @@
 	var/datum/health_scan/last_health_display
 	var/ghost_orbit = GHOST_ORBIT_CIRCLE
 	var/own_orbit_size = 0
-	var/observer_actions = list(/datum/action/observer_action/join_xeno, /datum/action/observer_action/join_lesser_drone)
+	var/observer_actions = list(/datum/action/observer_action/join_lesser_drone)
 	var/datum/action/minimap/observer/minimap
 	///The last message for this player with their larva pool information
 	var/larva_pool_cached_message
@@ -325,13 +325,13 @@
 	if(!client)
 		return
 
-	if(client.check_whitelist_status(WHITELIST_PREDATOR))
-		RegisterSignal(SSdcs, COMSIG_GLOB_PREDATOR_ROUND_TOGGLED, PROC_REF(toggle_predator_action))
-		toggle_predator_action()
+	// if(client.check_whitelist_status(WHITELIST_PREDATOR))
+	// 	RegisterSignal(SSdcs, COMSIG_GLOB_PREDATOR_ROUND_TOGGLED, PROC_REF(toggle_predator_action))
+	// 	toggle_predator_action()
 
-	if(client.check_whitelist_status(WHITELIST_SYNTHETIC) || client.check_whitelist_status(WHITELIST_JOE))
-		RegisterSignal(SSdcs, COMSIG_GLOB_COLONY_JOE_ROUND_TOGGLED, PROC_REF(toggle_colony_joe_action))
-		toggle_colony_joe_action()
+	// if(client.check_whitelist_status(WHITELIST_SYNTHETIC) || client.check_whitelist_status(WHITELIST_JOE))
+	// 	RegisterSignal(SSdcs, COMSIG_GLOB_COLONY_JOE_ROUND_TOGGLED, PROC_REF(toggle_colony_joe_action))
+	// 	toggle_colony_joe_action()
 
 	client.move_delay = MINIMAL_MOVEMENT_INTERVAL
 
@@ -1505,50 +1505,50 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	return TRUE
 
 /// This proc is called when a predator round is toggled by the admin verb, as well as when a ghost logs in
-/mob/dead/observer/proc/toggle_predator_action()
-	SIGNAL_HANDLER
+// /mob/dead/observer/proc/toggle_predator_action()
+// 	SIGNAL_HANDLER
 
-	var/key_to_use = ckey || persistent_ckey
+// 	var/key_to_use = ckey || persistent_ckey
 
-	if(!key_to_use)
-		return
+// 	if(!key_to_use)
+// 		return
 
-	if(!SSticker.mode)
-		SSticker.OnRoundstart(CALLBACK(src, PROC_REF(toggle_predator_action)))
-		return
+// 	if(!SSticker.mode)
+// 		SSticker.OnRoundstart(CALLBACK(src, PROC_REF(toggle_predator_action)))
+// 		return
 
-	if(SSticker.mode.flags_round_type & MODE_PREDATOR)
-		if(locate(/datum/action/join_predator) in actions)
-			return
+// 	if(SSticker.mode.flags_round_type & MODE_PREDATOR)
+// 		if(locate(/datum/action/join_predator) in actions)
+// 			return
 
-		var/datum/action/join_predator/new_action = new()
-		new_action.give_to(src)
-		return
+// 		var/datum/action/join_predator/new_action = new()
+// 		new_action.give_to(src)
+// 		return
 
-	var/datum/action/join_predator/old_action = locate() in actions
-	if(old_action)
-		qdel(old_action)
+// 	var/datum/action/join_predator/old_action = locate() in actions
+// 	if(old_action)
+// 		qdel(old_action)
 
-/mob/dead/observer/proc/toggle_colony_joe_action()
-	SIGNAL_HANDLER
+// /mob/dead/observer/proc/toggle_colony_joe_action()
+// 	SIGNAL_HANDLER
 
-	var/key_to_use = ckey || persistent_ckey
+// 	var/key_to_use = ckey || persistent_ckey
 
-	if(!key_to_use)
-		return
+// 	if(!key_to_use)
+// 		return
 
-	if(!SSticker.mode)
-		SSticker.OnRoundstart(CALLBACK(src, PROC_REF(toggle_colony_joe_action)))
-		return
+// 	if(!SSticker.mode)
+// 		SSticker.OnRoundstart(CALLBACK(src, PROC_REF(toggle_colony_joe_action)))
+// 		return
 
-	if(SSticker.mode.flags_round_type & MODE_COLONY_JOE)
-		if(locate(/datum/action/join_colony_joe) in actions)
-			return
+// 	if(SSticker.mode.flags_round_type & MODE_COLONY_JOE)
+// 		if(locate(/datum/action/join_colony_joe) in actions)
+// 			return
 
-		var/datum/action/join_colony_joe/new_action = new()
-		new_action.give_to(src)
-		return
+// 		var/datum/action/join_colony_joe/new_action = new()
+// 		new_action.give_to(src)
+// 		return
 
-	var/datum/action/join_colony_joe/old_action = locate() in actions
-	if(old_action)
-		qdel(old_action)
+// 	var/datum/action/join_colony_joe/old_action = locate() in actions
+// 	if(old_action)
+// 		qdel(old_action)

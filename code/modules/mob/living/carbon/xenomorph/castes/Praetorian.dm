@@ -3,7 +3,6 @@
 	playstyle = "Land acid shots to build a shield and stack acid on prey. At 5 stacks the acid burns the target and the count resets. Dash to reposition and use Acid Ball or Spray Acid to cover a group."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
-		/datum/action/xeno_action/onclick/xeno_resting,
 		/datum/action/xeno_action/onclick/release_haul,
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab,

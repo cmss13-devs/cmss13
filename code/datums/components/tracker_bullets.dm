@@ -115,7 +115,15 @@
 		blip_effect.icon_state = "detector_blip"
 		blip_effect.setDir(initial(blip_effect.dir))
 
-	blip_effect.screen_loc = "[clamp(c_view + 1 - view_x_offset + (tagged_mob.x - viewer.x), 1, 2*c_view+1)],[clamp(c_view + 1 - view_y_offset + (tagged_mob.y - viewer.y), 1, 2*c_view+1)]"
+	var/inset_x = 0
+	var/inset_y = 0
+	if(diff_dir_x)
+		inset_x = diff_dir_x == EAST ? -SCREEN_BORDER_WIDTH : SCREEN_BORDER_WIDTH
+	if(diff_dir_y)
+		inset_y = diff_dir_y == NORTH ? -SCREEN_BORDER_WIDTH : SCREEN_BORDER_WIDTH
+
+	blip_effect.screen_loc = "[clamp(c_view + 1 - view_x_offset + (tagged_mob.x - viewer.x), 1, 2*c_view+1)]:[inset_x],[clamp(c_view + 1 - view_y_offset + (tagged_mob.y - viewer.y), 1, 2*c_view+1)]:[inset_y]"
+
 	viewer.client.add_to_screen(blip_effect)
 
 	var/list/blip_data = list(viewer, blip_effect)

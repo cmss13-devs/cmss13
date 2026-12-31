@@ -399,6 +399,10 @@
 			//INVOKE_ASYNC(extra_spot, TYPE_PROC_REF(/obj/effect/fill_spot, try_fill_node), wanderer)
 			extra_spot.try_fill_node(wanderer)
 
+/area/unoviable_timer = 0
+
+/mob/living/carbon/xenomorph/queen/ovi_timer = 0
+
 /obj/effect/alien/resin/building_node/proc/try_fill(mob/living/carbon/xenomorph/filler, build_cost = TRUE)
 	var/turf/nodeturf = get_turf(src)
 	if(isnull(nodeturf))
@@ -410,6 +414,13 @@
 
 	// Failed to fill a identical match or variant match.
 	if(!type_to_build)
+		return
+
+	var/datum/action/xeno_action/activable/secrete_resin/secretion_ability = locate() in filler.actions
+
+	if(!secretion_ability)
+		return
+	if(!secretion_ability.action_cooldown_check())
 		return
 
 	switch(filler.build_resin(src, type_to_build, message = TRUE, use_plasma = build_cost))

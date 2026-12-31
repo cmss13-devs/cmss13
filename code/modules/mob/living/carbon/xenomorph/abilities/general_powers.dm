@@ -400,6 +400,9 @@
 			var/obj/effect/fill_spot/spot_nearby = locate() in get_turf(owner)
 			if(spot_nearby)
 				spot_nearby.try_fill_node(xeno_owner)
+		if(SECRETE_RESIN_NODE)
+			// No cd on node applying
+			apply_cooldown_override(0 SECONDS)
 	return TRUE
 
 /datum/action/xeno_action/activable/secrete_resin/life_tick()

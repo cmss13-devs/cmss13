@@ -99,6 +99,5 @@ and organ transplant code which may come in handy in future but haven't been edi
 		if(int_organ && int_organ.damage > 0)
 			int_organ.take_damage(dam_amt, 0)
 			target.update_surgery_overlays()
-
 	log_interact(user, target, "[key_name(user)] failed to mend organs in [key_name(target)]'s [surgery.affected_limb.display_name], ending [surgery].")
 	return FALSE

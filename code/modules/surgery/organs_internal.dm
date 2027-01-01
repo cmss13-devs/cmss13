@@ -102,7 +102,6 @@ and organ transplant code which may come in handy in future but haven't been edi
 			user.count_niche_stat(STATISTICS_NICHE_SURGERY_ORGAN_REPAIR)
 			int_organ.rejuvenate()
 			target.update_surgery_overlays()
-
 			target.pain.recalculate_pain()
 			break
 

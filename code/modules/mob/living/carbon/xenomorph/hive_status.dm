@@ -772,7 +772,7 @@
 				slots[TIER_3][GUARANTEED_SLOTS][initial(current_caste.caste_type)] = slots_free - slots_used
 
 	var/effective_total = get_real_total_xeno_count()
-	if(allow_core_larva_spawning)
+	if(allow_core_larva_spawning && stored_larva > 0)
 		effective_total += floor(min(stored_larva, sqrt(4 * stored_larva)))
 
 	// Tier 3 slots scale with 20% of the hive

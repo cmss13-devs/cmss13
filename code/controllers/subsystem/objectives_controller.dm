@@ -86,7 +86,8 @@ SUBSYSTEM_DEF(objectives)
 
 	for(var/hivenumber in GLOB.hive_datum)	//Refunds all xenos who died prior to first drop
 		var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
-		hive.stored_larva += hive.stored_death
+		hive.partial_larva += hive.stored_death
+		hive.convert_partial_larva_to_full_larva()
 		hive.stored_death = 0
 		hive.hive_ui.update_burrowed_larva()
 

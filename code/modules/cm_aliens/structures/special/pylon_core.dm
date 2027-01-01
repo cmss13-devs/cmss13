@@ -424,7 +424,7 @@
 	if(!linked_hive.allow_core_larva_spawning || linked_hive.hardcore)
 		return FALSE
 
-	return linked_hive.stored_larva
+	return linked_hive.stored_larva >= 1
 
 /obj/effect/alien/resin/special/pylon/core/proc/spawn_burrowed_larva(mob/xeno_candidate)
 	if(can_spawn_larva() && xeno_candidate)

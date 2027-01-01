@@ -702,11 +702,8 @@
 		if(!check_rights(R_ADMIN|R_SERVER))
 			return
 
-		GLOB.master_mode = href_list["c_mode2"]
-		message_admins("[key_name_admin(usr)] set the mode as [GLOB.master_mode].")
-		to_world(SPAN_NOTICE("<b><i>The mode is now: [GLOB.master_mode]!</i></b>"))
-		Game() // updates the main game menu
-		SSticker.save_mode(GLOB.master_mode)
+		if(set_game_mode(href_list["c_mode2"]))
+			Game() // updates the main game menu
 
 	else if(href_list["monkeyone"])
 		if(!check_rights(R_SPAWN))

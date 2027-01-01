@@ -472,7 +472,11 @@
 /obj/structure/window/reinforced/ultra/Initialize()
 	. = ..()
 	if(is_mainship_level(z))
-		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(deconstruct))
+		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(on_hijack_imapct))
+
+/obj/structure/window/reinforced/ultra/proc/on_hijack_imapct()
+	SIGNAL_HANDLER
+	deconstruct()
 
 /obj/structure/window/reinforced/full
 	flags_atom = FPRINT
@@ -603,7 +607,11 @@
 /obj/structure/window/framed/almayer/hull/hijack_bustable/Initialize()
 	. = ..()
 	if(is_mainship_level(z))
-		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(deconstruct))
+		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(on_hijack_imapct))
+
+/obj/structure/window/framed/almayer/hull/hijack_bustable/proc/on_hijack_imapct()
+	SIGNAL_HANDLER
+	deconstruct()
 
 /obj/structure/window/framed/almayer/white
 	icon_state = "white_rwindow0"
@@ -658,7 +666,11 @@
 /obj/structure/window/framed/almayer/aicore/hull/black/hijack_bustable/Initialize()
 	. = ..()
 	if(is_mainship_level(z))
-		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(deconstruct))
+		RegisterSignal(SSdcs, COMSIG_GLOB_HIJACK_IMPACTED, PROC_REF(on_hijack_imapct))
+
+/obj/structure/window/framed/almayer/aicore/hull/black/hijack_bustable/proc/on_hijack_imapct()
+	SIGNAL_HANDLER
+	deconstruct()
 
 /obj/structure/window/framed/almayer/aicore/white/hull
 	name = "hull window"

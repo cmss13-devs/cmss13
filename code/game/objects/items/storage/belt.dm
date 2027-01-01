@@ -931,6 +931,28 @@
 	new /obj/item/ammo_magazine/rifle/type71(src)
 	new /obj/item/ammo_magazine/rifle/type71(src)
 
+/obj/item/storage/belt/marine/upp/drum_rig
+	name = "\improper Type 41 machinegunner drum rig"
+	desc = "A Type 41 load rig fitted to carry GSh-7.62 and RFVS37 ammunition drums."
+	storage_slots = 6
+
+/obj/item/storage/belt/marine/upp/drum_rig/Initialize(mapload, ...)
+	can_hold = can_hold + list(/obj/item/ammo_magazine/minigun, /obj/item/ammo_magazine/smartgun/upp)
+	return ..()
+
+/obj/item/storage/belt/marine/upp/machinegunner
+	name = "\improper Type 41 QYJ-72 ammunition rig"
+	desc = "A Type 41 load rig fitted to carry QYJ-72 box magazines."
+	storage_slots = 6
+
+/obj/item/storage/belt/marine/upp/machinegunner/Initialize()
+	can_hold = can_hold + /obj/item/ammo_magazine/pkp
+	return ..()
+
+/obj/item/storage/belt/marine/upp/machinegunner/fill_preset_inventory()
+	new /obj/item/ammo_magazine/pkp(src)
+	new /obj/item/ammo_magazine/pkp(src)
+
 /obj/item/storage/belt/marine/upp/sapper/fill_preset_inventory()
 	new /obj/item/ammo_magazine/rifle/type71(src)
 	new /obj/item/ammo_magazine/rifle/type71(src)
@@ -1847,6 +1869,27 @@
 	for(var/i = 1 to storage_slots - 1)
 		new /obj/item/ammo_magazine/smg/m39(src)
 
+/obj/item/storage/belt/gun/m39/upp
+	name = "\improper Type 49 SMG holster rig"
+	desc = "A Type 41 belt fitted with a holster for the PPZ-49/64 or Type-19 submachine gun and pouches for three spare magazines."
+	icon_state = "upp_smg"
+	item_state = "upp_belt"
+	icon = 'icons/obj/items/clothing/belts/belts_by_faction/UPP.dmi'
+	item_icons = list(
+		WEAR_J_STORE = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
+		WEAR_WAIST = 'icons/mob/humans/onmob/clothing/belts/belts_by_faction/UPP.dmi',
+		WEAR_L_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_lefthand.dmi',
+		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/belts_righthand.dmi',
+	)
+	storage_slots = 4
+	can_hold = list(
+		/obj/item/weapon/gun/smg/bizon,
+		/obj/item/weapon/gun/smg/pps43,
+		/obj/item/ammo_magazine/smg/bizon,
+		/obj/item/ammo_magazine/smg/pps43,
+	)
+	holster_slots = list("1" = list("icon_x" = -12, "icon_y" = -2))
+
 /obj/item/storage/belt/gun/m39/full/extended/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/smg/m39(src))
 	for(var/i = 1 to storage_slots - 1)
@@ -2472,6 +2515,19 @@
 	handle_item_insertion(new /obj/item/weapon/gun/pistol/np92())
 	for(var/i = 1 to storage_slots - 1)
 		new /obj/item/ammo_magazine/pistol/np92(src)
+
+/obj/item/storage/belt/gun/type47/np92/machinegunner
+	name = "\improper Type 47 machinegunner sidearm rig"
+	desc = "A Type 47 pistol holster with space for spare GSh-7.62 and RFVS37 ammunition drums."
+	storage_slots = 5
+
+/obj/item/storage/belt/gun/type47/np92/machinegunner/Initialize(mapload, ...)
+	can_hold = can_hold + list(/obj/item/ammo_magazine/minigun, /obj/item/ammo_magazine/smartgun/upp)
+	return ..()
+
+/obj/item/storage/belt/gun/type47/np92/machinegunner/fill_preset_inventory()
+	handle_item_insertion(new /obj/item/weapon/gun/pistol/np92())
+	new /obj/item/ammo_magazine/pistol/np92(src)
 
 /obj/item/storage/belt/gun/type47/np92/suppressed/fill_preset_inventory()
 	handle_item_insertion(new /obj/item/weapon/gun/pistol/np92/suppressed())

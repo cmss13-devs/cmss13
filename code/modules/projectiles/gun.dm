@@ -1864,7 +1864,10 @@ and you're good to go.
 
 			var/obj/limb/head = user.get_limb("head") // carnage
 			if(projectile_to_fire.ammo.bonus_projectiles_type || (projectile_to_fire.ammo.damage * damage_mult) >= 80)
-				user.visible_message(SPAN_HIGHDANGER(uppertext("[user]'s head explodes into a cloud of blood and bone by their [name], oh God.")))
+				if(issynth(user))
+					user.visible_message(SPAN_HIGHDANGER(uppertext("[user]'s head explodes into a cloud of white circulating fluids and carbon fiber by their [name]! Oh, God!")))
+				else
+					user.visible_message(SPAN_HIGHDANGER(uppertext("[user]'s head explodes into a cloud of blood and bone by their [name], oh God.")))
 				head.droplimb(FALSE, TRUE)
 				user.spawn_gibs()
 			else
@@ -2628,7 +2631,7 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 				new /obj/effect/falling_bird(landing_turf, user)
 				break
 
-/obj/item/weapon/gun/proc/handle_battlefield_execution(mob/living/user, mob/living/hit_mob)
+/obj/item/weapon/gun/proc/handle_battlefield_execution(mob/living/user, mob/living/carbon/human/hit_mob)
 
 	if(!skillcheck(user, SKILL_EXECUTION, SKILL_EXECUTION_TRAINED)) // just in case
 		to_chat(user, SPAN_DANGER("You don't know how to execute someone correctly."))
@@ -2681,7 +2684,11 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 
 	var/obj/limb/head = execution_target.get_limb("head")
 	if(projectile_to_fire.ammo.bonus_projectiles_type || (projectile_to_fire.ammo.damage * damage_mult) >= 80)
-		execution_target.visible_message(SPAN_HIGHDANGER(uppertext("[execution_target]'s head explodes into a cloud of blood and bone by [user]'s [name], oh God.")),
+		if(issynth(execution_target))
+			execution_target.visible_message(SPAN_HIGHDANGER(uppertext("[execution_target]'s head explodes into a cloud of milky circulating fluids and carbon fiber by [user]'s [name]! Oh, God!")),
+			SPAN_HIGHDANGER("Your head explodes into a cloud of milky circulating fluids and carbon fiber. God damn."))
+		else
+			execution_target.visible_message(SPAN_HIGHDANGER(uppertext("[execution_target]'s head explodes into a cloud of blood and bone by [user]'s [name], oh God.")),
 			SPAN_HIGHDANGER("Your head explodes into a cloud of blood and bone, goddamn.")) // lol
 		head.droplimb(FALSE, TRUE)
 		execution_target.spawn_gibs()
@@ -2734,6 +2741,47 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 		in_chamber = null
 
 	reload_into_chamber(user)
+
+/datum/action/item_action/toggle_iff
+	listen_signal = COMSIG_KB_HUMAN_WEAPON_TOGGLE_IFF
+	var/toggle_delay = 0
+
+/datum/action/item_action/toggle_iff/New(obj/item/weapon/gun/gun)
+	gun.add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
+	. = ..()
+	set_name("Toggle IFF")
+
+/datum/action/item_action/toggle_iff/action_activate()
+	. = ..()
+	if(!ishuman(owner))
+		return
+	var/mob/living/carbon/human/user = owner
+	var/obj/item/weapon/gun/gun = holder_item
+	if(user.is_mob_incapacitated() || !isturf(user.loc) || user.get_active_hand() != gun || (gun.flags_gun_features & GUN_BURST_FIRING))
+		return
+
+	if(toggle_delay)
+		if(user.action_busy || gun.fa_firing)
+			return
+		var/last_shot = gun.last_fired
+		if(!do_after(user, toggle_delay, INTERRUPT_ALL, BUSY_ICON_FRIENDLY, gun) || gun.last_fired != last_shot)
+			return
+
+	var/iff_enabled = !LAZYISIN(gun.traits_to_give, "iff")
+	if(iff_enabled)
+		gun.add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
+	else
+		gun.remove_bullet_trait("iff")
+	SEND_SIGNAL(gun, COMSIG_GUN_ALT_IFF_TOGGLED, iff_enabled)
+	to_chat(user, SPAN_NOTICE("[icon2html(gun, user)] You [iff_enabled ? "enable" : "disable"] the IFF on [gun]."))
+	playsound(gun.loc, 'sound/machines/click.ogg', 25, TRUE)
+	update_button_icon()
+
+/datum/action/item_action/toggle_iff/update_button_icon()
+	var/obj/item/weapon/gun/gun = holder_item
+	action_icon_state = LAZYISIN(gun.traits_to_give, "iff") ? "iff_toggle_on" : "iff_toggle_off"
+	button.overlays.Cut()
+	button.overlays += image(icon_file, button, action_icon_state)
 
 /datum/component/gun_hush // yes im lazy to make another file in the components folder
 	var/hush_enabled = TRUE

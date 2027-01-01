@@ -82,7 +82,7 @@
 		return
 
 	if(!action_cooldown_check() || remote_xeno.plasma_stored < plasma_cost)
-		return remote_xeno.handle_building_node(target_atom, remote_xeno.selected_resin)
+		return remote_xeno.handle_building_node(get_turf(target_atom), GLOB.resin_constructions_list[remote_xeno.selected_resin])
 
 	if(mods[CLICK_CATCHER])
 		return

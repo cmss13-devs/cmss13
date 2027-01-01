@@ -17,6 +17,7 @@ SUBSYSTEM_DEF(ticker)
 	var/setup_started = FALSE
 
 	var/datum/game_mode/mode = null
+	var/bug_hunt_platoon
 
 	var/list/login_music = null //Music played in pregame lobby
 
@@ -49,6 +50,7 @@ SUBSYSTEM_DEF(ticker)
 
 	var/totalPlayers = 0 //used for pregame stats on statpanel
 	var/totalPlayersReady = 0 //used for pregame stats on statpanel
+	var/list/list/list/readied_up_roles
 	var/tutorial_disabled = FALSE
 
 /datum/controller/subsystem/ticker/Initialize(timeofday)
@@ -84,10 +86,12 @@ SUBSYSTEM_DEF(ticker)
 
 			totalPlayers = LAZYLEN(GLOB.new_player_list)
 			totalPlayersReady = 0
-			for(var/i in GLOB.new_player_list)
-				var/mob/new_player/player = i
-				if(player.ready) // TODO: port this  == PLAYER_READY_TO_PLAY)
+			for(var/mob/new_player/player as anything in GLOB.new_player_list)
+				if(player.ready)
 					++totalPlayersReady
+
+			readied_up_roles = null
+			SStgui.update_uis(src)
 
 			if(start_immediately)
 				time_left = 0
@@ -134,6 +138,25 @@ SUBSYSTEM_DEF(ticker)
 					TRUE
 				), 3 SECONDS)
 				Master.SetRunLevel(RUNLEVEL_POSTGAME)
+
+/datum/controller/subsystem/ticker/tgui_interact(mob/user, datum/tgui/ui)
+	if(SStgui.try_update_ui(user, src, ui))
+		return
+
+	ui = new(user, src, "ReadiedUpRoles", "Readied Up Roles")
+	ui.set_autoupdate(FALSE)
+	if(!ui.open())
+		qdel(ui)
+
+/datum/controller/subsystem/ticker/ui_status(mob/user, datum/ui_state/state)
+	if(current_state == GAME_STATE_PREGAME && user?.client && isnewplayer(user))
+		return UI_INTERACTIVE
+	return UI_CLOSE
+
+/datum/controller/subsystem/ticker/ui_data(mob/user)
+	if(isnull(readied_up_roles))
+		readied_up_roles = GLOB.RoleAuthority.tally_readied_up_roles()
+	return list("readyPlayers" = totalPlayersReady, "departments" = readied_up_roles)
 
 /// Attempt to start game asynchronously if applicable
 /datum/controller/subsystem/ticker/proc/request_start()
@@ -333,6 +356,7 @@ SUBSYSTEM_DEF(ticker)
 	current_state = SSticker.current_state
 	force_ending = SSticker.force_ending
 	mode = SSticker.mode
+	bug_hunt_platoon = SSticker.bug_hunt_platoon
 
 	login_music = SSticker.login_music
 
@@ -369,17 +393,41 @@ SUBSYSTEM_DEF(ticker)
 		time_left = newtime
 
 
+#define BUG_HUNT_PLATOON_FILE "data/next_bug_hunt_platoon.txt"
+
 /datum/controller/subsystem/ticker/proc/load_mode()
 	var/mode = trim(file2text("data/mode.txt"))
 	if(mode)
 		GLOB.master_mode = SSmapping.configs[GROUND_MAP].force_mode ? SSmapping.configs[GROUND_MAP].force_mode : mode
 	else
 		GLOB.master_mode = GAMEMODE_EXTENDED
+	bug_hunt_platoon = null
+	if(GLOB.master_mode == GAMEMODE_BUG_HUNT)
+		var/voted_platoon = trim(file2text(BUG_HUNT_PLATOON_FILE))
+		bug_hunt_platoon = (voted_platoon in GLOB.bug_hunt_platoons) ? voted_platoon : CONFIG_GET(string/bug_hunt_faction)
 
 
-/datum/controller/subsystem/ticker/proc/save_mode(the_mode)
+/datum/controller/subsystem/ticker/proc/save_mode(the_mode, platoon)
 	fdel("data/mode.txt")
 	WRITE_FILE(file("data/mode.txt"), the_mode)
+	save_bug_hunt_platoon(platoon)
+
+/datum/controller/subsystem/ticker/proc/save_bug_hunt_platoon(faction)
+	fdel(BUG_HUNT_PLATOON_FILE)
+	if(faction)
+		WRITE_FILE(file(BUG_HUNT_PLATOON_FILE), faction)
+
+#undef BUG_HUNT_PLATOON_FILE
+
+/datum/controller/subsystem/ticker/proc/get_bug_hunt_platoon()
+	return bug_hunt_platoon || CONFIG_GET(string/bug_hunt_faction)
+
+/datum/controller/subsystem/ticker/proc/get_mode_name()
+	if(mode)
+		return mode.name
+	if(GLOB.master_mode == GAMEMODE_BUG_HUNT)
+		return bug_hunt_mode_name(get_bug_hunt_platoon())
+	return GLOB.master_mode
 
 
 /datum/controller/subsystem/ticker/proc/Reboot(reason, delay)

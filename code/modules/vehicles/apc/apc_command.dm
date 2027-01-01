@@ -53,7 +53,7 @@
 	if(health <= 0 || !visible_in_tacmap)
 		return
 
-	update_xenos_on_sensors_within(minimap_added, sensor_radius)
+	update_xenos_on_sensors_within(minimap_added, sensor_radius, minimap_flags)
 
 /obj/vehicle/multitile/apc/command/load_role_reserved_slots()
 	var/datum/role_reserved_slots/RRS = new

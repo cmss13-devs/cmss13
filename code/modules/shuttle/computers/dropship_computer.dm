@@ -41,6 +41,10 @@
 	req_one_access = list(ACCESS_UPP_FLIGHT)
 	faction = FACTION_UPP
 
+/obj/structure/machinery/computer/shuttle/dropship/flight/small
+	icon = 'icons/obj/structures/machinery/computer.dmi'
+	icon_state = "cameras_old"
+
 /obj/structure/machinery/computer/shuttle/dropship/flight/omaha
 	icon = 'icons/obj/structures/machinery/omaha/controls.dmi'
 	density = TRUE
@@ -58,6 +62,12 @@
 /obj/structure/machinery/computer/shuttle/dropship/flight/Destroy()
 	. = ..()
 	compatible_landing_zones = null
+
+/obj/structure/machinery/computer/shuttle/dropship/flight/allowed(mob/user)
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode))
+		return mode.can_use_dropship(user)
+	return ..()
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/proc/get_landing_zones()
 	. = list()
@@ -124,6 +134,9 @@
 
 /obj/structure/machinery/computer/shuttle/dropship/flight/ui_status(mob/user, datum/ui_state/state)
 	. = ..()
+	var/datum/game_mode/bug_hunt/mode = SSticker.mode
+	if(istype(mode) && !mode.can_use_dropship(user))
+		return UI_CLOSE
 	if(inoperable())
 		return UI_CLOSE
 	if(disabled)

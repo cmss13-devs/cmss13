@@ -22,10 +22,11 @@ type FactionPayload = { content: string; color: string; text: string };
 type Data = {
   base_data: {
     total_players: Record<string, { text: string; ckey_color: String }>;
+    player_counts: FactionPayload[];
   };
   player_additional: { total_players: PlayerPayload };
   player_stealthed_additional: { total_players: PlayerPayload };
-  factions_additional: FactionPayload[];
+  factions_additional?: FactionPayload[];
 };
 
 export const Who = (props, context) => {
@@ -41,6 +42,9 @@ export const Who = (props, context) => {
     base_data?.total_players,
     player_additional?.total_players,
     player_stealthed_additional?.total_players,
+  );
+  const information = base_data?.player_counts?.concat(
+    factions_additional ?? [],
   );
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -92,11 +96,11 @@ export const Who = (props, context) => {
                 </WhoCollapsible>
               </Section>
             )}
-            {factions_additional && (
+            {information && (
               <Section>
                 <WhoCollapsible title="Information" color="olive">
                   <Flex direction="column">
-                    {factions_additional.map((x, index) => (
+                    {information.map((x, index) => (
                       <GetAddInfo
                         key={index}
                         content={x.content}

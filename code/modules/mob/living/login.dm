@@ -1,5 +1,8 @@
 
 /mob/living/Login()
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) && !should_block_game_interaction(src))
+		client.player_details.observer_respawn_available = FALSE
+
 	//Mind updates
 	mind_initialize() //updates the mind (or creates and initializes one if one doesn't exist)
 	mind.active = 1 //indicates that the mind is currently synced with a client

@@ -388,9 +388,7 @@
 	apply_cooldown()
 	switch(xeno_owner.build_resin(target_atom, null, thick, make_message, plasma_cost != 0, build_speed_mod))
 		if(SECRETE_RESIN_INTERRUPT)
-			if(xeno_cooldown || xeno_cooldown_interrupt_penalty)
-				to_chat(xeno_owner, SPAN_XENOWARNING("Our ability to secrete resin is disrupted by the sudden interruption!"))
-				apply_cooldown_override(xeno_cooldown + xeno_cooldown_interrupt_penalty)
+			apply_interrupt_penalty()
 			return FALSE
 		if(SECRETE_RESIN_FAIL)
 			if(xeno_cooldown)
@@ -401,6 +399,12 @@
 			if(spot_nearby)
 				spot_nearby.try_fill_node(xeno_owner)
 	return TRUE
+
+/datum/action/xeno_action/activable/secrete_resin/proc/apply_interrupt_penalty()
+	if(!xeno_cooldown && !xeno_cooldown_interrupt_penalty)
+		return
+	to_chat(owner, SPAN_XENOWARNING("Our ability to secrete resin is disrupted by the sudden interruption!"))
+	apply_cooldown_override(xeno_cooldown + xeno_cooldown_interrupt_penalty)
 
 /datum/action/xeno_action/activable/secrete_resin/life_tick()
 	. = ..()
@@ -905,6 +909,8 @@
 
 	return alien_weeds
 
+#define XENO_CONSTRUCTION_USE_COST 100
+
 /datum/action/xeno_action/activable/place_construction/use_ability(atom/target_atom)
 	var/mob/living/carbon/xenomorph/xeno = owner
 	XENO_ACTION_CHECK(xeno)
@@ -973,7 +979,8 @@
 			to_chat(xeno, SPAN_NOTICE(message))
 			return TRUE
 	XENO_ACTION_CHECK_TRUE(xeno)
-	if(!xeno.check_plasma(400))
+	// Remember when we made half the xenos have no plasma for some reason
+	if(xeno.plasma_max && !xeno.check_plasma(XENO_CONSTRUCTION_USE_COST))
 		return FALSE
 	var/structure_type = xeno.hive.hive_structure_types[choice]
 	var/datum/construction_template/xenomorph/structure_template = new structure_type()
@@ -987,7 +994,8 @@
 		qdel(structure_template)
 		return FALSE
 
-	if(!do_after(xeno, XENO_STRUCTURE_BUILD_TIME, INTERRUPT_NO_NEEDHAND|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+	if(xeno.wait_for_resin_build(target_turf, xeno.can_build_instantly(target_turf) ? 0 : XENO_STRUCTURE_BUILD_TIME) != SECRETE_RESIN_SUCCESS)
+		qdel(structure_template)
 		return FALSE
 
 	if(!spacecheck(xeno, target_turf, structure_template)) //doublechecking
@@ -1040,14 +1048,19 @@
 		qdel(structure_template)
 		return FALSE
 
-	xeno.use_plasma(100)
+	xeno.use_plasma(XENO_CONSTRUCTION_USE_COST)
 	xeno.place_construction(target_turf, structure_template)
 
 	return ..()
 
+#undef XENO_CONSTRUCTION_USE_COST
+
 // XSS Spacecheck
 
 /datum/action/xeno_action/activable/place_construction/proc/spacecheck(mob/living/carbon/xenomorph/xeno, turf/target_turf, datum/construction_template/xenomorph/tem)
+	if(QDELETED(src) || !xeno.can_build_resin(target_turf))
+		qdel(tem)
+		return FALSE
 	if(tem.block_range)
 		for(var/turf/targetted_turf in range(tem.block_range, target_turf))
 			if(!xeno.check_alien_construction(targetted_turf, FALSE, TRUE, ignore_nest = TRUE))

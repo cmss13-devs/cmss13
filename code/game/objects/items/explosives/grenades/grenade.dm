@@ -138,6 +138,16 @@
 	. = ..()
 
 
+/obj/item/explosive/grenade/proc/should_detonate_on_impact(atom/hit_atom)
+	if(!active)
+		return FALSE
+	if(!rebounds || HAS_TRAIT(src, TRAIT_REBOUNDING))
+		return TRUE
+	if(isobj(hit_atom))
+		var/obj/obstacle = hit_atom
+		return !obstacle.anchored
+	return !isturf(hit_atom) || !hit_atom.density
+
 /obj/item/explosive/grenade/attackby(obj/item/W as obj, mob/user as mob)
 	if(HAS_TRAIT(W, TRAIT_TOOL_SCREWDRIVER))
 		switch(det_time)

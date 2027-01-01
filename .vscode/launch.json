@@ -1,7 +1,6 @@
 {
     "version": "0.2.0",
     "configurations": [
-
         {
             "type": "byond",
             "request": "launch",
@@ -154,11 +153,11 @@
             "dreamDaemon": true
         },
         {
-            "type": "auxtools",
+            "type": "opendream",
             "request": "launch",
-            "name": "Debug in DreamDaemon with Hotload",
-            "preLaunchTask": "Build All (runtime map + testing)",
-            "dmb": "C:/ss13/colonialmarines.dmb",
+            "name": "Launch OpenDream",
+            "preLaunchTask": "Compile OpenDream Project",
+            "json_path": "${workspaceFolder}/colonialmarines.json"
         }
     ]
 }

@@ -12,7 +12,8 @@
 			outward = door.x < x ? WEST : EAST
 		var/turf/ramp = tile
 		while(ramp && shuttle_areas[ramp.loc])
-			exit_tiles += ramp
+			if(SSmapping.configs[GROUND_MAP].map_name != MAP_FORT_MCNEIL)
+				exit_tiles += ramp
 			ramp = get_step(ramp, outward)
 		exit_tiles += ramp
 

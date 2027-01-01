@@ -56,7 +56,7 @@
 /obj/docking_port/mobile/marine_dropship/serica/proc/is_landing_area(area/zone)
 	if(zone.linked_lz)
 		return !istype(zone, /area/ice_colony/underground/hangar)
-	return istype(zone, /area/fort_mcneil/outdoors/colony_exterior/central)
+	return istype(zone, /area/fort_mcneil/outdoors) && !istype(zone, /area/fort_mcneil/outdoors/colony_exterior/west)
 
 /obj/docking_port/mobile/marine_dropship/serica/proc/landing_candidates()
 	. = list()

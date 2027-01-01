@@ -112,14 +112,14 @@
 	if(mob_owner)
 		owner = mob_owner
 
-	if(owner && (isyautja(owner) || ismonkey(owner)))//Who made these predator sprites? The heads are attached to the shoulders and the torso has no back or butt from the side. No surgery overlays for preds until someone fixes this--and it won't be me. - Puckaboo2
-		surgery_flesh_overlay = null
-		surgery_bone_overlay = null
-		surgery_ib_overlay = null
-		surgery_organ_overlay = null
-		surgery_extra_organ_overlay = null
-		surgery_extra_bone_overlay = null
-		surgery_organ_damage_overlay = null
+	if(owner && (isyautja(owner) || ismonkey(owner))) //no overlays 4 u until body parts don't look like jigsaw puzzle pieces.
+		. -= surgery_flesh_overlay
+		. -= surgery_bone_overlay
+		. -= surgery_ib_overlay
+		. -= surgery_organ_overlay
+		. -= surgery_extra_organ_overlay
+		. -= surgery_extra_bone_overlay
+		. -= surgery_organ_damage_overlay
 
 
 	wound_overlay = image('icons/mob/humans/dam_human.dmi', "grayscale_0", -DAMAGE_LAYER)
@@ -1473,7 +1473,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 			if(name == "head")
 				surgery_bone_overlay.layer = -SURGERY_LAYER_2 // incision, then organs, then bones
 			if(name == "chest")
-				surgery_bone_overlay.layer = -SURGERY_LAYER_1 //+3 because lungs will be overlayed first, then heart, then bones)
+				surgery_bone_overlay.layer = -SURGERY_LAYER_1 // must overlay everything in the chest
 			else
 				surgery_bone_overlay.layer = -SURGERY_LAYER_3 //incision, then bones on top for groin
 
@@ -1593,13 +1593,13 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 			. += surgery_ib_overlay
 
 	if(isyautja(owner) || ismonkey(owner)) //no overlays 4 u until body parts don't look like jigsaw puzzle pieces.
-		surgery_flesh_overlay = null
-		surgery_bone_overlay = null
-		surgery_ib_overlay = null
-		surgery_organ_overlay = null
-		surgery_extra_organ_overlay = null
-		surgery_extra_bone_overlay = null
-		surgery_organ_damage_overlay = null
+		. -= surgery_flesh_overlay
+		. -= surgery_bone_overlay
+		. -= surgery_ib_overlay
+		. -= surgery_organ_overlay
+		. -= surgery_extra_organ_overlay
+		. -= surgery_extra_bone_overlay
+		. -= surgery_organ_damage_overlay
 ////////////////////
 
 ////////////////////

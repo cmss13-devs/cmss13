@@ -36,6 +36,7 @@
 /datum/internal_organ/proc/rejuvenate()
 	damage=0
 	set_organ_status()
+	owner.update_surgery_overlays()
 
 /// Set the correct organ state
 /datum/internal_organ/proc/set_organ_status()
@@ -82,6 +83,7 @@
 	if(!silent && amount > 0)
 		owner.custom_pain("Something inside your [parent.display_name] hurts a lot.", 1)
 	set_organ_status()
+	owner.update_surgery_overlays()
 
 /datum/internal_organ/proc/heal_damage(amount)
 	if(damage < amount)
@@ -89,6 +91,7 @@
 	else
 		damage -= amount
 	set_organ_status()
+	owner.update_surgery_overlays()
 
 /datum/internal_organ/proc/emp_act(severity)
 	switch(robotic)
@@ -121,6 +124,10 @@
 	if(robotic_type)
 		robotic = ORGAN_ROBOT
 		removed_type = robotic_type
+
+	for(var/obj/limb/limb as anything in owner.limbs)
+		if(limb.surgery_status)
+			owner.update_surgery_overlays()
 
 
 /datum/internal_organ/proc/mechassist() //Used to add things like pacemakers, etc

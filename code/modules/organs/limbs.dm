@@ -505,6 +505,7 @@ This function completely restores a damaged organ to perfect condition.
 	// heal internal organs
 	for(var/datum/internal_organ/current_organ in internal_organs)
 		current_organ.rejuvenate()
+		owner.update_surgery_overlays()
 
 	// remove embedded objects and drop them on the floor
 	for(var/obj/implanted_object in implants)
@@ -518,6 +519,7 @@ This function completely restores a damaged organ to perfect condition.
 	owner.pain.recalculate_pain()
 	owner.updatehealth()
 	owner.update_body()
+	owner.update_surgery_overlays()
 	update_icon()
 
 /obj/limb/proc/take_damage_internal_bleeding(damage)

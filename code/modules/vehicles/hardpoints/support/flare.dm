@@ -38,3 +38,19 @@
 	LAZYADD(traits_to_give, list(
 		BULLET_TRAIT_ENTRY(/datum/element/bullet_trait_iff)
 	))
+
+/obj/item/hardpoint/support/flare_launcher/upp
+	name = "\improper ZSL-68 Flare Launcher"
+	icon = 'icons/obj/vehicles/hardpoints/uppapc.dmi'
+	icon_state = "upp_flare_launcher"
+	disp_icon = "uppapc"
+	disp_icon_state = "upp_flare_launcher"
+	damage_multiplier = 0.15
+	health = 1500
+
+	muzzle_flash_pos = list(
+		"1" = list(37, 44),
+		"2" = list(-4, -30),
+		"4" = list(54, 8),
+		"8" = list(-22, 42),
+	)

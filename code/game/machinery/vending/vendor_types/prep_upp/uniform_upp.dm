@@ -9,7 +9,10 @@
 	hackable = TRUE
 
 /obj/structure/machinery/cm_vending/sorted/uniform_supply/squad_prep/upp_squad_prep/populate_product_list(scale)
-	listed_products = list(
+	listed_products = upp_squad_uniforms(scale)
+
+/proc/upp_squad_uniforms(scale)
+	return list(
 		list("STANDARD EQUIPMENT", -1, null, null),
 		list("Soldier Combat Boots", floor(scale * 15), /obj/item/clothing/shoes/marine/upp/knife, VENDOR_ITEM_REGULAR),
 		list("UPP Uniform", floor(scale * 15), /obj/item/clothing/under/marine/veteran/UPP, VENDOR_ITEM_REGULAR),

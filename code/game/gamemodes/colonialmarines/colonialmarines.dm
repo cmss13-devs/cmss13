@@ -21,6 +21,7 @@
 	corpses_to_spawn = 0
 	flags_round_type = MODE_INFESTATION|MODE_FOG_ACTIVATED|MODE_NEW_SPAWN|MODE_SUNSET
 	static_comms_amount = 2
+	refund_early_xeno_death = TRUE
 	var/round_status_flags
 	var/next_stat_check = 0
 	var/list/running_round_stats = list()
@@ -199,9 +200,6 @@
 	var/left = marine_dropship.x - marine_dropship.dwidth - 2
 	var/right = marine_dropship.x + marine_dropship.dwidth + 2
 	var/z = marine_dropship.z
-	if(marine_dropship.multiz_ship)
-		var/turf/landing_surface = SSmapping.get_turf_below(get_turf(marine_dropship))
-		z = landing_surface.z
 
 	var/dropship_type = marine_dropship.type
 
@@ -430,16 +428,14 @@
 	if(commander) // pre-provided commander overrides the automatic selection.
 		person_in_charge = commander
 	else
-		//Get all mobs, make it into a list of all active mobs by jobs. Filter by job order.
-		var/list/living_players = GLOB.living_player_list.Copy()
+		var/list/command_roles = chain_of_command || CHAIN_OF_COMMAND_ROLES
 		var/list/mobs_by_jobs = list()
-		for(var/mob/living/person as anything in living_players)
-			if(person.job)
-				if(!islist(mobs_by_jobs[person.job]))
-					mobs_by_jobs[person.job] = list()
-				mobs_by_jobs[person.job] += person
+		for(var/mob/living/person as anything in GLOB.living_player_list)
+			if(!person.job || (human_faction && person.faction != human_faction))
+				continue
+			LAZYADD(mobs_by_jobs[person.job], person)
 
-		for(var/job_by_chain in CHAIN_OF_COMMAND_ROLES)
+		for(var/job_by_chain in command_roles)
 			if(mobs_by_jobs[job_by_chain])
 				var/list/mob/living/candidates = list()
 				for(var/mob/living/candidate as anything in mobs_by_jobs[job_by_chain])

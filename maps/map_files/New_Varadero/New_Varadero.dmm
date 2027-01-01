@@ -488,12 +488,6 @@
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_wall_hull,
 /turf/open/auto_turf/sand_white/layer1,
 /area/varadero/interior_protected/caves/central)
-"abR" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	name = "LZ1: Pontoon Dock"
-	},
-/turf/open_space,
-/area/sky)
 "abS" = (
 /obj/structure/flora/bush/ausbushes/var3/fullgrass,
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
@@ -964,12 +958,18 @@
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/gm/dirt,
 /area/varadero/exterior/eastbeach)
-"adJ" = (
+"adK" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Pontoon Dock"
+	},
+/turf/open/floor/plating/icefloor,
+/area/varadero/exterior/lz1_near)
+"adL" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz2{
 	name = "LZ2: Palm Airfield"
 	},
-/turf/open_space,
-/area/sky)
+/turf/open/gm/dirt,
+/area/varadero/exterior/lz2_near)
 "adR" = (
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/shiva/multi_tiles/north,
@@ -43608,7 +43608,7 @@ bZU
 bZU
 bZU
 bZU
-bZU
+adK
 bZU
 bZU
 bZU
@@ -57070,7 +57070,7 @@ wlB
 wlB
 wlB
 wlB
-wlB
+adL
 wlB
 wlB
 wlB
@@ -83649,7 +83649,7 @@ tem
 tem
 tem
 tem
-abR
+tem
 tem
 tem
 tem
@@ -97111,7 +97111,7 @@ tem
 tem
 tem
 tem
-adJ
+tem
 tem
 tem
 tem

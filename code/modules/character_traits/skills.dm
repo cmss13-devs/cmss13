@@ -53,12 +53,12 @@
 
 /datum/character_trait/skills/vc
 	trait_name = "Vehicle Crewman Training"
-	trait_desc = "Boosts the engineering and vehicle operation skills to 2. Crewmember received full vehicle crewman training."
+	trait_desc = "Boosts the engineering and vehicle operation skills to 2 and 4, respectively. Crewmember received full vehicle crewman training."
 	skill = SKILL_VEHICLE
 	secondary_skill = SKILL_ENGINEER
-	skill_cap = 3
-	secondary_skill_cap = 2
-	skill_increment = 3
+	skill_cap = SKILL_VEHICLE_CREWMAN
+	secondary_skill_cap = SKILL_ENGINEER_TRAINED
+	skill_increment = SKILL_VEHICLE_CREWMAN
 
 /datum/character_trait/skills/cosmartgun
 	trait_name = "Smartgun Training"

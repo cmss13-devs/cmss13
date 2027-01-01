@@ -52,7 +52,7 @@
 	var/amount_to_use = min(xeno.plasma_stored, (plasma_required - plasma_stored))
 	// Less plasma = Faster
 	var/fill_time = min(0.1 * amount_to_use, 5 SECONDS)
-	if(!do_after(xeno, fill_time, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
+	if(!do_after(xeno, xeno.can_build_instantly(get_turf(owner)) ? 0 : fill_time, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_BUILD))
 		return
 	//double-check amount required
 	if(plasma_stored >= plasma_required)

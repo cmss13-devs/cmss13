@@ -487,31 +487,43 @@
 
 	else
 		user.affected_message(target,
-			SPAN_NOTICE("You begin to cut through [target]'s sternum with [tool]."),
-			SPAN_NOTICE("[user] begins to cut through your sternum with [tool]."),
-			SPAN_NOTICE("[user] begins to cut through [target]'s sternum with [tool]."))
+			SPAN_NOTICE("You begin to cut out [target]'s sternum with [tool]."),
+			SPAN_NOTICE("[user] begins to cut [target]s sternum with [tool]."),
+			SPAN_NOTICE("[user] begins to cut out [target]'s sternum with [tool]."))
 
 	target.custom_pain("You can feel every vibration and cut in your [surgery.affected_limb.display_name]! It feels terrible!", 1)
 
-	if(surgery.affected_limb.status & LIMB_BROKEN)
-		to_chat(user, SPAN_NOTICE("It's already broken, though, so you could just pry it open."))
 	log_interact(user, target, "[key_name(user)] began cutting through [key_name(target)]'s [surgery.affected_limb.encased], attempting [surgery].")
 
 /datum/surgery_step/saw_encased/success(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
-	user.affected_message(target,
-		SPAN_NOTICE("You finish cutting through [target]'s [surgery.affected_limb.encased]."),
-		SPAN_NOTICE("[user] finishes cutting through your [surgery.affected_limb.encased]."),
-		SPAN_NOTICE("[user] finishes cutting through [target]'s [surgery.affected_limb.encased]."))
-
+	if(surgery.affected_limb.name == "chest")
+		user.affected_message(target,
+			SPAN_NOTICE("You finish cutting out [target]'s sternum. You set it aside on a sterile cloth."),
+			SPAN_NOTICE("[user] finishes cutting out your sternum. It is set aside on a sterile cloth."),
+			SPAN_NOTICE("[user] finishes cutting out [target]'s sternum. It is set aside on a sterile cloth."))
+	if(surgery.affected_limb.name == "head")
+		user.affected_message(target,
+			SPAN_NOTICE("You finish cutting out [target]'s sternum. You set it aside on a sterile cloth."),
+			SPAN_NOTICE("[user] finishes cutting out your sternum. It is set aside on a sterile cloth."),
+			SPAN_NOTICE("[user] finishes cutting out [target]'s sternum. It is set aside on a sterile cloth."))
+	surgery.affected_limb.surgery_status |= INCISION_BONE_SAWED
 	log_interact(user, target, "[key_name(user)] cut through [key_name(target)]'s [surgery.affected_limb.encased], beginning [surgery].")
 
 /datum/surgery_step/saw_encased/failure(mob/living/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
 	if(surgery.affected_limb.status & LIMB_BROKEN) //Can't shatter what is already broken.
 		var/affected_bone = surgery.affected_limb.name == "chest" ? "ribs" : "skull"
-		user.affected_message(target,
-			SPAN_WARNING("You hack through [target]'s broken [affected_bone]!"),
-			SPAN_WARNING("[user] hacks through your broken [affected_bone]!"),
-			SPAN_WARNING("[user] hacks through [target]'s broken [affected_bone]!"))
+		if(surgery.affected_limb.name == "chest")
+			user.affected_message(target,
+				SPAN_WARNING("You hack [target]'s sternum out from \his broken [affected_bone]! You set the sternum aside on a sterile cloth."),
+				SPAN_WARNING("[user] hacks your sternum out from your broken [affected_bone]! The sternum is set aside on a sterile cloth."),
+				SPAN_WARNING("[user] hacks [target]'s sternum out from \his broken [affected_bone]! The sternum is set aside on a sterile cloth."))
+			surgery.affected_limb.surgery_status |= INCISION_BONE_SAWED
+		if(surgery.affected_limb.name == "head")
+			user.affected_message(target,
+				SPAN_WARNING("You hack a skull flap out from [target]'s broken [affected_bone]!"),
+				SPAN_WARNING("[user] hacks a skull flap out from your broken [affected_bone]!"),
+				SPAN_WARNING("[user] hacks a skull flap out from [target]'s broken [affected_bone]!"))
+			surgery.affected_limb.surgery_status |= INCISION_BONE_SAWED
 		if(target.stat == CONSCIOUS)
 			if (target.pain.reduction_pain >= surgery.pain_reduction_required) //if patient is under the proper anesthesia
 				target.emote("pain") //BRO!?
@@ -534,6 +546,8 @@
 	if(tool.hitsound)
 		playsound(get_turf(target), tool.hitsound, 25, TRUE)
 	target.apply_damage(20, BRUTE, target_zone)
+	surgery.affected_limb.surgery_status |= INCISION_BONE_SAWED
+	target.update_surgery_overlays()
 	log_interact(user, target, "[key_name(user)] violently cut through [key_name(target)]'s [surgery.affected_limb.encased], beginning [surgery].")
 	return TRUE
 
@@ -605,7 +619,6 @@
 	surgery.affected_limb.surgery_status &= ~INCISION_BONE_CLOSED
 	surgery.affected_limb.surgery_status |= INCISION_BONE_OPENED
 	target.update_surgery_overlays()
-	target.update_surgery_overlays()
 	target.incision_depths[target_zone] = SURGERY_DEPTH_DEEP
 	complete(target, surgery) //This finishes the surgery.
 	log_interact(user, target, "[key_name(user)] opened [key_name(target)]'s [surgery.affected_limb.encased], ending [surgery].")
@@ -622,8 +635,15 @@
 			surgery.affected_limb.surgery_status |= INCISION_BONE_OPENED
 			target.update_surgery_overlays()
 			target.incision_depths[target_zone] = SURGERY_DEPTH_DEEP
+
+			if(target.stat == CONSCIOUS)
+				if (target.pain.reduction_pain >= surgery.pain_reduction_required) //if patient is under the proper anesthesia
+				target.emote("pain") //Shit doc, watch it!
+			else
+				target.emote("scream") //MAN WHAT THE HELL!?
 			complete(target, surgery) //This finishes the surgery.
 			log_interact(user, target, "[key_name(user)] forced [key_name(target)]'s ribs open with [surgery.affected_limb.encased] [tool].")
+
 			return TRUE
 		//We're not prying skulls open any more. We're moving flaps.
 		user.affected_message(target,
@@ -638,11 +658,11 @@
 			SPAN_WARNING("[user]'s hand slips, cracking [target]'s [surgery.affected_limb.encased]!"))
 		log_interact(user, target, "[key_name(user)] failed to open [key_name(target)]'s [surgery.affected_limb.encased].")
 
-		if(target.stat == CONSCIOUS)
-			if (target.pain.reduction_pain >= surgery.pain_reduction_required) //if patient is under the proper anesthesia
-				target.emote("pain") //Shit doc, watch it!
-			else
-				target.emote("scream") //MAN WHAT THE HELL!?
+	if(target.stat == CONSCIOUS)
+		if (target.pain.reduction_pain >= surgery.pain_reduction_required) //if patient is under the proper anesthesia
+			target.emote("pain")
+		else
+			target.emote("scream")
 		surgery.affected_limb.fracture(100)
 
 	target.apply_damage(15, BRUTE, target_zone)
@@ -733,6 +753,7 @@
 	for(var/datum/internal_organ/int_organ as anything in surgery.affected_limb.internal_organs)
 		if(int_organ && int_organ.damage > 0)
 			int_organ.take_damage(dam_amt,0)
+		target.update_damage_overlays()
 
 	log_interact(user, target, "[key_name(user)] failed to move [key_name(target)]'s [internals_type] away from the [surgery.affected_limb.cavity].")
 
@@ -949,24 +970,44 @@
 			return FALSE
 
 /datum/surgery_step/mend_encased/preop(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
-	if(tool_type == /obj/item/tool/surgery/bonegel)
-		user.affected_message(target,
-			SPAN_NOTICE("You start applying [tool] to [target]'s [surgery.affected_limb.encased]."),
-			SPAN_NOTICE("[user] starts to apply [tool] to your [surgery.affected_limb.encased]."),
-			SPAN_NOTICE("[user] starts to apply [tool] to [target]'s [surgery.affected_limb.encased]."))
+	var/h_his = "their" //[tool] doesn't have a gender.
+	switch(target.gender)
+		if(MALE)
+			h_his = "his"
+		if(FEMALE)
+			h_his = "her"
+		if(PLURAL)
+			h_his = "their"
 
+	if(tool_type == /obj/item/tool/surgery/bonegel)
+		if(surgery.affected_limb.name == "chest")
+			user.affected_message(target,
+				SPAN_NOTICE("You pick [target]'s sternum back up and start applying [tool] to it and [h_his] ribs."),
+				SPAN_NOTICE("[user] picks your sternum back up and starts applying [tool] to it and your ribs."),
+				SPAN_NOTICE("[user] picks [target]'s sternum back up and starts applying [tool] to it and [h_his] ribs."))
+		if(surgery.affected_limb.name == "head")
+			user.affected_message(target,
+				SPAN_NOTICE("You pick [target]'s skull flap back up and start applying [tool] to it and [h_his] skull."),
+				SPAN_NOTICE("[user] picks your skull flap back up and start applying [tool] to it and your skull."),
+				SPAN_NOTICE("[user] picks [target]'s skull flap back up and start applying [tool] to it and [h_his] skull."))
 		target.custom_pain("Something stings and feels cold and gooey in your [surgery.affected_limb.display_name]!", 1)
 	else
-		user.affected_message(target,
-			SPAN_NOTICE("You begin screwing a reinforcing plate to [target]'s [surgery.affected_limb.encased] with [tool]."),
-			SPAN_NOTICE("[user] begins to screw a reinforcing plate to your [surgery.affected_limb.encased] with [tool]."),
-			SPAN_NOTICE("[user] begins to screw a reinforcing plate to [target]'s [surgery.affected_limb.encased] with [tool]."))
+		if(surgery.affected_limb.name == "chest")
+			user.affected_message(target,
+				SPAN_NOTICE("You pick [target]'s sternum back up and begin screwing a reinforcing plate between it and \his ribs with [tool]."),
+				SPAN_NOTICE("[user] picks your sternum back up and begins to screw reinforcing plates between it and your ribs with [tool]."),
+				SPAN_NOTICE("[user] picks [target]'s' sternum back up and begins to screw reinforcing plates between it and \his ribs with [tool]."))
+		if(surgery.affected_limb.name == "skull")
+			user.affected_message(target,
+				SPAN_NOTICE("You pick [target]'s skull flap back up and begin screwing a reinforcing plate to it and \his skull with [tool]."),
+				SPAN_NOTICE("[user] picks your skull flap back up and begins to screw reinforcing plates to and your skull with [tool]."),
+				SPAN_NOTICE("[user] picks [target]'s skull flap back up and begins to screw reinforcing plates between it and \his skull with [tool]."))
 
 		target.custom_pain("You can feel something grinding in your [surgery.affected_limb.encased]!", 1)
 
 	log_interact(user, target, "[key_name(user)] began mending [key_name(target)]'s [surgery.affected_limb.encased].")
 
-/datum/surgery_step/mend_encased/success(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
+/datum/surgery_step/mend_encased/success(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
 	if(tool_type == /obj/item/tool/surgery/bonegel)
 		user.affected_message(target,
 			SPAN_NOTICE("You mend [target]'s [surgery.affected_limb.encased]."),
@@ -980,7 +1021,9 @@
 			SPAN_NOTICE("[user] haphazardly repairs [target]'s [surgery.affected_limb.encased] like some kind of [improvised_desc]."))
 
 	if(surgery.affected_limb.status & LIMB_BROKEN)
-		to_chat(user, SPAN_NOTICE("You've repaired the damage done from prying it open, but it's still fractured."))
+		to_chat(user, SPAN_NOTICE("You've repaired the damage done from sawing it open, but it's still fractured."))
+	surgery.affected_limb.surgery_status &= ~INCISION_BONE_SAWED
+	target.update_surgery_overlays()
 	log_interact(user, target, "[key_name(user)] mended [key_name(target)]'s [surgery.affected_limb.encased], ending [surgery].")
 
 /datum/surgery_step/mend_encased/failure(mob/user, mob/living/carbon/human/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)

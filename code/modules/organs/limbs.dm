@@ -1483,7 +1483,13 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 			surgery_bone_overlay.icon_state = "bone_[icon_name]"
 
 		if(status & LIMB_BROKEN)
-			surgery_bone_overlay.icon_state += "_broken"
+			if(name == "head" || name == "chest")
+				if(surgery_status & INCISION_BONE_SAWED)
+					surgery_bone_overlay.icon_state += "_broken_sawed"
+				else
+					surgery_bone_overlay.icon_state += "_broken"
+			else
+				surgery_bone_overlay.icon_state += "_broken"
 
 		. += surgery_bone_overlay
 ////////////////////

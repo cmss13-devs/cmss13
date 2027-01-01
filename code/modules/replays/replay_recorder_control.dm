@@ -68,7 +68,7 @@ GLOBAL_VAR(replay_path)
 	set category = "Debug"
 	set name = "Replay Recording - Start"
 
-	if(!check_rights(R_DEBUG))
+	if(!check_rights(R_HOST))
 		return
 	var/error = replay_start()
 	to_chat(src, error ? SPAN_WARNING("Replay recording did not start: [error]") : SPAN_NOTICE("Recording [GLOB.replay_path]."))
@@ -78,7 +78,7 @@ GLOBAL_VAR(replay_path)
 	set category = "Debug"
 	set name = "Replay Recording - Stop"
 
-	if(!check_rights(R_DEBUG))
+	if(!check_rights(R_HOST))
 		return
 	var/error = replay_stop()
 	to_chat(src, error ? SPAN_WARNING("Replay recording did not stop cleanly: [error]") : SPAN_NOTICE("Finished [GLOB.replay_path]."))

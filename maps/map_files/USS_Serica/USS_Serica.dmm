@@ -125,7 +125,12 @@
 /area/shuttle/serica/hallways/deck1)
 "av" = (
 /obj/structure/surface/table/almayer,
-/obj/item/storage/toolbox/mechanical,
+/obj/item/storage/toolbox/mechanical{
+	pixel_y = -6
+	},
+/obj/structure/machinery/recharger{
+	pixel_y = 8
+	},
 /turf/open/floor/almayer/orange/south,
 /area/shuttle/serica/hallways/deck1)
 "aw" = (
@@ -1059,7 +1064,12 @@
 /area/shuttle/serica/hallways/deck1)
 "cQ" = (
 /obj/structure/surface/table/almayer,
-/obj/item/storage/toolbox/mechanical,
+/obj/item/storage/toolbox/mechanical{
+	pixel_y = -6
+	},
+/obj/structure/machinery/recharger{
+	pixel_y = 8
+	},
 /turf/open/floor/almayer/plating_striped/west,
 /area/shuttle/serica/hallways/deck1)
 "cR" = (
@@ -3900,6 +3910,13 @@
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 9
 	},
+/obj/structure/surface/table/almayer,
+/obj/structure/machinery/recharger{
+	pixel_x = -8
+	},
+/obj/structure/machinery/recharger{
+	pixel_x = 8
+	},
 /turf/open/floor/plating/plating_catwalk,
 /area/shuttle/serica/squads/lower)
 "jP" = (
@@ -5662,12 +5679,6 @@
 	},
 /turf/open/floor/almayer/green/east,
 /area/shuttle/serica/hallways/deck2)
-"nW" = (
-/obj/structure/window/framed/almayer,
-/obj/structure/window/framed/almayer/white,
-/obj/structure/machinery/door/firedoor/border_only/almayer,
-/turf/open/floor/plating,
-/area/shuttle/serica/medical/medical_lobby)
 "nX" = (
 /obj/item/storage/box/syringes{
 	pixel_x = -7;
@@ -6331,49 +6342,43 @@
 /area/shuttle/serica/medical/medical_lobby)
 "pj" = (
 /obj/structure/surface/table/almayer,
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
-/obj/item/device/defibrillator{
-	pixel_x = -1;
-	pixel_y = 5
-	},
 /obj/structure/machinery/recharger{
 	pixel_x = -8;
-	pixel_y = 5
+	pixel_y = 8
+	},
+/obj/structure/machinery/recharger{
+	pixel_x = 8;
+	pixel_y = 8
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
+	},
+/obj/item/device/defibrillator{
+	pixel_y = -5
 	},
 /turf/open/floor/almayer/dark_sterile,
 /area/shuttle/serica/medical/medical_lobby)
@@ -6556,6 +6561,7 @@
 /turf/open/floor/almayer/sterile_green_side,
 /area/shuttle/serica/medical/medical_lobby)
 "pG" = (
+/obj/structure/machinery/iv_drip,
 /obj/structure/machinery/door_control{
 	dir = 1;
 	id = "tc01";
@@ -6584,19 +6590,19 @@
 /obj/effect/decal/medical_decals{
 	icon_state = "triagedecalbottomleft"
 	},
-/obj/structure/machinery/iv_drip,
 /obj/structure/machinery/light/blue,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
 /turf/open/floor/almayer/sterile_green_side,
 /area/shuttle/serica/medical/medical_lobby)
 "pJ" = (
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/reagent_dispensers/tank/fuel/custom,
 /turf/open/floor/almayer/sterile_green_corner/east,
 /area/shuttle/serica/medical/medical_lobby)
 "pK" = (
@@ -6645,6 +6651,7 @@
 /turf/open/floor/almayer/sterile_green_side/north,
 /area/shuttle/serica/medical/medical_lobby)
 "pS" = (
+/obj/structure/machinery/iv_drip,
 /obj/structure/machinery/door_control{
 	dir = 1;
 	id = "tc01";
@@ -6670,21 +6677,21 @@
 /obj/effect/decal/medical_decals{
 	icon_state = "triagedecaltopleft"
 	},
-/obj/structure/machinery/iv_drip,
 /obj/structure/machinery/light/blue{
 	dir = 1
 	},
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
 /turf/open/floor/almayer/sterile_green_side/north,
 /area/shuttle/serica/medical/medical_lobby)
 "pV" = (
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
-/obj/structure/bed/roller/hospital_empty/bigrollerempty3,
+/obj/structure/reagent_dispensers/tank/fuel/custom,
 /obj/structure/machinery/door_control{
 	dir = 1;
 	id = "ext4";
@@ -7970,6 +7977,10 @@
 /obj/effect/decal/hybrisa/dirt,
 /turf/open/floor/prison/rampbottom,
 /area/shuttle/serica/shipboard/weapon_room)
+"tk" = (
+/obj/structure/machinery/gel_refiller,
+/turf/open/floor/almayer/dark_sterile,
+/area/shuttle/serica/medical/medical_lobby)
 "tl" = (
 /obj/docking_port/stationary/lifeboat_dock/serica,
 /turf/open/space,
@@ -8120,6 +8131,28 @@
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/almayer/green/west,
 /area/shuttle/serica/hallways/deck2)
+"tJ" = (
+/obj/structure/machinery/line_nexter{
+	id = "line1";
+	pixel_x = -2
+	},
+/turf/open/floor/almayer/cargo,
+/area/shuttle/serica/hallways/deck2)
+"tK" = (
+/obj/structure/machinery/line_nexter{
+	dir = 4;
+	id = "line2";
+	pixel_x = 2
+	},
+/turf/open/floor/almayer/cargo,
+/area/shuttle/serica/hallways/deck2)
+"tL" = (
+/obj/structure/machinery/cm_vending/sorted/attachments{
+	vend_dir = 2;
+	vend_dir_whitelist = list(9,5)
+	},
+/turf/open/floor/almayer/plate,
+/area/shuttle/serica/squads/req)
 "tN" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "SW-out";
@@ -9202,10 +9235,6 @@
 "wz" = (
 /turf/open/floor/almayer/cargo,
 /area/shuttle/serica/hallways/deck2)
-"wA" = (
-/obj/structure/barricade/handrail/no_vault,
-/turf/open/floor/almayer/cargo,
-/area/shuttle/serica/hallways/deck2)
 "wB" = (
 /obj/structure/sign/ROsign{
 	layer = 3
@@ -9426,20 +9455,31 @@
 /turf/open/floor/almayer/green/southwest,
 /area/shuttle/serica/squads/req)
 "wZ" = (
+/obj/structure/surface/table/almayer,
+/obj/structure/machinery/line_nexter_control{
+	id = "line1";
+	pixel_x = -4;
+	pixel_y = 10;
+	req_one_access_txt = "1;21"
+	},
 /obj/structure/machinery/door_control{
 	id = "ROlobby1";
 	name = "RO Line 1 Shutters";
 	pixel_x = 5;
-	pixel_y = -2;
+	pixel_y = 10;
 	req_one_access_txt = "1;21"
 	},
-/obj/structure/machinery/line_nexter_control{
-	id = "line1";
-	pixel_x = -4;
-	pixel_y = -2;
-	req_one_access_txt = "1;21"
+/obj/item/clipboard{
+	pixel_x = 7;
+	pixel_y = -4
 	},
-/obj/structure/surface/table/almayer,
+/obj/item/paper_bin/uscm{
+	pixel_x = -7
+	},
+/obj/item/tool/pen{
+	pixel_y = -5;
+	pixel_x = -5
+	},
 /turf/open/floor/almayer/green/south,
 /area/shuttle/serica/squads/req)
 "xa" = (
@@ -9447,7 +9487,10 @@
 /turf/open/floor/almayer/cargo,
 /area/shuttle/serica/squads/req)
 "xb" = (
-/obj/structure/machinery/cm_vending/sorted/cargo_guns/cargo,
+/obj/structure/machinery/cm_vending/sorted/cargo_guns/cargo{
+	vend_dir = 2;
+	vend_dir_whitelist = list(8,4)
+	},
 /turf/open/floor/almayer/plate,
 /area/shuttle/serica/squads/req)
 "xc" = (
@@ -9628,19 +9671,6 @@
 /turf/closed/wall/almayer/reinforced,
 /area/shuttle/serica/squads/req)
 "xr" = (
-/obj/structure/surface/table/almayer,
-/obj/item/clipboard{
-	pixel_x = 7;
-	pixel_y = 3
-	},
-/obj/item/paper_bin/uscm{
-	pixel_y = 7;
-	pixel_x = -7
-	},
-/obj/item/tool/pen{
-	pixel_y = 2;
-	pixel_x = -5
-	},
 /obj/structure/machinery/light/blue{
 	dir = 8
 	},
@@ -9650,7 +9680,10 @@
 /turf/open/floor/almayer/plate,
 /area/shuttle/serica/squads/req)
 "xt" = (
-/obj/structure/machinery/cm_vending/sorted/cargo_ammo/cargo,
+/obj/structure/machinery/cm_vending/sorted/cargo_ammo/cargo{
+	vend_dir = 2;
+	vend_dir_whitelist = list(10,6)
+	},
 /turf/open/floor/almayer/plate,
 /area/shuttle/serica/squads/req)
 "xu" = (
@@ -13183,8 +13216,12 @@
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 4
 	},
-/obj/structure/machinery/cm_vending/sorted/attachments{
-	vend_x_offset = -1
+/obj/structure/surface/table/almayer,
+/obj/structure/machinery/recharger{
+	pixel_x = -8
+	},
+/obj/structure/machinery/recharger{
+	pixel_x = 8
 	},
 /turf/open/floor/almayer,
 /area/shuttle/serica/squads/req)
@@ -18661,14 +18698,6 @@
 	},
 /turf/open/floor/almayer/tcomms,
 /area/shuttle/serica/command/telecomms)
-"Tw" = (
-/obj/structure/reagent_dispensers/tank/fuel/custom,
-/turf/open/floor/almayer/sterile_green,
-/area/shuttle/serica/medical/medical_lobby)
-"Tx" = (
-/obj/structure/machinery/gel_refiller,
-/turf/open/floor/almayer/sterile_green_corner/north,
-/area/shuttle/serica/medical/medical_lobby)
 "Ty" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 4
@@ -25978,7 +26007,7 @@ xH
 xs
 wZ
 wM
-wA
+wz
 vM
 wa
 vO
@@ -26047,7 +26076,7 @@ xI
 xs
 xa
 wN
-wz
+tJ
 wm
 wb
 vP
@@ -26115,7 +26144,7 @@ xY
 Ga
 xt
 xb
-wR
+tL
 wB
 vM
 vQ
@@ -26185,7 +26214,7 @@ xJ
 xs
 xa
 wP
-wz
+tK
 wm
 wc
 vz
@@ -26254,7 +26283,7 @@ xJ
 xs
 xc
 wQ
-wA
+wz
 vM
 wc
 vz
@@ -26591,7 +26620,7 @@ zc
 zc
 yU
 yM
-dq
+xs
 yw
 yo
 yb
@@ -26660,7 +26689,7 @@ zf
 zd
 yV
 yL
-xs
+dq
 xs
 xs
 xs
@@ -27105,13 +27134,13 @@ mN
 rh
 qM
 mN
-nW
-nW
-nW
+nm
+nm
+nm
 mN
-nW
-nW
-nW
+nm
+nm
+nm
 nm
 mN
 mh
@@ -27249,7 +27278,7 @@ pB
 pi
 oN
 nY
-nY
+tk
 no
 mP
 mj
@@ -27450,15 +27479,15 @@ mR
 qP
 qP
 mR
-Tw
+mR
 lr
 pE
-Tw
+mR
 mR
 oa
 oa
 mR
-Tx
+mR
 Ty
 lO
 jq

@@ -112,7 +112,7 @@
 	if(mob_owner)
 		owner = mob_owner
 
-	if(owner && isyautja(owner)) //Who made these predator sprites? The heads are attached to the shoulders and the torso has no back or butt from the side. No surgery overlays for preds until someone fixes this--and it won't be me. - Puckaboo2
+	if(owner && (isyautja(owner) || ismonkey(owner)))//Who made these predator sprites? The heads are attached to the shoulders and the torso has no back or butt from the side. No surgery overlays for preds until someone fixes this--and it won't be me. - Puckaboo2
 		surgery_flesh_overlay = null
 		surgery_bone_overlay = null
 		surgery_ib_overlay = null
@@ -1590,7 +1590,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 
 			. += surgery_ib_overlay
 
-	if(isyautja(owner)) //no overlays 4 u until body parts don't look like jigsaw puzzle pieces.
+	if(isyautja(owner) || ismonkey(owner)) //no overlays 4 u until body parts don't look like jigsaw puzzle pieces.
 		surgery_flesh_overlay = null
 		surgery_bone_overlay = null
 		surgery_ib_overlay = null

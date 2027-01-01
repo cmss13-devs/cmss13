@@ -72,7 +72,7 @@
 ///The operation is on a limb that is internally bleeding. Can be any step until IB is fixed.
 #define INCISION_INT_BLEEDING (1<<8)
 
-///The widened incision's skull or ribcage can be opened on this step
+///The widened incision's skull or ribcage has been sawed through and you can't close the incision without fixing it
 #define INCISION_BONE_SAWED (1<<9)
 
 ///////////////////WOUND DEFINES///////////////////

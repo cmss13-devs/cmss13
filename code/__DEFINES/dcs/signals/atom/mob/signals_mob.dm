@@ -77,7 +77,7 @@
 #define COMSIG_MOB_MG_EXIT "mob_mg_exit"
 
 /// From /atom/movable/screen/minimap/clicked on the clicking mob (minimap, mods, pixel_x, pixel_y).
-#define COMSIG_MINIMAP_SCREEN_CLICKED "minimap_screen_clicked"
+#define COMSIG_MOB_MINIMAP_SCREEN_CLICKED "mob_minimap_screen_clicked"
 
 #define COMSIG_MOB_PRE_CLICK "mob_pre_click"
 	#define COMPONENT_INTERRUPT_CLICK (1<<0)

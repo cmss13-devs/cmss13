@@ -1308,8 +1308,7 @@ SUBSYSTEM_DEF(minimaps)
 
 /atom/movable/screen/minimap/clicked(mob/user, list/mods)
 	// Maps are shared. Only notify the player who clicked, including on a popout.
-	if(mods[CTRL_CLICK])
-		SEND_SIGNAL(user, COMSIG_MINIMAP_SCREEN_CLICKED, src, mods, text2num(mods[ICON_X]), text2num(mods[ICON_Y]))
+	SEND_SIGNAL(user, COMSIG_MOB_MINIMAP_SCREEN_CLICKED, src, mods, text2num(mods[ICON_X]), text2num(mods[ICON_Y]))
 	return TRUE
 
 /// Only interactive hive markers need a target. Tunnel targets survive publication.
@@ -1386,7 +1385,8 @@ SUBSYSTEM_DEF(minimaps)
 	if(istype(origin))
 		var/obj/structure/tunnel/destination = hive_target_at_pixel(viewer, click_x, click_y, tunnels = TRUE)
 		if(destination)
-			origin.travel_to(viewer, destination)
+			// Tunnel travel waits on do_after, so keep it out of the click signal handler.
+			INVOKE_ASYNC(origin, TYPE_PROC_REF(/obj/structure/tunnel, travel_to), viewer, destination)
 			return
 
 	if(!live || !viewer.check_state(TRUE) || should_block_game_interaction(viewer))
@@ -1397,17 +1397,16 @@ SUBSYSTEM_DEF(minimaps)
 			viewer.overwatch(viewer.hive.living_xeno_queen, watch_eye = selection)
 		else
 			viewer.overwatch(selection)
-		if(!viewer.observed_xeno)
-			return
-	else
-		if(viewer != viewer.hive.living_xeno_queen)
-			return
-		var/mob/hologram/queen/eye = viewer.hive.get_queen_eye()
-		if(!eye)
-			return
-		if(!eye.jump_to_weeds(viewer, turf_at_pixel(click_x, click_y)))
-			to_chat(viewer, SPAN_XENOWARNING("We can only move our Eye to our hive's weeds on this map."))
-			return
+		return
+
+	if(viewer != viewer.hive.living_xeno_queen)
+		return
+	var/mob/hologram/queen/eye = viewer.hive.get_queen_eye()
+	if(!eye)
+		return
+	if(!eye.jump_to_weeds(viewer, turf_at_pixel(click_x, click_y)))
+		to_chat(viewer, SPAN_XENOWARNING("We can only move our Eye to our hive's weeds on this map."))
+		return
 
 	if(assigned_map)
 		return
@@ -1797,7 +1796,7 @@ SUBSYSTEM_DEF(minimaps)
 	. = ..()
 	if(isxeno(owner))
 		var/mob/living/carbon/xenomorph/xeno_owner = owner
-		RegisterSignal(xeno_owner, COMSIG_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
+		RegisterSignal(xeno_owner, COMSIG_MOB_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
 		RegisterSignal(xeno_owner, COMSIG_XENO_SET_HIVE, PROC_REF(on_hive_change))
 		if(xeno_owner.hive)
 			RegisterSignal(xeno_owner.hive, COMSIG_HIVE_NEW_QUEEN, PROC_REF(on_new_queen))
@@ -1808,7 +1807,7 @@ SUBSYSTEM_DEF(minimaps)
 	. = ..()
 	if(isxeno(target))
 		var/mob/living/carbon/xenomorph/xeno_owner = target
-		UnregisterSignal(xeno_owner, list(COMSIG_XENO_SET_HIVE, COMSIG_MINIMAP_SCREEN_CLICKED))
+		UnregisterSignal(xeno_owner, list(COMSIG_XENO_SET_HIVE, COMSIG_MOB_MINIMAP_SCREEN_CLICKED))
 		if(xeno_owner.hive)
 			UnregisterSignal(xeno_owner.hive, COMSIG_HIVE_NEW_QUEEN)
 			if(xeno_owner.hive.living_xeno_queen)
@@ -1816,8 +1815,8 @@ SUBSYSTEM_DEF(minimaps)
 
 /datum/action/minimap/xeno/proc/on_map_click(mob/living/carbon/xenomorph/viewer, atom/movable/screen/minimap/clicked_map, list/mods, click_x, click_y)
 	SIGNAL_HANDLER
-	if(mods[LEFT_CLICK] && !mods[SHIFT_CLICK] && !mods[ALT_CLICK])
-		INVOKE_ASYNC(clicked_map, TYPE_PROC_REF(/atom/movable/screen/minimap, xeno_ctrl_click), viewer, click_x, click_y)
+	if(mods[CTRL_CLICK] && mods[LEFT_CLICK] && !mods[SHIFT_CLICK] && !mods[ALT_CLICK])
+		clicked_map.xeno_ctrl_click(viewer, click_x, click_y)
 
 /// SIGNAL_HANDLER for COMSIG_XENO_SET_HIVE to update all signals and trigger a reset
 /datum/action/minimap/xeno/proc/on_hive_change(mob/living/carbon/xenomorph/target, datum/hive_status/old_hive, datum/hive_status/new_hive)
@@ -1934,15 +1933,15 @@ SUBSYSTEM_DEF(minimaps)
 
 /datum/action/minimap/observer/give_to(mob/target)
 	. = ..()
-	RegisterSignal(target, COMSIG_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
+	RegisterSignal(target, COMSIG_MOB_MINIMAP_SCREEN_CLICKED, PROC_REF(on_map_click))
 
 /datum/action/minimap/observer/remove_from(mob/target)
-	UnregisterSignal(target, COMSIG_MINIMAP_SCREEN_CLICKED)
+	UnregisterSignal(target, COMSIG_MOB_MINIMAP_SCREEN_CLICKED)
 	return ..()
 
 /datum/action/minimap/observer/proc/on_map_click(mob/dead/observer/viewer, atom/movable/screen/minimap/clicked_map, list/mods, click_x, click_y)
 	SIGNAL_HANDLER
-	if(!minimap_displayed || clicked_map != map)
+	if(!mods[CTRL_CLICK] || !minimap_displayed || clicked_map != map)
 		return
 	var/mob/target = map.orbit_target_at_pixel(click_x, click_y)
 	var/turf/destination = map.turf_at_pixel(click_x, click_y)
@@ -2717,7 +2716,7 @@ SUBSYSTEM_DEF(minimaps)
 /atom/movable/screen/minimap_tool/queen_draw
 	name = "Edit tactical map"
 	desc = "Open the drawing tools to mark and publish the minimap."
-	icon_state = "draw"
+	icon_state = "erase"
 	screen_loc = "15,8"
 
 /atom/movable/screen/minimap_tool/queen_draw/clicked(mob/user, list/mods)

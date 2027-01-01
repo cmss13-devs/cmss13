@@ -7804,6 +7804,12 @@
 	},
 /turf/open/floor/almayer/greencorner/north,
 /area/shuttle/serica/hallways/deck2)
+"sK" = (
+/obj/structure/filingcabinet/research{
+	explo_proof = 1
+	},
+/turf/open/floor/almayer/sterile_green_side/west,
+/area/shuttle/serica/medical/medical_science)
 "sL" = (
 /obj/structure/machinery/landinglight/delayone{
 	dir = 8
@@ -13105,6 +13111,7 @@
 /turf/open/floor/almayer/sterile_green_side/northwest,
 /area/shuttle/serica/medical/medical_science)
 "FN" = (
+/obj/structure/machinery/photocopier/wyphotocopier,
 /obj/structure/pipes/standard/simple/hidden/supply,
 /turf/open/floor/almayer/sterile_green_side/southeast,
 /area/shuttle/serica/medical/medical_science)
@@ -13115,7 +13122,6 @@
 	maxhealth = 500;
 	starting_maxhealth = 500
 	},
-/obj/structure/machinery/photocopier/wyphotocopier,
 /obj/item/device/radio/intercom{
 	freerange = 1;
 	name = "General Listening Channel";
@@ -31392,7 +31398,7 @@ Ea
 Hv
 Ea
 Ea
-Ea
+sK
 Ea
 FM
 Fy

@@ -392,14 +392,6 @@
 	holder.durationmod += 0.1 * level
 	..()
 
-/datum/chem_property/special/encephalophrasive
-	name = PROPERTY_ENCEPHALOPHRASIVE
-	code = "ESP"
-	description = "Drastically increases the amplitude of Gamma and Beta brain waves, allowing the host to broadcast their mind."
-	rarity = PROPERTY_ADMIN
-	category = PROPERTY_TYPE_STIMULANT
-	value = 8
-
 /datum/chem_property/special/encephalophrasive/on_delete(mob/living/chem_host)
 	..()
 

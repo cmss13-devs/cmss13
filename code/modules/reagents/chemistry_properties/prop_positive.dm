@@ -1221,3 +1221,11 @@
 /datum/chem_property/positive/firepenetrating/update_reagent()
 	holder.fire_penetrating = TRUE
 	..()
+
+/datum/chem_property/positive/encephalophrasive
+	name = PROPERTY_ENCEPHALOPHRASIVE
+	code = "ESP"
+	description = "Drastically increases the amplitude of Gamma and Beta brain waves, allowing the host to broadcast their mind."
+	rarity = PROPERTY_RARE
+	category = PROPERTY_TYPE_STIMULANT
+	value = 8

@@ -337,14 +337,12 @@
 		victim.emote("burstscream")
 	sleep(25) //Sound delay
 	victim.update_burst()
-	victim.update_burst_surgery_overlay()
 	sleep(10) //Sprite delay
 	if(!victim || !victim.loc)
 		return
 	if(loc != victim)
 		victim.chestburst = 0 //if a doc removes the larva during the sleep(10), we must remove the 'bursting' overlay on the human
 		victim.update_burst()
-		victim.update_burst_surgery_overlay()
 		return
 
 	var/burstcount = 0
@@ -406,6 +404,4 @@
 			victim_human.set_undefibbable()
 		victim.chestburst = 2
 		victim.update_burst()
-		victim.update_burst_surgery_overlay()
 		victim.death(cause) // Certain species were still surviving bursting (predators), DEFINITELY kill them this time.
-	victim.regenerate_icons()

@@ -158,32 +158,33 @@
 #define ORDER_FOCUS_MAX_LEVEL   50
 
 //Human Overlays Indexes used in update_icons/////////
-#define BODYPARTS_LAYER 50
-#define DAMAGE_LAYER 49
-#define EYES_LAYER 48	//eyes above damage
+#define BODYPARTS_LAYER 49
+#define DAMAGE_LAYER 48
+#define EYES_LAYER 47	//eyes above damage
 
-#define UNDERWEAR_LAYER 47
-#define UNDERSHIRT_LAYER 46
-#define MUTANTRACE_LAYER 45
+#define UNDERWEAR_LAYER 46
+#define UNDERSHIRT_LAYER 45
+#define MUTANTRACE_LAYER 44
 
 /// For use by Hunter Flay
-#define FLAY_LAYER 44
-#define UNIFORM_LAYER 43
+#define FLAY_LAYER 43
+#define UNIFORM_LAYER 42
 
 /// bs12 specific. this hack is probably gonna come back to haunt me
-#define TAIL_LAYER 42
+#define TAIL_LAYER 41
 
-#define ID_LAYER 41
-#define SHOES_LAYER 40
-#define GLOVES_LAYER 39
+#define ID_LAYER 40
+#define SHOES_LAYER 39
+#define GLOVES_LAYER 38
 
-/// For splint and gauze overlays
-#define SURGERY_BURST_LAYER 38
+/// For surgery overlays
 #define SURGERY_LAYER_4 37
 #define SURGERY_LAYER_3 36
 #define SURGERY_LAYER_2 35
 #define SURGERY_LAYER_1 34
 #define SURGERY_LAYER 33
+
+/// For splint and gauze overlays
 #define MEDICAL_LAYER 32
 
 #define SUIT_LAYER 31
@@ -227,7 +228,7 @@
 /// If you're hit by an acid DoT
 #define EFFECTS_LAYER 1
 
-#define TOTAL_LAYERS 50
+#define TOTAL_LAYERS 49
 #define MAX_HEAD_GARB_LAYERS 6
 #define MAX_SURGERY_LAYERS 6
 //////////////////////////////////

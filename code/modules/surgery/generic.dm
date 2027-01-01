@@ -638,9 +638,9 @@
 
 			if(target.stat == CONSCIOUS)
 				if (target.pain.reduction_pain >= surgery.pain_reduction_required) //if patient is under the proper anesthesia
-				target.emote("pain") //Shit doc, watch it!
-			else
-				target.emote("scream") //MAN WHAT THE HELL!?
+					target.emote("pain") //Shit doc, watch it!
+				else
+					target.emote("scream") //MAN WHAT THE HELL!?
 			complete(target, surgery) //This finishes the surgery.
 			log_interact(user, target, "[key_name(user)] forced [key_name(target)]'s ribs open with [surgery.affected_limb.encased] [tool].")
 

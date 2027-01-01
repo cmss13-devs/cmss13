@@ -13321,10 +13321,6 @@
 	pixel_y = 5
 	},
 /obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/computer/research{
-	dir = 8;
-	pixel_y = 2
-	},
 /turf/open/floor/almayer/sterile_green_side/east,
 /area/shuttle/serica/medical/medical_science)
 "Gu" = (
@@ -18343,18 +18339,10 @@
 /area/shuttle/serica/command/corporateliaison)
 "Sr" = (
 /obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/computer/research{
-	dir = 4;
-	pixel_y = 2
-	},
 /turf/open/floor/almayer/sterile_green_side/west,
 /area/shuttle/serica/medical/medical_science)
 "Ss" = (
 /obj/structure/surface/table/reinforced/prison,
-/obj/structure/machinery/computer/research{
-	dir = 8;
-	pixel_y = 2
-	},
 /turf/open/floor/almayer/sterile_green_side/east,
 /area/shuttle/serica/medical/medical_science)
 "St" = (

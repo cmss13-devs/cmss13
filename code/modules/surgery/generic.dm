@@ -488,7 +488,7 @@
 	else
 		user.affected_message(target,
 			SPAN_NOTICE("You begin to cut out [target]'s sternum with [tool]."),
-			SPAN_NOTICE("[user] begins to cut [target]s sternum with [tool]."),
+			SPAN_NOTICE("[user] begins to cut [target]'s sternum with [tool]."),
 			SPAN_NOTICE("[user] begins to cut out [target]'s sternum with [tool]."))
 
 	target.custom_pain("You can feel every vibration and cut in your [surgery.affected_limb.display_name]! It feels terrible!", 1)
@@ -501,7 +501,7 @@
 			SPAN_NOTICE("You finish cutting out [target]'s sternum. You set it aside on a sterile cloth."),
 			SPAN_NOTICE("[user] finishes cutting out your sternum. It is set aside on a sterile cloth."),
 			SPAN_NOTICE("[user] finishes cutting out [target]'s sternum. It is set aside on a sterile cloth."))
-	if(surgery.affected_limb.name == "head")
+	else if(surgery.affected_limb.name == "head")
 		user.affected_message(target,
 			SPAN_NOTICE("You finish cutting out [target]'s sternum. You set it aside on a sterile cloth."),
 			SPAN_NOTICE("[user] finishes cutting out your sternum. It is set aside on a sterile cloth."),
@@ -518,7 +518,7 @@
 				SPAN_WARNING("[user] hacks your sternum out from your broken [affected_bone]! The sternum is set aside on a sterile cloth."),
 				SPAN_WARNING("[user] hacks [target]'s sternum out from \his broken [affected_bone]! The sternum is set aside on a sterile cloth."))
 			surgery.affected_limb.surgery_status |= INCISION_BONE_SAWED
-		if(surgery.affected_limb.name == "head")
+		else if(surgery.affected_limb.name == "head")
 			user.affected_message(target,
 				SPAN_WARNING("You hack a skull flap out from [target]'s broken [affected_bone]!"),
 				SPAN_WARNING("[user] hacks a skull flap out from your broken [affected_bone]!"),
@@ -970,14 +970,7 @@
 			return FALSE
 
 /datum/surgery_step/mend_encased/preop(mob/user, mob/living/carbon/target, target_zone, obj/item/tool, tool_type, datum/surgery/surgery)
-	var/h_his = "their" //[tool] doesn't have a gender.
-	switch(target.gender)
-		if(MALE)
-			h_his = "his"
-		if(FEMALE)
-			h_his = "her"
-		if(PLURAL)
-			h_his = "their"
+	var/h_his = target.p_their()
 
 	if(tool_type == /obj/item/tool/surgery/bonegel)
 		if(surgery.affected_limb.name == "chest")

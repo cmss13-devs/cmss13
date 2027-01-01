@@ -1498,7 +1498,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 
 ///SET UP ORGANS
 		//Adds intestines and stomach overlay manually. Stomach will eventually be an organ as well.
-		if((name == "groin" || name == "chest"))
+		if(name == "groin" || name == "chest")
 			if(!issynth(owner))
 				if(name == "groin")
 					if(surgery_status & INCISION_PELVIS_HIDDEN)
@@ -1542,7 +1542,7 @@ treat_grafted var tells it to apply to grafted but unsalved wounds, for burn kit
 						if(name == "chest")
 							surgery_organ_overlay.layer = -SURGERY_LAYER_3
 							surgery_organ_damage_overlay.layer = -SURGERY_LAYER_3
-						if(name == "groin")
+						else if(name == "groin")
 							if(surgery_status & INCISION_PELVIS_HIDDEN)
 								surgery_organ_overlay.layer = -SURGERY_LAYER_2
 								surgery_organ_damage_overlay.layer = -SURGERY_LAYER_2

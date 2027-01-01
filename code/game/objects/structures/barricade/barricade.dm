@@ -50,7 +50,7 @@
 /obj/structure/barricade/Initialize(mapload, mob/user)
 	. = ..()
 	if(user)
-		set_faction_appearance(user.faction)
+		faction_prefix = barricade_faction_prefix(user.faction)
 		user.count_niche_stat(STATISTICS_NICHE_CADES)
 	if(health != maxhealth) //Update cades mapped with a custom health
 		update_health(0, TRUE)
@@ -104,15 +104,18 @@
 		if(BARRICADE_DMG_HEAVY)
 			. += SPAN_WARNING("It's crumbling apart, just a few more blows will tear it apart.")
 
-/obj/structure/barricade/proc/set_faction_appearance(faction)
+/proc/barricade_faction_prefix(faction)
 	if(faction)
-		faction_prefix = replacetext(lowertext(faction), " ", "_")
+		return replacetext(lowertext(faction), " ", "_")
 
 /obj/structure/barricade/proc/barricade_base_state()
 	return closed ? "[barricade_type]_closed" : barricade_type
 
-/// Prefix any existing state (e.g. upp_metal_0). Missing states and overlays fall back independently.
 /obj/structure/barricade/proc/faction_icon_state(base_state, icon_file = icon)
+	return barricade_icon_state(icon_file, base_state, faction_prefix)
+
+/// Deployed and carried barricades share the same prefix. Missing states fall back independently.
+/proc/barricade_icon_state(icon_file, base_state, faction_prefix)
 	if(!faction_prefix)
 		return base_state
 	var/faction_state = "[faction_prefix]_[base_state]"

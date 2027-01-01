@@ -629,12 +629,12 @@
 			complete(target, surgery) //This finishes the surgery.
 			log_interact(user, target, "[key_name(user)] forced [key_name(target)]'s ribs open with [surgery.affected_limb.encased] [tool].")
 			return TRUE
-		else //We're not prying skulls open any more. We're moving flaps.
-			user.affected_message(target,
-				SPAN_WARNING("Your hand slips, damaging [target]'s [surgery.affected_limb.encased] even more!"),
-				SPAN_WARNING("[user]'s hand slips, damaging your [surgery.affected_limb.encased] even more!"),
-				SPAN_WARNING("[user]'s hand slips, damaging [target]'s [surgery.affected_limb.encased] even more!"))
-			log_interact(user, target, "[key_name(user)] failed to open [key_name(target)]'s [surgery.affected_limb.encased].")
+		//We're not prying skulls open any more. We're moving flaps.
+		user.affected_message(target,
+			SPAN_WARNING("Your hand slips, damaging [target]'s [surgery.affected_limb.encased] even more!"),
+			SPAN_WARNING("[user]'s hand slips, damaging your [surgery.affected_limb.encased] even more!"),
+			SPAN_WARNING("[user]'s hand slips, damaging [target]'s [surgery.affected_limb.encased] even more!"))
+		log_interact(user, target, "[key_name(user)] failed to open [key_name(target)]'s [surgery.affected_limb.encased].")
 	else
 		user.affected_message(target,
 			SPAN_WARNING("Your hand slips, cracking [target]'s [surgery.affected_limb.encased]!"),

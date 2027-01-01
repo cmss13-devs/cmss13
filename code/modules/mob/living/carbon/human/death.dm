@@ -73,7 +73,6 @@
 	//Handle species-specific deaths.
 	if(species)
 		species.handle_death(src, gibbed)
-	update_hair()
 	update_body() //if species handle_death or other procs change body in some way after death, this is what will update the body.
 
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_MARINE_DEATH, src, gibbed)

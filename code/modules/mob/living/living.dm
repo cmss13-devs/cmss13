@@ -14,7 +14,7 @@
 
 	fire_reagent = new /datum/reagent/napalm/ut()
 
-	attack_icon = image("icon" = 'icons/effects/attacks.dmi',"icon_state" = "", "layer" =  "pixel_y")
+	attack_icon = image("icon" = 'icons/effects/attacks.dmi',"icon_state" = "", "layer" =  "0")
 
 	register_init_signals()
 	initialize_incision_depths()

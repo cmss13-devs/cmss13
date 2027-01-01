@@ -1761,10 +1761,6 @@
 /obj/structure/surface/table,
 /turf/open/floor/darkyellow2,
 /area/desert_dam/interior/dam_interior/control_room)
-"aft" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2,
-/turf/open_space,
-/area/sky)
 "afu" = (
 /obj/structure/surface/table,
 /obj/item/paper{
@@ -2504,10 +2500,6 @@
 	},
 /turf/open/floor/prison/bright_clean/southwest,
 /area/desert_dam/interior/dam_interior/break_room/upper)
-"ahJ" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1,
-/turf/open_space,
-/area/sky)
 "ahK" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/structure/surface/table,
@@ -10410,6 +10402,10 @@
 /obj/structure/closet/crate/foodcart,
 /turf/open/floor/prison/blue/west,
 /area/desert_dam/building/administration/gate)
+"aGE" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
+/turf/open/floor/plating,
+/area/desert_dam/exterior/landing_pad_two)
 "aGF" = (
 /obj/item/card/id/visa{
 	desc = "A United Americas entry visa. A rare commodity out here on the rim.";
@@ -14923,6 +14919,10 @@
 /obj/structure/platform/metal/kutjevo_smooth_immune/east,
 /turf/open/floor/almayer_hull,
 /area/desert_dam/building/medical/stairwell/north)
+"aUZ" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1,
+/turf/open/floor/plating,
+/area/desert_dam/exterior/landing_pad_one)
 "aVb" = (
 /obj/structure/pipes/standard/simple/hidden/green{
 	dir = 4
@@ -144853,7 +144853,7 @@ dyZ
 dyZ
 dyZ
 dyZ
-dyZ
+aGE
 dyZ
 dyZ
 dyZ
@@ -147715,7 +147715,7 @@ lpi
 lpi
 lpi
 lpi
-lpi
+aUZ
 lpi
 lpi
 lpi
@@ -202184,7 +202184,7 @@ ipW
 ipW
 ipW
 ipW
-aft
+ipW
 ipW
 ipW
 ipW
@@ -205046,7 +205046,7 @@ ipW
 ipW
 ipW
 ipW
-ahJ
+ipW
 ipW
 ipW
 ipW

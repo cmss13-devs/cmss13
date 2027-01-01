@@ -476,10 +476,6 @@
 /obj/item/trash/chunk,
 /turf/open/floor/prison/whitegreen/north,
 /area/fiorina/station/medbay)
-"abH" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2,
-/turf/open_space,
-/area/fiorina/lz/near_lzII)
 "abI" = (
 /turf/closed/wall/r_wall/prison_unmeltable,
 /area/fiorina/lz/near_lzII)
@@ -489,12 +485,6 @@
 	},
 /turf/open/floor/plating/prison,
 /area/fiorina/station/lowsec/showers_laundry)
-"abK" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	name = "LZ1: Hangar Landing Zone"
-	},
-/turf/open_space,
-/area/fiorina/lz/near_lzI)
 "abL" = (
 /turf/open_space,
 /area/fiorina/lz/near_lzII)
@@ -503,6 +493,16 @@
 /area/fiorina/lz/near_lzI)
 "abN" = (
 /turf/open_space,
+/area/fiorina/lz/near_lzI)
+"abO" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2,
+/turf/open/floor/plating/prison,
+/area/fiorina/lz/near_lzII)
+"abP" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Hangar Landing Zone"
+	},
+/turf/open/floor/plating/prison,
 /area/fiorina/lz/near_lzI)
 "ace" = (
 /obj/effect/landmark{
@@ -65702,7 +65702,7 @@ wSm
 wSm
 wSm
 wSm
-wSm
+abO
 wSm
 wSm
 wSm
@@ -81519,7 +81519,7 @@ xeO
 xeO
 xeO
 xeO
-xeO
+abP
 xeO
 xeO
 xeO
@@ -119763,7 +119763,7 @@ abL
 abL
 abL
 abL
-abH
+abL
 abL
 abL
 abL
@@ -135580,7 +135580,7 @@ abN
 abN
 abN
 abN
-abK
+abN
 abN
 abN
 abN

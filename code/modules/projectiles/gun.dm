@@ -2742,6 +2742,47 @@ not all weapons use normal magazines etc. load_into_chamber() itself is designed
 
 	reload_into_chamber(user)
 
+/datum/action/item_action/toggle_iff
+	listen_signal = COMSIG_KB_HUMAN_WEAPON_TOGGLE_IFF
+	var/toggle_delay = 0
+
+/datum/action/item_action/toggle_iff/New(obj/item/weapon/gun/gun)
+	gun.add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
+	. = ..()
+	set_name("Toggle IFF")
+
+/datum/action/item_action/toggle_iff/action_activate()
+	. = ..()
+	if(!ishuman(owner))
+		return
+	var/mob/living/carbon/human/user = owner
+	var/obj/item/weapon/gun/gun = holder_item
+	if(user.is_mob_incapacitated() || !isturf(user.loc) || user.get_active_hand() != gun || (gun.flags_gun_features & GUN_BURST_FIRING))
+		return
+
+	if(toggle_delay)
+		if(user.action_busy || gun.fa_firing)
+			return
+		var/last_shot = gun.last_fired
+		if(!do_after(user, toggle_delay, INTERRUPT_ALL, BUSY_ICON_FRIENDLY, gun) || gun.last_fired != last_shot)
+			return
+
+	var/iff_enabled = !LAZYISIN(gun.traits_to_give, "iff")
+	if(iff_enabled)
+		gun.add_bullet_trait(BULLET_TRAIT_ENTRY_ID("iff", /datum/element/bullet_trait_iff))
+	else
+		gun.remove_bullet_trait("iff")
+	SEND_SIGNAL(gun, COMSIG_GUN_ALT_IFF_TOGGLED, iff_enabled)
+	to_chat(user, SPAN_NOTICE("[icon2html(gun, user)] You [iff_enabled ? "enable" : "disable"] the IFF on [gun]."))
+	playsound(gun.loc, 'sound/machines/click.ogg', 25, TRUE)
+	update_button_icon()
+
+/datum/action/item_action/toggle_iff/update_button_icon()
+	var/obj/item/weapon/gun/gun = holder_item
+	action_icon_state = LAZYISIN(gun.traits_to_give, "iff") ? "iff_toggle_on" : "iff_toggle_off"
+	button.overlays.Cut()
+	button.overlays += image(icon_file, button, action_icon_state)
+
 /datum/component/gun_hush // yes im lazy to make another file in the components folder
 	var/hush_enabled = TRUE
 

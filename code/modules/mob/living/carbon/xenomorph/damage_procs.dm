@@ -310,6 +310,8 @@
 
 /mob/living/carbon/xenomorph/handle_flamer_fire(obj/flamer_fire/fire, damage, delta_time)
 	. = ..()
+	if(ignores_gel_debuffs(fire))
+		return
 	switch(fire.fire_variant)
 		if(FIRE_VARIANT_TYPE_B)
 			if(!armor_deflection_debuff) //Only adds another reset timer if the debuff is currently on 0, so at the start or after a reset has recently occurred.
@@ -320,10 +322,18 @@
 	. = ..()
 	switch(fire.fire_variant)
 		if(FIRE_VARIANT_TYPE_B) //Armor Shredding Greenfire
+			fire.set_on_fire(src) // Crossing still applies the extra fire hit even when immune to the debuffs.
+			if(ignores_gel_debuffs(fire))
+				return
 			if(!armor_deflection_debuff) //Only applies the xeno armor shred reset when the debuff isn't present or was recently removed.
 				reset_xeno_armor_debuff_after_time(src, 20)
 			var/resist_modifier = fire.type_b_debuff_xeno_armor(src)
-			fire.set_on_fire(src) //Deals an extra proc of fire when you're crossing it. 30 damage per tile crossed, plus 15 per Process().
 			next_move_slowdown = next_move_slowdown + (SLOWDOWN_AMT_GREENFIRE * resist_modifier)
 			if(resist_modifier > 0)
 				to_chat(src, SPAN_DANGER("We feel pieces of our exoskeleton fusing with the viscous fluid below and tearing off as we struggle to move through the flames!"))
+
+/mob/living/carbon/xenomorph/proc/ignores_gel_debuffs(obj/flamer_fire/fire)
+	return FALSE
+
+/mob/living/carbon/xenomorph/ravager/ignores_gel_debuffs(obj/flamer_fire/fire)
+	return fire.tied_reagent?.fire_type == FIRE_VARIANT_TYPE_B

@@ -37,12 +37,6 @@
 	)
 	fire_delay = 0.3 SECONDS
 
-/obj/item/hardpoint/secondary/frontalcannon/set_bullet_traits()
-	..()
-	LAZYADD(traits_to_give, list(
-		BULLET_TRAIT_ENTRY(/datum/element/bullet_trait_iff)
-	))
-
 /obj/item/hardpoint/secondary/frontalcannon/pmc
 	icon_state = "front_cannon_wy"
 	disp_icon_state = "frontalcannon_wy"

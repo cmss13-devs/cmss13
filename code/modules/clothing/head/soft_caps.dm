@@ -113,6 +113,30 @@
 	icon_state = "secsoft"
 	cap_color = "sec"
 
+/obj/item/clothing/head/cmcap/upp
+	name = "\improper UL2 armored cap"
+	desc = "A reinforced UPP patrol cap with a band for small items and accessories."
+	icon = 'icons/obj/items/clothing/hats/hats_by_faction/UPP.dmi'
+	icon_state = "upp_cap"
+	item_icons = list(
+		WEAR_HEAD = 'icons/mob/humans/onmob/clothing/head/hats_by_faction/UPP.dmi',
+	)
+	flags_atom = FPRINT|NO_GAMEMODE_SKIN
+	flags_marine_hat = HAT_GARB_OVERLAY
+	siemens_coefficient = /obj/item/clothing/head/uppcap::siemens_coefficient
+	armor_melee = /obj/item/clothing/head/uppcap::armor_melee
+	armor_bullet = /obj/item/clothing/head/uppcap::armor_bullet
+	armor_laser = /obj/item/clothing/head/uppcap::armor_laser
+	armor_energy = /obj/item/clothing/head/uppcap::armor_energy
+	armor_bomb = /obj/item/clothing/head/uppcap::armor_bomb
+	armor_bio = /obj/item/clothing/head/uppcap::armor_bio
+	armor_rad = /obj/item/clothing/head/uppcap::armor_rad
+	armor_internaldamage = /obj/item/clothing/head/uppcap::armor_internaldamage
+	flags_cold_protection = BODY_FLAG_HEAD
+	min_cold_protection_temperature = ICE_PLANET_MIN_COLD_PROT
+	flags_inventory = BLOCKSHARPOBJ
+	flags_inv_hide = HIDEEARS
+
 /obj/item/clothing/head/cmcap/wy_cap
 	name = "\improper Weyland-Yutani cap"
 	desc = "A dark cap inscribed with the Weyland-Yutani 'Wings' logo, representing corporate justice."

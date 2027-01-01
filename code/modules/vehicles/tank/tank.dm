@@ -153,19 +153,11 @@
 	if(user != seats[VEHICLE_GUNNER])
 		return FALSE
 
-	var/obj/item/hardpoint/holder/tank_turret/T = null
-	for(var/obj/item/hardpoint/holder/tank_turret/TT in hardpoints)
-		T = TT
-		break
-	if(!T)
+	var/obj/item/hardpoint/holder/tank_turret/turret = locate() in hardpoints
+	if(!turret || direction == GLOB.reverse_dir[turret.dir] || direction == turret.dir)
 		return FALSE
 
-	if(direction == GLOB.reverse_dir[T.dir] || direction == T.dir)
-		return FALSE
-
-	T.user_rotation(user, turning_angle(T.dir, direction))
-	update_icon()
-
+	turret.user_rotation(user, turning_angle(turret.dir, direction))
 	return TRUE
 
 /obj/vehicle/multitile/tank/MouseDrop_T(mob/dropped, mob/user)

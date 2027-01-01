@@ -3,7 +3,7 @@
 /turf/open/floor/plating/prison,
 /area/fiorina/lz/near_lzI)
 "p" = (
-/obj/docking_port/stationary/marine_dropship/lz1{
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	name = "LZ1: Hangar Landing Zone";
 	faction = "Yautja"
 	},

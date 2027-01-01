@@ -313,4 +313,5 @@
 	return try_to_activate_door(user)
 
 /obj/structure/machinery/door/window/ultra/proc/impact()
+	SIGNAL_HANDLER
 	qdel(src)

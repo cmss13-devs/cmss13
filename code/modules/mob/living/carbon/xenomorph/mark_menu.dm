@@ -162,7 +162,7 @@
 				for(var/mob/living/carbon/xenomorph/XX in X.hive.totalXenos)
 					if(XX.nicknumber == mark_to_destroy.createdby)
 						mark_to_destroy_owner = XX
-				to_chat(mark_to_destroy_owner, SPAN_XENONOTICE("We [mark_to_destroy.mark_meaning.name] resin mark was commanded to be destroyed by [X.name]."))
+				to_chat(mark_to_destroy_owner, SPAN_XENONOTICE("Our [mark_to_destroy.mark_meaning.name] resin mark was commanded to be destroyed by [X.name]."))
 				qdel(mark_to_destroy)
 				update_all_data()
 				. = TRUE

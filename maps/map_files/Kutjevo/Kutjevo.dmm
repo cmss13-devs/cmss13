@@ -2420,25 +2420,25 @@
 /turf/closed/cordon,
 /area/space)
 "ajD" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	name = "LZ1: Dunes Landing Zone"
-	},
-/turf/open_space,
-/area/sky)
-"ajE" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2{
-	name = "LZ2: NW Colony Landing Zone"
-	},
-/turf/open_space,
-/area/sky)
-"ajF" = (
 /obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
 /turf/open/auto_turf/sand/layer0,
 /area/kutjevo/exterior/spring)
-"ajG" = (
+"ajE" = (
 /obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
 /turf/open/auto_turf/sand/layer1,
 /area/kutjevo/exterior/spring)
+"ajF" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Dunes Landing Zone"
+	},
+/turf/open/floor/plating/kutjevo,
+/area/shuttle/drop1/kutjevo)
+"ajG" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: NW Colony Landing Zone"
+	},
+/turf/open/floor/plating/kutjevo,
+/area/shuttle/drop2/kutjevo)
 "akH" = (
 /obj/item/weapon/gun/rifle/mar40/carbine,
 /turf/open/floor/kutjevo/multi_tiles,
@@ -20571,7 +20571,7 @@ lAI
 lAI
 lAI
 lAI
-lAI
+ajF
 lAI
 lAI
 lAI
@@ -21643,7 +21643,7 @@ ppX
 ppX
 ppX
 ppX
-ppX
+ajG
 ppX
 ppX
 ppX
@@ -46132,7 +46132,7 @@ dxF
 skx
 uzJ
 skx
-ajG
+ajE
 iNI
 iNI
 fdH
@@ -46807,7 +46807,7 @@ eVR
 mct
 hET
 ewl
-ajF
+ajD
 skx
 oQb
 kgx
@@ -47465,8 +47465,8 @@ dxF
 dxF
 vhC
 uzJ
-ajG
-ajF
+ajE
+ajD
 xuN
 ebv
 mNv
@@ -47806,7 +47806,7 @@ iNI
 iNI
 iNI
 iNI
-ajF
+ajD
 iNI
 skx
 uzJ
@@ -60652,7 +60652,7 @@ qOu
 qOu
 qOu
 qOu
-ajD
+qOu
 qOu
 qOu
 qOu
@@ -61724,7 +61724,7 @@ qOu
 qOu
 qOu
 qOu
-ajE
+qOu
 qOu
 qOu
 qOu

@@ -101,16 +101,16 @@
 				got_evolution_message = TRUE
 
 /mob/living/carbon/xenomorph/proc/evolve_message()
+	if(stat == DEAD || world.time < tier_one_evolution_time)
+		return
 	to_chat(src, SPAN_XENODANGER("Our carapace crackles and our tendons strengthen. We are ready to <a href='byond://?src=\ref[src];evolve=1;'>evolve</a>!")) //Makes this bold so the Xeno doesn't miss it
 	playsound_client(client, sound('sound/effects/xeno_evolveready.ogg'))
 
 	if(!get_action(src, /datum/action/xeno_action/onclick/evolve))
 		if(hivenumber == XENO_HIVE_PATHOGEN)
-			var/datum/action/xeno_action/onclick/evolve/evolve_action = new /datum/action/xeno_action/onclick/evolve/pathogen()
-			evolve_action.give_to(src)
+			give_action(src, /datum/action/xeno_action/onclick/evolve/pathogen)
 		else
-			var/datum/action/xeno_action/onclick/evolve/evolve_action = new()
-			evolve_action.give_to(src)
+			give_action(src, /datum/action/xeno_action/onclick/evolve)
 
 // Always deal 80% of damage and deal the other 20% depending on how many fire stacks mob has
 #define PASSIVE_BURN_DAM_CALC(intensity, duration, fire_stacks) intensity*(fire_stacks/duration*0.2 + 0.8)
@@ -310,7 +310,7 @@
 
 	if(interactee && isatom(interactee))
 		interactee.check_eye(src)
-	else if(client && !client.adminobs)
+	else if(client && !client.adminobs && !observed_xeno) //observed_xeno will be checked with handle_overwatch
 		reset_view(null)
 
 	if(!hud_used)
@@ -592,7 +592,7 @@ Make sure their actual health updates immediately.*/
 	. = ..()
 	// Temporarily force triggering HUD updates so they apply immediately rather than on Life tick.
 	// Remove this once effects have been ported to trait signals (blinded, dazed, etc)
-	if(stat != .)
+	if(stat != . && !isnull(.))
 		handle_regular_hud_updates()
 
 /mob/living/carbon/xenomorph/proc/handle_luminosity()

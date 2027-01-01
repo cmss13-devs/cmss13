@@ -1,6 +1,4 @@
 /datum/job
-	//The name of the job
-
 	///The internal title for the job, used for the job ban system and so forth. Don't change these, change the disp_title instead.
 	var/title = null
 	///Determined on new(). Usually the same as the title, but doesn't have to be. Set this to override what the player sees in the game as their title.
@@ -96,6 +94,9 @@
 
 /datum/job/proc/get_whitelist_status(client/player)
 	return WHITELIST_NORMAL
+
+/datum/job/proc/is_banned(mob/user)
+	return !!(jobban_isbanned(user, title) || (role_ban_alternative && jobban_isbanned(user, role_ban_alternative)))
 
 /datum/timelock
 	var/name
@@ -247,7 +248,14 @@
 				account_user.mind.initial_account = generated_account
 	return generated_account
 
-/datum/job/proc/generate_entry_message()
+/datum/job/proc/get_display_title()
+	var/datum/equipment_preset/upp_preset = get_bug_hunt_upp_preset()
+	return upp_preset?.manifest_title || disp_title
+
+/datum/job/proc/generate_entry_message(mob/living/carbon/human/player)
+	var/datum/equipment_preset/upp_preset = get_bug_hunt_upp_preset()
+	if(upp_preset && player?.faction == FACTION_UPP)
+		return "<b>UPP Fourth Fleet - 2nd Platoon, 173rd Airborne Reconnaissance</b><br>[get_bug_hunt_upp_briefing(upp_preset.job_title)]"
 	if(!entry_message_intro)
 		entry_message_intro = "You are the [title]!"
 	if(!entry_message_end)
@@ -272,10 +280,16 @@
 		to_chat_spaced(H, html = entrydisplay)
 
 /datum/job/proc/generate_entry_conditions(mob/living/M, whitelist_status)
-	if (istype(M) && M.client)
-		M.client.soundOutput.update_ambience()
+	if(!istype(M))
+		return
 
-	return //Anything special that should happen to the mob upon entering the world.
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt) && SSticker.mode.role_mappings[type])
+		var/datum/player_details/player = GLOB.player_details[M.persistent_ckey]
+		if(player)
+			player.human_spawns++
+
+	if(M.client)
+		M.client.soundOutput.update_ambience()
 
 //This lets you scale max jobs at runtime
 //All you have to do is rewrite the inheritance
@@ -366,7 +380,7 @@
 	if(!new_human.client || !new_human.client.prefs)
 		return
 
-	var/equipment_slot = new_human.client.prefs.get_active_loadout(title)
+	var/equipment_slot = new_human.client.prefs.get_active_loadout(GET_DEFAULT_ROLE(title))
 	if(!length(equipment_slot))
 		return
 

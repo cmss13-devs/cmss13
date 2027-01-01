@@ -125,7 +125,9 @@
 	var/small_explosives_stun = TRUE // Have to put this here, otherwise it can't be strain specific
 	var/counts_for_slots = TRUE
 	var/counts_for_roundend = TRUE
-	var/refunds_larva_if_banished = TRUE
+	var/gib_on_ghost = TRUE
+	var/disconnect_gib_timer
+	var/refunds_larva_if_banished = TRUE // Do we refund a larva if they die pre-drop or when banished.
 	var/can_hivemind_speak = TRUE
 
 	// Tackles
@@ -180,6 +182,7 @@
 	var/static_name = FALSE
 	var/evolution_stored = 0 //How much evolution they have stored
 	var/evolution_threshold = 200
+	COOLDOWN_DECLARE(tier_one_evolution_time)
 	var/tier = 1 //This will track their "tier" to restrict/limit evolutions
 	var/time_of_birth
 
@@ -413,7 +416,7 @@
 	var/hugger_throw_cooldown = 0
 
 
-/mob/living/carbon/xenomorph/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber)
+/mob/living/carbon/xenomorph/Initialize(mapload, mob/living/carbon/xenomorph/old_xeno, hivenumber, tier_one_evolution_time)
 	if(old_xeno && old_xeno.hivenumber)
 		src.hivenumber = old_xeno.hivenumber
 	else if(hivenumber)
@@ -583,10 +586,22 @@
 
 	creation_time = world.time
 
+	if(old_xeno && old_xeno.caste_type == caste_type)
+		tier_one_evolution_time = old_xeno.tier_one_evolution_time
+	if(tier_one_evolution_time > world.time)
+		set_tier_one_evolution_time(tier_one_evolution_time)
+	else if(tier_one_evolution_time)
+		src.tier_one_evolution_time = tier_one_evolution_time
+		give_action(src, /datum/action/xeno_action/onclick/evolve)
+
 	Decorate()
 
 	RegisterSignal(src, COMSIG_MOB_SCREECH_ACT, PROC_REF(handle_screech_act))
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_XENO_SPAWN, src)
+
+/mob/living/carbon/xenomorph/proc/set_tier_one_evolution_time(ready_at)
+	tier_one_evolution_time = ready_at
+	addtimer(CALLBACK(src, PROC_REF(evolve_message)), COOLDOWN_TIMELEFT(src, tier_one_evolution_time), TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 
 /mob/living/carbon/xenomorph/proc/update_minimap_see_humans()
 	var/datum/action/minimap/ref
@@ -876,17 +891,9 @@
 		return TRUE
 	if(legcuffed)
 		return TRUE
-	if(has_species(puller,"Human")) // If the Xeno is alive, fight back against a grab/pull
-		var/mob/living/carbon/human/H = puller
-		if(H.ally_of_hivenumber(hivenumber))
-			return TRUE
-		playsound(puller.loc, 'sound/weapons/pierce.ogg', 25, 1)
-		puller.visible_message(SPAN_WARNING("[puller] tried to pull [src] but instead gets a tail swipe to the head!"))
-		if(HAS_TRAIT(src, TRAIT_ABILITY_INVIS))
-			puller.apply_effect(caste.tacklestrength_min, WEAKEN)
-			return FALSE
-		puller.apply_effect(rand(caste.tacklestrength_min,caste.tacklestrength_max), WEAKEN)
-		return FALSE
+	if(has_species(puller, "Human"))
+		var/mob/living/carbon/human/human_puller = puller
+		return human_puller.ally_of_hivenumber(hivenumber)
 	if(issynth(puller) && (mob_size >= 4 || istype(src, /mob/living/carbon/xenomorph/warrior)))
 		var/mob/living/carbon/human/synthetic/puller_synth = puller
 		if(puller_synth.ally_of_hivenumber(hivenumber))
@@ -1306,6 +1313,9 @@
 
 /mob/living/carbon/xenomorph/ghostize(can_reenter_corpse = TRUE, aghosted = FALSE, transfer = FALSE)
 	. = ..()
+	if(. && istype(SSticker.mode, /datum/game_mode/bug_hunt) && gib_on_ghost && !aghosted && !transfer && !QDELETED(src))
+		gib()
+		return .
 	if(. && !can_reenter_corpse && !transfer && stat != DEAD && !QDELETED(src) && !should_block_game_interaction(src))
 		handle_ghost_message()
 	if(selected_ability)

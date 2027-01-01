@@ -347,11 +347,9 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/east_caves)
 "abF" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz1{
-	name = "LZ1: Nexus Landing Zone"
-	},
-/turf/open_space,
-/area/sky)
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/gm/dirt,
+/area/lv624/ground/caves/south_west_caves)
 "abG" = (
 /obj/item/clothing/head/helmet/augment{
 	desc = "Part of a strange alien mask. It loosely fits on a human, but just barely.";
@@ -1058,11 +1056,9 @@
 /turf/open/floor/wood,
 /area/lv624/ground/caves/north_central_caves)
 "aed" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2{
-	name = "LZ2: Robotics Landing Zone"
-	},
-/turf/open_space,
-/area/sky)
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/floor/cult,
+/area/lv624/ground/caves/south_west_caves)
 "aee" = (
 /obj/structure/showcase/yautja/alt{
 	dir = 1
@@ -2578,9 +2574,11 @@
 /turf/open/gm/dirt,
 /area/lv624/ground/barrens/south_eastern_barrens)
 "akf" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
-/turf/open/gm/dirt,
-/area/lv624/ground/caves/south_west_caves)
+/obj/docking_port/stationary/marine_dropship/multiz/lz1{
+	name = "LZ1: Nexus Landing Zone"
+	},
+/turf/open/floor/plating,
+/area/lv624/lazarus/landing_zones/lz1)
 "akg" = (
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_door_hull,
 /turf/open/gm/dirt,
@@ -2836,9 +2834,11 @@
 /turf/open/gm/dirtgrassborder/grassdirt_corner/north_east,
 /area/lv624/ground/jungle/south_west_jungle)
 "alf" = (
-/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
-/turf/open/floor/cult,
-/area/lv624/ground/caves/south_west_caves)
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	name = "LZ2: Robotics Landing Zone"
+	},
+/turf/open/floor/plating,
+/area/lv624/lazarus/landing_zones/lz2)
 "alg" = (
 /obj/structure/ore_box,
 /turf/open/gm/dirt,
@@ -23861,14 +23861,14 @@ esp
 nBh
 nBh
 nBh
-alf
+aed
 nBh
 nBh
 eVH
 nBh
 nBh
 nBh
-alf
+aed
 nBh
 nBh
 nBh
@@ -25659,14 +25659,14 @@ ahF
 ahF
 ahF
 ahF
-akf
+abF
 ahF
 ahF
 fDT
 ahF
 ahF
 ahF
-akf
+abF
 ahF
 ahF
 ane
@@ -27220,7 +27220,7 @@ ane
 ane
 ahF
 ahF
-akf
+abF
 doe
 pIl
 eZg
@@ -29975,7 +29975,7 @@ aRg
 aKO
 aRg
 aRg
-aRg
+alf
 aRg
 aRg
 aRg
@@ -56190,7 +56190,7 @@ ank
 ank
 ank
 ank
-ank
+akf
 ank
 ank
 ank
@@ -69176,7 +69176,7 @@ qht
 qht
 qht
 qht
-aed
+qht
 qht
 qht
 qht
@@ -95391,7 +95391,7 @@ qht
 qht
 qht
 qht
-abF
+qht
 qht
 qht
 qht

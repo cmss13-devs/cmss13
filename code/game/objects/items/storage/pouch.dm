@@ -1063,6 +1063,11 @@
 		/obj/item/device/lightreplacer = list(SKILL_ENGINEER, SKILL_ENGINEER_TRAINED),
 	)
 	can_hold_skill_only = TRUE
+	bypass_w_limit = list(
+		/obj/item/tool/shovel/etool/folded,
+		/obj/item/device/lightreplacer,
+	)
+	storage_slots = 12
 
 /obj/item/storage/pouch/medkit
 	name = "medical kit pouch"
@@ -1481,8 +1486,8 @@
 	name = "flare pouch"
 	desc = "A pouch designed to hold flares. Refillable with an M94 flare pack."
 	max_w_class = SIZE_SMALL
-	storage_slots = 16
-	max_storage_space = 16
+	storage_slots = 24
+	max_storage_space = 24
 	storage_flags = STORAGE_FLAGS_POUCH|STORAGE_USING_DRAWING_METHOD
 	icon_state = "flare"
 	can_hold = list(/obj/item/device/flashlight/flare,/obj/item/device/flashlight/flare/signal)
@@ -1548,6 +1553,11 @@
 		/obj/item/stack/sandbags_empty,
 		/obj/item/device/lightreplacer,
 		/obj/item/weapon/gun/smg/nailgun/compact,
+	)
+
+	bypass_w_limit = list(
+		/obj/item/tool/shovel/etool/folded,
+		/obj/item/device/lightreplacer,
 	)
 
 /obj/item/storage/pouch/construction/full/fill_preset_inventory()

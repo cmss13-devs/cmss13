@@ -1221,7 +1221,7 @@
 	set name = "View Crew Manifest"
 	set category = "IC"
 
-	if(faction != FACTION_MARINE && !((faction in FACTION_LIST_WY) || faction == FACTION_FAX))
+	if(!GLOB.crew_manifest.ui_state(src))
 		to_chat(usr, SPAN_WARNING("You have no access to [MAIN_SHIP_NAME] crew manifest."))
 		return
 	GLOB.crew_manifest.open_ui(src)
@@ -2042,4 +2042,5 @@
 	if(undefibbable)
 		return // Already set
 	undefibbable = TRUE
+	respawn_start = world.time
 	SEND_SIGNAL(src, COMSIG_HUMAN_SET_UNDEFIBBABLE)

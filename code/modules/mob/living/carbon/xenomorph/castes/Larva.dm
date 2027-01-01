@@ -214,7 +214,7 @@
 	xeno_attack_delay(src) //Adds some lag to the 'attack'
 
 /proc/spawn_hivenumber_larva(atom/atom, hivenumber)
-	if(!GLOB.hive_datum[hivenumber] || isnull(atom))
+	if(!GLOB.hive_datum[hivenumber]?.allow_core_larva_spawning || isnull(atom))
 		return
 
 	if(hivenumber == XENO_HIVE_PATHOGEN)

@@ -76,9 +76,13 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 		behavior_delegate.handle_death(src)
 
 	// Banished xeno provide a burrowed larva on death to compensate
+	// Pre-drop xenos refund half a larva on death.
 	if(banished && refunds_larva_if_banished)
 		GLOB.hive_datum[hivenumber].stored_larva++
 		GLOB.hive_datum[hivenumber].hive_ui.update_burrowed_larva()
+	else if(!SSobjectives.first_drop_complete && SSticker.mode.refund_early_xeno_death && refunds_larva_if_banished)
+		GLOB.hive_datum[hivenumber].stored_death += 0.5;	//I'd rather not hardcode this value but I don't know where they'd want me to put this.
+
 
 	if(hardcore)
 		QDEL_IN(src, 3 SECONDS)
@@ -88,7 +92,7 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 	if(hive)
 		hive.remove_xeno(src)
 		// Finding the last xeno for anti-delay.
-		if(SSticker?.current_state != GAME_STATE_FINISHED && hive.hivenumber == XENO_HIVE_NORMAL)
+		if(SSticker?.current_state != GAME_STATE_FINISHED && hive.hivenumber == XENO_HIVE_NORMAL && !istype(SSticker?.mode, /datum/game_mode/bug_hunt))
 			var/num_xenos = LAZYLEN(hive.totalXenos)
 			if(num_xenos == 1)
 				var/mob/living/carbon/xenomorph/xeno = LAZYACCESS(hive.totalXenos, 1)

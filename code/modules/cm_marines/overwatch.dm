@@ -641,6 +641,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 	var/obj/docking_port/mobile/marine_dropship/serica/ship = SSshuttle.landed_serica
 	if(ship)
 		data["primary_lz"] = ship.ramps_locked ? "RAMPS SEALED" : "SERICA RAMPS"
+		data["evacuation_abort_time_left"] = allowed(user) ? ship.evacuation_abort_time_left() : 0
 	else if(SSticker.mode.active_lz)
 		data["primary_lz"] = SSticker.mode.active_lz
 	data["alert_level"] = GLOB.security_level
@@ -1186,6 +1187,11 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			if(serica_deploying())
 				return SSshuttle.landed_serica?.start_evacuation(ui.user)
 			return SShijack.start_withdrawal()
+
+		if("withdrawal_abort")
+			if(!allowed(ui.user))
+				return FALSE
+			return SSshuttle.landed_serica?.abort_evacuation(ui.user)
 
 		if("hijack_plan")
 			if(!allowed(ui.user))

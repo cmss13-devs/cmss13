@@ -78,6 +78,7 @@ type Data = {
   evac_status: string;
   can_order_evacuation: BooleanLike;
   evacuation_status?: string[];
+  evacuation_abort_time_left?: number;
   hijack_plan: 'ftl' | 'scuttle' | 'evacuate';
   sd_unlocked: BooleanLike;
   hijack_started: BooleanLike;
@@ -938,7 +939,7 @@ const EmergencyPanel = (props) => {
                     disabled={!data.can_start_withdrawal}
                     tooltip={
                       groundAssault
-                        ? 'Main engine startup requires 20 minutes and working reactors.'
+                        ? 'Main engine startup requires 20 minutes and working reactors. You can abort during the first 10 minutes of charging.'
                         : 'Initiate AO withdrawal.'
                     }
                     confirmContent={
@@ -951,6 +952,24 @@ const EmergencyPanel = (props) => {
                     {groundAssault ? 'START AO EVACUATION' : 'WITHDRAW FROM AO'}
                   </ButtonConfirm>
                 )}
+              </Stack.Item>
+            )}
+            {!!data.evacuation_abort_time_left && (
+              <Stack.Item>
+                <ButtonConfirm
+                  inline
+                  width="100%"
+                  textAlign="center"
+                  icon="ban"
+                  color="red"
+                  mt="1px"
+                  tooltip="You can abort until 10 minutes of charging remain."
+                  confirmContent="Abort and discard all engine charge?"
+                  onClick={() => act('withdrawal_abort')}
+                >
+                  ABORT AO EVACUATION (
+                  {formatTime(data.evacuation_abort_time_left)} left)
+                </ButtonConfirm>
               </Stack.Item>
             )}
             <Stack.Item>

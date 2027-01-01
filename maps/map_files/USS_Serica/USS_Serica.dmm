@@ -13243,15 +13243,6 @@
 /area/shuttle/serica/medical/medical_science)
 "Gj" = (
 /obj/structure/surface/table/reinforced/prison,
-/obj/structure/sign/safety/terminal{
-	layer = 2.5;
-	pixel_x = 32;
-	pixel_y = 6
-	},
-/obj/structure/sign/safety/intercom{
-	pixel_y = -8;
-	pixel_x = 32
-	},
 /obj/structure/transmitter/rotary{
 	name = "Main Research Laboratory Telephone";
 	phone_category = "Medical & Research Dept.";
@@ -13535,6 +13526,15 @@
 /turf/open/floor/hybrisa/metal/yellow_warning_floor,
 /area/shuttle/serica/medical/medical_science)
 "GP" = (
+/obj/structure/sign/safety/terminal{
+	layer = 2.5;
+	pixel_x = 32;
+	pixel_y = 6
+	},
+/obj/structure/sign/safety/intercom{
+	pixel_y = -8;
+	pixel_x = 32
+	},
 /obj/structure/machinery/cm_vending/clothing/medical_crew/researcher,
 /turf/open/floor/almayer/sterile_green_side/east,
 /area/shuttle/serica/medical/medical_science)
@@ -31584,17 +31584,17 @@ ac
 aa
 ac
 ac
+iB
+iB
+iB
 ac
 ac
 ac
 ac
 ac
 ac
-ac
-ac
-ac
-ac
-ac
+iB
+iB
 ac
 ac
 ac

@@ -64,9 +64,29 @@
 	next_charge_warning = 10
 	log_game("[key_name(user)] ordered [src] to withdraw from the AO.")
 	log_ares_security("AO Withdrawal", "Ordered the Serica to evacuate the AO.", user)
-	marine_announcement("Command has ordered a withdrawal. All personnel, return to the Serica and defend the ramps. Main engines charging in 20 minutes for liftoff.", MAIN_AI_SYSTEM)
+	marine_announcement("Command has ordered a withdrawal. All personnel, return to the Serica and defend the ramps. Full engine charge in 20 minutes.", MAIN_AI_SYSTEM)
 	xeno_announcement(SPAN_XENOANNOUNCE("The tallhosts are preparing to flee! Damage the reactors in Engineering on the third deck to stop their escape!"), "everything", XENO_GENERAL_ANNOUNCE)
 	update_reactors()
+	return TRUE
+
+/obj/docking_port/mobile/marine_dropship/serica/proc/evacuation_abort_time_left()
+	if(!charge_end_time || liftoff_time || !can_evacuate())
+		return 0
+	var/remaining = disabled_reactors >= SERICA_REACTOR_HALT ? paused_charge : charge_end_time - world.time
+	return max(0, remaining - 10 MINUTES)
+
+/obj/docking_port/mobile/marine_dropship/serica/proc/abort_evacuation(mob/user)
+	if(!evacuation_abort_time_left())
+		return FALSE
+	charge_end_time = 0
+	paused_charge = 0
+	next_charge_warning = 0
+	if(disabled_reactors < SERICA_REACTOR_HALT)
+		cancel_liftoff()
+	log_game("[key_name(user)] aborted [src]'s AO withdrawal.")
+	log_ares_security("AO Withdrawal", "Aborted the Serica's AO withdrawal.", user)
+	marine_announcement("Command has cancelled the withdrawal. Resume ground operations.", MAIN_AI_SYSTEM)
+	xeno_announcement(SPAN_XENOANNOUNCE("The tallhosts have abandoned their escape!"), "everything", XENO_GENERAL_ANNOUNCE)
 	return TRUE
 
 /obj/docking_port/mobile/marine_dropship/serica/proc/update_reactors()

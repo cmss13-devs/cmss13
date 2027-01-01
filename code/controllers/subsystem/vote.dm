@@ -346,8 +346,7 @@ SUBSYSTEM_DEF(vote)
 						continue
 					if(text2num(SSperf_logging?.round?.id) % VM.vote_cycle != 0)
 						continue
-					var/ignore_population = GLOB.master_mode == GAMEMODE_BUG_HUNT || (GLOB.master_mode == GAMEMODE_GROUND_ASSAULT && VM.map_name == MAP_ICE_COLONY_V3)
-					if(!ignore_population && (VM.config_max_users || VM.config_min_users))
+					if(GLOB.master_mode != GAMEMODE_BUG_HUNT && (VM.config_max_users || VM.config_min_users))
 						var/players = length(GLOB.clients)
 						if(VM.config_max_users && players > VM.config_max_users)
 							continue

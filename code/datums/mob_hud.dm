@@ -603,7 +603,7 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 
 	holder4.icon_state = "hudblank"
 
-	if(species && species.flags & IS_SYNTHETIC)
+	if(species?.flags & IS_SYNTHETIC)
 		holder3.icon_state = "hudsynth" // xenos have less awareness of synth status
 		if(HAS_TRAIT(src, TRAIT_INFILTRATOR_SYNTH))
 			return FALSE
@@ -612,115 +612,120 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 			holder2.icon_state = "hudsynth"
 		else
 			if(!client)
-				var/mob/dead/observer/G = get_ghost(FALSE, TRUE)
-				if(!G)
+				var/mob/dead/observer/ghost = get_ghost(FALSE, TRUE)
+				if(!ghost)
 					holder.icon_state = "hudsynthdnr"
 					holder2.icon_state = "hudsynthdnr"
-				else if(!G.client)
-					holder.overlays += image('icons/mob/hud/hud.dmi', "hudnosynthclient")
-					holder2.overlays += image('icons/mob/hud/hud.dmi', "hudnosynthclient")
+				else if(!ghost.client)
+					var/image/hudnosynthclient = image('icons/mob/hud/hud.dmi', "hudnosynthclient")
+					holder.overlays += hudnosynthclient
+					holder2.overlays += hudnosynthclient
 			else
 				holder.icon_state = "hudsynthdead"
 				holder2.icon_state = "hudsynthdead"
-			return
-	else
-		var/revive_enabled = stat == DEAD && check_tod() && is_revivable()
-		if(stat == DEAD)
-			revive_enabled = check_tod() && is_revivable()
+		return
 
-		var/holder2_set = 0
-		if(hivenumber)
-			holder4.icon_state = "hudalien"
+	var/revive_enabled = stat == DEAD && check_tod() && is_revivable()
+	var/holder2_set = FALSE
 
-			if(GLOB.hive_datum[hivenumber])
-				var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
+	if(hivenumber)
+		holder4.icon_state = "hudalien"
+		if(GLOB.hive_datum[hivenumber])
+			var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
+			if(hive)
+				if(hive.color)
+					holder4.color = hive.color
+				if(hive.leading_cult_sl == src)
+					holder4.icon_state = "hudalien_leader"
 
-				if(hive)
-					if(hive.color)
-						holder4.color = hive.color
-					if(hive.leading_cult_sl == src)
-						holder4.icon_state = "hudalien_leader"
+	if(status_flags & XENO_HOST)
+		holder2.icon_state = "hudxeno"//Observer and admin HUD only
+		holder2_set = TRUE
+		var/obj/item/alien_embryo/embryo = locate(/obj/item/alien_embryo) in src
+		if(embryo)
+			holder3.icon_state = "infected[embryo.stage]"
+			var/datum/hive_status/hive = GLOB.hive_datum[embryo.hivenumber]
+			if(hive && hive.color)
+				holder3.color = hive.color
+				holder2.color = hive.color
+			if(stat == DEAD || status_flags & FAKEDEATH)
+				holder2.alpha = 100
+				holder3.alpha = 100
 
-		if(status_flags & XENO_HOST)
-			holder2.icon_state = "hudxeno"//Observer and admin HUD only
-			holder2_set = 1
-			var/obj/item/alien_embryo/E = locate(/obj/item/alien_embryo) in src
-			if(E)
-				holder3.icon_state = "infected[E.stage]"
-				var/datum/hive_status/hive = GLOB.hive_datum[E.hivenumber]
+	if(status_flags & CORRUPTED_ALLY)
+		holder4.color = "#80ff80"
+		holder4.icon_state = "hudalien_ally"
 
-				if(hive && hive.color)
-					holder3.color = hive.color
-					holder2.color = hive.color
-
-				if(stat == DEAD || status_flags & FAKEDEATH)
-					holder2.alpha = 100
-					holder3.alpha = 100
-
-		if(status_flags & CORRUPTED_ALLY)
-			holder4.color = "#80ff80"
-			holder4.icon_state = "hudalien_ally"
-
-		if(stat == DEAD || status_flags & FAKEDEATH)
-			if(revive_enabled)
-				if(!client && !(status_flags & FAKESOUL))
-					var/mob/dead/observer/G = get_ghost(FALSE, TRUE)
-					if(!G)
-						holder.icon_state = "huddeaddnr"
-						if(!holder2_set)
-							holder2.icon_state = "huddeaddnr"
-							holder3.icon_state = "huddead"
-							holder2_set = 1
-						return
-					else if(!G.client)
-						holder.overlays += image('icons/mob/hud/hud.dmi', "hudnoclient")
-						holder2.overlays += image('icons/mob/hud/hud.dmi', "hudnoclient")
-				if(world.time > timeofdeath + revive_grace_period - 1 MINUTES)
-					holder.icon_state = "huddeadalmost"
+	if(stat == DEAD || status_flags & FAKEDEATH)
+		if(revive_enabled)
+			if(!client && !(status_flags & FAKESOUL))
+				var/mob/dead/observer/ghost = get_ghost(FALSE, TRUE)
+				if(!ghost)
+					holder.icon_state = "huddeaddnr"
 					if(!holder2_set)
-						holder2.icon_state = "huddeadalmost"
+						holder2.icon_state = "huddeaddnr"
 						holder3.icon_state = "huddead"
-						holder2_set = 1
-				else if(world.time > timeofdeath + revive_grace_period - 2.5 MINUTES)
-					holder.icon_state = "huddeadclose"
-					if(!holder2_set)
-						holder2.icon_state = "huddeadclose"
-						holder3.icon_state = "huddead"
-						holder2_set = 1
-				else
-					holder.icon_state = "huddeaddefib"
-					if(!holder2_set)
-						holder2.icon_state = "huddeaddefib"
-						holder3.icon_state = "huddead"
-						holder2_set = 1
-			else
-				if(is_heart_broken()) // broken heart icon
-					holder.icon_state = "huddeadheart"
-					if(!holder2_set)
-						holder2.icon_state = "huddeadheart"
-						holder3.icon_state = "huddead"
-						holder2_set = 1
+						holder2_set = TRUE
+					update_minimap_icon()
 					return
-
-				holder.icon_state = HAS_TRAIT(src, TRAIT_HARDCORE) || MODE_HAS_MODIFIER(/datum/gamemode_modifier/permadeath) ? "hudhcdead" : "huddead"
+				else if(!ghost.client)
+					var/image/hudnoclient = image('icons/mob/hud/hud.dmi', "hudnoclient")
+					holder.overlays += hudnoclient
+					holder2.overlays += hudnoclient
+			if(world.time > timeofdeath + revive_grace_period - 1 MINUTES)
+				holder.icon_state = "huddeadalmost"
 				if(!holder2_set)
-					holder2.icon_state = holder.icon_state
+					holder2.icon_state = "huddeadalmost"
 					holder3.icon_state = "huddead"
-					holder2_set = 1
+					holder2_set = TRUE
+			else if(world.time > timeofdeath + revive_grace_period - 2.5 MINUTES)
+				holder.icon_state = "huddeadclose"
+				if(!holder2_set)
+					holder2.icon_state = "huddeadclose"
+					holder3.icon_state = "huddead"
+					holder2_set = TRUE
+			else
+				holder.icon_state = "huddeaddefib"
+				if(!holder2_set)
+					holder2.icon_state = "huddeaddefib"
+					holder3.icon_state = "huddead"
+					holder2_set = TRUE
+		else // revive_enabled is FALSE
+			var/hardcore = HAS_TRAIT(src, TRAIT_HARDCORE) || MODE_HAS_MODIFIER(/datum/gamemode_modifier/permadeath)
+			if(hardcore)
+				holder.icon_state = "hudhcdead"
+				if(!holder2_set)
+					holder2.icon_state = "hudhcdead"
+					holder3.icon_state = "huddead"
+					holder2_set = TRUE
+			else if(is_heart_broken()) // broken heart icon
+				holder.icon_state = "huddeadheart"
+				if(!holder2_set)
+					holder2.icon_state = "huddeadheart"
+					holder3.icon_state = "huddead"
+					holder2_set = TRUE
+			else
+				holder.icon_state = "huddead"
+				if(!holder2_set)
+					holder2.icon_state = "huddead"
+					holder3.icon_state = "huddead"
+					holder2_set = TRUE
 
+		update_minimap_icon()
+		return
+
+
+	for(var/datum/disease/virus in viruses)
+		if(!virus.hidden[SCANNER])
+			holder.icon_state = "hudill"
+			if(!holder2_set)
+				holder2.icon_state = "hudill"
 			return
 
-
-		for(var/datum/disease/D in viruses)
-			if(!D.hidden[SCANNER])
-				holder.icon_state = "hudill"
-				if(!holder2_set)
-					holder2.icon_state = "hudill"
-				return
-		holder.icon_state = "hudhealthy"
-		if(!holder2_set)
-			holder2.icon_state = "hudhealthy"
-			holder3.icon_state = ""
+	holder.icon_state = "hudhealthy"
+	if(!holder2_set)
+		holder2.icon_state = "hudhealthy"
+		holder3.icon_state = ""
 
 //xeno status HUD
 

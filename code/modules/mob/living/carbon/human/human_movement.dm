@@ -96,6 +96,9 @@
 		. += max(sns_slow, slow)
 
 	. += CONFIG_GET(number/human_delay)
+	if(issynth(src))
+		var/datum/brain_damage_stage/stage = get_brain_damage_stage()
+		. *= stage.move_delay_multiplier
 	var/list/movedata = list("move_delay" = .)
 	SEND_SIGNAL(src, COMSIG_HUMAN_POST_MOVE_DELAY, movedata)
 	move_delay = movedata["move_delay"]

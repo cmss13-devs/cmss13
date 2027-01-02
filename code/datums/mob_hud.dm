@@ -42,6 +42,7 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 	MOB_HUD_HUNTER = new /datum/mob_hud/hunter_hud(),
 	MOB_HUD_HUNTER_CLAN = new /datum/mob_hud/hunter_clan(),
 	MOB_HUD_EXECUTE = new /datum/mob_hud/execute_hud(),
+	MOB_HUD_EXECUTE_VAMPIRE = new /datum/mob_hud/execute_hud/vampire(),
 	MOB_HUD_NEW_PLAYER = new /datum/mob_hud/new_player(),
 	MOB_HUD_SPYCAMS = new /datum/mob_hud/spy_cams(),
 	MOB_HUD_DROPSHIP = new /datum/mob_hud/dropship(),
@@ -211,6 +212,9 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 
 /datum/mob_hud/execute_hud
 	hud_icons = list(XENO_EXECUTE)
+
+/datum/mob_hud/execute_hud/vampire
+	hud_icons = list(XENO_EXECUTE_VAMPIRE)
 
 /datum/mob_hud/hunter_clan
 	hud_icons = list(HUNTER_CLAN)
@@ -423,7 +427,7 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 		if(istype(hud, /datum/mob_hud/xeno))
 			hud.remove_from_hud(src)
 			hud.remove_hud_from(src, src)
-		else if(istype(hud, /datum/mob_hud/xeno_infection))
+		else if(istype(hud, /datum/mob_hud/xeno_infection) || istype(hud, /datum/mob_hud/execute_hud))
 			hud.remove_hud_from(src, src)
 		else if (istype(hud, /datum/mob_hud/dropship))
 			hud.remove_from_hud(src)
@@ -432,11 +436,6 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 		xeno_hostile_hud = FALSE
 		var/datum/mob_hud/hostile_hud = GLOB.huds[MOB_HUD_XENO_HOSTILE]
 		hostile_hud.remove_hud_from(src, src)
-
-	if(execute_hud)
-		execute_hud = FALSE
-		var/datum/mob_hud/execute = GLOB.huds[MOB_HUD_EXECUTE]
-		execute.remove_hud_from(src, src)
 
 /mob/proc/refresh_huds(mob/source_mob)
 	var/mob/M = source_mob ? source_mob : src
@@ -624,10 +623,6 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 				holder2.icon_state = "hudsynthdead"
 			return
 	else
-		var/revive_enabled = stat == DEAD && check_tod() && is_revivable()
-		if(stat == DEAD)
-			revive_enabled = check_tod() && is_revivable()
-
 		var/holder2_set = 0
 		if(hivenumber)
 			holder4.icon_state = "hudalien"
@@ -662,7 +657,8 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 			holder4.icon_state = "hudalien_ally"
 
 		if(stat == DEAD || status_flags & FAKEDEATH)
-			if(revive_enabled)
+			var/blockers = stat == DEAD ? get_revival_blockers() : REVIVAL_BLOCK_PERMANENT
+			if(!blockers)
 				if(!client && !(status_flags & FAKESOUL))
 					var/mob/dead/observer/G = get_ghost(FALSE, TRUE)
 					if(!G)
@@ -694,15 +690,12 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 						holder3.icon_state = "huddead"
 						holder2_set = 1
 			else
-				if(is_heart_broken()) // broken heart icon
+				if(blockers & REVIVAL_BLOCK_BRAIN)
+					holder.icon_state = "huddeadbrain"
+				else if(blockers & REVIVAL_BLOCK_HEART)
 					holder.icon_state = "huddeadheart"
-					if(!holder2_set)
-						holder2.icon_state = "huddeadheart"
-						holder3.icon_state = "huddead"
-						holder2_set = 1
-					return
-
-				holder.icon_state = HAS_TRAIT(src, TRAIT_HARDCORE) || MODE_HAS_MODIFIER(/datum/gamemode_modifier/permadeath) ? "hudhcdead" : "huddead"
+				else
+					holder.icon_state = HAS_TRAIT(src, TRAIT_HARDCORE) || MODE_HAS_MODIFIER(/datum/gamemode_modifier/permadeath) ? "hudhcdead" : "huddead"
 				if(!holder2_set)
 					holder2.icon_state = holder.icon_state
 					holder3.icon_state = "huddead"
@@ -1018,15 +1011,18 @@ GLOBAL_DATUM_INIT(hud_icon_hudfocus, /image, image('icons/mob/hud/human_status.d
 	holder.icon_state = holo_card_color ? "holo_card_[holo_card_color]" : "hudblank"
 	SEND_SIGNAL(src, COMSIG_HUMAN_TRIAGE_CARD_UPDATED)
 
-// Vampire Execute HUD
+/// The same target can be protected from brain damage but still vulnerable to Vampire's execution.
 /mob/living/carbon/human/proc/update_execute_hud()
-	var/image/execute_holder = hud_list[XENO_EXECUTE]
-
-	execute_holder.icon_state = "hudblank"
-	execute_holder.overlays.Cut()
-
-	if(stat == UNCONSCIOUS || (stat != DEAD && HAS_TRAIT(src, TRAIT_KNOCKEDOUT)))
-		execute_holder.overlays += image('icons/mob/hud/hud.dmi', src, "prae_tag")
+	var/image/headbite_marker = hud_list?[XENO_EXECUTE]
+	var/image/vampire_marker = hud_list?[XENO_EXECUTE_VAMPIRE]
+	if(!headbite_marker || !vampire_marker)
+		return
+	var/static/list/grey = color_matrix_saturation(0)
+	headbite_marker.icon_state = stat == UNCONSCIOUS ? "hudheadbite" : ""
+	headbite_marker.color = has_headbite_grace() ? grey : null
+	headbite_marker.alpha = 128
+	vampire_marker.icon_state = headbite_marker.icon_state
+	vampire_marker.alpha = headbite_marker.alpha
 
 // Xeno "hostile" HUD
 /mob/living/carbon/human/proc/update_xeno_hostile_hud()

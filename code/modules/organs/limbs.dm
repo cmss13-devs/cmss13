@@ -324,7 +324,7 @@
 							no_limb_loss,\
 							damage_source = create_cause_data("amputation"),\
 							mob/attack_source = null,\
-							brute_reduced_by = -1, burn_reduced_by = -1)
+							brute_reduced_by = -1, burn_reduced_by = -1, skip_random_injuries = FALSE)
 	if((brute > 0 || burn > 0) && owner && MODE_HAS_MODIFIER(/datum/gamemode_modifier/disable_attacking_corpses) && owner.stat == DEAD) //if they take positive damage (not healing) we prevent it
 		return 0
 	if((brute <= 0) && (burn <= 0))
@@ -356,10 +356,10 @@
 			burn_reduced_by = burn_armor
 
 	//High brute damage or sharp objects may damage internal organs
-	if(!is_ff && take_damage_organ_damage(brute, sharp))
+	if(!skip_random_injuries && !is_ff && take_damage_organ_damage(brute, sharp))
 		brute /= 2
 
-	if(brute && CONFIG_GET(flag/bones_can_break) && !(status & (LIMB_SYNTHSKIN)))
+	if(brute && !skip_random_injuries && CONFIG_GET(flag/bones_can_break) && !(status & (LIMB_SYNTHSKIN)))
 		take_damage_bone_break(brute)
 
 	if(burn && CONFIG_GET(flag/flesh_can_eschar) && !(status & (LIMB_SYNTHSKIN)))
@@ -425,7 +425,8 @@
 					burn_reduced_by = owner.getarmor_organ(src, ARMOR_BIO)
 				target.take_damage(remain_brute, remain_burn, sharp, edge, used_weapon,\
 					forbidden_limbs + src, TRUE, attack_source = attack_source,\
-					brute_reduced_by = brute_reduced_by, burn_reduced_by = burn_reduced_by)
+					brute_reduced_by = brute_reduced_by, burn_reduced_by = burn_reduced_by,\
+					skip_random_injuries = skip_random_injuries)
 
 
 	//Sync the organ's damage with its wounds

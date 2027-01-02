@@ -303,7 +303,7 @@ for it but just ignore it.
 	if(sdisabilities & DISABILITY_MUTE)
 		message = ""
 	var/braindam = getBrainLoss()
-	if(slurring || stuttering || HAS_TRAIT(src, TRAIT_DAZED) || braindam >= 60)
+	if(slurring || stuttering || HAS_TRAIT(src, TRAIT_DAZED) || braindam >= BRAIN_DAMAGE_STAGE_SIZE)
 		msg_admin_niche("[key_name(src)] stuttered while saying: \"[message]\"") //Messages that get modified by the 4 reasons below have their original message logged too
 	if(slurring)
 		message = slur(message)
@@ -314,13 +314,10 @@ for it but just ignore it.
 	if(HAS_TRAIT(src, TRAIT_DAZED))
 		message = DazedText(message)
 		verb = pick("mumbles", "babbles")
-	if(braindam >= 60)
-		if(prob(braindam/4))
-			message = stutter(message, stuttering)
-			verb = pick("stammers", "stutters")
-		if(prob(braindam))
-			message = uppertext(message)
-			verb = pick("yells like an idiot","says rather loudly")
+	if(braindam >= BRAIN_DAMAGE_STAGE_SIZE && !slurring)
+		// Slurring gains 10 percentage points per 20 damage.
+		message = slur(message, min(braindam * 0.5, 60))
+		verb = pick("stammers", "stutters", "yells like an idiot", "says rather loudly")
 	if(HAS_TRAIT(src, TRAIT_LISPING))
 		var/old_message = message
 		message = lisp_replace(message)

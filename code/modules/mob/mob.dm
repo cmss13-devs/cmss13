@@ -105,6 +105,9 @@
 				I = image('icons/mob/hud/hud_yautja.dmi', src, "")
 			if(HOLOCARD_HUD)
 				I = image('icons/mob/hud/human_status.dmi', src, "")
+			if(XENO_EXECUTE, XENO_EXECUTE_VAMPIRE)
+				I.pixel_y = 7
+				I.appearance_flags |= RESET_TRANSFORM
 		if(hud in /datum/mob_hud/xeno::hud_icons)
 			I.appearance_flags |= RESET_ALPHA
 		I.appearance_flags |= NO_CLIENT_COLOR|KEEP_APART|RESET_COLOR

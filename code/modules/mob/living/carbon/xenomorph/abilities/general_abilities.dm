@@ -630,6 +630,8 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 	owner.sight &= ~SEE_TURFS
 
 /mob/living/carbon/xenomorph/proc/add_abilities()
+	if(caste.headbite_type)
+		give_action(src, caste.headbite_type)
 	if(!caste.base_actions)
 		return
 	for(var/action_path in caste.base_actions)
@@ -968,3 +970,38 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 		hive.hive_flags |= XENO_UNNESTING_RESTRICTED
 
 	TIMER_COOLDOWN_START(src, COOLDOWN_TOGGLE_UNNESTING, 30 SECONDS)
+
+/datum/action/xeno_action/activable/headbite
+	ability_description = "Bite an unconscious enemy's head, breaking the skull and inflicting brain damage. Helmets have a chance of blocking the fracture."
+	ability_stats_type = /datum/xeno_ability_stats/generic_headbite
+	var/bite_time = 2 SECONDS
+	var/slash_multiplier = 2.5
+	var/helmet_fracture_chance = 50
+	var/brain_damage = BRAIN_DAMAGE_STAGE_SIZE
+	var/headbite_hud_id = MOB_HUD_EXECUTE
+	name = "Headbite"
+	action_icon_state = "headbite"
+	macro_path = /datum/action/xeno_action/verb/verb_headbite
+	listen_signal = COMSIG_KB_XENO_HEADBITE
+	ability_primacy = XENO_NOT_PRIMARY_ACTION
+	action_type = XENO_ACTION_CLICK
+	xeno_cooldown = 10 SECONDS
+	cooldown_message = "Our second jaw is still recovering!"
+
+/datum/action/xeno_action/activable/headbite/give_to(mob/living/carbon/xenomorph/xeno)
+	. = ..()
+	var/datum/mob_hud/headbite_hud = GLOB.huds[headbite_hud_id]
+	headbite_hud.add_hud_to(xeno, xeno)
+
+/datum/action/xeno_action/activable/headbite/remove_from(mob/living/carbon/xenomorph/xeno)
+	. = ..()
+	var/datum/mob_hud/headbite_hud = GLOB.huds[headbite_hud_id]
+	headbite_hud.remove_hud_from(xeno, xeno)
+
+XENO_ABILITY_STATS(generic_headbite, datum/action/xeno_action/activable/headbite)
+	return list(
+		XENO_STAT_DURATION(bite_time, "Bite time"),
+		XENO_STAT_VALUE("Slash damage multiplier", XENO_ABILITY_VALUE(ability, slash_multiplier), "brute", "x."),
+		XENO_STAT_VALUE("Brain damage", XENO_ABILITY_VALUE(ability, brain_damage), "brute", "."),
+		XENO_STAT_VALUE("Helmet block chance", 100 - XENO_ABILITY_VALUE(ability, helmet_fracture_chance), "crowd_control", "%."),
+	)

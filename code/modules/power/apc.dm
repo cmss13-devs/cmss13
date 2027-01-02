@@ -290,7 +290,7 @@ GLOBAL_LIST_INIT(apc_wire_descriptions, flatten_numeric_alist(alist(
 /obj/structure/machinery/power/apc/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 
-	if(. || !can_use(ui.user, 1))
+	if(. || !can_use(ui.user, 1) || brain_damage_blocks_use(ui.user))
 		return
 	var/target_wire = params["wire"]
 	if(locked && !target_wire) //wire cutting etc does not require the apc to be unlocked
@@ -1017,6 +1017,8 @@ GLOBAL_LIST_INIT(apc_wire_descriptions, flatten_numeric_alist(alist(
 	if(stat & (BROKEN|MAINT))
 		return
 
+	if(brain_damage_blocks_use(user))
+		return
 	tgui_interact(user)
 
 /obj/structure/machinery/power/apc/proc/report()
@@ -1120,14 +1122,6 @@ GLOBAL_LIST_INIT(apc_wire_descriptions, flatten_numeric_alist(alist(
 
 	var/mob/living/carbon/human/H = user
 	if(istype(H))
-		if(H.getBrainLoss() >= 60)
-			for(var/mob/M as anything in viewers(src, null))
-				H.visible_message(SPAN_WARNING("[H] stares cluelessly at [src] and drools."),
-				SPAN_WARNING("You stare cluelessly at [src] and drool."))
-			return 0
-		else if(prob(H.getBrainLoss()))
-			to_chat(user, SPAN_WARNING("You momentarily forget how to use [src]."))
-			return 0
 		if(!skillcheck(H, SKILL_ENGINEER, SKILL_ENGINEER_TRAINED))
 			to_chat(H, SPAN_WARNING("You don't know how to use \the [src]'s interface."))
 			return

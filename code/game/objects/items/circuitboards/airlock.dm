@@ -21,9 +21,7 @@
 /obj/item/circuitboard/airlock/attack_self(mob/user as mob)
 	if (!ishuman(user))
 		return ..(user)
-
-	var/mob/living/carbon/human/H = user
-	if(H.getBrainLoss() >= 60)
+	if(user.getBrainLoss() >= BRAIN_DAMAGE_INTERACTION_LIMIT)
 		return
 
 	var/t1

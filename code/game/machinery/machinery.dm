@@ -264,6 +264,19 @@ Class Procs:
 /obj/structure/machinery/attack_remote(mob/user as mob)
 	return src.attack_hand(user)
 
+/// Check deliberate interactions only. UI refreshes must not reroll the failure chance.
+/obj/structure/machinery/proc/brain_damage_blocks_use(mob/user)
+	if(!ishuman(user) || user.client?.remote_control)
+		return FALSE
+	var/brain_damage = user.getBrainLoss()
+	if(brain_damage >= BRAIN_DAMAGE_INTERACTION_LIMIT)
+		user.visible_message(SPAN_WARNING("[user] stares cluelessly at [src] and drools."), SPAN_WARNING("You stare cluelessly at [src] and drool."))
+		return TRUE
+	if(prob(brain_damage))
+		to_chat(user, SPAN_WARNING("You momentarily forget how to use [src]."))
+		return TRUE
+	return FALSE
+
 /obj/structure/machinery/attack_hand(mob/living/user as mob)
 	if(inoperable(MAINT))
 		return TRUE
@@ -281,15 +294,8 @@ Class Procs:
 	if ((get_dist(src, user) > 1 || !istype(src.loc, /turf)) && !isRemoteControlling(user))
 		return 1
 */
-	if (ishuman(user))
-		var/mob/living/carbon/human/H = user
-		if(H.getBrainLoss() >= 60)
-			visible_message(SPAN_DANGER("[H] stares cluelessly at [src] and drools."))
-			return TRUE
-		else if(prob(H.getBrainLoss()))
-			to_chat(user, SPAN_DANGER("You momentarily forget how to use [src]."))
-			return TRUE
-
+	if(brain_damage_blocks_use(user))
+		return TRUE
 	src.add_fingerprint(user)
 
 	return FALSE

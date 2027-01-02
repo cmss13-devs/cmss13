@@ -1,5 +1,6 @@
 /obj/item/clothing/head/helmet
 	name = "helmet"
+	headbite_protection = TRUE
 	desc = "Standard Security gear. Protects the head from impacts."
 	icon_state = "helmet"
 	item_state = "helmet"

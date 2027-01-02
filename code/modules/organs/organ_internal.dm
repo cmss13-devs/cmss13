@@ -263,27 +263,6 @@
 	robotic_type = /obj/item/organ/brain/prosthetic
 	vital = 1
 
-/datum/internal_organ/brain/process(delta_time)
-	. = ..()
-	if(. == PROCESS_KILL)
-		return // Parent implemention qdeleted us
-
-	if(owner.chem_effect_flags & CHEM_EFFECT_ORGAN_STASIS)
-		return
-
-	if(organ_status >= ORGAN_BRUISED && prob(5 * delta_time))
-		var/dir_choice = pick(list(NORTH, SOUTH, EAST, WEST))
-		owner.drop_held_items()
-		if(!owner.buckled && owner.stat == CONSCIOUS)
-			owner.Move(get_step(get_turf(owner), dir_choice))
-		to_chat(owner, SPAN_DANGER("Your mind wanders and goes blank for a moment..."))
-
-	if(organ_status >= ORGAN_BROKEN && prob(5 * delta_time))
-		owner.apply_effect(1, PARALYZE)
-		if(owner.jitteriness < 100)
-			owner.make_jittery(50)
-		to_chat(owner, SPAN_DANGER("Your body seizes up!"))
-
 /datum/internal_organ/brain/prosthetic //used by synthetic species
 	robotic = ORGAN_ROBOT
 	removed_type = /obj/item/organ/brain/prosthetic
@@ -291,6 +270,161 @@
 /datum/internal_organ/brain/xeno
 	removed_type = /obj/item/organ/brain/xeno
 	robotic_type = null
+
+/// Shared brain damage symptoms. Chances are percentages per second
+/datum/brain_damage_stage
+	var/vision = VISION_IMPAIR_NONE
+	var/aim_penalty = 0
+	/// Minimum extra degrees of scatter after skill and weapon modifiers.
+	var/scatter_penalty = SCATTER_AMOUNT_NONE
+	var/grip_chance = 0
+	var/movement_chance = 0
+	var/seizure_chance = 0
+	var/action_multiplier = 1
+	var/move_delay_multiplier = 1
+
+/datum/brain_damage_stage/mild
+	vision = VISION_IMPAIR_MIN
+	aim_penalty = 0.1
+	scatter_penalty = SCATTER_AMOUNT_TIER_9
+
+/datum/brain_damage_stage/moderate
+	vision = VISION_IMPAIR_WEAK
+	aim_penalty = 0.2
+	scatter_penalty = SCATTER_AMOUNT_TIER_7
+	grip_chance = 2.5
+
+/datum/brain_damage_stage/serious
+	vision = VISION_IMPAIR_MED
+	aim_penalty = 0.3
+	scatter_penalty = SCATTER_AMOUNT_TIER_5
+	grip_chance = 5
+	movement_chance = 2.5
+
+/datum/brain_damage_stage/severe
+	vision = VISION_IMPAIR_STRONG
+	aim_penalty = 0.4
+	scatter_penalty = SCATTER_AMOUNT_TIER_3
+	grip_chance = 7.5
+	movement_chance = 5
+	seizure_chance = 5
+	action_multiplier = 1.5
+
+/datum/brain_damage_stage/severe/critical
+	vision = VISION_IMPAIR_ULTRA
+	aim_penalty = 0.5
+	scatter_penalty = SCATTER_AMOUNT_TIER_2
+	grip_chance = 10
+	movement_chance = 7.5
+	seizure_chance = 7.5
+
+/// Each stage reduces synthetic movement speed and increases timed action duration by 10% of baseline.
+/datum/brain_damage_stage/synthetic/New(datum/brain_damage_stage/organic, stage_number)
+	..()
+	vision = organic.vision
+	movement_chance = organic.movement_chance
+	var/penalty = 0.1 * stage_number
+	action_multiplier = 1 + penalty
+	move_delay_multiplier = 1 / (1 - penalty)
+
+/// A missing brain or damage at the revival limit prevents defibrillation.
+/mob/living/proc/is_brain_dead()
+	return !has_brain() || getBrainLoss() >= BRAIN_DAMAGE_REVIVAL_LIMIT
+
+/// Derive the stage on demand so surgery and medication take effect immediately.
+/// Brain death blocks revival, but living patients retain the critical stage's symptoms.
+/mob/living/carbon/human/proc/get_brain_damage_stage()
+	var/static/list/stages = list(
+		new /datum/brain_damage_stage,
+		new /datum/brain_damage_stage/mild,
+		new /datum/brain_damage_stage/moderate,
+		new /datum/brain_damage_stage/serious,
+		new /datum/brain_damage_stage/severe,
+		new /datum/brain_damage_stage/severe/critical,
+	)
+	var/index = clamp(1 + floor(getBrainLoss() / BRAIN_DAMAGE_STAGE_SIZE), 1, length(stages))
+	if(index == 1 || !issynth(src))
+		return stages[index]
+
+	var/static/list/synthetic_stages
+	if(isnull(synthetic_stages))
+		synthetic_stages = list()
+		for(var/datum/brain_damage_stage/stage as anything in stages)
+			synthetic_stages += new /datum/brain_damage_stage/synthetic(stage, length(synthetic_stages))
+	return synthetic_stages[index]
+
+/// Roll once per attempt to handle an item that can be fumbled.
+/mob/living/proc/fumbles_item_from_brain_damage()
+	return getBrainLoss() >= BRAIN_DAMAGE_INTERACTION_LIMIT && prob(50)
+
+/mob/living/carbon/human/get_do_after_multiplier()
+	var/datum/brain_damage_stage/stage = get_brain_damage_stage()
+	return ..() * stage.action_multiplier
+
+/mob/living/carbon/human/proc/update_brain_damage_vision()
+	var/datum/brain_damage_stage/stage = get_brain_damage_stage()
+	if(stat == DEAD || !stage.vision)
+		clear_fullscreen("brain_damage", 0)
+		return
+	overlay_fullscreen("brain_damage", /atom/movable/screen/fullscreen/impaired/brain_damage, stage.vision)
+
+/// Tracks damage until the first actual healing tick, even during the minimum grace period.
+/mob/living/carbon/human/var/headbite_grace_damage = 0
+/mob/living/carbon/human/var/headbite_grace_timer
+
+/mob/living/carbon/human/proc/has_headbite_grace()
+	return headbite_grace_timer || headbite_grace_damage
+
+/mob/living/carbon/human/proc/start_headbite_grace(brain_damage)
+	headbite_grace_damage = brain_damage
+	headbite_grace_timer = addtimer(CALLBACK(src, PROC_REF(finish_headbite_minimum)), 10 SECONDS, TIMER_STOPPABLE)
+	update_execute_hud()
+
+/mob/living/carbon/human/proc/finish_headbite_minimum()
+	headbite_grace_timer = null
+	if(!headbite_grace_damage)
+		update_execute_hud()
+
+/datum/internal_organ/brain/set_organ_status()
+	. = ..()
+	if(!ishuman(owner))
+		return .
+	if(issynth(owner))
+		owner.recalculate_move_delay = TRUE
+	if(owner.headbite_grace_damage)
+		owner.headbite_grace_damage = damage < owner.headbite_grace_damage ? 0 : damage
+		if(!owner.has_headbite_grace())
+			owner.update_execute_hud()
+	if(owner.stat == DEAD)
+		owner.med_hud_set_status()
+
+/datum/internal_organ/brain/process(delta_time)
+	. = ..()
+	if(. == PROCESS_KILL || !owner || !damage || owner.stat != CONSCIOUS || (owner.chem_effect_flags & CHEM_EFFECT_ORGAN_STASIS))
+		return .
+
+	var/datum/brain_damage_stage/stage = owner.get_brain_damage_stage()
+	if(stage.grip_chance && prob(stage.grip_chance * delta_time))
+		adjust_weapon_grip()
+	if(stage.movement_chance && !owner.buckled && prob(stage.movement_chance * delta_time))
+		owner.Move(get_step(owner, pick(GLOB.cardinals)))
+	if(stage.seizure_chance && prob(stage.seizure_chance * delta_time))
+		owner.apply_effect(1, PARALYZE)
+		if(owner.jitteriness < 100)
+			owner.make_jittery(50)
+		to_chat(owner, SPAN_DANGER("Your body seizes up!"))
+
+/// Only change the active gun's stance when the other hand can safely be used.
+/datum/internal_organ/brain/proc/adjust_weapon_grip()
+	var/obj/item/weapon/gun/gun = owner.get_active_hand()
+	if(!istype(gun) || !(gun.flags_item & TWOHANDED))
+		return
+	if(gun.flags_item & WIELDED)
+		if(!gun.unwield(owner))
+			return
+	else if(owner.get_inactive_hand() || world.time < gun.pull_time || !gun.wield(owner))
+		return
+	to_chat(owner, SPAN_DANGER("You briefly lose control of your grip on [gun]!"))
 
 /datum/internal_organ/eyes
 	name = "eyes"

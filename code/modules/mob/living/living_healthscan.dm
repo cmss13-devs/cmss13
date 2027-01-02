@@ -144,21 +144,10 @@ GLOBAL_LIST_INIT(known_implants, subtypesof(/obj/item/implant))
 		data["has_blood"] = has_blood
 		data["species"] = human_target_mob.species.group
 
-		// permadeadness
-		var/permadead = FALSE
-		if(human_target_mob.is_dead())
-			if(!human_target_mob.is_revivable())
-				permadead = TRUE
-			else if(!human_target_mob.check_tod() && !issynth(human_target_mob))
-				permadead = TRUE
-			if(issynth(target_mob))
-				permadead = FALSE
-
-		data["permadead"] = permadead
-
-		//snowflake :3
+		var/revival_blockers = human_target_mob.is_dead() ? human_target_mob.get_revival_blockers() : NONE
+		data["permadead"] = revival_blockers != NONE
 		data["lung_ruptured"] = human_target_mob.is_lung_ruptured()
-		data["heart_broken"] = human_target_mob.is_heart_broken()
+		data["revival_diagnosis"] = revival_blockers ? human_target_mob.get_revival_diagnosis(blockers = revival_blockers) : null
 
 		//shrapnel, limbs, limb damage, limb statflags, cyber limbs
 		var/core_fracture_detected = FALSE
@@ -307,7 +296,7 @@ GLOBAL_LIST_INIT(known_implants, subtypesof(/obj/item/implant))
 		//advice!
 		var/list/advice = list()
 		var/list/temp_advice = list()
-		if(!permadead)
+		if(!revival_blockers)
 			if(human_target_mob.getBruteLoss(robotic_only = TRUE) > 20)
 				advice += list(list(
 					"advice" = "Use a blowtorch or nanopaste to repair the damaged areas.",
@@ -479,9 +468,9 @@ GLOBAL_LIST_INIT(known_implants, subtypesof(/obj/item/implant))
 			data["diseases"] = null // interstingly even if we don't set data at all, re-using UI that had this data still has it
 
 	data["ssd"] = null //clear the data in case we have an old input from a previous scan
-	if(target_mob.getBrainLoss() >= 100 || !target_mob.has_brain())
+	if(target_mob.is_brain_dead())
 		data["ssd"] = "Subject has taken extreme amounts of brain damage."
-	else if(target_mob.has_brain() && target_mob.stat != DEAD && ishuman(target_mob) && !(target_mob.status_flags & FAKESOUL))
+	else if(target_mob.stat != DEAD && ishuman(target_mob) && !(target_mob.status_flags & FAKESOUL))
 		if(!target_mob.key)
 			data["ssd"] = "No soul detected." // they ghosted
 		else if(!target_mob.client)
@@ -512,15 +501,6 @@ GLOBAL_LIST_INIT(known_implants, subtypesof(/obj/item/implant))
 /// legacy proc for to_chat messages on health analysers
 /mob/living/proc/health_scan(mob/living/carbon/human/user, ignore_delay = FALSE, show_limb_damage = TRUE, show_browser = TRUE, alien = FALSE, do_checks = TRUE) // ahem. FUCK WHOEVER CODED THIS SHIT AS NUMBERS AND NOT DEFINES.
 	if(do_checks)
-		if((user.getBrainLoss() >= 60) && prob(50))
-			to_chat(user, SPAN_WARNING("You try to analyze the floor's vitals!"))
-			for(var/mob/O in viewers(src, null))
-				O.show_message(SPAN_WARNING("[user] has analyzed the floor's vitals!"), 1)
-			user.show_message(SPAN_NOTICE("Health Analyzer results for The floor:\n\t Overall Status: Healthy"), 1)
-			user.show_message(SPAN_NOTICE("\t Damage Specifics: [0]-[0]-[0]-[0]"), 1)
-			user.show_message(SPAN_NOTICE("Key: Suffocation/Toxin/Burns/Brute"), 1)
-			user.show_message(SPAN_NOTICE("Body Temperature: ???"), 1)
-			return
 		if(HAS_TRAIT(src, TRAIT_FOREIGN_BIO) && !alien)
 			to_chat(user, SPAN_WARNING("ERROR: Unknown biology detected."))
 			return
@@ -641,7 +621,7 @@ GLOBAL_LIST_INIT(known_implants, subtypesof(/obj/item/implant))
 	for(var/datum/disease/D in src.viruses)
 		if(!D.hidden[SCANNER])
 			dat += "\t<span class='scannerb'> *Warning: [D.form] Detected</span><span class='scanner'>\nName: [D.name].\nType: [D.spread].\nStage: [D.stage]/[D.max_stages].\nPossible Cure: [D.cure]</span>\n"
-	if (src.getBrainLoss() >= 100 || !src.has_brain())
+	if(is_brain_dead())
 		dat += "\t<span class='scanner'> *Subject has taken extreme amounts of <b>brain damage</b></span>.\n"
 
 	if(src.has_brain() && src.stat != DEAD && ishuman(src))

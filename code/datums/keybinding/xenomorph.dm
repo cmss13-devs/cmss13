@@ -193,6 +193,14 @@
 	xeno.xeno_tail_stab_action()
 	return TRUE
 
+/datum/keybinding/xenomorph/headbite
+	hotkey_keys = list("Shift+H")
+	classic_keys = list("Unbound")
+	name = "headbite"
+	full_name = "Headbite"
+	description = "Select Headbite to bite an adjacent unconscious target."
+	keybind_signal = COMSIG_KB_XENO_HEADBITE
+
 /datum/keybinding/xenomorph/hive_status
 	hotkey_keys = list("Unbound")
 	classic_keys = list("Unbound")

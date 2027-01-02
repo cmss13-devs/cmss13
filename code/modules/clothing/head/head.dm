@@ -11,12 +11,25 @@
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/hats_righthand.dmi',
 	)
 	var/anti_hug = 0
+	/// A successful block permanently spends this item's protection against Headbite.
+	var/headbite_protection = FALSE
 	/// List of images for overlays recreated every update_icon()
 	var/list/helmet_overlays
 
 /obj/item/clothing/head/Destroy()
 	helmet_overlays = null
 	return ..()
+
+/obj/item/clothing/head/get_examine_text(mob/user)
+	. = ..()
+	if(initial(headbite_protection) && !headbite_protection)
+		. += SPAN_WARNING("A deep dent in the crown leaves it unable to block another Headbite.")
+
+/obj/item/clothing/head/proc/try_block_headbite(fracture_chance)
+	if(!headbite_protection || prob(fracture_chance))
+		return FALSE
+	headbite_protection = FALSE
+	return TRUE
 
 /obj/item/clothing/head/update_clothing_icon()
 	if (ismob(src.loc))

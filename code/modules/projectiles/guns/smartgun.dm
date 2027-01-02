@@ -580,12 +580,10 @@
 		return ..(target, user, params, reflex, dual_wield)
 
 /obj/item/weapon/gun/smartgun/apply_bullet_scatter(obj/projectile/projectile_to_fire, mob/user, reflex = 0, dual_wield = 0)
-	..()
-	if(!aim_assist_retargeted)
-		return
-	aim_assist_retargeted = FALSE
-
-	projectile_to_fire.accuracy = floor(projectile_to_fire.accuracy * (BASE_ACCURACY_MULT - aim_assist_accuracy_penalty))
+	. = ..()
+	if(aim_assist_retargeted)
+		aim_assist_retargeted = FALSE
+		projectile_to_fire.accuracy = floor(projectile_to_fire.accuracy * (BASE_ACCURACY_MULT - aim_assist_accuracy_penalty))
 
 /obj/item/weapon/gun/smartgun/proc/drain_battery(override_drain)
 	var/shot_drain = 78

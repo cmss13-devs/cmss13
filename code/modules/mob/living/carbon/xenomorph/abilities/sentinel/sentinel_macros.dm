@@ -18,3 +18,10 @@
 	set hidden = TRUE
 	var/action_name = "Paralyzing Slash"
 	handle_xeno_macro(src,action_name)
+
+/datum/action/xeno_action/verb/verb_draining_bite()
+	set category = "Alien"
+	set name = "Draining bite"
+	set hidden = TRUE
+	var/action_name = "Draining bite"
+	handle_xeno_macro(src, action_name)

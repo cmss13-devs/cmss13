@@ -422,6 +422,8 @@
 		WEAR_R_HAND = 'icons/mob/humans/onmob/inhands/clothing/masks_righthand.dmi',
 	)
 	var/anti_hug = 0
+	/// A worn mask with this protection is knocked off instead of letting a Headbite land.
+	var/blocks_headbite = FALSE
 
 /obj/item/clothing/mask/update_clothing_icon()
 	if (ismob(src.loc))

@@ -637,7 +637,7 @@ Additional game mode variables.
 			hive = GLOB.hive_datum[hivenumber]
 			if(hive.hardcore)
 				continue
-			if(!hive.stored_larva)
+			if(hive.stored_larva < 1)
 				continue
 			// Only offer buried larva if there is no queue because we are instead relying on the hive cores/larva pops to handle their larva:
 			// Technically this should be after a get_alien_candidates() call to be accurate, but we are intentionally trying to not call that proc as much as possible
@@ -687,7 +687,7 @@ Additional game mode variables.
 
 		if(available_xenos[userInput]) //Free xeno mobs have no associated value and skip this. "Pooled larva" strings have a list of hives.
 			var/datum/hive_status/picked_hive = pick(available_xenos[userInput]) //The list contains all available hives if we are to choose at random, only one element if we already chose a hive by its name.
-			if(picked_hive.stored_larva)
+			if(picked_hive.stored_larva >= 1)
 				if(!xeno_bypass_timer)
 					var/deathtime = world.time - xeno_candidate.timeofdeath
 					if(isnewplayer(xeno_candidate))

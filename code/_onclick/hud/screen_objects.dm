@@ -552,6 +552,8 @@
 
 		for(var/mob/living/carbon/xenomorph/leader in user.hive.xeno_leader_list)
 			options["Xeno Leader [leader]"] = list(leader, TRACKER_LEADER)
+		for(var/obj/effect/alien/resin/brood_aegis/node as anything in user.hive.brood_aegis_nodes)
+			options["Brood Aegis [node.beacon_number] ([get_area_name(node)])"] = list(node, TRACKER_BROOD_AEGIS)
 
 		var/list/sorted_tunnels = sort_list_dist(user.hive.tunnels, get_turf(user))
 		for(var/obj/structure/tunnel/tunnel as anything in sorted_tunnels)
@@ -564,6 +566,9 @@
 			tracker_type = selected_data[2] // Tracker category
 		return
 
+	if(tracker_type == TRACKER_BROOD_AEGIS)
+		user.overwatch_brood_aegis(tracking_ref?.resolve())
+		return
 	if(!user.hive.living_xeno_queen)
 		to_chat(user, SPAN_WARNING("Our hive doesn't have a living queen!"))
 		return FALSE

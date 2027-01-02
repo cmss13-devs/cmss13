@@ -35,6 +35,8 @@
 
 /// from /mob/living/carbon/xenomorph/movement_delay()
 #define COMSIG_XENO_MOVEMENT_DELAY "xeno_movement_delay"
+/// From /mob/living/carbon/xenomorph/get_pull_multiplier(): (list/movedata)
+#define COMSIG_XENO_PULL_MULTIPLIER "xeno_pull_multiplier"
 
 /// Called whenever xeno should stop momentum (when charging)
 #define COMSIG_XENO_STOP_MOMENTUM "xeno_stop_momentum"

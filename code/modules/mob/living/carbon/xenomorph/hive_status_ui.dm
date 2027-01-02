@@ -176,6 +176,17 @@
 
 	var/mob/living/carbon/xenomorph/queen/Q = user
 	.["is_in_ovi"] = istype(Q) && Q.ovipositor
+	.["xeno_evolution"] = null
+	if(istype(Q) && Q.hive == assoc_hive)
+		var/list/evolution_percentages = list()
+		for(var/mob/living/carbon/xenomorph/xeno as anything in assoc_hive.totalXenos)
+			if(!LAZYACCESS(xeno_vitals, "[xeno.nicknumber]"))
+				continue
+			var/evolution_percent = null
+			if(xeno.caste?.evolution_allowed)
+				evolution_percent = xeno.evolution_threshold > 0 ? clamp(floor(100 * xeno.evolution_stored / xeno.evolution_threshold), 0, 100) : 100
+			evolution_percentages["[xeno.nicknumber]"] = evolution_percent
+		.["xeno_evolution"] = evolution_percentages
 
 /datum/hive_status_ui/ui_static_data(mob/user)
 	. = list()

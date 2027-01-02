@@ -549,8 +549,8 @@
 	SEND_SIGNAL(src, COMSIG_MOB_UNHAULED)
 
 
-/mob/living/carbon/proc/extinguish_mob(mob/living/carbon/C)
-	adjust_fire_stacks(-5, min_stacks = 0)
+/mob/living/carbon/proc/extinguish_mob(mob/living/carbon/C, fire_stack_reduction = 5)
+	adjust_fire_stacks(-fire_stack_reduction, min_stacks = 0)
 	playsound(src.loc, 'sound/weapons/thudswoosh.ogg', 25, 1, 7)
 	C.visible_message(SPAN_DANGER("[C] tries to put out the fire on [src]!"),
 	SPAN_WARNING("You try to put out the fire on [src]!"), null, 5)

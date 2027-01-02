@@ -25,6 +25,9 @@
 	var/queen_leader_limit = 4
 	var/list/open_xeno_leader_positions = list(1, 2, 3, 4) // Ordered list of xeno leader positions (indexes in xeno_leader_list) that are not occupied
 	var/list/xeno_leader_list[4] // Ordered list (i.e. index n holds the nth xeno leader)
+	/// Brood aegis slots
+	var/list/brood_aegis_nodes = list()
+	var/list/brood_aegis_pending = list()
 	var/stored_larva = 0
 	var/stored_death = 0 //On distress signal/forwards base, these deaths are refunded upon first drop
 
@@ -293,6 +296,8 @@
 
 	// If the xeno is part of another hive, they should be removed from that one first
 	if(X.hive && X.hive != src)
+		X.set_brood_aegis_armor_bonus(0)
+		X.set_brood_aegis_pheromone(null)
 		X.hive.remove_xeno(X, TRUE)
 
 	// Already in the hive
@@ -336,7 +341,7 @@
 	if(living_xeno_queen == xeno)
 		var/mob/living/carbon/xenomorph/queen/next_queen = null
 		for(var/mob/living/carbon/xenomorph/queen/queen in totalXenos)
-			if(!should_block_game_interaction(queen) && queen != src && !QDELETED(queen))
+			if(!should_block_game_interaction(queen) && queen != xeno && !QDELETED(queen))
 				next_queen = queen
 				break
 

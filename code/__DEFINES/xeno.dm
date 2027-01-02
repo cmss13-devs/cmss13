@@ -534,6 +534,9 @@
 #define XENO_NEURO_TIER_4   1.75
 #define XENO_NEURO_TIER_5   2
 
+// Pheromone range
+#define XENO_PHEROMONE_RANGE(strength) (floor(6 + (strength) * 2))
+
 // Pheromone strength
 #define XENO_PHERO_STRENGTH_NONE 0
 #define XENO_PHERO_STRENGTH_VERY_WEAK 0.5
@@ -689,6 +692,7 @@
 #define XENO_SHIELD_SOURCE_SHIELD_PILLAR 9
 #define XENO_SHIELD_SOURCE_CUMULATIVE_GENERIC 10
 #define XENO_SHIELD_SOURCE_KING_BULWARKSPELL 11
+#define XENO_SHIELD_SOURCE_BROOD_AEGIS 12
 
 //Xeno tier slots
 #define TIER_3 "3"

@@ -20,7 +20,7 @@
 		hive_ref.remove_construction(owner)
 	build_loc = get_turf(owner)
 	new build_type(build_loc, hive_ref)
-	playsound(build_loc, "alien_resin_build", 25)
+	playsound(build_loc, SOUND_ALIEN_RESIN_BUILD, 25)
 	qdel(owner)
 	qdel(src)
 

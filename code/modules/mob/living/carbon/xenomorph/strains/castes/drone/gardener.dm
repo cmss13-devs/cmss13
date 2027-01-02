@@ -125,7 +125,7 @@ XENO_ABILITY_STATS(onclick_plant_resin_fruit, datum/action/xeno_action/onclick/p
 			return
 		xeno.adjustBruteLoss(health_cost)
 		xeno.updatehealth()
-		playsound(xeno.loc, "alien_resin_build", 25)
+		playsound(xeno.loc, SOUND_ALIEN_RESIN_BUILD, 25)
 		xeno.current_fruits.Add(fruit)
 		xeno.behavior_delegate?.on_update_icons()
 

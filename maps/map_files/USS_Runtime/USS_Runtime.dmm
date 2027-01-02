@@ -2,23 +2,23 @@
 "aa" = (
 /obj/effect/landmark/survivor_spawner,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "ab" = (
 /obj/structure/pipes/vents/pump{
 	dir = 8
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "ac" = (
 /obj/structure/pipes/standard/simple/hidden,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "ad" = (
 /obj/structure/pipes/standard/manifold/hidden{
 	dir = 8
 	},
 /turf/open/floor/plating/plating_catwalk,
-/area/event)
+/area/event/burrowable)
 "ae" = (
 /obj/structure/machinery/computer/overwatch/almayer{
 	dir = 8;
@@ -31,41 +31,41 @@
 	},
 /obj/structure/surface/table/reinforced/almayer_B,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "af" = (
 /obj/structure/surface/table/reinforced/almayer_B,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "ag" = (
 /obj/structure/pipes/vents/scrubber,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "ah" = (
 /obj/structure/pipes/standard/manifold/hidden{
 	dir = 4
 	},
 /turf/open/floor/plating/plating_catwalk,
-/area/event)
+/area/event/burrowable)
 "ai" = (
 /obj/structure/pipes/standard/simple/hidden,
 /turf/open/floor/plating/plating_catwalk,
-/area/event)
+/area/event/burrowable)
 "aj" = (
 /obj/structure/pipes/standard/simple/hidden{
 	dir = 6
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "ak" = (
 /obj/structure/pipes/standard/simple/hidden{
 	dir = 4
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "al" = (
 /obj/structure/pipes/standard/manifold/fourway/hidden,
 /turf/open/floor/plating/plating_catwalk,
-/area/event)
+/area/event/burrowable)
 "bk" = (
 /obj/structure/surface/table/almayer,
 /obj/structure/closet/secure_closet/surgical{
@@ -76,7 +76,7 @@
 /area/event/dynamic)
 "br" = (
 /turf/closed/wall/r_wall/biodome/biodome_unmeltable,
-/area/event)
+/area/event/burrowable)
 "cD" = (
 /obj/structure/surface/table/almayer,
 /obj/structure/machinery/reagentgrinder{
@@ -91,7 +91,7 @@
 "cI" = (
 /obj/effect/landmark/start/pilot/cas_pilot,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "cV" = (
 /obj/structure/machinery/cm_vending/sorted/medical{
 	req_access = null;
@@ -105,7 +105,7 @@
 "ev" = (
 /obj/effect/landmark/start/chef,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "gO" = (
 /obj/structure/machinery/optable,
 /turf/open/floor/almayer/dark_sterile,
@@ -121,7 +121,7 @@
 "hx" = (
 /obj/effect/landmark/start/synthetic,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "hG" = (
 /obj/structure/machinery/light{
 	dir = 4
@@ -131,7 +131,7 @@
 "hU" = (
 /obj/effect/landmark/start/nurse,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "ir" = (
 /obj/structure/machinery/body_scanconsole{
 	pixel_y = 3
@@ -151,7 +151,7 @@
 "ju" = (
 /obj/effect/landmark/start/senior,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "jz" = (
 /obj/structure/machinery/cm_vending/sorted/attachments/squad{
 	req_access = null;
@@ -159,7 +159,7 @@
 	vend_y_offset = 0
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "kr" = (
 /obj/structure/machinery/light{
 	unacidable = 1;
@@ -170,18 +170,18 @@
 "kC" = (
 /obj/effect/landmark/start/pilot/dropship_pilot,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "lo" = (
 /obj/structure/machinery/cm_vending/sorted/cargo_guns/squad_prep{
 	req_access = null;
 	req_one_access = null
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "lQ" = (
 /obj/effect/landmark/start/warden,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "mc" = (
 /obj/structure/machinery/cm_vending/clothing/marine{
 	req_access = null;
@@ -189,11 +189,11 @@
 	vendor_role = null
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "mf" = (
 /obj/effect/landmark/start/marine/spec,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "mD" = (
 /obj/structure/machinery/medical_pod/bodyscanner{
 	pixel_y = 2
@@ -207,7 +207,7 @@
 	vend_x_offset = 0
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "nf" = (
 /obj/structure/machinery/cm_vending/sorted/cargo_guns/squad{
 	req_access = null;
@@ -216,15 +216,15 @@
 	vend_y_offset = 0
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "oS" = (
 /obj/effect/landmark/start/bridge,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "pO" = (
 /obj/effect/landmark/start/otech,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "pX" = (
 /turf/closed/wall/r_wall/biodome/biodome_unmeltable,
 /area/event/dynamic)
@@ -236,7 +236,7 @@
 /turf/closed/wall/almayer{
 	opacity = 0
 	},
-/area/event)
+/area/event/burrowable)
 "rG" = (
 /obj/structure/machinery/light{
 	dir = 8
@@ -246,7 +246,7 @@
 "sH" = (
 /obj/effect/landmark/start/doctor,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "ta" = (
 /obj/structure/machinery/chem_simulator{
 	density = 0;
@@ -273,7 +273,7 @@
 "vB" = (
 /obj/effect/landmark/start/intel,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "vQ" = (
 /obj/structure/machinery/medical_pod/sleeper{
 	pixel_y = 2
@@ -289,25 +289,25 @@
 "xA" = (
 /obj/effect/landmark/late_join,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "yP" = (
 /obj/effect/landmark/start/working_joe,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "zK" = (
 /obj/effect/landmark/start/maint,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Ad" = (
 /turf/open_space,
 /area/event/dynamic)
 "Ak" = (
 /obj/effect/landmark/start/cargo,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "AN" = (
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "BF" = (
 /obj/structure/machinery/chem_storage/research{
 	dir = 1;
@@ -328,31 +328,31 @@
 "Ce" = (
 /obj/effect/landmark/start/executive,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Ci" = (
 /obj/effect/landmark/start/police,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "CU" = (
 /obj/effect/landmark/start/marine/smartgunner,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Ev" = (
 /obj/effect/landmark/start/marine/medic,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "EF" = (
 /obj/effect/landmark/start/marine,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "EI" = (
 /obj/effect/landmark/start/requisition,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Fw" = (
 /obj/structure/ladder/multiz,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "FA" = (
 /obj/structure/stairs/multiz/down{
 	dir = 1
@@ -366,14 +366,14 @@
 "FW" = (
 /obj/structure/window/framed/colony,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "GS" = (
 /turf/open/floor/almayer/dark_sterile,
 /area/event/dynamic)
 "Hj" = (
 /obj/effect/landmark/start/captain,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Iu" = (
 /obj/structure/ladder/multiz,
 /turf/open/floor/plating/bare_catwalk,
@@ -384,51 +384,51 @@
 	req_access = null
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "KA" = (
 /obj/structure/target,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "KO" = (
 /obj/effect/landmark/start/researcher,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Lc" = (
 /obj/effect/landmark/start/marine/tl,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Lf" = (
 /obj/structure/window/framed/colony/reinforced/hull,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "LK" = (
 /obj/effect/landmark/start/marine/leader,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Ml" = (
 /obj/structure/stairs/multiz/up{
 	dir = 1
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "MM" = (
 /obj/structure/machinery/cm_vending/sorted/cargo_guns/cargo/blend{
 	req_access = null;
 	req_one_access = null
 	},
 /turf/open/floor/almayer/green/southwest,
-/area/event)
+/area/event/burrowable)
 "OY" = (
 /turf/open/space/basic,
 /area/space)
 "PB" = (
 /obj/effect/landmark/start/engineering,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "PM" = (
 /obj/docking_port/stationary/emergency_response/port2,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Qs" = (
 /obj/structure/machinery/sleep_console{
 	dir = 8;
@@ -442,26 +442,26 @@
 	req_one_access = null
 	},
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Rb" = (
 /obj/effect/landmark/start/liaison,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Sr" = (
 /obj/effect/landmark/start/marine/engineer,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "SA" = (
 /obj/effect/landmark/start/crew_chief,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "SK" = (
 /obj/structure/machinery/cm_vending/sorted/cargo_ammo/cargo/blend{
 	req_access = null;
 	req_one_access = null
 	},
 /turf/open/floor/almayer/green,
-/area/event)
+/area/event/burrowable)
 "SR" = (
 /obj/structure/barricade/handrail/no_vault{
 	dir = 1
@@ -470,18 +470,18 @@
 /area/event/dynamic)
 "Ty" = (
 /turf/closed/wall/r_wall/unmeltable,
-/area/event)
+/area/event/burrowable)
 "UL" = (
 /obj/structure/window/framed/colony/reinforced,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "UW" = (
 /turf/closed/wall/r_wall,
-/area/event)
+/area/event/burrowable)
 "Vp" = (
 /obj/effect/landmark/start/professor,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Wd" = (
 /obj/structure/surface/table/almayer,
 /obj/structure/machinery/computer/research{
@@ -496,7 +496,7 @@
 "Ze" = (
 /obj/effect/landmark/start/warrant,
 /turf/open/floor/almayer/plating,
-/area/event)
+/area/event/burrowable)
 "Zj" = (
 /obj/structure/machinery/light{
 	dir = 1
@@ -505,7 +505,7 @@
 /area/event/dynamic)
 "Zv" = (
 /turf/closed/wall,
-/area/event)
+/area/event/burrowable)
 "ZE" = (
 /obj/structure/machinery/chem_master/vial,
 /turf/open/floor/almayer/dark_sterile,

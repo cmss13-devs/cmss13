@@ -239,6 +239,14 @@
 
 	UnregisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)
 
+/obj/effect/alien/resin/spike/burrower
+	name = "burrowing spike"
+	desc = "A large, sharp spike that pierced out of the ground less than half a second ago, which you are now somehow examining in depth. It looks rather brittle."
+	icon = 'icons/obj/structures/alien/structures.dmi'
+	icon_state = "resin_spike_burrower"
+	damage = 12
+	penetration = 75
+
 // Praetorian Sticky Resin spit uses this.
 /obj/effect/alien/resin/sticky/thin
 	name = "thin sticky resin"

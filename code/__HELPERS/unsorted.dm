@@ -598,14 +598,16 @@
 
 	return TRUE
 
-/proc/is_blocked_turf(turf/T)
+/proc/is_blocked_turf(turf/T, ignore_mobs = FALSE)
 	if(T.density)
 		return TRUE
 	for(var/atom/A in T)
 		if(A.density)//&&A.anchored
-			return TRUE
+			if(ismob(A) && (ignore_mobs == TRUE))
+				continue
+			else
+				return TRUE
 	return FALSE
-
 
 GLOBAL_DATUM(busy_indicator_clock, /image)
 GLOBAL_DATUM(busy_indicator_medical, /image)

@@ -13,25 +13,58 @@
 	var/icon_state_idx = 0
 	var/timer_id = null
 	var/flipped = FALSE
+	var/mob/target
+	var/turf/target_turf
 
-/atom/movable/vis_obj/weed_food/Initialize(mapload, is_flipped, weeds_icon, states, states_flipped, ...)
+/atom/movable/vis_obj/weed_food/Initialize(mapload, is_flipped, weeds_icon, states, states_flipped, mob_target, ...)
+	target = mob_target
+	target_turf = get_turf(target)
 	flipped = is_flipped
 	icon = weeds_icon
 	icon_states = states
 	icon_states_flipped = states_flipped
-	timer_id = addtimer(CALLBACK(src, PROC_REF(on_animation_timer)), WEED_FOOD_STATE_DELAY, TIMER_STOPPABLE|TIMER_UNIQUE|TIMER_LOOP|TIMER_DELETE_ME)
-	on_animation_timer()
+	add_animation_timer()
+	update_icon_and_timer()
+	RegisterSignal(target_turf, COMSIG_TURF_TRAP_PLACED, PROC_REF(on_trap_placement))
 	return ..()
 
+/atom/movable/vis_obj/weed_food/proc/add_animation_timer()
+	timer_id = addtimer(CALLBACK(src, PROC_REF(update_icon_and_timer)), WEED_FOOD_STATE_DELAY, TIMER_STOPPABLE|TIMER_UNIQUE|TIMER_LOOP|TIMER_DELETE_ME)
+
 /// Timer callback for changing the icon_state
-/atom/movable/vis_obj/weed_food/proc/on_animation_timer()
-	icon_state_idx++
+/atom/movable/vis_obj/weed_food/proc/update_icon_and_timer(index_override)
+	if(index_override)
+		icon_state_idx = index_override
+	else
+		icon_state_idx++
 	// Assumption: Length of icon_states is the same as icon_states_flipped
 	if(icon_state_idx > length(icon_states))
 		deltimer(timer_id)
 		timer_id = null
 		return
 	icon_state = flipped ? icon_states_flipped[icon_state_idx] : icon_states[icon_state_idx]
+
+/// SIGNAL_HANDLER for COMSIG_TURF_TRAP_PLACED
+/atom/movable/vis_obj/weed_food/proc/on_trap_placement()
+	SIGNAL_HANDLER
+
+	if(target_turf.weeds)
+		target_turf.visible_message(SPAN_XENONOTICE("The weeds consuming [target] recede, making way for the placed trap."))
+		recede_fror_trap()
+
+/// Turns back the state to one and forces it to stay there until the trap is cleared
+/atom/movable/vis_obj/weed_food/proc/recede_fror_trap()
+	update_icon_and_timer(index_override = rand(1,2))
+	deltimer(timer_id)
+	timer_id = null
+	UnregisterSignal(target_turf, COMSIG_TURF_TRAP_PLACED)
+	RegisterSignal(target_turf, COMSIG_TURF_TRAP_DESTROYED, PROC_REF(un_recede))
+
+// Re-adds timer for creeping growth
+/atom/movable/vis_obj/weed_food/proc/un_recede()
+	UnregisterSignal(target_turf, COMSIG_TURF_TRAP_DESTROYED)
+	RegisterSignal(target_turf, COMSIG_TURF_TRAP_PLACED, PROC_REF(on_trap_placement))
+	add_animation_timer()
 
 /**
  * A component that can be attached to a mob/living to be merged with weeds after a delay.
@@ -234,6 +267,7 @@
 		var/mob/living/carbon/human/parent_human = parent_mob
 		if(istype(parent_human) && !parent_human.undefibbable)
 			return FALSE
+
 	if(!parent_turf?.weeds)
 		return FALSE
 	if(SEND_SIGNAL(parent_mob, COMSIG_ATTEMPT_MOB_PULL) & COMPONENT_CANCEL_MOB_PULL)
@@ -319,7 +353,7 @@
 		var/is_flipped = parent_mob.transform.b == -1 // Technically we should check if d is 1 too, but corpses can only be rotated 90 or 270 (1/-1 or -1/1)
 		if(parent_mob.dir & WEST)
 			is_flipped = !is_flipped // The direction reversed the effect of the flip!
-		weed_appearance = new(null, is_flipped, parent_mob.weed_food_icon, parent_mob.weed_food_states, parent_mob.weed_food_states_flipped)
+		weed_appearance = new(null, is_flipped, parent_mob.weed_food_icon, parent_mob.weed_food_states, parent_mob.weed_food_states_flipped, parent_mob)
 	weed_appearance.color = absorbing_weeds.color
 	parent_mob.vis_contents += weed_appearance
 

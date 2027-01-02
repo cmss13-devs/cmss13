@@ -839,6 +839,7 @@
 			return
 		if(!turf.check_xeno_trap_placement(xeno))
 			return
+
 		var/obj/effect/alien/weeds/the_replacer = new /obj/effect/alien/weeds(turf)
 		the_replacer.hivenumber = xeno.hivenumber
 		the_replacer.linked_hive = xeno.hive
@@ -848,6 +849,7 @@
 	if(!xeno.check_plasma(plasma_cost))
 		return
 
+	SEND_SIGNAL(turf, COMSIG_TURF_TRAP_PLACED)
 	xeno.use_plasma(plasma_cost)
 	playsound(xeno.loc, "alien_resin_build", 25)
 	new /obj/effect/alien/resin/trap(turf, xeno)
@@ -901,11 +903,6 @@
 	if(locate(/obj/effect/alien/resin/fruit) in orange(1, src))
 		to_chat(xeno, SPAN_XENOWARNING("This is too close to a fruit!"))
 		return FALSE
-
-	for(var/mob/living/body in src)
-		if(body.stat == DEAD)
-			to_chat(xeno, SPAN_XENOWARNING("The body is in the way!"))
-			return FALSE
 
 	return alien_weeds
 

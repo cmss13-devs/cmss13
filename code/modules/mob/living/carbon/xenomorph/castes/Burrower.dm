@@ -9,12 +9,14 @@
 		/datum/action/xeno_action/watch_xeno,
 		/datum/action/xeno_action/activable/tail_stab,
 		/datum/action/xeno_action/activable/corrosive_acid,
-		/datum/action/xeno_action/activable/place_construction,
+		/datum/action/xeno_action/activable/place_construction/not_primary,
 		/datum/action/xeno_action/onclick/build_tunnel,
+		/datum/action/xeno_action/onclick/emit_pheromones,
 		/datum/action/xeno_action/onclick/plant_weeds, //first macro
 		/datum/action/xeno_action/onclick/place_trap, //second macro
 		/datum/action/xeno_action/activable/burrow, //third macro
 		/datum/action/xeno_action/onclick/tremor, //fourth macro
+		/datum/action/xeno_action/onclick/rupture, //fifth macro
 		/datum/action/xeno_action/active_toggle/toggle_meson_vision,
 		/datum/action/xeno_action/onclick/autoweeding_toggle,
 		)
@@ -24,8 +26,8 @@
 	melee_damage_upper = XENO_DAMAGE_TIER_3
 	melee_vehicle_damage = XENO_DAMAGE_TIER_3
 	max_health = XENO_HEALTH_TIER_6
-	plasma_gain = XENO_PLASMA_GAIN_TIER_8
-	plasma_max = XENO_PLASMA_TIER_6
+	plasma_gain = XENO_PLASMA_GAIN_TIER_10
+	plasma_max = XENO_PLASMA_TIER_8
 	xeno_explosion_resistance = XENO_EXPLOSIVE_ARMOR_TIER_4
 	armor_deflection = XENO_ARMOR_TIER_2
 	evasion = XENO_EVASION_NONE
@@ -45,7 +47,8 @@
 	tacklestrength_min = 4
 	tacklestrength_max = 5
 
-	burrow_cooldown = 2 SECONDS
+	aura_strength = XENO_PHERO_STRENGTH_NORMAL
+
 	tunnel_cooldown = 7 SECONDS
 
 	minimum_evolve_time = 7 MINUTES
@@ -118,180 +121,6 @@
 
 /datum/behavior_delegate/burrower_base
 	name = "Base Burrower Behavior Delegate"
-
-
-//Burrower Abilities
-/mob/living/carbon/xenomorph/proc/burrow()
-	if(!check_state())
-		return
-
-	if(used_burrow || tunnel || is_ventcrawling || action_busy)
-		return
-
-	var/turf/current_turf = get_turf(src)
-	if(!current_turf)
-		return
-
-	var/area/current_area = get_area(current_turf)
-	if(current_area.flags_area & AREA_NOBURROW || (istype(current_area, /area/forward_base) && SSmapping.level_trait(current_turf.z, ZTRAIT_DOWN)))
-		to_chat(src, SPAN_XENOWARNING("There's no way to burrow here."))
-		return
-
-	if(istype(current_turf, /turf/open/floor/almayer/research/containment) || istype(current_turf, /turf/closed/wall/almayer/research/containment))
-		to_chat(src, SPAN_XENOWARNING("We can't escape this cell!"))
-		return
-
-	if(clone) //Prevents burrowing on stairs
-		to_chat(src, SPAN_XENOWARNING("We can't burrow here!"))
-		return
-
-	if(caste_type && GLOB.xeno_datum_list[caste_type])
-		caste = GLOB.xeno_datum_list[caste_type]
-
-	used_burrow = TRUE
-
-	to_chat(src, SPAN_XENOWARNING("We begin burrowing ourselves into the ground."))
-	if(!do_after(src, 1.5 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
-		addtimer(CALLBACK(src, PROC_REF(do_burrow_cooldown)), (caste ? caste.burrow_cooldown : 5 SECONDS))
-		return
-	// TODO Make immune to all damage here.
-	to_chat(src, SPAN_XENOWARNING("We burrow ourselves into the ground."))
-	QDEL_NULL(observed_atom)
-	invisibility = 101
-	alpha = 100
-	anchored = TRUE
-
-	var/mob/living/carbon/human/hauled = hauled_mob?.resolve()
-
-	if(hauled)
-		hauled.forceMove(src)
-
-	add_traits(list(TRAIT_ABILITY_BURROWED, TRAIT_UNDENSE, TRAIT_IMMOBILIZED), TRAIT_SOURCE_ABILITY("Burrow"))
-	playsound(src.loc, 'sound/effects/burrowing_b.ogg', 25)
-	update_icons()
-	addtimer(CALLBACK(src, PROC_REF(do_burrow_cooldown)), (caste ? caste.burrow_cooldown : 5 SECONDS))
-	burrow_timer = world.time + (caste ? caste.burrow_duration : /datum/caste_datum::burrow_duration) // How long we can be burrowed
-	process_burrow()
-
-/mob/living/carbon/xenomorph/proc/process_burrow()
-	if(!HAS_TRAIT(src, TRAIT_ABILITY_BURROWED))
-		return
-	if(world.time > burrow_timer && !tunnel)
-		burrow_off()
-	if(observed_xeno)
-		overwatch(observed_xeno, TRUE)
-	if(HAS_TRAIT(src, TRAIT_ABILITY_BURROWED))
-		addtimer(CALLBACK(src, PROC_REF(process_burrow)), 1 SECONDS)
-
-/mob/living/carbon/xenomorph/proc/burrow_off()
-	if(caste_type && GLOB.xeno_datum_list[caste_type])
-		caste = GLOB.xeno_datum_list[caste_type]
-	to_chat(src, SPAN_NOTICE("We resurface."))
-	remove_traits(list(TRAIT_ABILITY_BURROWED, TRAIT_UNDENSE, TRAIT_IMMOBILIZED), TRAIT_SOURCE_ABILITY("Burrow"))
-	invisibility = FALSE
-	alpha = initial(alpha)
-	anchored = FALSE
-
-	var/mob/living/carbon/human/hauled = hauled_mob?.resolve()
-	if(hauled)
-		hauled.forceMove(loc)
-
-	playsound(loc, 'sound/effects/burrowoff.ogg', 25)
-	for(var/mob/living/carbon/mob in loc)
-		if(!can_not_harm(mob))
-			mob.apply_effect(1.5, WEAKEN)
-
-	addtimer(CALLBACK(src, PROC_REF(do_burrow_cooldown)), (caste ? caste.burrow_cooldown : 5 SECONDS))
-	update_icons()
-
-/mob/living/carbon/xenomorph/proc/do_burrow_cooldown()
-	used_burrow = FALSE
-	if(HAS_TRAIT(src, TRAIT_ABILITY_BURROWED))
-		to_chat(src, SPAN_NOTICE("We can now surface."))
-	for(var/X in actions)
-		var/datum/action/act = X
-		act.update_button_icon()
-
-
-/mob/living/carbon/xenomorph/proc/tunnel(turf/target)
-	if(!check_state())
-		return
-
-	if(!HAS_TRAIT(src, TRAIT_ABILITY_BURROWED))
-		to_chat(src, SPAN_NOTICE("We must be burrowed to do this."))
-		return
-
-	if(tunnel)
-		tunnel = FALSE
-		to_chat(src, SPAN_NOTICE("We stop tunneling."))
-		used_tunnel = TRUE
-		addtimer(CALLBACK(src, PROC_REF(do_tunnel_cooldown)), (caste ? caste.tunnel_cooldown : 5 SECONDS))
-		return
-
-	if(used_tunnel)
-		to_chat(src, SPAN_NOTICE("We must wait some time to do this."))
-		return
-
-	if(!target)
-		to_chat(src, SPAN_NOTICE("We can't tunnel there!"))
-		return
-
-	if(target.density)
-		to_chat(src, SPAN_XENOWARNING("We can't tunnel into a solid wall!"))
-		return
-
-	if(istype(target, /turf/open/space))
-		to_chat(src, SPAN_XENOWARNING("We make tunnels, not wormholes!"))
-		return
-
-	if(clone) //Prevents tunnels in Z transition areas
-		to_chat(src, SPAN_XENOWARNING("We make tunnels, not wormholes!"))
-		return
-
-	var/area/area_to_get = get_area(target)
-	if(area_to_get.flags_area & AREA_NOBURROW || (istype(area_to_get, /area/forward_base) && SSmapping.level_trait(target.z, ZTRAIT_DOWN)) || get_dist(src, target) > 15)
-		to_chat(src, SPAN_XENOWARNING("There's no way to tunnel over there."))
-		return
-
-	for(var/obj/objects_in_turf in target.contents)
-		if(objects_in_turf.density)
-			if(objects_in_turf.flags_atom & ON_BORDER)
-				continue
-			to_chat(src, SPAN_WARNING("There's something solid there to stop us from emerging."))
-			return
-
-	if(!target || target.density)
-		to_chat(src, SPAN_NOTICE("We cannot tunnel to there!"))
-	tunnel = TRUE
-	to_chat(src, SPAN_NOTICE("We start tunneling!"))
-	var/target_distance = max(get_dist(src, target), 1) // Min distance of 1 is to prevent stunlocking
-	tunnel_timer = (target_distance*10) + world.time
-	process_tunnel(target)
-
-
-/mob/living/carbon/xenomorph/proc/process_tunnel(turf/target)
-	if(!tunnel)
-		return
-
-	if(world.time > tunnel_timer)
-		tunnel = FALSE
-		do_tunnel(target)
-	if(tunnel && target)
-		addtimer(CALLBACK(src, PROC_REF(process_tunnel), target), 1 SECONDS)
-
-/mob/living/carbon/xenomorph/proc/do_tunnel(turf/target)
-	to_chat(src, SPAN_NOTICE("We tunnel to the destination."))
-	anchored = FALSE
-	forceMove(target)
-	burrow_off()
-
-/mob/living/carbon/xenomorph/proc/do_tunnel_cooldown()
-	used_tunnel = FALSE
-	to_chat(src, SPAN_NOTICE("We can now tunnel while burrowed."))
-	for(var/X in actions)
-		var/datum/action/act = X
-		act.update_button_icon()
-
 
 /datum/action/xeno_action/onclick/tremor/use_ability(atom/target)
 	var/mob/living/carbon/xenomorph/burrower_tremor = owner

@@ -47,3 +47,9 @@
 
 ///from /turf/proc/launched_landing(atom/movable/launched)
 #define COMSIG_TURF_LAUNCHED_LANDING "turf_launched_landing"
+
+/// from /datum/action/xeno_action/onclick/place_trap/use_ability(atom/target_atom)
+#define COMSIG_TURF_TRAP_PLACED "turf_trap_placed"
+
+/// from /obj/effect/alien/resin/trap/deconstruct(disassembled)
+#define COMSIG_TURF_TRAP_DESTROYED "turf_trap_destroyed"

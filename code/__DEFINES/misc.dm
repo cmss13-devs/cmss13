@@ -69,6 +69,8 @@
 #define AREA_HEAVILY_VENTILATED (1<<10)
 /// used to make mobs skip sensor tacmap scans (e.g. maintenance tunnels)
 #define AREA_AVOID_SENSORS (1<<11)
+/// Slower burrowing in this area
+#define AREA_SLOW_BURROW (1<<12)
 
 /// Default number of ticks for do_after
 #define DA_DEFAULT_NUM_TICKS 5

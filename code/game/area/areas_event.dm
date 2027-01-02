@@ -55,6 +55,10 @@ structure:
 	// ovi block timer is disabled so queens can do ovi stuff in event areas, namely USS runtime.
 	unoviable_timer = FALSE
 
+// oh my god ddude can i just burrow in runtime
+/area/event/burrowable
+	flags_area = AREA_AVOID_BIOSCAN
+
 //no dynamic lighting, unpowered.
 /area/event/unpowered
 	name = "Open grounds (event)"

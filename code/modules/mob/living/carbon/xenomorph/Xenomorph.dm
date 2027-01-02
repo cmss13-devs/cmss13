@@ -387,11 +387,9 @@
 	// Vars that should be deleted
 	//
 	//////////////////////////////////////////////////////////////////
-	var/burrow_timer = 200
 	var/tunnel_timer = 20
 
 	//Burrower Vars
-	var/used_tremor = 0
 	// Burrowers
 	var/used_burrow = 0
 	var/used_tunnel = 0

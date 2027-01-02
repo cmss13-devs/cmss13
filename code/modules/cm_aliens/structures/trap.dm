@@ -278,6 +278,11 @@
 	if(ismob(A) || isVehicleMultitile(A))
 		HasProximity(A)
 
+/obj/effect/alien/resin/trap/deconstruct(disassembled)
+	var/turf/turf_trap = get_turf(src)
+	SEND_SIGNAL(turf_trap, COMSIG_TURF_TRAP_DESTROYED) // this isn't called on delete...
+	. = ..()
+
 /obj/effect/alien/resin/trap/Destroy()
 	QDEL_NULL_LIST(tripwires)
 	. = ..()

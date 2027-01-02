@@ -205,8 +205,10 @@
 /turf/open/floor/plating/prison
 	icon = 'icons/turf/floors/prison.dmi'
 
-/turf/open/floor/plating/almayer
-	icon = 'icons/turf/almayer.dmi'
+/turf/open/floor/plating/almayer // ???
+	icon = 'icons/turf/floors/floors.dmi'
+	name = "plating"
+	icon_state = "plating"
 
 /turf/open/floor/plating/almayer/no_build
 	allow_construction = FALSE

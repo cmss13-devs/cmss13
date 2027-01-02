@@ -227,6 +227,8 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 	/// Whether the announcement for time broadcasting has occured
 	var/announced_broadcasting_halfway = FALSE
 
+	var/obj/effect/alien/resin/special/cluster/pathogen/patho_cluster = null // pathogen cluster providing more popper slots, not pylon
+
 /obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/Initialize(mapload, ...)
 	. = ..()
 	// COMSIG_MOVABLE_TURF_ENTERED to handle ChangeTurf
@@ -235,6 +237,10 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 		register_with_turf()
 	if(MODE_HAS_FLAG(MODE_SURVIVE))
 		START_PROCESSING(SSslowobj, src)
+
+/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/Destroy() // should never happen in normal gameplay
+	. = ..()
+	QDEL_NULL(patho_cluster)
 
 /// Handler for callback of COMSIG_MOVABLE_TURF_ENTERED (turf changed)
 /obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/register_with_turf(atom/movable/source, turf/new_turf)
@@ -423,14 +429,29 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 	var/obj/effect/alien/resin/special/cluster/cluster_parent = effective_parent.resin_parent
 	var/list/held_children_weeds = effective_parent.children - effective_parent // why does it put itself into children...
 	var/cluster_loc = cluster_parent.loc
-	var/linked_hive = cluster_parent.linked_hive
+	var/datum/hive_status/linked_hive = cluster_parent.linked_hive
+
+	// remove linked patho cluster if there is one
+	if(!isnull(patho_cluster))
+		patho_cluster.remove_link()
+		patho_cluster = null
 
 	// Delete the old (but don't touch our list)
 	effective_parent.children = list()
 	qdel(cluster_parent)
 
 	// Make a new endgame pylon
-	var/obj/effect/alien/resin/special/pylon/endgame/new_pylon = new(cluster_loc, linked_hive)
+	var/is_pathogen = FALSE
+	if(linked_hive.hivenumber == XENO_HIVE_PATHOGEN)
+		is_pathogen = TRUE
+		var/datum/hive_status/pathogen/patho_hive = linked_hive
+		patho_hive.max_poppers += 3
+
+	var/obj/effect/alien/resin/special/pylon/endgame/new_pylon
+	if(is_pathogen)
+		new_pylon = new /obj/effect/alien/resin/special/pylon/endgame/pathogen(cluster_loc, linked_hive)
+	else
+		new_pylon = new(cluster_loc, linked_hive)
 	new_pylon.node.children += held_children_weeds
 
 	for(var/obj/effect/alien/weeds/weed in new_pylon.node.children)
@@ -438,14 +459,15 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 		weed.spread_on_semiweedable = TRUE
 		weed.weed_expand()
 
-	RegisterSignal(new_pylon, COMSIG_PARENT_QDELETING, PROC_REF(uncorrupt))
+	RegisterSignal(new_pylon, COMSIG_PARENT_QDELETING, PROC_REF(uncorrupt), linked_hive)
 
 	corrupted = TRUE
 
-	corruption_image = image(icon, icon_state = "resin_growing")
+	var/image_name = is_pathogen ? "pathogen_blight_growing" : "resin_growing"
+	corruption_image = image(icon, icon_state = image_name)
 
 	flick_overlay(src, corruption_image, (2 SECONDS))
-	addtimer(CALLBACK(src, PROC_REF(switch_to_idle_corruption)), (2 SECONDS))
+	addtimer(CALLBACK(src, PROC_REF(switch_to_idle_corruption), is_pathogen), (2 SECONDS))
 
 	if(!captured_before)
 		captured_before = TRUE
@@ -454,19 +476,24 @@ GLOBAL_LIST_EMPTY(all_static_telecomms_towers)
 	new_pylon.comms_relay_connection()
 
 /// Handles removing corruption effects from the comms relay
-/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/uncorrupt(datum/deleting_datum)
+/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/uncorrupt(datum/hive_status/hive)
 	SIGNAL_HANDLER
+
+	if(hive.hivenumber == XENO_HIVE_PATHOGEN)
+		var/datum/hive_status/pathogen/patho_hive = hive
+		patho_hive.max_poppers -= 3
 
 	corrupted = FALSE
 	overlays -= corruption_image
 	COOLDOWN_START(src, corruption_delay, XENO_PYLON_DESTRUCTION_DELAY)
 
 /// Handles moving the overlay from growing to idle
-/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/switch_to_idle_corruption()
+/obj/structure/machinery/telecomms/relay/preset/tower/mapcomms/proc/switch_to_idle_corruption(is_pathogen = FALSE)
 	if(!corrupted)
 		return
 
-	corruption_image = image(icon, icon_state = "resin_idle")
+	var/image_name = is_pathogen ? "pathogen_blight_idle" : "resin_idle"
+	corruption_image = image(icon, icon_state = image_name)
 	overlays += corruption_image
 
 /obj/structure/machinery/telecomms/relay/preset/telecomms

@@ -104,11 +104,12 @@
 #define EGG_MAX_GROWTH_TIME 150
 
 #define FLAG_EMBRYO_PREDATOR 1 // Useful for passing down flags from an egg to the very moment an embryo is in someone
+#define FLAG_EMBRYO_PATHOGEN 2
 
 #define XENO_STARTING_CRYSTAL 100 //How much building resource the queen gets to start with
 
 /// Whether the xeno in question is capable of prying open dropships, starting hijack (queen) and disabling ERT shuttles
-#define IS_XENO_DROPSHIP_CAPABLE(X) (X.hive_pos == XENO_QUEEN || X.caste_type == XENO_CASTE_PREDALIEN || X.caste_type == XENO_CASTE_KING)
+#define IS_XENO_DROPSHIP_CAPABLE(X) (X.hive_pos == XENO_QUEEN || X.caste_type == XENO_CASTE_PREDALIEN || X.caste_type == XENO_CASTE_KING || !X.hivenumber == XENO_HIVE_PATHOGEN)
 
 // Queen permission toggles
 #define COOLDOWN_TOGGLE_SLASH "cooldown_toggle_slash"
@@ -300,7 +301,9 @@
 #define XENO_PLASMA_TIER_4 400 * XENO_UNIVERSAL_PLASMAMULT
 #define XENO_PLASMA_TIER_5 500 * XENO_UNIVERSAL_PLASMAMULT
 #define XENO_PLASMA_TIER_6 600 * XENO_UNIVERSAL_PLASMAMULT
+#define XENO_PLASMA_TIER_7 700 * XENO_UNIVERSAL_PLASMAMULT
 #define XENO_PLASMA_TIER_8 800 * XENO_UNIVERSAL_PLASMAMULT
+#define XENO_PLASMA_TIER_9 900 * XENO_UNIVERSAL_PLASMAMULT
 #define XENO_PLASMA_TIER_10 1000 * XENO_UNIVERSAL_PLASMAMULT
 
 // Plasma gain bands
@@ -689,6 +692,7 @@
 #define XENO_SHIELD_SOURCE_SHIELD_PILLAR 9
 #define XENO_SHIELD_SOURCE_CUMULATIVE_GENERIC 10
 #define XENO_SHIELD_SOURCE_KING_BULWARKSPELL 11
+#define XENO_SHIELD_SOURCE_CYCLONE 12
 
 //Xeno tier slots
 #define TIER_3 "3"
@@ -732,7 +736,7 @@
 //special
 #define XENO_CASTE_PREDALIEN  "Predalien"
 #define XENO_CASTE_HELLHOUND  "Hellhound"
-#define XENO_SPECIAL_CASTES   list(XENO_CASTE_QUEEN, XENO_CASTE_PREDALIEN, XENO_CASTE_HELLHOUND)
+#define XENO_SPECIAL_CASTES  list(XENO_CASTE_QUEEN, XENO_CASTE_PREDALIEN, XENO_CASTE_HELLHOUND)
 
 //caste list
 #define XENO_CONSTRUCT_NODE_BOOST list(XENO_CASTE_HIVELORD, XENO_CASTE_BURROWER, XENO_CASTE_CARRIER, XENO_CASTE_QUEEN)

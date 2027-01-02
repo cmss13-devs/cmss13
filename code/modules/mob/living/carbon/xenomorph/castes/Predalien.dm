@@ -72,6 +72,7 @@
 	pelt = /obj/item/pelt/abomination
 
 	weed_food_icon = 'icons/mob/xenos/weeds_64x64.dmi'
+	mycelium_food_icon = 'icons/mob/pathogen/pathogen_weeds_64x64.dmi'
 	weed_food_states = list("Predalien_1","Predalien_2","Predalien_3")
 	weed_food_states_flipped = list("Predalien_1","Predalien_2","Predalien_3")
 
@@ -247,7 +248,7 @@ You must still listen to the queen.
 	XENO_ACTION_CHECK(xeno)
 
 	var/datum/behavior_delegate/predalien_base/predalienbehavior = xeno.behavior_delegate
-	if(!istype(predalienbehavior))
+	if(!istype(predalienbehavior) && !istype(predalienbehavior, /datum/behavior_delegate/pathogen_base/aberration))
 		return
 	if(targeting == AOETARGETGUT)
 		xeno.visible_message(SPAN_XENOHIGHDANGER("[xeno] begins digging in for a massive strike!"), SPAN_XENOHIGHDANGER("We begin digging in for a massive strike!"))

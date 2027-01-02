@@ -626,6 +626,32 @@
 /datum/chem_property/positive/antiparasitic/process_critical(mob/living/M, potency = 1)
 	M.apply_damage(POTENCY_MULTIPLIER_VHIGH*potency, TOX)
 
+/datum/chem_property/positive/antiparasitic/antimyceliotic
+	name = PROPERTY_ANTIMYCELIOTIC
+	code = "AMS"
+
+/datum/chem_property/positive/antiparasitic/antimyceliotic/process(mob/living/current_mob, potency = 1, delta_time)
+	if(!ishuman(current_mob))
+		return
+	var/mob/living/carbon/human/current_human = current_mob
+	for(var/content in current_human.contents)
+		var/obj/item/alien_embryo/embryo = content
+		if(embryo && istype(embryo) && embryo.stage <= 1 && embryo.hivenumber == XENO_HIVE_PATHOGEN)
+			if(embryo.counter > 0)
+				embryo.counter = embryo.counter - (potency * delta_time)
+				current_human.take_limb_damage(0, POTENCY_MULTIPLIER_MEDIUMLOW*potency)
+				if(prob(potency * 5)) //Higher chance of notice with higher potency makes sense
+					to_chat(current_human, SPAN_NOTICE("You feel something inside you squirming in agitation!")) //Inform the marine their embryo is dying
+			else
+				embryo.stage--
+				if(embryo.stage <= 0)//if we reach this point, the embryo dies and the occupant takes a nasty amount of acid damage
+					embryo.forceMove(current_human.loc) //forces the embryo out of the container that is the human host and onto the ground
+					current_human.take_limb_damage(0,rand(20,40))
+					current_human.vomit()
+					to_chat(current_human, SPAN_NOTICE("You throw up white spores!")) //Embryo is dead
+				else
+					embryo.counter = embryo.per_stage_hugged_time - (potency * delta_time)
+
 /datum/chem_property/positive/organstabilize
 	name = PROPERTY_ORGANSTABILIZE
 	code = "OGS"

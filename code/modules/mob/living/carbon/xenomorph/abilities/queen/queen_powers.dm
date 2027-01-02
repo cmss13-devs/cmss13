@@ -214,7 +214,7 @@
 		to_chat(queen, SPAN_WARNING("We must select a valid turf to heal around."))
 		return
 
-	if(!SSmapping.same_z_map(queen.loc.z, target_turf.loc.z))
+	if(!cross_map_heal && !SSmapping.same_z_map(queen.loc.z, target_turf.loc.z))
 		to_chat(queen, SPAN_XENOWARNING("We are too far away to do this here."))
 		return
 
@@ -836,6 +836,13 @@
 			to_chat(xeno, SPAN_XENOWARNING("We cannot plant weeds directly under a tallhost."))
 			return
 
+	if(istype(SSticker.mode, /datum/game_mode/bug_hunt))
+		for(var/mob/living/carbon/human/human in turf_to_get)
+			if(human.stat == DEAD)
+				continue
+			to_chat(xeno, SPAN_XENOWARNING("We cannot plant weeds directly under a tallhost."))
+			return
+
 	var/obj/effect/alien/weeds/located_weeds = locate() in turf_to_get
 	if(located_weeds)
 		if(istype(located_weeds, /obj/effect/alien/weeds/node))
@@ -848,7 +855,10 @@
 			return
 
 		to_chat(xeno, SPAN_XENOWARNING("We plant a node at [turf_to_get]."))
-		new /obj/effect/alien/weeds/node(turf_to_get, null, owner)
+		if(xeno.hivenumber == XENO_HIVE_PATHOGEN)
+			new /obj/effect/alien/weeds/node/pathogen(turf_to_get, null, owner)
+		else
+			new /obj/effect/alien/weeds/node(turf_to_get, null, owner)
 		playsound(turf_to_get, "alien_resin_build", 35)
 		apply_cooldown_override(node_plant_cooldown)
 		return
@@ -894,7 +904,11 @@
 	if(!check_and_use_plasma_owner())
 		return
 
-	new /obj/effect/alien/weeds(turf_to_get, node, FALSE, node.can_regrow)
+	if(xeno.hivenumber == XENO_HIVE_PATHOGEN)
+		new /obj/effect/alien/weeds/pathogen(turf_to_get, node, FALSE, node.can_regrow)
+	else
+		new /obj/effect/alien/weeds(turf_to_get, node, FALSE, node.can_regrow)
+
 	playsound(turf_to_get, "alien_resin_build", 35)
 	recently_built_turfs += turf_to_get
 	addtimer(CALLBACK(src, PROC_REF(reset_turf_cooldown), turf_to_get), turf_build_cooldown)
@@ -963,10 +977,10 @@
 	return ..()
 
 /datum/action/xeno_action/activable/gut/use_ability(atom/target)
-	var/mob/living/carbon/xenomorph/queen/xeno = owner
+	var/mob/living/carbon/xenomorph/xeno = owner
 	if(!action_cooldown_check())
 		return
-	if(xeno.queen_gut(target))
+	if(xeno.xeno_gut(target))
 		apply_cooldown()
 	return ..()
 

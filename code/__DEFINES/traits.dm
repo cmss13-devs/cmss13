@@ -181,6 +181,8 @@
 #define TRAIT_CANT_RIDE "cant_ride"
 /// Makes mob immune to dir lock slowdown.
 #define TRAIT_NO_DIR_LOCK_SLOWDOWN "no_dir_lock_slowdown"
+/// When a pathogen creature is acting as overmind.
+#define TRAIT_PATHOGEN_OVERMIND "trait_pathogen_overmind"
 
 // SPECIES TRAITS
 /// Knowledge of Yautja technology
@@ -463,6 +465,7 @@ GLOBAL_LIST_INIT(traits_by_type, list(
 		"TRAIT_INTERFERENCE" = TRAIT_HIVEMIND_INTERFERENCE,
 		"TRAIT_VALKYRIE_ARMOR" = TRAIT_VALKYRIE_ARMORED,
 		"TRAIT_XENO_CANNOT_SLASH" = TRAIT_XENO_CANNOT_SLASH,
+		"TRAIT_PATHOGEN_OVERMIND" = TRAIT_PATHOGEN_OVERMIND,
 	),
 	/datum/hive_status = list(
 		"TRAIT_XENONID" = TRAIT_XENONID,
@@ -618,3 +621,6 @@ GLOBAL_LIST(trait_name_map)
 #define LAUNCHED_TRAIT "launched"
 /// traits from rebounding
 #define REBOUNDING_TRAIT "rebounding"
+
+/// trait effect related to the pathogen overmind
+#define OVERMIND_TRAIT "overmind"

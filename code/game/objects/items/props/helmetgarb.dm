@@ -527,6 +527,7 @@
 	name = "\improper M5 integrated gasmask"
 	desc = "The USCM had its funding pulled for these when it became apparent that not every deployed enlisted was wearing a helmet 24/7; much to the bafflement of UA High Command."
 	icon_state = "gasmask"
+	var/filter_durability = 6
 	item_icons = list(
 		WEAR_AS_GARB = 'icons/mob/humans/onmob/clothing/helmet_garb/visors.dmi',
 	)
@@ -542,6 +543,7 @@
 
 	helmet_item.flags_inventory |= BLOCKGASEFFECT
 	helmet_item.flags_inv_hide |= HIDEFACE
+	helmet_item.attached_mask = src
 
 /obj/item/prop/helmetgarb/helmet_gasmask/on_exit_storage(obj/item/storage/internal/helmet_internal_inventory)
 	..()
@@ -554,6 +556,40 @@
 
 	helmet_item.flags_inventory &= ~(BLOCKGASEFFECT)
 	helmet_item.flags_inv_hide &= ~(HIDEFACE)
+	helmet_item.attached_mask = null
+
+/obj/item/prop/helmetgarb/helmet_gasmask/attackby(obj/item/used as obj, mob/user as mob)
+	if(istype(used, /obj/item/filter))
+		to_chat(user, SPAN_INFO("You replace the filter on [src]"))
+		filter_durability = 6
+		qdel(used)
+		return
+	return ..()
+
+/obj/item/prop/helmetgarb/helmet_gasmask/get_examine_text()
+	. = ..()
+	if(filter_durability > 2)
+		. += SPAN_INFO("The filter has [filter_durability] more uses.")
+	else if(filter_durability > 0)
+		if(filter_durability == 2)
+			. += SPAN_DANGER("The filter has [filter_durability] more uses.")
+		else if(filter_durability == 1)
+			. += SPAN_DANGER("The filter has [filter_durability] more use.")
+	else if(filter_durability == 0)
+		. += SPAN_BOLDWARNING("The filter has no more uses!")
+
+/obj/item/prop/helmetgarb/helmet_gasmask/proc/reduce_filter_durability(amount, wearer = null)
+	filter_durability -= amount
+	switch(filter_durability)
+		if(2)
+			to_chat(wearer, SPAN_BOLDWARNING("It's getting to harder to breathe, I think something is clogging up the filter"))
+		if(1)
+			to_chat(wearer, SPAN_BOLDWARNING("I can barely breathe anymore, there's some kind of fungus eating away at my filter"))
+		if(0)
+			filter_durability = 0
+
+			if(!isnull(wearer))
+				to_chat(wearer, SPAN_HIGHDANGER("The filter on your mask has stopped working!"))
 
 /obj/item/prop/helmetgarb/trimmed_wire
 	name = "trimmed barbed wire"

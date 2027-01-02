@@ -4,6 +4,7 @@
 	//Health and life related vars
 	var/maxHealth = 100 //Maximum health that should be possible.
 	var/health = 100 //A mob's health
+	var/eaten = FALSE // has a pathogen eaten them
 
 	///How much health a mob has when it dies.
 	var/health_threshold_dead = -100
@@ -142,6 +143,7 @@
 
 	/// icon for weed_food states
 	var/weed_food_icon = 'icons/mob/xenos/weeds.dmi'
+	var/mycelium_food_icon = 'icons/mob/pathogen/pathogen_weeds.dmi'
 	/// icon_states for weed_food (needs to be the same length as weed_food_states_flipped)
 	var/list/weed_food_states = list("human_1","human_2","human_3","human_4","human_5")
 	/// flipped icon_states for weed_food (needs to be the same length as weed_food_states)

@@ -346,6 +346,10 @@
 /obj/effect/landmark/ert_spawns/groundside_xeno,
 /turf/open/gm/dirt,
 /area/lv624/ground/caves/east_caves)
+"abF" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/gm/dirt,
+/area/lv624/ground/caves/south_west_caves)
 "abG" = (
 /obj/item/clothing/head/helmet/augment{
 	desc = "Part of a strange alien mask. It loosely fits on a human, but just barely.";
@@ -1051,6 +1055,10 @@
 /obj/item/weapon/gun/shotgun/pump/dual_tube/cmb,
 /turf/open/floor/wood,
 /area/lv624/ground/caves/north_central_caves)
+"aed" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/floor/cult,
+/area/lv624/ground/caves/south_west_caves)
 "aee" = (
 /obj/structure/showcase/yautja/alt{
 	dir = 1
@@ -2844,6 +2852,10 @@
 /obj/structure/grille,
 /turf/open/floor/plating/warnplate/east,
 /area/lv624/ground/river/central_river)
+"alj" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/auto_turf/strata_grass/layer1,
+/area/lv624/ground/caves/south_west_caves)
 "alk" = (
 /obj/effect/landmark/structure_spawner/setup/survive/xeno_weed_node,
 /turf/open/floor/bot/north,
@@ -23849,14 +23861,14 @@ esp
 nBh
 nBh
 nBh
-nBh
+aed
 nBh
 nBh
 eVH
 nBh
 nBh
 nBh
-nBh
+aed
 nBh
 nBh
 nBh
@@ -25647,14 +25659,14 @@ ahF
 ahF
 ahF
 ahF
-ahF
+abF
 ahF
 ahF
 fDT
 ahF
 ahF
 ahF
-ahF
+abF
 ahF
 ahF
 ane
@@ -27208,7 +27220,7 @@ ane
 ane
 ahF
 ahF
-ahF
+abF
 doe
 pIl
 eZg
@@ -27664,7 +27676,7 @@ qSS
 pIl
 dWM
 fmW
-fmW
+alj
 fmW
 fmW
 sAI

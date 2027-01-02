@@ -199,6 +199,11 @@
 
 	ui = SStgui.try_update_ui(user, src, ui)
 	if (!ui)
+		if(assoc_hive.hivenumber == XENO_HIVE_PATHOGEN)
+			ui = new(user, src, "HiveStatusPatho", "[capitalize(assoc_hive.name)] Status")
+			ui.open()
+			ui.set_autoupdate(FALSE)
+			return
 		ui = new(user, src, "HiveStatus", "[capitalize(assoc_hive.name)] Status")
 		ui.open()
 		ui.set_autoupdate(FALSE)

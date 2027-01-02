@@ -275,6 +275,11 @@
 		producer.production_amt *= 2
 	qdel(src)
 
+/obj/item/organ/xeno/pathogen
+	name = "mycelium heart"
+	desc = "Mycelium heart removed from a strange creature."
+	black_market_value = 120
+
 //These are here so they can be printed out via the fabricator.
 /obj/item/organ/heart/prosthetic
 	name = "circulatory pump"

@@ -2419,6 +2419,14 @@
 	},
 /turf/closed/cordon,
 /area/space)
+"ajD" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/auto_turf/sand/layer0,
+/area/kutjevo/exterior/spring)
+"ajE" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/auto_turf/sand/layer1,
+/area/kutjevo/exterior/spring)
 "ajF" = (
 /obj/docking_port/stationary/marine_dropship/multiz/lz1{
 	name = "LZ1: Dunes Landing Zone"
@@ -46124,7 +46132,7 @@ dxF
 skx
 uzJ
 skx
-skx
+ajE
 iNI
 iNI
 fdH
@@ -46799,7 +46807,7 @@ eVR
 mct
 hET
 ewl
-iNI
+ajD
 skx
 oQb
 kgx
@@ -47457,8 +47465,8 @@ dxF
 dxF
 vhC
 uzJ
-skx
-iNI
+ajE
+ajD
 xuN
 ebv
 mNv
@@ -47798,7 +47806,7 @@ iNI
 iNI
 iNI
 iNI
-iNI
+ajD
 iNI
 skx
 uzJ

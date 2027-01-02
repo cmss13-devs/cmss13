@@ -201,3 +201,10 @@
 	result = "paroxetine"
 	required_reagents = list("mindbreaker" = 1, "oxygen" = 1, "inaprovaline" = 1)
 	result_amount = 3
+
+/datum/chemical_reaction/mylceliotoxin
+	name = "mylceliotoxin"
+	id = "mylceliotoxin"
+	result = "mylceliotoxin"
+	required_reagents = list("ryetalyn" = 5, "cryoxadone" = 2, "chlorine" = 2)
+	result_amount = 10

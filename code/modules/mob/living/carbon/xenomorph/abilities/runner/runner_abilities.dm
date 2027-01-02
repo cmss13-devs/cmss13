@@ -24,10 +24,18 @@ XENO_ABILITY_STATS(activable_pounce_runner, datum/action/xeno_action/activable/p
 		XENO_STAT_CONTROL_DURATION(freeze_time, "Self root"),
 	)
 
+/datum/action/xeno_action/activable/pounce/runner/pathogen
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
+
 /datum/action/xeno_action/onclick/toggle_long_range/runner
 	handles_movement = FALSE
 	should_delay = FALSE
 	ability_primacy = XENO_PRIMARY_ACTION_3
+
+/datum/action/xeno_action/onclick/toggle_long_range/runner/sprinter
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
 
 /datum/action/xeno_action/activable/runner_skillshot
 	ability_stats_type = /datum/xeno_ability_stats/runner_skillshot
@@ -48,6 +56,10 @@ XENO_ABILITY_STATS(runner_skillshot, datum/action/xeno_action/activable/runner_s
 	return projectile_stats(ammo) + list(
 		XENO_STAT_VALUE("Base slow duration", initial(ammo.slow_duration) * /datum/controller/subsystem/human::wait * 0.1, "crowd_control", "s."),
 	)
+
+/datum/action/xeno_action/activable/runner_skillshot/sprinter
+	button_icon_state = "template_pathogen"
+	icon_file = 'icons/mob/hud/actions_pathogen.dmi'
 
 /datum/action/xeno_action/activable/acider_acid
 	ability_stats_type = /datum/xeno_ability_stats/activable_acider_acid

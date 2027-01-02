@@ -274,6 +274,18 @@
 	chemclass = CHEM_CLASS_UNCOMMON
 	properties = list(PROPERTY_OCULOPEUTIC = 2)
 
+/datum/reagent/medical/mylceliotoxin
+	name = "mylceliotoxin"
+	id = "mylceliotoxin"
+	description = "Used for treating fungal infections."
+	reagent_state = LIQUID
+	color = "#571180" // rgb: 200, 165, 220
+	custom_metabolism = AMOUNT_PER_TIME(1, 1.2 SECONDS)
+	overdose = REAGENTS_OVERDOSE
+	overdose_critical = REAGENTS_OVERDOSE_CRITICAL
+	chemclass = CHEM_CLASS_UNCOMMON
+	properties = list(PROPERTY_ANTIMYCELIOTIC = 1, PROPERTY_ANTICARCINOGENIC = 3, PROPERTY_HYPOTHERMIC = 2)
+
 /datum/reagent/medical/peridaxon
 	name = "Peridaxon"
 	id = "peridaxon"

@@ -6151,6 +6151,14 @@
 /obj/structure/pipes/standard/simple/hidden/green,
 /turf/open/floor/white,
 /area/bigredv2/outside/medical)
+"awW" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/ten,
+/turf/open/floor/freezerfloor,
+/area/bigredv2/outside/virology)
+"awX" = (
+/obj/effect/landmark/structure_spawner/spore_sac_rng/twenty,
+/turf/open/floor/freezerfloor,
+/area/bigredv2/outside/virology)
 "awY" = (
 /obj/structure/bed/chair{
 	dir = 4
@@ -45952,7 +45960,7 @@ aHZ
 aFv
 aFv
 aoD
-aNi
+awX
 aNi
 aNi
 aNi
@@ -46169,7 +46177,7 @@ aNi
 aOt
 aNj
 aNi
-aNi
+awX
 arT
 aNc
 aNc
@@ -46389,16 +46397,16 @@ aNc
 aNc
 asl
 aWS
-aNi
+awW
 asl
 aYC
-aNi
+awW
 asl
 swJ
-aNi
+awW
 asl
 aYC
-aNi
+awW
 aoD
 aao
 aao
@@ -46593,7 +46601,7 @@ aFv
 aoD
 aNi
 aNi
-aNi
+awX
 aOt
 aNj
 arT

@@ -23,11 +23,11 @@
 #define XENO_NO_DELAY_ACTION 3
 
 /// Usually 1 second delay.
-#define xeno_attack_delay(X) (X.next_move = world.time + (10 + X.caste.attack_delay + X.attack_speed_modifier))
+#define xeno_attack_delay(X) (X.next_move = world.time + X.melee_attack_delay())
 /// 0.4 seconds, legacy 'open hand clicked something adjacent' delay.
 #define xeno_noncombat_delay(X) (X.next_move = world.time + 4)
 /// Usually half a second's delay.
-#define xeno_miss_delay(X) (X.next_move = world.time + ((10 + X.caste.attack_delay + X.attack_speed_modifier) * 0.5))
+#define xeno_miss_delay(X) (X.next_move = world.time + (X.melee_attack_delay() * 0.5))
 
 // Determines how xenos interact with walls, normal nothing, sharp can destroy normal walls and window frame, very sharp reinforced ones.
 #define CLAW_TYPE_NORMAL 1

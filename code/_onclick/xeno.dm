@@ -76,6 +76,12 @@
 				pat_flames(target)
 	return TRUE
 
+/mob/living/carbon/xenomorph/proc/melee_attack_delay()
+	var/delay = 1 SECONDS + caste.attack_delay + attack_speed_modifier
+	if(xeno_crawling && SSticker.mode)
+		return delay * SSticker.mode.xeno_crawl_attack_delay_multiplier
+	return delay
+
 /mob/living/carbon/xenomorph/proc/pat_flames(atom/target, patting_resin = FALSE)
 	var/fire_patted = patting_resin
 	if(a_intent == INTENT_HELP)

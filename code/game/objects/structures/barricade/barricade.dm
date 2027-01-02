@@ -25,6 +25,8 @@
 	var/force_level_absorption = 5
 	var/barricade_hitsound
 	var/barricade_type = "barricade" //"metal", "plasteel", etc.
+	/// Optional sprite prefix from the original builder. Repairs and upgrades keep this appearance.
+	var/faction_prefix
 	/// ! Icon file used for the wiring
 	var/wire_icon = 'icons/obj/structures/barricades.dmi'
 	var/can_change_dmg_state = TRUE
@@ -47,10 +49,11 @@
 
 /obj/structure/barricade/Initialize(mapload, mob/user)
 	. = ..()
+	if(user)
+		faction_prefix = barricade_faction_prefix(user.faction)
+		user.count_niche_stat(STATISTICS_NICHE_CADES)
 	if(health != maxhealth) //Update cades mapped with a custom health
 		update_health(0, TRUE)
-	if(user)
-		user.count_niche_stat(STATISTICS_NICHE_CADES)
 	addtimer(CALLBACK(src, PROC_REF(update_icon)), 0)
 	starting_maxhealth = maxhealth
 
@@ -101,13 +104,30 @@
 		if(BARRICADE_DMG_HEAVY)
 			. += SPAN_WARNING("It's crumbling apart, just a few more blows will tear it apart.")
 
+/proc/barricade_faction_prefix(faction)
+	if(faction)
+		return replacetext(lowertext(faction), " ", "_")
+
+/obj/structure/barricade/proc/barricade_base_state()
+	return closed ? "[barricade_type]_closed" : barricade_type
+
+/obj/structure/barricade/proc/faction_icon_state(base_state, icon_file = icon)
+	return barricade_icon_state(icon_file, base_state, faction_prefix)
+
+/// Deployed and carried barricades share the same prefix. Missing states fall back independently.
+/proc/barricade_icon_state(icon_file, base_state, faction_prefix)
+	if(!faction_prefix)
+		return base_state
+	var/faction_state = "[faction_prefix]_[base_state]"
+	if(icon_exists(icon_file, faction_state))
+		return faction_state
+	return base_state
+
 /obj/structure/barricade/update_icon()
 	overlays.Cut()
+	var/base_state = barricade_base_state()
+	icon_state = faction_icon_state(can_change_dmg_state ? "[base_state]_[damage_state]" : base_state)
 	if(!closed)
-		if(can_change_dmg_state)
-			icon_state = "[barricade_type]_[damage_state]"
-		else
-			icon_state = "[barricade_type]"
 		switch(dir)
 			if(SOUTH)
 				layer = ABOVE_MOB_LAYER
@@ -116,10 +136,6 @@
 			else
 				layer = initial(layer)
 	else
-		if(can_change_dmg_state)
-			icon_state = "[barricade_type]_closed_[damage_state]"
-		else
-			icon_state = "[barricade_type]_closed"
 		layer = OBJ_LAYER
 
 	// Pixelshift to indicate anchored state
@@ -130,17 +146,14 @@
 	if(upgraded)
 		switch(upgraded)
 			if(BARRICADE_UPGRADE_BURN)
-				overlays += image('icons/obj/structures/barricades.dmi', icon_state = "+burn_upgrade_[damage_state]")
+				overlays += image(icon, icon_state = faction_icon_state("+burn_upgrade_[damage_state]"))
 			if(BARRICADE_UPGRADE_BRUTE)
-				overlays += image('icons/obj/structures/barricades.dmi', icon_state = "+brute_upgrade_[damage_state]")
+				overlays += image(icon, icon_state = faction_icon_state("+brute_upgrade_[damage_state]"))
 			if(BARRICADE_UPGRADE_ANTIFF)
-				overlays += image('icons/obj/structures/barricades.dmi', icon_state = "+explosive_upgrade_[damage_state]")
+				overlays += image(icon, icon_state = faction_icon_state("+explosive_upgrade_[damage_state]"))
 
 	if(is_wired)
-		if(!closed)
-			overlays += image(wire_icon, icon_state = "[barricade_type]_wire")
-		else
-			overlays += image(wire_icon, icon_state = "[barricade_type]_closed_wire")
+		overlays += image(wire_icon, icon_state = faction_icon_state("[base_state]_wire", wire_icon))
 
 	..()
 

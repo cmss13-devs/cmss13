@@ -66,6 +66,8 @@
 	var/obj/item/stack/folding_barricade/folding = new source_type(loc)
 	folding.stack_health = list(health)
 	folding.maxhealth = maxhealth
+	folding.faction_prefix = faction_prefix
+	folding.update_icon()
 	if(istype(user))
 		user.visible_message(SPAN_NOTICE("[user] collapses [src]."),
 			SPAN_NOTICE("You collapse [src]."))
@@ -91,6 +93,8 @@
 	stack_id = "folding"
 	display_maptext = FALSE
 	var/singular_type = /obj/item/stack/folding_barricade
+	/// Keep the last carrier's appearance when the stack is dropped or stored.
+	var/faction_prefix
 
 	w_class = SIZE_LARGE
 	flags_equip_slot = SLOT_BACK|SLOT_SUIT_STORE
@@ -118,7 +122,16 @@
 
 /obj/item/stack/folding_barricade/update_icon()
 	. = ..()
-	icon_state = "folding-[amount]"
+	if(ismob(loc))
+		var/mob/carrier = loc
+		faction_prefix = barricade_faction_prefix(carrier.faction)
+	icon_state = barricade_icon_state(icon, "folding-[amount]", faction_prefix)
+
+/obj/item/stack/folding_barricade/get_icon_state(mob/user_mob, slot)
+	var/base_state = ..()
+	if(slot == WEAR_L_HAND || slot == WEAR_R_HAND)
+		return barricade_icon_state(item_icons[slot], base_state, faction_prefix)
+	return base_state
 
 
 /obj/item/stack/folding_barricade/attack_self(mob/user)
@@ -165,6 +178,7 @@
 			SPAN_NOTICE("You finish deploying [singular_name]."))
 
 	var/obj/structure/barricade/deployable/cade = new(user.loc)
+	cade.faction_prefix = barricade_faction_prefix(user.faction)
 	cade.setDir(user.dir)
 	cade.health = pop(stack_health)
 	cade.maxhealth = maxhealth
@@ -284,3 +298,7 @@
 
 /obj/item/stack/folding_barricade/three
 	amount = 3
+
+/obj/item/stack/folding_barricade/three/upp
+	icon_state = "upp_folding-3"
+	faction_prefix = "upp"

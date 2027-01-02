@@ -53,7 +53,7 @@
 /datum/supply_packs/upp/folding_barricades
 	name = "UPP Folding Barricades (x3)"
 	contains = list(
-		/obj/item/stack/folding_barricade/three,
+		/obj/item/stack/folding_barricade/three/upp,
 	)
 	cost = 20
 	containertype = /obj/structure/closet/crate/supply

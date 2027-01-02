@@ -16,6 +16,10 @@
 #define RADIO_VOLUME_CRITICAL_STR "Critical"
 #define RADIO_MODE_WHISPER "whisper"
 
+// On-screen radio highlights visible to a particular listener.
+#define RADIO_HIGHLIGHT_LEADER (1<<0)
+#define RADIO_HIGHLIGHT_FIRETEAM (1<<1)
+
 //Radio channels
 #define RADIO_CHANNEL_BLANK "UNSET"
 #define RADIO_CHANNEL_ALMAYER "Almayer"

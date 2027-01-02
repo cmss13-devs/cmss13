@@ -69,31 +69,31 @@
 
 
 /mob/proc/hear_radio(
-	message, verb="says",
-	datum/language/language=null,
+	message, verb = "says",
+	datum/language/language = null,
 	part_a, part_b,
 	mob/speaker = null,
-	hard_to_hear = 0, vname ="",
-	command = 0, no_paygrade = FALSE)
+	hard_to_hear = FALSE, vname = "",
+	command = RADIO_VOLUME_QUIET, no_paygrade = FALSE, radio_channel, radio_style,
+	understands_message = null, is_leader = FALSE)
 
 	if(!client && !(mind && mind.current != src))
 		return
 
 	var/comm_paygrade = ""
-
-	var/track = null
-
 	var/style = "body"
 
-	//non-verbal languages are garbled if you can't see the speaker. Yes, this includes if they are inside a closet.
-	if (language && (language.flags & NONVERBAL))
-		if (!speaker || (src.sdisabilities & DISABILITY_BLIND || src.blinded) || !(speaker in view(src)))
-			message = stars(message)
+	// Direct callers such as phones bypass the radio broadcaster.
+	if(isnull(understands_message))
+		understands_message = say_understands(speaker, language)
+	var/obscured = (language?.flags & NONVERBAL) && ((sdisabilities & DISABILITY_BLIND) || blinded || !(speaker in view(src)))
+	if(obscured)
+		message = stars(message)
 
-	if(!say_understands(speaker,language))
-		if(istype(speaker,/mob/living/simple_animal))
-			var/mob/living/simple_animal/S = speaker
-			message = pick(S.speak)
+	if(!understands_message)
+		if(istype(speaker, /mob/living/simple_animal))
+			var/mob/living/simple_animal/animal_speaker = speaker
+			message = pick(animal_speaker.speak)
 		else if(language)
 			message = language.scramble(message)
 		else
@@ -112,43 +112,63 @@
 		comm_paygrade = ""
 
 	if(!no_paygrade && istype(speaker, /mob/living/carbon/human))
-		var/mob/living/carbon/human/H = speaker
-		comm_paygrade = H.get_paygrade()
-		if(H.voice)
-			speaker_name = H.voice
-
+		var/mob/living/carbon/human/human_speaker = speaker
+		comm_paygrade = human_speaker.get_paygrade()
+		if(human_speaker.voice)
+			speaker_name = human_speaker.voice
 
 	if(hard_to_hear)
 		speaker_name = "unknown"
 		comm_paygrade = ""
 
-	if(istype(src, /mob/dead/observer))
-		if(speaker_name != speaker.real_name) //Announce computer and various stuff that broadcasts doesn't use it's real name but AI's can't pretend to be other mobs.
-			speaker_name = "[speaker.real_name] ([speaker_name])"
-		track = "[speaker_name] (<a href='byond://?src=\ref[src];track=\ref[speaker]'>F</a>)"
-
 	var/fontsize_style
 	switch(command)
-		if(1)
+		if(RADIO_VOLUME_RAISED)
 			fontsize_style = "medium"
-		if(2)
+		if(RADIO_VOLUME_IMPORTANT)
 			fontsize_style = "big"
-		if(3)
+		if(RADIO_VOLUME_CRITICAL)
 			fontsize_style = "large"
 
 	if(sdisabilities & DISABILITY_DEAF || ear_deaf)
 		if(prob(20))
 			to_chat(src, SPAN_WARNING("You feel your headset vibrate but can hear nothing from it!"), type = MESSAGE_TYPE_RADIO)
-	else if(track)
-		if(!command)
-			to_chat(src, "[part_a][comm_paygrade][track][part_b][verb], <span class=\"[style]\">\"[message]\"</span></span></span>", type = MESSAGE_TYPE_RADIO)
-		else
-			to_chat(src, "<span class=\"[fontsize_style]\">[part_a][comm_paygrade][track][part_b][verb], <span class=\"[style]\">\"[message]\"</span></span></span></span>", type = MESSAGE_TYPE_RADIO)
-	else
-		if(!command)
-			to_chat(src, "[part_a][comm_paygrade][speaker_name][part_b][verb], <span class=\"[style]\">\"[message]\"</span></span></span>", type = MESSAGE_TYPE_RADIO)
-		else
-			to_chat(src, "<span class=\"[fontsize_style]\">[part_a][comm_paygrade][speaker_name][part_b][verb], <span class=\"[style]\">\"[message]\"</span></span></span></span>", type = MESSAGE_TYPE_RADIO)
+		return
+
+	if(isobserver(src))
+		if(speaker_name != speaker.real_name)
+			speaker_name = "[speaker.real_name] ([speaker_name])"
+		speaker_name += " (<a href='byond://?src=\ref[src];track=\ref[speaker]'>F</a>)"
+	else if(radio_channel && client?.on_screen_chat)
+		var/highlights = get_radio_highlights(speaker, is_leader, understands_message, obscured, hard_to_hear, no_paygrade)
+		var/transmission = on_screen_chat_transmission(
+			radio_channel, "[comm_paygrade][speaker_name]", message, radio_style, fontsize_style,
+			is_leader = !!(highlights & RADIO_HIGHLIGHT_LEADER),
+			same_fireteam = !!(highlights & RADIO_HIGHLIGHT_FIRETEAM),
+		)
+		client.on_screen_chat.show_transmission(transmission)
+
+	var/rendered = "[part_a][comm_paygrade][speaker_name][part_b][verb], <span class=\"[style]\">\"[message]\"</span></span></span>"
+	if(fontsize_style)
+		rendered = "<span class=\"[fontsize_style]\">[rendered]</span>"
+	to_chat(src, rendered, type = MESSAGE_TYPE_RADIO)
+
+/// Do not reveal a speaker's role or fireteam when this listener cannot identify them.
+/mob/proc/get_radio_highlights(mob/speaker, is_leader, understands_message, obscured, hard_to_hear, no_paygrade)
+	if(!understands_message || obscured || hard_to_hear || no_paygrade)
+		return NONE
+
+	var/highlights = is_leader ? RADIO_HIGHLIGHT_LEADER : NONE
+	if(speaker == src || !ishuman(speaker) || !ishuman(src))
+		return highlights
+
+	var/mob/living/carbon/human/human_speaker = speaker
+	var/mob/living/carbon/human/listener = src
+	if(human_speaker.assigned_fireteam && listener.assigned_fireteam == human_speaker.assigned_fireteam \
+		&& listener.assigned_squad == human_speaker.assigned_squad \
+		&& (human_speaker.assigned_squad?.faction in list(FACTION_MARINE, FACTION_UPP)))
+		highlights |= RADIO_HIGHLIGHT_FIRETEAM
+	return highlights
 
 /mob/proc/hear_signlang(message, verb = "gestures", datum/language/language, mob/speaker = null)
 	var/comm_paygrade = ""
@@ -176,7 +196,7 @@
 		return
 	return ..()
 
-/mob/living/hear_radio(message, verb, datum/language/language, part_a, part_b, mob/speaker, hard_to_hear, vname, command, no_paygrade)
+/mob/living/hear_radio(message, verb, datum/language/language, part_a, part_b, mob/speaker, hard_to_hear, vname, command, no_paygrade, radio_channel, radio_style, understands_message, is_leader)
 	if(client && mind && stat == UNCONSCIOUS)
 		hear_sleep(speaker, message, FALSE, FALSE, language)
 		return
@@ -184,9 +204,6 @@
 
 /mob/living/proc/hear_sleep(mob/speaker = null, message, hearing_self = FALSE, proximity_flag = FALSE, datum/language/language = null)
 	var/heard = ""
-	var/clear_char_probability = 90
-	if(!say_understands(speaker, language))
-		clear_char_probability = 25
 
 	if(sdisabilities & DISABILITY_DEAF || ear_deaf)
 		if(speaker == src)
@@ -199,6 +216,7 @@
 		heard = SPAN_LOCALSAY("You mutter something about... [stars(message, clear_char_probability = 99)]")
 
 	else if(!sleeping && proximity_flag)
+		var/clear_char_probability = say_understands(speaker, language) ? 90 : 25
 		heard = SPAN_LOCALSAY("You hear someone near you say something... [stars(message, clear_char_probability)]")
 
 	else if(prob(15))

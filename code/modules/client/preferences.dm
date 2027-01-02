@@ -76,6 +76,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 	var/UI_style = "midnight"
 	var/toggles_admin = TOGGLES_ADMIN_DEFAULT
 	var/toggles_chat = TOGGLES_CHAT_DEFAULT
+	var/on_screen_chat_position = ON_SCREEN_CHAT_DEFAULT_POSITION
 	var/toggles_ghost = TOGGLES_GHOST_DEFAULT
 	var/toggles_langchat = TOGGLES_LANGCHAT_DEFAULT
 	var/toggles_sound = TOGGLES_SOUND_DEFAULT
@@ -624,6 +625,10 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 			dat += "<b>Custom Cursors:</b> <a href='byond://?_src_=prefs;preference=customcursors'><b>[custom_cursors ? "Enabled" : "Disabled"]</b></a><br>"
 
 			dat += "<h2><b><u>Chat Settings:</u></b></h2>"
+			dat += "<b>On-screen Chat:</b> <a href='byond://?_src_=prefs;preference=on_screen_chat'><b>[(toggles_chat & CHAT_ON_SCREEN) ? "Show" : "Hide"]</b></a><br>"
+			if(toggles_chat & CHAT_ON_SCREEN)
+				dat += "<b>On-screen Chat Position:</b> <a href='byond://?_src_=prefs;preference=on_screen_chat_position'><b>[on_screen_chat_position]</b></a><br>"
+				dat += "<b>On-screen Announcements:</b> <a href='byond://?_src_=prefs;preference=on_screen_announcements'><b>[(toggles_chat & CHAT_ON_SCREEN_ANNOUNCEMENTS) ? "Show" : "Hide"]</b></a><br>"
 			if(CONFIG_GET(flag/ooc_country_flags))
 				dat += "<b>OOC Country Flag:</b> <a href='byond://?_src_=prefs;preference=ooc_flag'><b>[(toggle_prefs & TOGGLE_OOC_FLAG) ? "Enabled" : "Disabled"]</b></a><br>"
 			if(CLIENT_HAS_RIGHTS(user.client, R_DEBUG))
@@ -1970,6 +1975,15 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 				if("sound_vox")
 					hear_vox = !hear_vox
 
+				if("on_screen_chat")
+					toggle_on_screen_chat()
+
+				if("on_screen_chat_position")
+					set_on_screen_chat_position()
+
+				if("on_screen_announcements")
+					toggle_on_screen_announcements()
+
 				if("ghost_ears")
 					toggles_chat ^= CHAT_GHOSTEARS
 
@@ -2126,6 +2140,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 						to_chat(user, SPAN_WARNING("You need to wait [floor((reload_cooldown-world.time)/10)] seconds before you can do that again."))
 						return
 					load_preferences()
+					user.client.update_on_screen_chat()
 					load_character()
 					reload_cooldown = world.time + 50
 

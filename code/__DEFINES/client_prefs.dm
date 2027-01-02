@@ -17,6 +17,9 @@
 /// Update this to whatever the largest value of the XENO_ABILITY_CLICK_* defines is.
 #define XENO_ABILITY_CLICK_MAX 3
 
+#define ON_SCREEN_CHAT_DEFAULT_POSITION "Top Left"
+#define ON_SCREEN_CHAT_POSITIONS list(ON_SCREEN_CHAT_DEFAULT_POSITION, "Top Right", "Bottom Left", "Bottom Right")
+
 //toggle_prefs bits from /datum/preferences
 //=================================================
 ///Determines whether you will not hurt yourself when clicking yourself

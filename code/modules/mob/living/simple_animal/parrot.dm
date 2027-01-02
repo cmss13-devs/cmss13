@@ -717,10 +717,10 @@
 
 
 
-/mob/living/simple_animal/small/parrot/hear_radio(message, verb="says", datum/language/language=null, part_a, part_b, mob/speaker = null, hard_to_hear = 0, command, vname, no_paygrade)
+/mob/living/simple_animal/small/parrot/hear_radio(message, verb = "says", datum/language/language = null, part_a, part_b, mob/speaker = null, hard_to_hear = FALSE, vname, command, no_paygrade, radio_channel, radio_style, understands_message, is_leader)
 	if(prob(50))
 		parrot_hear("[pick(available_channels)] [message]")
-	..(message,verb,language,part_a,part_b,speaker,hard_to_hear)
+	return ..()
 
 
 /mob/living/simple_animal/small/parrot/proc/parrot_hear(message="")

@@ -27,6 +27,7 @@ export default defineConfig({
   entry: {
     tgui: './packages/tgui',
     'tgui-panel': './packages/tgui-panel',
+    'tgui-on-screen-chat': './packages/tgui-panel/on-screen-chat',
     'tgui-say': './packages/tgui-say',
   },
   mode: 'production',

@@ -523,3 +523,7 @@ The default value assumes youtube-dl is in your system PATH
 /// Hides every ckey in replay recordings behind an alias sealed under this key. Replay viewers show the real ckeys once given the same key.
 /datum/config_entry/string/replay_ckey_key
 	protection = CONFIG_ENTRY_HIDDEN|CONFIG_ENTRY_LOCKED|CONFIG_ENTRY_SENSITIVE
+
+/// The replay viewer for the round being recorded, with $file where the recording's file name goes.
+/datum/config_entry/string/replay_investigate_url
+	protection = CONFIG_ENTRY_LOCKED

@@ -228,3 +228,6 @@ IGNORED_CIDS 4055623708
 ## Replay recordings go to data/replay/ while replay_recorder.dll (libreplay_recorder.so on Linux) sits beside the .dmb.
 ## Hides ckeys in them behind aliases sealed under this key. Keep it long and random.
 #REPLAY_CKEY_KEY
+
+## The replay viewer "Investigate in Replay" opens, with $file where the recording's file name goes.
+#REPLAY_INVESTIGATE_URL https://db.cm-ss13.com/replay-viewer/?replay=/api/Replay/$file&unseal=/api/Replay/Unseal

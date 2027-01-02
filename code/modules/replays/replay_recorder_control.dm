@@ -98,3 +98,49 @@ GLOBAL_VAR(replay_path)
 	for(var/key in status)
 		lines += "[key]: [status[key]]"
 	to_chat(src, SPAN_NOTICE("<b>Replay recorder</b><br>[jointext(lines, "<br>")]"))
+
+/client/proc/replay_investigate_verb()
+	set category = "Admin"
+	set name = "Investigate in Replay"
+
+	if(!check_rights(R_MOD|R_DEBUG))
+		return
+	var/viewer = CONFIG_GET(string/replay_investigate_url)
+	if(!viewer)
+		to_chat(src, SPAN_WARNING("REPLAY_INVESTIGATE_URL is not configured."))
+		return
+	if(!GLOB.replay_recording)
+		to_chat(src, SPAN_WARNING("Nothing is being recorded."))
+		return
+	var/seconds = tgui_input_number(src, "How many seconds back?", "Investigate in Replay", 60, 3600, 0)
+	if(isnull(seconds) || !GLOB.replay_recording)
+		return
+	var/list/params = list()
+	var/turf/here = get_turf(eye)
+	var/choice = tgui_alert(src, "Watch where you are, or follow a player?", "Investigate in Replay", list("Here", "Follow a player"))
+	if(!choice)
+		return
+	if(choice == "Here")
+		if(!here)
+			to_chat(src, SPAN_WARNING("You are not on the map."))
+			return
+		var/list/size = getviewsize(view)
+		var/half_x = floor(size[1] / 2)
+		var/half_y = floor(size[2] / 2)
+		params["rect"] = "[max(here.x - 1 - half_x, 0)],[max(here.y - 1 - half_y, 0)],[min(here.x - 1 + half_x, world.maxx - 1)],[min(here.y - 1 + half_y, world.maxy - 1)]"
+		params["z"] = "[here.z - 1]"
+	else
+		var/list/players = list()
+		for(var/client/player as anything in GLOB.clients)
+			players["[player.ckey] ([player.mob?.real_name || player.mob?.name])"] = player.ckey
+		var/picked = tgui_input_list(src, "Whose view?", "Investigate in Replay", sort_list(players))
+		if(!picked)
+			return
+		params["follow"] = players[picked]
+	var/list/status = replay_recorder_status()
+	params["tick"] = "[max(status["ticks"] - round(DS2TICKS(seconds SECONDS)), 1)]"
+	params["paused"] = ""
+	var/file = copytext(GLOB.replay_path, findlasttext(GLOB.replay_path, "/") + 1)
+	var/url = replacetext(viewer, "$file", url_encode(file))
+	src << link("[url][findtext(url, "?") ? "&" : "?"][list2params(params)]")
+	log_admin("[key_name(src)] opened the replay [seconds] seconds back, [params["follow"] ? "following [params["follow"]]" : "at [AREACOORD(here)]"].")

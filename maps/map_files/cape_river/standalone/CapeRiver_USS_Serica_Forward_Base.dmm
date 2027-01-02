@@ -506,6 +506,13 @@
 /obj/structure/closet/radiation,
 /turf/open/floor/almayer/cargo,
 /area/forward_base/serica/engineering)
+"bj" = (
+/obj/docking_port/stationary/marine_dropship/multiz/lz2{
+	id = "caperiver-fb-hangar";
+	name = "LZ2: USS Serica Hanger"
+	},
+/turf/open/floor/plating,
+/area/forward_base/serica/underdeck/hangar)
 "bk" = (
 /obj/effect/decal/warning_stripes{
 	icon_state = "SW-out";
@@ -7713,12 +7720,8 @@
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/squads/upper)
 "sl" = (
-/obj/structure/machinery/cm_vending/clothing/staff_officer{
+/obj/structure/machinery/cm_vending/clothing/senior_officer{
 	density = 0
-	},
-/obj/structure/machinery/cm_vending/gear/staff_officer_armory{
-	density = 0;
-	pixel_y = 32
 	},
 /turf/open/floor/almayer/plating/no_build,
 /area/forward_base/serica/command/cic_equipment)
@@ -9092,13 +9095,8 @@
 /turf/open/floor/darkish,
 /area/caperiver/oob)
 "ve" = (
-/obj/structure/machinery/cm_vending/clothing/senior_officer{
-	density = 0
-	},
-/obj/structure/machinery/cm_vending/gear/executive_officer{
-	pixel_y = 32;
-	density = 0
-	},
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/item/clothing/suit/storage/jacket/marine/service/aso,
 /turf/open/floor/almayer/plating/no_build,
 /area/forward_base/serica/command/cic_equipment)
 "vf" = (
@@ -9753,13 +9751,6 @@
 	},
 /turf/open/floor/almayer/plating_striped/west,
 /area/forward_base/serica/hallways/deck1)
-"wE" = (
-/obj/docking_port/stationary/marine_dropship/multiz/lz2{
-	id = "caperiver-fb-hangar";
-	name = "LZ2: USS Serica Hanger"
-	},
-/turf/open_space,
-/area/forward_base/serica/underdeck/hangar)
 "wF" = (
 /obj/effect/decal/cleanable/dirt,
 /turf/open/floor/almayer/flooredge/west,
@@ -16939,11 +16930,11 @@
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/command/cic)
 "MK" = (
-/obj/structure/machinery/cm_vending/gear/commanding_officer{
-	density = 0
-	},
 /obj/structure/machinery/status_display{
 	pixel_y = -30
+	},
+/obj/structure/machinery/cm_vending/clothing/staff_officer{
+	density = 0
 	},
 /turf/open/floor/carpet,
 /area/forward_base/serica/command/cic_equipment)
@@ -18376,6 +18367,7 @@
 	pixel_x = 23
 	},
 /obj/structure/machinery/chem_dispenser/soda/beer,
+/obj/structure/surface/table/woodentable/fancy,
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/command/cic)
 "PU" = (
@@ -18502,6 +18494,7 @@
 /area/forward_base/serica/engineering)
 "Qk" = (
 /obj/structure/machinery/chem_dispenser/soda,
+/obj/structure/surface/table/woodentable/fancy,
 /turf/open/floor/wood/ship,
 /area/forward_base/serica/command/cic)
 "Ql" = (
@@ -19615,7 +19608,6 @@
 /turf/open/floor/almayer/silver/west,
 /area/forward_base/serica/command/cic)
 "SW" = (
-/obj/structure/machinery/power/apc/almayer/hardened/south,
 /obj/structure/barricade/handrail/no_vault{
 	dir = 8
 	},
@@ -22015,8 +22007,8 @@
 /turf/open/floor/almayer/sterile_green,
 /area/forward_base/serica/medical/medical_science)
 "Zv" = (
-/obj/structure/machinery/cm_vending/clothing/commanding_officer,
 /obj/structure/machinery/light/blue,
+/obj/structure/machinery/cm_vending/gear/staff_officer_armory,
 /turf/open/floor/carpet,
 /area/forward_base/serica/command/cic_equipment)
 "Zx" = (
@@ -84139,7 +84131,7 @@ mO
 mO
 mO
 mO
-mO
+bj
 mO
 mO
 mO
@@ -125348,7 +125340,7 @@ go
 go
 go
 go
-wE
+go
 go
 go
 go

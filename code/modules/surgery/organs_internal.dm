@@ -101,6 +101,7 @@ and organ transplant code which may come in handy in future but haven't been edi
 			log_interact(user, target, "[key_name(user)] mended an organ in [key_name(target)]'s [surgery.affected_limb.display_name], possibly ending [surgery].")
 			user.count_niche_stat(STATISTICS_NICHE_SURGERY_ORGAN_REPAIR)
 			int_organ.rejuvenate()
+			target.update_surgery_overlays()
 			target.pain.recalculate_pain()
 			break
 

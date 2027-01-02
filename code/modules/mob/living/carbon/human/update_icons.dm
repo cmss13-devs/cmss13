@@ -119,6 +119,7 @@ There are several things that need to be remembered:
 	appearance_flags |= KEEP_TOGETHER // sanity
 
 	update_damage_overlays()
+	update_surgery_overlays()
 
 	var/list/needs_update = list()
 	for(var/obj/limb/part as anything in limbs)
@@ -172,6 +173,7 @@ There are several things that need to be remembered:
 			continue
 
 		surgery_overlays += part.get_surgery_overlays()
+
 
 	overlays_standing[SURGERY_LAYER] = surgery_overlays
 
@@ -351,6 +353,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 /mob/living/carbon/human/regenerate_icons()
 	if(monkeyizing)
 		return
+	UpdateDamageIcon()
+	update_damage_overlays()
+	update_surgery_overlays()
+	update_burst()
 	update_inv_w_uniform()
 	update_inv_wear_id()
 	update_inv_gloves()
@@ -370,14 +376,10 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 	update_inv_pockets()
 	update_fire()
 	update_burst()
-	update_hair()
 	update_body()
+	update_hair()
 	update_targeted()
 	update_med_icon()
-	UpdateDamageIcon()
-	update_surgery_overlays()
-
-
 
 
 /* --------------------------------------- */
@@ -784,6 +786,7 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 	var/bursting_icon = "stand"
 	if(isyautja(src))
 		bursting_icon = "yautja_stand"
+
 	switch(chestburst)
 		if(1)
 			standing = image("icon" = 'icons/mob/xenos/effects.dmi',"icon_state" = "burst_[bursting_icon]", "layer" = -BURST_LAYER)
@@ -793,7 +796,6 @@ Applied by gun suicide and high impact bullet executions, removed by rejuvenate,
 			return
 	overlays_standing[BURST_LAYER] = standing
 	apply_overlay(BURST_LAYER)
-
 
 /mob/living/carbon/human/update_fire()
 	remove_overlay(FIRE_LAYER)

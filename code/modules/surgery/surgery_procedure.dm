@@ -111,6 +111,12 @@
 	var/next = status
 	var/datum/surgery_step/current_step = GLOB.surgery_step_list[steps[next]]
 	var/list/attempted_steps = list()
+
+	if(target.chestburst == 2)
+		if(user.zone_selected == "chest")
+			to_chat(user, SPAN_WARNING("[target]'s chest is a gaping chasm! There's nothing left for an operation or autopsy!"))
+			return FALSE
+
 	while(current_step)
 		// attempt the step
 		if(current_step.attempt_step(user, target, user.zone_selected, tool, src, repeating, next-status))

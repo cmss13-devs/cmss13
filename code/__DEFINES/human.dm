@@ -72,6 +72,9 @@
 ///The operation is on a limb that is internally bleeding. Can be any step until IB is fixed.
 #define INCISION_INT_BLEEDING (1<<8)
 
+///The widened incision's skull or ribcage has been sawed through and you can't close the incision without fixing it
+#define INCISION_BONE_SAWED (1<<9)
+
 ///////////////////WOUND DEFINES///////////////////
 
 //wound flags. Different examine text + bandage overlays + whether various medical items can be used.
@@ -155,27 +158,33 @@
 #define ORDER_FOCUS_MAX_LEVEL   50
 
 //Human Overlays Indexes used in update_icons/////////
-#define BODYPARTS_LAYER 45
-#define DAMAGE_LAYER 44
-#define EYES_LAYER 43	//eyes above damage
+#define BODYPARTS_LAYER 49
+#define DAMAGE_LAYER 48
+#define EYES_LAYER 47	//eyes above damage
 
-#define UNDERWEAR_LAYER 42
-#define UNDERSHIRT_LAYER 41
-#define MUTANTRACE_LAYER 40
+#define UNDERWEAR_LAYER 46
+#define UNDERSHIRT_LAYER 45
+#define MUTANTRACE_LAYER 44
 
 /// For use by Hunter Flay
-#define FLAY_LAYER 39
-#define UNIFORM_LAYER 38
+#define FLAY_LAYER 43
+#define UNIFORM_LAYER 42
 
 /// bs12 specific. this hack is probably gonna come back to haunt me
-#define TAIL_LAYER 37
+#define TAIL_LAYER 41
 
-#define ID_LAYER 36
-#define SHOES_LAYER 35
-#define GLOVES_LAYER 34
+#define ID_LAYER 40
+#define SHOES_LAYER 39
+#define GLOVES_LAYER 38
+
+/// For surgery overlays
+#define SURGERY_LAYER_4 37
+#define SURGERY_LAYER_3 36
+#define SURGERY_LAYER_2 35
+#define SURGERY_LAYER_1 34
+#define SURGERY_LAYER 33
 
 /// For splint and gauze overlays
-#define SURGERY_LAYER 33
 #define MEDICAL_LAYER 32
 
 #define SUIT_LAYER 31
@@ -219,8 +228,9 @@
 /// If you're hit by an acid DoT
 #define EFFECTS_LAYER 1
 
-#define TOTAL_LAYERS 45
+#define TOTAL_LAYERS 49
 #define MAX_HEAD_GARB_LAYERS 6
+#define MAX_SURGERY_LAYERS 6
 //////////////////////////////////
 
 //Synthetic Defines

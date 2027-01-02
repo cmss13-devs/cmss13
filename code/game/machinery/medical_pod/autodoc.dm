@@ -375,6 +375,8 @@
 							break
 						if(istype(current_surgery.organ_ref,/datum/internal_organ))
 							current_surgery.organ_ref.rejuvenate()
+							patient.pain.recalculate_pain()
+							patient.update_surgery_overlays()
 						else
 							visible_message("[icon2html(src, viewers(src))] \The <b>[src]</b> speaks: Organ is missing.")
 
@@ -445,6 +447,7 @@
 						else
 							alien_larva.forceMove(get_turf(occupant))
 							occupant.status_flags &= ~XENO_HOST
+						patient.pain.recalculate_pain()
 
 
 			if(LIMB_SURGERY)
@@ -466,6 +469,9 @@
 								current_surgery.limb_ref.wounds -= wound
 								current_surgery.limb_ref.remove_all_bleeding(FALSE, TRUE)
 								qdel(wound)
+								patient.pain.recalculate_pain()
+								current_surgery.limb_ref.incision_int_bleeding_flag_check()
+								patient.update_surgery_overlays()
 						if(!surgery)
 							break
 						close_incision(patient,current_surgery.limb_ref)
@@ -486,6 +492,7 @@
 							if(!surgery)
 								break
 							current_surgery.limb_ref.heal_damage(current_surgery.limb_ref.brute_dam - 20)
+							patient.pain.recalculate_pain()
 						if(!surgery)
 							break
 						if(current_surgery.limb_ref.status & LIMB_SPLINTED_INDESTRUCTIBLE)
@@ -493,6 +500,7 @@
 						current_surgery.limb_ref.status &= ~(LIMB_SPLINTED|LIMB_SPLINTED_INDESTRUCTIBLE|LIMB_BROKEN)
 						current_surgery.limb_ref.perma_injury = 0
 						patient.pain.recalculate_pain()
+						patient.update_surgery_overlays()
 						close_incision(patient,current_surgery.limb_ref)
 
 					if("missing")
@@ -595,7 +603,7 @@
 		sleep(INCISION_MANAGER_MAX_DURATION*surgery_mod)
 		if(!surgery)
 			return
-		limb.surgery_status |= (INCISION_MADE | INCISION_BLEEDING)
+		limb.surgery_status |= (INCISION_MADE | INCISION_CLAMPED)
 		limb.createwound(CUT, 1)
 		target.incision_depths[limb.name] = SURGERY_DEPTH_SHALLOW //Can immediately proceed to other surgery steps
 		target.updatehealth()

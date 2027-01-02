@@ -163,3 +163,6 @@
 /// Gun muzzle colors
 #define COLOR_LASER_RED "#FF8D8D"
 #define COLOR_MUZZLE_BLUE "#2CB2E8"
+
+/// UI color
+#define COLOR_HUD_BLUE "#72D1E4"

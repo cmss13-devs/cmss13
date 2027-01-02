@@ -745,7 +745,7 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 		WEAR_BACK = 'icons/mob/humans/onmob/clothing/back/backpacks_by_faction/UA.dmi',
 	)
 	flags_atom = FPRINT|NO_GAMEMODE_SKIN // same sprite for all gamemodes
-	actions_types = list(/datum/action/item_action/rto_pack/use_phone)
+	actions_types = list(/datum/action/item_action/rto_pack/use_phone, /datum/action/item_action/message_squad)
 
 	flags_item = ITEM_OVERRIDE_NORTHFACE
 

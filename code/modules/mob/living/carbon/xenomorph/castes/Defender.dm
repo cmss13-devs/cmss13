@@ -176,6 +176,8 @@
 /datum/action/xeno_action/onclick/toggle_crest/proc/start_crest()
 	var/mob/living/carbon/xenomorph/xeno = owner
 
+	var/datum/action/xeno_action/activable/headbutt/defender_headbutt = get_action(xeno, /datum/action/xeno_action/activable/headbutt)
+
 	RegisterSignal(owner, COMSIG_MOB_STATCHANGE, PROC_REF(unconscious_check))
 	ADD_TRAIT(xeno, TRAIT_ABILITY_CREST, TRAIT_SOURCE_ABILITY("crest"))
 	to_chat(xeno, SPAN_XENOWARNING("We lower our crest."))
@@ -184,12 +186,14 @@
 	xeno.mob_size = MOB_SIZE_BIG //knockback immune
 	if(xeno.selected_ability != src)
 		button.icon_state = "template_active"
-	display_buffed = TRUE
+	defender_headbutt.display_buffed = TRUE
 	xeno.update_icons()
 	apply_cooldown()
 
 /datum/action/xeno_action/onclick/toggle_crest/proc/stop_crest()
 	var/mob/living/carbon/xenomorph/xeno = owner
+
+	var/datum/action/xeno_action/activable/headbutt/defender_headbutt = get_action(xeno, /datum/action/xeno_action/activable/headbutt)
 
 	UnregisterSignal(owner, COMSIG_MOB_STATCHANGE)
 	REMOVE_TRAIT(xeno, TRAIT_ABILITY_CREST, TRAIT_SOURCE_ABILITY("crest"))
@@ -199,7 +203,7 @@
 	xeno.mob_size = MOB_SIZE_XENO //no longer knockback immune
 	if(xeno.selected_ability != src)
 		button.icon_state = "template_xeno"
-	display_buffed = FALSE
+	defender_headbutt.display_buffed = FALSE
 	xeno.update_icons()
 	apply_cooldown()
 

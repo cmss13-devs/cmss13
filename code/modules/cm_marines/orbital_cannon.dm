@@ -589,6 +589,8 @@ GLOBAL_LIST_EMPTY(orbital_cannon_cancellation)
 	var/explosion_power = 350
 	var/explosion_falloff = 150
 	var/delay_between_clusters = 0.4 SECONDS // how long between each firing?
+	/// Time from launching a submunition to its explosion
+	var/impact_delay = 1 SECONDS
 	var/cluster_range = 12
 
 /obj/structure/ob_ammo/warhead/cluster/get_tacmap_radius()
@@ -613,9 +615,10 @@ GLOBAL_LIST_EMPTY(orbital_cannon_cancellation)
 	set waitfor = 0
 
 	var/list/turf_list = RANGE_TURFS(cluster_range, target)
+	var/last_impact_time = world.time
 
-	for(var/i = 1 to total_amount)
-		for(var/k = 1 to instant_amount)
+	for(var/i in 1 to total_amount)
+		for(var/k in 1 to instant_amount)
 			var/turf/selected_turf = pick(turf_list)
 			if(protected_by_pylon(TURF_PROTECTION_OB, selected_turf))
 				continue
@@ -623,15 +626,21 @@ GLOBAL_LIST_EMPTY(orbital_cannon_cancellation)
 			if(CEILING_IS_PROTECTED(selected_area?.ceiling, CEILING_PROTECTION_TIER_4))
 				continue
 			fire_in_a_hole(selected_turf, warhead)
+			last_impact_time = world.time + impact_delay
 
-		sleep(delay_between_clusters)
+		if(i < total_amount)
+			sleep(delay_between_clusters)
+
+	if(last_impact_time > world.time)
+		sleep(last_impact_time - world.time)
+	clear_tacmap_warning()
 	QDEL_IN(src, 5 SECONDS) // Leave time for last handle_ob_shake below
 
 /obj/structure/ob_ammo/warhead/cluster/proc/fire_in_a_hole(turf/loc, obj/structure/ob_ammo/warhead/warhead)
 	new /obj/effect/overlay/temp/blinking_laser (loc)
 	new /obj/effect/overlay/temp/ob_impact (loc, warhead, 0.5)
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), loc, explosion_power, explosion_falloff, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data(initial(name), source_mob)), 1 SECONDS)
-	addtimer(CALLBACK(src, PROC_REF(handle_ob_shake), loc), 1 SECONDS)
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), loc, explosion_power, explosion_falloff, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data(initial(name), source_mob)), impact_delay)
+	addtimer(CALLBACK(src, PROC_REF(handle_ob_shake), loc), impact_delay)
 
 /obj/structure/ob_ammo/ob_fuel
 	name = "solid fuel"

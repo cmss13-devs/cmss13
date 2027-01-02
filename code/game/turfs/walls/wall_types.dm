@@ -980,15 +980,21 @@
 	blend_turfs = list(/turf/closed/wall/resin)
 	blend_objects = list(/obj/structure/mineral_door/resin)
 	repair_materials = list()
+	turf_flags = TURF_ORGANIC
+
+	var/hive_map_color = MINIMAP_AREA_RESIN_WALL
 	var/hivenumber = XENO_HIVE_NORMAL
 	var/should_track_build = FALSE
 	var/upgrading_now = FALSE //flag to track upgrading/thickening process
 	var/datum/cause_data/construction_data
-	turf_flags = TURF_ORGANIC
 	var/turf/closed/wall/resin/above/upper_wall
 	var/boosted_regen = FALSE
 	var/should_grow_up = TRUE
 	COOLDOWN_DECLARE(automatic_heal)
+
+/turf/closed/wall/resin/set_hive_data(atom/focused_atom, hivenumber)
+	. = ..()
+	SSminimaps.queue_resin_update(src)
 
 /turf/closed/wall/resin/Initialize(mapload)
 	. = ..()
@@ -1014,6 +1020,7 @@
 		upper_wall = above
 
 /turf/closed/wall/resin/Destroy(force)
+	SSminimaps.queue_resin_update(src)
 	. = ..()
 
 	if(!(turf_flags & TURF_HULL))
@@ -1155,6 +1162,7 @@
 	damage_cap = HEALTH_WALL_XENO_THICK
 	icon_state = "thickresin"
 	walltype = WALL_THICKRESIN
+	hive_map_color = MINIMAP_AREA_THICK_RESIN_WALL
 
 
 /turf/closed/wall/resin/thick/process()
@@ -1189,6 +1197,7 @@
 	desc = "Weird slime translucent enough to let light pass through."
 	icon_state = "membrane"
 	walltype = WALL_MEMBRANE
+	hive_map_color = MINIMAP_AREA_RESIN_MEMBRANE
 	damage_cap = HEALTH_WALL_XENO_MEMBRANE
 	opacity = FALSE
 	alpha = 180
@@ -1317,6 +1326,7 @@
 	health = HEALTH_WALL_XENO
 	icon_state = "resin"
 	var/wall_type = "resin"
+	var/hive_map_color = MINIMAP_AREA_RESIN_WALL
 
 	flags_obj = OBJ_ORGANIC
 
@@ -1447,6 +1457,7 @@
 	MWG.add_structure(src)
 
 /obj/structure/alien/movable_wall/Destroy()
+	SSminimaps.queue_resin_update(loc)
 	if(!QDELETED(group))
 		group.remove_structure(src)
 	else
@@ -1461,9 +1472,11 @@
 		return
 
 	if(tied_turf)
+		SSminimaps.queue_resin_update(tied_turf)
 		UnregisterSignal(tied_turf, list(COMSIG_TURF_ENTER))
 
 	tied_turf = loc
+	SSminimaps.queue_resin_update(tied_turf)
 	RegisterSignal(loc, COMSIG_TURF_ENTER, PROC_REF(check_for_move))
 
 /obj/structure/alien/movable_wall/proc/check_for_move(turf/T, atom/movable/mover)
@@ -1502,6 +1515,7 @@
 	health = HEALTH_WALL_XENO_MEMBRANE
 	icon_state = "membrane"
 	wall_type = "membrane"
+	hive_map_color = MINIMAP_AREA_RESIN_MEMBRANE
 
 	opacity = FALSE
 
@@ -1510,12 +1524,14 @@
 	health = HEALTH_WALL_XENO_THICK
 	icon_state = "thickresin"
 	wall_type = "thickresin"
+	hive_map_color = MINIMAP_AREA_THICK_RESIN_WALL
 
 /obj/structure/alien/movable_wall/membrane/thick
 	name = "shifting thick resin membrane"
 	health = HEALTH_WALL_XENO_MEMBRANE_THICK
 	icon_state = "thickmembrane"
 	wall_type = "thickmembrane"
+	hive_map_color = MINIMAP_AREA_THICK_RESIN_MEMBRANE
 
 /turf/closed/wall/resin/reflective
 	name = "resin reflective wall"
@@ -1523,6 +1539,7 @@
 	icon = 'icons/turf/walls/prison/bone_resin.dmi'
 	icon_state = "resin"
 	walltype = WALL_BONE_RESIN
+	hive_map_color = MINIMAP_AREA_REFLECTIVE_RESIN_WALL
 	damage_cap = HEALTH_WALL_XENO_MEMBRANE
 	should_track_build = TRUE
 
@@ -1583,6 +1600,7 @@
 	damage_cap = HEALTH_WALL_XENO_MEMBRANE_THICK
 	icon_state = "thickmembrane"
 	walltype = WALL_THICKMEMBRANE
+	hive_map_color = MINIMAP_AREA_THICK_RESIN_MEMBRANE
 	alpha = 210
 
 

@@ -31,13 +31,16 @@ GLOBAL_DATUM_INIT(tacmap_admin_panel, /datum/tacmap_admin_panel, new)
 /datum/tacmap_admin_panel/ui_state(mob/user)
 	return GLOB.admin_state
 
-/datum/tacmap_admin_panel/ui_static_data(mob/user)
-	. = list()
-#ifndef RUNTIME_MAP
-	.["ground_zs"] = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+/datum/tacmap_admin_panel/proc/get_map_levels()
+	RETURN_TYPE(/list)
+#ifdef RUNTIME_MAP
+	return SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
 #else
-	.["ground_zs"] = SSmapping.levels_by_trait(ZTRAIT_MARINE_MAIN_SHIP)
+	return SSmapping.levels_by_trait(ZTRAIT_GROUND)
 #endif
+
+/datum/tacmap_admin_panel/ui_static_data(mob/user)
+	return list("ground_zs" = get_map_levels())
 
 /datum/tacmap_admin_panel/ui_data(mob/user)
 	var/list/data = list()
@@ -175,7 +178,7 @@ GLOBAL_DATUM_INIT(tacmap_admin_panel, /datum/tacmap_admin_panel, new)
 		if("delete")
 			var/is_uscm = params["uscm"]
 			var/drawn_by
-			var/ground_zs = SSmapping.levels_by_trait(ZTRAIT_GROUND)
+			var/list/ground_zs = get_map_levels()
 
 			if(is_uscm)
 				if(uscm_selection == LATEST_SELECTION)

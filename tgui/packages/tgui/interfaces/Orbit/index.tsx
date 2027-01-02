@@ -138,6 +138,7 @@ const ObservableSearch = () => {
       humans,
       marines,
       survivors,
+      data.queen_eyes,
       xenos,
     ]);
 
@@ -605,7 +606,7 @@ const ObservableContent = () => {
       <ObservableSection color="teal" section={humans} title="Humans" />
       <GroupedObservable
         color="xeno"
-        section={xenos}
+        section={[...data.queen_eyes, ...xenos]}
         title="Xenomorphs"
         splitter={xenoSplitter}
       />

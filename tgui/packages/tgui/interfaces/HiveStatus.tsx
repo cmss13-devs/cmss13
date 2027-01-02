@@ -138,6 +138,8 @@ type Data = {
   xeno_info: XenoInfo[];
   xeno_vitals: XenoVitals[];
   queen_location: string | null;
+  queen_eye_location: string | null;
+  can_watch_eye: BooleanLike;
   hive_location: string | null;
   burrowed_larva: number;
   evilution_level: number;
@@ -356,8 +358,16 @@ const XenoList = (props) => {
     location: true,
   });
   const [maxHealth, setMaxHealth] = useState(100);
-  const { xeno_keys, xeno_vitals, xeno_info, user_ref, is_in_ovi, hive_color } =
-    data;
+  const {
+    xeno_keys,
+    xeno_vitals,
+    xeno_info,
+    user_ref,
+    is_in_ovi,
+    hive_color,
+    queen_eye_location,
+    can_watch_eye,
+  } = data;
   const [showPlasma, setShowPlasma] = useState(is_in_ovi ? true : false);
 
   const xeno_entries = filterXenos({
@@ -523,6 +533,17 @@ const XenoList = (props) => {
                     >
                       Watch
                     </Button>
+                    {!!entry.is_queen && !!can_watch_eye && (
+                      <div>
+                        <Button
+                          color="xeno"
+                          tooltip={`Queen's Eye: ${queen_eye_location}`}
+                          onClick={() => act('watch_queen_eye')}
+                        >
+                          Eye
+                        </Button>
+                      </div>
+                    )}
                   </Flex.Item>
                   {!!is_in_ovi && <QueenOviButtons target_ref={entry.ref} />}
                 </Flex>

@@ -43,16 +43,18 @@
 			X.overwatch(X.observed_xeno, TRUE)
 		return
 
-	var/list/possible_xenos = list()
-	for(var/mob/living/carbon/xenomorph/T in GLOB.living_xeno_list)
-		if (T != X && !should_block_game_interaction(T) && X.hivenumber == T.hivenumber) // Can't overwatch yourself, Xenos in Thunderdome, or Xenos in other hives
-			possible_xenos += T
+	var/mob/selection = tgui_input_list(X, "Target", "Watch which xenomorph?", X.overwatch_targets(), theme="hive_status")
+	if(istype(selection, /mob/hologram/queen))
+		// Eye Form may have ended or been restarted while the picker was open.
+		if(selection == X.hive?.get_queen_eye() && X.check_state(TRUE) && !X.buckled)
+			X.overwatch(X.hive.living_xeno_queen, watch_eye = selection)
+		return
 
-	var/mob/living/carbon/xenomorph/selected_xeno = tgui_input_list(X, "Target", "Watch which xenomorph?", possible_xenos, theme="hive_status")
+	var/mob/living/carbon/xenomorph/selected_xeno = selection
 
-	if (!selected_xeno || QDELETED(selected_xeno) || selected_xeno == X.observed_xeno || selected_xeno.stat == DEAD || should_block_game_interaction(selected_xeno) || !X.check_state(TRUE))
-		X.overwatch(X.observed_xeno, TRUE) // Cancel OW
-	else if (!isQueen) // Regular Xeno OW vs Queen
+	if(!X.can_watch_sister(selected_xeno) || selected_xeno == X.observed_xeno || !X.check_state(TRUE) || X.buckled)
+		return FALSE
+	if(!isQueen)
 		X.overwatch(selected_xeno)
 	else // We are a queen
 		var/mob/living/carbon/xenomorph/oldXeno = X.observed_xeno
@@ -63,11 +65,45 @@
 	if (selected_xeno && !QDELETED(selected_xeno))
 		selected_xeno.hud_set_queen_overwatch()
 
-// Generic Xeno overwatch proc, very simple for now. If you want it to cancel the overwatch, hand in TRUE in the second var.
-// Third var is only for custom event handlers for OW hud indicators, currently only used for the Queen icon
-// If you use it, be sure to manually specify the second var, even if its the default value.
-/mob/living/carbon/xenomorph/proc/overwatch(mob/living/carbon/xenomorph/targetXeno, stop_overwatch = FALSE)
-	if(stop_overwatch || (observed_xeno && targetXeno && observed_xeno == targetXeno))
+/// Shared by Watch Xenomorph and Hive Status.
+/datum/hive_status/proc/get_queen_eye()
+	RETURN_TYPE(/mob/hologram/queen)
+	if(!living_xeno_queen?.ovipositor || living_xeno_queen.stat == DEAD)
+		return
+	for(var/mob/hologram/queen/eye in GLOB.hologram_list)
+		if(eye.linked_mob == living_xeno_queen && eye.hivenumber == hivenumber && !should_block_game_interaction(get_turf(eye)))
+			return eye
+
+/mob/living/carbon/xenomorph/proc/can_watch_sister(mob/living/carbon/xenomorph/sister)
+	return istype(sister) && !QDELETED(sister) && sister != src && hive && sister.hive == hive && sister.stat != DEAD && !should_block_game_interaction(sister)
+
+/mob/living/carbon/xenomorph/proc/overwatch_targets()
+	RETURN_TYPE(/list)
+	var/list/targets = list()
+	var/mob/hologram/queen/eye = hive?.get_queen_eye()
+	if(eye && eye.linked_mob != src)
+		targets += eye
+	for(var/mob/living/carbon/xenomorph/sister as anything in GLOB.living_xeno_list)
+		if(can_watch_sister(sister))
+			targets += sister
+	return targets
+
+/mob/living/carbon/xenomorph
+	/// Optional camera for watching the Queen's projection instead of her body.
+	var/mob/hologram/queen/observed_queen_eye
+
+/mob/living/carbon/xenomorph/proc/clear_overwatch_eye()
+	if(observed_queen_eye)
+		UnregisterSignal(observed_queen_eye, list(COMSIG_PARENT_QDELETING, COMSIG_QUEEN_EYE_TARGET_CHANGED))
+		observed_queen_eye = null
+
+/mob/living/carbon/xenomorph/proc/on_overwatch_eye_changed(mob/hologram/queen/eye)
+	SIGNAL_HANDLER
+	reset_view()
+
+/mob/living/carbon/xenomorph/proc/overwatch(mob/living/carbon/xenomorph/targetXeno, stop_overwatch = FALSE, mob/hologram/queen/watch_eye)
+	if(stop_overwatch || (observed_xeno && observed_xeno == targetXeno && observed_queen_eye == watch_eye))
+		clear_overwatch_eye()
 		var/mob/living/carbon/xenomorph/oldXeno = observed_xeno
 		observed_xeno = null
 
@@ -90,6 +126,10 @@
 		if(targetXeno == src)
 			to_chat(src, SPAN_XENOWARNING("We can't watch ourselves!"))
 			return
+		if(istype(targetXeno) && !can_watch_sister(targetXeno))
+			return
+		if(watch_eye && (targetXeno != hive.living_xeno_queen || watch_eye != hive.get_queen_eye()))
+			return
 
 		if(HAS_TRAIT(src, TRAIT_HIVEMIND_INTERFERENCE))
 			to_chat(src, SPAN_XENOWARNING("Your psychic connection is cut off!"))
@@ -107,6 +147,7 @@
 			zoom_out()
 
 		if(observed_xeno)
+			clear_overwatch_eye()
 			var/mob/living/carbon/xenomorph/oldXeno = observed_xeno
 			observed_xeno = null
 
@@ -116,6 +157,10 @@
 			UnregisterSignal(oldXeno, COMSIG_PARENT_QDELETING)
 
 		observed_xeno = targetXeno
+		if(watch_eye)
+			observed_queen_eye = watch_eye
+			RegisterSignal(watch_eye, COMSIG_PARENT_QDELETING, PROC_REF(overwatch_handle_deletion))
+			RegisterSignal(watch_eye, COMSIG_QUEEN_EYE_TARGET_CHANGED, PROC_REF(on_overwatch_eye_changed))
 
 		observed_xeno.hud_set_queen_overwatch()
 		SEND_SIGNAL(src, COMSIG_XENO_OVERWATCH_XENO, observed_xeno)
@@ -124,15 +169,18 @@
 
 	src.reset_view()
 
-/mob/living/carbon/xenomorph/proc/overwatch_handle_deletion(mob/living/carbon/xenomorph/deleted, forced)
+/mob/living/carbon/xenomorph/proc/overwatch_handle_deletion(mob/deleted, forced)
 	SIGNAL_HANDLER
-	overwatch(deleted, TRUE)
+	overwatch(null, TRUE)
 
 // Called from xeno Life()
 // Makes sure that Xeno overwatch is reset when the overwatched Xeno dies.
 /mob/living/carbon/xenomorph/proc/handle_overwatch()
 	if(observed_xeno)
-		if(observed_xeno.stat == DEAD || QDELETED(observed_xeno))
+		if(istype(observed_xeno) && !can_watch_sister(observed_xeno))
+			overwatch(null, TRUE)
+			return
+		if(observed_queen_eye && (observed_xeno != hive?.living_xeno_queen || observed_queen_eye.hivenumber != hivenumber || should_block_game_interaction(get_turf(observed_queen_eye))))
 			overwatch(null, TRUE)
 			return
 
@@ -182,7 +230,7 @@
 		// Is our observed xeno configured and are we alive?
 		if(observed_xeno && !stat)
 			client.perspective = EYE_PERSPECTIVE
-			client.set_eye(observed_xeno)
+			client.set_eye(observed_queen_eye?.is_watching || observed_queen_eye || observed_xeno)
 
 	if(queued_cursor)
 		client.mouse_pointer_icon = queued_cursor
@@ -198,10 +246,7 @@
 		var/mob/living/carbon/xenomorph/xenoTarget = locate(href_list[XENO_OVERWATCH_TARGET_HREF]) in GLOB.living_xeno_list
 		var/mob/living/carbon/xenomorph/xenoSrc = locate(href_list[XENO_OVERWATCH_SRC_HREF]) in GLOB.living_xeno_list
 
-		if(!istype(xenoTarget) || xenoTarget.stat == DEAD || should_block_game_interaction(xenoTarget))
-			return
-
-		if(!istype(xenoSrc) || xenoSrc.stat == DEAD)
+		if(xenoSrc != src || usr != src || stat == DEAD || !can_watch_sister(xenoTarget))
 			return
 
 		if (!isQueen)

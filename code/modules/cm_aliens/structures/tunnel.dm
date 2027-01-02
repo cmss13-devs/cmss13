@@ -52,8 +52,15 @@
 	if(hivenumber == XENO_HIVE_NORMAL)
 		RegisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING, PROC_REF(forsaken_handling))
 
-	if(invisibility != INVISIBILITY_ABSTRACT)
-		SSminimaps.add_marker(src, get_minimap_flag_for_faction(hivenumber), image('icons/UI_icons/map_blips.dmi', null, "xenotunnel", VERY_HIGH_FLOAT_LAYER))
+	add_minimap_marker()
+
+/obj/structure/tunnel/proc/add_minimap_marker()
+	SSminimaps.remove_marker(src)
+	if(invisibility == INVISIBILITY_ABSTRACT)
+		return
+	var/image/hive_minimap_blip/tunnel/marker = new('icons/ui_icons/map_blips.dmi', null, "xenotunnel", VERY_HIGH_FLOAT_LAYER)
+	marker.hive_target = WEAKREF(src)
+	SSminimaps.add_marker(src, hive.minimap_type, marker)
 
 /obj/structure/tunnel/proc/forsaken_handling()
 	SIGNAL_HANDLER
@@ -63,6 +70,7 @@
 		set_hive_data(src, XENO_HIVE_FORSAKEN)
 		hive = GLOB.hive_datum[XENO_HIVE_FORSAKEN]
 		hive.tunnels += src
+		add_minimap_marker()
 
 	UnregisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)
 
@@ -129,7 +137,7 @@
 	set src in view(1)
 
 	if(isxeno(usr) && isfriendly(usr) && (usr.loc == src))
-		pick_tunnel(usr)
+		tgui_interact(usr)
 	else
 		to_chat(usr, "You stare into the dark abyss" + "[length(contents) ? ", making out what appears to be two little lights... almost like something is watching." : "."]")
 
@@ -141,43 +149,105 @@
 	if(isxeno(usr) && (usr.loc == src))
 		exit_tunnel(usr)
 
-/obj/structure/tunnel/proc/pick_tunnel(mob/living/carbon/xenomorph/xeno)
-	if(!istype(xeno) || xeno.loc != src || xeno.is_mob_incapacitated(TRUE) || !isfriendly(xeno) || !hive)
+/obj/structure/tunnel/ui_status(mob/user, datum/ui_state/state)
+	if(!isxeno(user) || user.loc != src || user.action_busy || user.is_mob_incapacitated(TRUE) || !hive || !isfriendly(user))
+		return UI_CLOSE
+	return UI_INTERACTIVE
+
+/obj/structure/tunnel/tgui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		if(ui_status(user) != UI_INTERACTIVE)
+			return FALSE
+		ui = new(user, src, "Tunnel", "Hive Tunnels")
+		return ui.open()
+	return TRUE
+
+/obj/structure/tunnel/ui_static_data(mob/user)
+	// Only share the terrain image. Live contacts and hive overlays belong to the tactical map.
+	var/list/maps = list()
+	for(var/level in SSmapping.levels_by_trait(ZTRAIT_GROUND))
+		var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[level]"]
+		if(!display?.hud_image)
+			continue
+		var/asset_name = "tunnel_map_[level].png"
+		if(!SSassets.cache[asset_name])
+			SSassets.transport.register_asset(asset_name, display.hud_image)
+		if(SSassets.transport.send_assets(user, asset_name))
+			user.client?.browse_queue_flush()
+		maps["[level]"] = SSassets.transport.get_asset_url(asset_name)
+	return list(
+		"maps" = maps,
+		"marker" = GLOB.minimap_icons["xenotunnel"],
+		"map_size" = MINIMAP_PIXEL_SIZE,
+	)
+
+/obj/structure/tunnel/proc/map_position()
+	RETURN_TYPE(/list)
+	var/datum/hud_displays/display = SSminimaps.minimaps_by_z["[z]"]
+	return list(
+		"name" = html_decode(tunnel_desc),
+		"z" = z,
+		"x" = x * MINIMAP_SCALE + display?.x_offset,
+		"y" = y * MINIMAP_SCALE + display?.y_offset,
+	)
+
+/obj/structure/tunnel/ui_data(mob/user)
+	var/list/destinations = list()
+	var/list/sorted_tunnels = sort_list_dist(hive.tunnels, src)
+	for(var/obj/structure/tunnel/tunnel as anything in sorted_tunnels)
+		if(!valid_destination(tunnel))
+			continue
+		var/list/exit_data = tunnel.map_position()
+		exit_data["ref"] = REF(tunnel)
+		exit_data["distance"] = round(get_dist_euclidian(src, tunnel))
+		destinations += list(exit_data)
+	return list(
+		"origin" = map_position(),
+		"hive_color" = hive.ui_color,
+		"destinations" = destinations,
+	)
+
+/obj/structure/tunnel/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+	if(action == "travel")
+		var/obj/structure/tunnel/destination = locate(params["destination"]) in hive.tunnels
+		if(istype(destination))
+			INVOKE_ASYNC(src, PROC_REF(travel_to), ui.user, destination)
+		return TRUE
+
+/obj/structure/tunnel/proc/valid_destination(obj/structure/tunnel/destination)
+	return !QDELETED(destination) && destination.loc && destination != src && hive && destination.hive == hive && (destination in hive.tunnels) && is_ground_level(destination.z)
+
+/// The minimap and the destination picker share the same trip and arrival checks.
+/obj/structure/tunnel/proc/travel_to(mob/living/carbon/xenomorph/user, obj/structure/tunnel/destination)
+	if(user.loc != src || user.action_busy || user.is_mob_incapacitated(TRUE) || !isfriendly(user) || !valid_destination(destination))
 		return FALSE
 
-	var/list/input_tunnels = list()
-	for(var/obj/structure/tunnel/tunnel as anything in sort_list_dist(hive.tunnels, get_turf(xeno)))
-		if(tunnel != src && is_ground_level(tunnel.z))
-			input_tunnels[tunnel.tunnel_desc] = tunnel
-
-	if(!length(input_tunnels))
-		to_chat(xeno, SPAN_WARNING("There are no other tunnels to travel to."))
-		return FALSE
-	var/choice = tgui_input_list(xeno, "Which tunnel would you like to move to?", "Tunnel", input_tunnels, theme = "hive_status")
-	if(!choice || xeno.loc != src)
-		return FALSE
-
-	to_chat(xeno, SPAN_XENONOTICE("We begin moving to our destination."))
-
+	var/datum/tgui/picker = SStgui.get_open_ui(user, src)
+	picker?.close()
+	to_chat(user, SPAN_XENONOTICE("We begin moving to our destination."))
 	var/tunnel_time = TUNNEL_MOVEMENT_XENO_DELAY
-	if(xeno.mob_size >= MOB_SIZE_BIG)
+	if(user.mob_size >= MOB_SIZE_BIG)
 		tunnel_time = TUNNEL_MOVEMENT_BIG_XENO_DELAY
-	else if(islarva(xeno))
+	else if(islarva(user))
 		tunnel_time = TUNNEL_MOVEMENT_LARVA_DELAY
 
-	if(!do_after(xeno, tunnel_time, INTERRUPT_NO_NEEDHAND, target = src))
+	if(!do_after(user, tunnel_time, INTERRUPT_NO_NEEDHAND, target = src))
 		return FALSE
-
-	var/obj/structure/tunnel/destination = input_tunnels[choice]
-	if(QDELETED(destination) || !destination.loc)
-		to_chat(xeno, SPAN_WARNING("The tunnel has collapsed before we reached its exit!"))
+	if(QDELETED(src) || user.loc != src || !isfriendly(user))
+		return FALSE
+	if(!valid_destination(destination))
+		to_chat(user, SPAN_WARNING("The tunnel has collapsed before we reached its exit!"))
 		return FALSE
 	if(length(destination.contents) >= TUNNEL_CAPACITY)
-		to_chat(xeno, SPAN_WARNING("The tunnel is too crowded, wait for others to exit!"))
+		to_chat(user, SPAN_WARNING("The tunnel is too crowded, wait for others to exit!"))
 		return FALSE
 
-	xeno.forceMove(destination)
-	to_chat(xeno, SPAN_XENONOTICE("We have reached our destination."))
+	user.forceMove(destination)
+	to_chat(user, SPAN_XENONOTICE("We have reached our destination."))
 	return TRUE
 
 /obj/structure/tunnel/proc/exit_tunnel(mob/living/carbon/xenomorph/X)
@@ -200,7 +270,7 @@
 			return TRUE
 		return ..()
 
-	if(mods[CTRL_CLICK] && pick_tunnel(xeno_user))//Returning to original tunnel
+	if(mods[CTRL_CLICK] && tgui_interact(xeno_user))
 		return TRUE
 	else if(mods[ALT_CLICK] && exit_tunnel(xeno_user))//Exiting the tunnel
 		return TRUE
@@ -297,8 +367,8 @@
 		var/mob/living/carbon/xenomorph/queen/queen_user = user
 		queen_user.end_temporary_maturity()
 
-	to_chat(user, SPAN_HIGHDANGER("Alt + Click the tunnel to exit, Ctrl + Click to choose a destination."))
-	pick_tunnel(user)
+	to_chat(user, SPAN_HIGHDANGER("Ctrl + Click another tunnel on the minimap to travel, Ctrl + Click this tunnel to choose from a list, or Alt + Click it to exit."))
+	tgui_interact(user)
 	return XENO_NO_DELAY_ACTION
 
 /obj/structure/tunnel/hive_core

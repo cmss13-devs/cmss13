@@ -357,6 +357,7 @@
 
 //Resin Doors
 /obj/structure/mineral_door/resin
+	var/hive_map_color = MINIMAP_AREA_RESIN_DOOR
 	name = "resin door"
 	icon = 'icons/mob/xenos/effects.dmi'
 	icon_state = "resin"
@@ -375,6 +376,7 @@
 
 /obj/structure/mineral_door/resin/Initialize(mapload, hive)
 	. = ..()
+	SSminimaps.queue_resin_update(loc)
 	relativewall()
 	relativewall_neighbours()
 	for(var/turf/closed/wall/W in orange(1, src))
@@ -508,6 +510,7 @@
 	..()
 
 /obj/structure/mineral_door/resin/Destroy()
+	SSminimaps.queue_resin_update(loc)
 	if(!QDESTROYING(upper_wall))
 		upper_wall.dismantle_wall()
 	var/turf/above = SSmapping.get_turf_above(src)
@@ -576,11 +579,13 @@
 	SIGNAL_HANDLER
 	if(is_ground_level(z))
 		hivenumber = XENO_HIVE_FORSAKEN
+		SSminimaps.queue_resin_update(loc)
 		set_hive_data(src, XENO_HIVE_FORSAKEN)
 
 	UnregisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)
 
 /obj/structure/mineral_door/resin/thick
+	hive_map_color = MINIMAP_AREA_THICK_RESIN_DOOR
 	name = "thick resin door"
 	icon_state = "thick resin"
 	health = HEALTH_DOOR_XENO_THICK
@@ -991,6 +996,8 @@
 	var/time_to_hatch = 10 MINUTES
 	/// Announced that the hatchery was paused
 	var/announced_paused = FALSE
+	/// Shared with the minimap subsystem until the King hatches.
+	var/image/minimap_marker
 	/// Stage of hatching
 	var/stage = 0
 
@@ -1028,6 +1035,8 @@
 	var/datum/hive_status/hatchery_hive = GLOB.hive_datum[hive_number]
 	hatchery_hive.has_hatchery = TRUE
 	color = hatchery_hive.color
+	minimap_marker = image('icons/ui_icons/map_blips_large.dmi', null, "king_cocoon", VERY_HIGH_FLOAT_LAYER)
+	SSminimaps.add_marker(src, hatchery_hive.minimap_type, minimap_marker, image_x = MINIMAP_LARGE_BLIP_OFFSET, image_y = MINIMAP_LARGE_BLIP_OFFSET)
 
 	for(var/x_offset in -1 to 1)
 		for(var/y_offset in -1 to 1)
@@ -1074,8 +1083,12 @@
 
 			announced_paused = TRUE
 			icon_state = "static"
+			minimap_marker.icon_state = "king_cocoon"
 		return
-	else if (length(hive.active_endgame_pylons) >= 2 && announced_paused)
+
+	if(!stage || announced_paused)
+		minimap_marker.icon_state = "king_cocoon_on"
+	if(announced_paused)
 		for(var/cur_hive_num in GLOB.hive_datum)
 			hive = GLOB.hive_datum[cur_hive_num]
 			if(!length(hive.totalXenos))
@@ -1340,6 +1353,7 @@
 /obj/effect/alien/resin/king_cocoon/proc/hatch_king()
 	icon_state = "hatched"
 	hatched = TRUE
+	SSminimaps.remove_marker(src)
 
 	QDEL_LIST(blockers)
 

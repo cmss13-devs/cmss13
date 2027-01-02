@@ -94,10 +94,11 @@
 			do_observe(target)
 			return TRUE
 
-		if(!istype(target, /atom/movable/screen))
-			following = null
-			abstract_move(get_turf(target))
-			return TRUE
+		if(istype(target, /atom/movable/screen))
+			return FALSE
+		following = null
+		abstract_move(get_turf(target))
+		return TRUE
 
 	if(world.time <= next_move)
 		return TRUE

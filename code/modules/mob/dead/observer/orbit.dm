@@ -43,6 +43,24 @@
 	var/list/data = list()
 
 	data["auto_observe"] = user.client?.prefs?.auto_observe
+	// Projections can appear or disappear while Follow is open.
+	var/list/queen_eyes = list()
+	for(var/mob/hologram/queen/eye in GLOB.hologram_list)
+		var/turf/location = get_turf(eye)
+		if(!location || !eye.linked_mob || eye.linked_mob.client?.admin_holder?.fakekey || eye.linked_mob.client?.admin_holder?.invisimined)
+			continue
+		queen_eyes += list(list(
+			"full_name" = "Queen's Eye ([eye.linked_mob.name])",
+			"ref" = REF(eye),
+			"icon" = "queeneye",
+			"background_icon" = "background_queeneye",
+			"hivenumber" = eye.hivenumber,
+			"area_name" = get_area_name(location),
+			"in_ground" = is_ground_level(location.z),
+			"in_ship" = MODE_HAS_FLAG(MODE_SURVIVE) ? is_reserved_level(location.z) : is_mainship_level(location.z),
+			"orbiters" = length(eye.get_all_orbiters()),
+		))
+	data["queen_eyes"] = queen_eyes
 	return data
 
 /datum/orbit_menu/ui_static_data(mob/user)
@@ -86,6 +104,8 @@
 		serialized["full_name"] = name
 
 		var/poi = pois[name]
+		if(istype(poi, /mob/hologram/queen))
+			continue
 
 		serialized["ref"] = REF(poi)
 

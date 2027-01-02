@@ -77,6 +77,7 @@
 	if(turf)
 		turf.weeds = src
 		weeded_turf = turf
+		SSminimaps.queue_resin_update(turf)
 		layer = turf.layer == UNDER_WATER_TURF_LAYER ? UNDER_WATER_WEEDS_LAYER : initial(layer)
 		SEND_SIGNAL(turf, COMSIG_WEEDNODE_GROWTH) // Currently for weed_food wakeup
 
@@ -95,8 +96,11 @@
 	SIGNAL_HANDLER
 	if(weeded_turf)
 		weeded_turf.weeds = null
+		SSminimaps.queue_resin_update(weeded_turf)
 
 	T.weeds = src
+	weeded_turf = T
+	SSminimaps.queue_resin_update(T)
 
 
 /obj/effect/alien/weeds/proc/forsaken_handling()
@@ -105,6 +109,7 @@
 		hivenumber = XENO_HIVE_FORSAKEN
 		set_hive_data(src, XENO_HIVE_FORSAKEN)
 		linked_hive = GLOB.hive_datum[XENO_HIVE_FORSAKEN]
+		SSminimaps.queue_resin_update(weeded_turf)
 
 	UnregisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)
 
@@ -166,6 +171,7 @@
 
 	if(weeded_turf)
 		weeded_turf.weeds = null
+		SSminimaps.queue_resin_update(weeded_turf)
 
 	weeded_turf = null
 	. = ..()

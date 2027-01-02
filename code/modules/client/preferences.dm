@@ -111,6 +111,7 @@ GLOBAL_LIST_INIT(be_special_flags, list(
 	var/playtime_perks = TRUE
 	var/skip_playtime_ranks = FALSE
 	var/show_minimap_ceiling_protection = FALSE
+	var/hide_minimap_resin = FALSE
 
 	//Synthetic specific preferences
 	var/synthetic_name = "Undefined"

@@ -104,48 +104,47 @@
 
 	log_hivemind("[key_name(src)] : [message] (AREA: [get_area_name(loc)])")
 
-	var/track = ""
+	var/mob/living/carbon/xenomorph/xeno_speaker = src
+	var/queen_message = isqueen(src) || hive.leading_cult_sl == src
+	var/leader_message = !queen_message && istype(xeno_speaker) && IS_XENO_LEADER(xeno_speaker)
+	var/speaker_name = leader_message ? "Leader [name]" : name
+	var/hive_style = "xeno"
+	if(queen_message)
+		hive_style = "xenoqueen"
+	else if(leader_message)
+		hive_style = "xenoleader"
 	var/overwatch_target = XENO_OVERWATCH_TARGET_HREF
 	var/overwatch_src = XENO_OVERWATCH_SRC_HREF
-	var/overwatch_insert = ""
-	var/ghostrend
-	var/rendered
+	var/transmission = on_screen_chat_transmission("Hivemind", speaker_name, message, hive_style)
+	var/watch_transmission
+	if(istype(xeno_speaker) && !should_block_game_interaction(src))
+		watch_transmission = on_screen_chat_transmission("Hivemind", speaker_name, message, hive_style, watch_target = REF(src))
 
-	for (var/mob/S in GLOB.player_list)
-		var/hear_hivemind = 0
-		if(ishuman(S))
-			var/mob/living/carbon/human/Hu = S
-			if(Hu.hivenumber)
-				hear_hivemind = Hu.hivenumber
+	for(var/mob/listener as anything in GLOB.player_list)
+		if(QDELETED(listener) || !listener.client)
+			continue
 
-		if(!QDELETED(S) && (isxeno(S) || S.stat == DEAD || hear_hivemind) && !istype(S,/mob/new_player))
-			var/mob/living/carbon/xenomorph/X = src
-			if(istype(S,/mob/dead/observer))
-				if(S.client.prefs && S.client.prefs.toggles_chat & CHAT_GHOSTHIVEMIND)
-					track = "(<a href='byond://?src=\ref[S];track=\ref[src]'>F</a>)"
-					if(isqueen(src))
-						var/mob/hologram/queen/queen_eye = client?.get_eye()
-						if(istype(queen_eye))
-							track += " (<a href='byond://?src=\ref[S];track=\ref[queen_eye]'>E</a>)"
-						ghostrend = SPAN_XENOQUEEN("Hivemind, [src.name][track] hisses, <span class='normal'>'[message]'</span>")
-					else if(hive.leading_cult_sl == src)
-						ghostrend = SPAN_XENOQUEEN("Hivemind, [src.name][track] hisses, <span class='normal'>'[message]'</span>")
-					else if(istype(X) && IS_XENO_LEADER(X))
-						ghostrend = SPAN_XENOLEADER("Hivemind, Leader [src.name][track] hisses, <span class='normal'>'[message]'</span>")
-					else
-						ghostrend = SPAN_XENO("Hivemind, [src.name][track] hisses, <span class='normal'>'[message]'</span>")
-					S.show_message(ghostrend, SHOW_MESSAGE_AUDIBLE)
+		var/links = ""
+		var/recipient_transmission = transmission
+		if(isobserver(listener))
+			if(!(listener.client.prefs?.toggles_chat & CHAT_GHOSTHIVEMIND))
+				continue
+			links = "(<a href='byond://?src=\ref[listener];track=\ref[src]'>F</a>)"
+			if(isqueen(src))
+				var/mob/hologram/queen/queen_eye = client?.get_eye()
+				if(istype(queen_eye))
+					links += " (<a href='byond://?src=\ref[listener];track=\ref[queen_eye]'>E</a>)"
+		else
+			if(!isxeno_human(listener))
+				continue
+			var/mob/living/carbon/hive_member = listener
+			if(!hive_member.hivenumber || hive_member.hivenumber != hive.hivenumber)
+				continue
+			if(watch_transmission && listener != src && isxeno(listener) && listener.stat != DEAD)
+				recipient_transmission = watch_transmission
+				links = " (<a href='byond://?src=\ref[listener];[overwatch_target]=\ref[src];[overwatch_src]=\ref[listener]'>watch</a>)"
 
-			else if(hive.hivenumber == xeno_hivenumber(S) || hive.hivenumber == hear_hivemind)
-				if(isxeno(src) && isxeno(S))
-					overwatch_insert = " (<a href='byond://?src=\ref[S];[overwatch_target]=\ref[src];[overwatch_src]=\ref[S]'>watch</a>)"
-
-				if(isqueen(src) || hive.leading_cult_sl == src)
-					rendered = SPAN_XENOQUEEN("Hivemind, [src.name][overwatch_insert] hisses, <span class='normal'>'[message]'</span>")
-				else if(istype(X) && IS_XENO_LEADER(X))
-					rendered = SPAN_XENOLEADER("Hivemind, Leader [src.name][overwatch_insert] hisses, <span class='normal'>'[message]'</span>")
-				else
-					rendered = SPAN_XENO("Hivemind, [src.name][overwatch_insert] hisses, <span class='normal'>'[message]'</span>")
-
-				S.show_message(rendered, SHOW_MESSAGE_AUDIBLE)
+		var/rendered = "<span class='[hive_style]'>Hivemind, [speaker_name][links] hisses, <span class='normal'>'[message]'</span></span>"
+		if(listener.show_message(rendered, SHOW_MESSAGE_AUDIBLE))
+			listener.client.on_screen_chat?.show_transmission(recipient_transmission)
 

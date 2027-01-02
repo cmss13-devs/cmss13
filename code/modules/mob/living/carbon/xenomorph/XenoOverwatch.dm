@@ -63,13 +63,16 @@
 	if (selected_xeno && !QDELETED(selected_xeno))
 		selected_xeno.hud_set_queen_overwatch()
 
+/// Only a Queen's hologram Ctrl-click can start an allied watch.
+/mob/living/carbon/xenomorph/var/overwatch_allows_allies = FALSE
 // Generic Xeno overwatch proc, very simple for now. If you want it to cancel the overwatch, hand in TRUE in the second var.
 // Third var is only for custom event handlers for OW hud indicators, currently only used for the Queen icon
 // If you use it, be sure to manually specify the second var, even if its the default value.
-/mob/living/carbon/xenomorph/proc/overwatch(mob/living/carbon/xenomorph/targetXeno, stop_overwatch = FALSE)
+/mob/living/carbon/xenomorph/proc/overwatch(mob/living/carbon/xenomorph/targetXeno, stop_overwatch = FALSE, allow_allies = FALSE)
 	if(stop_overwatch || (observed_xeno && targetXeno && observed_xeno == targetXeno))
 		var/mob/living/carbon/xenomorph/oldXeno = observed_xeno
 		observed_xeno = null
+		overwatch_allows_allies = FALSE
 
 		SEND_SIGNAL(src, COMSIG_XENO_STOP_OVERWATCH, oldXeno)
 		UnregisterSignal(src, COMSIG_MOB_MOVE_OR_LOOK)
@@ -116,6 +119,7 @@
 			UnregisterSignal(oldXeno, COMSIG_PARENT_QDELETING)
 
 		observed_xeno = targetXeno
+		overwatch_allows_allies = allow_allies && isqueen(src)
 
 		observed_xeno.hud_set_queen_overwatch()
 		SEND_SIGNAL(src, COMSIG_XENO_OVERWATCH_XENO, observed_xeno)
@@ -130,10 +134,19 @@
 
 // Called from xeno Life()
 // Makes sure that Xeno overwatch is reset when the overwatched Xeno dies.
+/// Recheck hive membership and restricted areas both on click and during active Watch.
+/mob/living/carbon/xenomorph/proc/can_watch_sister(mob/living/carbon/xenomorph/sister, allow_allies = FALSE)
+	if(!hivenumber || sister == src || sister.stat == DEAD || should_block_game_interaction(sister))
+		return FALSE
+	if(allow_allies)
+		return sister.ally_of_hivenumber(hivenumber)
+	return sister.hivenumber == hivenumber
+
+/// Revalidate active overwatch during Life(). Resin markers are also valid targets.
 /mob/living/carbon/xenomorph/proc/handle_overwatch()
 	if(observed_xeno)
-		if(observed_xeno.stat == DEAD || QDELETED(observed_xeno))
-			overwatch(null, TRUE)
+		if(QDELETED(observed_xeno) || (isxeno(observed_xeno) && !can_watch_sister(observed_xeno, allow_allies = overwatch_allows_allies)))
+			overwatch(stop_overwatch = TRUE)
 			return
 
 		if(HAS_TRAIT(observed_xeno, TRAIT_HIVEMIND_INTERFERENCE))
@@ -187,32 +200,25 @@
 	if(queued_cursor)
 		client.mouse_pointer_icon = queued_cursor
 
+/// Both chat views must recheck the speaker and viewer when Watch is clicked.
+/mob/living/carbon/xenomorph/proc/watch_hivemind_speaker(target_ref)
+	if(!istext(target_ref) || stat == DEAD || !check_state(permissive = TRUE))
+		return
+
+	var/mob/living/carbon/xenomorph/speaker = locate(target_ref) in GLOB.living_xeno_list
+	if(!istype(speaker) || QDELETED(speaker))
+		return
+	if(!can_watch_sister(speaker))
+		return
+
+	overwatch(speaker)
+
 // Handle HREF clicks through hive status and hivemind
 /mob/living/carbon/xenomorph/Topic(href, href_list)
 	if(href_list[XENO_OVERWATCH_TARGET_HREF])
-		if(!check_state(TRUE))
+		if(usr != src || href_list[XENO_OVERWATCH_SRC_HREF] != "\ref[src]")
 			return
-
-		var/isQueen = (src.caste_type == XENO_CASTE_QUEEN)
-
-		var/mob/living/carbon/xenomorph/xenoTarget = locate(href_list[XENO_OVERWATCH_TARGET_HREF]) in GLOB.living_xeno_list
-		var/mob/living/carbon/xenomorph/xenoSrc = locate(href_list[XENO_OVERWATCH_SRC_HREF]) in GLOB.living_xeno_list
-
-		if(!istype(xenoTarget) || xenoTarget.stat == DEAD || should_block_game_interaction(xenoTarget))
-			return
-
-		if(!istype(xenoSrc) || xenoSrc.stat == DEAD)
-			return
-
-		if (!isQueen)
-			xenoSrc.overwatch(xenoTarget)
-		else
-			var/mob/living/carbon/xenomorph/oldXeno = xenoSrc.observed_xeno
-			xenoSrc.overwatch(xenoTarget, FALSE)
-			if (oldXeno)
-				oldXeno.hud_set_queen_overwatch()
-			if (xenoTarget && !QDELETED(xenoTarget))
-				xenoTarget.hud_set_queen_overwatch()
+		watch_hivemind_speaker(href_list[XENO_OVERWATCH_TARGET_HREF])
 	if(href_list["overwatch"])
 		var/input = href_list["target"]
 		var/obj/effect/alien/resin/marker/target = locate(input)

@@ -1,0 +1,362 @@
+@use '../styles/goon/transmissions';
+
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  pointer-events: none;
+  user-select: none;
+}
+
+main {
+  position: absolute;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 580px;
+  max-height: 100vh;
+  font:
+    clamp(14px, 3vw + 2px, 18px) / 1.25 Consolas,
+    monospace;
+  color: #f0f6ec;
+  text-shadow:
+    0 1px 2px #000,
+    1px 0 2px #000;
+  overflow-wrap: anywhere;
+
+  &.Right {
+    right: 0;
+  }
+
+  &.Bottom {
+    bottom: 0;
+    flex-direction: column-reverse;
+  }
+}
+
+.Announcement.Hive,
+.Transmission.xenoqueen {
+  --channel: #e4abff;
+  --panel: #24152e;
+  border-left: 5px double var(--channel);
+}
+
+.Messages {
+  display: flex;
+  flex-flow: column-reverse wrap;
+  align-content: flex-start;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.Transmission {
+  --label-color: color-mix(in srgb, currentColor, white 40%);
+  flex: none;
+  box-sizing: border-box;
+  width: 100%;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  padding: 2px 6px;
+  border-left: 3px solid currentColor;
+  background: linear-gradient(90deg, #09100feb, #09100f99 90%, transparent);
+  animation: fade 1.5s 8s forwards;
+
+  &.deadsay {
+    color: hsl(261, 100%, 65%);
+  }
+
+  &.xenoleader {
+    font-size: 115%;
+  }
+
+  &.xenoqueen {
+    color: var(--channel);
+  }
+
+  &.Fireteam {
+    --panel: color-mix(in srgb, currentColor 24%, #090c10);
+  }
+
+  &.RadioLeader {
+    --panel: color-mix(in srgb, currentColor 8%, #020403);
+    --panel-opacity: 92%;
+  }
+
+  &.xenoqueen,
+  &.RadioLeader,
+  &.Fireteam {
+    background: linear-gradient(
+      90deg,
+      var(--panel),
+      color-mix(in srgb, var(--panel) var(--panel-opacity, 75%), transparent)
+        90%,
+      transparent
+    );
+  }
+
+  strong {
+    font-size: 0.9em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  strong,
+  b {
+    color: var(--label-color);
+  }
+
+  header {
+    display: inline-flex;
+    vertical-align: bottom;
+    max-width: 100%;
+    column-gap: 0.5ch;
+    white-space: nowrap;
+
+    strong,
+    b {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    strong {
+      flex-shrink: 0;
+      max-width: 70%;
+    }
+  }
+
+  &:has(button) b {
+    display: inline-block;
+    vertical-align: bottom;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  button {
+    pointer-events: auto;
+    cursor: pointer;
+    font: inherit;
+    text-shadow: inherit;
+    white-space: nowrap;
+    color: inherit;
+    background: none;
+    padding: 0;
+    border: 0;
+
+    u {
+      pointer-events: none;
+      color: hsl(202, 49%, 44%);
+    }
+  }
+
+  span {
+    color: color-mix(in srgb, currentColor, white 80%);
+    font-style: normal;
+  }
+
+  &.RadioLeader {
+    strong,
+    b {
+      color: color-mix(in srgb, var(--label-color), black 30%);
+    }
+
+    span {
+      color: color-mix(in srgb, currentColor, white 70%);
+    }
+  }
+}
+
+.Announcement {
+  --transmission-height: 89px;
+  --channel: #9debc0;
+  --inset: 9px;
+  padding-bottom: 5px;
+  font-size: 110%;
+  color: color-mix(in srgb, var(--channel) 16%, white);
+  text-shadow:
+    0 1px 2px #000,
+    0 0 4px #000;
+  animation: fade 2s 14s forwards;
+
+  header {
+    --heading-tint: color-mix(in srgb, currentColor 13%, transparent);
+    position: relative;
+    padding: 3px 3em 3px var(--inset);
+    color: var(--channel);
+    background: var(--heading-tint);
+    font-size: 0.85em;
+    font-weight: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: 9px;
+    }
+  }
+
+  &:not(.Hive) {
+    background: #061510ad;
+    border: 1px solid color-mix(in srgb, var(--channel) 40%, transparent);
+    border-left: 3px solid var(--channel);
+
+    header::after {
+      inset-block: 0.4em;
+      width: 1.75em;
+      transform: skew(-22deg);
+      background: repeating-linear-gradient(
+        90deg,
+        currentColor 0 15%,
+        transparent 15% 25%
+      );
+    }
+  }
+
+  &.Hive {
+    --inset: 6px;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--panel) 70%, transparent),
+      color-mix(in srgb, var(--panel) 55%, transparent) 90%,
+      transparent
+    );
+
+    header {
+      padding-right: 36px;
+      font-style: italic;
+      background: linear-gradient(
+        90deg,
+        var(--heading-tint),
+        color-mix(in srgb, currentColor 10%, transparent) 90%,
+        transparent
+      );
+
+      &::after {
+        inset-block: 2px;
+        width: 20px;
+        background: url('./hive-attack.svg') center / contain no-repeat;
+      }
+    }
+  }
+
+  div {
+    --available: calc(100vh - 0.85lh - 22px - var(--transmission-height));
+    --visible-height: clamp(1lh, round(down, var(--available), 1lh), 4lh);
+    max-height: var(--visible-height);
+    margin: 5px var(--inset) 0;
+    overflow: hidden;
+  }
+
+  p {
+    margin: 0;
+    white-space: pre-wrap;
+    tab-size: 4;
+    animation: read-orders 16s linear forwards;
+  }
+}
+
+@keyframes read-orders {
+  0%,
+  20% {
+    transform: translateY(0);
+  }
+  80%,
+  100% {
+    transform: translateY(min(0px, var(--visible-height) - 100%));
+  }
+}
+
+@media (max-width: 260px) {
+  main:not(:has(.Announcement)) .Transmission:has(button) {
+    position: relative;
+
+    strong {
+      display: block;
+    }
+
+    button {
+      position: absolute;
+      top: 2px;
+      right: 6px;
+    }
+  }
+}
+
+@media (max-height: 240px) {
+  .Announcement {
+    --transmission-height: 61px;
+  }
+
+  main:has(.Announcement) .Transmission {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+
+    &:has(button) b {
+      max-width: calc(100% - 10ch);
+    }
+
+    @media (max-width: 260px) {
+      &:has(button) strong {
+        display: none;
+      }
+    }
+  }
+}
+
+@media (max-height: 130px) {
+  .Announcement {
+    --transmission-height: 33px;
+  }
+
+  main:has(.Announcement) .Transmission {
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+
+    header {
+      max-width: clamp(3ch, 100% - 13ch, 50%);
+
+      @media (max-width: 320px) {
+        strong {
+          max-width: 100%;
+        }
+
+        b {
+          display: none;
+        }
+      }
+    }
+
+    &:has(button) {
+      strong {
+        display: none;
+      }
+
+      b {
+        max-width: clamp(0px, 100% - 22ch, 38%);
+      }
+
+      @media (max-width: 260px) {
+        font-size: 100%;
+        padding-inline: 4px;
+
+        b {
+          display: none;
+        }
+      }
+    }
+  }
+}
+
+@keyframes fade {
+  to {
+    opacity: 0;
+  }
+}

@@ -259,9 +259,9 @@
 		return
 
 	if(isxeno(A))
-		var/mob/living/carbon/xenomorph/X = A
-		if(X.ally_of_hivenumber(hivenumber))
-			Q.overwatch(A)
+		var/mob/living/carbon/xenomorph/target = A
+		if(Q.can_watch_sister(target, allow_allies = TRUE))
+			Q.overwatch(target, allow_allies = TRUE)
 		return COMPONENT_INTERRUPT_CLICK
 
 	if(!(turf_weed_only(src, T) & COMPONENT_TURF_ALLOW_MOVEMENT))

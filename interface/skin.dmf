@@ -98,6 +98,16 @@ window "mapwindow"
 		background-color = #222222
 		text-color = #ffffff
 		border = line
+	elem "on_screen_chat"
+		type = BROWSER
+		pos = 8,72
+		size = 256x148
+		anchor1 = 0,15
+		anchor2 = 40,46
+		background-color = none
+		inner-background-color = transparent
+		is-visible = false
+		is-disabled = true
 
 window "infowindow"
 	elem "infowindow"

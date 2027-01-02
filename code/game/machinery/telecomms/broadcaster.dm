@@ -21,6 +21,32 @@
 	circuitboard = /obj/item/circuitboard/machine/telecomms/broadcaster
 	tcomms_machine = TRUE
 
+/// Command roles retain their tint in a squad. Squad leadership follows promotions and demotions.
+/mob/living/carbon/human/proc/is_radio_leader()
+	if(HAS_TRAIT(src, TRAIT_ACTING_LEAD))
+		return TRUE
+
+	// Some survivors share a job but have distinct equipment assignments.
+	var/role = job == JOB_SURVIVOR ? assigned_equipment_preset?.assignment : job
+	switch(role)
+		if(JOB_CO, JOB_XO, JOB_SO, JOB_AUXILIARY_OFFICER, JOB_MARINE_RAIDER_CMD, JOB_FORECON_CO, JOB_ARMY_CO, JOB_WO_CO, JOB_WO_XO)
+			return TRUE
+		if(JOB_CLF_LEADER, JOB_CLF_COMMANDER, JOB_UPP_CO_OFFICER, JOB_UPP_COMMANDO_LEADER)
+			return TRUE
+		if(JOB_WY_COMMANDO_LEADER, JOB_PMC_FIELD_OP_LEADER, JOB_TWE_IASF_PARA_COMMANDER)
+			return TRUE
+
+	if(assigned_squad)
+		return assigned_squad.squad_leader == src
+
+	// Response teams and survivors can have a leader without a squad datum.
+	switch(role)
+		if(JOB_SQUAD_LEADER, JOB_WO_SQUAD_LEADER, JOB_WO_CHIEF_POLICE, JOB_FORECON_SL, JOB_ARMY_SNCO)
+			return TRUE
+		if(JOB_UPP_LEADER, JOB_PMC_LEADER, JOB_PMC_LEAD_INVEST, JOB_TWE_IASF_PARA_SQUAD_LEADER)
+			return TRUE
+	return FALSE
+
 
 /*
 
@@ -30,7 +56,7 @@
 	@param connection:
 		The datum generated in radio.dm, stored in signal.data["connection"].
 
-	@param M:
+	@param speaker:
 		Reference to the mob/speaker, stored in signal.data["mob"]
 
 	@param vmask:
@@ -45,7 +71,7 @@
 		Reference to the radio broadcasting the message, stored in signal.data["radio"]
 
 	@param message:
-		The actual string message to display to mobs who understood mob M. Stored in
+		The actual string message to display to mobs who understood the speaker. Stored in
 		signal.data["message"]
 
 	@param name:
@@ -58,7 +84,7 @@
 		The "real" name associated with the mob. signal.data["realname"]
 
 	@param vname:
-		If specified, will use this name when mob M is not understood. signal.data["vname"]
+		If specified, will use this name when the speaker is not understood. signal.data["vname"]
 
 	@param data:
 		If specified:
@@ -79,11 +105,12 @@
 
 */
 
-/proc/Broadcast_Message(datum/radio_frequency/connection, mob/M,
-						vmask, vmessage, obj/item/device/radio/radio,
-						message, name, job, realname, vname,
-						data, compression, list/level, freq, verbage = "says",
-						datum/language/speaking = null, volume = RADIO_VOLUME_QUIET, listening_device = NOT_LISTENING_BUG)
+/proc/Broadcast_Message(
+	datum/radio_frequency/connection, mob/speaker,
+	vmask, vmessage, obj/item/device/radio/radio,
+	message, name, job, realname, vname,
+	data, compression, list/level, freq, verbage = "says",
+	datum/language/speaking = null, volume = RADIO_VOLUME_QUIET, listening_device = NOT_LISTENING_BUG)
 
 	/* ###### Prepare the radio connection ###### */
 	var/display_freq = freq
@@ -141,130 +168,80 @@
 			if(radio_device.receive_range(display_freq, level) > -1 && OBJECTS_CAN_REACH(loc, radio_loc))
 				radios += radio_device
 
-	// Get a list of mobs who can hear from the radios we collected.
-	var/list/receive = get_mobs_in_radio_ranges(radios)
+	var/is_leader = FALSE
+	if(ishuman(speaker))
+		var/mob/living/carbon/human/human_speaker = speaker
+		is_leader = human_speaker.is_radio_leader()
+		if(skillcheck(human_speaker, SKILL_LEADERSHIP, SKILL_LEAD_SKILLED))
+			volume = max(volume, RADIO_VOLUME_CRITICAL)
+		else if(HAS_TRAIT(human_speaker, TRAIT_LEADERSHIP) || HAS_TRAIT(human_speaker, TRAIT_ACTING_LEAD))
+			volume = max(volume, RADIO_VOLUME_IMPORTANT)
 
-	/* ###### Organize the receivers into categories for displaying the message ###### */
+		comm_title = human_speaker.comm_title
+		if(human_speaker.assigned_squad)
+			if(freq != human_speaker.assigned_squad.radio_freq)
+				comm_title = human_speaker.assigned_squad.name + " " + comm_title
+			else if(human_speaker.assigned_fireteam)
+				comm_title += " [human_speaker.assigned_fireteam]"
+				if(human_speaker.assigned_squad.fireteam_leaders[human_speaker.assigned_fireteam] == human_speaker)
+					comm_title += " TL"
+	else if(istype(speaker, /mob/living/silicon/decoy/ship_ai))
+		volume = RADIO_VOLUME_CRITICAL
 
-	// Understood the message:
-	var/list/heard_masked = list() // masked name or no real name
-	var/list/heard_normal = list() // normal message
-
-	// Did not understand the message:
-	var/list/heard_voice = list() // voice message (ie "chimpers")
-	var/list/heard_garbled = list() // garbled message (ie "f*c* **u, **i*er!")
-	var/list/heard_gibberish= list() // completely screwed over message (ie "F%! (O*# *#!<>&**%!")
-
-	if(M)
-		if(ishuman(M))
-			var/mob/living/carbon/human/H = M
-			if(skillcheck(H, SKILL_LEADERSHIP, SKILL_LEAD_SKILLED))
-				volume = max(volume, RADIO_VOLUME_CRITICAL)
-			else if(HAS_TRAIT(M, TRAIT_LEADERSHIP) || HAS_TRAIT(M, TRAIT_ACTING_LEAD))
-				volume = max(volume, RADIO_VOLUME_IMPORTANT)
-
-			comm_title = H.comm_title //Set up [CO] and stuff after frequency
-			if(H.assigned_squad)
-				if(freq != H.assigned_squad.radio_freq)
-					comm_title = H.assigned_squad.name + " " + comm_title
-				else
-					if(H.assigned_fireteam)
-						if(H.assigned_squad.fireteam_leaders[H.assigned_fireteam] == H)
-							comm_title = H.comm_title + " [H.assigned_fireteam] TL"
-						else
-							comm_title = H.comm_title + " [H.assigned_fireteam]"
-
-
-		else if(istype(M,/mob/living/silicon/decoy/ship_ai))
-			volume = RADIO_VOLUME_CRITICAL
-
-	for (var/mob/R in receive)
-		var/is_ghost = istype(R, /mob/dead/observer)
-		/* --- Loop through the receivers and categorize them --- */
-		if (R.client && !(R.client.prefs.toggles_chat & CHAT_RADIO)) //Adminning with 80 people on can be fun when you're trying to talk and all you can hear is radios.
+	// Only send the radio icon to listeners who will receive the broadcast.
+	var/list/listeners = list()
+	var/intercepted = data == RADIO_FILTER_TYPE_ANTAG_RADIOS
+	for(var/mob/listener as anything in get_mobs_in_radio_ranges(radios))
+		if(isnewplayer(listener))
 			continue
-		if(istype(R, /mob/new_player)) // we don't want new players to hear messages. rare but generates runtimes.
+		if(listener.client && !(listener.client.prefs.toggles_chat & CHAT_RADIO))
 			continue
-		// Ghosts hearing all radio chat don't want to hear syndicate intercepts, they're duplicates
-		if(data == 3 && is_ghost && R.client && (R.client.prefs.toggles_chat & CHAT_GHOSTRADIO))
-			continue
-		if(is_ghost && ((listening_device && !(R.client.prefs.toggles_chat & CHAT_LISTENINGBUG)) || listening_device == LISTENING_BUG_NEVER))
-			continue
-		// --- Check for compression ---
-		if(compression > 0)
-			heard_gibberish += R
-			continue
+		if(isobserver(listener))
+			var/chat_settings = listener.client?.prefs?.toggles_chat
+			if(intercepted && (chat_settings & CHAT_GHOSTRADIO))
+				continue
+			if(listening_device == LISTENING_BUG_NEVER || (listening_device && !(chat_settings & CHAT_LISTENINGBUG)))
+				continue
+		listeners += listener
 
-		// --- Can understand the speech ---
-		if (!M || R.say_understands(M, speaking))
-			// - Not human or wearing a voice mask -
-			if (!M || !ishuman(M) || vmask)
-				heard_masked += R
-			// - Human and not wearing voice mask -
+	if(!length(listeners))
+		return
+
+	var/radio_style = SSradio.get_frequency_span(display_freq)
+	var/radio_channel = get_frequency_name(display_freq)
+	if(comm_title)
+		radio_channel += " ([comm_title])"
+
+	var/part_a = "<span class='[radio_style]'><span class='name'>"
+	var/intercept_label = intercepted ? " <i>(Intercepted)</i>" : ""
+	var/part_b = "</span><b> [icon2html(radio, listeners)]\[[radio_channel]\][intercept_label]</b> <span class='message'>"
+
+	if(display_freq in speaker.important_radio_channels)
+		volume = RADIO_VOLUME_IMPORTANT
+
+	var/display_name = (vmask || !ishuman(speaker)) ? name : realname
+	for(var/mob/listener as anything in listeners)
+		var/heard_name = display_name
+		var/heard_volume = volume
+		var/understands_message = !!listener.say_understands(speaker, speaking)
+		var/hard_to_hear = compression > 0
+		if(hard_to_hear)
+			heard_name = null
+			heard_volume = RADIO_VOLUME_QUIET
+		else if(!understands_message)
+			if(vmessage && listener.faction == speaker.faction)
+				heard_name = realname
 			else
-				heard_normal += R
+				heard_name = vname
+				heard_volume = RADIO_VOLUME_QUIET
+				hard_to_hear = !vmessage
 
-		// --- Can't understand the speech ---
-		else
-			// - The speaker has a prespecified "voice message" to display if not understood -
-			if (vmessage)
-				heard_voice += R
-			// - Just display a garbled message -
-			else
-				heard_garbled += R
-
-
-
-	/* ###### Begin formatting and sending the message ###### */
-	if (length(heard_masked) || length(heard_normal) || length(heard_voice) || length(heard_garbled) || length(heard_gibberish))
-
-		/* --- Some miscellaneous variables to format the string output --- */
-		var/part_a = "<span class='[SSradio.get_frequency_span(display_freq)]'><span class='name'>" // goes in the actual output
-		var/freq_text
-		if(comm_title != "" && comm_title)
-			freq_text = "[get_frequency_name(display_freq)] ([comm_title])"
-		else
-			freq_text = get_frequency_name(display_freq)
-
-		// --- Some more pre-message formatting ---
-		var/part_b_extra = ""
-		if(data == 3) // intercepted radio message
-			part_b_extra = " <i>(Intercepted)</i>"
-		var/part_b = "</span><b> [icon2html(radio, (heard_masked + heard_normal + heard_voice + heard_garbled + heard_gibberish))]\[[freq_text]\][part_b_extra]</b> <span class='message'>" // Tweaked for security headsets -- TLE
-
-		if(display_freq in M.important_radio_channels)
-			volume = RADIO_VOLUME_IMPORTANT
-
-		// --- Filter the message; place it in quotes apply a verb ---
-
-		/* ###### Send the message ###### */
-
-		/* --- Process all the mobs that heard a masked voice (understood) --- */
-		if (length(heard_masked))
-			for (var/mob/R in heard_masked)
-				R.hear_radio(message,verbage, speaking, part_a, part_b, M, 0, name, volume)
-
-		/* --- Process all the mobs that heard the voice normally (understood) --- */
-		if (length(heard_normal))
-			for (var/mob/R in heard_normal)
-				R.hear_radio(message, verbage, speaking, part_a, part_b, M, 0, realname, volume)
-
-		/* --- Process all the mobs that heard the voice normally (did not understand) --- */
-		if (length(heard_voice))
-			for (var/mob/R in heard_voice)
-				if(R.faction == M.faction)
-					R.hear_radio(message, verbage, speaking, part_a, part_b, M, 0, realname, volume)
-				else
-					R.hear_radio(message, verbage, speaking, part_a, part_b, M, 0, vname, 0)
-
-		/* --- Process all the mobs that heard a garbled voice (did not understand) --- */
-			// Displays garbled message (ie "f*c* **u, **i*er!")
-		if (length(heard_garbled))
-			for (var/mob/R in heard_garbled)
-				R.hear_radio(message, verbage, speaking, part_a, part_b, M, 1, vname, 0)
-
-
-		/* --- Complete gibberish. Usually happens when there's a compressed message --- */
-		if (length(heard_gibberish))
-			for (var/mob/R in heard_gibberish)
-				R.hear_radio(message, verbage, speaking, part_a, part_b, M, 1, 0)
+		listener.hear_radio(message, verbage, speaking, part_a, part_b, speaker,
+			hard_to_hear = hard_to_hear,
+			vname = heard_name,
+			command = heard_volume,
+			radio_channel = radio_channel,
+			radio_style = radio_style,
+			understands_message = understands_message,
+			is_leader = is_leader,
+		)

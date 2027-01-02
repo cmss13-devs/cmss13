@@ -267,6 +267,8 @@ export const TguiTarget = new Juke.Target({
     "tgui/public/tgui.bundle.js",
     "tgui/public/tgui-panel.bundle.css",
     "tgui/public/tgui-panel.bundle.js",
+    "tgui/public/tgui-on-screen-chat.bundle.css",
+    "tgui/public/tgui-on-screen-chat.bundle.js",
     "tgui/public/tgui-say.bundle.css",
     "tgui/public/tgui-say.bundle.js",
   ],

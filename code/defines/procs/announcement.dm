@@ -52,8 +52,6 @@
 			var/mob/living/carbon/xenomorph/X = M
 			if(!isobserver(X) && !istype(X)) //filter out any potential non-xenomorphs/observers mobs
 				targets.Remove(X)
-
-		announcement_helper(message, title, targets, sound(get_sfx("queen"),wait = 0,volume = 50))
 	else
 		for(var/mob/M in targets)
 			if(isobserver(M))
@@ -62,7 +60,7 @@
 			if(!istype(X) || !X.ally_of_hivenumber(hivenumber)) //additionally filter out those of wrong hive
 				targets.Remove(X)
 
-		announcement_helper(message, title, targets, sound(get_sfx("queen"),wait = 0,volume = 50))
+	announcement_helper(message, title, targets, sound(get_sfx("queen"), wait = FALSE, volume = 50), hive_announcement = TRUE)
 
 //xenomorph lore announcement
 /proc/xeno_lore_announcement(message, hivenumber, title = QUEEN_LORE_ANNOUNCE, sound_to_play = sound('sound/ambience/containment_breach1.ogg'))
@@ -72,8 +70,6 @@
 			var/mob/living/carbon/xenomorph/X = M
 			if(!isobserver(X) && !istype(X)) //filter out any potential non-xenomorphs/observers mobs
 				targets.Remove(X)
-
-		announcement_helper(message, title, targets, sound_to_play)
 	else
 		for(var/mob/M in targets)
 			if(isobserver(M))
@@ -82,7 +78,7 @@
 			if(!istype(X) || !X.ally_of_hivenumber(hivenumber)) //additionally filter out those of wrong hive
 				targets.Remove(X)
 
-		announcement_helper(message, title, targets, sound_to_play)
+	announcement_helper(message, title, targets, sound_to_play, hive_announcement = TRUE)
 
 
 //general marine announcement
@@ -239,24 +235,28 @@
 /proc/all_hands_on_deck(message, title = MAIN_AI_SYSTEM, sound_to_play = sound('sound/misc/sound_misc_boatswain.ogg'))
 	shipwide_ai_announcement(message, title, sound_to_play, null, ARES_LOG_MAIN, FALSE)
 
-/proc/announcement_helper(message, title, list/targets, sound_to_play, quiet, list/targets_to_garble, faction_to_garble)
+/proc/announcement_helper(message, title, list/targets, sound_to_play, quiet, list/targets_to_garble, faction_to_garble, hive_announcement = FALSE)
 	if(!message || !title || !targets) //Shouldn't happen
 		return
 
 	var/garbled_message
+	var/plain_title = on_screen_chat_text(title)
+	var/overlay_announcement = on_screen_chat_announcement(plain_title, message, hive_announcement)
+	var/garbled_overlay
 	var/garbled_count = length(targets_to_garble)
 	if(garbled_count)
 		garbled_message = get_garbled_announcement(message, faction_to_garble)
+		garbled_overlay = on_screen_chat_announcement(plain_title, garbled_message, hive_announcement)
 		log_garble("[garbled_count] received '[garbled_message]' for faction [faction_to_garble].")
 
 	for(var/mob/target in targets)
 		if(istype(target, /mob/new_player))
 			continue
 
-		if(target in targets_to_garble)
-			to_chat_spaced(target, html = "[SPAN_ANNOUNCEMENT_HEADER(title)]<br><br>[SPAN_ANNOUNCEMENT_BODY(garbled_message)]", type = MESSAGE_TYPE_RADIO)
-		else
-			to_chat_spaced(target, html = "[SPAN_ANNOUNCEMENT_HEADER(title)]<br><br>[SPAN_ANNOUNCEMENT_BODY(message)]", type = MESSAGE_TYPE_RADIO)
+		var/garbled = (target in targets_to_garble)
+		var/received_message = garbled ? garbled_message : message
+		to_chat_spaced(target, html = "[SPAN_ANNOUNCEMENT_HEADER(title)]<br><br>[SPAN_ANNOUNCEMENT_BODY(received_message)]", type = MESSAGE_TYPE_RADIO)
+		target.client?.on_screen_chat?.show_announcement(garbled ? garbled_overlay : overlay_announcement)
 
 		if(!quiet && sound_to_play)
 			if(isobserver(target) && !(target.client?.prefs?.toggles_sound & SOUND_OBSERVER_ANNOUNCEMENTS))

@@ -1,5 +1,5 @@
 #define SAVEFILE_VERSION_MIN 8
-#define SAVEFILE_VERSION_MAX 38
+#define SAVEFILE_VERSION_MAX 39
 
 //handles converting savefiles to new formats
 //MAKE SURE YOU KEEP THIS UP TO DATE!
@@ -251,6 +251,9 @@
 	if(savefile_version == 37) // Players currently on version 37 that previously converted to json on a version < 37 could have lost data
 		updated_from = savefile_version
 
+	if(savefile_version < 39 && isnum(savefile.tree["toggles_chat"]))
+		savefile.tree["toggles_chat"] |= CHAT_ON_SCREEN|CHAT_ON_SCREEN_ANNOUNCEMENTS
+
 	if(updated_from)
 		if(!owner.performed_post_login)
 			RegisterSignal(owner, COMSIG_CLIENT_LOGGED_IN, PROC_REF(handle_logged_in))
@@ -357,6 +360,7 @@
 	be_special = savefile.tree["be_special"]
 	default_slot = savefile.tree["default_slot"]
 	toggles_chat = savefile.tree["toggles_chat"]
+	on_screen_chat_position = savefile.tree["on_screen_chat_position"]
 	chat_display_preferences = savefile.tree["chat_display_preferences"]
 	toggles_ghost = savefile.tree["toggles_ghost"]
 	toggles_langchat = savefile.tree["toggles_langchat"]
@@ -548,6 +552,7 @@
 	be_special = sanitize_integer(be_special, 0, SHORT_REAL_LIMIT, initial(be_special))
 	default_slot = sanitize_integer(default_slot, 1, MAX_SAVE_SLOTS, initial(default_slot))
 	toggles_chat = sanitize_integer(toggles_chat, 0, SHORT_REAL_LIMIT, initial(toggles_chat))
+	on_screen_chat_position = sanitize_inlist(on_screen_chat_position, ON_SCREEN_CHAT_POSITIONS, initial(on_screen_chat_position))
 	chat_display_preferences = sanitize_integer(chat_display_preferences, 0, SHORT_REAL_LIMIT, initial(chat_display_preferences))
 	toggles_ghost = sanitize_integer(toggles_ghost, 0, SHORT_REAL_LIMIT, initial(toggles_ghost))
 	toggles_langchat = sanitize_integer(toggles_langchat, 0, SHORT_REAL_LIMIT, initial(toggles_langchat))
@@ -681,6 +686,7 @@
 	savefile.tree["be_special"] = be_special
 	savefile.tree["default_slot"] = default_slot
 	savefile.tree["toggles_chat"] = toggles_chat
+	savefile.tree["on_screen_chat_position"] = on_screen_chat_position
 	savefile.tree["chat_display_preferences"] = chat_display_preferences
 	savefile.tree["toggles_ghost"] = toggles_ghost
 	savefile.tree["toggles_langchat"] = toggles_langchat

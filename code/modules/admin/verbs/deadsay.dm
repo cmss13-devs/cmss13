@@ -18,27 +18,23 @@
 	if (src.handle_spam_prevention(msg,MUTE_DEADCHAT))
 		return
 
-	var/stafftype = null
-
-	stafftype = "[admin_holder.rank]"
-
 	msg = strip_html(msg)
 	log_admin("DEAD: [key_name(src)] : [msg]")
 
 	if (!msg)
 		return
 
-	var/rendered = "<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>[stafftype]([src.username()])</span> says, <span class='message'>\"[msg]\"</span></span>"
+	var/speaker_name = "[admin_holder.rank]([username()])"
+	var/transmission = on_screen_chat_transmission("Deadchat", speaker_name, msg, "deadsay")
+	var/rendered = "<span class='game deadsay'><span class='prefix'>DEAD:</span> <span class='name'>[speaker_name]</span> says, <span class='message'>\"[msg]\"</span></span>"
 
-	for (var/mob/M in GLOB.player_list)
-		if (istype(M, /mob/new_player))
+	for(var/mob/listener as anything in GLOB.player_list)
+		if(isnewplayer(listener) || !(listener.client?.prefs?.toggles_chat & CHAT_DEAD))
 			continue
-
-		if(M.client && M.client.admin_holder && (M.client.admin_holder.rights & R_MOD) && M.client.prefs && (M.client.prefs.toggles_chat & CHAT_DEAD)) // show the message to admins who have deadchat toggled on
-			M.show_message(rendered, SHOW_MESSAGE_AUDIBLE)
-
-		else if((M.stat == DEAD || isobserver(M)) && M && M.client && M.client.prefs && (M.client.prefs.toggles_chat & CHAT_DEAD)) // show the message to regular ghosts who have deadchat toggled on
-			M.show_message(rendered, SHOW_MESSAGE_AUDIBLE)
+		if(listener.stat != DEAD && !isobserver(listener) && !(listener.client.admin_holder?.rights & R_MOD))
+			continue
+		if(listener.show_message(rendered, SHOW_MESSAGE_AUDIBLE))
+			listener.client.on_screen_chat?.show_transmission(transmission, deadchat = TRUE)
 
 /client/proc/get_dead_say()
 	var/msg = input(src, null, "dsay \"text\"") as text|null

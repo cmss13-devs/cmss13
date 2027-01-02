@@ -79,6 +79,54 @@ CLIENT_VERB(togglemidis)
 	set desc = "Stops the current admin sound. You can also use the STOP icon in the player above tgchat."
 	tgui_panel?.stop_music()
 
+CLIENT_VERB(toggle_on_screen_chat)
+	set name = "Toggle On screen Chat"
+	set category = "Preferences.Chat"
+	set desc = "Show radio and hivemind on screen while playing, or Deadchat while observing."
+
+	prefs.toggle_on_screen_chat()
+	if(prefs.savefile)
+		prefs.save_preferences()
+
+/// The preferences menu previews changes until Save. Standalone verbs save immediately.
+/datum/preferences/proc/toggle_on_screen_chat()
+	toggles_chat ^= CHAT_ON_SCREEN
+	owner.update_on_screen_chat()
+	to_chat(owner, SPAN_BOLDNOTICE("On screen chat is now [(toggles_chat & CHAT_ON_SCREEN) ? "enabled" : "disabled"]."))
+
+CLIENT_VERB(set_on_screen_chat_position)
+	set name = "Set On screen Chat Position"
+	set category = "Preferences.Chat"
+	set desc = "Choose which corner of the screen shows on screen chat."
+
+	if(prefs.set_on_screen_chat_position() && prefs.savefile)
+		prefs.save_preferences()
+
+/datum/preferences/proc/set_on_screen_chat_position()
+	var/position = tgui_input_list(owner, "Choose a corner of the screen.", "On screen Chat Position", ON_SCREEN_CHAT_POSITIONS, default = on_screen_chat_position)
+	if(!owner || !position || position == on_screen_chat_position)
+		return FALSE
+
+	on_screen_chat_position = position
+	owner.on_screen_chat?.send_message("position", position)
+	to_chat(owner, SPAN_BOLDNOTICE("On screen chat position set to [position]."))
+	return TRUE
+
+CLIENT_VERB(toggle_on_screen_announcements)
+	set name = "Toggle On screen Announcements"
+	set category = "Preferences.Chat"
+	set desc = "Show or hide announcements in on screen chat."
+
+	prefs.toggle_on_screen_announcements()
+	if(prefs.savefile)
+		prefs.save_preferences()
+
+/datum/preferences/proc/toggle_on_screen_announcements()
+	toggles_chat ^= CHAT_ON_SCREEN_ANNOUNCEMENTS
+	if(!(toggles_chat & CHAT_ON_SCREEN_ANNOUNCEMENTS))
+		owner.on_screen_chat?.send_message("clearAnnouncement")
+	to_chat(owner, SPAN_BOLDNOTICE("On screen chat will [(toggles_chat & CHAT_ON_SCREEN_ANNOUNCEMENTS) ? "include" : "exclude"] announcements."))
+
 CLIENT_VERB(togglechat)
 	set name = "Toggle Abovehead Chat"
 	set category = "Preferences.Chat"
@@ -738,6 +786,8 @@ CLIENT_VERB(toggle_minimap_ceiling_protection)
 	set category = "Preferences.Ghost"
 	set desc ="Toggles seeing DeadChat"
 	prefs.toggles_chat ^= CHAT_DEAD
+	if(isobserver(mob) && !(prefs.toggles_chat & CHAT_DEAD))
+		on_screen_chat?.send_message("clear")
 	prefs.save_preferences()
 
 	if(src.admin_holder && (admin_holder.rights & R_MOD))

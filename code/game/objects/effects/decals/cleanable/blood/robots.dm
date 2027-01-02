@@ -3,29 +3,27 @@
 	desc = "It's a useless heap of junk... <i>or is it?</i>"
 	icon = 'icons/mob/robots.dmi'
 	icon_state = "gib1"
-	color = COLOR_OIL
+	color = COLOR_WHITE
 	random_icon_states = list("gib1", "gib2", "gib3", "gib4", "gib5", "gib6", "gib7")
 
 /obj/effect/decal/cleanable/blood/gibs/robot/update_icon()
-	color = COLOR_WHITE
+	return
+
+/obj/effect/decal/cleanable/blood/gibs/robot/get_blood_color()
+	return COLOR_OIL
 
 /obj/effect/decal/cleanable/blood/gibs/robot/dry() //pieces of robots do not dry up like
 	return
 
-/obj/effect/decal/cleanable/blood/gibs/robot/streak(list/directions)
-	var/direction = pick(directions)
-	for (var/i = 0, i < pick(1, 200; 2, 150; 3, 50; 4), i++)
-		sleep(3)
-		if (i > 0)
-			if (prob(40))
-				var/obj/effect/decal/cleanable/blood/oil/streak = new(src.loc)
-				streak.update_icon()
-			else if (prob(10))
-				var/datum/effect_system/spark_spread/s = new /datum/effect_system/spark_spread
-				s.set_up(3, 1, src)
-				s.start()
-		if (step_to(src, get_step(src, direction), 0))
-			break
+/obj/effect/decal/cleanable/blood/gibs/robot/leave_streak_effect()
+	if(prob(40))
+		var/obj/effect/decal/cleanable/blood/oil/streak = new(loc)
+		streak.update_icon()
+
+	else if(prob(10))
+		var/datum/effect_system/spark_spread/sparky = new /datum/effect_system/spark_spread
+		sparky.set_up(3, 1, src)
+		sparky.start()
 
 /obj/effect/decal/cleanable/blood/gibs/robot/limb
 	random_icon_states = list("gibarm", "gibleg")
@@ -46,4 +44,4 @@
 
 /obj/effect/decal/cleanable/blood/oil/streak
 	random_icon_states = list("mgibbl1", "mgibbl2", "mgibbl3", "mgibbl4", "mgibbl5")
-	amount = 1
+	amount = 2

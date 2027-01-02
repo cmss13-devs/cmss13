@@ -175,6 +175,8 @@
 #define TRAIT_NO_STRAY "trait_no_stray"
 /// When a Xeno hauls us. We can take out our knife or gun if hauled though we are immobilized, also shielded from most damage.
 #define TRAIT_HAULED "hauled"
+/// Applied when a human is fireman carried, or other forms of carriage
+#define TRAIT_CARRIED "carried"
 // only used by valkyrie
 #define TRAIT_VALKYRIE_ARMORED "trait_valkyrie_armored"
 /// Prevents mob from riding mobs when buckled onto something
@@ -386,6 +388,10 @@
 /// If the table is being flipped, prevent any changes that will mess with adjacency handling
 #define TRAIT_TABLE_FLIPPING "t_table_flipping"
 
+// Turf traits
+/// Passing in this turf has cleaning effects
+#define TRAIT_TURF_CLEANS "t_turf_cleans"
+
 //List of all traits
 GLOBAL_LIST_INIT(mob_traits, list(
 	TRAIT_YAUTJA_TECH,
@@ -526,6 +532,8 @@ GLOBAL_LIST(trait_name_map)
 #define TRAIT_SOURCE_BUCKLE "t_s_buckle"
 //Status trait coming from being hauled by a xeno.
 #define TRAIT_SOURCE_XENO_HAUL "t_s_xeno_haul"
+///Status trait coming from being carried, fireman or otherwise.
+#define TRAIT_SOURCE_CARRY "t_s_carry"
 ///Status trait coming from being assigned as [acting] squad leader.
 #define TRAIT_SOURCE_SQUAD_LEADER "t_s_squad_leader"
 ///Status trait coming from their job

@@ -386,7 +386,6 @@
 	valid_accessory_slots = list(ACCESSORY_SLOT_WRIST_L, ACCESSORY_SLOT_WRIST_R)
 	sprite_sheets = list(SPECIES_MONKEY = 'icons/mob/humans/species/monkeys/onmob/hands_monkey.dmi')
 	blood_overlay_type = "hands"
-	var/gloves_blood_amt = 0 //taken from blood.dm
 	var/hide_prints = FALSE
 
 /obj/item/clothing/gloves/update_clothing_icon()
@@ -524,7 +523,6 @@
 	var/list/allowed_items_typecache
 	/// An item which should be inserted when the shoes are spawned.
 	var/obj/item/spawn_item_type
-	var/shoes_blood_amt = 0
 
 /obj/item/clothing/shoes/Initialize(mapload, ...)
 	. = ..()

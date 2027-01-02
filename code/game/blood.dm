@@ -50,7 +50,6 @@
 			G.add_blood(b_color)
 		else
 			hands_blood_color = b_color
-			hands_blood_amt = rand(2, 4)
 		update_inv_gloves() // Adds blood overlays for gloves or hands
 	if(blood_flags & BLOOD_FEET)
 		if(shoes)
@@ -78,14 +77,6 @@
 		blood_overlay = null // so guns will actually be cleaned of blood
 	return 1
 
-/obj/item/clothing/gloves/clean_blood(cleaning_reagent)
-	. = ..()
-	gloves_blood_amt = 0
-
-/obj/item/clothing/shoes/clean_blood(cleaning_reagent)
-	. = ..()
-	shoes_blood_amt = 0
-
 /mob/living/carbon/human/clean_blood(clean_feet, cleaning_reagent)
 	if(gloves)
 		if(gloves.clean_blood())
@@ -94,7 +85,6 @@
 
 	else if(hands_blood_color)
 		hands_blood_color = null
-		hands_blood_amt = 0
 		update_inv_gloves()
 		. = TRUE
 

@@ -131,16 +131,18 @@
 	var/vendor_snowflake_points = MARINE_TOTAL_SNOWFLAKE_POINTS
 	var/vendor_buyable_categories = MARINE_CAN_BUY_ALL
 
-	var/spawned_corpse = FALSE // For the corpse spawner
-	//taken from blood.dm
-	var/hands_blood_color = "" //color of the blood on our hands if there's any.
-	var/hands_blood_amt = 0
-	var/feet_blood_color = "" //color of the blood on our feet if there's any
-	var/feet_blood_amt = 0
-	/// The number of bloody foot steps left to make
-	var/bloody_footsteps = 0
+	/// For the corpse spawner
+	var/spawned_corpse = FALSE
 
-	//taken from random files
+	// taken from blood.dm //
+
+	/// color of the blood on our hands if there's any.
+	var/hands_blood_color = ""
+
+	/// color of the blood on our feet if there's any
+	var/feet_blood_color = ""
+
+	/// taken from random files, according to legacy, but all this shit does is allow you to bite off your fucking hands when restrained
 	var/last_chew = 0
 
 	//taken from human.dm

@@ -1,4 +1,4 @@
-
+Juice
 
 //*****************************************************************************************************/
 //******DRINKS BELOW, Beer is up there though, along with cola. Cap'n Pete's Cuban Spiced Rum**********/
@@ -40,7 +40,7 @@
 //FRUIT JUICE//
 
 /datum/reagent/drink/orangejuice
-	name = "Orange juice"
+	name = "Orange Juice"
 	id = "orangejuice"
 	description = "Both delicious AND rich in Vitamin C, what more do you need?"
 	color = "#E78108" // rgb: 231, 129, 8
@@ -58,7 +58,7 @@
 	id = "tomatojuice"
 	description = "Tomatoes made into juice. What a waste of big, juicy tomatoes, huh?"
 	color = "#731008" // rgb: 115, 16, 8
-	flavor = "sweet vegetalness, surrouneded by a rich tangyness"
+	flavor = "sweet vegetalness, surrounded by a rich tanginess"
 
 /datum/reagent/drink/tomatojuice/on_mob_life(mob/living/M)
 	. = ..()
@@ -83,11 +83,11 @@
 		M.apply_damage(-1*REM, TOX)
 
 /datum/reagent/drink/carrotjuice
-	name = "Carrot juice"
+	name = "Carrot Juice"
 	id = "carrotjuice"
 	description = "It is just like a carrot but without crunching."
 	color = "#973800" // rgb: 151, 56, 0
-	flavor = "vegital sweetness, with a bitter aftertaste"
+	flavor = "vegetal sweetness, with a bitter aftertaste"
 
 /datum/reagent/drink/carrotjuice/on_mob_life(mob/living/M)
 	. = ..()
@@ -135,25 +135,25 @@
 	id = "watermelonjuice"
 	description = "Delicious juice made from watermelon."
 	color = "#a71d1d" // rgb: 167, 29, 29
-	flavor = "refreshing sweet delicate crip rich melon"
+	flavor = "refreshing sweet delicate crisp rich melon"
 
 /datum/reagent/drink/lemonjuice
 	name = "Lemon Juice"
 	id = "lemonjuice"
 	description = "This juice is VERY sour."
 	color = "#d1db42" // rgb: 209, 219, 66
-	flavor = "sharp sourness, destinctly lemon"
+	flavor = "sharp sourness distinctly lemon"
 
 /datum/reagent/drink/banana
 	name = "Banana Juice"
-	id = "banana"
+	id = "bananajuice"
 	description = "The raw essence of a banana."
 	color = "#e4c439" // rgb: 228, 196, 57
 	flavor = "creamy ripe bananas, the flavor lingering on your breath"
 
 /datum/reagent/drink/potato_juice
 	name = "Potato Juice"
-	id = "potato"
+	id = "potatojuice"
 	description = "Juice of the potato. Bleh."
 	nutriment_factor = 2 * FOOD_METABOLISM
 	color = "#302000" // rgb: 48, 32, 0
@@ -162,7 +162,7 @@
 /datum/reagent/drink/grenadine
 	name = "Grenadine Syrup"
 	id = "grenadine"
-	description = "Made in the modern day with proper pomegranate substitute. Who uses real fruit, anyways?"
+	description = "Made in the modern day with a proper pomegranate substitute. Who uses real fruit, anyway?"
 	color = "#FF004F" // rgb: 255, 0, 79
 	flavor = "intense sweetness, with a bright candy-like pomegranate"
 
@@ -200,7 +200,7 @@
 	color = "#DFDFC7" // rgb: 223, 223, 199
 	chemclass = CHEM_CLASS_NONE
 	flags = REAGENT_NO_GENERATION
-	flavor = "tropical creamy refreshing mild sweetness"
+	flavor = "refreshing tropical creamy mild sweetness"
 
 /datum/reagent/drink/milk/cream
 	name = "Cream"
@@ -230,7 +230,7 @@
 	color = "#AEE5E4" // rgb: 174, 229, 228
 	adj_temp = -2
 	target_temp = T0C
-	flavor = "sweet cold creamy liquid vanilla icecream"
+	flavor = "sweet cold and creamy liquid vanilla ice cream"
 
 /datum/reagent/drink/cold/milkshake/chocolate
 	name = "Chocolate Milkshake"
@@ -239,7 +239,7 @@
 	color = "#AF9B86" // rgb: 175, 155, 134
 	adj_temp = -2
 	target_temp = T0C
-	flavor = "sweet cold creamy liquid rich choco icecream"
+	flavor = "sweet cold creamy liquid rich chocolate ice cream"
 
 /datum/reagent/drink/cold/milkshake/on_mob_life(mob/living/M)
 	. = ..()
@@ -263,7 +263,7 @@
 	color = "#802b00"
 	adj_drowsy = -10
 	chemclass = CHEM_CLASS_RARE
-	flavor = "classic sweet sunriped tangerines"
+	flavor = "classic sweet sun-ripened tangerines"
 
 /datum/reagent/drink/souto/cherry
 	name = "Cherry Souto"
@@ -284,7 +284,7 @@
 	id = "souto_grape"
 	description = "A grape flavored soda that's canned in Havana."
 	color = "#421C52"
-	flavor = "ripe concord grapes"
+	flavor = "ripe Concord grapes"
 
 /datum/reagent/drink/souto/blueraspberry
 	name = "Blue Raspberry Souto"
@@ -305,14 +305,14 @@
 	id = "souto_cranberry"
 	description = "A cranberry flavored soda that's canned in Havana."
 	color = "#950714"
-	flavor = "sharp biting berry tartness"
+	flavor = "sharp biting tart cherries"
 
 /datum/reagent/drink/souto/vanilla
 	name = "Vanilla Souto"
 	id = "souto_vanilla"
 	description = "A vanilla flavored soda that's canned in Havana."
 	color = "#F9E5BC"
-	flavor = "a warm fragrant aroma, destinctly vanilla"
+	flavor = "a warm fragrant aroma, distinctly vanilla"
 
 /datum/reagent/drink/souto/pineapple
 	name = "Pineapple Souto"
@@ -352,10 +352,10 @@
 /datum/reagent/drink/cold/wy_cola
 	name = "Fruit Beer"
 	id = "fruit_beer"
-	description = "An insulting Mango flavored beverage. Tastes like rotten fruit."
+	description = "An insulting mango-flavored beverage. Tastes like rotten fruit."
 	color = "#100800" // rgb: 16, 8, 0
 	adj_drowsy = -3
-	flavor = "a pungent mango, thats clearly gone awry"
+	flavor = "a pungent mango, that's clearly gone awry"
 
 /datum/reagent/drink/cold/nuka_cola
 	name = "Nuka Cola"
@@ -397,6 +397,7 @@
 	description = "Tastes like a hull breach in your mouth."
 	color = "#202800" // rgb: 32, 40, 0
 	adj_temp = 0
+	flavor = "tart and sweet lemon-lime mix"
 
 
 
@@ -407,7 +408,7 @@
 	id = "aspen"
 	description = "Pretty good when you get past the fact that it tastes like piss. Canned by the Weyland-Yutani Corporation."
 	color = "#ffcc66"
-	flavor = "very light beer, with an astringent metalic aftertaste"
+	flavor = "very light beer, with an astringent metallic aftertaste"
 
 
 
@@ -469,7 +470,7 @@
 	adj_temp = 1
 	target_temp = T90C
 	chemclass = CHEM_CLASS_NONE
-	flavor = "mild roasted aromatic earthy bitterness, with a dissapointing beany aftertaste"
+	flavor = "mild roasted aromatic earthy bitterness, with a disappointing beany aftertaste"
 
 /datum/reagent/drink/coffee/soy_latte/on_mob_life(mob/living/M)
 	. = ..()
@@ -543,7 +544,7 @@
 	name = "Nothing"
 	id = "nothing"
 	description = "Absolutely nothing."
-	flavor = "something hmm maybe nothing, cant quite get a grasp on it"
+	flavor = "something? Hmm. Maybe nothing. Can't quite get a grasp on it"
 
 /datum/reagent/machosauce
 	name = "Macho Sauce"
@@ -575,7 +576,7 @@
 	description = "Frozen water, your dentist wouldn't like you chewing this."
 	reagent_state = SOLID
 	color = "#619494" // rgb: 97, 148, 148
-	flavor = "refreshingly crisp cold"
+	flavor = "refreshingly crisp coldness"
 
 /datum/reagent/drink/cold/lemon_lime
 	name = "Lemon Lime"
@@ -590,14 +591,14 @@
 	description = "Oh the nostalgia..."
 	id = "lemonade"
 	color = COLOR_YELLOW
-	flavor = "classic sweet-tart citrus destinctly lemon"
+	flavor = "classic sweet-tart citrus distinctly lemon"
 
 /datum/reagent/drink/chocolate
 	name = "Chocolate Syrup"
 	description = "Nectar of the gods."
 	id = "chocolatesyrup"
 	color = "#7B3F00" // rgb: 123, 163, 0
-	flavor = "sweet and dark, rich embodied choco"
+	flavor = "sweet and dark, rich-bodied chocolate"
 
 //*****************************************************************************************************/
 //***************************************Remove When Safe**********************************************/ adding more code to these :tf:
@@ -609,7 +610,7 @@
 	description = "Nuclear proliferation never tasted so good."
 	reagent_state = LIQUID
 	color = "#666300" // rgb: 102, 99, 0
-	flavor = "astringent unavoidably chemical sour sweetness"
+	flavor = "astringent unavoidably chemical sour-sweetness"
 
 /datum/reagent/atomicbomb/on_mob_life(mob/living/M)
 	. = ..()
@@ -637,7 +638,7 @@
 	description = "Whoah, this stuff looks volatile!"
 	reagent_state = LIQUID
 	color = "#664300" // rgb: 102, 67, 0
-	flavor = "many fruity sweet flavors exhancing places, baffling description"
+	flavor = "many fruity sweet flavors of enchanting places, baffling description"
 
 /datum/reagent/gargle_blaster/on_mob_life(mob/living/M)
 	. = ..()
@@ -760,14 +761,14 @@
 	properties = list(PROPERTY_NEOGENETIC = 0.5, PROPERTY_ANTICORROSIVE = 0.5, PROPERTY_ANTITOXIC = 0.5, PROPERTY_OXYGENATING = 0.5, PROPERTY_ANTISPASMODIC = 1)
 	adj_dizzy = -3
 	chemclass = CHEM_CLASS_RARE
-	flavor = "healthy refreshing slighly sweet warmness, that leaves your sinuses ringing"
+	flavor = "healthy refreshing slightly sweet warmness, that leaves your sinuses ringing"
 
 /datum/reagent/drink/cold/kiraspecial
 	name = "Kira Special"
 	description = "Long live the guy who everyone had mistaken for a girl. Baka!"
 	id = "kiraspecial"
 	color = "#CCCC99" // rgb: 204, 204, 153
-	flavor = "like you are surely a super genious tasked with cleaning up society"
+	flavor = "like you are surely a super genius tasked with cleaning up society"
 
 /datum/reagent/drink/cold/brownstar
 	name = "Brown Star"
@@ -775,7 +776,7 @@
 	id = "brownstar"
 	color = "#9F3400" // rgb: 159, 052, 000
 	adj_temp = 0
-	flavor = "rich warmnesss, with an almost odorous earthy sweetness that reminds you of something"
+	flavor = "rich warmness, with an almost odorous earthy sweetness that reminds you of something"
 
 
 /datum/reagent/drink/hot_coco
@@ -788,7 +789,7 @@
 	chemclass = CHEM_CLASS_RARE
 	adj_temp = 1
 	target_temp = T90C
-	flavor = "warm rich creamy choco, that makes you wish for a cozy fire and a snowstorm outside"
+	flavor = "warm rich creamy chocolate, that makes you wish for a cozy fire and a snowstorm outside"
 
 /datum/reagent/drink/bugjuice
 	name = "Bug Juice"
@@ -798,4 +799,4 @@
 	color = "#2ca314" // rgb: 48, 32, 0
 	chemclass = CHEM_CLASS_RARE
 	flags = REAGENT_NO_GENERATION
-	flavor = "horrible unavoidable metalic astringent taste, crawling all over your tongue and throat"
+	flavor = "horrible unavoidable metallic astringent taste, crawling all over your tongue and throat"

@@ -67,7 +67,7 @@
 	. = ..()
 	reagents.add_reagent("vegetable", 6)
 	reagents.add_reagent("meatprotein", 2)
-	reagents.add_reagent("potato", 6)
+	reagents.add_reagent("potatojuice", 6)
 	reagents.add_reagent("water", 5)
 	reagents.add_reagent("sodiumchloride", 2)
 

@@ -456,7 +456,7 @@
 		if(6)
 			reagents.add_reagent("coco", 3)
 		if(7)
-			reagents.add_reagent("banana", 3)
+			reagents.add_reagent("bananajuice", 3)
 		if(8)
 			reagents.add_reagent("berryjuice", 3)
 		if(9)
@@ -941,7 +941,7 @@
 /obj/item/reagent_container/food/snacks/pie/Initialize()
 	. = ..()
 	reagents.add_reagent("bread", 4)
-	reagents.add_reagent("banana",5)
+	reagents.add_reagent("bananajuice",5)
 	bitesize = 3
 
 /obj/item/reagent_container/food/snacks/pie/launch_impact(atom/hit_atom)
@@ -1266,7 +1266,7 @@
 
 /obj/item/reagent_container/food/snacks/loadedbakedpotato/Initialize()
 	. = ..()
-	reagents.add_reagent("potato", 2)
+	reagents.add_reagent("potatojuice", 2)
 	reagents.add_reagent("cheese", 4)
 	bitesize = 2
 
@@ -1280,7 +1280,7 @@
 
 /obj/item/reagent_container/food/snacks/fries/Initialize()
 	. = ..()
-	reagents.add_reagent("potato", 2)
+	reagents.add_reagent("potatojuice", 2)
 	reagents.add_reagent("vegetable", 4)
 	bitesize = 2
 
@@ -1319,7 +1319,7 @@
 /obj/item/reagent_container/food/snacks/cheesyfries/Initialize()
 	. = ..()
 	reagents.add_reagent("cheese", 4)
-	reagents.add_reagent("potato", 2)
+	reagents.add_reagent("potatojuice", 2)
 	bitesize = 2
 
 /obj/item/reagent_container/food/snacks/badrecipe
@@ -1431,7 +1431,7 @@
 /obj/item/reagent_container/food/snacks/clownstears/Initialize()
 	. = ..()
 	reagents.add_reagent("nutriment", 4)
-	reagents.add_reagent("banana", 5)
+	reagents.add_reagent("bananajuice", 5)
 	reagents.add_reagent("water", 10)
 	bitesize = 5
 
@@ -1493,7 +1493,7 @@
 			reagents.add_reagent("water", 10)
 		if(5)
 			reagents.add_reagent("fruit", 2)
-			reagents.add_reagent("banana", 10)
+			reagents.add_reagent("bananajuice", 10)
 		if(6)
 			reagents.add_reagent("meatprotein", 6)
 			reagents.add_reagent("blood", 10)
@@ -1711,7 +1711,7 @@
 /obj/item/reagent_container/food/snacks/monkeysdelight/Initialize()
 	. = ..()
 	reagents.add_reagent("meatprotein", 10)
-	reagents.add_reagent("banana", 5)
+	reagents.add_reagent("bananajuice", 5)
 	reagents.add_reagent("blackpepper", 1)
 	reagents.add_reagent("sodiumchloride", 1)
 	bitesize = 6
@@ -2191,7 +2191,7 @@
 	. = ..()
 	reagents.add_reagent("plantmatter", 4)
 	reagents.add_reagent("meatprotein", 4)
-	reagents.add_reagent("potato", 1)
+	reagents.add_reagent("potatojuice", 1)
 	bitesize = 3
 
 /obj/item/reagent_container/food/snacks/appletart
@@ -2276,7 +2276,7 @@
 
 /obj/item/reagent_container/food/snacks/sliceable/bananabread/Initialize()
 	. = ..()
-	reagents.add_reagent("banana", 15)
+	reagents.add_reagent("bananajuice", 15)
 	reagents.add_reagent("bread", 15)
 	reagents.add_reagent("sugar", 10)
 	bitesize = 2
@@ -2752,7 +2752,7 @@
 	if(prob(60))
 		reagents.add_reagent("tomatojuice", 6)
 	for(var/i in 1 to 3)
-		var/ingredient = pick(200;"vegetable", 150;"meatprotein", "mushroom", "fish", "cheese", 80;"potato", 80;"egg", 50;"coco", 50;"fruit", 50;"soysauce", 50;"ketchup", 50;"tofu", 30;"noodles", 30;"honey", 30;"banana")
+		var/ingredient = pick(200;"vegetable", 150;"meatprotein", "mushroom", "fish", "cheese", 80;"potatojuice", 80;"egg", 50;"coco", 50;"fruit", 50;"soysauce", 50;"ketchup", 50;"tofu", 30;"noodles", 30;"honey", 30;"banana")
 		reagents.add_reagent(ingredient, rand(6,12))
 
 /obj/item/reagent_container/food/snacks/mysteryslice
@@ -3316,7 +3316,7 @@
 /obj/item/reagent_container/food/snacks/rawsticks/Initialize()
 	. = ..()
 	reagents.add_reagent("vegetable", 3)
-	reagents.add_reagent("potato", 3)
+	reagents.add_reagent("potatojuice", 3)
 
 /obj/item/reagent_container/food/snacks/packaged_burrito
 	name = "Packaged Burrito"

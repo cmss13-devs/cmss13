@@ -177,7 +177,7 @@
 
 /obj/item/reagent_container/food/snacks/mre_food/uscm/side/mashedpotatoes/Initialize()
 	. = ..()
-	reagents.add_reagent("potato", 6)
+	reagents.add_reagent("potatojuice", 6)
 	reagents.add_reagent("vegetable", 3)
 	reagents.add_reagent("milk", 2)
 	reagents.add_reagent("sodiumchloride", 1)

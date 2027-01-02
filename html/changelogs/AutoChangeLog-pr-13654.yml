@@ -1,0 +1,6 @@
+author: "TrollerNoob, Crowford, Nemesis1337"
+delete-after: True
+changes:
+  - rscadd: "Wooden barricades now visibly appear more and more damaged the lower their health becomes."
+  - balance: "Wooden barricades can now be upgraded with barbed wire."
+  - imageadd: "Wooden barricade damage and barbed wire states added."

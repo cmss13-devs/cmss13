@@ -115,7 +115,7 @@
 		. += "Ctrl + Click egg to retrieve child into your empty hand if you can carry it."
 	if(isobserver(user) || isxeno(user) && status == EGG_GROWN)
 		var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
-		var/current_hugger_count = hive.get_current_playable_facehugger_count();
+		var/current_hugger_count = count_by_type(hive.totalXenos, /mob/living/carbon/xenomorph/facehugger)
 		. += "There are currently [SPAN_NOTICE("[current_hugger_count]")] facehuggers in the hive. The hive can support a total of [SPAN_NOTICE("[hive.playable_hugger_limit]")] facehuggers at present."
 
 /obj/effect/alien/egg/attack_alien(mob/living/carbon/xenomorph/beno)
@@ -351,13 +351,13 @@
 		to_chat(user, SPAN_WARNING("This egg cannot support active facehuggers!"))
 		return
 
-	if(!GLOB.hive_datum[hivenumber].can_spawn_as_hugger(user))
+	var/datum/hive_status/hive = GLOB.hive_datum[hivenumber]
+	if(!hive.confirm_hugger_spawn(user) || QDELETED(src))
 		return
-	//Need to check again because time passed due to the confirmation window
-	if(status != EGG_GROWN)
+	if(status != EGG_GROWN || !huggers_can_spawn || hivenumber != hive.hivenumber)
 		to_chat(user, SPAN_WARNING("\The [src] doesn't have any facehuggers to inhabit."))
 		return
-	GLOB.hive_datum[hivenumber].spawn_as_hugger(user, src)
+	hive.spawn_as_hugger(user, src)
 	Burst(FALSE, FALSE, null, TRUE)
 
 //The invisible traps around the egg to tell it there's a mob right next to it.

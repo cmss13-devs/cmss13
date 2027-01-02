@@ -1,0 +1,4 @@
+author: "Drathek"
+delete-after: True
+changes:
+  - bugfix: "Fixed and tweaked some medical hud & tacmap blip icon behavior for revivability"

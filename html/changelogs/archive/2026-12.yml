@@ -590,3 +590,8 @@
       Squad Leaders can now drive the ARC.
   Uristthedorf:
   - balance: Xenos dying pre-drop now refunds larva on distress signal/forward base.
+2026-12-31:
+  Kugamo:
+  - rscadd: Added new squad role specific semiotics for all squad prep rooms.
+  - imageadd: Sprites for squad semiotics.
+  - maptweak: Mapped in the new squad semiotics to all squad prep rooms.

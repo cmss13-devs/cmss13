@@ -184,20 +184,17 @@
 /obj/structure/blocker/forcefield/vehicles
 	types = list(/obj/vehicle/)
 
+/obj/structure/blocker/forcefield/vehicles/Initialize(mapload)
+	. = ..()
+	if(mapload && SSticker.bug_hunt_platoon)
+		return INITIALIZE_HINT_QDEL
 
 /obj/structure/blocker/forcefield/vehicles/handle_vehicle_bump(obj/vehicle/multitile/multitile_vehicle)
-	if(multitile_vehicle.vehicle_flags & VEHICLE_BYPASS_BLOCKERS)
-		return TRUE
-	return FALSE
+	return !!(multitile_vehicle.vehicle_flags & VEHICLE_BYPASS_BLOCKERS)
 
 /obj/structure/blocker/forcefield/multitile_vehicles
+	parent_type = /obj/structure/blocker/forcefield/vehicles
 	types = list(/obj/vehicle/multitile/)
-
-
-/obj/structure/blocker/forcefield/multitile_vehicles/handle_vehicle_bump(obj/vehicle/multitile/multitile_vehicle)
-	if(multitile_vehicle.vehicle_flags & VEHICLE_BYPASS_BLOCKERS)
-		return TRUE
-	return FALSE
 
 /obj/structure/blocker/forcefield/human
 	types = list(/mob/living/carbon/human)

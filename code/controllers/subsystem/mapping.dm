@@ -48,7 +48,6 @@ SUBSYSTEM_DEF(mapping)
 /datum/controller/subsystem/mapping/proc/HACK_LoadMapConfig()
 	if(!configs)
 		configs = load_map_configs(ALL_MAPTYPES, error_if_missing = FALSE)
-		world.name = "[CONFIG_GET(string/title)] - [SSmapping.configs[SHIP_MAP].map_name]"
 
 /datum/controller/subsystem/mapping/Initialize(timeofday)
 	HACK_LoadMapConfig()
@@ -65,6 +64,11 @@ SUBSYSTEM_DEF(mapping)
 				configs[i] = old_config
 
 	SSticker.load_mode()
+	if(GLOB.master_mode == GAMEMODE_BUG_HUNT)
+		configs[SHIP_MAP] = global.config.maplist?[SHIP_MAP]?[MAP_GOLDEN_ARROW] || load_map_config("maps/golden_arrow.json")
+	else if(configs[SHIP_MAP].map_name == MAP_GOLDEN_ARROW)
+		configs[SHIP_MAP] = global.config.defaultmaps[SHIP_MAP]
+	world.name = "[CONFIG_GET(string/title)] - [configs[SHIP_MAP].map_name]"
 	loadWorld()
 	repopulate_sorted_areas()
 	preloadTemplates()

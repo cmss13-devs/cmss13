@@ -11,7 +11,7 @@
 	config_tag = GAMEMODE_FORWARD_BASE
 	taskbar_icon = 'icons/taskbar/gml_forwardbase.png'
 	votable = TRUE
-	max_players = 70
+	max_players = 100
 	var/hive_pylon_timer
 	var/hive_pylons_charged = FALSE
 	var/base_empty_since
@@ -55,6 +55,8 @@
 
 /datum/game_mode/colonialmarines/forward_base/pre_setup()
 	. = ..()
+	// Forward Base has no transport dropship to share the fabricator budget with
+	GLOB.supply_controller.dropship_points -= initial(GLOB.supply_controller.dropship_points) * 0.2
 	SSradio.include_reserved_in_available = TRUE
 	SSradio.update_cache()
 	for(var/obj/structure/machinery/computer/shuttle/dropship/flight/console in GLOB.machines)

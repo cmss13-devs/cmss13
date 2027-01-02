@@ -64,7 +64,7 @@
 /obj/structure/barricade/wooden
 	name = "wooden barricade"
 	desc = "A wall made out of wooden planks nailed together. Not very sturdy, but can provide some concealment."
-	icon_state = "wooden"
+	icon_state = "wooden_0"
 	health = 100
 	maxhealth = 100
 	layer = OBJ_LAYER
@@ -73,9 +73,8 @@
 	stack_amount = 5
 	destroyed_stack_amount = 3
 	barricade_hitsound = 'sound/effects/woodhit.ogg'
-	can_change_dmg_state = 0
 	barricade_type = "wooden"
-	can_wire = FALSE
+	can_wire = TRUE
 	repair_materials = list("wood" = 1)
 	metallic = FALSE
 

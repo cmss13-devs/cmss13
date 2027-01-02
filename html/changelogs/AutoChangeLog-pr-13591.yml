@@ -1,0 +1,4 @@
+author: "Mary-Marilyn"
+delete-after: True
+changes:
+  - balance: "Reduced starting dropship fabricator points on Forward Base from 10.000 to 8.000."

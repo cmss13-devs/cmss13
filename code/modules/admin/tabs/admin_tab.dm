@@ -664,8 +664,7 @@ SET_PROTECTED_PROC(/client/proc/cmd_mentor_say)
 	if(!istype(befriended_mob))
 		return
 
-	var/mob/camera/imaginary_friend/friend = new(get_turf(befriended_mob), befriended_mob)
-	friend.aghosted_original_mob = user.mind?.original
+	var/mob/camera/imaginary_friend/friend = new(get_turf(befriended_mob), befriended_mob, user)
 	user.mind.transfer_to(friend)
 
 	message_admins("[key_name_admin(friend)] started being imaginary friend of [key_name_admin(befriended_mob)].")

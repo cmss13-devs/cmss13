@@ -53,10 +53,40 @@ GLOBAL_LIST_INIT(grenade_packets, list(
 
 /obj/item/storage/box/packet/high_explosive/upp
 	name = "\improper Type 6 grenade packet"
-	desc = "It contains three type 6 fragmentation grenades."
-	icon_state = "hefa_packet"
+	desc = "It contains three Type 6 fragmentation grenades."
+	icon_state = "nadeboxupp"
 	item_state = "hefa_packet"
 	content_type = /obj/item/explosive/grenade/high_explosive/upp
+
+/obj/item/storage/box/packet/high_explosive/upp/impact
+	name = "\improper VOG-73 HE grenade packet"
+	desc = "It contains three VOG-73 high-explosive launcher rounds."
+	item_state = "hedp_packet"
+	content_type = /obj/item/explosive/grenade/high_explosive/impact/upp
+
+/obj/item/storage/box/packet/high_explosive/upp/ap
+	name = "\improper VPG-77 AP grenade packet"
+	desc = "It contains three VPG-77 armor-piercing launcher rounds."
+	item_state = "hedp_packet"
+	content_type = /obj/item/explosive/grenade/high_explosive/impact/upp/ap
+
+/obj/item/storage/box/packet/high_explosive/upp/canister
+	name = "\improper VShG-80 assault grenade packet"
+	desc = "It contains three VShG-80 canister rounds."
+	item_state = "hornet_packet"
+	content_type = /obj/item/explosive/grenade/high_explosive/airburst/upp
+
+/obj/item/storage/box/packet/high_explosive/upp/incend
+	name = "\improper VTBG-44 thermobaric grenade packet"
+	desc = "It contains three VTBG-44 thermobaric launcher rounds."
+	item_state = "hidp_packet"
+	content_type = /obj/item/explosive/grenade/incendiary/impact/upp
+
+/obj/item/storage/box/packet/high_explosive/upp/smoke
+	name = "\improper RDG-17 smoke grenade packet"
+	desc = "It contains three RDG-17 smoke grenades."
+	item_state = "hsdp_packet"
+	content_type = /obj/item/explosive/grenade/smokebomb/upp
 
 /obj/item/storage/box/packet/baton_slug
 	name = "\improper HIRR baton slug packet"
@@ -109,7 +139,8 @@ GLOBAL_LIST_INIT(grenade_packets, list(
 
 /obj/item/storage/box/packet/phosphorus/upp
 	name = "\improper Type 8 WP grenade packet"
-	desc = "It contains three type 8 white phosphorus grenades."
+	desc = "It contains three Type 8 white phosphorus grenades."
+	icon_state = "nadeboxupp"
 	content_type = /obj/item/explosive/grenade/phosphorus/upp
 
 /obj/item/storage/box/packet/hefa

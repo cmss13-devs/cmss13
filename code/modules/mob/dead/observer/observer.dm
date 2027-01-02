@@ -144,6 +144,7 @@
 
 /mob/dead/observer/proc/ghostize_appearance(mob/body)
 	appearance = body.appearance
+	render_target = null
 	underlays.Cut()
 	base_transform = matrix(body.base_transform)
 	body.alter_ghost(src)

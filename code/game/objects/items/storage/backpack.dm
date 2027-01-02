@@ -1030,6 +1030,9 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 	uniform_restricted = list(/obj/item/clothing/suit/storage/marine/M3S) //Need to wear Scout armor and helmet to equip this.
 	var/camo_active = FALSE
 	var/camo_alpha = 10
+	var/atom/movable/overlay/cloak_projection
+	var/previous_render_target
+	var/previous_alpha
 	var/cloak_cooldown = 0
 	var/cloaked_shooting = FALSE
 	var/fluff_item = "cloak"
@@ -1048,10 +1051,15 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 			icon_state = "scout_cloak"
 
 /obj/item/storage/backpack/marine/satchel/scout_cloak/dropped(mob/user)
-	if(ishuman(user) && !issynth(user))
-		deactivate_camouflage(user, FALSE)
+	if(camo_active && (cloak_projection || !issynth(user)))
+		deactivate_camouflage(user, anim = FALSE)
 
 	. = ..()
+
+/obj/item/storage/backpack/marine/satchel/scout_cloak/Moved(atom/oldloc, direction, forced)
+	. = ..()
+	if(cloak_projection && loc != oldloc)
+		deactivate_camouflage(oldloc, anim = FALSE)
 
 /obj/item/storage/backpack/marine/satchel/scout_cloak/attack_self(mob/user)
 	..()
@@ -1077,7 +1085,7 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 		return
 
 	if(camo_active)
-		deactivate_camouflage(H)
+		deactivate_camouflage(H, manual = TRUE)
 		return
 
 	if(cloak_cooldown > world.time)
@@ -1085,7 +1093,7 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 		return
 
 	RegisterSignal(H, COMSIG_GRENADE_PRE_PRIME, PROC_REF(cloak_grenade_callback))
-	RegisterSignal(H, list(COMSIG_HUMAN_EXTINGUISH,  COMSIG_MOB_HAULED, COMSIG_MOB_UNHAULED), PROC_REF(wrapper_fizzle_camouflage))
+	RegisterSignal(H, list(COMSIG_HUMAN_EXTINGUISH, COMSIG_MOB_HAULED, COMSIG_MOB_UNHAULED), PROC_REF(wrapper_fizzle_camouflage))
 	RegisterSignal(H, COMSIG_MOB_EFFECT_CLOAK_CANCEL, PROC_REF(deactivate_camouflage))
 
 	camo_active = TRUE
@@ -1094,10 +1102,32 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 	playsound(H.loc, camo_on_sound, 15, TRUE)
 	H.unset_interaction()
 
-	H.alpha = camo_alpha
+	if(istypestrict(src, /obj/item/storage/backpack/marine/satchel/scout_cloak))
+		// SEE_MOBS lets you click through walls too, apparently. Hence the overlay.
+		previous_alpha = H.alpha
+		previous_render_target = H.render_target
+		H.render_target = "*scout_cloak_[REF(H)]"
+		cloak_projection = new()
+		cloak_projection.master = H
+		cloak_projection.appearance_flags = PASS_MOUSE|TILE_BOUND
+		cloak_projection.mouse_opacity = H.mouse_opacity
+		H.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+		cloak_projection.animate_movement = H.animate_movement
+		cloak_projection.render_source = H.render_target
+		RegisterSignal(cloak_projection, COMSIG_PARENT_QDELETING, PROC_REF(on_projection_deleted))
+		RegisterSignal(H, list(
+			COMSIG_MOVABLE_MOVED,
+			COMSIG_LIVING_LAYER_UPDATED,
+			COMSIG_LIVING_SET_LYING_ANGLE,
+			COMSIG_LIVING_SET_BUCKLED,
+		), PROC_REF(update_projection))
+		RegisterSignal(H, list(COMSIG_HUMAN_XENO_COLLISION, COMSIG_LIVING_PRE_COLLIDE), PROC_REF(on_collision))
+		update_projection(H)
+
+	H.alpha = cloak_projection ? min(previous_alpha, camo_alpha) : camo_alpha
 	H.FF_hit_evade = 1000
 	if(!cloaked_shooting)
-		ADD_TRAIT(H, TRAIT_HUMAN_DISABLE_GUNS, REF(src))
+		ADD_TRAIT(H, TRAIT_HUMAN_DISABLE_GUNS, REF(cloak_projection || src))
 
 	var/datum/mob_hud/security/advanced/SA = GLOB.huds[MOB_HUD_SECURITY_ADVANCED]
 	SA.remove_from_hud(H)
@@ -1108,6 +1138,26 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 	cloak_cooldown = world.time + 0.8 SECONDS
 	return TRUE
 
+/obj/item/storage/backpack/marine/satchel/scout_cloak/proc/update_projection(mob/living/carbon/human/wearer)
+	SIGNAL_HANDLER
+	cloak_projection.layer = wearer.layer
+	cloak_projection.plane = wearer.plane
+	cloak_projection.glide_size = wearer.glide_size
+	cloak_projection.pixel_x = wearer.pixel_x
+	cloak_projection.pixel_y = wearer.pixel_y
+	var/turf/destination = isturf(wearer.loc) ? wearer.loc : null
+	if(cloak_projection.loc != destination)
+		cloak_projection.abstract_move(destination)
+
+/obj/item/storage/backpack/marine/satchel/scout_cloak/proc/on_projection_deleted(atom/movable/overlay/projection)
+	SIGNAL_HANDLER
+	deactivate_camouflage(projection.master, anim = FALSE)
+
+/obj/item/storage/backpack/marine/satchel/scout_cloak/proc/on_collision(mob/living/carbon/human/wearer, mob/living/carbon/xenomorph/xeno)
+	SIGNAL_HANDLER
+	if(istype(xeno) && !wearer.ally_of_hivenumber(xeno.hivenumber))
+		deactivate_camouflage(wearer)
+
 /obj/item/storage/backpack/marine/satchel/scout_cloak/proc/wrapper_fizzle_camouflage()
 	SIGNAL_HANDLER
 	var/mob/wearer = src.loc
@@ -1115,34 +1165,60 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 	var/datum/effect_system/spark_spread/sparks = new /datum/effect_system/spark_spread
 	sparks.set_up(5, 4, src)
 	sparks.start()
-	deactivate_camouflage(wearer, TRUE, TRUE)
+	deactivate_camouflage(wearer)
 
-/obj/item/storage/backpack/marine/satchel/scout_cloak/proc/deactivate_camouflage(mob/living/carbon/human/H, anim = TRUE, forced)
+/obj/item/storage/backpack/marine/satchel/scout_cloak/proc/deactivate_camouflage(mob/living/carbon/human/H, anim = TRUE, manual = FALSE)
 	SIGNAL_HANDLER
-	if(!istype(H))
+	if(!camo_active || !istype(H))
 		return FALSE
 
-	if(cloak_cooldown > world.time)
+	if(cloak_cooldown > world.time && (manual || !cloak_projection))
 		to_chat(H, SPAN_WARNING("Your [fluff_item] is malfunctioning and can't be disabled right now!"))
 		return
 
+	camo_active = FALSE
 	UnregisterSignal(H, list(
-	COMSIG_GRENADE_PRE_PRIME,
-	COMSIG_HUMAN_EXTINGUISH,
-	COMSIG_MOB_EFFECT_CLOAK_CANCEL,
-	COMSIG_MOB_HAULED,
-	COMSIG_MOB_UNHAULED,
+		COMSIG_GRENADE_PRE_PRIME,
+		COMSIG_HUMAN_EXTINGUISH,
+		COMSIG_MOB_EFFECT_CLOAK_CANCEL,
+		COMSIG_MOB_HAULED,
+		COMSIG_MOB_UNHAULED,
+		COMSIG_MOVABLE_MOVED,
+		COMSIG_LIVING_LAYER_UPDATED,
+		COMSIG_LIVING_SET_LYING_ANGLE,
+		COMSIG_LIVING_SET_BUCKLED,
+		COMSIG_HUMAN_XENO_COLLISION,
+		COMSIG_LIVING_PRE_COLLIDE,
 	))
 
-	if(forced)
-		cloak_cooldown = world.time + 10 SECONDS
+	var/datum/callback/enable_shooting
+	if(cloak_projection)
+		UnregisterSignal(cloak_projection, COMSIG_PARENT_QDELETING)
+		cloak_projection.master = null
+		H.render_target = previous_render_target
+		H.mouse_opacity = cloak_projection.mouse_opacity
+		if(H.alpha == camo_alpha)
+			H.alpha = previous_alpha
+		previous_render_target = null
+		// Losing your cloak shouldn't mean you can't shoot for the rest of the round.
+		enable_shooting = TRAIT_CALLBACK_REMOVE(H, TRAIT_HUMAN_DISABLE_GUNS, REF(cloak_projection))
+		if(!QDELETED(cloak_projection))
+			qdel(cloak_projection)
+		cloak_projection = null
+		if(!manual)
+			for(var/datum/action/item_action/specialist/toggle_cloak/toggle in actions)
+				toggle.update_button_icon()
+	else
+		H.alpha = initial(H.alpha)
+		enable_shooting = CALLBACK(src, PROC_REF(allow_shooting), H)
 
-	camo_active = FALSE
+	if(QDELETED(H))
+		return
+
 	REMOVE_TRAIT(H, TRAIT_CLOAKED, TRAIT_SOURCE_EQUIPMENT(WEAR_BACK))
 	H.visible_message(SPAN_DANGER("[H] shimmers into existence!"), SPAN_WARNING("Your [fluff_item]'s camouflage has deactivated!"), max_distance = 4)
 	playsound(H.loc, camo_off_sound, 15, TRUE)
 
-	H.alpha = initial(H.alpha)
 	H.FF_hit_evade = initial(H.FF_hit_evade)
 
 	var/datum/mob_hud/security/advanced/SA = GLOB.huds[MOB_HUD_SECURITY_ADVANCED]
@@ -1154,7 +1230,7 @@ GLOBAL_LIST_EMPTY_TYPED(radio_packs, /obj/item/storage/backpack/marine/satchel/r
 		anim(H.loc, H,'icons/mob/mob.dmi', null, "uncloak", null, H.dir)
 
 	cloak_cooldown = world.time + 0.8 SECONDS
-	addtimer(CALLBACK(src, PROC_REF(allow_shooting), H), 1.5 SECONDS)
+	addtimer(enable_shooting, 1.5 SECONDS)
 
 // This proc is to cancel priming grenades in /obj/item/explosive/grenade/attack_self()
 /obj/item/storage/backpack/marine/satchel/scout_cloak/proc/cloak_grenade_callback(mob/user)

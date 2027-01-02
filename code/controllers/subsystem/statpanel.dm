@@ -139,6 +139,11 @@ SUBSYSTEM_DEF(statpanels)
 				atoms_to_display += item
 		if(turf_content.mouse_opacity == MOUSE_OPACITY_TRANSPARENT)
 			continue
+		if(turf_content.appearance_flags & PASS_MOUSE && istype(turf_content, /atom/movable/overlay))
+			var/atom/movable/overlay/overlay = turf_content
+			if(!overlay.master)
+				continue
+			turf_content = overlay.master
 		if(turf_content.invisibility > target_mob.see_invisible)
 			continue
 		if(turf_content in overrides)

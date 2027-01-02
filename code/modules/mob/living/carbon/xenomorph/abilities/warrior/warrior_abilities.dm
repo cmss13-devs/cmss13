@@ -14,6 +14,8 @@
 	var/stun_duration = 0.5
 	var/knockdown_duration = 0.5
 	var/slow_duration = 2
+	var/fling_damage = 0
+	var/range = 1
 
 XENO_ABILITY_STATS(activable_fling, datum/action/xeno_action/activable/fling)
 	return list(
@@ -138,4 +140,109 @@ XENO_ABILITY_STATS(onclick_tail_swing, datum/action/xeno_action/onclick/tail_swi
 XENO_ABILITY_STATS(onclick_reflective_shield, datum/action/xeno_action/onclick/reflective_shield)
 	return list(
 		XENO_STAT_DURATION(duration, "Maximum duration"),
+	)
+
+/datum/action/xeno_action/activable/bludgeon
+	ability_stats_type = /datum/xeno_ability_stats/bludgeon
+	ability_description = "Bludgeon an enemy to damage and slow them."
+	name = "Bludgeon"
+	icon_file = 'icons/mob/hud/actions_bruiser.dmi'
+	action_icon_state = "bludgeon"
+	macro_path = /datum/action/xeno_action/verb/verb_bludgeon
+	action_type = XENO_ACTION_CLICK
+	ability_primacy = XENO_PRIMARY_ACTION_1
+	xeno_cooldown = 8 SECONDS
+
+	var/base_damage = 15
+	var/damage_variance = 5
+	var/stamina_damage = 50
+	var/slowing_amount = 2 SECONDS
+
+XENO_ABILITY_STATS(bludgeon, datum/action/xeno_action/activable/bludgeon)
+	return list(
+		XENO_STAT_BRUTE(base_damage, "Base brute damage"),
+		XENO_STAT_BRUTE(damage_variance, "Damage variance"),
+		XENO_STAT_BURN(stamina_damage, "Stamina damage"), // close enough
+		XENO_STAT_CONTROL_DURATION(slowing_amount, "Slowdown"),
+	)
+
+/datum/action/xeno_action/activable/fling/bash
+	ability_stats_type = /datum/xeno_ability_stats/bash
+	ability_description = "Bash away an enemy while dealing significant damage."
+	name = "Bash"
+	icon_file = 'icons/mob/hud/actions_bruiser.dmi'
+	action_icon_state = "bash"
+	macro_path = /datum/action/xeno_action/verb/verb_bash
+	action_type = XENO_ACTION_CLICK
+	ability_primacy = XENO_PRIMARY_ACTION_3
+	xeno_cooldown = 8 SECONDS
+
+	fling_distance = 4
+	stun_duration = 1
+	knockdown_duration = 1
+	slow_duration = 2
+	fling_damage = 30
+	range = 2 // WHAT?
+
+XENO_ABILITY_STATS(bash, datum/action/xeno_action/activable/fling/bash)
+	return list(
+		XENO_STAT_BRUTE(fling_damage, "Base brute damage"),
+		XENO_STAT_NUMBER(range, "Activation range"),
+		XENO_STAT_VALUE("Knockback", XENO_ABILITY_VALUE(ability, fling_distance), "crowd_control", " tiles."),
+		XENO_STAT_CONTROL_LEGACY(stun_duration, "Stun"),
+		XENO_STAT_CONTROL_LEGACY(knockdown_duration, "Knockdown"),
+	)
+
+/datum/action/xeno_action/activable/pounce/blitz
+	ability_stats_type = /datum/xeno_ability_stats/blitz
+	ability_description = "Repeatedly chain-dash into enemies up to three times as long as you hit a new target each time. Refresh other cooldowns upon reaching the limit."
+	name = "Blitz"
+	icon_file = 'icons/mob/hud/actions_bruiser.dmi'
+	action_icon_state = "blitz1"
+	macro_path = /datum/action/xeno_action/verb/verb_blitz
+	action_type = XENO_ACTION_CLICK
+	ability_primacy = XENO_PRIMARY_ACTION_2
+	xeno_cooldown = 15 SECONDS
+	plasma_cost = 0
+
+	distance = 4 // post-vision: reduce dist by 1 per chain
+	knockdown = FALSE
+	slash = FALSE
+	freeze_self = FALSE
+	can_be_shield_blocked = FALSE
+	apply_cooldown = FALSE
+
+	var/list/datum/weakref/unique_hits = list()
+	var/resets = 0
+	var/max_resets = 2
+	var/reset_timer
+
+XENO_ABILITY_STATS(blitz, datum/action/xeno_action/activable/pounce/blitz)
+	return list(
+		XENO_STAT_TILES(distance, "Blitz range"),
+		xeno_stat_row("Base slash damage", melee_damage(ability, /datum/caste_datum/warrior, use_caste_upper = TRUE)),
+		XENO_STAT_NUMBER(max_resets, "Maximum bonus dashes on hit"),
+	)
+
+/datum/action/xeno_action/activable/brutalize
+	ability_stats_type = /datum/xeno_ability_stats/brutalize
+	ability_description = "Focus your hatred into one target, raising it into the air and slamming it into the ground, dealing massive damage."
+	name = "Brutalize"
+	icon_file = 'icons/mob/hud/actions_bruiser.dmi'
+	action_icon_state = "brutalize"
+	macro_path = /datum/action/xeno_action/verb/verb_brutalize
+	action_type = XENO_ACTION_CLICK
+	ability_primacy = XENO_PRIMARY_ACTION_4
+	xeno_cooldown = 5 SECONDS
+	plasma_cost = 0
+
+	var/brutalize_timer = 5 SECONDS
+	var/brutalize_damage = 45
+	var/brutalize_ap = 20
+
+XENO_ABILITY_STATS(brutalize, datum/action/xeno_action/activable/brutalize)
+	return list(
+		XENO_STAT_DURATION(brutalize_timer, "Windup"),
+		XENO_STAT_BRUTE(brutalize_damage, "Slam damage"),
+		XENO_STAT_NUMBER(brutalize_ap, "Piercing amount"),
 	)

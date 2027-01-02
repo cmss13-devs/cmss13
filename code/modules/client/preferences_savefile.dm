@@ -1,5 +1,5 @@
 #define SAVEFILE_VERSION_MIN 8
-#define SAVEFILE_VERSION_MAX 38
+#define SAVEFILE_VERSION_MAX 39
 
 //handles converting savefiles to new formats
 //MAKE SURE YOU KEEP THIS UP TO DATE!
@@ -251,6 +251,10 @@
 	if(savefile_version == 37) // Players currently on version 37 that previously converted to json on a version < 37 could have lost data
 		updated_from = savefile_version
 
+	if(savefile_version < 39)
+		if(isnull(savefile.tree["toggle_prefs_two"]))
+			savefile.tree["toggle_prefs_two"] = TOGGLE_MOVING_MOUTHS
+
 	if(updated_from)
 		if(!owner.performed_post_login)
 			RegisterSignal(owner, COMSIG_CLIENT_LOGGED_IN, PROC_REF(handle_logged_in))
@@ -363,6 +367,7 @@
 	toggles_sound = savefile.tree["toggles_sound"]
 	volume_preferences = savefile.tree["volume_preferences"]
 	toggle_prefs = savefile.tree["toggle_prefs"]
+	toggle_prefs_two = savefile.tree["toggle_prefs_two"]
 	xeno_ability_click_mode = savefile.tree["xeno_ability_click_mode"]
 	dual_wield_pref = savefile.tree["dual_wield_pref"]
 	toggles_flashing = savefile.tree["toggles_flashing"]
@@ -428,6 +433,10 @@
 	predator_h_style = savefile.tree["pred_h_style"]
 	predator_skin_color = savefile.tree["pred_skin_color"]
 	predator_flavor_text = savefile.tree["pred_flavor_text"]
+	predator_mandible_ur = savefile.tree["pred_mandible_ur"]
+	predator_mandible_ul = savefile.tree["pred_mandible_ul"]
+	predator_mandible_lr = savefile.tree["pred_mandible_lr"]
+	predator_mandible_ll = savefile.tree["pred_mandible_ll"]
 
 	commander_status = savefile.tree["commander_status"]
 	commander_sidearm = savefile.tree["co_sidearm"]
@@ -553,6 +562,7 @@
 	toggles_langchat = sanitize_integer(toggles_langchat, 0, SHORT_REAL_LIMIT, initial(toggles_langchat))
 	toggles_sound = sanitize_integer(toggles_sound, 0, SHORT_REAL_LIMIT, initial(toggles_sound))
 	toggle_prefs = sanitize_integer(toggle_prefs, 0, SHORT_REAL_LIMIT, initial(toggle_prefs))
+	toggle_prefs_two = sanitize_integer(toggle_prefs_two, 0, SHORT_REAL_LIMIT, initial(toggle_prefs_two))
 	xeno_ability_click_mode = sanitize_integer(xeno_ability_click_mode, 1, XENO_ABILITY_CLICK_MAX, initial(xeno_ability_click_mode))
 	dual_wield_pref = sanitize_integer(dual_wield_pref, 0, 2, initial(dual_wield_pref))
 	toggles_flashing= sanitize_integer(toggles_flashing, 0, SHORT_REAL_LIMIT, initial(toggles_flashing))
@@ -611,6 +621,10 @@
 	predator_h_style = sanitize_inlist(predator_h_style, GLOB.yautja_hair_styles_list, initial(predator_h_style))
 	predator_skin_color = sanitize_inlist(predator_skin_color, PRED_SKIN_COLOR, initial(predator_skin_color))
 	predator_flavor_text = predator_flavor_text ? sanitize_text(predator_flavor_text, initial(predator_flavor_text)) : initial(predator_flavor_text)
+	predator_mandible_ur = sanitize_integer(predator_mandible_ur, FALSE, TRUE, TRUE)
+	predator_mandible_ul = sanitize_integer(predator_mandible_ul, FALSE, TRUE, TRUE)
+	predator_mandible_lr = sanitize_integer(predator_mandible_lr, FALSE, TRUE, TRUE)
+	predator_mandible_ll = sanitize_integer(predator_mandible_ll, FALSE, TRUE, TRUE)
 	commander_status = sanitize_inlist(commander_status, GLOB.whitelist_hierarchy, initial(commander_status))
 	commander_sidearm   = sanitize_inlist(commander_sidearm, (CO_GUNS + COUNCIL_CO_GUNS), initial(commander_sidearm))
 	co_career_path = sanitize_inlist(co_career_path, list("Infantry", "Engineering", "Medical", "Intel", "Logistics", "Aviation", "Tanker"), initial(co_career_path))
@@ -687,6 +701,7 @@
 	savefile.tree["toggles_sound"] = toggles_sound
 	savefile.tree["volume_preferences"] = volume_preferences
 	savefile.tree["toggle_prefs"] = toggle_prefs
+	savefile.tree["toggle_prefs_two"] = toggle_prefs_two
 	savefile.tree["xeno_ability_click_mode"] = xeno_ability_click_mode
 	savefile.tree["dual_wield_pref"] = dual_wield_pref
 	savefile.tree["toggles_flashing"] = toggles_flashing
@@ -743,6 +758,10 @@
 	savefile.tree["pred_h_style"] = predator_h_style
 	savefile.tree["pred_skin_color"] = predator_skin_color
 	savefile.tree["pred_flavor_text"] = predator_flavor_text
+	savefile.tree["pred_mandible_ur"] = predator_mandible_ur
+	savefile.tree["pred_mandible_ul"] = predator_mandible_ul
+	savefile.tree["pred_mandible_lr"] = predator_mandible_lr
+	savefile.tree["pred_mandible_ll"] = predator_mandible_ll
 
 	savefile.tree["commander_status"] = commander_status
 	savefile.tree["co_sidearm"] = commander_sidearm
@@ -795,6 +814,7 @@
 	if(write)
 		savefile.save()
 
+
 	return TRUE
 
 /// Attempts to load a character slot, will update default_slot if needed, and sanitizes character values
@@ -823,6 +843,7 @@
 		body_presentation = save_data["body_presentation"]
 		language = save_data["language"]
 		spawnpoint = save_data["spawnpoint"]
+		m_style = save_data["mouth_style_name"]
 
 		//colors to be consolidated into hex strings (requires some work with dna code)
 		r_hair = save_data["hair_red"]
@@ -906,6 +927,7 @@
 	skin_color = sanitize_skin_color(skin_color)
 	body_type = sanitize_body_type(body_type)
 	body_size = sanitize_body_size(body_size)
+	m_style = sanitize_inlist(m_style, GLOB.mouth_styles_list, initial(m_style))
 	r_hair = sanitize_integer(r_hair, 0, 255, initial(r_hair))
 	g_hair = sanitize_integer(g_hair, 0, 255, initial(g_hair))
 	b_hair = sanitize_integer(b_hair, 0, 255, initial(b_hair))
@@ -1013,6 +1035,7 @@
 	save_data["backbag"] = backbag
 	//save_data["blood_type"] = blood_type
 	save_data["spawnpoint"] = spawnpoint
+	save_data["mouth_style_name"] = m_style
 
 	//Jobs
 	save_data["alternate_option"] = alternate_option

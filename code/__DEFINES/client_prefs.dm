@@ -74,6 +74,13 @@
 // NOTE: Don't add flags past 1<<23, it'll break things due to BYOND limitations.
 //=================================================
 
+//toggle_prefs_two bits from /datum/preferences
+//=================================================
+#define TOGGLE_MOVING_MOUTHS (1<<0)
+// NOTE: Don't add flags past 1<<23, it'll break things due to BYOND limitations.
+//=================================================
+
+
 #define JOB_SLOT_RANDOMISED_SLOT -1
 #define JOB_SLOT_CURRENT_SLOT 0
 #define JOB_SLOT_RANDOMISED_TEXT "Randomise name and appearance"

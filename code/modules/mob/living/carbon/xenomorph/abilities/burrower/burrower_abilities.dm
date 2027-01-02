@@ -380,6 +380,7 @@ XENO_ABILITY_STATS(burrow, datum/action/xeno_action/activable/burrow)
 	ability_stats_type = /datum/xeno_ability_stats/rupture
 	ability_description = "Quickly emerge from burrowing in a burst of powerful spikes that impale and root nearby enemies."
 	name = "Rupture"
+	icon = 'icons/mob/hud/actions_burrower.dmi'
 	action_icon_state = "rupture"
 	macro_path = /datum/action/xeno_action/verb/verb_rupture
 	action_type = XENO_ACTION_CLICK

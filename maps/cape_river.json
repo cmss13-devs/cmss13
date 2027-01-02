@@ -30,6 +30,16 @@
         },
         {
             "Ground": true,
+            "Up": 1,
+            "Down": -1
+        },
+        {
+            "Ground": true,
+            "Up": 1,
+            "Down": -1
+        },
+        {
+            "Ground": true,
             "Down": -1
         }
     ],
@@ -42,6 +52,7 @@
     "camouflage": "desert",
     "gamemodes": [
         "Distress Signal",
+        "Distress Signal: Forward Base",
         "Hunter Games",
         "Hive Wars",
         "Faction Clash",

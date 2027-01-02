@@ -48,6 +48,7 @@
 #define MAP_WHITE_ANTRE_RESEARCH_FACILITY "White Antre Research Facility"
 #define MAP_FORT_MCNEIL "Fort McNeil"
 #define MAP_CAPE_RIVER "Cape River Mining Colony"
+#define MAP_CAPE_RIVER_FORWARD_BASE "Cape River Mining Colony - Forward Base"
 #define MAP_LV1021_FALCONS_FURY "LV-1021: Operation Falcon's Fury"
 #define MAP_LV1021_FALCONS_FURY_FORWARD_BASE "LV-1021: Operation Falcon's Fury - Forward Base"
 #define MAP_CONAM_81_ABYSSAL "Abyssal Station 81"

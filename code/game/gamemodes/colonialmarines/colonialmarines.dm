@@ -67,7 +67,9 @@
 		qdel(src)
 		return
 
-	new /obj/structure/blocker/fog(loc, time_to_dispel)
+	var/obj/structure/blocker/fog/fog = new(loc, time_to_dispel)
+	if(SSmapping.configs[GROUND_MAP].environment_traits[ZTRAIT_FOG_EXTENDS_UP])
+		fog.extend_upwards()
 	qdel(src)
 
 

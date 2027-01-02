@@ -252,6 +252,11 @@
 	icon_state = "wire_rail"
 	climb_delay = CLIMB_DELAY_SHORT
 
+/obj/structure/barricade/handrail/wire/is_wall_cling_ledge()
+	if(reinforced)
+		return FALSE
+	return !!(locate(/obj/structure/platform) in get_step(src, dir))
+
 /obj/structure/barricade/handrail/sandstone
 	name = "sandstone handrail"
 	icon_state = "hr_stone"

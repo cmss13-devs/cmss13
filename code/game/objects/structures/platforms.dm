@@ -58,6 +58,12 @@
 		do_climb(AM)
 	..()
 
+/obj/structure/platform/is_wall_cling_ledge()
+	return TRUE
+
+/obj/structure/platform/blocks_wall_climb(mob/living/climber)
+	return FALSE
+
 /obj/structure/platform/BlockedPassDirs(atom/movable/mover, target_dir)
 	var/obj/structure/structure = locate(/obj/structure) in get_turf(mover)
 	if(structure && structure.climbable && !(structure.flags_atom & ON_BORDER) && climbable && isliving(mover)) //Climbable objects allow you to universally climb over others

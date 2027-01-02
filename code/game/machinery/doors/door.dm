@@ -231,7 +231,7 @@
 	addtimer(CALLBACK(src, PROC_REF(finish_open)), openspeed, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 	return TRUE
 
-/obj/structure/machinery/door/proc/finish_open()
+/obj/structure/machinery/door/proc/finish_open(autoclose_delay = normalspeed ? 15 SECONDS + openspeed : 5 DECISECONDS)
 	if(operating != DOOR_OPERATING_OPENING)
 		return
 	if(QDELETED(src))
@@ -243,7 +243,7 @@
 
 	operating = DOOR_OPERATING_IDLE
 	if(autoclose)
-		addtimer(CALLBACK(src, PROC_REF(autoclose)), normalspeed ? 15 SECONDS + openspeed : 5 DECISECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
+		addtimer(CALLBACK(src, PROC_REF(autoclose)), autoclose_delay, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 
 	SEND_SIGNAL(src, COMSIG_DOOR_OPEN)
 

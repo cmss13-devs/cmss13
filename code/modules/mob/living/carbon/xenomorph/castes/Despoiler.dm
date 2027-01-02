@@ -427,7 +427,7 @@
 		return
 
 	xeno.visible_message(SPAN_XENODANGER("[xeno] ravages [target] as it charges at them!"), SPAN_XENODANGER("We ruthlessly ravage [target] as we charge at them!"))
-	target.apply_effect(stage * weaken_duration / 2, WEAKEN)
+	target.apply_effect(impact_duration(stage * weaken_duration * 0.5), WEAKEN)
 	target.attack_alien(xeno)
 	xeno.flick_attack_overlay(target, "embrace_slash")
 

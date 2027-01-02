@@ -44,23 +44,22 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 
 	return INITIALIZE_HINT_LATELOAD
 
-/turf/open_space/Enter(atom/movable/mover, atom/old_loc)
-	. = ..()
+/turf/open_space/check_movement_entry(atom/movable/mover, atom/old_loc, entry_flags, list/blockers)
+	if(!..())
+		return FALSE
+	if(!isliving(mover) || mover.can_traverse_open_space(src))
+		return TRUE
 
-	if(!isliving(mover))
-		return
-
-	if(. && mover.move_intentionally)
+	if(mover.move_intentionally)
 		var/mob/living/climber = mover
-		if(climber.a_intent == INTENT_HARM)
-			. = TRUE
-		else
-			. = FALSE
+		if(climber.a_intent != INTENT_HARM)
 			climb_down(climber)
+			return FALSE
 
-	if(. && !HAS_TRAIT(mover, TRAIT_LAUNCHED) && check_blocked())
+	if(!HAS_TRAIT(mover, TRAIT_LAUNCHED) && check_blocked())
 		to_chat(mover, SPAN_WARNING("It would be too dangerous to go that way."))
-		. = FALSE
+		return FALSE
+	return TRUE
 
 
 /turf/open_space/Entered(atom/movable/entered_movable, atom/old_loc)
@@ -145,8 +144,80 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 		thing.forceMove(below)
 	below.on_climb_down(user)
 
-/turf/open_space/proc/check_fall(atom/movable/movable, kill_if_blocked=TRUE)
-	if(movable.flags_atom & NO_ZFALL)
+/// A slide must end on solid ground with room for the falling mob.
+/turf/proc/can_land_from_wall()
+	return FALSE
+
+/turf/open/can_land_from_wall()
+	return !is_blocked_turf(src)
+
+/turf/open/space/can_land_from_wall()
+	return FALSE
+
+/turf/open/slippery/can_land_from_wall()
+	return FALSE
+
+/// Follow a shaft to its floor or the next wall without committing the fall to this route.
+/turf/open_space/proc/queue_wall_slide(list/height_by_space, height)
+	var/turf/open_space/current = src
+	var/turf/below = current.get_turf_below()
+	while(istype(below, /turf/open_space))
+		if(height_by_space[below] || is_blocked_turf(below))
+			return
+		current = below
+		below = current.get_turf_below()
+		height++
+
+	if(isclosedturf(below) || below?.can_land_from_wall())
+		height_by_space[current] = height
+
+/// Search exposed wall tops in order of horizontal distance, retaining alternate routes past dead ends.
+/turf/open_space/proc/slide_off_wall(mob/living/faller, height)
+	var/list/height_by_space = list()
+	height_by_space[src] = height
+	var/turf/ledge
+	var/ledge_height
+	var/index = 1
+	while(index <= length(height_by_space))
+		var/turf/open_space/current = height_by_space[index++]
+		var/turf/support = current.get_turf_below()
+		if(!isclosedturf(support))
+			support.finish_fall(faller, height_by_space[current])
+			return
+		for(var/direction in GLOB.cardinals)
+			var/turf/neighbor = get_step(current, direction)
+			if(!neighbor || height_by_space[neighbor] || LinkBlocked(faller, current, neighbor))
+				continue
+			if(!istype(neighbor, /turf/open_space))
+				if(!ledge && neighbor.can_land_from_wall())
+					ledge = neighbor
+					ledge_height = height_by_space[current] - 1
+				continue
+			var/turf/open_space/edge = neighbor
+			var/turf/below = edge.get_turf_below()
+			if(!below || below != get_step(support, direction))
+				continue
+			edge.queue_wall_slide(height_by_space, height_by_space[current])
+
+	// If the entire wall is enclosed, step onto a reachable ledge on top instead.
+	if(ledge)
+		ledge.finish_fall(faller, ledge_height)
+		return
+
+	// A sealed wall still supports the mob. Descend to its top before waiting for an exit.
+	if(height > 1)
+		finish_fall(faller, height - 1)
+		return
+	addtimer(CALLBACK(faller, TYPE_PROC_REF(/mob/living, retry_wall_slide), src), 1 SECONDS, TIMER_UNIQUE)
+
+/// A temporary obstruction can clear without the mob entering another tile.
+/mob/living/proc/retry_wall_slide(turf/open_space/origin)
+	if(loc == origin && istype(origin) && stat != DEAD)
+		origin.check_fall(src)
+
+/turf/open_space/proc/check_fall(atom/movable/movable)
+	SHOULD_CALL_PARENT(TRUE)
+	if((movable.flags_atom & NO_ZFALL) || movable.can_traverse_open_space(src))
 		return
 
 	if(SSticker.current_state < GAME_STATE_PLAYING)
@@ -156,27 +227,39 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 		return // Ignore multiloc things unless their primary loc is here
 
 	var/height = 1
+	var/turf/open_space/last_space = src
 	var/turf/below = get_turf_below()
 	while(istype(below, /turf/open_space))
-		below = SSmapping.get_turf_below(below)
+		last_space = below
+		below = last_space.get_turf_below()
 		height++
 
 	if(!below)
 		return
+	if(isliving(movable) && isclosedturf(below))
+		last_space.slide_off_wall(movable, height)
+		return
+	below.finish_fall(movable, height)
 
-	movable.forceMove(below)
-	movable.onZImpact(below, height)
+/// Apply the impact once, after the full descent has been resolved.
+/turf/proc/finish_fall(atom/movable/movable, height)
+	if(!height)
+		movable.forceMove(src)
+		return
+	SEND_SIGNAL(movable, COMSIG_MOVABLE_Z_FALL, src, height)
+	movable.forceMove(src)
+	movable.onZImpact(src, height)
 
-	if(kill_if_blocked && isliving(movable) && check_blocked())
-		var/mob/living/living_mob = movable
-		living_mob.death(create_cause_data("falling from a high place"))
+/// Whether they can cross open space turf without falling
+/atom/movable/proc/can_traverse_open_space(turf/open_space/space)
+	return FALSE
 
-/turf/open_space/dropship_ramp/Enter(atom/movable/mover, atom/old_loc)
+/turf/open_space/dropship_ramp/check_movement_entry(atom/movable/mover, atom/old_loc, entry_flags, list/blockers)
 	if(istype(mover, /obj/vehicle))
 		return FALSE
 	return ..()
 
-/turf/open_space/dropship_ramp/check_fall(atom/movable/movable, kill_if_blocked = TRUE)
+/turf/open_space/dropship_ramp/check_fall(atom/movable/movable)
 	var/mob/passenger = movable
 	if(movable.anchored || (istype(passenger) && passenger.buckled))
 		return

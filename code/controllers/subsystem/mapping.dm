@@ -234,6 +234,7 @@ SUBSYSTEM_DEF(mapping)
 	var/datum/map_config/ground_map = configs[GROUND_MAP]
 	if(GLOB.master_mode == GAMEMODE_FORWARD_BASE)
 		ground_map.environment_traits[ZTRAIT_FOG] = TRUE
+		ground_map.environment_traits[ZTRAIT_FOG_EXTENDS_UP] = TRUE
 	INIT_ANNOUNCE("Loading [ground_map.map_name]...")
 	var/ground_base_path = "maps/"
 	if(ground_map.override_map)

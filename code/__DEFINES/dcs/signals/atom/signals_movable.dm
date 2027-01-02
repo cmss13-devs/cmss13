@@ -1,5 +1,7 @@
 //from base of atom/movable/onTransitZ(): (old_z, new_z)
 #define COMSIG_MOVABLE_Z_CHANGED "movable_ztransit"
+/// From /turf/open_space/check_fall just before moving to the landing turf (turf/landing, height).
+#define COMSIG_MOVABLE_Z_FALL "movable_z_fall"
 
 //from base of /area/Entered(): (/atom, old_area, new_area)
 #define COMSIG_MOVABLE_ENTERED_AREA "movable_entered_area"
@@ -7,6 +9,8 @@
 /// From /atom/movable/proc/launch_towards
 #define COMSIG_MOVABLE_PRE_THROW "movable_pre_throw"
 	#define COMPONENT_CANCEL_THROW (1<<0)
+/// From /atom/movable/proc/throw_atom after the landing turf has resolved any fall.
+#define COMSIG_MOVABLE_THROW_ENDED "movable_throw_ended"
 ///from base of atom/movable/Moved(): (/atom, dir, forced)
 #define COMSIG_MOVABLE_MOVED "movable_moved"
 /// From /atom/movable/Move(): (atom/NewLoc)
@@ -42,6 +46,8 @@
 #define COMSIG_MOVABLE_UPDATE_GLIDE_SIZE "movable_glide_size"
 
 #define COMSIG_MOVABLE_TURF_ENTER "movable_turf_enter"
+	/// Resolve blocking mobs together, after all other entry checks succeed.
+	#define COMPONENT_TURF_DEFER_MOB_COLLISIONS (1<<2)
 
 #define COMSIG_MOVABLE_PREBUCKLE "prebuckle" // this is the last chance to interrupt and block a buckle before it finishes
 	#define COMPONENT_BLOCK_BUCKLE	(1<<0)

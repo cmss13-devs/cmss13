@@ -202,16 +202,19 @@
 	if(HAS_TRAIT(xeno_player, TRAIT_LAUNCHED))
 		return
 
-	var/distance = get_dist(xeno_player, carbon_target)
 	var/max_distance = 2
+	var/list/turf/route = descending_launch_route(carbon_target, max_distance, stop_short = TRUE)
+	if(isnull(route) || (length(route) && HAS_TRAIT(xeno_player, TRAIT_ABILITY_ENCLOSED_PLATES)))
+		return
+	var/distance = length(route) ? length(route) : get_dist(xeno_player, carbon_target)
 	if(distance > max_distance)
 		return
 
 	if(!check_and_use_plasma_owner())
 		return
 
-	if(!HAS_TRAIT(xeno_player, TRAIT_ABILITY_ENCLOSED_PLATES) && distance > 1)
-		launch_with_dash_smoke(get_step_towards(carbon_target, xeno_player), 2, SPEED_SLOW, xeno_player, tracking = TRUE)
+	if(!HAS_TRAIT(xeno_player, TRAIT_ABILITY_ENCLOSED_PLATES) && (length(route) || distance > 1))
+		launch_beside_target(carbon_target, max_distance, SPEED_SLOW, route)
 		if(!xeno_player.Adjacent(carbon_target))
 			return
 

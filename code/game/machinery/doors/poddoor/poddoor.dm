@@ -32,19 +32,11 @@
 	else
 		return 0
 
-/obj/structure/machinery/door/poddoor/attackby(obj/item/W, mob/user)
+/obj/structure/machinery/door/poddoor/attackby(obj/item/attacking_item, mob/user)
 	add_fingerprint(user)
-	if(!W.pry_capable)
+	if(!attacking_item.pry_capable || !(stat & NOPOWER) || unacidable)
 		return
-	if(density && (stat & NOPOWER) && !operating && !unacidable)
-		spawn(0)
-			operating = DOOR_OPERATING_OPENING
-			flick("[base_icon_state]c0", src)
-			icon_state = "[base_icon_state]0"
-			set_opacity(0)
-			sleep(15)
-			density = FALSE
-			operating = DOOR_OPERATING_IDLE
+	open(manual = TRUE)
 
 /obj/structure/machinery/door/poddoor/attack_alien(mob/living/carbon/xenomorph/X)
 	if((stat & NOPOWER) && density && !operating && !unacidable)
@@ -74,39 +66,42 @@
 /obj/structure/machinery/door/poddoor/try_to_activate_door(mob/user)
 	return
 
-/obj/structure/machinery/door/poddoor/open(forced = FALSE)
+/obj/structure/machinery/door/poddoor/open(forced = FALSE, manual = FALSE)
 	if(operating) //doors can still open when emag-disabled
 		return FALSE
-	if(!opacity)
+	if(!density)
 		return TRUE
 
 	operating = DOOR_OPERATING_OPENING
-
-	playsound(loc, 'sound/machines/blastdoor.ogg', 20, 0)
 	flick("[base_icon_state]c0", src)
 	icon_state = "[base_icon_state]0"
-	set_opacity(0)
-
-	addtimer(CALLBACK(src, PROC_REF(finish_open)), openspeed, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
+	start_opening(manual)
+	addtimer(CALLBACK(src, PROC_REF(finish_open)), manual ? 1.5 SECONDS : openspeed, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 	return TRUE
+
+/obj/structure/machinery/door/poddoor/proc/start_opening(manual)
+	if(!manual)
+		playsound(loc, 'sound/machines/blastdoor.ogg', 20, FALSE)
+	set_opacity(FALSE)
 
 /obj/structure/machinery/door/poddoor/close(forced = FALSE)
 	if(operating)
 		return FALSE
-	if(opacity == initial(opacity))
+	if(density)
 		return TRUE
 
 	operating = DOOR_OPERATING_CLOSING
-	playsound(loc, 'sound/machines/blastdoor.ogg', 20, 0)
-
 	layer = closed_layer
 	flick("[base_icon_state]c1", src)
 	icon_state = "[base_icon_state]1"
 	density = TRUE
-	set_opacity(initial(opacity))
-
+	start_closing()
 	addtimer(CALLBACK(src, PROC_REF(finish_close)), openspeed, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 	return TRUE
+
+/obj/structure/machinery/door/poddoor/proc/start_closing()
+	playsound(loc, 'sound/machines/blastdoor.ogg', 20, FALSE)
+	set_opacity(initial(opacity))
 
 /obj/structure/machinery/door/poddoor/finish_close()
 	if(operating != DOOR_OPERATING_CLOSING)
@@ -136,23 +131,6 @@
 	. = ..()
 	if(opacity)
 		set_opacity(0)
-
-/obj/structure/machinery/door/poddoor/hybrisa/open_shutters/open()
-	if(operating) //doors can still open when emag-disabled
-		return
-
-	if(!density) // We check density instead of opacity
-		return TRUE
-
-	operating = TRUE
-
-	playsound(loc, 'sound/machines/blastdoor.ogg', 20, 0)
-	flick("[base_icon_state]c0", src)
-	icon_state = "[base_icon_state]0"
-	set_opacity(0)
-
-	addtimer(CALLBACK(src, PROC_REF(finish_open)), openspeed)
-	return TRUE
 
 /obj/structure/machinery/door/poddoor/hybrisa/open_shutters
 	name = "\improper shutters"

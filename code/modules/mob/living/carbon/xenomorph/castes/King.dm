@@ -15,6 +15,7 @@
 	)
 	caste_desc = "The end of the line."
 	tier = 4
+	bodyblock_pusher = TRUE
 	is_intelligent = TRUE
 
 	melee_damage_lower = XENO_DAMAGE_TIER_6

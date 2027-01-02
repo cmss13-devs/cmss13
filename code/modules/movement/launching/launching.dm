@@ -20,10 +20,13 @@
 
 	// Tracked information
 	var/dist = 0
+	/// What the launch actually hit, which may differ from the intended target.
+	var/atom/impact
 
 /datum/launch_metadata/Destroy(force, ...)
 	target = null
 	thrower = null
+	impact = null
 	return ..()
 
 
@@ -64,7 +67,8 @@
 	if (isnull(launch_metadata))
 		CRASH("launch_impact called without any stored metadata")
 
-	var/list/collision_callbacks = launch_metadata?.get_collision_callbacks(hit_atom)
+	launch_metadata.impact = hit_atom
+	var/list/collision_callbacks = launch_metadata.get_collision_callbacks(hit_atom)
 	if (islist(collision_callbacks))
 		for(var/datum/callback/CB as anything in collision_callbacks)
 			if(istype(CB, /datum/callback/dynamic))
@@ -124,6 +128,7 @@
 
 // Proc for throwing items (should only really be used for throw)
 /atom/movable/proc/throw_atom(atom/target, range, speed = 0, atom/thrower, spin, launch_type = NORMAL_LAUNCH, pass_flags = NO_FLAGS, list/end_throw_callbacks, list/collision_callbacks, tracking = FALSE, list/turf/route = null)
+	SHOULD_CALL_PARENT(TRUE)
 	if(QDELETED(src))
 		return // Why throw something deleting?
 
@@ -157,6 +162,7 @@
 	var/turf/end_turf = get_turf(src)
 	if(end_turf)
 		end_turf.on_throw_end(src)
+	SEND_SIGNAL(src, COMSIG_MOVABLE_THROW_ENDED)
 
 // Proc for throwing or propelling movable atoms towards a target
 /atom/movable/proc/launch_towards(datum/launch_metadata/launching_data, tracking = FALSE, list/turf/route = null)

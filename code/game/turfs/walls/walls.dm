@@ -127,10 +127,12 @@
 	if(!ismob(current_mob))
 		return
 
-	if(acided_hole)
-		if(current_mob == user && isxeno(user))
-			acided_hole.use_wall_hole(user)
-			return
+	if(acided_hole && current_mob == user && isxeno(user))
+		acided_hole.use_wall_hole(user)
+		return
+
+	if(try_wall_cling_drop(current_mob, user))
+		return
 
 	if(isxeno(user) && istype(user.get_active_hand(), /obj/item/grab))
 		var/mob/living/carbon/xenomorph/user_as_xenomorph = user

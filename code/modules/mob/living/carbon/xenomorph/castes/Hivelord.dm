@@ -1,5 +1,6 @@
 /datum/caste_datum/hivelord
 	caste_type = XENO_CASTE_HIVELORD
+	bodyblock_pusher = TRUE
 	playstyle = "Build thick resin and reinforce existing defenses. Use Resin Walker to move quickly on weeds and transfer plasma to sisters building or fighting nearby."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,

@@ -46,6 +46,8 @@
 	icon = 'icons/effects/effects.dmi'
 	icon_state = "smoke"
 	opacity = TRUE
+	/// Each segment owns the one above it so the whole column clears together.
+	var/obj/structure/blocker/fog/upper_fog
 
 /obj/structure/blocker/fog/Initialize(mapload, time_to_dispel)
 	. = ..()
@@ -57,6 +59,25 @@
 
 	if(time_to_dispel < INFINITY)
 		QDEL_IN(src, time_to_dispel + rand(-5 SECONDS, 5 SECONDS))
+
+/obj/structure/blocker/fog/Destroy()
+	QDEL_NULL(upper_fog)
+	return ..()
+
+/// Only the base segment schedules dispersal.
+/obj/structure/blocker/fog/upper/Initialize(mapload, time_to_dispel)
+	return ..(mapload, time_to_dispel = INFINITY)
+
+/obj/structure/blocker/fog/proc/extend_upwards()
+	var/obj/structure/blocker/fog/current = src
+	var/turf/above = SSmapping.get_turf_above(get_turf(src))
+	while(above)
+		if((locate(/obj/structure/blocker/fog) in above) || (locate(/obj/effect/landmark/lv624/fog_blocker) in above))
+			break
+		if(istype(above, /turf/open_space))
+			current.upper_fog = new /obj/structure/blocker/fog/upper(above)
+			current = current.upper_fog
+		above = SSmapping.get_turf_above(above)
 
 /obj/structure/blocker/fog/attack_hand(mob/M)
 	to_chat(M, SPAN_NOTICE("You peer through the fog, but it's impossible to tell what's on the other side..."))

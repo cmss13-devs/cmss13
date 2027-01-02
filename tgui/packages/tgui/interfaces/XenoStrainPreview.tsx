@@ -65,15 +65,18 @@ type AbilityStat = {
   parts: DescriptionPart[];
 };
 
-type Ability = {
+type AbilityDetails = {
   name: string;
   description: string | null;
-  stats: AbilityStat[];
-  costs: AbilityStat[];
+  stats?: AbilityStat[];
+  costs?: AbilityStat[];
+};
+
+type Ability = AbilityDetails & {
   icon: string;
 };
 
-function AbilityTooltip(props: { readonly ability: Ability }) {
+function AbilityTooltip(props: { readonly ability: AbilityDetails }) {
   const { description, stats = [], costs = [] } = props.ability;
   const rows = [...costs, ...stats];
   return (
@@ -89,7 +92,26 @@ function AbilityTooltip(props: { readonly ability: Ability }) {
   );
 }
 
+function GeneralAbilities(props: { readonly abilities: AbilityDetails[] }) {
+  return (
+    <Collapsible title="General abilities">
+      <Section>
+        {props.abilities.map((ability, index) => (
+          <Box key={ability.name}>
+            {index > 0 && <Divider />}
+            <Box bold color="#cb9dce" mb={0.5}>
+              {ability.name}
+            </Box>
+            <AbilityTooltip ability={ability} />
+          </Box>
+        ))}
+      </Section>
+    </Collapsible>
+  );
+}
+
 type Data = {
+  generalAbilities?: AbilityDetails[];
   currentCaste?: BooleanLike;
   windowTitle?: string;
   notice?: string;
@@ -317,6 +339,9 @@ export function XenoStrainPreview() {
               )}
             </Section>
             {data.notice && <Section>{data.notice}</Section>}
+            {data.generalAbilities && (
+              <GeneralAbilities abilities={data.generalAbilities} />
+            )}
             <StatChanges
               stats={data.stats}
               showCurrent={data.showCurrentStats}

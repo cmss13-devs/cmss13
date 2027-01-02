@@ -61,6 +61,7 @@
 		var/thickened = FALSE
 		if(istype(target, /turf/closed/wall/resin))
 			var/turf/closed/wall/resin/wall = target
+			wall = wall.wall_below || wall
 
 			if(istype(target, /turf/closed/wall/resin/weak))
 				to_chat(src, SPAN_XENOWARNING("[wall] is too flimsy to be reinforced."))
@@ -87,6 +88,7 @@
 
 		else if(istype(target, /obj/structure/mineral_door/resin))
 			var/obj/structure/mineral_door/resin/door = target
+			door = door.door_below || door
 			if (door.hivenumber != hivenumber)
 				to_chat(src, SPAN_XENOWARNING("[door] doesn't belong to our hive!"))
 				return SECRETE_RESIN_FAIL

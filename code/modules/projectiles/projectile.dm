@@ -548,11 +548,13 @@
 	// Lesser drones can't body-block rockets unless they were the directly clicked target
 	// Instead the rocket punches through them, killing the lesser but continuing on towards its actual target without detonating
 	if(istype(target_living, /mob/living/carbon/xenomorph/lesser_drone) && original != target_living && istype(shot_from, /obj/item/weapon/gun/launcher/rocket))
-		if(target_living.stat != DEAD)
-			target_living.visible_message(SPAN_XENOHIGHDANGER("[target_living] is punched clean through by [src]!"),
-				SPAN_XENOHIGHDANGER("You are punched clean through by [src]!"), null, 4, CHAT_TYPE_TAKING_HIT)
-			target_living.gib(create_cause_data(ammo.name, firer))
-		return FALSE
+		var/mob/living/carbon/xenomorph/lesser_drone/lesser = target_living
+		if(!lesser.wall_cling?.surface)
+			if(lesser.stat != DEAD)
+				lesser.visible_message(SPAN_XENOHIGHDANGER("[lesser] is punched clean through by [src]!"),
+					SPAN_XENOHIGHDANGER("You are punched clean through by [src]!"), null, 4, CHAT_TYPE_TAKING_HIT)
+				lesser.gib(create_cause_data(ammo.name, firer))
+			return FALSE
 
 	if(is_target_xeno)
 		var/mob/living/carbon/xenomorph/xeno = target_living
@@ -968,6 +970,12 @@
 				return FALSE
 			if(xeno.hivenumber == hivenumber)
 				return FALSE
+
+		if(wall_cling?.surface && src != bullet.original)
+			return FALSE
+
+		if(xeno_crawling && src != bullet.original && istype(bullet.ammo, /datum/ammo/bullet) && prob(50))
+			return FALSE
 
 		if(dodge_threshold > 0)
 			if(body_position == LYING_DOWN || stat == UNCONSCIOUS)

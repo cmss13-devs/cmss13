@@ -1,5 +1,6 @@
 /datum/caste_datum/sentinel
 	caste_type = XENO_CASTE_SENTINEL
+	can_crawl_on_walk = TRUE
 	playstyle = "Build neurotoxin on 1 target with spit and Toxic Slash. Draining Bite turns stacks into a longer knockdown, while Catalytic Shock Tailstab spends them for burn damage and can boost your speed and armor."
 	base_actions = list(
 		/datum/action/xeno_action/onclick/toggle_seethrough,
@@ -62,7 +63,7 @@
 	icon_xeno = 'icons/mob/xenos/castes/tier_1/sentinel.dmi'
 	icon_xenonid = 'icons/mob/xenonids/castes/tier_1/sentinel.dmi'
 
-	acid_overlay = icon('icons/mob/xenos/castes/tier_1/sentinel.dmi', "Sentinel-Spit")
+	spit_overlay_state = "Sentinel-Spit"
 
 	weed_food_icon = 'icons/mob/xenos/weeds_48x48.dmi'
 	weed_food_states = list("Drone_1","Drone_2","Drone_3")

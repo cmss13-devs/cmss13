@@ -130,7 +130,7 @@
 		lunged.set_effect(0, WEAKEN)
 	return ..()
 
-/mob/living/carbon/xenomorph/warrior/start_pulling(atom/movable/movable_atom, lunge)
+/mob/living/carbon/xenomorph/warrior/start_pulling(atom/movable/movable_atom, lunge, no_msg, descending = FALSE)
 	var/datum/behavior_delegate/warrior_base/warrior_delegate = behavior_delegate
 	if(!check_state())
 		return FALSE
@@ -154,15 +154,13 @@
 
 		if(should_neckgrab && living_mob.mob_size < MOB_SIZE_BIG)
 			living_mob.drop_held_items()
-			var/duration = get_xeno_stun_duration(living_mob, 2)
-			living_mob.KnockDown(duration)
-			living_mob.Stun(duration)
+			var/duration = apply_grab_stun(living_mob, 2, descending)
 			if(living_mob.pulledby != src)
 				return // Grab was broken, probably as Stun side effect (eg. target getting knocked away from a manned M56D)
 			visible_message(SPAN_XENOWARNING("[src] grabs [living_mob] by the throat!"),
 			SPAN_XENOWARNING("We grab [living_mob] by the throat!"))
 			warrior_delegate.lunging = TRUE
-			addtimer(CALLBACK(src, PROC_REF(stop_lunging)), get_xeno_stun_duration(living_mob, 2) SECONDS + 1 SECONDS)
+			addtimer(CALLBACK(src, PROC_REF(stop_lunging)), duration SECONDS + 1 SECONDS)
 
 /mob/living/carbon/xenomorph/warrior/proc/stop_lunging(world_time)
 	var/datum/behavior_delegate/warrior_base/warrior_delegate = behavior_delegate
@@ -249,6 +247,9 @@
 	if(carbon.stat == DEAD)
 		return
 
+	var/list/turf/route = descending_launch_route(carbon, grab_range, stop_short = TRUE)
+	if(isnull(route))
+		return FALSE
 	if(!check_and_use_plasma_owner())
 		return
 
@@ -257,10 +258,10 @@
 
 	lunge_user.visible_message(SPAN_XENOWARNING("[lunge_user] lunges towards [carbon]!"), SPAN_XENOWARNING("We lunge at [carbon]!"))
 
-	launch_with_dash_smoke(get_step_towards(affected_atom, lunge_user), grab_range, SPEED_FAST, lunge_user, tracking = TRUE)
+	var/descending = launch_beside_target(carbon, grab_range, SPEED_FAST, route)
 
 	if(lunge_user.Adjacent(carbon))
-		lunge_user.start_pulling(carbon,1)
+		lunge_user.start_pulling(carbon, TRUE, FALSE, descending)
 		if(ishuman(carbon))
 			INVOKE_ASYNC(carbon, TYPE_PROC_REF(/mob, emote), "scream")
 	else

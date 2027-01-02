@@ -32,6 +32,24 @@
 	debris = null
 	. = ..()
 
+/obj/structure/BlockedPassDirs(atom/movable/mover, target_dir)
+	return apply_wall_cling_passage(mover, ..())
+
+/obj/structure/BlockedExitDirs(atom/movable/mover, target_dir)
+	return apply_wall_cling_passage(mover, ..())
+
+/obj/structure/proc/apply_wall_cling_passage(atom/movable/mover, blocked_dirs)
+	if(!blocked_dirs || !(flags_atom & ON_BORDER) || !is_wall_cling_ledge())
+		return blocked_dirs
+	var/mob/living/climber = mover
+	if(istype(climber) && climber.is_wall_clinging_here())
+		return NO_BLOCKED_MOVEMENT
+	return blocked_dirs
+
+/// Whether a wall clinger can cross this edge in either direction.
+/obj/structure/proc/is_wall_cling_ledge()
+	return FALSE
+
 /obj/structure/attack_animal(mob/living/user)
 	if(breakable)
 		if(user.wall_smash)
@@ -78,6 +96,8 @@
 	do_climb(usr)
 
 /obj/structure/MouseDrop_T(mob/target, mob/user)
+	if(try_wall_cling_drop(target, user))
+		return
 	. = ..()
 	var/mob/living/H = user
 	if(!istype(H) || target != user) //No making other people climb onto tables.
@@ -86,7 +106,7 @@
 	do_climb(target)
 
 /obj/structure/proc/can_climb(mob/living/user)
-	if(!climbable || !can_touch(user))
+	if(!climbable || !can_touch(user) || !(user.mobility_flags & MOBILITY_MOVE))
 		return FALSE
 
 	var/turf/T = get_turf(src)

@@ -98,6 +98,7 @@
 /mob/living/proc/GetStunDuration(amount)
 	return amount * GLOBAL_STATUS_MULTIPLIER
 /mob/living/proc/IsStun() //If we're stunned
+	RETURN_TYPE(/datum/status_effect/incapacitating/stun)
 	return has_status_effect(/datum/status_effect/incapacitating/stun)
 /mob/living/proc/AmountStun() //How much time remain in our stun - scaled by GLOBAL_STATUS_MULTIPLIER (normally in multiples of legacy 2 seconds)
 	var/datum/status_effect/incapacitating/stun/S = IsStun()
@@ -151,6 +152,7 @@
 	return amount * GLOBAL_STATUS_MULTIPLIER
 
 /mob/living/proc/IsRoot() //If we're stunned
+	RETURN_TYPE(/datum/status_effect/incapacitating/immobilized)
 	return has_status_effect(/datum/status_effect/incapacitating/immobilized)
 
 /mob/living/proc/AmountRoot() //How much time remain in our stun - scaled by GLOBAL_STATUS_MULTIPLIER (normally in multiples of legacy 2 seconds)
@@ -293,6 +295,7 @@
 	return amount * GLOBAL_STATUS_MULTIPLIER
 
 /mob/living/proc/IsKnockDown()
+	RETURN_TYPE(/datum/status_effect/incapacitating/knockdown)
 	return has_status_effect(/datum/status_effect/incapacitating/knockdown)
 
 ///How much time remains - scaled by GLOBAL_STATUS_MULTIPLIER (normally in multiples of legacy 2 seconds)

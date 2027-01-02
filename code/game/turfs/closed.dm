@@ -88,7 +88,7 @@
 		thing.forceMove(above_current)
 	return
 
-/turf/closed/Enter(atom/movable/mover, atom/old_loc)
+/turf/closed/check_movement_entry(atom/movable/mover, atom/old_loc, entry_flags, list/blockers)
 	. = ..()
 	if(!mover.move_intentionally || !istype(mover,/mob/living))
 		return

@@ -223,8 +223,8 @@
 			return M
 	return 0
 
-/mob/proc/movement_delay()
-	switch(m_intent)
+/mob/proc/movement_delay(movement_intent = m_intent)
+	switch(movement_intent)
 		if(MOVE_INTENT_RUN)
 			. = 2 + CONFIG_GET(number/run_speed)
 		if(MOVE_INTENT_WALK)

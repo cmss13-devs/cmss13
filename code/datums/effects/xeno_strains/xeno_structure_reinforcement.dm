@@ -11,20 +11,15 @@
 
 	src.bonus_health = bonus_health
 
-	if (istype(A, /obj/structure/mineral_door/resin))
+	original_color = A.color
+	if(istype(A, /obj/structure/mineral_door/resin))
 		var/obj/structure/mineral_door/resin/door = A
 		previous_health = door.health
-		door.health += bonus_health
-		original_color = door.color
-		door.color = "#FFFF00"
-
 	else if(istype(A, /turf/closed/wall/resin))
 		var/turf/closed/wall/resin/wall = A
 		previous_health = wall.damage
-		wall.damage_cap += bonus_health
-		original_color = wall.color
-		wall.color = "#FFFF00"
 
+	set_reinforced(TRUE)
 	QDEL_IN(src, ttl)
 
 
@@ -34,17 +29,25 @@
 
 	return FALSE
 
+/datum/effects/xeno_structure_reinforcement/proc/set_reinforced(active)
+	if(QDELETED(affected_atom))
+		return
+	affected_atom.color = active ? "#FFFF00" : original_color
+	if(istype(affected_atom, /obj/structure/mineral_door/resin))
+		var/obj/structure/mineral_door/resin/door = affected_atom
+		door.health = active ? previous_health + bonus_health : previous_health
+		door.sync_door_health()
+		if(door.upper_door)
+			door.upper_door.color = door.color
+	else if(istype(affected_atom, /turf/closed/wall/resin))
+		var/turf/closed/wall/resin/wall = affected_atom
+		wall.damage = previous_health
+		wall.damage_cap += active ? bonus_health : -bonus_health
+		wall.update_icon()
+		if(wall.upper_wall)
+			wall.upper_wall.color = wall.color
+			wall.upper_wall.sync_from_base()
+
 /datum/effects/xeno_structure_reinforcement/Destroy()
-	if(affected_atom)
-		if (istype(affected_atom, /obj/structure/mineral_door/resin))
-			var/obj/structure/mineral_door/resin/door = affected_atom
-			door.health = previous_health
-			door.color = original_color
-
-		else if(istype(affected_atom, /turf/closed/wall/resin))
-			var/turf/closed/wall/resin/wall = affected_atom
-			wall.damage = previous_health
-			wall.damage_cap -= bonus_health
-			wall.color = original_color
-
+	set_reinforced(FALSE)
 	return ..()

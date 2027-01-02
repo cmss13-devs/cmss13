@@ -367,13 +367,20 @@
 	var/close_delay = 100
 	var/hivenumber = XENO_HIVE_NORMAL
 	var/upgrading_now = FALSE //flag to track upgrading/thickening process
-	var/turf/closed/wall/resin/above/upper_wall
+	var/upper_door_type = /obj/structure/mineral_door/resin/above
+	var/obj/structure/mineral_door/resin/upper_door
+	var/obj/structure/mineral_door/resin/door_below
 
 	flags_obj = OBJ_ORGANIC
 	layer = DOOR_CLOSED_LAYER
 	tiles_with = list(/turf/closed/wall/resin, /obj/structure/mineral_door/resin)
 
-/obj/structure/mineral_door/resin/Initialize(mapload, hive)
+/obj/structure/mineral_door/resin/above
+	name = "resin high door"
+	flags_atom = NO_ZFALL
+	upper_door_type = null
+
+/obj/structure/mineral_door/resin/Initialize(mapload, hive, mob/living/carbon/xenomorph/builder, obj/structure/mineral_door/resin/base_door)
 	. = ..()
 	relativewall()
 	relativewall_neighbours()
@@ -381,12 +388,19 @@
 		W.update_connections()
 		W.update_icon()
 
+	if(!upper_door_type)
+		if(!istype(base_door))
+			return INITIALIZE_HINT_QDEL
+		door_below = base_door
+		base_door.upper_door = src
+		health = base_door.health
+
 	if(hive)
 		hivenumber = hive
 
 	set_hive_data(src, hivenumber)
 
-	if(hivenumber == XENO_HIVE_NORMAL)
+	if(!door_below && hivenumber == XENO_HIVE_NORMAL)
 		RegisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING, PROC_REF(forsaken_handling))
 
 	var/area/area = get_area(src)
@@ -395,10 +409,10 @@
 			AddComponent(/datum/component/resin_cleanup)
 		area.current_resin_count++
 
-	var/turf/above = SSmapping.get_turf_above(loc)
-	if(istype(above, /turf/open_space))
-		above.place_on_top(/turf/closed/wall/resin/above)
-		upper_wall = above
+	if(upper_door_type)
+		var/turf/above = SSmapping.get_turf_above(loc)
+		if(istype(above, /turf/open_space))
+			new upper_door_type(above, hivenumber, null, src)
 
 /obj/structure/mineral_door/resin/bullet_act(obj/projectile/Proj)
 	health -= Proj.damage
@@ -436,24 +450,32 @@
 		if (C.ally_of_hivenumber(hivenumber) || HAS_TRAIT(C, TRAIT_XENO_RECOGNIZED))
 			return ..()
 
-/obj/structure/mineral_door/resin/open()
-	if(open || !loc)
-		return //already open
+/// The base owns the timers, but both sections animate and emit their own opening signal.
+/obj/structure/mineral_door/resin/proc/animate_switch(animation)
 	isSwitchingStates = TRUE
 	playsound(loc, "alien_resin_move", 25)
-	flick("[mineralType]opening",src)
+	flick("[mineralType][animation]", src)
+	upper_door?.animate_switch(animation)
+
+/obj/structure/mineral_door/resin/open()
+	if(door_below)
+		return door_below.open()
+	if(open || !loc || isSwitchingStates)
+		return
+	animate_switch("opening")
 	addtimer(CALLBACK(src, PROC_REF(finish_open)), 3 DECISECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 
 /obj/structure/mineral_door/resin/finish_open()
-	if(!loc || QDELETED(src))
-		return
-	density = FALSE
-	opacity = FALSE
-	open = TRUE
-	update_icon()
-	isSwitchingStates = FALSE
+	if(!..())
+		return FALSE
 	layer = DOOR_OPEN_LAYER
-	addtimer(CALLBACK(src, PROC_REF(close)), close_delay, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
+	if(!door_below)
+		upper_door?.finish_open()
+		addtimer(CALLBACK(src, PROC_REF(close)), close_delay, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
+	return TRUE
+
+/obj/structure/mineral_door/resin/proc/either_side_blocked(already_closing)
+	return close_blocked(already_closing) || upper_door?.close_blocked(already_closing)
 
 /obj/structure/mineral_door/resin/proc/close_blocked(already_closing)
 	for(var/turf/turf in locs)
@@ -465,29 +487,27 @@
 	return FALSE
 
 /obj/structure/mineral_door/resin/close()
+	if(door_below)
+		return door_below.close()
 	if(!open || !loc || isSwitchingStates)
 		return //already closed or changing
 	//Can't close if someone is blocking it
-	if(close_blocked(already_closing=FALSE))
+	if(either_side_blocked(already_closing = FALSE))
 		addtimer(CALLBACK(src, PROC_REF(close)), close_delay, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 		return
 
-	isSwitchingStates = TRUE
-	playsound(loc, "alien_resin_move", 25)
-	flick("[mineralType]closing",src)
+	animate_switch("closing")
 	addtimer(CALLBACK(src, PROC_REF(finish_close)), 3 DECISECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_NO_HASH_WAIT)
 
 /obj/structure/mineral_door/resin/finish_close()
 	if(!loc || QDELETED(src))
 		return
-	density = TRUE
-	opacity = TRUE
-	open = FALSE
-	update_icon()
-	isSwitchingStates = FALSE
+	..()
 	layer = DOOR_CLOSED_LAYER
-
-	if(close_blocked(already_closing=TRUE))
+	if(door_below)
+		return
+	upper_door?.finish_close()
+	if(either_side_blocked(already_closing = TRUE))
 		open()
 		return
 
@@ -508,33 +528,38 @@
 	..()
 
 /obj/structure/mineral_door/resin/Destroy()
-	if(!QDESTROYING(upper_wall))
-		upper_wall.dismantle_wall()
-	var/turf/above = SSmapping.get_turf_above(src)
-	while(above && istransparentturf(above))
-		above.update_vis_contents()
-		above = SSmapping.get_turf_above(above)
+	if(!QDELETED(upper_door))
+		qdel(upper_door)
+	if(!QDELETED(door_below))
+		qdel(door_below)
+	if(upper_door_type || door_below)
+		var/area/area = get_area(src)
+		area?.current_resin_count--
+	upper_door = null
+	door_below = null
 	relativewall_neighbours()
-	var/area/area = get_area(src)
-	area?.current_resin_count--
-	var/turf/base_turf = loc
+	if(upper_door_type && isturf(loc))
+		addtimer(CALLBACK(loc, TYPE_PROC_REF(/turf, check_adjacent_resin_doors)), 0)
+	return ..()
 
-	if(!QDESTROYING(upper_wall)) // Why is this done twice? Hell if i know.
-		upper_wall.dismantle_wall()
-
-	spawn(0) // <--- Don't do that, src probably won't even be valid anymore when it executes
-		var/turf/adjacent_turf
-		for(var/cardinal in GLOB.cardinals)
-			adjacent_turf = get_step(base_turf, cardinal)
-			if(!istype(adjacent_turf))
-				continue
-			for(var/obj/structure/mineral_door/resin/door in adjacent_turf)
-				door.check_resin_support()
-	. = ..()
+/turf/proc/check_adjacent_resin_doors()
+	for(var/cardinal in GLOB.cardinals)
+		var/turf/adjacent = get_step(src, cardinal)
+		if(!adjacent)
+			continue
+		for(var/obj/structure/mineral_door/resin/door in adjacent)
+			door.check_resin_support()
 
 /obj/structure/mineral_door/resin/proc/healthcheck()
-	if(src.health <= 0)
-		src.Dismantle(1)
+	if(health <= 0)
+		Dismantle(TRUE)
+		return
+	sync_door_health()
+
+/obj/structure/mineral_door/resin/proc/sync_door_health()
+	var/obj/structure/mineral_door/resin/other = door_below || upper_door
+	if(other)
+		other.health = health
 
 /obj/structure/mineral_door/resin/ex_act(severity)
 
@@ -557,6 +582,8 @@
 
 //do we still have something next to us to support us?
 /obj/structure/mineral_door/resin/proc/check_resin_support()
+	if(door_below)
+		return door_below.check_resin_support()
 	var/turf/T
 	for(var/i in GLOB.cardinals)
 		T = get_step(src, i)
@@ -576,7 +603,10 @@
 	SIGNAL_HANDLER
 	if(is_ground_level(z))
 		hivenumber = XENO_HIVE_FORSAKEN
-		set_hive_data(src, XENO_HIVE_FORSAKEN)
+		set_hive_data(src, hivenumber)
+		if(upper_door)
+			upper_door.hivenumber = hivenumber
+			set_hive_data(upper_door, hivenumber)
 
 	UnregisterSignal(SSdcs, COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)
 
@@ -586,6 +616,12 @@
 	health = HEALTH_DOOR_XENO_THICK
 	hardness = 2
 	mineralType = "thick resin"
+	upper_door_type = /obj/structure/mineral_door/resin/thick/above
+
+/obj/structure/mineral_door/resin/thick/above
+	name = "thick resin high door"
+	flags_atom = NO_ZFALL
+	upper_door_type = null
 
 /obj/structure/mineral_door/resin/bone_resin
 	name = "skeletal resin door"
@@ -594,6 +630,12 @@
 	hardness = INFINITY
 	mineralType = "bone resin"
 	tiles_with = list(/turf/closed/wall/mineral/bone_resin, /obj/structure/mineral_door/resin/bone_resin)
+	upper_door_type = /obj/structure/mineral_door/resin/bone_resin/above
+
+/obj/structure/mineral_door/resin/bone_resin/above
+	name = "skeletal resin high door"
+	flags_atom = NO_ZFALL
+	upper_door_type = null
 
 /obj/structure/mineral_door/resin/bone_resin/attack_alien(mob/living/carbon/xenomorph/xeno)
 	var/turf/cur_loc = xeno.loc
@@ -851,17 +893,22 @@
 		name = "calcified resin pillar"
 		desc = "This massive structure seems to be inert."
 
-	var/turf/closed/wall/T
-	for(var/i in locs)
-		T = i
-		if(T.density)
+	for(var/turf/tile as anything in locs)
+		if(tile.density)
 			continue
-		T.place_on_top(resin_wall_type)
-		T.walltype = turf_icon
-		T.update_connections(TRUE)
-		T.update_icon()
-		setup_signals(T)
-		LAZYADD(walls, T)
+		var/turf/closed/wall/resin/segment = tile.place_on_top(resin_wall_type)
+		set_segment_icon(segment, turf_icon)
+		setup_signals(segment)
+		if(segment.upper_wall)
+			setup_signals(segment.upper_wall)
+		LAZYADD(walls, segment)
+
+/obj/effect/alien/resin/resin_pillar/proc/set_segment_icon(turf/closed/wall/resin/segment, new_walltype)
+	segment.walltype = new_walltype
+	segment.update_connections(TRUE)
+	segment.update_icon()
+	if(segment.upper_wall)
+		set_segment_icon(segment.upper_wall, new_walltype)
 
 /obj/effect/alien/resin/resin_pillar/proc/setup_signals(turf/T)
 	RegisterSignal(T, COMSIG_TURF_BULLET_ACT, PROC_REF(handle_bullet))
@@ -910,11 +957,8 @@
 	//playsound(granite cracking)
 	visible_message(SPAN_DANGER("You hear cracking sounds from [src] as splinters start falling off from the structure! It seems brittle now."))
 	health = vulnerable_health
-	for(var/i in walls)
-		var/turf/closed/wall/T = i
-		T.walltype = brittle_turf_icon
-		T.update_connections(TRUE)
-		T.update_icon()
+	for(var/turf/closed/wall/resin/segment in walls)
+		set_segment_icon(segment, brittle_turf_icon)
 
 	playsound(loc, "alien_resin_break", 25, TRUE)
 	START_PROCESSING(SSobj, src)

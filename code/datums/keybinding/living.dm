@@ -55,11 +55,11 @@
 		return TRUE
 
 /datum/keybinding/living/mov_intent
-	hotkey_keys = list("/")
-	classic_keys = list("Unbound")
+	hotkey_keys = list("6")
+	classic_keys = list("6")
 	name = "mov_intent"
-	full_name = "Move Intent"
-	description = "Toggles your current move intent."
+	full_name = "Toggle Walk Mode"
+	description = "Switch between running and walking, or Hunt and Stalk as a xeno."
 	keybind_signal = COMSIG_KB_MOB_MOVINTENT_DOWN
 
 /datum/keybinding/living/mov_intent/down(client/user)

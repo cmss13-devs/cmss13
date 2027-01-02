@@ -58,17 +58,20 @@
 			old_y = src::old_y
 			pixel_y = src::pixel_y
 
-	var/mutation_caste_state = "[get_strain_icon()] [caste.caste_type]"
-	if(!walking_state_cache[mutation_caste_state])
-		var/cache_walking_state = FALSE
-		for(var/state in icon_states(icon))
-			if(findtext(state, "Walking"))
-				cache_walking_state = TRUE
-				break
-		walking_state_cache[mutation_caste_state] = cache_walking_state
-	has_walking_icon_state = walking_state_cache[mutation_caste_state]
 	update_icons()
 	color = HAS_TRAIT(src, TRAIT_NO_COLOR) ? null : hive.color
+
+/// Strain overlays use Walking for the upright pose
+/mob/living/carbon/xenomorph/proc/strain_overlay_state(prefix, standing_state, crawling_state)
+	if(stat == DEAD)
+		return "[prefix] Dead"
+	if(body_position == LYING_DOWN)
+		if(HAS_TRAIT(src, TRAIT_INCAPACITATED) || HAS_TRAIT(src, TRAIT_FLOORED))
+			return "[prefix] Knocked Down"
+		return "[prefix] Sleeping"
+	if(xeno_crawling && icon == icon_xeno)
+		return crawling_state || "[prefix] Crawling"
+	return standing_state || "[prefix] Walking"
 
 /mob/living/carbon/xenomorph/update_icons()
 	if(!caste)
@@ -85,23 +88,51 @@
 	var/mutation_caste_state = "[get_strain_icon()] [caste.caste_type]"
 	if(stat == DEAD)
 		icon_state = "[mutation_caste_state] Dead"
-		if(!(icon_state in icon_states(icon_xeno)))
+		if(!icon_exists(icon_xeno, icon_state))
 			icon_state = "Normal [caste.caste_type] Dead"
 	else if(body_position == LYING_DOWN)
 		if(!HAS_TRAIT(src, TRAIT_INCAPACITATED) && !HAS_TRAIT(src, TRAIT_FLOORED))
 			icon_state = "[mutation_caste_state] Sleeping"
-			if(!(icon_state in icon_states(icon_xeno)))
+			if(!icon_exists(icon_xeno, icon_state))
 				icon_state = "Normal [caste.caste_type] Sleeping"
 		else
 			icon_state = "[mutation_caste_state] Knocked Down"
-			if(!(icon_state in icon_states(icon_xeno)))
+			if(!icon_exists(icon_xeno, icon_state))
 				icon_state = "Normal [caste.caste_type] Knocked Down"
 	else
-		var/movement_state = m_intent != MOVE_INTENT_RUN && has_walking_icon_state ? "Walking" : "Running"
+		var/movement_state = "Running"
+		if(xeno_crawling && icon_exists(icon, "[mutation_caste_state] Crawling"))
+			movement_state = "Crawling"
+		else if(m_intent == MOVE_INTENT_WALK && icon_exists(icon, "[mutation_caste_state] Walking"))
+			movement_state = "Walking"
 		icon_state = "[mutation_caste_state] [movement_state]"
-		if(!(icon_state in icon_states(icon_xeno)))
+		if(!icon_exists(icon, icon_state))
 			icon_state = "Normal [caste.caste_type] [movement_state]"
 
+	if(spit_overlay_state)
+		update_spit_overlay()
+	wall_cling?.refresh_shadow()
+
+/// For differing poses for the drooling overlay based on the xeno's stance
+/mob/living/carbon/xenomorph/proc/update_spit_overlay()
+	var/crawling_pose = xeno_crawling && findtext(icon_state, " Crawling")
+	var/state = spit_overlay_state
+	if(crawling_pose)
+		state += " Crawling"
+	var/mutable_appearance/next_overlay = crawling_pose ? spit_crawling_overlay : spit_standing_overlay
+	if(!next_overlay || next_overlay.icon != icon_xeno || next_overlay.icon_state != state)
+		next_overlay = mutable_appearance(icon_xeno, state)
+		if(crawling_pose)
+			spit_crawling_overlay = next_overlay
+		else
+			spit_standing_overlay = next_overlay
+	if(acid_overlay == next_overlay)
+		return
+	if(acid_overlay)
+		overlays -= acid_overlay
+	acid_overlay = next_overlay
+	if(selected_ability?.ability_uses_acid_overlay && stat == CONSCIOUS && !resting && body_position != LYING_DOWN && !HAS_TRAIT(src, TRAIT_FLOORED))
+		overlays |= acid_overlay
 
 /mob/living/carbon/xenomorph/regenerate_icons()
 	..()
@@ -373,6 +404,8 @@
 				new_icon_state = "[damage_state_prefix]_rest_[health_threshold]"
 			else
 				new_icon_state = "[damage_state_prefix]_downed_[health_threshold]"
+		else if(xeno_crawling && icon_exists(icon, "[damage_state_prefix]_crawl_[health_threshold]"))
+			new_icon_state = "[damage_state_prefix]_crawl_[health_threshold]"
 		else if(!handle_special_state())
 			new_icon_state = "[damage_state_prefix]_walk_[health_threshold]"
 		else

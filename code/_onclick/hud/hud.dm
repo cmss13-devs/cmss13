@@ -305,6 +305,7 @@
 
 /datum/hud/proc/draw_mov_intent(datum/custom_hud/ui_datum, ui_alpha, ui_color)
 	var/atom/movable/screen/using = new /atom/movable/screen/mov_intent()
+	using.hud = src
 	using.icon = ui_datum.ui_style_icon
 	using.screen_loc = ui_datum.ui_movi
 	if(ui_alpha)
@@ -314,6 +315,8 @@
 	using.icon_state = (mymob.m_intent == MOVE_INTENT_RUN ? "running" : "walking")
 	static_inventory += using
 	move_intent = using
+	if(isxeno(mymob))
+		move_intent.show_cooldown()
 
 /datum/hud/proc/draw_drop(datum/custom_hud/ui_datum, ui_alpha, ui_color)
 	var/atom/movable/screen/using = new /atom/movable/screen/drop()

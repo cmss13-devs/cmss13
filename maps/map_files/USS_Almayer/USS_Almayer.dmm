@@ -34468,7 +34468,7 @@
 /turf/open/floor/almayer/test_floor5,
 /area/almayer/engineering/lower/workshop/hangar)
 "bFJ" = (
-/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_2,
+/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_2/midway,
 /turf/open/floor/plating,
 /area/almayer/hallways/hangar)
 "bFK" = (
@@ -34516,7 +34516,7 @@
 /turf/open/floor/plating/plating_catwalk,
 /area/almayer/engineering/lower/workshop/hangar)
 "bFR" = (
-/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_1,
+/obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_1/omaha,
 /turf/open/floor/plating,
 /area/almayer/hallways/hangar)
 "bFS" = (
@@ -99705,7 +99705,7 @@
 	dir = 8;
 	name = "Remote dropship navigation computer";
 	pixel_y = 12;
-	shuttleId = "dropship_alamo"
+	shuttleId = "dropship_omaha"
 	},
 /turf/open/floor/almayer/no_build/plate,
 /area/almayer/living/offices/flight)

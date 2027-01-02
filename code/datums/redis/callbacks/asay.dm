@@ -13,4 +13,4 @@
 		if(!(R_ADMIN & client.admin_holder.rights) && !(R_MOD & client.admin_holder.rights))
 			continue
 
-		to_chat(client, msg)
+		to_chat(client, msg, confidential = TRUE)

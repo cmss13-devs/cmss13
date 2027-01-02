@@ -1014,6 +1014,7 @@
 				var/target_track = "(<a href='byond://?src=\ref[ghost];track=\ref[target_mob]'>F</a>)"
 				rendered_message = SPAN_XENOLEADER("PsychicWhisper: [xeno_player.real_name][xeno_track] to [target_mob.real_name][target_track], <span class='normal'>'[SPAN_PSYTALK(whisper)]'</span>")
 				ghost.show_message(rendered_message, SHOW_MESSAGE_AUDIBLE)
+		REPLAY_RECORD_GLOBAL_CHAT(SPAN_XENOLEADER("PsychicWhisper: [xeno_player.real_name] to [target_mob.real_name], <span class='normal'>'[SPAN_PSYTALK(whisper)]'</span>"), null)
 
 	return
 
@@ -1060,6 +1061,7 @@
 			var/xeno_track = "(<a href='byond://?src=\ref[ghost];track=\ref[xeno_player]'>F</a>)"
 			rendered_message = SPAN_XENOLEADER("PsychicRadiance: [xeno_player.real_name][xeno_track] to [targetstring], <span class='normal'>'[SPAN_PSYTALK(whisper)]'</span>")
 			ghost.show_message(rendered_message, SHOW_MESSAGE_AUDIBLE)
+	REPLAY_RECORD_GLOBAL_CHAT(SPAN_XENOLEADER("PsychicRadiance: [xeno_player.real_name] to [targetstring], <span class='normal'>'[SPAN_PSYTALK(whisper)]'</span>"), null)
 	return
 
 /datum/action/xeno_action/activable/queen_give_plasma/use_ability(atom/target)

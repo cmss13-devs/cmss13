@@ -114,6 +114,7 @@ GLOBAL_LIST_INIT(admin_verbs_logs, list(
 	/datum/admins/proc/view_tgui_log, /*shows the server TGUI log for this round*/
 	/client/proc/opensearch_query_builder,
 	/client/proc/opensearch_quick_query,
+	/client/proc/replay_investigate_verb,
 ))
 
 GLOBAL_LIST_INIT(admin_verbs_sounds, list(
@@ -226,6 +227,12 @@ GLOBAL_LIST_INIT(admin_verbs_debug, list(
 	/datum/admins/proc/open_shuttlepanel,
 	/client/proc/allow_browser_inspect,
 	/client/proc/debug_mapgrids,
+	/client/proc/replay_status_verb,
+))
+
+GLOBAL_LIST_INIT(admin_verbs_host, list(
+	/client/proc/replay_start_verb,
+	/client/proc/replay_stop_verb,
 ))
 
 GLOBAL_LIST_INIT(admin_verbs_debug_advanced, list(
@@ -363,6 +370,8 @@ GLOBAL_LIST_INIT(mentor_verbs, list(
 		add_verb(src, GLOB.admin_verbs_spawn)
 	if(CLIENT_HAS_RIGHTS(src, R_STEALTH))
 		add_verb(src, GLOB.admin_verbs_stealth)
+	if(CLIENT_HAS_RIGHTS(src, R_HOST))
+		add_verb(src, GLOB.admin_verbs_host)
 	if(check_whitelist_status(WHITELIST_YAUTJA_LEADER))
 		add_verb(src, GLOB.clan_verbs)
 
@@ -387,7 +396,8 @@ GLOBAL_LIST_INIT(mentor_verbs, list(
 		GLOB.admin_verbs_hideable,
 		GLOB.debug_verbs,
 		GLOB.admin_verbs_stealth,
-		GLOB.admin_verbs_logs
+		GLOB.admin_verbs_logs,
+		GLOB.admin_verbs_host
 	))
 
 /client/proc/jobbans()

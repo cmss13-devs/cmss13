@@ -31,6 +31,7 @@
 
 	var/list/true_targets = list()
 	if(target == GLOB.admins)
+		confidential = TRUE
 		for(var/admin in target)
 			var/client/admin_client = CLIENT_FROM_VAR(admin)
 			if(CLIENT_IS_STAFF(admin_client))
@@ -48,7 +49,7 @@
 	if(avoid_highlighting)
 		message["avoidHighlighting"] = avoid_highlighting
 	// send it immediately
-	SSchat.send_immediate(target, message)
+	SSchat.send_immediate(target, message, confidential)
 
 /**
  * Sends the message to the recipient (target).
@@ -73,7 +74,7 @@
 )
 	//if(isnull(Master) || !SSchat?.initialized || !MC_RUNNING(SSchat.init_stage))
 	if(Master.current_runlevel == RUNLEVEL_INIT || !SSchat?.initialized)
-		to_chat_immediate(target, html, type, text, avoid_highlighting)
+		to_chat_immediate(target, html, type, text, avoid_highlighting, confidential = confidential)
 		return
 
 	// Useful where the integer 0 is the entire message. Use case is enabling to_chat(target, some_boolean) while preventing to_chat(target, "")
@@ -86,6 +87,8 @@
 		CRASH("Empty or null string in to_chat proc call.")
 	if(target == world)
 		target = GLOB.clients
+	if(target == GLOB.admins)
+		confidential = TRUE
 	// Build a message
 	var/message = list()
 	if(type)
@@ -96,7 +99,7 @@
 		message["html"] = html
 	if(avoid_highlighting)
 		message["avoidHighlighting"] = avoid_highlighting
-	SSchat.queue(target, message)
+	SSchat.queue(target, message, confidential)
 
 /proc/debug_chat(html)
 	to_chat(world, "[world.time]: [html]")
@@ -107,3 +110,4 @@
 		if(target)
 			jmp_message = "[message] [OBSERVER_JMP(observer, target)]"
 		to_chat(observer, FONT_SIZE_LARGE(SPAN_DEADSAY("<b>ALERT:</b> [jmp_message]")))
+	REPLAY_RECORD_GLOBAL_CHAT(FONT_SIZE_LARGE(SPAN_DEADSAY("<b>ALERT:</b> [message]")), null)

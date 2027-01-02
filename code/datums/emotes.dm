@@ -124,6 +124,7 @@
 				continue
 			if(ghost.client.prefs.toggles_chat & CHAT_GHOSTSIGHT && !(ghost in viewers(user_turf, null)))
 				ghost.show_message(formatted_message)
+		REPLAY_RECORD_GLOBAL_CHAT(formatted_message, null)
 	if(emote_type & EMOTE_AUDIBLE) //emote is audible
 		var/formatted_deaf_message = "<b>[paygrade][user]</b> [alt_message ? alt_message : key_third_person] silently."
 		user.audible_message(formatted_message, deaf_message = formatted_deaf_message)
@@ -342,6 +343,7 @@
 				continue
 			if(ghost.client.prefs.toggles_chat & CHAT_GHOSTSIGHT && !(ghost in viewers(origin_turf, null)))
 				to_chat(ghost, rendered_text)
+		REPLAY_RECORD_GLOBAL_CHAT(rendered_text, null)
 
 	visible_message(rendered_text)
 	var/list/viewers = get_mobs_in_view(7, src)

@@ -158,7 +158,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	// GLOB.ahelp_tickets.BrowseTickets(current_state)
 	if(usr.client.admin_holder)
 		usr.client.admin_holder.ticket_panel()
-		to_chat(usr, SPAN_NOTICE("Accessing Ticket Panel... (Click <A href='byond://?_src_=admin_holder;[HrefToken()];ahelp_tickets=[current_state]'>here</A> for legacy view)"))
+		to_chat(usr, SPAN_NOTICE("Accessing Ticket Panel... (Click <A href='byond://?_src_=admin_holder;[HrefToken()];ahelp_tickets=[current_state]'>here</A> for legacy view)"), confidential = TRUE)
 
 //called by admin topic
 /obj/effect/statclick/ticket_list/Action()
@@ -314,7 +314,7 @@ SET_PROTECTED_DATUM(/datum/admin_help)
 /datum/admin_help/proc/send_message_to_external(message, urgent = FALSE)
 	if(urgent)
 		var/extra_message = CONFIG_GET(string/urgent_ahelp_message)
-		to_chat(initiator, SPAN_BOLDNOTICE("Notified admins to prioritize your ticket."))
+		to_chat(initiator, SPAN_BOLDNOTICE("Notified admins to prioritize your ticket."), confidential = TRUE)
 		var/datum/discord_embed/embed = format_embed_discord(message)
 		embed.content = extra_message
 		embed.footer = "This player requested an admin"
@@ -538,7 +538,7 @@ SET_PROTECTED_DATUM(/datum/admin_help)
 		return
 
 	if(marked_admin && marked_admin != usr.ckey)
-		to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"))
+		to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"), confidential = TRUE)
 		return
 
 	marked_admin = null
@@ -558,7 +558,7 @@ SET_PROTECTED_DATUM(/datum/admin_help)
 		return
 
 	if(marked_admin && marked_admin != usr.ckey)
-		to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"))
+		to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"), confidential = TRUE)
 		return
 
 	marked_admin = null
@@ -582,11 +582,11 @@ SET_PROTECTED_DATUM(/datum/admin_help)
 		return
 
 	if(marked_admin && marked_admin != usr.ckey)
-		to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"))
+		to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"), confidential = TRUE)
 		return
 
 	if(GLOB.mentorhelp_manager.get_active_ticket_by_ckey(initiator_ckey))
-		to_chat(usr, SPAN_WARNING("This user already has an active mentorhelp ticket. Please close it first or use the existing one."))
+		to_chat(usr, SPAN_WARNING("This user already has an active mentorhelp ticket. Please close it first or use the existing one."), confidential = TRUE)
 		return
 
 	var/options = tgui_alert(usr, "Use the first message in this ticket, or a custom option?", "Defer to Mentors", list("First Message", "Custom"))
@@ -611,24 +611,24 @@ SET_PROTECTED_DATUM(/datum/admin_help)
 	MH.broadcast_unhandled(message, initiator)
 
 	AddInteraction("Deferred to Mentors by [key_name_admin(usr, FALSE)].", plain_message = "Deferred to Mentors by [usr.username()]", message_type = "system")
-	to_chat(initiator, SPAN_ADMINHELP("[usr.username()] has deferred your ticket to Mentors."))
+	to_chat(initiator, SPAN_ADMINHELP("[usr.username()] has deferred your ticket to Mentors."), confidential = TRUE)
 	log_admin_private("Ticket [TicketHref("#[id]")] deferred to mentors by [usr.username()].")
 	for(var/client/admin in GLOB.admins)
 		if(CLIENT_IS_STAFF(admin) || CLIENT_IS_MENTOR(admin))
-			to_chat(admin, SPAN_ADMINNOTICE("[usr.username()] has deferred [initiator.username()]'s ticket to Mentors."))
+			to_chat(admin, SPAN_ADMINNOTICE("[usr.username()] has deferred [initiator.username()]'s ticket to Mentors."), confidential = TRUE)
 	log_ahelp(id, "Defer", "Deferred to mentors by [usr.username()]", null, usr.ckey)
 	Close(silent = TRUE)
 
 /datum/admin_help/proc/mark_ticket(mob/marking_admin)
 	var/mob/user = marking_admin || usr
 	if(state != AHELP_ACTIVE)
-		to_chat(user, SPAN_WARNING("This ticket is already closed!"))
+		to_chat(user, SPAN_WARNING("This ticket is already closed!"), confidential = TRUE)
 		return
 	if(marked_admin)
 		if(marked_admin == user.ckey)
 			unmark_ticket()
 			return
-		to_chat(user, SPAN_WARNING("This ticket has already been marked by [marked_admin_key_name]."))
+		to_chat(user, SPAN_WARNING("This ticket has already been marked by [marked_admin_key_name]."), confidential = TRUE)
 		var/unmark_option = tgui_alert(user, "This message has been marked by [marked_admin_key_name]. Do you want to override?", "Marked Ticket", list("Overwrite Mark", "Unmark", "Cancel"))
 		if(unmark_option == "Unmark")
 			unmark_ticket()
@@ -639,7 +639,7 @@ SET_PROTECTED_DATUM(/datum/admin_help)
 	var/key_name = key_name_admin(user, FALSE)
 	AddInteraction("Marked by [key_name].",
 		plain_message = "Marked by [user.username()]", message_type = "system")
-	to_chat(initiator, SPAN_ADMINHELP("An admin is preparing to respond to your ticket."))
+	to_chat(initiator, SPAN_ADMINHELP("An admin is preparing to respond to your ticket."), confidential = TRUE)
 	var/msg = "Ticket [TicketHref("#[id]")] marked by [key_name]."
 	message_admins(msg)
 	log_ahelp(id, "Marked", "Marked by [user.username()]", sender = user.ckey)
@@ -662,7 +662,7 @@ SET_PROTECTED_DATUM(/datum/admin_help)
 		return
 
 	if(marked_admin && ckey(marked_admin) != usr.ckey)
-		to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"))
+		to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"), confidential = TRUE)
 		return
 
 	if(initiator)
@@ -685,12 +685,12 @@ SET_PROTECTED_DATUM(/datum/admin_help)
 /datum/admin_help/proc/AutoReply()
 	var/key_name = key_name_admin(usr, FALSE)
 	if(state != AHELP_ACTIVE)
-		to_chat(usr, SPAN_WARNING("This ticket is already closed!"))
+		to_chat(usr, SPAN_WARNING("This ticket is already closed!"), confidential = TRUE)
 		return
 
 	if(marked_admin != usr.ckey)
 		if(marked_admin)
-			to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"))
+			to_chat(usr, SPAN_WARNING("This ticket is currently marked by [marked_admin_key_name]. Please override their mark to interact with this ticket!"), confidential = TRUE)
 			return
 		else
 			mark_ticket(usr)
@@ -875,7 +875,7 @@ SET_PROTECTED_DATUM(/datum/admin_help)
 		usr.client.ticket_panel.selected_tab = "admin"
 		usr.client.ticket_panel.selected_ticket = ahelp_datum.id
 		usr.client.admin_holder.ticket_panel()
-		to_chat(usr, SPAN_NOTICE("Accessing Ticket Panel... (Click <A href='byond://?_src_=admin_holder;[HrefToken()];ahelp=[REF(ahelp_datum)];ahelp_action=ticket'>here</A> for legacy view)"))
+		to_chat(usr, SPAN_NOTICE("Accessing Ticket Panel... (Click <A href='byond://?_src_=admin_holder;[HrefToken()];ahelp=[REF(ahelp_datum)];ahelp_action=ticket'>here</A> for legacy view)"), confidential = TRUE)
 
 /obj/effect/statclick/ahelp/Action(action)
 	clicked()
@@ -984,7 +984,7 @@ CLIENT_VERB(adminhelp)
 	set category = "Admin"
 	set name = "Adminhelp"
 	GLOB.admin_help_ui_handler.tgui_interact(mob)
-	to_chat(src, SPAN_BOLDNOTICE("Adminhelp failing to open or work? <a href='byond://?src=[REF(src)];tguiless_adminhelp=1'>Click here</a>"))
+	to_chat(src, SPAN_BOLDNOTICE("Adminhelp failing to open or work? <a href='byond://?src=[REF(src)];tguiless_adminhelp=1'>Click here</a>"), confidential = TRUE)
 
 CLIENT_VERB(mentorhelp)
 	set category = "Admin"
@@ -1025,7 +1025,7 @@ CLIENT_VERB(view_latest_ticket)
 			return
 
 		// client had no tickets this round
-		to_chat(src, SPAN_WARNING("You have not had an ahelp ticket this round."))
+		to_chat(src, SPAN_WARNING("You have not had an ahelp ticket this round."), confidential = TRUE)
 		return
 
 	current_ticket.player_ticket_panel()

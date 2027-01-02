@@ -40,6 +40,7 @@
 	CRASH("auxtools not loaded")
 
 /world/Del()
+	replay_stop()
 	var/debug_server = world.GetConfig("env", "AUXTOOLS_DEBUG_DLL")
 	if (debug_server)
 		call_ext(debug_server, "auxtools_shutdown")()

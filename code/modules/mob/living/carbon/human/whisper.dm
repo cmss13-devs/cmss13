@@ -105,6 +105,8 @@
 	for(var/mob/possible_listening_mob in listening)
 		possible_listening_mob.hear_say(message, verb, speaking, alt_name, italics, src)
 		langchat_speech(message, listening, speaking, langchat_color, FALSE, LANGCHAT_DEFAULT_POP, list("langchat_italic"))
+	if(GLOB.replay_recording)
+		replay_ghost_say(message, verb, speaking, alt_name, italics, src)
 
 	if (length(eavesdropping))
 		var/new_message = stars(message) //hopefully passing the message twice through stars() won't hurt... I guess if you already don't understand the language, when they speak it too quietly to hear normally you would be able to catch even less.

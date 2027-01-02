@@ -167,6 +167,7 @@
 				var/target_track = "(<a href='byond://?src=\ref[ghost];track=\ref[target_mob]'>F</a>)"
 				rendered_message = SPAN_XENOLEADER("PsychicWhisper: [real_name][human_track] to [target_mob.real_name][target_track], <span class='normal'>'[SPAN_PSYTALK(whisper)]'</span>")
 				ghost.show_message(rendered_message, SHOW_MESSAGE_AUDIBLE)
+		REPLAY_RECORD_GLOBAL_CHAT(SPAN_XENOLEADER("PsychicWhisper: [real_name] to [target_mob.real_name], <span class='normal'>'[SPAN_PSYTALK(whisper)]'</span>"), null)
 	return FALSE
 
 /mob/living/carbon/human/proc/psychic_radiance()
@@ -205,6 +206,7 @@
 			var/human_track = "(<a href='byond://?src=\ref[ghost];track=\ref[src]'>F</a>)"
 			rendered_message = SPAN_XENOLEADER("PsychicRadiance: [real_name][human_track] to [targetstring], <span class='normal'>'[SPAN_PSYTALK(whisper)]'</span>")
 			ghost.show_message(rendered_message, SHOW_MESSAGE_AUDIBLE)
+	REPLAY_RECORD_GLOBAL_CHAT(SPAN_XENOLEADER("PsychicRadiance: [real_name] to [targetstring], <span class='normal'>'[SPAN_PSYTALK(whisper)]'</span>"), null)
 	return TRUE
 
 /mob/living/verb/lay_down()

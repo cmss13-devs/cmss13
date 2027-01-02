@@ -290,6 +290,7 @@ GLOBAL_LIST_INIT(whitelisted_client_procs, list(
 
 	GLOB.clients += src
 	GLOB.directory[ckey] = src
+	replay_record_client("login", src)
 
 	// Instantiate stat panel
 	stat_panel = new(src, "statbrowser")
@@ -600,6 +601,7 @@ GLOBAL_LIST_INIT(whitelisted_client_procs, list(
 	if(admin_holder)
 		admin_holder.owner = null
 		GLOB.admins -= src
+	replay_record_client("logout", src)
 	GLOB.directory -= ckey
 	GLOB.clients -= src
 	SSping.currentrun -= src

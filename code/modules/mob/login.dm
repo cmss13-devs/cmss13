@@ -22,6 +22,7 @@
 
 
 	SEND_SIGNAL(src, COMSIG_MOB_LOGIN)
+	replay_record_client("mob", client, src)
 
 	client.images = null
 	client.screen = null //remove hud items just in case

@@ -9,7 +9,7 @@
 			targets.Remove(human_mob)
 			continue
 
-	announcement_helper(message, title, targets, sound_to_play)
+	announcement_helper(message, title, targets, sound_to_play, observers_see = TRUE)
 
 //CLF announcement
 /proc/clf_announcement(message, title = CLF_ANNOUNCE, sound_to_play = sound('sound/misc/notice2.ogg'), faction_to_display = FACTION_CLF)
@@ -42,7 +42,7 @@
 			if(H.faction != faction_to_display)
 				targets.Remove(H)
 
-	announcement_helper(message, title, targets, sound_to_play)
+	announcement_helper(message, title, targets, sound_to_play, observers_see = TRUE)
 
 //xenomorph hive announcement
 /proc/xeno_announcement(message, hivenumber, title = QUEEN_ANNOUNCE)
@@ -53,7 +53,7 @@
 			if(!isobserver(X) && !istype(X)) //filter out any potential non-xenomorphs/observers mobs
 				targets.Remove(X)
 
-		announcement_helper(message, title, targets, sound(get_sfx("queen"),wait = 0,volume = 50))
+		announcement_helper(message, title, targets, sound(get_sfx("queen"),wait = 0,volume = 50), observers_see = TRUE)
 	else
 		for(var/mob/M in targets)
 			if(isobserver(M))
@@ -62,7 +62,7 @@
 			if(!istype(X) || !X.ally_of_hivenumber(hivenumber)) //additionally filter out those of wrong hive
 				targets.Remove(X)
 
-		announcement_helper(message, title, targets, sound(get_sfx("queen"),wait = 0,volume = 50))
+		announcement_helper(message, title, targets, sound(get_sfx("queen"),wait = 0,volume = 50), observers_see = TRUE)
 
 //xenomorph lore announcement
 /proc/xeno_lore_announcement(message, hivenumber, title = QUEEN_LORE_ANNOUNCE, sound_to_play = sound('sound/ambience/containment_breach1.ogg'))
@@ -73,7 +73,7 @@
 			if(!isobserver(X) && !istype(X)) //filter out any potential non-xenomorphs/observers mobs
 				targets.Remove(X)
 
-		announcement_helper(message, title, targets, sound_to_play)
+		announcement_helper(message, title, targets, sound_to_play, observers_see = TRUE)
 	else
 		for(var/mob/M in targets)
 			if(isobserver(M))
@@ -82,7 +82,7 @@
 			if(!istype(X) || !X.ally_of_hivenumber(hivenumber)) //additionally filter out those of wrong hive
 				targets.Remove(X)
 
-		announcement_helper(message, title, targets, sound_to_play)
+		announcement_helper(message, title, targets, sound_to_play, observers_see = TRUE)
 
 
 //general marine announcement
@@ -181,7 +181,7 @@
 	if(!isnull(signature))
 		message += "<br><br><i> Signed by, <br> [signature]</i>"
 
-	announcement_helper(message, title, targets, sound_to_play, FALSE, targets_to_garble, FACTION_MARINE)
+	announcement_helper(message, title, targets, sound_to_play, FALSE, targets_to_garble, FACTION_MARINE, observers_see = TRUE)
 
 //AI announcement that uses talking into comms
 /proc/ai_announcement(message, sound_to_play = sound('sound/misc/interference.ogg'), logging = ARES_LOG_MAIN)
@@ -234,14 +234,17 @@
 		if(ARES_LOG_SECURITY)
 			log_ares_security(title, message, signature)
 
-	announcement_helper(message, title, targets, sound_to_play, quiet)
+	announcement_helper(message, title, targets, sound_to_play, quiet, observers_see = TRUE)
 
 /proc/all_hands_on_deck(message, title = MAIN_AI_SYSTEM, sound_to_play = sound('sound/misc/sound_misc_boatswain.ogg'))
 	shipwide_ai_announcement(message, title, sound_to_play, null, ARES_LOG_MAIN, FALSE)
 
-/proc/announcement_helper(message, title, list/targets, sound_to_play, quiet, list/targets_to_garble, faction_to_garble)
+/proc/announcement_helper(message, title, list/targets, sound_to_play, quiet, list/targets_to_garble, faction_to_garble, observers_see = FALSE)
 	if(!message || !title || !targets) //Shouldn't happen
 		return
+
+	if(observers_see)
+		REPLAY_RECORD_GLOBAL_CHAT("<span style='display: block; margin: 1em 0 1em 0em;'>[SPAN_ANNOUNCEMENT_HEADER(title)]<br><br>[SPAN_ANNOUNCEMENT_BODY(message)]</span>", MESSAGE_TYPE_RADIO)
 
 	var/garbled_message
 	var/garbled_count = length(targets_to_garble)

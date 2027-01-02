@@ -581,9 +581,9 @@ GLOBAL_DATUM_INIT(fax_network, /datum/fax_network, new)
 	for(var/client/C in GLOB.admins)
 		if((R_ADMIN|R_MOD) & C.admin_holder.rights)
 			if(msg_admin)
-				to_chat(C, msg_admin)
+				to_chat(C, msg_admin, confidential = TRUE)
 			else
-				to_chat(C, msg_ghost)
+				to_chat(C, msg_ghost, confidential = TRUE)
 			if(C.prefs?.toggles_sound & SOUND_FAX_MACHINE)
 				C << 'sound/effects/incoming-fax.ogg'
 	if(msg_ghost)

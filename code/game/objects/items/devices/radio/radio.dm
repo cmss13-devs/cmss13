@@ -287,6 +287,8 @@
 			target_zs = get_target_zs(connection.frequency)
 			if(isnull(target_zs))
 				//We don't have a radio connection on our Z-level, abort for all but maybe ghosts
+				if(GLOB.replay_recording)
+					replay_ghost_say(message, verb, speaking, italics = TRUE, speaker = M)
 				for(var/mob/dead/observer as anything in GLOB.observer_list)
 					// Ghosts that listen to radio normally ignore radio whispers, but this radio transmission failed
 					if(CHECK_MULTIPLE_BITFIELDS(observer?.client?.prefs?.toggles_chat, CHAT_GHOSTEARS|CHAT_GHOSTRADIO))

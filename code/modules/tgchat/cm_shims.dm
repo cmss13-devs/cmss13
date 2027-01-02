@@ -11,8 +11,9 @@
 		avoid_highlighting = FALSE,
 		margin_top = 1, 
 		margin_bottom = 1,
-		margin_left = 0
+		margin_left = 0,
+		confidential = FALSE
 )
 	if(html)
 		html = "<span style='display: block; margin: [margin_top]em 0 [margin_bottom]em [margin_left]em;'>[html]</span>"
-	return to_chat(target, html = html, type = type, text = text, avoid_highlighting = avoid_highlighting)
+	return to_chat(target, html = html, type = type, text = text, avoid_highlighting = avoid_highlighting, confidential = confidential)

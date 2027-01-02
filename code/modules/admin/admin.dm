@@ -8,7 +8,7 @@
 	var/rendered = "[SPAN_PREFIX("ADMIN LOG:")] [SPAN_MESSAGE("[text]")] [jump_click]"
 	for(var/client/admin_client as anything in GLOB.admins)
 		if(CLIENT_IS_STAFF(admin_client))
-			to_chat(admin_client, SPAN_ADMIN(rendered))
+			to_chat(admin_client, SPAN_ADMIN(rendered), confidential = TRUE)
 
 /proc/msg_admin_attack(text, jump_x, jump_y, jump_z) //Toggleable Attack Messages; server logs don't include the JMP part
 	if(GLOB.perf_flags & PERF_TOGGLE_ATTACKLOGS)
@@ -22,7 +22,7 @@
 	for(var/client/admin_client as anything in GLOB.admins)
 		if(CLIENT_IS_STAFF(admin_client))
 			if(admin_client.prefs.toggles_chat & CHAT_ATTACKLOGS)
-				to_chat(admin_client, rendered)
+				to_chat(admin_client, rendered, confidential = TRUE)
 
 /proc/msg_admin_niche(text, atom/jump_location) //Toggleable Niche Messages - At somepoint refactor all of the msg_admin stuff to point to atoms instead of feeding them coords like the other procs do
 	log_admin(text)
@@ -34,7 +34,7 @@
 	for(var/client/admin_client as anything in GLOB.admins)
 		if(CLIENT_IS_STAFF(admin_client))
 			if(admin_client.prefs.toggles_chat & CHAT_NICHELOGS)
-				to_chat(admin_client, rendered)
+				to_chat(admin_client, rendered, confidential = TRUE)
 
 /proc/msg_sea(text, nosound = FALSE) //Only used for newplayer ticker message, hence no logging
 	var/rendered = FONT_SIZE_LARGE("[SPAN_ADMIN("[SPAN_PREFIX("MENTOR ALERT:")]")] [SPAN_MESSAGE("[text]")]")
@@ -42,7 +42,7 @@
 		if(!isSEA(possible_sea))
 			continue
 
-		to_chat(possible_sea, rendered)
+		to_chat(possible_sea, rendered, confidential = TRUE)
 		if(possible_sea?.client.prefs?.toggles_sound & SOUND_ADMINHELP && !nosound)
 			sound_to(possible_sea, 'sound/effects/mhelp.ogg')
 
@@ -66,7 +66,7 @@
 			var/datum/preferences/admin_prefs = admin_client.prefs
 			if(admin_prefs.toggles_chat & CHAT_FFATTACKLOGS)
 				var/final_text = "[prefix]<font color=[alive ? admin_prefs.ff_log_color : admin_prefs.ffd_log_color]><b>[text_holder]</b></font>[location_suffix]"
-				to_chat(admin_client, final_text)
+				to_chat(admin_client, final_text, confidential = TRUE)
 
 ///////////////////////////////////////////////////////////////////////////////////////////////Panels
 

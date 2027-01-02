@@ -619,7 +619,7 @@
 	if(use_factions && shuttle && shuttle.faction != faction) //someone trying href
 		return FALSE
 	if((action == "move" || action == "set-automate") && shuttle?.awaiting_serica_deployment())
-		to_chat(user, SPAN_WARNING("Flights are on hold until the Serica lands or Command orders it to remain in orbit."))
+		to_chat(user, SPAN_WARNING("Flights are on hold pending Serica deployment."))
 		return TRUE
 
 	switch(action)

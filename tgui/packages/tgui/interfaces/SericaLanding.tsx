@@ -15,6 +15,7 @@ type Data = {
   y_offset: number;
   landing_sites: string[];
   lower_deck: string[];
+  decision_in: number;
   unlock_in: number;
   auto_launch_in: number;
   lz_status: string | null;
@@ -54,7 +55,10 @@ export const SericaLanding = () => {
   const [mapState, setMapState] = useState<'loading' | 'ready' | 'error'>(
     'loading',
   );
-  const canSelect = mapState === 'ready' && !status && !!data.lower_deck.length;
+  const deciding = data.decision_in > 0;
+  const canPreview =
+    mapState === 'ready' && !status && !!data.lower_deck.length;
+  const canSelect = canPreview && !deciding;
   const locked = data.unlock_in > 0;
   const sites = useMemo(
     () => tilePaths(data.landing_sites),
@@ -72,6 +76,7 @@ export const SericaLanding = () => {
     if (status) return status;
     if (mapState === 'error') return 'Tacmap unavailable. Reopen the console.';
     if (mapState === 'loading') return 'Loading colony tacmap…';
+    if (deciding) return 'Choose ground assault to select a landing site.';
     if (error) return error;
     if (site) return `Landing site · ${site.area}`;
     return 'Select a site in cyan or ARES will choose one at random.';
@@ -116,27 +121,39 @@ export const SericaLanding = () => {
   return (
     <Window theme="crtgreen" width={560} height={700}>
       <Window.Content scrollable>
-        {!status && (
+        {deciding && (
           <Section
-            title="Orbital deployment"
+            title="Deployment orders"
             buttons={
-              <Button.Confirm
-                icon="satellite"
-                confirmContent="Commit to orbit?"
-                onClick={() => act('orbit')}
-              >
-                Stay in orbit
-              </Button.Confirm>
+              <>
+                <Button.Confirm
+                  icon="rocket"
+                  confirmContent="Commit to landing?"
+                  onClick={() => act('land')}
+                >
+                  Ground assault
+                </Button.Confirm>
+                <Button.Confirm
+                  icon="satellite"
+                  confirmContent="Commit to orbit?"
+                  onClick={() => act('orbit')}
+                >
+                  Stay in orbit
+                </Button.Confirm>
+              </>
             }
           >
-            Deploy by dropship. The Serica will remain in orbit for the rest of
-            the operation.
+            <Box color="average" bold>
+              Ground assault by default in {formatCountdown(data.decision_in)}
+            </Box>
+            Land the Serica or deploy by dropship. Orders are final.
           </Section>
         )}
         <Section
           title={data.colony}
           buttons={
-            !status && (
+            !status &&
+            !deciding && (
               <>
                 {canSelect && !error && site?.closing_lzs && (
                   <Box inline color="average" bold mr={1}>
@@ -158,7 +175,7 @@ export const SericaLanding = () => {
             )
           }
         >
-          {!status && (
+          {!status && !deciding && (
             <Stack justify="space-between" bold mb={1}>
               <Stack.Item color={locked ? 'average' : 'good'}>
                 {locked
@@ -184,7 +201,7 @@ export const SericaLanding = () => {
               cursor: canSelect ? 'crosshair' : 'default',
             }}
             onMouseMove={(event) => {
-              if (!canSelect) return;
+              if (!canPreview) return;
               const tile = getTile(event);
               if (tile.x !== hover?.x || tile.y !== hover.y) {
                 setHover(tile);
@@ -200,7 +217,7 @@ export const SericaLanding = () => {
               onLoad={() => setMapState('ready')}
               onError={() => setMapState('error')}
             />
-            {canSelect && (
+            {canPreview && (
               <g
                 transform={`translate(${sitesLeft} ${sitesTop}) scale(${scale})`}
                 pointerEvents="none"
@@ -217,7 +234,7 @@ export const SericaLanding = () => {
             {mapState === 'ready' &&
               site &&
               footprint(site, error ? '#ff5555' : '#52ffac')}
-            {canSelect &&
+            {canPreview &&
               hover &&
               (!site || hover.x !== site.x || hover.y !== site.y) &&
               footprint(hover, candidateSite ? '#ffffff' : '#ff5555')}

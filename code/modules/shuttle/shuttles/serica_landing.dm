@@ -49,9 +49,9 @@
 	if(!serica_deploying() || SSobjectives.first_drop_complete || mode != SHUTTLE_IDLE || SSticker.mode.round_finished)
 		return
 	if(final_warning)
-		marine_announcement("Automatic descent scheduled in one minute. Command personnel, confirm landing coordinates or issue orbital holding orders. In the absence of valid coordinates, ARES will designate a suitable landing site.", MAIN_AI_SYSTEM, 'sound/AI/commandreport.ogg')
+		marine_announcement("Automatic descent scheduled in one minute. Command personnel, confirm landing coordinates. In the absence of valid coordinates, ARES will designate a suitable landing site.", MAIN_AI_SYSTEM, 'sound/AI/commandreport.ogg')
 	else if(!skip_time_lock)
-		marine_announcement("Descent clearance in one minute. Command personnel, designate a landing site or issue orbital holding orders via the landing computer in CIC", MAIN_AI_SYSTEM)
+		marine_announcement("Descent clearance in one minute. Command personnel, designate a landing site via the landing computer in CIC.", MAIN_AI_SYSTEM)
 
 /obj/docking_port/mobile/marine_dropship/serica/proc/is_landing_area(area/zone)
 	if(zone.linked_lz)

@@ -5,6 +5,7 @@
 	use_fixed_lzs = FALSE
 
 	var/obj/docking_port/stationary/primary_pad
+	var/deployment_timer
 
 /proc/serica_deploying()
 	var/datum/game_mode/colonialmarines/ground_assault/mode = SSticker.mode
@@ -33,6 +34,9 @@
 	return ..()
 
 /datum/game_mode/colonialmarines/ground_assault/post_setup()
+	if(!use_fixed_lzs)
+		deployment_timer = addtimer(CALLBACK(src, PROC_REF(commit_deployment), FALSE), max(1, 5 MINUTES - ROUND_TIME), TIMER_STOPPABLE)
+
 	var/obj/docking_port/mobile/marine_dropship/serica/ship = SSshuttle.getShuttle(DROPSHIP_SERICA)
 	for(var/obj/structure/machinery/power/power_generator/reactor/reactor in SShijack.get_engine_room())
 		if(reactor.is_ship_reactor)
@@ -53,10 +57,18 @@
 /datum/game_mode/colonialmarines/ground_assault/clear_proximity_resin()
 	return ..(protect_hives = TRUE)
 
-/datum/game_mode/colonialmarines/ground_assault/proc/commit_to_orbit()
-	use_fixed_lzs = TRUE
-	lz_selection_timer = max(lz_selection_timer, ROUND_TIME + 30 SECONDS)
-	marine_announcement("By order of Command, the [MAIN_SHIP_NAME] will remain in orbit.", MAIN_AI_SYSTEM, 'sound/AI/commandreport.ogg')
+/datum/game_mode/colonialmarines/ground_assault/proc/commit_deployment(orbit)
+	if(!deployment_timer || round_finished)
+		return
+	deltimer(deployment_timer)
+	deployment_timer = null
+	use_fixed_lzs = orbit
+	if(orbit)
+		marine_announcement("The [MAIN_SHIP_NAME] will maintain its current orbital position. All ground forces, prepare for dropship deployment.", MAIN_AI_SYSTEM, 'sound/AI/commandreport.ogg')
+		xeno_announcement("My children, the tallhosts' metal hive will remain in the sky. They will descend in smaller birds.", "everything", QUEEN_MOTHER_ANNOUNCE)
+	else
+		marine_announcement("The [MAIN_SHIP_NAME] will land on the colony. Command personnel, designate a landing site at the landing computer in CIC.", MAIN_AI_SYSTEM, 'sound/AI/commandreport.ogg')
+		xeno_announcement("The tallhosts intend to bring their great metal hive down upon our world. See to it that it never returns to the stars.", "everything", QUEEN_MOTHER_ANNOUNCE)
 
 /datum/game_mode/colonialmarines/ground_assault/primary_lz_name()
 	if(!primary_pad)
@@ -67,14 +79,15 @@
 	if(use_fixed_lzs)
 		return ..()
 	if(user)
-		to_chat(user, SPAN_NOTICE("Designate a landing site or issue orbital holding orders via the landing computer in CIC."))
+		to_chat(user, SPAN_NOTICE(deployment_timer ? "Issue deployment orders via the landing computer in CIC." : "Designate a landing site via the landing computer in CIC."))
 
 /datum/game_mode/colonialmarines/ground_assault/map_announcement()
 	if(SSmapping.configs[GROUND_MAP].environment_traits[ZTRAIT_IN_SPACE])
+		xeno_announcement("My children, the tallhosts will come to this station in smaller ships. Their metal hive will remain close by..", "everything", QUEEN_MOTHER_ANNOUNCE)
 		return ..(MAIN_AI_SYSTEM, "Station docking facilities are incompatible with the [MAIN_SHIP_NAME]. Maintaining orbital position. Command personnel, designate a primary landing zone for dropship deployment in CIC.")
-	if(use_fixed_lzs)
+	if(!deployment_timer)
 		return ..(MAIN_AI_SYSTEM)
-	..(MAIN_AI_SYSTEM, "Command personnel, designate a landing site via the landing computer in CIC or issue orbital holding orders for dropship deployment.")
+	..(MAIN_AI_SYSTEM, "Command personnel, authorize planetary landing or issue orbital holding orders via the landing computer in CIC. In the absence of further instructions, ARES will initiate ground assault preparations after five minutes.")
 
 /datum/game_mode/colonialmarines/ground_assault/get_affected_zlevels()
 	if(SShijack.crashed)

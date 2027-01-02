@@ -644,7 +644,7 @@ const RenderScreen = () => {
       {data.alternative_shuttles.length > 0 && <DropshipSelector />}
       {data.flights_on_hold ? (
         <NoticeBox warning>
-          Flight clearance withheld pending Serica deployment orders.
+          Flight clearance withheld pending Serica deployment.
         </NoticeBox>
       ) : (
         data.shuttle_mode === 'idle' && <DropshipDestinationSelection />

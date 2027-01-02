@@ -58,7 +58,7 @@
 	)
 
 /obj/structure/machinery/computer/shuttle/serica/ui_data(mob/user)
-	. = list("site" = null, "status" = null, "error" = null, "lz_status" = null)
+	. = list("site" = null, "status" = null, "error" = null, "lz_status" = null, "decision_in" = 0)
 	if(SSticker.mode?.round_finished || SSticker.current_state == GAME_STATE_FINISHED)
 		.["status"] = "Operation complete. Flight controls offline."
 		return
@@ -82,6 +82,9 @@
 	else if(SSobjectives.first_drop_complete)
 		.["status"] = "Withdrawal complete."
 	else
+		var/datum/game_mode/colonialmarines/ground_assault/operation = SSticker.mode
+		if(operation.deployment_timer)
+			.["decision_in"] = max(1, ceil(timeleft(operation.deployment_timer) / (1 SECONDS)))
 		.["unlock_in"] = ceil(ship.launch_delay() / (1 SECONDS))
 		.["auto_launch_in"] = max(0, ceil((SERICA_AUTO_LAUNCH_TIME - world.time) / (1 SECONDS)))
 	var/turf/landing_site = ship.landing_site
@@ -107,10 +110,11 @@
 		return
 	if(!ship || ship.mode != SHUTTLE_IDLE || !is_mainship_level(ship.z) || SSobjectives.first_drop_complete)
 		return
-	if(action == "orbit")
-		ship.landing_site = null
-		log_game("[key_name(ui.user)] ordered [ship] to remain in orbit.")
-		operation.commit_to_orbit()
+	if(operation.deployment_timer)
+		if((action != "orbit" && action != "land") || timeleft(operation.deployment_timer) <= 0)
+			return
+		log_game("[key_name(ui.user)] ordered [ship] to [action == "orbit" ? "remain in orbit" : "land on the colony"].")
+		operation.commit_deployment(action == "orbit")
 		return TRUE
 	if(!isnum(params["x"]) || !isnum(params["y"]))
 		return

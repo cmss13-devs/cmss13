@@ -1,0 +1,4 @@
+author: "ComboTombo"
+delete-after: True
+changes:
+  - code_imp: "Forward Base gamemode now has a maximum player count of 100 instead of 70"

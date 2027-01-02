@@ -480,11 +480,14 @@
 	original.handle_xeno_leader_pheromones()
 	original.hud_update() // To remove leader star
 	remove_action(original, /datum/action/xeno_action/activable/info_marker)
+	if(!is_path_in_list(/datum/action/xeno_action/activable/place_construction, original.caste.base_actions))
+		remove_action(original, /datum/action/xeno_action/activable/place_construction)
 
 	replacement.hive_pos = XENO_LEADER_HIVE_POS(leader_num)
 	replacement.handle_xeno_leader_pheromones()
 	replacement.hud_update() // To add leader star
 	give_action(replacement, /datum/action/xeno_action/activable/info_marker)
+	give_action(replacement, /datum/action/xeno_action/activable/place_construction)
 
 	hive_ui.update_xeno_keys()
 

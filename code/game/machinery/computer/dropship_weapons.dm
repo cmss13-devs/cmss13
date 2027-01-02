@@ -80,7 +80,6 @@
 	selected_equipment = null
 	clear_direct_fire_reticle()
 	QDEL_NULL(firemission_envelope)
-	UnregisterSignal(src, list(COMSIG_CAMERA_MAPNAME_ASSIGNED, COMSIG_ATOM_AFTER_SHUTTLE_MOVE))
 	. = ..()
 
 /obj/structure/machinery/computer/dropship_weapons/allowed(mob/user)
@@ -97,6 +96,7 @@
 	QDEL_NULL(direct_fire_reticle)
 
 /obj/structure/machinery/computer/dropship_weapons/proc/camera_mapname_update(source, value)
+	SIGNAL_HANDLER
 	camera_map_name = value
 
 /obj/structure/machinery/computer/dropship_weapons/proc/unregister_tacmap(mob/user)

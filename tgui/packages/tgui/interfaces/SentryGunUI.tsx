@@ -453,6 +453,7 @@ const SentryCamera = (props: { readonly sentry_data: SentrySpec[] }) => {
         <Flex justify="center">
           <Flex.Item>
             <ByondUi
+              key={data.mapRef}
               winsetParams={{
                 id: data.mapRef,
                 type: 'map',

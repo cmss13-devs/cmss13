@@ -205,6 +205,7 @@ const CameraControls = (props: { readonly searchText: string }) => {
         </Stack.Item>
         <Stack.Item grow>
           <ByondUi
+            key={mapRef}
             winsetParams={{
               id: mapRef,
               type: 'map',

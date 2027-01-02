@@ -126,4 +126,4 @@
 
 			if(isxeno(cause_mob))
 				var/mob/living/carbon/xenomorph/X = cause_mob
-				X.behavior_delegate.on_kill_mob(src)
+				X.behavior_delegate.on_kill_mob(src, cause_data)

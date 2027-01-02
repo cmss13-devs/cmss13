@@ -1,5 +1,5 @@
 
-/proc/create_shrapnel(turf/epicenter, shrapnel_number = 10, shrapnel_direction, shrapnel_spread = 45, datum/ammo/shrapnel_type = /datum/ammo/bullet/shrapnel, datum/cause_data/cause_data, ignore_source_mob = FALSE, on_hit_coefficient = 0.15, use_shrapnel_angle = FALSE)
+/proc/create_shrapnel(turf/epicenter, shrapnel_number = 10, shrapnel_direction, shrapnel_spread = 45, datum/ammo/shrapnel_type = /datum/ammo/bullet/shrapnel, datum/cause_data/cause_data, ignore_source_mob = FALSE, on_hit_coefficient = 0.15, use_shrapnel_angle = FALSE, bonus_damage, ignore_direct_hits = FALSE)
 	if(shrapnel_direction < 0)
 		return // Don't do anything if explicitly directionless
 
@@ -43,11 +43,11 @@
 	var/mob/living/direct_hit_target
 
 	if(mob_standing_on_turf)
-		if(!(ignore_source_mob && mob_standing_on_turf == source_mob)) //if a non-prone mob is on the same turf as the shrapnel explosion, some of the shrapnel hits him
+		if(!(ignore_source_mob && (mob_standing_on_turf == source_mob))) //if a non-prone mob is on the same turf as the shrapnel explosion, some of the shrapnel hits him
 			direct_hit_target = mob_standing_on_turf
 
 	else if(mob_lying_on_turf)
-		if(!(ignore_source_mob && mob_lying_on_turf == source_mob))
+		if(!(ignore_source_mob && (mob_lying_on_turf == source_mob)))
 			direct_hit_target = mob_lying_on_turf
 
 	var/atom/source = epicenter
@@ -58,12 +58,15 @@
 	var/hit_prob = 100 * on_hit_coefficient
 	var/direct_hits = 0
 
-	if(direct_hit_target)
+	if(direct_hit_target && (ignore_direct_hits == FALSE))
 		for(var/i = 0; i < shrapnel_number; i++)
 			if(prob(hit_prob))
 				direct_hits++
 
 	var/datum/ammo/shrapnel_ammo = new shrapnel_type
+
+	if(bonus_damage)
+		shrapnel_ammo.damage += bonus_damage
 
 	for(var/i = 0; i < direct_hits; i++)
 		if(QDELETED(direct_hit_target))
@@ -71,6 +74,7 @@
 		var/obj/projectile/shrapnel_proj = new(epicenter, cause_data)
 		shrapnel_proj.generate_bullet(shrapnel_ammo)
 		shrapnel_proj.ammo.on_hit_mob(direct_hit_target, shrapnel_proj)
+		shrapnel_proj.original = direct_hit_target
 		shrapnel_proj.handle_mob(direct_hit_target)
 
 	var/projectiles_to_fire = shrapnel_number - direct_hits

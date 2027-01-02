@@ -106,6 +106,9 @@
 
 	var/mob/living/carbon/human/target_human = target_atom
 
+	if(target_human.stat == DEAD)
+		return
+
 	var/datum/effects/prae_acid_stacks/acid_stack = null
 	for(var/datum/effects/prae_acid_stacks/prae_acid_stacks in target_human.effects_list)
 		acid_stack = prae_acid_stacks
@@ -121,6 +124,11 @@
 /datum/behavior_delegate/praetorian_base/ranged_attack_additional_effects_self(atom/target_atom)
 	if(!ismob(target_atom))
 		return
+
+	var/mob/target_mob = target_atom
+	if(target_mob.stat == DEAD)
+		return
+
 	bound_xeno.add_xeno_shield(reward_shield, XENO_SHIELD_SOURCE_BASE_PRAE, add_shield_on = TRUE, max_shield = maximum_shield)
 	to_chat(bound_xeno, SPAN_NOTICE("Our exoskeleton shimmers for a fraction of a second as the acid coats our target."))
 	return

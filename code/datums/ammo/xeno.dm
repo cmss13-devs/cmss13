@@ -352,6 +352,13 @@
 	else
 		PAS.increment_stack_count()
 
+/datum/ammo/xeno/acid/prae_nade/oppressor
+	accuracy = HIT_ACCURACY_TIER_8
+	apply_delegate = TRUE
+
+/datum/ammo/xeno/acid/prae_nade/oppressor/on_hit_mob(mob/target_mob, obj/projectile/projectile)
+	return
+
 #define DESPOILER_BARRAGE_BARRICADE_DAMAGE_LIMIT 160
 
 /obj/projectile/despoiler

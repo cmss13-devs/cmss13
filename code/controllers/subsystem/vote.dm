@@ -31,6 +31,12 @@ SUBSYSTEM_DEF(vote)
 	var/list/voted = list()
 	var/list/voting = list()
 
+	var/static/list/distress_deployments = list(
+		MAIN_SHIP_DEFAULT_NAME = /datum/game_mode/colonialmarines,
+		MAP_SERICA = /datum/game_mode/colonialmarines/ground_assault,
+		"Forward Base" = /datum/game_mode/colonialmarines/forward_base,
+	)
+
 	// mapvotes carryover
 	var/list/datum/entity/map_vote/votes
 
@@ -173,8 +179,16 @@ SUBSYSTEM_DEF(vote)
 			if("gamemode")
 				SSticker.save_mode(.)
 				GLOB.master_mode = .
-				if(. != GAMEMODE_BUG_HUNT)
+				if(. == GAMEMODE_DISTRESS_SIGNAL)
+					addtimer(CALLBACK(src, PROC_REF(initiate_vote), "deployment", "SERVER", on_vote_end, TRUE), 3 SECONDS)
+					on_vote_end = null
+				else if(. != GAMEMODE_BUG_HUNT)
 					next_mode = .
+			if("deployment")
+				var/datum/game_mode/deployment = distress_deployments[.]
+				SSticker.save_mode(deployment::config_tag)
+				GLOB.master_mode = deployment::config_tag
+				next_mode = .
 			if("human faction")
 				var/list/factions = bug_hunt_faction_choices()
 				SSticker.save_bug_hunt_platoon(factions[.])
@@ -251,6 +265,13 @@ SUBSYSTEM_DEF(vote)
 
 		carryover[i] += vote.total_votes
 
+/datum/controller/subsystem/vote/proc/mode_eligible(datum/game_mode/cur_mode)
+	var/vote_cycle_met = !initial(cur_mode.vote_cycle) || (text2num(SSperf_logging?.round?.id) % initial(cur_mode.vote_cycle) == 0)
+	var/client_count = length(GLOB.clients)
+	var/min_players_met = client_count >= cur_mode.required_players
+	var/max_players_met = client_count <= cur_mode.max_players || !cur_mode.max_players
+	return vote_cycle_met && min_players_met && max_players_met
+
 /datum/controller/subsystem/vote/proc/initiate_vote(vote_type, initiator_key, datum/callback/on_end, send_clients_vote = FALSE)
 	var/randomize_entries = FALSE
 
@@ -294,13 +315,18 @@ SUBSYSTEM_DEF(vote)
 					var/datum/game_mode/cur_mode = mode_type
 					if(initial(cur_mode.config_tag))
 						cur_mode = new mode_type
-						var/vote_cycle_met = !initial(cur_mode.vote_cycle) || (text2num(SSperf_logging?.round?.id) % initial(cur_mode.vote_cycle) == 0)
-						var/client_count = length(GLOB.clients)
-						var/min_players_met = client_count >= cur_mode.required_players
-						var/max_players_met = client_count <= cur_mode.max_players || !cur_mode.max_players
-						if(initial(cur_mode.votable) && vote_cycle_met && min_players_met && max_players_met)
+						if(initial(cur_mode.votable) && mode_eligible(cur_mode))
 							choices += initial(cur_mode.config_tag)
 						qdel(cur_mode)
+			if("deployment")
+				question = "Distress Signal deployment"
+				randomize_entries = TRUE
+				for(var/deployment in distress_deployments)
+					var/mode_type = distress_deployments[deployment]
+					var/datum/game_mode/cur_mode = new mode_type
+					if(mode_eligible(cur_mode))
+						choices += deployment
+					qdel(cur_mode)
 			if("human faction")
 				if(GLOB.master_mode != GAMEMODE_BUG_HUNT)
 					return FALSE

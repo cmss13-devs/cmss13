@@ -393,6 +393,7 @@
 	var/datum/map_template/shuttle/roundstart_template
 	var/json_key
 	var/disabled = FALSE
+	var/obj/docking_port/stationary/shared_pad
 	var/list/landing_lights = list()
 	var/landing_lights_on = FALSE
 
@@ -521,6 +522,15 @@
 		var/turf/upper_turf = SSmapping.get_turf_above(loc)
 		port = locate(/obj/docking_port/mobile) in upper_turf
 	return port
+
+/obj/docking_port/stationary/proc/has_incoming()
+	for(var/obj/docking_port/mobile/shuttle as anything in SSshuttle.mobile)
+		if(shuttle.mode == SHUTTLE_IDLE)
+			continue
+		var/obj/docking_port/stationary/target = shuttle.mode == SHUTTLE_RECALL ? shuttle.previous : shuttle.destination
+		if(target == src)
+			return TRUE
+	return FALSE
 
 /obj/docking_port/stationary/proc/link_landing_lights(scan_range=3)
 	landing_lights.Cut()
@@ -883,6 +893,9 @@
 		if(height_upper-dheight_upper > S.height_upper-S.dheight_upper)
 			return SHUTTLE_HEIGHT_TOO_LARGE
 
+	if(S.shared_pad && (S.shared_pad.get_docked() || S.shared_pad.has_incoming()))
+		return SHUTTLE_SOMEONE_ELSE_DOCKED
+
 	//check the dock isn't occupied
 	var/currently_docked = S.get_docked()
 	if(currently_docked)
@@ -1076,7 +1089,8 @@
 		return FALSE
 
 	var/turf/target_turf = locate(our_dock.x - dwidth_upper, our_dock.y - dheight_upper, our_dock.z)
-	ripples += new shuttle_shadow(target_turf, animate_time)
+	if(!is_serica_hijack())
+		ripples += new shuttle_shadow(target_turf, animate_time)
 	var/turf/turf_above = SSmapping.get_turf_above(target_turf)
 	ripples += new shuttle_shadow(turf_above, animate_time)
 

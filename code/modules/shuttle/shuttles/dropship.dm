@@ -37,6 +37,7 @@
 	// CAS gear
 	var/list/obj/structure/dropship_equipment/equipments = list()
 
+	var/allow_remote_control = TRUE
 	// dropship automated target
 	var/automated_hangar_id
 	var/automated_lz_id
@@ -223,6 +224,14 @@
 /obj/docking_port/mobile/marine_dropship/proc/is_door_locked(direction)
 	return door_control.is_door_locked(direction)
 
+/obj/docking_port/mobile/marine_dropship/proc/awaiting_serica_deployment()
+	return serica_deploying() && !SSobjectives.first_drop_complete
+
+/obj/docking_port/mobile/marine_dropship/request(obj/docking_port/stationary/S, force)
+	if(awaiting_serica_deployment())
+		return TRUE
+	return ..()
+
 /obj/docking_port/mobile/marine_dropship/canMove()
 	if(SShijack.withdrawal_end_time && is_mainship_level(z) && !withdrawal_launch_override)
 		return FALSE
@@ -276,7 +285,8 @@
 
 /obj/docking_port/mobile/marine_dropship/beforeShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)
 	. = ..()
-	control_doors("force-lock-launch", "all", force=TRUE, asynchronous = FALSE)
+	if(moving_dock == src)
+		control_doors("force-lock-launch", "all", force=TRUE, asynchronous = FALSE)
 
 /obj/docking_port/mobile/marine_dropship/proc/on_dir_change(datum/source, old_dir, new_dir)
 	SIGNAL_HANDLER
@@ -372,7 +382,8 @@
 	if(mode == SHUTTLE_CRASHED)
 		return
 
-	automated_check()
+	if(allow_remote_control)
+		automated_check()
 
 	if(hijack)
 		hijack.check()
@@ -418,7 +429,8 @@
 		return FALSE
 
 	if(GLOB.master_mode != GAMEMODE_DISTRESS_SIGNAL)
-		return FALSE
+		if(!istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault) || serica_deploying() || SShijack.hijack_status != HIJACK_OBJECTIVES_NOT_STARTED)
+			return FALSE
 
 	if(mode != SHUTTLE_CALL)
 		return FALSE
@@ -438,8 +450,14 @@
 	// Replicate most of /obj/structure/machinery/computer/shuttle/dropship/flight/proc/hijack...
 	hijack = new()
 	hijack.shuttle = src
+	var/section = pick(hijack_sections() - GLOB.almayer_aa_cannon?.protecting_section)
+	hijack.target_crash_site(section)
+	if(!hijack.crash_site)
+		hijack.target_crash_site(pick(hijack_sections() - section))
+		if(!hijack.crash_site)
+			QDEL_NULL(hijack)
+			return FALSE
 	SShijack.on_call_shuttle()
-	hijack.target_crash_site(pick(GLOB.almayer_ship_sections - GLOB.almayer_aa_cannon?.protecting_section))
 
 	crashing = TRUE
 	is_hijacked = TRUE
@@ -657,6 +675,11 @@
 		ds.hijack.crash_landing()
 
 /obj/docking_port/stationary/marine_dropship/crash_site/on_arrival(obj/docking_port/mobile/arriving_shuttle)
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		var/obj/docking_port/mobile/marine_dropship/serica/carrier = SSshuttle.getShuttle(DROPSHIP_SERICA)
+		carrier.secure_crash_hatches(arriving_shuttle)
+		carrier.hijack_wreck = arriving_shuttle
+		carrier.shuttle_areas += arriving_shuttle.shuttle_areas
 	. = ..()
 	arriving_shuttle.set_mode(SHUTTLE_CRASHED)
 	for(var/mob/living/carbon/affected_mob in (GLOB.alive_human_list + GLOB.living_xeno_list)) //knock down mobs
@@ -675,6 +698,29 @@
 
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_GROUNDSIDE_FORSAKEN_HANDLING)
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_HIJACK_LANDED, arriving_shuttle)
+
+/obj/docking_port/mobile/marine_dropship/serica/proc/is_crash_exit(turf/tile)
+	if(!is_in_shuttle_bounds(tile) || tile.density || istype(tile.loc, /area/shuttle/serica/hull) || istype(tile, /turf/open/space) || istype(tile, /turf/open_space))
+		return FALSE
+	for(var/obj/fixture in tile)
+		if(fixture.density && fixture.anchored && !istype(fixture, /obj/structure/machinery/door))
+			return FALSE
+	return TRUE
+
+/obj/docking_port/mobile/marine_dropship/serica/proc/secure_crash_hatches(obj/docking_port/mobile/marine_dropship/wreck)
+	wreck.door_override = TRUE
+	var/inboard = wreck.x > x ? "port" : "starboard"
+	for(var/side in wreck.door_control.door_controllers)
+		var/datum/door_controller/single/controller = wreck.door_control.door_controllers[side]
+		for(var/obj/structure/machinery/door/airlock/hatch/side_hatch/hatch in controller.doors)
+			if(side == inboard)
+				hatch.unlock(TRUE)
+				hatch.open(TRUE)
+				controller.status = SHUTTLE_DOOR_UNLOCKED
+			else
+				controller.lockdown_door(hatch)
+				hatch.crash_locked = TRUE
+				controller.status = SHUTTLE_DOOR_LOCKED
 
 /obj/docking_port/stationary/marine_dropship/upp
 	faction = FACTION_UPP

@@ -10,13 +10,11 @@
 	name = GAMEMODE_FORWARD_BASE
 	config_tag = GAMEMODE_FORWARD_BASE
 	taskbar_icon = 'icons/taskbar/gml_forwardbase.png'
-	votable = TRUE
+	votable = FALSE
 	max_players = 100
-	var/hive_pylon_timer
-	var/hive_pylons_charged = FALSE
 	var/base_empty_since
 
-/datum/game_mode/colonialmarines/forward_base/proc/update_hive_surge(datum/hive_status/hive)
+/datum/game_mode/colonialmarines/proc/update_hive_surge(datum/hive_status/hive)
 	if(hive.hivenumber != XENO_HIVE_NORMAL)
 		return
 	if(LAZYLEN(hive.active_endgame_pylons) < 2)
@@ -24,12 +22,12 @@
 		hive_pylon_timer = null
 		hive_pylons_charged = FALSE
 		return
-	if(!hive_pylon_timer)
+	if(!hive_pylon_timer && !hive_pylons_charged)
 		hive_pylon_timer = addtimer(CALLBACK(src, PROC_REF(pylon_rewards), hive), FORWARD_BASE_PYLON_INTERVAL, TIMER_STOPPABLE)
 
-/datum/game_mode/colonialmarines/forward_base/proc/pylon_rewards(datum/hive_status/hive)
+/datum/game_mode/colonialmarines/proc/pylon_rewards(datum/hive_status/hive)
 	hive_pylon_timer = null
-	if(LAZYLEN(hive.active_endgame_pylons) < 2)
+	if(!has_ground_base() || LAZYLEN(hive.active_endgame_pylons) < 2)
 		return
 	if(!hive_pylons_charged)
 		hive_pylons_charged = TRUE
@@ -38,7 +36,8 @@
 	else
 		hive.stored_larva += FORWARD_BASE_LARVA_AMOUNT
 		hive.hive_ui.update_burrowed_larva()
-	hive_pylon_timer = addtimer(CALLBACK(src, PROC_REF(pylon_rewards), hive), FORWARD_BASE_LARVA_INTERVAL, TIMER_STOPPABLE)
+	if(istype(src, /datum/game_mode/colonialmarines/forward_base))
+		hive_pylon_timer = addtimer(CALLBACK(src, PROC_REF(pylon_rewards), hive), FORWARD_BASE_LARVA_INTERVAL, TIMER_STOPPABLE)
 
 /datum/game_mode/colonialmarines/forward_base/get_roles_list()
 	return ..() - list(JOB_DROPSHIP_PILOT, JOB_FIELD_DOCTOR)
@@ -140,12 +139,7 @@
 			var/turf/human_turf = get_turf(human)
 			if(!is_holding(human) && (is_ground_level(human_turf?.z) || is_reserved_level(human_turf?.z)))
 				living_humans++
-		if(living_humans < main_hive.get_real_total_xeno_count() * HIJACK_RATIO_FOR_TACMAP)
-			main_hive.see_humans_on_tacmap = TRUE
-			main_hive.tacmap_requires_queen = FALSE
-			main_hive.tacmap_live_requires_queen_ovi = FALSE
-			SEND_SIGNAL(main_hive, COMSIG_XENO_REVEAL_TACMAP)
-			xeno_announcement("There is only a handful of tallhosts left, they are now visible on our hive mind map.", XENO_HIVE_NORMAL, SPAN_ANNOUNCEMENT_HEADER_BLUE("[QUEEN_MOTHER_ANNOUNCE]"))
+		main_hive.check_tacmap_reveal(living_humans)
 	for(var/mob/living/carbon/human/human as anything in GLOB.human_mob_list)
 		if(human.stat != DEAD && istype(get_area(human), /area/forward_base))
 			base_empty_since = null

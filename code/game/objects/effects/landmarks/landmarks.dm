@@ -111,6 +111,10 @@
 	name = "DistressItem"
 	icon_state = "distress_item"
 
+/obj/effect/landmark/ert_spawns/serica
+	name = "Serica response bay"
+	icon_state = "spawn_distress_wo"
+
 /obj/effect/landmark/ert_spawns/distress_wo
 	name = "distress_wo"
 	icon_state = "spawn_distress_wo"

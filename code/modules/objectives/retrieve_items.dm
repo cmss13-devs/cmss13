@@ -12,6 +12,8 @@
 		/area/almayer/command/securestorage,
 		/area/almayer/command/computerlab,
 		/area/almayer/medical/medical_science,
+		/area/shuttle/serica/command/securestorage,
+		/area/shuttle/serica/medical/medical_science,
 		/area/forward_base/command/securestorage,
 		/area/forward_base/medical/medical_science,
 		/area/forward_base/chances/command/securestorage,
@@ -71,6 +73,7 @@
 	objective_flags = OBJECTIVE_DO_NOT_TREE
 	target_areas = list(
 		/area/almayer,
+		/area/shuttle/serica,
 	)
 
 /datum/cm_objective/retrieve_item/fulton/proc/clean_up_fulton()

@@ -92,7 +92,7 @@ GLOBAL_LIST_EMPTY(marine_officers)
 
 /datum/techtree/marine/proc/handle_zlevel_check(mob/living/carbon/human/H)
 	SIGNAL_HANDLER
-	if(!is_mainship_level(H.z))
+	if(SSshuttle.landed_serica ? !is_aboard_mainship(SSinterior.get_exterior_turf(H)) : !is_mainship_level(H.z))
 		remove_leader()
 
 /datum/techtree/marine/proc/remove_dead_leader()
@@ -148,9 +148,9 @@ GLOBAL_LIST_EMPTY(tech_controls_marine)
 	var/datum/techtree/tree = GET_TREE(TREE_MARINE)
 	tree.enter_mob(usr, FALSE)
 
-/datum/techtree/marine/on_tier_change(datum/tier/oldtier)
+/datum/techtree/marine/on_tier_change(datum/tier/oldtier) //No need to announce tier updates for tier 1
 	if(tier.tier < 2)
-		return //No need to announce tier updates for tier 1
-	var/name = "ALMAYER DEFCON LEVEL INCREASED"
+		return
+	var/name = MAIN_SHIP_NAME == MAP_SERICA ? "SERICA DEFCON LEVEL INCREASED" : "ALMAYER DEFCON LEVEL INCREASED"
 	var/input = "THREAT ASSESSMENT LEVEL INCREASED TO LEVEL [tier.tier].\n\nLEVEL [tier.tier] assets have been authorised to handle the situation."
 	marine_announcement(input, name, 'sound/AI/commandreport.ogg', logging = ARES_LOG_NONE)

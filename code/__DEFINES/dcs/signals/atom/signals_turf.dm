@@ -21,6 +21,9 @@
  */
 #define COMSIG_TURF_ENTERED "turf_entered"
 
+/// Sent to the vehicle's turf after the crew member's view switches to the vehicle (obj/vehicle/multitile/vehicle)
+#define COMSIG_TURF_VEHICLE_SEATED "turf_vehicle_seated"
+
 /// Called when something attempts to deploy on the turf
 #define COMSIG_TURF_PRE_DEPLOYMENT "turf_pre_deployment"
 	#define COMPONENT_TURF_PRE_DEPLOYMENT_BLOCKED (1<<0)

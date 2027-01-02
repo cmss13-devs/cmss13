@@ -52,6 +52,8 @@
 		air.unacidable = FALSE
 
 /obj/docking_port/mobile/crashable/escape_shuttle/evac_launch()
+	if(serica_deploying())
+		return FALSE
 	var/obj/structure/machinery/computer/shuttle/escape_pod_panel/panel = getControlConsole()
 	if(!panel.ignore_ftl_or_crash && is_mainship_level(z) && SShijack.hijack_plan == HIJACK_ROUTE_SCUTTLE && !SShijack.sd_detonated)
 		return FALSE
@@ -125,7 +127,8 @@
 
 /obj/docking_port/mobile/crashable/escape_shuttle/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	. = ..()
-	playsound(src,'sound/effects/escape_pod_launch.ogg', 50, 1)
+	if(!serica_deploying() || launched)
+		playsound(src,'sound/effects/escape_pod_launch.ogg', 50, 1)
 
 /obj/docking_port/mobile/crashable/escape_shuttle/e
 	id = ESCAPE_SHUTTLE_EAST

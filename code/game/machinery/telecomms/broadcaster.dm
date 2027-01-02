@@ -83,7 +83,7 @@
 						vmask, vmessage, obj/item/device/radio/radio,
 						message, name, job, realname, vname,
 						data, compression, list/level, freq, verbage = "says",
-						datum/language/speaking = null, volume = RADIO_VOLUME_QUIET, listening_device = NOT_LISTENING_BUG)
+						datum/language/speaking = null, volume = RADIO_VOLUME_QUIET, listening_device = NOT_LISTENING_BUG, local_signal = 0)
 
 	/* ###### Prepare the radio connection ###### */
 	var/display_freq = freq
@@ -142,7 +142,11 @@
 				radios += radio_device
 
 	// Get a list of mobs who can hear from the radios we collected.
-	var/list/receive = get_mobs_in_radio_ranges(radios)
+	var/list/receive = get_mobs_in_radio_ranges(radios, local_signal)
+	var/list/messages
+	if(local_signal)
+		messages = new/list(100)
+		messages[100] = message
 
 	/* ###### Organize the receivers into categories for displaying the message ###### */
 
@@ -190,6 +194,10 @@
 			continue
 		if(is_ghost && ((listening_device && !(R.client.prefs.toggles_chat & CHAT_LISTENINGBUG)) || listening_device == LISTENING_BUG_NEVER))
 			continue
+		if(local_signal)
+			var/clarity = receive[R]
+			if(isnull(messages[clarity]))
+				messages[clarity] = stars_decode_html(message, clarity)
 		// --- Check for compression ---
 		if(compression > 0)
 			heard_gibberish += R
@@ -242,29 +250,29 @@
 		/* --- Process all the mobs that heard a masked voice (understood) --- */
 		if (length(heard_masked))
 			for (var/mob/R in heard_masked)
-				R.hear_radio(message,verbage, speaking, part_a, part_b, M, 0, name, volume)
+				R.hear_radio(local_signal ? messages[receive[R]] : message,verbage, speaking, part_a, part_b, M, 0, name, volume)
 
 		/* --- Process all the mobs that heard the voice normally (understood) --- */
 		if (length(heard_normal))
 			for (var/mob/R in heard_normal)
-				R.hear_radio(message, verbage, speaking, part_a, part_b, M, 0, realname, volume)
+				R.hear_radio(local_signal ? messages[receive[R]] : message, verbage, speaking, part_a, part_b, M, 0, realname, volume)
 
 		/* --- Process all the mobs that heard the voice normally (did not understand) --- */
 		if (length(heard_voice))
 			for (var/mob/R in heard_voice)
 				if(R.faction == M.faction)
-					R.hear_radio(message, verbage, speaking, part_a, part_b, M, 0, realname, volume)
+					R.hear_radio(local_signal ? messages[receive[R]] : message, verbage, speaking, part_a, part_b, M, 0, realname, volume)
 				else
-					R.hear_radio(message, verbage, speaking, part_a, part_b, M, 0, vname, 0)
+					R.hear_radio(local_signal ? messages[receive[R]] : message, verbage, speaking, part_a, part_b, M, 0, vname, 0)
 
 		/* --- Process all the mobs that heard a garbled voice (did not understand) --- */
 			// Displays garbled message (ie "f*c* **u, **i*er!")
 		if (length(heard_garbled))
 			for (var/mob/R in heard_garbled)
-				R.hear_radio(message, verbage, speaking, part_a, part_b, M, 1, vname, 0)
+				R.hear_radio(local_signal ? messages[receive[R]] : message, verbage, speaking, part_a, part_b, M, 1, vname, 0)
 
 
 		/* --- Complete gibberish. Usually happens when there's a compressed message --- */
 		if (length(heard_gibberish))
 			for (var/mob/R in heard_gibberish)
-				R.hear_radio(message, verbage, speaking, part_a, part_b, M, 1, 0)
+				R.hear_radio(local_signal ? messages[receive[R]] : message, verbage, speaking, part_a, part_b, M, 1, 0)

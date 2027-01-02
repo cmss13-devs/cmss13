@@ -279,7 +279,7 @@
 	return ROUND_TIME > roundtime_to_enable
 
 /datum/hivebuff/proc/_check_danger()
-	return get_groundside_marine_weight_ratio() >= XENO_BOON_REQUIRED_DANGER
+	return !!SSshuttle.landed_serica || get_groundside_marine_weight_ratio() >= XENO_BOON_REQUIRED_DANGER
 
 /// Gets the ratio of role weight of marines groundside / total (0 if none at all)
 /proc/get_groundside_marine_weight_ratio()
@@ -425,8 +425,8 @@
 	return TRUE
 
 /datum/hivebuff/hive_surge/handle_special_checks()
-	var/datum/game_mode/colonialmarines/forward_base/mode = SSticker.mode
-	return istype(mode) && hive.hivenumber == XENO_HIVE_NORMAL && mode.hive_pylons_charged
+	var/datum/game_mode/colonialmarines/mode = SSticker.mode
+	return has_ground_base() && hive.hivenumber == XENO_HIVE_NORMAL && mode.hive_pylons_charged
 
 /datum/hivebuff/hive_surge/on_engage(obj/effect/alien/resin/special/pylon/purchased_pylon)
 	if(!handle_special_checks() || !_check_pass_reusable())

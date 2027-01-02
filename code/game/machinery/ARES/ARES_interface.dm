@@ -71,6 +71,10 @@
 /obj/structure/machinery/computer/ares_console/ui_data(mob/user)
 	var/list/data = datacore.get_interface_data()
 
+	if(current_menu == "emergency")
+		data["can_order_evacuation"] = SShijack.can_order_evacuation(user)
+		data["serica_landed"] = !!SSshuttle.landed_serica
+
 	data["local_current_menu"] = current_menu
 	data["local_last_page"] = last_menu
 
@@ -372,6 +376,8 @@
 			. = TRUE
 
 		if("evacuation_start")
+			if(!SShijack.can_order_evacuation(user))
+				return FALSE
 			if(GLOB.security_level < SEC_LEVEL_RED)
 				to_chat(user, SPAN_WARNING("The ship must be under red alert in order to enact evacuation procedures."))
 				playsound(src, 'sound/machines/buzz-two.ogg', 15, 1)
@@ -393,8 +399,8 @@
 			. = TRUE
 
 		if("distress")
-			if(!SSticker.mode)
-				return FALSE //Not a game mode?
+			if(!SSticker.mode || SSshuttle.landed_serica)
+				return FALSE
 			if(world.time < DISTRESS_TIME_LOCK)
 				to_chat(user, SPAN_WARNING("You have been here for less than six minutes... what could you possibly have done!"))
 				playsound(src, 'sound/machines/buzz-two.ogg', 15, 1)

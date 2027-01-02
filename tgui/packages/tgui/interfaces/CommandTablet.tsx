@@ -1,3 +1,4 @@
+import type { BooleanLike } from 'common/react';
 import { useBackend } from 'tgui/backend';
 import { Button, Flex, NoticeBox, Section } from 'tgui/components';
 import { Window } from 'tgui/layouts';
@@ -8,6 +9,8 @@ type Data = {
   distresstimelock: number;
   alert_level: number;
   evac_status: number;
+  can_order_evacuation: BooleanLike;
+  serica_landed: BooleanLike;
   endtime: number;
   distresstime: number;
   worldtime: number;
@@ -29,10 +32,16 @@ export const CommandTablet = () => {
   const canEvac = evacstatus === 0 && AlertLevel >= 2;
 
   const canDistress =
-    AlertLevel === 2 && !distressCooldown && minimumTimeElapsed;
+    !data.serica_landed &&
+    AlertLevel === 2 &&
+    !distressCooldown &&
+    minimumTimeElapsed;
 
   let distress_reason;
-  if (AlertLevel === 3) {
+  if (data.serica_landed) {
+    distress_reason =
+      'The distress beacon is unavailable while the Serica is on the ground.';
+  } else if (AlertLevel === 3) {
     distress_reason = 'Self-destruct in progress. Beacon disabled.';
   } else if (AlertLevel !== 2) {
     distress_reason = 'Ship is not under an active emergency.';
@@ -77,7 +86,7 @@ export const CommandTablet = () => {
             </Flex.Item>
             {data.faction === 'USCM' && (
               <Section title="Evacuation">
-                {AlertLevel < 2 && (
+                {!!data.can_order_evacuation && AlertLevel < 2 && (
                   <NoticeBox color="bad" warning textAlign="center">
                     The ship must be under red alert in order to enact
                     evacuation procedures.
@@ -108,7 +117,7 @@ export const CommandTablet = () => {
                     </Button.Confirm>
                   )}
                 </Flex.Item>
-                {evacstatus === 0 && (
+                {!!data.can_order_evacuation && evacstatus === 0 && (
                   <Flex.Item>
                     <Button.Confirm
                       fluid

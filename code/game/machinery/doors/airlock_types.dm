@@ -1001,9 +1001,10 @@
 	glass = TRUE
 	openspeed = 5
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
+	var/crash_locked = FALSE
 
 /obj/structure/machinery/door/airlock/hatch/side_hatch/borders_space()
-	return !!(locate(/turf/open/space) in range(2, src))
+	return !!seal_reason() || !!(locate(/turf/open/space) in range(2, src))
 
 /obj/structure/machinery/door/airlock/hatch/side_hatch/omaha
 	icon = 'icons/obj/structures/machinery/omaha/dropship_door.dmi'
@@ -1025,7 +1026,23 @@
 	linked_dropship = null
 	return ..()
 
+/obj/structure/machinery/door/airlock/hatch/side_hatch/proc/seal_reason()
+	if(crash_locked)
+		return "The crash jammed this hatch shut!"
+	var/obj/docking_port/stationary/berth = linked_dropship?.get_docked()
+	if(istype(berth, /obj/docking_port/stationary/marine_dropship/multiz/almayer_hangar_2/midway) && ispath(berth.area_type, /area/shuttle/serica))
+		return "The hatch is sealed shut!"
+
+/obj/structure/machinery/door/airlock/hatch/side_hatch/unlock(forced = FALSE)
+	if(seal_reason())
+		return FALSE
+	return ..()
+
 /obj/structure/machinery/door/airlock/hatch/side_hatch/attack_alien(mob/living/carbon/xenomorph/xeno)
+	var/reason = seal_reason()
+	if(reason)
+		to_chat(xeno, SPAN_WARNING(reason))
+		return
 	if(xeno.hive_pos != XENO_QUEEN)
 		return ..()
 
@@ -1052,7 +1069,7 @@
 		return
 
 	to_chat(xeno, SPAN_WARNING("You try and force the doors open!"))
-	if(do_after(xeno, 5 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE))
+	if(do_after(xeno, 5 SECONDS, INTERRUPT_ALL, BUSY_ICON_HOSTILE) && !seal_reason())
 		control?.status = SHUTTLE_DOOR_BROKEN
 		unlock(TRUE)
 		open(TRUE)

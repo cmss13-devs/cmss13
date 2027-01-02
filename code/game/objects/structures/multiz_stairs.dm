@@ -36,8 +36,8 @@
 	SIGNAL_HANDLER
 	if(!ismob(enterer) && !istype(enterer, /obj/vehicle/powerloader))
 		return
-	RegisterSignal(enterer, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove), override = !not_ramp)
-	RegisterSignal(enterer, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave), override = !not_ramp)
+	RegisterSignal(enterer, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(on_premove), override = !not_ramp || GLOB.master_mode == GAMEMODE_GROUND_ASSAULT)
+	RegisterSignal(enterer, COMSIG_MOVABLE_MOVED, PROC_REF(on_leave), override = !not_ramp || GLOB.master_mode == GAMEMODE_GROUND_ASSAULT)
 
 /obj/structure/stairs/multiz/proc/on_leave(atom/movable/mover, atom/oldloc, newDir)
 	SIGNAL_HANDLER
@@ -128,10 +128,14 @@
 
 	/// Mobs that we are currently displaying images to
 	var/in_range_mob = list()
+	var/list/in_range_vehicles = list()
+	var/is_ramp
 
 /datum/staircase/New(list/obj/structure/stairs/multiz/up/stairs, dir)
 	connected_stairs = stairs
 	src.dir = dir
+	var/obj/structure/stairs/multiz/up/first_stair = stairs[1]
+	is_ramp = !first_stair.not_ramp && GLOB.master_mode == GAMEMODE_GROUND_ASSAULT
 
 	var/alist/destination_turf_images = alist()
 	var/alist/source_vectors = alist()
@@ -184,6 +188,12 @@
 		if(length(from_turf_to_images[from_turf]))
 			RegisterSignal(from_turf, COMSIG_TURF_ENTERED, PROC_REF(handle_entered), override=TRUE)
 			RegisterSignal(from_turf, COMSIG_PRE_TURF_CHANGE, PROC_REF(handle_pre_turf_change), override=TRUE)
+			if(is_ramp)
+				RegisterSignal(from_turf, COMSIG_TURF_VEHICLE_SEATED, PROC_REF(handle_seated), override=TRUE)
+			if(is_ramp || istype(get_area(first_stair), /area/shuttle/serica))
+				for(var/atom/movable/occupant as anything in from_turf)
+					if(occupant.loc == from_turf)
+						handle_entered(from_turf, occupant)
 
 /datum/staircase/Destroy()
 	for(var/obj/structure/stairs/multiz/up/stair as anything in connected_stairs)
@@ -194,6 +204,9 @@
 		for(var/index, image in from_turf_to_images)
 			mobius.client?.images -= image
 	in_range_mob = null
+	for(var/obj/vehicle/multitile/vehicle as anything in in_range_vehicles)
+		update_view(vehicle)
+	in_range_vehicles = null
 	from_turf_to_images = null
 	return ..()
 
@@ -207,6 +220,8 @@
 	SHOULD_NOT_SLEEP(TRUE)
 	RegisterSignal(new_turf, COMSIG_TURF_ENTERED, PROC_REF(handle_entered))
 	RegisterSignal(new_turf, COMSIG_PRE_TURF_CHANGE, PROC_REF(handle_pre_turf_change))
+	if(is_ramp)
+		RegisterSignal(new_turf, COMSIG_TURF_VEHICLE_SEATED, PROC_REF(handle_seated))
 
 /// Handles COMSIG_TURF_ENTERED for mobs that enters a from_turf to register handle_movement and handle_deleted
 /datum/staircase/proc/handle_entered(turf/originator, atom/what_did_it)
@@ -214,6 +229,8 @@
 
 	var/mob/mover = what_did_it
 	if(!istype(mover))
+		if(is_ramp && istype(what_did_it, /obj/vehicle/multitile))
+			handle_seated(originator, what_did_it)
 		return
 
 	if(mover in in_range_mob)
@@ -249,6 +266,41 @@
 	SIGNAL_HANDLER
 
 	in_range_mob -= updater
+
+/datum/staircase/proc/handle_seated(turf/source, obj/vehicle/multitile/vehicle)
+	SIGNAL_HANDLER
+	if(!(vehicle in in_range_vehicles))
+		RegisterSignal(vehicle, list(COMSIG_MOVABLE_MOVED, COMSIG_PARENT_QDELETING), PROC_REF(update_view))
+	update_view(vehicle)
+
+/datum/staircase/proc/update_view(obj/vehicle/multitile/vehicle)
+	SIGNAL_HANDLER
+	var/list/previous = in_range_vehicles[vehicle]
+	var/list/current = QDELETED(src) || QDELETED(vehicle) ? null : from_turf_to_images[get_turf(vehicle)]
+	for(var/seat in vehicle.seats)
+		var/mob/crew = vehicle.seats[seat]
+		if(crew?.client?.get_eye() != vehicle)
+			continue
+		if(previous)
+			crew.client.images -= previous
+		if(current)
+			crew.client.images += current
+			RegisterSignal(crew.client, COMSIG_CLIENT_EYE_CHANGED, PROC_REF(leave_vehicle_view), override = TRUE)
+		else
+			UnregisterSignal(crew.client, COMSIG_CLIENT_EYE_CHANGED)
+	if(current)
+		in_range_vehicles[vehicle] = current
+	else
+		in_range_vehicles -= vehicle
+		UnregisterSignal(vehicle, list(COMSIG_MOVABLE_MOVED, COMSIG_PARENT_QDELETING))
+
+/datum/staircase/proc/leave_vehicle_view(client/viewer, atom/new_eye)
+	SIGNAL_HANDLER
+	var/atom/old_eye = viewer.get_eye()
+	if(old_eye == new_eye)
+		return
+	viewer.images -= in_range_vehicles[old_eye]
+	UnregisterSignal(viewer, COMSIG_CLIENT_EYE_CHANGED)
 
 /proc/create_vis_contents_screen(atom/appear_where, turf/clone_what, turf/projected_turf)
 	var/image/clone = image('icons/turf/floors/floors.dmi', appear_where, "transparent")

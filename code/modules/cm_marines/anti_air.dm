@@ -46,6 +46,9 @@ GLOBAL_DATUM(almayer_aa_cannon, /obj/structure/anti_air_cannon)
 	unacidable = TRUE
 	unslashable = TRUE
 
+/obj/structure/machinery/computer/aa_console/serica
+	icon_state = "cmonitor"
+
 /obj/structure/machinery/computer/aa_console/initialize_pass_flags(datum/pass_flags_container/PF)
 	..()
 	if (PF)
@@ -79,7 +82,7 @@ GLOBAL_DATUM(almayer_aa_cannon, /obj/structure/anti_air_cannon)
 
 	data["sections"] = list()
 
-	for(var/section in GLOB.almayer_ship_sections)
+	for(var/section in hijack_sections())
 		data["sections"] += list(list(
 			"section_id" = section,
 		))
@@ -90,6 +93,7 @@ GLOBAL_DATUM(almayer_aa_cannon, /obj/structure/anti_air_cannon)
 	var/list/data = list()
 
 	data["disabled"] = GLOB.almayer_aa_cannon.is_disabled
+	data["orbit_required"] = serica_deploying()
 	data["protecting_section"] = GLOB.almayer_aa_cannon.protecting_section
 
 	return data
@@ -99,13 +103,13 @@ GLOBAL_DATUM(almayer_aa_cannon, /obj/structure/anti_air_cannon)
 	if(.)
 		return
 
-	if(!GLOB.almayer_aa_cannon)
+	if(!GLOB.almayer_aa_cannon || serica_deploying())
 		return
 
 	switch(action)
 		if("protect")
 			GLOB.almayer_aa_cannon.protecting_section = params["section_id"]
-			if(!(GLOB.almayer_aa_cannon.protecting_section in GLOB.almayer_ship_sections))
+			if(!(GLOB.almayer_aa_cannon.protecting_section in hijack_sections()))
 				GLOB.almayer_aa_cannon.protecting_section = ""
 				return
 			message_admins("[key_name(usr)] has set the AA to [html_encode(GLOB.almayer_aa_cannon.protecting_section)].")

@@ -100,7 +100,7 @@
 		to_chat(user, SPAN_WARNING("Access denied."))
 		return
 
-	if(!is_mainship_level(z))
+	if(!is_aboard_mainship(src))
 		to_chat(user, SPAN_DANGER("[SPAN_BOLD("Unable to establish a connection.")]: You're too far away from the ship!"))
 		return
 

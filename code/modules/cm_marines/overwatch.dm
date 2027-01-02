@@ -217,15 +217,14 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 	var/specialist_type
 
-	var/SL_z //z level of the Squad Leader
+	var/turf/SL_turf
 
 	if(index_squad && index_squad.name == "Root")
 		var/list/command_data = get_command_squad(data)
 		return command_data
 
 	if(current_squad.squad_leader)
-		var/turf/SL_turf = get_turf(current_squad.squad_leader)
-		SL_z = SL_turf.z
+		SL_turf = SSshuttle.landed_serica ? SSinterior.get_exterior_turf(current_squad.squad_leader) : get_turf(current_squad.squad_leader)
 
 	for(var/marine in current_squad.marines_list)
 		if(!marine)
@@ -249,7 +248,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 				continue
 			mob_name = marine_human.real_name
 			var/area/current_area = get_area(marine_human)
-			var/turf/current_turf = get_turf(marine_human)
+			var/turf/current_turf = SSshuttle.landed_serica ? SSinterior.get_exterior_turf(marine_human) : get_turf(marine_human)
 			if(!current_turf)
 				continue
 			if(current_area)
@@ -257,10 +256,10 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 			switch(z_hidden)
 				if(HIDE_ALMAYER)
-					if(is_mainship_level(current_turf.z))
+					if(is_aboard_mainship(current_turf))
 						continue
 				if(HIDE_GROUND)
-					if(is_ground_level(current_turf.z))
+					if(is_ground_level(current_turf.z) && !is_aboard_mainship(current_turf))
 						continue
 
 			var/obj/item/card/id/card = marine_human.get_idcard()
@@ -281,8 +280,11 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 					else if(marine_human.job != JOB_SQUAD_LEADER)
 						acting_sl = " (acting SL)"
 					is_squad_leader = TRUE
-				else if(current_turf && (current_turf.z == SL_z))
-					distance = "[get_dist(marine_human, current_squad.squad_leader)] ([dir2text_short(Get_Compass_Dir(current_squad.squad_leader, marine_human))])"
+				else if(current_turf && (current_turf.z == SL_turf.z))
+					if(SSshuttle.landed_serica)
+						distance = "[get_dist(current_turf, SL_turf)] ([dir2text_short(Get_Compass_Dir(SL_turf, current_turf))])"
+					else
+						distance = "[get_dist(marine_human, current_squad.squad_leader)] ([dir2text_short(Get_Compass_Dir(current_squad.squad_leader, marine_human))])"
 
 
 			switch(marine_human.stat)
@@ -383,15 +385,15 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			continue // ToDO: There should be an error log if camera is missing camera comp.
 		if(!tripod_camera.loc) // skip null location cameras
 			continue // ToDO: Error Log if camera has no LOC
-		var/turf/camera_turf = get_turf(tripod_camera)
+		var/turf/camera_turf = SSshuttle.landed_serica ? SSinterior.get_exterior_turf(tripod_camera) : get_turf(tripod_camera)
 		if(!camera_turf)
-			continue // ToDO: Error Log if camera has no turf.
+			continue
 		switch(z_hidden)
 			if(HIDE_ALMAYER)
-				if(is_mainship_level(camera_turf.z))
+				if(is_aboard_mainship(camera_turf))
 					continue
 			if(HIDE_GROUND)
-				if(is_ground_level(camera_turf.z))
+				if(is_ground_level(camera_turf.z) && !is_aboard_mainship(camera_turf))
 					continue
 		var/area/camera_area = get_area(tripod_camera)
 		var/camera_area_name = camera_area ? sanitize_area(camera_area.name) : "Unknown"
@@ -449,7 +451,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 	for(var/marine in marine_leaders)
 		if(!marine)
-			continue //just to be safe
+			continue
 		var/mob_name = "unknown"
 		var/mob_state = ""
 		var/has_helmet = FALSE
@@ -461,11 +463,11 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 		if(ishuman(marine))
 			marine_human = marine
-		if(istype(marine_human.loc, /obj/structure/machinery/cryopod)) //We don't care much for these
+		if(istype(marine_human.loc, /obj/structure/machinery/cryopod))
 			continue
 		mob_name = marine_human.real_name
 		var/area/current_area = get_area(marine_human)
-		var/turf/current_turf = get_turf(marine_human)
+		var/turf/current_turf = SSshuttle.landed_serica ? SSinterior.get_exterior_turf(marine_human) : get_turf(marine_human)
 		if(!current_turf)
 			continue
 		if(current_area)
@@ -473,16 +475,16 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 		switch(z_hidden)
 			if(HIDE_ALMAYER)
-				if(is_mainship_level(current_turf.z))
+				if(is_aboard_mainship(current_turf))
 					continue
 			if(HIDE_GROUND)
-				if(is_ground_level(current_turf.z))
+				if(is_ground_level(current_turf.z) && !is_aboard_mainship(current_turf))
 					continue
 
 		var/obj/item/card/id/card = marine_human.get_idcard()
 		if(marine_human.job)
 			role = marine_human.job
-		else if(card?.rank) //decapitated marine is mindless,
+		else if(card?.rank)
 			role = card.rank
 		rank = card?.paygrade
 
@@ -576,9 +578,11 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 		supply_crate = locate() in current_squad.drop_pad.loc
 		has_supply_pad = TRUE
 	data["can_launch_crates"] = has_supply_pad
+	data["supply_disabled"] = serica_landed()
 	data["has_crate_loaded"] = supply_crate
 	data["can_launch_obs"] = current_orbital_cannon
 	if(current_orbital_cannon)
+		data["ob_disabled"] = serica_deploying()
 		data["ob_cooldown"] = COOLDOWN_TIMELEFT(current_orbital_cannon, ob_firing_cooldown)
 		data["ob_loaded"] = current_orbital_cannon.chambered_tray
 		data["ob_safety"] = ob_cannon_safety
@@ -619,6 +623,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 
 	data["can_launch_obs"] = current_orbital_cannon
 	if(current_orbital_cannon)
+		data["ob_disabled"] = serica_deploying()
 		data["ob_cooldown"] = COOLDOWN_TIMELEFT(current_orbital_cannon, ob_firing_cooldown)
 		data["ob_loaded"] = current_orbital_cannon.chambered_tray
 		data["ob_safety"] = ob_cannon_safety
@@ -633,17 +638,25 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 	if(operator)
 		data["operator"] = operator.name
 
-	if(SSticker.mode.active_lz)
+	var/obj/docking_port/mobile/marine_dropship/serica/ship = SSshuttle.landed_serica
+	if(ship)
+		data["primary_lz"] = ship.ramps_locked ? "RAMPS SEALED" : "SERICA RAMPS"
+		data["evacuation_abort_time_left"] = allowed(user) ? ship.evacuation_abort_time_left() : 0
+	else if(SSticker.mode.active_lz)
 		data["primary_lz"] = SSticker.mode.active_lz
 	data["alert_level"] = GLOB.security_level
 	data["evac_status"] = SShijack.evac_status
+	data["can_order_evacuation"] = SShijack.can_order_evacuation(user)
 	data["hijack_plan"] = SShijack.hijack_plan
 	data["sd_unlocked"] = SShijack.sd_unlocked
 	data["hijack_started"] = SShijack.hijack_status >= HIJACK_OBJECTIVES_SHIP_INBOUND
 	data["can_select_hijack_plan"] = allowed(user) && SShijack.can_select_hijack_plan()
+	data["serica"] = istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault)
+	data["ground_assault"] = serica_deploying()
+	data["evacuation_status"] = ship?.evacuation_status()
 	data["withdrawal_available"] = SShijack.withdrawal_available
 	data["withdrawal_end_time"] = SShijack.withdrawal_end_time
-	data["can_start_withdrawal"] = allowed(user) && SShijack.can_start_withdrawal()
+	data["can_start_withdrawal"] = allowed(user) && (ship ? ship.can_start_evacuation() : SShijack.can_start_withdrawal())
 	data["world_time"] = world.time
 
 	data["time_request"] = cooldown_request
@@ -802,7 +815,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			switch(z_hidden)
 				if(HIDE_NONE)
 					z_hidden = HIDE_ALMAYER
-					to_chat(user, "[icon2html(src, user)] [SPAN_NOTICE("Marines on the Almayer are now hidden.")]")
+					to_chat(user, "[icon2html(src, user)] [SPAN_NOTICE("Marines on the [MAIN_SHIP_NAME == MAP_SERICA ? "Serica" : "Almayer"] are now hidden.")]")
 				if(HIDE_ALMAYER)
 					z_hidden = HIDE_GROUND
 					to_chat(user, "[icon2html(src, user)] [SPAN_NOTICE("Marines on the ground are now hidden.")]")
@@ -824,7 +837,7 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			x_bomb = text2num(params["x"])
 			y_bomb = text2num(params["y"])
 			z_bomb = text2num(params["z"])
-			if(current_orbital_cannon.is_disabled)
+			if(current_orbital_cannon.is_disabled || serica_deploying())
 				to_chat(user, "[icon2html(src, user)] [SPAN_WARNING("Orbital bombardment cannon disabled!")]")
 			else if(!COOLDOWN_FINISHED(current_orbital_cannon, ob_firing_cooldown))
 				to_chat(user, "[icon2html(src, user)] [SPAN_WARNING("Orbital bombardment cannon not yet ready to fire again! Please wait [COOLDOWN_TIMELEFT(current_orbital_cannon, ob_firing_cooldown)/10] seconds.")]")
@@ -1078,8 +1091,8 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			message_admins("[key_name(user)] activated Echo Squad for '[reason]'.")
 
 		if("distress")
-			if(!SSticker.mode)
-				return FALSE //Not a game mode?
+			if(!SSticker.mode || SSshuttle.landed_serica)
+				return FALSE
 
 			if(SShijack.in_ftl)
 				to_chat(user, SPAN_WARNING("The ship's hyperdrive is currently active - a beacon cannot be launched."))
@@ -1102,6 +1115,8 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			return TRUE
 
 		if("evacuation_start")
+			if(!SShijack.can_order_evacuation(user))
+				return FALSE
 			if(GLOB.security_level < SEC_LEVEL_RED)
 				to_chat(user, SPAN_WARNING("The ship must be under red alert in order to enact evacuation procedures."))
 				return FALSE
@@ -1119,6 +1134,8 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 			log_ares_security("Initiate Evacuation", "Called for an emergency evacuation.", user)
 
 		if("evacuation_cancel")
+			if(!SShijack.can_order_evacuation(user))
+				return FALSE
 			var/mob/living/carbon/human/human_user = user
 			var/obj/item/card/id/idcard = human_user.get_active_hand()
 			var/bio_fail = FALSE
@@ -1167,7 +1184,14 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 		if("withdrawal_start")
 			if(!allowed(ui.user))
 				return FALSE
+			if(serica_deploying())
+				return SSshuttle.landed_serica?.start_evacuation(ui.user)
 			return SShijack.start_withdrawal()
+
+		if("withdrawal_abort")
+			if(!allowed(ui.user))
+				return FALSE
+			return SSshuttle.landed_serica?.abort_evacuation(ui.user)
 
 		if("hijack_plan")
 			if(!allowed(ui.user))
@@ -1563,6 +1587,10 @@ GLOBAL_LIST_EMPTY_TYPED(active_overwatch_consoles, /obj/structure/machinery/comp
 /obj/structure/machinery/computer/overwatch/proc/handle_supplydrop(mob/user)
 	SHOULD_NOT_SLEEP(TRUE)
 	if(!user)
+		return
+
+	if(serica_landed())
+		to_chat(user, SPAN_WARNING("Supply pod launchers offline. Estimated time to impact is zero seconds."))
 		return
 
 	if(busy_lockout)

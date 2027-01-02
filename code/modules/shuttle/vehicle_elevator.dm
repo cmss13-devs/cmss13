@@ -28,10 +28,13 @@
 		if(R.id == "vehicle_elevator_railing")
 			railings += R
 
+/obj/docking_port/mobile/vehicle_elevator/proc/is_raised()
+	return istype(get_docked(), /obj/docking_port/stationary/vehicle_elevator/almayer)
+
 /obj/docking_port/mobile/vehicle_elevator/on_ignition()
 	. = ..()
 	// If the elevator isn't in the vehicle bay, start the gears immediately.
-	if(!is_mainship_level(z))
+	if(!is_raised())
 		start_gears()
 
 		// Play the 'raising' sound effect at the destination docking port manually.
@@ -51,7 +54,7 @@
 		stop_gears()
 
 	// If the elevator moved to the vehicle bay, open the railings.
-	if(is_mainship_level(z))
+	if(is_raised() && (!serica_deploying() || mode != SHUTTLE_IDLE))
 		open_railings()
 
 /obj/docking_port/mobile/vehicle_elevator/proc/start_gears()

@@ -501,7 +501,8 @@
 		qdel(fire)
 
 /obj/structure/mineral_door/resin/Dismantle(devastated = 0)
-	qdel(src)
+	if(!QDESTROYING(src))
+		qdel(src)
 
 /obj/structure/mineral_door/resin/CheckHardness()
 	playsound(loc, "alien_resin_move", 25)

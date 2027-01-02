@@ -115,6 +115,8 @@
 #define MOBILE_SHUTTLE_LIFEBOAT_PORT "lifeboat-port"
 #define MOBILE_SHUTTLE_LIFEBOAT_STARBOARD "lifeboat-starboard"
 #define MOBILE_SHUTTLE_LIFEBOAT_ROSTOCK "lifeboat-rostock"
+#define MOBILE_SHUTTLE_LIFEBOAT_SERICA "lifeboat-serica"
+#define SERICA_RESPONSE_BAY "serica-ert"
 #define MOBILE_SHUTTLE_VEHICLE_ELEVATOR "vehicle_elevator"
 
 #define DROPSHIP_ALAMO "dropship_alamo"
@@ -122,8 +124,11 @@
 #define DROPSHIP_NORMANDY "dropship_normandy"
 #define DROPSHIP_MIDWAY "dropship_midway"
 #define DROPSHIP_SAIPAN "dropship_saipan"
+#define DROPSHIP_SERICA "dropship_serica"
 #define DROPSHIP_MORANA "dropship_morana"
 #define DROPSHIP_DEVANA "dropship_devana"
+
+#define SERICA_AUTO_LAUNCH_TIME (25 MINUTES)
 
 #define ALMAYER_DROPSHIP_LZ1 "almayer-hangar-lz1"
 #define ALMAYER_DROPSHIP_LZ2 "almayer-hangar-lz2"

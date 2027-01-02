@@ -9,6 +9,12 @@
 	},
 /turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
+"ab" = (
+/obj/structure/shuttle/part/dropship_midway/transparent/body/body_41{
+	pixel_x = 32
+	},
+/turf/open/shuttle/dropship/midway/external,
+/area/shuttle/multiz/drop_midway/midway)
 "ac" = (
 /turf/closed/shuttle/dropship_midway/wall_25,
 /area/shuttle/multiz/drop_midway/midway)
@@ -313,6 +319,9 @@
 /turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
 "lw" = (
+/obj/structure/shuttle/part/dropship_midway/transparent/body/body_30{
+	pixel_x = -32
+	},
 /turf/closed/shuttle/dropship_midway/wall_90,
 /area/shuttle/multiz/drop_midway/midway)
 "lE" = (
@@ -345,10 +354,6 @@
 /area/shuttle/multiz/drop_midway/midway)
 "mz" = (
 /obj/structure/shuttle/part/dropship_midway/transparent/cockpit/nose_11,
-/turf/template_noop,
-/area/shuttle/multiz/drop_midway/midway)
-"mB" = (
-/obj/structure/shuttle/part/dropship_midway/transparent/body/body_41,
 /turf/template_noop,
 /area/shuttle/multiz/drop_midway/midway)
 "mH" = (
@@ -386,6 +391,9 @@
 /turf/template_noop,
 /area/shuttle/multiz/drop_midway/midway)
 "pG" = (
+/obj/structure/shuttle/part/dropship_midway/transparent/body/body_40{
+	pixel_x = -32
+	},
 /turf/open/shuttle/dropship/midway/external,
 /area/shuttle/multiz/drop_midway/midway)
 "pM" = (
@@ -486,6 +494,9 @@
 /turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
 "sP" = (
+/obj/structure/shuttle/part/dropship_midway/transparent/body/body_31{
+	pixel_x = 32
+	},
 /turf/closed/shuttle/dropship_midway/wall_95,
 /area/shuttle/multiz/drop_midway/midway)
 "tl" = (
@@ -606,10 +617,6 @@
 "yw" = (
 /obj/structure/shuttle/part/dropship_midway/transparent/bottom/bottom_12,
 /turf/open/shuttle/dropship/midway/basic,
-/area/shuttle/multiz/drop_midway/midway)
-"yD" = (
-/obj/structure/shuttle/part/dropship_midway/transparent/body/body_30,
-/turf/template_noop,
 /area/shuttle/multiz/drop_midway/midway)
 "yX" = (
 /obj/structure/shuttle/part/decal/dropship_midway/decal,
@@ -823,10 +830,6 @@
 	dir = 9
 	},
 /turf/closed/shuttle/dropship_midway/wall_24,
-/area/shuttle/multiz/drop_midway/midway)
-"Fv" = (
-/obj/structure/shuttle/part/dropship_midway/transparent/body/body_31,
-/turf/template_noop,
 /area/shuttle/multiz/drop_midway/midway)
 "FQ" = (
 /obj/structure/shuttle/part/dropship_midway/transparent/nose/left_23,
@@ -1367,10 +1370,6 @@
 /obj/structure/shuttle/part/dropship_midway/transparent/wings/right_21,
 /turf/open/shuttle/dropship/midway/basic,
 /area/shuttle/multiz/drop_midway/midway)
-"ZT" = (
-/obj/structure/shuttle/part/dropship_midway/transparent/body/body_40,
-/turf/template_noop,
-/area/shuttle/multiz/drop_midway/midway)
 
 (1,1,1) = {"
 ru
@@ -1462,8 +1461,8 @@ hB
 ED
 Kz
 Df
-ZT
-yD
+ru
+ru
 ru
 ru
 ru
@@ -1696,7 +1695,7 @@ US
 ys
 md
 Cq
-pG
+ab
 sP
 GE
 zM
@@ -1722,8 +1721,8 @@ ed
 vS
 QN
 Kc
-mB
-Fv
+ru
+ru
 ru
 ru
 ru

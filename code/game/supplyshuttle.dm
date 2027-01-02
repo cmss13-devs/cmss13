@@ -481,6 +481,7 @@ GLOBAL_DATUM_INIT(supply_controller, /datum/controller/supply, new())
 
 	check_pad()
 	data["current_squad"] = current_squad
+	data["supply_disabled"] = serica_landed()
 	data["launch_cooldown"] = drop_cooldown
 	data["nextfiretime"] = next_fire
 	data["worldtime"] = world.time
@@ -569,6 +570,10 @@ GLOBAL_DATUM_INIT(supply_controller, /datum/controller/supply, new())
 
 /obj/structure/machinery/computer/supply_drop_console/proc/handle_supplydrop()
 	SHOULD_NOT_SLEEP(TRUE)
+	if(serica_landed())
+		to_chat(usr, SPAN_WARNING("Altitude not hifh enough for supply pod launchers"))
+		return
+
 	var/obj/structure/closet/crate/crate = check_pad()
 	if(!crate)
 		to_chat(usr, "[icon2html(src, usr)] [SPAN_WARNING("No crate was detected on the drop pad. Get Requisitions on the line!")]")
@@ -1101,7 +1106,7 @@ GLOBAL_DATUM_INIT(supply_controller, /datum/controller/supply, new())
 	return attack_hand(user)
 
 /obj/structure/machinery/computer/supply/asrs/attack_hand(mob/user as mob)
-	if(!is_mainship_level(z) && !(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && is_ground_level(z)))
+	if(!is_aboard_mainship(src) && !(istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base) && is_ground_level(z)))
 		return
 	if(!allowed(user))
 		to_chat(user, SPAN_DANGER("Access Denied."))
@@ -1476,7 +1481,7 @@ GLOBAL_DATUM_INIT(supply_controller, /datum/controller/supply, new())
 	if(.)
 		return
 
-	if(!is_mainship_level(z))
+	if(!is_aboard_mainship(src))
 		return
 
 	if(spent)
@@ -1518,7 +1523,7 @@ GLOBAL_DATUM_INIT(supply_controller, /datum/controller/supply, new())
 		SEND_GLOBAL_SIGNAL(COMSIG_GLOB_VEHICLE_ORDERED, ordered_vehicle)
 
 	else if(href_list["lower_elevator"])
-		if(!is_mainship_level(SSshuttle.vehicle_elevator.z))
+		if(!SSshuttle.vehicle_elevator.is_raised())
 			return
 
 		if(SSshuttle.vehicle_elevator.z == lower_turf.z)

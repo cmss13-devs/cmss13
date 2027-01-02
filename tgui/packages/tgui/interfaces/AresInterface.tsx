@@ -10,6 +10,8 @@ import { Window } from 'tgui/layouts';
 import type { DataCoreData } from './common/commonTypes';
 
 type Data = DataCoreData & {
+  can_order_evacuation: BooleanLike;
+  serica_landed: BooleanLike;
   local_current_menu: string;
   local_last_page: string;
   local_logged_in: string;
@@ -1667,9 +1669,16 @@ const Emergency = (props) => {
     quarters_reason =
       'It has not been long enough since the last General Quarters call.';
   }
-  const canDistress = alert_level === 2 && !distressCooldown && minimumEvacTime;
+  const canDistress =
+    !data.serica_landed &&
+    alert_level === 2 &&
+    !distressCooldown &&
+    minimumEvacTime;
   let distress_reason = 'Launch a Distress Beacon.';
-  if (alert_level === 3) {
+  if (data.serica_landed) {
+    distress_reason =
+      'The distress beacon is unavailable while the Serica is on the ground.';
+  } else if (alert_level === 3) {
     distress_reason = 'Self-destruct in progress. Beacon disabled.';
   } else if (alert_level !== 2) {
     distress_reason = 'Ship is not under an active emergency.';
@@ -1763,21 +1772,23 @@ const Emergency = (props) => {
         >
           Call General Quarters
         </Button.Confirm>
-        <Button.Confirm
-          tooltip={evac_reason}
-          icon="shuttle-space"
-          color="red"
-          width="40vw"
-          textAlign="center"
-          fontSize="1.5rem"
-          p="1rem"
-          mt="5rem"
-          bold
-          onClick={() => act('evacuation_start')}
-          disabled={!canEvac}
-        >
-          Initiate Evacuation
-        </Button.Confirm>
+        {!!data.can_order_evacuation && (
+          <Button.Confirm
+            tooltip={evac_reason}
+            icon="shuttle-space"
+            color="red"
+            width="40vw"
+            textAlign="center"
+            fontSize="1.5rem"
+            p="1rem"
+            mt="5rem"
+            bold
+            onClick={() => act('evacuation_start')}
+            disabled={!canEvac}
+          >
+            Initiate Evacuation
+          </Button.Confirm>
+        )}
         <Button.Confirm
           tooltip={distress_reason}
           icon="circle-exclamation"

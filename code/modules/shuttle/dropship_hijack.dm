@@ -24,24 +24,32 @@
 	var/obj/outer_target = new()
 	outer_target.x = centre_x
 	outer_target.y = ALMAYER_DECK_BOUNDARY
-	outer_target.z = crash_site.z
-	if(crash_site.y < ALMAYER_DECK_BOUNDARY)
+	var/serica = istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault)
+	var/impact_z = crash_site.z
+	if(serica && shuttle?.multiz_ship)
+		var/turf/upper_deck = SSmapping.get_turf_above(get_turf(crash_site))
+		impact_z = upper_deck.z
+	outer_target.z = impact_z
+	if(serica)
+		outer_target.x = crash_site.x
+		outer_target.y = crash_site.y - (crash_site.dheight_upper || crash_site.dheight)
+	else if(crash_site.y < ALMAYER_DECK_BOUNDARY)
 		outer_target.y = 1
 
 	// find the outer point of the ship, the first turf that is not space
-	while(outer_target.y > 1 && istype(get_turf(outer_target), /turf/open/space))
+	while(outer_target.y > 1 && (!serica || outer_target.y < crash_site.y) && istype(get_turf(outer_target), /turf/open/space))
 		outer_target.y += y_travel
 
 	// draw a line of explosions to the landing site
 	while(outer_target.y < crash_site.y)
 		outer_target.y += (y_travel * 5)
-		var/turf/sploded = locate(outer_target.x + rand(-3, 3), outer_target.y, crash_site.z)
+		var/turf/sploded = locate(outer_target.x + rand(-3, 3), outer_target.y, impact_z)
 		if(!sploded)
 			continue
 
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), sploded, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flame_radius), create_cause_data("dropship crash"), 6, sploded, 10, 5, FLAMESHAPE_DEFAULT, null)
-		if(shuttle?.multiz_ship)
+		if(shuttle?.multiz_ship && !serica)
 			var/turf/turf_above = SSmapping.get_turf_above(sploded)
 			if(turf_above)
 				INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
@@ -51,12 +59,16 @@
 	// landing site explosion code
 	var/explonum = rand(10,15)
 	for(var/j = 0; j < explonum; j++)
-		var/turf/sploded = locate(crash_site.x + rand(-5, 15), crash_site.y + rand(-5, 25), crash_site.z)
+		var/turf/sploded
+		if(serica)
+			sploded = locate(crash_site.x + rand(-3, 3), crash_site.y + rand(-7, 7), impact_z)
+		else
+			sploded = locate(crash_site.x + rand(-5, 15), crash_site.y + rand(-5, 25), crash_site.z)
 		if(!sploded)
 			continue
 
 		INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), sploded, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
-		if(shuttle?.multiz_ship)
+		if(shuttle?.multiz_ship && !serica)
 			var/turf/turf_above = SSmapping.get_turf_above(sploded)
 			if(turf_above)
 				INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(cell_explosion), turf_above, 250, 20, EXPLOSION_FALLOFF_SHAPE_LINEAR, null, create_cause_data("dropship crash"))
@@ -126,10 +138,14 @@
 
 	// if the AA site matches target site
 	if(target_ship_section == GLOB.almayer_aa_cannon.protecting_section)
-		var/list/remaining_crash_sites = GLOB.almayer_ship_sections.Copy()
-		remaining_crash_sites -= target_ship_section
+		var/list/remaining_crash_sites = hijack_sections() - target_ship_section
 		var/new_target_ship_section = pick(remaining_crash_sites)
 		var/turf/target = get_crashsite_turf(new_target_ship_section)
+		if(target && shuttle.multiz_ship && istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+			target = SSmapping.get_turf_below(target)
+		if(!target)
+			hijacked_bypass_aa = TRUE
+			return
 		var/turf/offset_target = locate(target.x + HIJACK_CRASH_SITE_OFFSET_X, target.y + HIJACK_CRASH_SITE_OFFSET_Y, target.z)
 		if(!offset_target)
 			offset_target = target // Welp the offsetting failed so...
@@ -195,6 +211,10 @@
 	GLOB.enter_allowed = FALSE
 
 /datum/dropship_hijack/almayer/proc/get_crashsite_turf(ship_section)
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		var/obj/docking_port/mobile/marine_dropship/serica/carrier = SSshuttle.getShuttle(DROPSHIP_SERICA)
+		return carrier.boarding_site(shuttle, ship_section)
+
 	var/list/turfs = list()
 	switch(ship_section)
 		if("Upper deck Foreship")
@@ -241,6 +261,30 @@
 		else
 			CRASH("Crash site [ship_section] unknown.")
 	return pick(turfs)
+
+/proc/hijack_sections()
+	if(istype(SSticker.mode, /datum/game_mode/colonialmarines/ground_assault))
+		return list("Deck 2", "Deck 3")
+	return GLOB.almayer_ship_sections
+
+/obj/docking_port/mobile/marine_dropship/serica/proc/boarding_site(obj/docking_port/mobile/marine_dropship/dropship, deck)
+	if(serica_deploying() || !is_mainship_level(z) || dropship == src)
+		return
+
+	var/list/sites = list()
+	for(var/obj/effect/landmark/mainship_crashsite/marker in GLOB.landmarks_list)
+		if(marker.name == deck && is_mainship_level(marker.z))
+			sites += get_turf(marker)
+
+	while(length(sites))
+		var/turf/site = pick_n_take(sites)
+		var/inboard = site.x > x ? WEST : EAST
+		var/turf/doorstep = get_ranged_target_turf(site, inboard, 6)
+		if(!is_crash_exit(doorstep) || !is_crash_exit(get_step(doorstep, REVERSE_DIR(inboard))))
+			continue
+		var/list/box = dropship.return_coords(site.x, site.y, NORTH)
+		if(!length(SSshuttle.get_dock_overlap(box[1], box[2], box[3], box[4], site.z)))
+			return site
 
 #undef HIJACK_CRASH_SITE_OFFSET_X
 #undef HIJACK_CRASH_SITE_OFFSET_Y

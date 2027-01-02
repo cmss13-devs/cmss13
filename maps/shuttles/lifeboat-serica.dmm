@@ -1,0 +1,462 @@
+//MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
+"aa" = (
+/obj/docking_port/mobile/crashable/lifeboat/starboard/serica,
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "0,0"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"ab" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "0,1"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"ac" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "0,2"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"ad" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "0,3"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"ae" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "0,4"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"af" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "0,5"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"ag" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "0,6"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"ah" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "1,0"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"ai" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "1,1"
+	},
+/area/shuttle/lifeboat)
+"aj" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "1,2"
+	},
+/area/shuttle/lifeboat)
+"ak" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "1,3"
+	},
+/area/shuttle/lifeboat)
+"al" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "1,4"
+	},
+/area/shuttle/lifeboat)
+"am" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "1,5"
+	},
+/area/shuttle/lifeboat)
+"an" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "1,6"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"ao" = (
+/turf/closed/shuttle/lifeboat,
+/area/shuttle/lifeboat)
+"ap" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "2,1"
+	},
+/area/shuttle/lifeboat)
+"aq" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "2,2"
+	},
+/area/shuttle/lifeboat)
+"ar" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "2,3"
+	},
+/area/shuttle/lifeboat)
+"as" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "2,4"
+	},
+/area/shuttle/lifeboat)
+"at" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "2,5"
+	},
+/area/shuttle/lifeboat)
+"au" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "2,6"
+	},
+/area/shuttle/lifeboat)
+"av" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "3,0"
+	},
+/area/shuttle/lifeboat)
+"aw" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "3,1"
+	},
+/area/shuttle/lifeboat)
+"ax" = (
+/obj/structure/bed/chair/vehicle{
+	dir = 4;
+	explo_proof = 1;
+	pixel_x = -16
+	},
+/obj/structure/bed/chair/vehicle{
+	dir = 4;
+	explo_proof = 1
+	},
+/turf/open/shuttle/lifeboat,
+/area/shuttle/lifeboat)
+"ay" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "3,5"
+	},
+/area/shuttle/lifeboat)
+"az" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "3,6"
+	},
+/area/shuttle/lifeboat)
+"aA" = (
+/obj/structure/machinery/door/airlock/multi_tile/almayer/dropshiprear/lifeboat{
+	id = "Serica-Boat";
+	throw_dir = 2
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/shuttle/lifeboat)
+"aB" = (
+/turf/open/shuttle/lifeboat/plating_striped,
+/area/shuttle/lifeboat)
+"aC" = (
+/turf/open/shuttle/lifeboat,
+/area/shuttle/lifeboat)
+"aD" = (
+/turf/open/shuttle/lifeboat/catwalk,
+/area/shuttle/lifeboat)
+"aF" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "window2"
+	},
+/area/shuttle/lifeboat)
+"aG" = (
+/turf/open/floor/almayer/test_floor4,
+/area/shuttle/lifeboat)
+"aH" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "22,0"
+	},
+/area/shuttle/lifeboat)
+"aI" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "6,1"
+	},
+/area/shuttle/lifeboat)
+"aK" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "6,5"
+	},
+/area/shuttle/lifeboat)
+"aL" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "6,6"
+	},
+/area/shuttle/lifeboat)
+"aM" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "23,0"
+	},
+/area/shuttle/lifeboat)
+"aN" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "23,1"
+	},
+/area/shuttle/lifeboat)
+"aO" = (
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/item/tool/extinguisher,
+/turf/open/shuttle/lifeboat,
+/area/shuttle/lifeboat)
+"aP" = (
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/structure/machinery/computer/shuttle/lifeboat{
+	dir = 8
+	},
+/turf/open/shuttle/lifeboat,
+/area/shuttle/lifeboat)
+"aQ" = (
+/obj/structure/surface/table/reinforced/almayer_B,
+/obj/item/storage/firstaid/regular,
+/turf/open/shuttle/lifeboat,
+/area/shuttle/lifeboat)
+"aR" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "23,5"
+	},
+/area/shuttle/lifeboat)
+"aS" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "23,6"
+	},
+/area/shuttle/lifeboat)
+"aT" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "24,0"
+	},
+/area/shuttle/lifeboat)
+"aU" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "24,1"
+	},
+/area/shuttle/lifeboat)
+"aV" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "24,2"
+	},
+/area/shuttle/lifeboat)
+"aW" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "24,3"
+	},
+/area/shuttle/lifeboat)
+"aX" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "24,4"
+	},
+/area/shuttle/lifeboat)
+"aY" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "24,5"
+	},
+/area/shuttle/lifeboat)
+"aZ" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "24,6"
+	},
+/area/shuttle/lifeboat)
+"ba" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "25,0"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"bb" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "25,1"
+	},
+/area/shuttle/lifeboat)
+"bc" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "25,2"
+	},
+/area/shuttle/lifeboat)
+"bd" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "25,3"
+	},
+/area/shuttle/lifeboat)
+"be" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "25,4"
+	},
+/area/shuttle/lifeboat)
+"bf" = (
+/turf/closed/shuttle/lifeboat{
+	icon_state = "25,5"
+	},
+/area/shuttle/lifeboat)
+"bg" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "25,6"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"bh" = (
+/turf/template_noop,
+/area/template_noop)
+"bi" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "26,1"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"bj" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "26,2"
+	},
+/area/shuttle/lifeboat)
+"bk" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "26,3"
+	},
+/area/shuttle/lifeboat)
+"bl" = (
+/turf/closed/shuttle/lifeboat/transparent{
+	icon_state = "26,4"
+	},
+/area/shuttle/lifeboat)
+"bm" = (
+/obj/structure/prop/invuln/dropship_parts/lifeboat{
+	icon_state = "26,5"
+	},
+/turf/template_noop,
+/area/shuttle/lifeboat)
+"bn" = (
+/obj/structure/bed/chair/vehicle{
+	explo_proof = 1;
+	pixel_x = -8
+	},
+/obj/structure/bed/chair/vehicle{
+	explo_proof = 1;
+	pixel_x = 8
+	},
+/turf/open/shuttle/lifeboat,
+/area/shuttle/lifeboat)
+"bo" = (
+/obj/structure/bed/chair/vehicle{
+	dir = 4;
+	explo_proof = 1;
+	pixel_x = -16
+	},
+/obj/structure/bed/chair/vehicle{
+	dir = 4;
+	name = "pilot seat";
+	explo_proof = 1
+	},
+/turf/open/shuttle/lifeboat,
+/area/shuttle/lifeboat)
+
+(1,1,1) = {"
+ag
+af
+ae
+ad
+ac
+ab
+aa
+"}
+(2,1,1) = {"
+an
+am
+al
+ak
+aj
+ai
+ah
+"}
+(3,1,1) = {"
+au
+at
+as
+ar
+aq
+ap
+ao
+"}
+(4,1,1) = {"
+az
+ay
+ax
+ax
+ax
+aw
+av
+"}
+(5,1,1) = {"
+aF
+bn
+aC
+aD
+aC
+aB
+aA
+"}
+(6,1,1) = {"
+aF
+bn
+aC
+aD
+aC
+aB
+aG
+"}
+(7,1,1) = {"
+aF
+bn
+aC
+aD
+aC
+aB
+aG
+"}
+(8,1,1) = {"
+aL
+aK
+ax
+bo
+ax
+aI
+aH
+"}
+(9,1,1) = {"
+aS
+aR
+aQ
+aP
+aO
+aN
+aM
+"}
+(10,1,1) = {"
+aZ
+aY
+aX
+aW
+aV
+aU
+aT
+"}
+(11,1,1) = {"
+bg
+bf
+be
+bd
+bc
+bb
+ba
+"}
+(12,1,1) = {"
+bh
+bm
+bl
+bk
+bj
+bi
+bh
+"}

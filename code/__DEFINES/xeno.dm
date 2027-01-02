@@ -204,6 +204,8 @@
 
 /// The time when xenos can start taking over comm towers
 #define XENO_COMM_ACQUISITION_TIME (55 MINUTES)
+/// Measured from round start, even if the Serica lands later.
+#define XENO_COMM_ACQUISITION_TIME_GROUND_ASSAULT (40 MINUTES)
 
 /// The time it takes for a pylon to give one royal resin while activated
 #define XENO_PYLON_ACTIVATION_COOLDOWN (5 MINUTES)

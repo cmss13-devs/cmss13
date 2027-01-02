@@ -196,8 +196,12 @@
 		flick(initial(icon_state) + "-denied",src)
 		return
 
+	if(istype(get_area(src), /area/shuttle/serica))
+		if(!SSshuttle.vehicle_elevator.is_raised() || SSshuttle.vehicle_elevator.mode != SHUTTLE_IDLE)
+			flick(initial(icon_state) + "-denied", src)
+			return
 	// If someone's trying to lower the railings but the elevator isn't in the vehicle bay.
-	if(desiredstate == CONTROL_STATE_CLOSED && !is_mainship_level(SSshuttle.vehicle_elevator.z))
+	else if(desiredstate == CONTROL_STATE_CLOSED && !is_mainship_level(SSshuttle.vehicle_elevator.z))
 		flick(initial(icon_state) + "-denied", src) // Safety first!
 		return
 
@@ -560,12 +564,17 @@
 
 /obj/structure/machinery/door_control/hatch_ladder/beforeShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)
 	. = ..()
+	if(istype(moving_dock, /obj/docking_port/mobile/marine_dropship/serica))
+		return
+	var/obj/docking_port/mobile/marine_dropship/dropship = moving_dock
+	if(istype(dropship) && dropship.is_serica_hijack())
+		stat |= BROKEN
 	ground_button?.moveToNullspace()
 
 /obj/structure/machinery/door_control/hatch_ladder/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
 	var/turf/turf_below = SSmapping.get_turf_below(get_turf(src))
-	if(is_reserved_level(z) || !turf_below)
+	if((stat & BROKEN) || is_reserved_level(z) || !turf_below)
 		return
 	if(!ground_button)
 		ground_button = new(turf_below)

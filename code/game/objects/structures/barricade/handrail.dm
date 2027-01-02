@@ -162,6 +162,8 @@
 			if(HAS_TRAIT(item, TRAIT_TOOL_WRENCH)) // Secure again
 				if(user.action_busy)
 					return
+				if(!can_place_barricade(loc, user))
+					return
 				if(!skillcheck(user, SKILL_CONSTRUCTION, SKILL_CONSTRUCTION_TRAINED))
 					to_chat(user, SPAN_WARNING("You are not trained to secure [src]..."))
 					return

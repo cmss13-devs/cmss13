@@ -49,6 +49,9 @@
 /// from /obj/docking_port/stationary/proc/on_departure() : (departing shuttle)
 #define COMSIG_SHUTTLE_DEPARTURE "shuttle_departure"
 
+/// From /obj/structure/machinery/nuclearbomb/proc/disable() before detonation starts.
+#define COMSIG_NUKE_DISARMED "nuke_disarmed"
+
 #define COMSIG_GRENADE_PRE_PRIME "grenade_pre_prime"
 	#define COMPONENT_GRENADE_PRIME_CANCEL (1<<0)
 

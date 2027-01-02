@@ -186,13 +186,15 @@ GLOBAL_VAR_INIT(next_admin_bioscan, 30 MINUTES)
 
 	CRASH("No /obj/structure/machinery/computer/shuttle/dropship/flight/lz1 or lz2 found!")
 
+/datum/game_mode/proc/primary_lz_name()
+	return get_area_name(active_lz)
+
 /datum/game_mode/proc/select_lz(obj/structure/machinery/computer/shuttle/dropship/flight/console)
 	if(active_lz)
 		return
 	active_lz = console
-	// The announcement to all Humans.
 	var/name = "[MAIN_AI_SYSTEM] Operation Staging Order"
-	var/input = "Command Order Issued.\n\n[get_area(active_lz)] has been designated as the primary landing zone."
+	var/input = "Command Order Issued.\n\n[primary_lz_name()] has been designated as the primary landing zone."
 	marine_announcement(input, name)
 
 /datum/game_mode/proc/announce_bioscans()

@@ -266,9 +266,10 @@
 	xeno_maptext("The Hive can now support: [castes]", "Hive Strengthening")
 	evo_screech()
 
-/datum/hive_status/proc/evo_screech()
+/datum/hive_status/proc/evo_screech(include_interiors = FALSE)
 	for(var/mob/current_mob as anything in GLOB.mob_list)
-		if(!is_ground_level(current_mob.z))
+		var/atom/location = include_interiors ? SSinterior.get_exterior_turf(current_mob) : current_mob
+		if(!is_ground_level(location?.z))
 			continue
 
 		if(!current_mob.client)
@@ -1714,8 +1715,8 @@
 
 	for(var/datum/hivebuff/possible_hivebuff as anything in potential_hivebuffs)
 		if(possible_hivebuff == /datum/hivebuff/hive_surge)
-			var/datum/game_mode/colonialmarines/forward_base/mode = SSticker.mode
-			if(!istype(mode) || hivenumber != XENO_HIVE_NORMAL || !mode.hive_pylons_charged)
+			var/datum/game_mode/colonialmarines/mode = SSticker.mode
+			if(!has_ground_base() || hivenumber != XENO_HIVE_NORMAL || !mode.hive_pylons_charged)
 				potential_hivebuffs -= possible_hivebuff
 				continue
 		// Round isn't old enough yet
@@ -1780,27 +1781,36 @@
 		return FALSE
 	return TRUE
 
+/datum/hive_status/proc/check_tacmap_reveal(human_count)
+	if(see_humans_on_tacmap || human_count >= get_real_total_xeno_count() * HIJACK_RATIO_FOR_TACMAP)
+		return
+	see_humans_on_tacmap = TRUE
+	tacmap_requires_queen = FALSE
+	tacmap_live_requires_queen_ovi = FALSE
+	SEND_SIGNAL(src, COMSIG_XENO_REVEAL_TACMAP)
+	xeno_announcement("There is only a handful of tallhosts left, they are now visible on our hive mind map.", XENO_HIVE_NORMAL, SPAN_ANNOUNCEMENT_HEADER_BLUE("[QUEEN_MOTHER_ANNOUNCE]"))
+
 /datum/hive_status/proc/check_antidelay(mob/living/carbon/human/person, force)
 	if(SSticker.current_state == GAME_STATE_FINISHED)
 		return
 
-	var/is_forward_base = istype(SSticker.mode, /datum/game_mode/colonialmarines/forward_base)
+	var/ground_base = has_ground_base()
 	var/datum/game_mode/bug_hunt/bug_hunt = SSticker.mode
 	var/is_bug_hunt = istype(bug_hunt)
 	var/survive_mode = MODE_HAS_FLAG(MODE_SURVIVE)
-	if(!SSticker.mode?.is_in_endgame && !survive_mode && !is_forward_base && !is_bug_hunt)
+	if(!SSticker.mode?.is_in_endgame && !survive_mode && !ground_base && !is_bug_hunt)
 		return
 	if(is_bug_hunt && (!SSobjectives.first_drop_complete || bug_hunt.round_finished))
 		return
 
-	if(!force && !is_forward_base && !ishuman_strict(person))
+	if(!force && !ground_base && !ishuman_strict(person))
 		return
 	if(!force && is_bug_hunt)
 		if(!bug_hunt.is_on_ground(person))
 			return
 	else if(!force)
 		var/turf/person_loc = SSinterior.get_exterior_turf(person) || get_turf(person)
-		if(is_forward_base)
+		if(ground_base)
 			if(!is_ground_level(person_loc?.z) && !is_reserved_level(person_loc?.z))
 				return
 		else if(!is_mainship_level(person_loc?.z) && !(survive_mode && is_ground_level(person_loc?.z)))
@@ -1810,12 +1820,12 @@
 	var/mob/living/carbon/human/last_human
 	var/human_count = 0
 	for(var/mob/living/carbon/human/human as anything in GLOB.alive_human_list)
-		if(!is_forward_base && (HAS_TRAIT(human, TRAIT_NESTED) || !ishuman_strict(human)))
+		if(!ground_base && (HAS_TRAIT(human, TRAIT_NESTED) || !ishuman_strict(human)))
 			continue
 		if(is_bug_hunt)
 			if(!bug_hunt.is_on_ground(human))
 				continue
-		else if(is_forward_base)
+		else if(ground_base)
 			var/turf/human_turf = get_turf(human)
 			if(!is_ground_level(human_turf?.z) && !is_reserved_level(human_turf?.z))
 				continue
@@ -1848,7 +1858,7 @@
 	if(istype(last_human.back, /obj/item/storage/backpack/marine/satchel/scout_cloak))
 		var/obj/item/storage/backpack/marine/satchel/scout_cloak/delayer_cloak = last_human.back
 		if(delayer_cloak.camo_active)
-			if(is_forward_base)
+			if(ground_base)
 				delayer_cloak.cloak_cooldown = 0
 			delayer_cloak.deactivate_camouflage(last_human)
 		if((delayer_cloak.cloak_cooldown - world.time) < 30 MINUTES)

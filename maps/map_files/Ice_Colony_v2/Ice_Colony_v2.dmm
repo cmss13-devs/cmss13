@@ -13439,6 +13439,7 @@
 /area/ice_colony/exterior/surface/landing_pad)
 "aZg" = (
 /obj/structure/surface/table/reinforced,
+/obj/structure/machinery/computer/shuttle/dropship/flight/lz1,
 /turf/open/floor/plating/icefloor/warnplate/north,
 /area/ice_colony/landing/console)
 "aZh" = (
@@ -26292,8 +26293,11 @@
 /area/ice_colony/surface/hangar/alpha)
 "jZI" = (
 /obj/structure/surface/table/reinforced,
+/obj/structure/machinery/computer/shuttle/dropship/flight/lz2{
+	dir = 8
+	},
 /turf/open/floor/plating/icefloor,
-/area/ice_colony/landing/console)
+/area/ice_colony/landing/console2)
 "kcN" = (
 /obj/structure/bed/chair{
 	dir = 4

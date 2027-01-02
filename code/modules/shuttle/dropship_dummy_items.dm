@@ -223,8 +223,10 @@
 /obj/deployer/shuttle/dropship/gibber
 	icon_state = "deployer_gibber"
 
-/obj/deployer/shuttle/dropship/gibber/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
+/obj/deployer/shuttle/dropship/gibber/onShuttleMove(turf/newT, turf/oldT, list/movement_force, move_dir, obj/docking_port/stationary/old_dock, obj/docking_port/mobile/moving_dock)
 	. = ..()
+	if(!. || moving_dock != linked_dropship || linked_dropship.is_serica_hijack())
+		return
 	var/turf/turf_below = SSmapping.get_turf_below(loc)
 	if(turf_below)
 		for(var/atom/movable/thing as anything in turf_below)
@@ -343,6 +345,8 @@
 
 /obj/deployer/shuttle/dropship/m90_minigun/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
+	if(linked_dropship?.is_serica_hijack())
+		return
 	var/turf/turf_below = SSmapping.get_turf_below(loc)
 	if(turf_below)
 		if(linked_nose)
@@ -431,6 +435,9 @@
 
 /obj/deployer/shuttle/dropship/roof_loader/lateShuttleMove(turf/oldT, list/movement_force, move_dir)
 	. = ..()
+	var/obj/docking_port/stationary/berth = linked_dropship?.get_docked()
+	if(ispath(berth?.area_type, /area/shuttle/serica) || linked_dropship?.is_serica_hijack())
+		return
 	if(is_ground_level(z) || linked_dropship.is_hijacked && !is_reserved_level(z))
 		var/turf/target_turf = SSmapping.get_turf_above(loc)
 		if(target_turf)

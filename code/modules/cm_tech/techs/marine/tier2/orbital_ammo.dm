@@ -8,6 +8,18 @@
 	tier = /datum/tier/two
 
 	var/type_to_give
+	var/const/grounded_reason = "Orbital cannon safety interlock engaged. Insufficient altitude."
+
+/datum/tech/repeatable/ob/can_unlock(mob/user)
+	. = ..()
+	if(. && serica_landed())
+		to_chat(user, SPAN_WARNING(grounded_reason))
+		return FALSE
+
+/datum/tech/repeatable/ob/ui_data(mob/user)
+	. = ..()
+	if(serica_landed())
+		.["unavailable_reason"] = grounded_reason
 
 /datum/tech/repeatable/ob/on_unlock()
 	. = ..()

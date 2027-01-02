@@ -172,6 +172,8 @@
 				if(!skillcheck(user, SKILL_ENGINEER, SKILL_ENGINEER_TRAINED))
 					to_chat(user, SPAN_WARNING("You are not trained to assemble [src]..."))
 					return
+				if(!can_place_barricade(loc, user))
+					return
 				var/area/area = get_area(src)
 				if(!area.allow_construction)
 					to_chat(user, SPAN_WARNING("[src] must be secured on a proper surface!"))
@@ -219,6 +221,8 @@
 		return
 
 	if(closed)
+		if(!can_place_barricade(loc, user))
+			return
 		if(recentlyflipped)
 			to_chat(user, SPAN_NOTICE("[src] has been flipped too recently!"))
 			return

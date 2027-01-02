@@ -1,0 +1,25 @@
+{
+    "map_name": "USS Serica",
+    "map_path": "map_files/USS_Serica",
+    "map_file": "USS_Serica.dmm",
+    "traits": [
+        {
+            "Marine Main Ship": true,
+            "Up": 1
+        },
+        {
+            "Marine Main Ship": true,
+            "Up": 1,
+            "Down": -1
+        },
+        {
+            "Marine Main Ship": true,
+            "Up": 1,
+            "Down": -1
+        },
+        {
+            "Marine Main Ship": true,
+            "Down": -1
+        }
+    ]
+}

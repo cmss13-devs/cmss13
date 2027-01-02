@@ -13,6 +13,7 @@ type Data = {
   valid_tier: BooleanLike;
   can_afford: BooleanLike;
   unlocked: BooleanLike;
+  unavailable_reason?: string;
   cost: number;
   stats?: Tech[];
 };
@@ -25,6 +26,7 @@ export const TechNode = (props) => {
     can_afford,
     valid_tier,
     unlocked,
+    unavailable_reason,
     theme,
     cost,
     name,
@@ -77,15 +79,20 @@ export const TechNode = (props) => {
                 textAlign="center"
                 width="100%"
                 p=".5rem"
-                disabled={!can_afford || !valid_tier || unlocked ? true : false}
+                disabled={
+                  unavailable_reason || !can_afford || !valid_tier || unlocked
+                    ? true
+                    : false
+                }
                 tooltip={
-                  unlocked
+                  unavailable_reason ||
+                  (unlocked
                     ? 'Already unlocked'
                     : !valid_tier
                       ? 'Tech tier not unlocked'
                       : !can_afford
                         ? 'Not enough tech points'
-                        : ''
+                        : '')
                 }
                 onClick={() => act('purchase')}
               >

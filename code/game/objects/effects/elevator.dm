@@ -18,7 +18,9 @@
 
 // Don't move with the elevator.
 /obj/effect/elevator/onShuttleMove(turf/newT, turf/oldT, list/movement_force, move_dir, obj/docking_port/stationary/old_dock, obj/docking_port/mobile/moving_dock)
-	return
+	if(moving_dock.can_move_docking_ports)
+		return ..()
+
 /obj/effect/elevator/afterShuttleMove(turf/oldT, list/movement_force, shuttle_dir, shuttle_preferred_direction, move_dir, rotation)
 	return
 /obj/effect/elevator/lateShuttleMove(turf/oldT, list/movement_force, move_dir)

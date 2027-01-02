@@ -8,7 +8,7 @@
 	var/list/maprotatechoices = list()
 	for(var/map in config.maplist[GROUND_MAP])
 		var/datum/map_config/VM = config.maplist[GROUND_MAP][map]
-		if(GLOB.master_mode == GAMEMODE_FORWARD_BASE && !(GAMEMODE_FORWARD_BASE in VM.gamemodes))
+		if((GLOB.master_mode == GAMEMODE_FORWARD_BASE || GLOB.master_mode == GAMEMODE_GROUND_ASSAULT) && !(GLOB.master_mode in VM.gamemodes))
 			continue
 		var/mapname = VM.map_name
 		if(VM == config.defaultmaps[GROUND_MAP])
@@ -177,7 +177,7 @@
 	if(accept_mapchange == "Yes")
 		for(var/map in config.maplist[GROUND_MAP])
 			VM = config.maplist[GROUND_MAP][map]
-			if(modeset == GAMEMODE_FORWARD_BASE && !(GAMEMODE_FORWARD_BASE in VM.gamemodes))
+			if((modeset == GAMEMODE_FORWARD_BASE || modeset == GAMEMODE_GROUND_ASSAULT) && !(modeset in VM.gamemodes))
 				continue
 			var/mapname = VM.map_name
 			if(VM == config.defaultmaps[GROUND_MAP])

@@ -192,13 +192,12 @@
 		if("distress")
 			if(state == STATE_DISTRESS)
 
-				//Comment to test
 				if(world.time < DISTRESS_TIME_LOCK)
 					to_chat(usr, SPAN_WARNING("The distress beacon cannot be launched this early in the operation. Please wait another [time_left_until(DISTRESS_TIME_LOCK, world.time, 1 MINUTES)] minutes before trying again."))
 					return FALSE
 
-				if(!SSticker.mode)
-					return FALSE //Not a game mode?
+				if(!SSticker.mode || SSshuttle.landed_serica)
+					return FALSE
 
 				if(SSticker.mode.force_end_at == 0)
 					to_chat(usr, SPAN_WARNING("ARES has denied your request for operational security reasons."))
@@ -233,6 +232,8 @@
 
 		if("destroy")
 			if(state == STATE_DESTROY)
+				if(SSshuttle.landed_serica)
+					return FALSE
 
 				//Comment to test
 				if(world.time < DISTRESS_TIME_LOCK)

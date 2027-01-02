@@ -135,6 +135,7 @@
 /obj/structure/shuttle/part/dropship_omaha/transparent
 	opacity = FALSE
 	density = TRUE
+	flags_atom = FPRINT|NO_ZFALL
 	var/turf/saved_turf
 
 /obj/structure/shuttle/part/dropship_omaha/transparent/beforeShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)
@@ -766,6 +767,7 @@
 /obj/structure/shuttle/part/dropship_midway/transparent
 	opacity = FALSE
 	density = FALSE
+	flags_atom = FPRINT|NO_ZFALL
 	var/turf/saved_turf
 
 /obj/structure/shuttle/part/dropship_midway/transparent/beforeShuttleMove(turf/newT, rotation, move_mode, obj/docking_port/mobile/moving_dock)

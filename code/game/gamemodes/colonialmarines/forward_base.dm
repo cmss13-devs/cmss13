@@ -11,7 +11,7 @@
 	config_tag = GAMEMODE_FORWARD_BASE
 	taskbar_icon = 'icons/taskbar/gml_forwardbase.png'
 	votable = TRUE
-	max_players = 70
+	max_players = 100
 	var/hive_pylon_timer
 	var/hive_pylons_charged = FALSE
 	var/base_empty_since

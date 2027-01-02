@@ -558,6 +558,13 @@
 		list("Stasis Bag", floor(scale * 3), /obj/item/bodybag/cryobag, VENDOR_ITEM_REGULAR),
 		list("Syringe", floor(scale * 7), /obj/item/reagent_container/syringe, VENDOR_ITEM_REGULAR),
 	)
+	if(SSticker.bug_hunt_platoon && type == /obj/structure/machinery/cm_vending/sorted/medical && is_mainship_level(z))
+		double_stock()
+
+/obj/structure/machinery/cm_vending/sorted/medical/proc/double_stock()
+	for(var/list/vendspec as anything in listed_products)
+		if(vendspec[2] > 0)
+			vendspec[2] *= 2
 
 /obj/structure/machinery/cm_vending/sorted/medical/populate_product_list_and_boxes(scale)
 	. = ..()

@@ -22,6 +22,10 @@
 /obj/structure/closet/emcloset/Initialize()
 	. = ..()
 
+	var/gas_mask_type = /obj/item/clothing/mask/gas
+	if(SSticker.bug_hunt_platoon == FACTION_UPP && is_mainship_level(z))
+		gas_mask_type = /obj/item/clothing/mask/gas/upp_pfb
+
 #ifndef UNIT_TESTS
 	switch (pick_weight(list("small" = 55, "aid" = 25, "tank" = 10, "both" = 10, "nothing" = 1, "delete" = 1)))
 #else
@@ -33,23 +37,23 @@
 			new /obj/item/tank/emergency_oxygen(src)
 			new /obj/item/clothing/mask/breath(src)
 			new /obj/item/clothing/mask/breath(src)
-			new /obj/item/clothing/mask/gas(src)
-			new /obj/item/clothing/mask/gas(src)
+			new gas_mask_type(src)
+			new gas_mask_type(src)
 		if ("aid")
 			new /obj/item/tank/emergency_oxygen(src)
 			new /obj/item/storage/toolbox/emergency(src)
 			new /obj/item/storage/firstaid/o2(src)
-			new /obj/item/clothing/mask/gas(src)
+			new gas_mask_type(src)
 		if ("tank")
 			new /obj/item/tank/emergency_oxygen/engi(src)
 			new /obj/item/clothing/mask/breath(src)
 			new /obj/item/tank/emergency_oxygen/engi(src)
-			new /obj/item/clothing/mask/gas(src)
+			new gas_mask_type(src)
 		if ("both")
 			new /obj/item/storage/toolbox/emergency(src)
 			new /obj/item/tank/emergency_oxygen/engi(src)
-			new /obj/item/clothing/mask/gas(src)
-			new /obj/item/clothing/mask/gas(src)
+			new gas_mask_type(src)
+			new gas_mask_type(src)
 			new /obj/item/storage/firstaid/o2(src)
 
 		// teehee - Ah, tg coders...

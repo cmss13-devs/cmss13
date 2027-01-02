@@ -102,63 +102,103 @@
 	else
 		to_chat(src, "The game appears to have misplaced your mind datum, so we can't show you your notes.")
 
+/mob/proc/get_respawn_start()
+	if(stat == DEAD && isliving(src) && (!ishuman(src) || (status_flags & PERMANENTLY_DEAD)))
+		return timeofdeath
+	return respawn_start
+
+/mob/proc/inherit_respawn_timer(mob/previous)
+	started_as_observer = previous?.started_as_observer
+	respawn_start = previous?.get_respawn_start()
+	if(!isnull(respawn_start))
+		return
+
+	var/mob/body = previous?.respawn_body || previous
+	if(!SSticker.mode?.respawn_delay || !ishuman(body) || QDELETED(body) || istype(body, /mob/living/carbon/human/dummy) || HAS_TRAIT(body, TRAIT_NESTED))
+		respawn_start = world.time
+		return
+
+	respawn_body = body
+	RegisterSignal(body, list(COMSIG_MOB_NESTED, COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED), PROC_REF(start_respawn_timer))
+
+/mob/proc/start_respawn_timer(mob/living/carbon/human/body)
+	SIGNAL_HANDLER
+	UnregisterSignal(body, list(COMSIG_MOB_NESTED, COMSIG_HUMAN_SET_UNDEFIBBABLE, COMSIG_PARENT_PREQDELETED))
+	respawn_body = null
+	respawn_start = body.get_respawn_start() || world.time
+
+/mob/proc/has_used_human_respawn()
+	var/datum/player_details/player = GLOB.player_details[persistent_ckey]
+	return player?.human_spawns > 1
+
+/mob/proc/is_human_respawn_blocked()
+	return has_used_human_respawn() && !check_client_rights(client, R_ADMIN, show_msg = FALSE)
+
+/mob/proc/can_return_from_observing()
+	if(!isnewplayer(src) && !started_as_observer)
+		return FALSE
+	var/datum/player_details/player = GLOB.player_details[persistent_ckey]
+	if(!player?.observer_respawn_available || player.human_spawns)
+		return FALSE
+	return SSticker?.mode ? istype(SSticker.mode, /datum/game_mode/bug_hunt) : GLOB.master_mode == GAMEMODE_BUG_HUNT
+
+/mob/proc/get_respawn_time_left()
+	if(can_return_from_observing() || check_client_rights(client, R_ADMIN, show_msg = FALSE))
+		return 0
+	if(!SSticker.mode?.respawn_delay)
+		return CONFIG_GET(flag/respawn) ? 0 : null
+	var/start = get_respawn_start()
+	if(isnull(start))
+		return null
+	return max(0, start + SSticker.mode.respawn_delay - world.time)
+
+/mob/proc/can_respawn()
+	if(stat != DEAD || isnewplayer(src))
+		to_chat(src, SPAN_NOTICE("You must be dead to respawn."))
+		return FALSE
+	if(is_human_respawn_blocked())
+		to_chat(src, SPAN_NOTICE("You've already used your one human respawn this round."))
+		return FALSE
+
+	var/time_left = get_respawn_time_left()
+	if(isnull(time_left))
+		if(SSticker.mode?.respawn_delay)
+			to_chat(src, SPAN_NOTICE("Your respawn timer starts when you're nested or die permanently."))
+		else
+			to_chat(src, SPAN_NOTICE("Respawn is disabled."))
+		return FALSE
+	if(time_left > 0)
+		to_chat(src, SPAN_NOTICE("You can respawn in [DisplayTimeText(time_left)]."))
+		return FALSE
+	return TRUE
+
 /mob/verb/abandon_mob()
 	set name = "Respawn"
 	set category = "OOC"
 
-	var/is_admin = 0
-	if(client.admin_holder && (client.admin_holder.rights & R_ADMIN))
-		is_admin = 1
-
-	if (!CONFIG_GET(flag/respawn) && !is_admin)
-		to_chat(usr, SPAN_NOTICE("Respawn is disabled."))
-		return
-	if (stat != 2)
-		to_chat(usr, SPAN_NOTICE("<B>You must be dead to use this!</B>"))
-		return
-	if (SSticker.mode && (SSticker.mode.name == "meteor" || SSticker.mode.name == "epidemic")) //BS12 EDIT
-		to_chat(usr, SPAN_NOTICE("Respawn is disabled for this roundtype."))
-		return
-	else
-		var/deathtime = world.time - src.timeofdeath
-		var/deathtimeminutes = floor(deathtime / 600)
-		var/pluralcheck = "minute"
-		if(deathtimeminutes == 0)
-			pluralcheck = ""
-		else if(deathtimeminutes == 1)
-			pluralcheck = " [deathtimeminutes] minute and"
-		else if(deathtimeminutes > 1)
-			pluralcheck = " [deathtimeminutes] minutes and"
-		var/deathtimeseconds = round((deathtime - deathtimeminutes * 600) / 10,1)
-		to_chat(usr, "You have been dead for[pluralcheck] [deathtimeseconds] seconds.")
-
-	if(alert("Are you sure you want to respawn?",,"Yes","No") != "Yes")
+	if(!can_respawn())
 		return
 
-	log_game("[usr.name]/[usr.key] used abandon mob.")
-
-	to_chat(usr, SPAN_NOTICE("<B>Make sure to play a different character, and please roleplay correctly!</B>"))
-
-	if(!client)
-		log_game("[usr.key] AM failed due to disconnect.")
+	var/prompt = "Are you sure you want to respawn?"
+	if(has_used_human_respawn())
+		prompt = "You've already used your human respawn. This is an unsanctioned admin respawn. Continue?"
+	if(tgui_alert(src, prompt, "Respawn", list("Yes", "No")) != "Yes")
 		return
-	client.screen.Cut()
-	client.render_plates_shown = alist()
-	if(!client)
-		log_game("[usr.key] AM failed due to disconnect.")
+	if(!client || !can_respawn())
 		return
 
-	var/mob/new_player/M = new /mob/new_player()
-	if(!client)
-		log_game("[usr.key] AM failed due to disconnect.")
-		qdel(M)
+	log_game("[name]/[key] used abandon mob.")
+
+	if(can_return_from_observing())
+		client.player_details.observer_respawn_available = FALSE
+		send_to_lobby()
 		return
 
-	M.key = key
-	if(M.client)
-		M.client.change_view(GLOB.world_view_size)
-// M.Login() //wat
-	return
+	to_chat(src, SPAN_NOTICE("<B>Make sure to play a different character, and please roleplay correctly!</B>"))
+
+	var/mob/new_player/lobby_player = new()
+	lobby_player.key = key
+	lobby_player.client?.change_view(GLOB.world_view_size)
 
 /mob/dead/observer/verb/observe()
 	set name = "Observe"

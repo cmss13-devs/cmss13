@@ -392,8 +392,8 @@
 	else
 		to_chat(src, SPAN_WARNING("We cannot dissolve [affected_atom]."))
 		return
-	wait_time = wait_time / 4
-	if(!do_after(src, wait_time, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE))
+	var/instant = can_melt_instantly(affected_atom)
+	if(!do_after(src, instant ? 0 : wait_time / 4, INTERRUPT_NO_NEEDHAND, BUSY_ICON_HOSTILE))
 		return
 
 	// AGAIN BECAUSE SOMETHING COULD'VE ACIDED THE PLACE
@@ -444,6 +444,8 @@
 	visible_message(SPAN_XENOWARNING("[src] vomits globs of vile stuff all over [affected_atom]. It begins to sizzle and melt under the bubbling mess of acid!"),
 	SPAN_XENOWARNING("We vomit globs of vile stuff all over [affected_atom]. It begins to sizzle and melt under the bubbling mess of acid!"), null, 5)
 	playsound(loc, "sound/bullets/acid_impact1.ogg", 25)
+	if(instant)
+		acid.finish_melting()
 
 #define ACIDER_ACID_LEVEL 3
 

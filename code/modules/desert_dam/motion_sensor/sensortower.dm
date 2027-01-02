@@ -27,6 +27,7 @@
 	/// weakrefs of xenos temporarily added to the marine minimap
 	var/list/minimap_added = list()
 	var/base_icon = "sensor_"
+	var/minimap_flags = MINIMAP_FLAG_USCM
 
 /obj/structure/machinery/sensortower/Destroy()
 	remove_xenos_on_sensors(minimap_added)
@@ -63,7 +64,7 @@
 	update_xenos_on_minimap()
 
 /obj/structure/machinery/sensortower/proc/update_xenos_on_minimap()
-	update_xenos_on_sensors(minimap_added)
+	update_xenos_on_sensors(minimap_added, minimap_flags)
 
 /obj/structure/machinery/sensortower/proc/checkfailure()
 	cur_tick++
@@ -260,7 +261,7 @@ Higher severity explosion will damage the sensor tower more
 	tacmap_icon = "sensor_tower_small"
 
 /obj/structure/machinery/sensortower/short_range/update_xenos_on_minimap()
-	update_xenos_on_sensors_within(minimap_added, sensor_radius)
+	update_xenos_on_sensors_within(minimap_added, sensor_radius, minimap_flags)
 
 #undef SENSORTOWER_BUILDSTATE_WORKING
 #undef SENSORTOWER_BUILDSTATE_WRENCH

@@ -757,6 +757,11 @@ ICEY GRASS. IT LOOKS LIKE IT'S MADE OF ICE.
 	cut_level = PLANT_CUT_MACHETE
 	fire_flag = FLORA_BURN_SPREAD_ONCE
 
+/obj/structure/flora/jungle/vines/Initialize()
+	. = ..()
+	if(isclosedturf(loc))
+		alpha *= 0.75
+
 /obj/structure/flora/jungle/vines/light_1
 	icon_state = "light_1"
 	icon_tag = "light"

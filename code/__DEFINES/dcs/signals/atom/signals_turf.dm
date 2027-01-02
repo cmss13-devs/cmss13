@@ -47,3 +47,6 @@
 
 ///from /turf/proc/launched_landing(atom/movable/launched)
 #define COMSIG_TURF_LAUNCHED_LANDING "turf_launched_landing"
+
+/// Sent when a new anti air field extinguishes flares over this turf.
+#define COMSIG_TURF_EXTINGUISH_SKY_FLARES "turf_extinguish_sky_flares"

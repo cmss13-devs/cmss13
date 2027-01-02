@@ -235,7 +235,7 @@ GLOBAL_LIST_EMPTY(acquired_binocular_coordinates)
 /proc/cas_direct_fire_visible(atom/target)
 	var/turf/target_turf = get_turf(target)
 	var/area/target_area = get_area(target_turf)
-	return target_turf && is_ground_level(target_turf.z) && target_area && (target_area.ceiling == CEILING_NONE || target_area.ceiling == CEILING_GLASS)
+	return target_turf && !target_turf.blocks_direct_fire() && is_ground_level(target_turf.z) && target_area && (target_area.ceiling == CEILING_NONE || target_area.ceiling == CEILING_GLASS)
 
 /proc/z_descend(loc)
 	var/sloc = loc

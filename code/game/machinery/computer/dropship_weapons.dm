@@ -67,7 +67,7 @@
 	RegisterSignal(src, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(on_feedback_shuttle_move))
 
 	// camera setup
-	AddComponent(/datum/component/camera_manager/dropship)
+	AddComponent(/datum/component/camera_manager/aircraft/dropship)
 	SEND_SIGNAL(src, COMSIG_CAMERA_CLEAR)
 
 /obj/structure/machinery/computer/dropship_weapons/Destroy()
@@ -378,6 +378,9 @@
 				var/y_offset = last_ui_offset_y
 				var/turf/offset_turf = locate(base_turf.x + x_offset, base_turf.y + y_offset, base_turf.z)
 				if(offset_turf)
+					var/effects = offset_turf.get_antiair_effects()
+					.["offset_antiair_active"] = !!(effects & ANTIAIR_DAMAGE_WEAPONS)
+					.["offset_chaff_active"] = !!(effects & ANTIAIR_INTERFERENCE)
 					var/area/offset_area = get_area(offset_turf)
 					if(offset_area)
 						offset_ceiling = offset_area.ceiling
@@ -550,20 +553,28 @@
 
 		if("firemission-dual-offset-camera")
 			var/target_id = params["target_id"]
-			direct_x_offset_value = text2num(params["direct_x_offset_value"])
-			direct_y_offset_value = text2num(params["direct_y_offset_value"])
+			// Camera only requests omit the direct offsets and reset aim to the signal.
+			var/direct_x = params["direct_x_offset_value"]
+			var/direct_y = params["direct_y_offset_value"]
+			if(isnull(direct_x) && isnull(direct_y))
+				direct_x = 0
+				direct_y = 0
+			if(!valid_direct_fire_offsets(direct_x, direct_y))
+				return FALSE
 			// we don't want rapid offset changes to trigger admin warnings
 			// and block the user from accessing TGUI
 			// we change the minute_count
 			user.client.reduce_minute_count()
-			set_firemission_camera_offset(
+			if(!set_firemission_camera_offset(
 				target_id = target_id,
 				horizontal_offset = text2num(params["x_offset_value"]),
 				vertical_offset = text2num(params["y_offset_value"]),
 				refresh_equipment = TRUE,
 				operator = user,
-			)
-
+			))
+				return FALSE
+			direct_x_offset_value = direct_x
+			direct_y_offset_value = direct_y
 			return TRUE
 
 		if("set-firemission-camera-direction")
@@ -828,10 +839,14 @@
 		if(!is_ground_level(object.z))
 			continue
 		var/area/laser_area = get_area(LT.signal_loc)
+		var/effects = object.get_antiair_effects()
 		. += list(
 			list(
 				"target_name" = "[LT.name] ([laser_area.name])",
 				"target_tag" = LT.target_id,
+				"antiair" = !!(effects & ANTIAIR_DAMAGE_WEAPONS),
+				"chaff" = !!(effects & ANTIAIR_INTERFERENCE),
+				"direct_fire_blocked" = !!(effects & ANTIAIR_BLOCK_DIRECT_FIRE),
 				"ceiling_protection_tier" = laser_area.ceiling
 			)
 		)
@@ -847,37 +862,10 @@
 	if(!DEW || !DEW.is_weapon)
 		to_chat(weapon_operator, SPAN_WARNING("No weapon selected."))
 		return FALSE
-	if(ishuman(weapon_operator))
-		var/mob/living/carbon/human/human_operator = weapon_operator
-		if(HAS_TRAIT_FROM(human_operator, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES))
-			to_chat(human_operator, SPAN_WARNING("Your programming prevents you from operating dropship weaponry!"))
-			return FALSE
-		if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))
-			to_chat(human_operator, SPAN_WARNING("You will not break the ceasefire by doing that!"))
-			return FALSE
-	if(!skillcheck(weapon_operator, SKILL_PILOT, DEW.skill_required)) //only pilots can fire dropship weapons.
-		to_chat(weapon_operator, SPAN_WARNING("You don't have the training to fire this weapon!"))
+	if(!faction || dropship.door_override || DEW.linked_shuttle != dropship)
 		return FALSE
-	if(dropship.mode != SHUTTLE_CALL)
-		to_chat(weapon_operator, SPAN_WARNING("Dropship can only fire while in flight."))
-		return FALSE
-	if(!faction)
-		return FALSE//no faction, no weapons
-	if(dropship.door_override)
-		return FALSE
-	if(!dropship.in_flyby && !DEW.can_fire_during_transport())
-		to_chat(weapon_operator, SPAN_WARNING("[DEW] requires a Fire Mission flight type to be fired."))
-		return FALSE
-
 	if(DEW.gunnery_only)
 		to_chat(weapon_operator, SPAN_WARNING("[DEW] can only be fired manually via the gunnery console."))
-		return FALSE
-
-	if(!DEW.ammo_equipped || DEW.ammo_equipped.ammo_count <= 0)
-		to_chat(weapon_operator, SPAN_WARNING("[DEW] has no ammo."))
-		return FALSE
-	if(DEW.last_fired > world.time - DEW.firing_delay)
-		to_chat(weapon_operator, SPAN_WARNING("[DEW] just fired, wait for it to cool down."))
 		return FALSE
 	if(firemission_envelope.stat > FIRE_MISSION_STATE_IDLE && firemission_envelope.stat < FIRE_MISSION_STATE_COOLDOWN)
 		to_chat(weapon_operator, SPAN_WARNING("A Fire Mission is already underway."))
@@ -891,28 +879,8 @@
 	for(var/datum/cas_signal/LT in cas_group.cas_signals)
 		if(LT.target_id != targ_id || !LT.valid_signal())
 			continue
-		if(!LT.signal_loc)
+		if(!DEW.open_fire(LT.signal_loc, weapon_operator))
 			return FALSE
-		var/turf/TU = get_turf(LT.signal_loc)
-		var/area/targ_area = get_area(LT.signal_loc)
-		var/is_outside = FALSE
-		if(is_ground_level(TU.z))
-			switch(targ_area.ceiling)
-				if(CEILING_NONE)
-					is_outside = TRUE
-				if(CEILING_GLASS)
-					is_outside = TRUE
-		var/obj/structure/ship_ammo/SA = DEW.ammo_equipped
-		if(!is_outside && !SA.cavebreaker && (!SA.metalbreaker || CEILING_IS_PROTECTED(targ_area.ceiling, CEILING_PROTECTION_TIER_2)))
-			to_chat(weapon_operator, SPAN_WARNING("INVALID TARGET: target must be visible from high altitude."))
-			return FALSE
-		if(protected_by_pylon(TURF_PROTECTION_CAS, TU))
-			to_chat(weapon_operator, SPAN_WARNING("INVALID TARGET: biological-pattern interference with signal."))
-			return FALSE
-		if(!SA.can_fire_at(TU, weapon_operator))
-			return FALSE
-
-		DEW.open_fire(LT.signal_loc, weapon_operator)
 		LT.notify_cas_fire(src)
 		return TRUE
 	return FALSE
@@ -1097,6 +1065,13 @@
 		return FALSE
 	acknowledge_laser_target(new_location)
 	return TRUE
+
+/// An out of range shot must fail instead of being redirected to the edge of the envelope.
+/obj/structure/machinery/computer/dropship_weapons/proc/valid_direct_fire_offsets(horizontal, vertical)
+	if(!firemission_envelope || !isnum(horizontal) || !isnum(vertical))
+		return FALSE
+	var/limit = firemission_envelope.max_offset
+	return abs(horizontal) <= limit && abs(vertical) <= limit && horizontal == round(horizontal) && vertical == round(vertical)
 
 /// Moves the active CAS fire mission camera one tile in the given direction.
 /obj/structure/machinery/computer/dropship_weapons/proc/offset_firemission_camera(direction, mob/operator)

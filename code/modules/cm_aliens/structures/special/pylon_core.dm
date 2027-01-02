@@ -49,6 +49,7 @@
 	linked_turfs = RANGE_TURFS(radius, loc)
 	for(var/turf/tile as anything in linked_turfs)
 		LAZYADD(tile.linked_pylons, src)
+		tile.update_resin_drips()
 
 	if(light_range)
 		set_light(light_range)
@@ -56,10 +57,50 @@
 /obj/effect/alien/resin/special/pylon/Destroy()
 	for(var/turf/tile as anything in linked_turfs)
 		LAZYREMOVE(tile.linked_pylons, src)
+		tile.update_resin_drips()
 	linked_turfs = null
 
 	QDEL_NULL(node)
 	return ..()
+
+/// Overlapping cores, pylons and active clusters share one resin ceiling.
+/turf/proc/update_resin_drips()
+	var/obj/effect/weather_vfx_holder/resin_drip/drip = locate() in vis_contents
+	if(!protected_by_pylon(TURF_PROTECTION_CAS, src))
+		if(drip)
+			vis_contents -= drip
+		return
+	if(drip)
+		return
+	// Share staggered client side loops across the hive without a timer or object per tile.
+	var/static/list/drips[128]
+	var/index = rand(1, length(drips))
+	if(!drips[index])
+		drips[index] = new /obj/effect/weather_vfx_holder/resin_drip()
+	vis_contents += drips[index]
+
+/obj/effect/weather_vfx_holder/resin_drip
+	icon = 'icons/effects/particles/generic_particles.dmi'
+	icon_state = "drip"
+	vis_flags = NONE
+	color = "#4A5C65"
+	alpha = 0
+	pixel_y = 11
+	blocks_emissive = EMISSIVE_BLOCK_NONE
+
+/obj/effect/weather_vfx_holder/resin_drip/Initialize(mapload)
+	. = ..()
+	pixel_x = rand(-10, 10)
+	var/size = rand(65, 95) * 0.01
+	var/matrix/bead = matrix().Scale(size, 0.3)
+	transform = bead
+	// Resin drip animation
+	animate(src, alpha = 0, time = rand(1, 25 SECONDS), loop = -1)
+	animate(alpha = 185, transform = matrix().Scale(size, size), time = 0.5 SECONDS)
+	animate(pixel_y = rand(-11, -5), transform = matrix().Scale(size, 1.25), time = rand(0.8 SECONDS, 1.2 SECONDS), easing = QUAD_EASING | EASE_IN)
+	animate(transform = matrix().Scale(1.4, 0.3), time = 0.1 SECONDS)
+	animate(alpha = 0, time = 0.4 SECONDS)
+	animate(pixel_y = initial(pixel_y), transform = bead, time = rand(20 SECONDS, 40 SECONDS))
 
 /obj/effect/alien/resin/special/pylon/process(delta_time)
 	if(lesser_drone_spawns < lesser_drone_spawn_limit)
@@ -268,11 +309,11 @@
 	COOLDOWN_DECLARE(xeno_spawn_cooldown)
 
 /obj/effect/alien/resin/special/pylon/core/bug_hunt/Initialize(mapload, datum/hive_status/hive_ref)
+	if(!(locate(/obj/effect/landmark/queen_spawn) in loc))
+		protection_level = TURF_PROTECTION_MORTAR
 	. = ..(mapload, hive_ref || GLOB.hive_datum[XENO_HIVE_NORMAL])
 	if(. == INITIALIZE_HINT_QDEL)
 		return
-	if(!(locate(/obj/effect/landmark/queen_spawn) in loc))
-		protection_level = TURF_PROTECTION_MORTAR
 	tunnel = new(loc, linked_hive.hivenumber)
 	addtimer(CALLBACK(src, PROC_REF(lay_egg)), 30 SECONDS, TIMER_LOOP|TIMER_DELETE_ME)
 	var/datum/game_mode/bug_hunt/mode = SSticker.mode

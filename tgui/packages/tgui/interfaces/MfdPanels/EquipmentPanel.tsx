@@ -21,7 +21,7 @@ const equipment_text_ys = [
 
 const M90_NOSE_MOUNT_POINT = 21;
 
-const getEquipmentPosition = (mountPoint: number) => {
+export const getEquipmentPosition = (mountPoint: number) => {
   if (mountPoint === M90_NOSE_MOUNT_POINT) {
     return { x: 240, y: 40, textX: 250, textY: 6 };
   }
@@ -68,7 +68,7 @@ const DrawWeapon = (props: {
         stroke={color}
         d={`M ${props.x + 5} ${props.y} l 0 20 l 10 0 l 0 -20 l -10 0`}
       />
-      {props.damaged && (
+      {!!props.damaged && (
         <text
           x={props.x + 10}
           y={props.y - 10}
@@ -241,7 +241,7 @@ const DrawEquipment = (props: {
   );
 };
 
-const DrawDropshipOutline = (props: {
+export const DrawDropshipOutline = (props: {
   readonly color?: 'green' | 'yellow' | 'blue';
 }) => {
   const themeColor = getThemeColor(props.color);

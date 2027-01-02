@@ -11172,6 +11172,27 @@
 "aCp" = (
 /turf/open/floor/almayer/flooredgesmooth2/west,
 /area/almayer/command/cichallway)
+"aCq" = (
+/obj/effect/decal/cleanable/blood/oil/streak,
+/obj/item/device/multitool{
+	pixel_x = -13;
+	pixel_y = 13
+	},
+/turf/open/floor/almayer/cargo,
+/area/almayer/hallways/hangar)
+"aCr" = (
+/obj/structure/surface/table/almayer,
+/obj/item/storage/toolbox/mechanical,
+/obj/item/clothing/head/welding{
+	pixel_x = 6;
+	pixel_y = 12
+	},
+/obj/item/stack/cable_coil/cyan{
+	pixel_x = -11;
+	pixel_y = -4
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/almayer/hallways/hangar)
 "aCs" = (
 /obj/structure/pipes/standard/simple/hidden/supply,
 /obj/structure/disposalpipe/segment,
@@ -11376,6 +11397,42 @@
 	},
 /turf/open/floor/almayer/tcomms,
 /area/almayer/command/telecomms)
+"aCV" = (
+/obj/structure/surface/table/almayer,
+/obj/item/device/dropship_computer{
+	pixel_x = 0;
+	pixel_y = 6
+	},
+/obj/item/device/dropship_handheld{
+	pixel_x = 8;
+	pixel_y = 9
+	},
+/turf/open/floor/almayer/test_floor4,
+/area/almayer/hallways/hangar)
+"aCW" = (
+/obj/structure/surface/table/almayer,
+/obj/item/device/multitool{
+	pixel_x = 4;
+	pixel_y = 6
+	},
+/obj/item/device/dropship_handheld{
+	pixel_x = -3;
+	pixel_y = 7
+	},
+/obj/item/stack/cable_coil/green{
+	pixel_x = 10;
+	pixel_y = -7
+	},
+/obj/item/storage/toolbox/mechanical/green{
+	pixel_x = -4;
+	pixel_y = -14
+	},
+/obj/item/clothing/glasses/welding{
+	pixel_x = -3;
+	pixel_y = -9
+	},
+/turf/open/floor/almayer,
+/area/almayer/hallways/hangar)
 "aCX" = (
 /obj/structure/pipes/standard/simple/hidden/supply{
 	dir = 4
@@ -22721,7 +22778,10 @@
 /area/almayer/hallways/hangar)
 "bfK" = (
 /obj/structure/surface/table/almayer,
-/obj/item/prop/almayer/comp_closed,
+/obj/item/device/dropship_computer{
+	pixel_x = 0;
+	pixel_y = 6
+	},
 /turf/open/floor/almayer,
 /area/almayer/hallways/hangar)
 "bfL" = (
@@ -141405,7 +141465,7 @@ gjm
 aYu
 ilG
 aYt
-bfJ
+aCW
 btO
 btO
 btO
@@ -143572,7 +143632,7 @@ eXq
 eXq
 kqv
 pcl
-gHZ
+aCr
 pcl
 gHZ
 pcl
@@ -143675,8 +143735,8 @@ eXq
 eXq
 aYt
 pcl
-gHZ
-pcl
+aCV
+aCq
 gpi
 pcl
 oJp

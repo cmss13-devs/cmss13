@@ -11,6 +11,7 @@
 	var/screech_far_stun = 3
 	/// Abilities gained after maturing
 	var/list/mature_actions = list(
+		/datum/action/xeno_action/onclick/skyspit/queen,
 		/datum/action/xeno_action/onclick/screech, //custom macro, Screech
 		/datum/action/xeno_action/activable/xeno_spit/queen_macro, //third macro
 		/datum/action/xeno_action/onclick/shift_spits, //second macro
@@ -372,6 +373,7 @@
 		/datum/action/xeno_action/activable/xeno_spit/queen_macro, //third macro
 		/datum/action/xeno_action/onclick/shift_spits, //second macro
 		/datum/action/xeno_action/onclick/autoweeding_toggle,
+		/datum/action/xeno_action/onclick/skyspit/queen,
 	)
 
 	var/breathing_counter = 0

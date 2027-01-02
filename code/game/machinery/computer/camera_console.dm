@@ -794,7 +794,7 @@
 	layer = OBJ_LAYER - 0.01
 	network = list(CAMERA_NET_LASER_TARGETS)
 	ui_template_name = "DropshipGunnerConsole"
-	camera_manager_type = /datum/component/camera_manager/gunner
+	camera_manager_type = /datum/component/camera_manager/aircraft/gunner
 	var/obj/docking_port/mobile/marine_dropship/linked_dropship
 	var/obj/structure/bed/chair/vehicle/midway_gunner/linked_chair
 	var/obj/structure/dropship_equipment/weapon/heavygun/m90_minigun/linked_m90
@@ -941,49 +941,13 @@
 		to_chat(user, SPAN_NOTICE("You need to be sitting in the gunnery chair to operate the [src.name]."))
 		return FALSE
 
-	if(!skillcheck(user, SKILL_PILOT, linked_m90.skill_required)) //only pilots can fire dropship weapons.
-		to_chat(user, SPAN_WARNING("You don't have the training to fire this weapon!"))
+	if(linked_m90.linked_shuttle != linked_dropship)
 		return FALSE
-	if(HAS_TRAIT_FROM(user, TRAIT_HUMAN_DISABLE_GUNS, TRAIT_SOURCE_SPECIES))
-		to_chat(user, SPAN_WARNING("Your programming prevents you from operating dropship weaponry!"))
+	var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
+	if(!linked_m90.open_fire(target_turf, user, impact_camera = camera_component))
 		return FALSE
-	if(MODE_HAS_MODIFIER(/datum/gamemode_modifier/ceasefire))
-		to_chat(user, SPAN_WARNING("You will not break the ceasefire by doing that!"))
-		return FALSE
-
-	if(linked_m90.last_fired > world.time - linked_m90.firing_delay)
-		to_chat(user, SPAN_WARNING("WARNING: [linked_m90.name] just fired, wait for it to cool down."))
-		return FALSE
-	if(!linked_m90.ammo_equipped || linked_m90.ammo_equipped.ammo_count <= 0)
-		to_chat(user, SPAN_WARNING("ERROR: The [linked_m90.name] has no ammo."))
-		return FALSE
-	if(linked_dropship?.mode != SHUTTLE_CALL)
-		to_chat(user, SPAN_WARNING("ERROR: Dropship can only fire while in flight."))
-		return FALSE
-
-	var/is_outside = FALSE
-	if(target_turf)
-		var/area/targ_area = get_area(target_turf)
-		if(targ_area && is_ground_level(target_turf.z))
-			switch(targ_area.ceiling)
-				if(CEILING_NONE)
-					is_outside = TRUE
-				if(CEILING_GLASS)
-					is_outside = TRUE
-				else
-					var/obj/structure/ship_ammo/ammo = linked_m90.ammo_equipped
-					is_outside = ammo.cavebreaker || (ammo.metalbreaker && !CEILING_IS_PROTECTED(targ_area.ceiling, CEILING_PROTECTION_TIER_2))
-		if(!is_outside)
-			to_chat(user, SPAN_WARNING("INVALID TARGET: target must be visible from high altitude."))
-			return FALSE
-		if(protected_by_pylon(TURF_PROTECTION_CAS, target_turf))
-			to_chat(user, SPAN_WARNING("INVALID TARGET: biological-pattern interference with signal."))
-			return FALSE
-
-		var/datum/component/camera_manager/camera_component = GetComponent(/datum/component/camera_manager)
-		linked_m90.open_fire(target_turf, user, impact_camera = camera_component)
-		SStgui.update_uis(src)
-
+	SStgui.update_uis(src)
+	return TRUE
 
 /obj/structure/machinery/computer/cameras/dropship/three
 	name = "\improper 'Saipan' auxiliary support controls"

@@ -5259,6 +5259,15 @@
 /turf/open/gm/dirt,
 /area/forward_base/lv624/tent/jtac_tent)
 "nU" = (
+/obj/structure/surface/table,
+/obj/item/storage/toolbox/mechanical{
+	pixel_x = -5;
+	pixel_y = 7
+	},
+/obj/item/clothing/glasses/welding{
+	pixel_x = -2;
+	pixel_y = -6
+	},
 /obj/structure/blocker/tent{
 	dir = 1
 	},
@@ -5497,6 +5506,14 @@
 /area/forward_base/lv624/tent/jtac_tent)
 "oE" = (
 /obj/structure/surface/table,
+/obj/item/device/dropship_computer{
+	pixel_x = -5;
+	pixel_y = 5
+	},
+/obj/item/device/dropship_handheld{
+	pixel_x = 8;
+	pixel_y = 1
+	},
 /obj/structure/blocker/tent,
 /turf/open/auto_turf/strata_grass/layer0_mud,
 /area/forward_base/lv624/tent/jtac_tent)

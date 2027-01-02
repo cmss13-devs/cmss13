@@ -69,6 +69,7 @@ XENO_ABILITY_STATS(bombard, datum/action/xeno_action/activable/xeno_spit/bombard
 		/datum/action/xeno_action/onclick/acid_shroud,
 		/datum/action/xeno_action/onclick/toggle_long_range/boiler,
 		/datum/action/xeno_action/activable/spray_acid/boiler,
+		/datum/action/xeno_action/onclick/skyspit/boiler,
 	)
 	xeno_cooldown = 34 SECONDS
 

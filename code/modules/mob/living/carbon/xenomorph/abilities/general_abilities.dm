@@ -968,3 +968,70 @@ XENO_ABILITY_STATS(activable_tail_stab, datum/action/xeno_action/activable/tail_
 		hive.hive_flags |= XENO_UNNESTING_RESTRICTED
 
 	TIMER_COOLDOWN_START(src, COOLDOWN_TOGGLE_UNNESTING, 30 SECONDS)
+
+/datum/action/xeno_action/onclick/skyspit
+	name = "Skyspit"
+	ability_stats_type = /datum/xeno_ability_stats/skyspit
+	action_icon_state = "skyspit"
+	macro_path = /datum/action/xeno_action/verb/verb_skyspit
+	listen_signal = COMSIG_KB_XENO_SKYSPIT
+	xeno_cooldown = 20 SECONDS
+	plasma_cost = 150
+	var/windup = 2 SECONDS
+	var/field_type = /datum/antiair_field/xeno/acid
+	var/chaff_field_type
+
+/datum/action/xeno_action/onclick/skyspit/queen
+	ability_description = "Once mature, launch acid overhead to corrode dropship weapons during firemissions and extinguish sky flares."
+	windup = 1.5 SECONDS
+	field_type = /datum/antiair_field/xeno/acid/queen
+
+/datum/action/xeno_action/onclick/skyspit/boiler
+	ability_description = "In Extended Vision, launch your selected gas overhead to extinguish sky flares. Acid corrodes dropship weapons during firemissions. Neurotoxin blocks dropship cameras and direct fire."
+	chaff_field_type = /datum/antiair_field/xeno/chaff
+
+XENO_ABILITY_STATS(skyspit, datum/action/xeno_action/onclick/skyspit)
+	var/list/rows = list(XENO_STAT_DURATION(windup, "Windup"))
+	rows += field_stats("Acid", XENO_ABILITY_VALUE(ability, field_type))
+	var/chaff = XENO_ABILITY_VALUE(ability, chaff_field_type)
+	if(chaff)
+		rows += field_stats("Neurotoxin", chaff)
+	return rows
+
+/datum/xeno_ability_stats/skyspit/proc/field_stats(gas, datum/antiair_field/field)
+	return list(
+		XENO_STAT_VALUE("[gas] radius", initial(field.radius), null, " tiles."),
+		XENO_STAT_VALUE("[gas] duration", initial(field.duration) * 0.1, null, "s."),
+	)
+
+/datum/action/xeno_action/onclick/skyspit/proc/get_field_type(mob/living/carbon/xenomorph/xeno)
+	return field_type
+
+/datum/action/xeno_action/onclick/skyspit/boiler/get_field_type(mob/living/carbon/xenomorph/xeno)
+	if(!xeno.is_zoomed)
+		to_chat(xeno, SPAN_XENOWARNING("We must use Extended Vision to launch Skyspit!"))
+		return null
+	if(xeno.ammo == GLOB.ammo_list[/datum/ammo/xeno/boiler_gas])
+		return chaff_field_type
+	return ..()
+
+/datum/action/xeno_action/onclick/skyspit/use_ability(atom/affected_atom)
+	var/mob/living/carbon/xenomorph/xeno = owner
+	if(!xeno.check_state() || !action_cooldown_check() || xeno.action_busy)
+		return FALSE
+	var/field = get_field_type(xeno)
+	if(!field)
+		return FALSE
+	xeno.visible_message(SPAN_WARNING("[xeno] prepares to spit towards the sky!"), SPAN_XENOWARNING("We prepare our Skyspit!"))
+	if(!do_after(xeno, windup, INTERRUPT_ALL|BEHAVIOR_IMMOBILE, BUSY_ICON_HOSTILE))
+		return FALSE
+	var/turf/center = get_turf(xeno)
+	if(!center || QDELETED(src) || !can_use_action() || !action_cooldown_check() || field != get_field_type(xeno) || !check_and_use_plasma_owner())
+		return FALSE
+
+	var/cloud = field == chaff_field_type ? "neurotoxic" : "corrosive"
+	xeno.visible_message(SPAN_XENOWARNING("[xeno] launches a [cloud] cloud into the sky!"), SPAN_XENOWARNING("We launch our [cloud] payload into the sky!"))
+	playsound(xeno, 'sound/effects/blobattack.ogg', 25, TRUE)
+	new field(center, xeno.hivenumber)
+	apply_cooldown()
+	return ..()

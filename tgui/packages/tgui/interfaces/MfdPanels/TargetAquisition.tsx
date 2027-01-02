@@ -10,6 +10,7 @@ import type {
   CasFiremission,
   EquipmentContext,
   FiremissionContext,
+  LazeTarget,
   TargetContext,
 } from './types';
 import {
@@ -468,6 +469,7 @@ const getStrikeReady = ({
     return (
       cameraTarget === selectedTarget &&
       (weapon?.ammo ?? 0) > 0 &&
+      !weapon?.firing_blocked &&
       !isOnCooldown &&
       (firemissionState === FiremissionState.Idle ||
         firemissionState === FiremissionState.Cooldown)
@@ -542,7 +544,7 @@ const TargetStatus = (props: {
   readonly fmXOffsetValue: number;
   readonly fmYOffsetValue: number;
   readonly quickMode: boolean;
-  readonly selectedTarget?: number;
+  readonly selectedTarget?: LazeTarget;
   readonly strikeConfigLabel?: string;
   readonly strikeDirection?: string;
   readonly strikeMode?: string;
@@ -562,7 +564,10 @@ const TargetStatus = (props: {
     strikeReady,
     themeColor,
   } = props;
-  const roof = getRoofProtection(data.offset_ceiling_protection_tier);
+  const roof = getRoofProtection(
+    selectedTarget,
+    strikeMode === 'weapon' ? undefined : data,
+  );
 
   return (
     <Stack vertical align="center">
@@ -593,12 +598,7 @@ const TargetStatus = (props: {
         </Stack.Item>
       )}
       <Stack.Item className="TargetText">
-        <h3>
-          Target selected:{' '}
-          {data.targets_data.find(
-            (target) => target.target_tag === selectedTarget,
-          )?.target_name ?? 'NONE'}
-        </h3>
+        <h3>Target selected: {selectedTarget?.target_name ?? 'NONE'}</h3>
       </Stack.Item>
       <Stack.Item>
         <h3>Target mode: {quickMode ? 'QUICK' : 'STANDARD'}</h3>
@@ -647,11 +647,10 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
 
   const { setPanelState } = mfdState(panelStateId);
   const { selectedTarget: selectedTargetId } = useLazeTarget();
-  const selectedTarget = data.targets_data?.some(
+  const target = data.targets_data?.find(
     (target) => target.target_tag === selectedTargetId,
-  )
-    ? selectedTargetId
-    : undefined;
+  );
+  const selectedTarget = target?.target_tag;
   const { strikeMode, setStrikeMode } = useStrikeMode();
   const { strikeDirection, setStrikeDirection } = useStrikeDirection();
   const { weaponSelected } = useWeaponSelectedState();
@@ -691,16 +690,20 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
       ? selectedWeapon?.name
       : (firemissionSelected?.name ?? 'NONE');
 
-  const strikeReady = getStrikeReady({
-    strikeMode,
-    strikeDirection,
-    selectedTarget,
-    cameraTarget: data.camera_target,
-    weapon: selectedWeapon,
-    firemission: firemissionSelected,
-    firemissionState,
-    isOnCooldown,
-  });
+  const interferenceBlocked =
+    strikeMode === 'weapon' && target?.direct_fire_blocked;
+  const strikeReady =
+    !interferenceBlocked &&
+    getStrikeReady({
+      strikeMode,
+      strikeDirection,
+      selectedTarget,
+      cameraTarget: data.camera_target,
+      weapon: selectedWeapon,
+      firemission: firemissionSelected,
+      firemissionState,
+      isOnCooldown,
+    });
 
   const { fireButtonText, fireButtonDisabled } = getFireButtonState(
     strikeMode,
@@ -892,7 +895,7 @@ export const TargetAquisitionMfdPanel = (props: MfdProps) => {
               fmXOffsetValue={fmXOffsetValue}
               fmYOffsetValue={fmYOffsetValue}
               quickMode={quickMode}
-              selectedTarget={selectedTarget}
+              selectedTarget={target}
               strikeConfigLabel={strikeConfigLabel}
               strikeDirection={strikeDirection}
               strikeMode={strikeMode}

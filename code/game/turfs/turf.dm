@@ -224,6 +224,11 @@
 	vis_contents += vis
 	name = null // Makes it invisible on right click
 
+/// Rebuild only the vertical view. Weather and other independent effects stay attached.
+/turf/proc/clear_vertical_view()
+	for(var/obj/vis_contents_holder/holder in src)
+		qdel(holder)
+
 /turf/proc/update_vis_contents()
 	if(!istransparentturf(src))
 		return
@@ -231,10 +236,7 @@
 		SSatoms.late_loaders |= src
 		return
 
-	vis_contents.Cut()
-	for(var/obj/vis_contents_holder/holder in src)
-		qdel(holder)
-
+	clear_vertical_view()
 	var/turf/below = SSmapping.get_turf_below(src)
 	var/depth = 0
 	while(below)
@@ -568,11 +570,19 @@
 	var/list/post_change_callbacks = list()
 	SEND_SIGNAL(src, COMSIG_PRE_TURF_CHANGE, path, new_baseturfs, flags, post_change_callbacks)
 
+	// Preserve overlapping clouds across replacement
+	var/list/antiair_weather
+	if(length(GLOB.antiair_fields) && length(vis_contents))
+		for(var/obj/effect/weather_vfx_holder/skyspit/cloud in vis_contents)
+			LAZYADD(antiair_weather, cloud)
+
 	changing_turf = TRUE
 	qdel(src) //Just get the side effects and call Destroy
 	var/turf/new_self = new path(src)
 
 	new_self.weak_reference = old_ref
+	if(length(antiair_weather))
+		new_self.vis_contents += antiair_weather
 
 	for(var/datum/callback/callback as anything in post_change_callbacks)
 		callback.InvokeAsync(new_self)
@@ -583,6 +593,8 @@
 		new_self.baseturfs = old_baseturfs
 
 	new_self.linked_pylons = pylons
+	if(length(pylons))
+		new_self.update_resin_drips()
 	if(length(cells))
 		LAZYOR(new_self.autocells, cells)
 
@@ -729,7 +741,19 @@
 	turf_flags |= TURF_DEBRISED
 
 /turf/proc/ceiling_desc(mob/user)
+	var/description = ceiling_protection_desc()
+	var/list/fields = GLOB.antiair_fields_by_z["[z]"]
+	if(!length(fields))
+		return description
+	var/list/descriptions = list()
+	for(var/datum/antiair_field/field as anything in fields)
+		if(field.covers_turf(src))
+			field.add_ceiling_descriptions(descriptions)
+	if(length(descriptions))
+		description += " [jointext(descriptions, " ")]"
+	return description
 
+/turf/proc/ceiling_protection_desc()
 	if(LAZYLEN(linked_pylons))
 		switch(get_pylon_protection_level())
 			if(TURF_PROTECTION_MORTAR)

@@ -224,7 +224,7 @@
 	target_z = null
 	target_width = null
 	target_height = null
-	show_camera_static()
+	on_camera_lost()
 
 /datum/component/camera_manager/proc/clear_camera_tracking()
 	if(current)
@@ -255,7 +255,7 @@
 	target_offset_x = offset_x
 	target_offset_y = offset_y
 	if(current)
-		RegisterSignal(current, COMSIG_PARENT_QDELETING, PROC_REF(show_camera_static))
+		RegisterSignal(current, COMSIG_PARENT_QDELETING, PROC_REF(on_camera_lost))
 		if(follow_movement)
 			RegisterSignal(current, COMSIG_MOVABLE_MOVED, PROC_REF(refresh_camera))
 	update_target_camera()
@@ -302,8 +302,11 @@
 /**
  * Set the displayed camera to the static not-connected.
  */
-/datum/component/camera_manager/proc/show_camera_static()
+/datum/component/camera_manager/proc/on_camera_lost()
 	SIGNAL_HANDLER
+	show_camera_static()
+
+/datum/component/camera_manager/proc/show_camera_static()
 	clear_radar_contacts()
 	clear_impact_reticles()
 	clear_meson_contacts()
@@ -329,10 +332,13 @@
 		return center
 	return locate(clamp(center.x + target_offset_x, 1, world.maxx), clamp(center.y + target_offset_y, 1, world.maxy), center.z)
 
+/datum/component/camera_manager/proc/is_view_current(turf/center)
+	return last_camera_turf == center
+
 /datum/component/camera_manager/proc/update_target_camera()
 	// Show static if can't use the camera
 	if(!current?.can_use())
-		show_camera_static()
+		on_camera_lost()
 		return
 
 	// Is this camera located in or attached to a living thing, Vehicle or helmet? If so, assume the camera's loc is the living (or non) thing.
@@ -350,7 +356,7 @@
 	// we don't need to update anything.
 	// Most security cameras will end here as they're not moving.
 	var/turf/newturf = get_offset_camera_turf(get_turf(cam_location))
-	if(last_camera_turf == newturf)
+	if(is_view_current(newturf))
 		return
 
 	clear_radar_contacts()
@@ -365,14 +371,14 @@
 /datum/component/camera_manager/proc/update_area_camera()
 	// Show static if can't use the camera
 	if(!current_area || !target_z)
-		show_camera_static()
+		on_camera_lost()
 		return
 
 	// If we're not forcing an update for some reason and the cameras are in the same location,
 	// we don't need to update anything.
 	// Most security cameras will end here as they're not moving.
 	var/turf/new_location = locate(target_x, target_y, target_z)
-	if(last_camera_turf == new_location)
+	if(is_view_current(new_location))
 		return
 	clear_radar_contacts()
 
@@ -607,42 +613,71 @@
 /datum/component/camera_manager/proc/is_firemission_view_active()
 	return FALSE
 
-/datum/component/camera_manager/gunner
+/datum/component/camera_manager/aircraft
+	/// Keep the aim point through static and meson refreshes to avoid repeat pings.
+	var/turf/last_cas_turf
+	var/chaff_obscured = FALSE
+
+/datum/component/camera_manager/aircraft/on_camera_lost()
+	last_cas_turf = null
+	chaff_obscured = FALSE
+	return ..()
+
+/// Clouds may appear or expire while the camera is stationary.
+/datum/component/camera_manager/aircraft/proc/chaff_changed()
+	return last_cas_turf && chaff_obscured != !!(last_cas_turf.get_antiair_effects() & ANTIAIR_BLOCK_CAMERA)
+
+/datum/component/camera_manager/aircraft/is_view_current(turf/center)
+	if(chaff_obscured)
+		return last_cas_turf == center && !chaff_changed()
+	return ..() && !chaff_changed()
+
+/datum/component/camera_manager/aircraft/render_objects(list/visible_things)
+	last_cas_turf = last_camera_turf
+	chaff_obscured = !!(last_cas_turf?.get_antiair_effects() & ANTIAIR_BLOCK_CAMERA)
+	if(chaff_obscured)
+		clear_dropship_reticle()
+		show_camera_static()
+		return
+	return ..()
+
+/datum/component/camera_manager/aircraft/gunner
 	/// Copies of the Pilot Eyepiece's icons, keyed by the mob in the feed.
 	var/list/iff_contacts
 
-/datum/component/camera_manager/gunner/Destroy(force, ...)
+/datum/component/camera_manager/aircraft/gunner/Destroy(force, ...)
 	STOP_PROCESSING(SSfastobj, src)
 	clear_iff_contacts()
 	return ..()
 
-/datum/component/camera_manager/gunner/set_camera(source, atom/target, w, h)
+/datum/component/camera_manager/aircraft/gunner/set_camera(source, atom/target, w, h)
 	if(current != target)
 		clear_iff_contacts()
 	return ..()
 
-/datum/component/camera_manager/gunner/update_target_camera()
+/datum/component/camera_manager/aircraft/gunner/update_target_camera()
 	. = ..()
-	if(last_camera_turf)
+	if(last_camera_turf || chaff_obscured)
 		START_PROCESSING(SSfastobj, src)
 
-/datum/component/camera_manager/gunner/show_camera_static()
-	STOP_PROCESSING(SSfastobj, src)
+/datum/component/camera_manager/aircraft/gunner/show_camera_static()
+	if(!chaff_obscured)
+		STOP_PROCESSING(SSfastobj, src)
 	clear_iff_contacts()
 	return ..()
 
-/datum/component/camera_manager/gunner/enable_nvg(source, power, matrixcol)
+/datum/component/camera_manager/aircraft/gunner/enable_nvg(source, power, matrixcol)
 	. = ..()
 	// Keep friendly and hostile colors readable through night vision.
 	var/atom/movable/screen/plane_master/iff_plane = cam_plane_masters["[HUD_PLANE]"]
 	iff_plane.remove_filter("nvg")
 
-/datum/component/camera_manager/gunner/process(delta_time)
+/datum/component/camera_manager/aircraft/gunner/process(delta_time)
 	update_target_camera()
 	if(last_camera_turf)
 		update_iff_contacts()
 
-/datum/component/camera_manager/gunner/proc/update_iff_contacts()
+/datum/component/camera_manager/aircraft/gunner/proc/update_iff_contacts()
 	var/datum/mob_hud/dropship/dropship_hud = GLOB.huds[MOB_HUD_DROPSHIP]
 	var/atom/movable/screen/plane_master/iff_plane = cam_plane_masters["[HUD_PLANE]"]
 	var/list/visible_turfs = cam_screen.vis_contents
@@ -677,31 +712,39 @@
 		for(var/mob/living/target as anything in iff_contacts - visible_targets)
 			remove_iff_contact(target)
 
-/datum/component/camera_manager/gunner/proc/remove_iff_contact(mob/living/target)
+/datum/component/camera_manager/aircraft/gunner/proc/remove_iff_contact(mob/living/target)
 	var/atom/movable/screen/contact = iff_contacts[target]
 	var/atom/movable/screen/plane_master/iff_plane = cam_plane_masters["[HUD_PLANE]"]
 	iff_plane.vis_contents -= contact
 	LAZYREMOVE(iff_contacts, target)
 	qdel(contact)
 
-/datum/component/camera_manager/gunner/proc/clear_iff_contacts()
+/datum/component/camera_manager/aircraft/gunner/proc/clear_iff_contacts()
 	if(!length(iff_contacts))
 		return
 	for(var/mob/living/target as anything in iff_contacts.Copy())
 		remove_iff_contact(target)
 
-/datum/component/camera_manager/dropship/is_firemission_view_active()
+/datum/component/camera_manager/aircraft/dropship/render_objects(list/visible_things)
+	if(last_camera_turf && last_cas_turf != last_camera_turf)
+		var/obj/structure/machinery/computer/dropship_weapons/console = parent
+		var/obj/docking_port/mobile/marine_dropship/shuttle = SSshuttle.getShuttle(console.shuttle_tag)
+		if(shuttle?.in_flight() && !console.camera_area_equipment)
+			xeno_psy_ping(last_camera_turf)
+	return ..()
+
+/datum/component/camera_manager/aircraft/dropship/is_firemission_view_active()
 	var/obj/structure/machinery/computer/dropship_weapons/console = parent
 	var/mission_state = console.firemission_envelope?.stat
 	return mission_state == FIRE_MISSION_STATE_ON_TARGET || mission_state == FIRE_MISSION_STATE_FIRING
 
-/datum/component/camera_manager/dropship/Initialize()
+/datum/component/camera_manager/aircraft/dropship/Initialize()
 	if(!istype(parent, /obj/structure/machinery/computer/dropship_weapons))
 		return COMPONENT_INCOMPATIBLE
 	. = ..()
 	START_PROCESSING(SSobj, src)
 
-/datum/component/camera_manager/dropship/get_advanced_computer(computer_type)
+/datum/component/camera_manager/aircraft/dropship/get_advanced_computer(computer_type)
 	var/obj/structure/machinery/computer/dropship_weapons/console = parent
 	if(console.camera_area_equipment)
 		return null
@@ -710,11 +753,16 @@
 		return null
 	return locate(computer_type) in shuttle?.equipments
 
-/datum/component/camera_manager/dropship/process(delta_time)
+/datum/component/camera_manager/aircraft/dropship/process(delta_time)
 	var/elapsed = delta_time SECONDS
 	radar_pulse_remaining = max(0, radar_pulse_remaining - elapsed)
 	radar_reveal_remaining = max(0, radar_reveal_remaining - elapsed)
 	meson_refresh_remaining = max(0, meson_refresh_remaining - elapsed)
+	if(chaff_changed())
+		last_camera_turf = null
+		refresh_camera()
+	if(chaff_obscured)
+		return
 	var/turf/center_turf = last_camera_turf
 	if(!center_turf)
 		if(render_mode == RENDER_MODE_AREA && current_area && target_z)
@@ -739,7 +787,7 @@
 	radar_pulse_remaining = radar.pulse_interval
 	pulse_radar(radar)
 
-/datum/component/camera_manager/dropship/proc/pulse_radar(obj/structure/dropship_equipment/adv_comp/motion/radar)
+/datum/component/camera_manager/aircraft/dropship/proc/pulse_radar(obj/structure/dropship_equipment/adv_comp/motion/radar)
 	var/turf/center
 	if(render_mode == RENDER_MODE_AREA && current_area && target_z)
 		center = locate(target_x, target_y, target_z)

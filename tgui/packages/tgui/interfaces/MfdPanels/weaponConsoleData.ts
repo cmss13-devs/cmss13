@@ -1,4 +1,5 @@
 import type { DropshipEquipment } from '../DropshipWeaponsConsole';
+import type { LazeTarget, TargetContext } from './types';
 
 export enum FiremissionState {
   Idle = 0,
@@ -126,7 +127,26 @@ export const getFiremissionPreviewTiles = (
   return tiles;
 };
 
-export const getRoofProtection = (ceiling?: number | null) => {
+export const getRoofProtection = (
+  target?: LazeTarget,
+  firemission?: TargetContext,
+) => {
+  const antiair = firemission
+    ? firemission.offset_antiair_active
+    : target?.antiair;
+  const chaff = firemission ? firemission.offset_chaff_active : target?.chaff;
+
+  // Chaff blocks direct shots, while corrosion threatens firemissions.
+  if (antiair && (firemission || !chaff)) {
+    return { label: 'ANTI-AIR THREAT DETECTED', color: '#ff0000' };
+  }
+  if (chaff) {
+    return { label: 'SIGNAL INTERFERENCE DETECTED', color: '#ffd700' };
+  }
+
+  const ceiling = firemission
+    ? firemission.offset_ceiling_protection_tier
+    : target?.ceiling_protection_tier;
   if (typeof ceiling !== 'number') {
     return { label: 'N/A' };
   }

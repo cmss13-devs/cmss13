@@ -77,10 +77,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 		SSatoms.late_loaders |= src
 		return
 
-	vis_contents.Cut()
-	for(var/obj/vis_contents_holder/holder in src)
-		qdel(holder)
-
+	clear_vertical_view()
 	var/turf/below = get_turf_below()
 	var/depth = 0
 	while(below)

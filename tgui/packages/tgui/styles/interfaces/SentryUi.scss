@@ -1,71 +1,19 @@
 @use '../base.scss';
 @use '../colors.scss';
 @use '../functions.scss' as *;
+@use './common/terminal_slides' as slides;
 
 $light: hsl(45, 100%, 50%);
 $dark: hsl(60, 100%, 3%);
-
-$loading_color: hsl(45, 100%, 36%);
-$animation_load_duration: 1s;
 
 $small-text: 1rem;
 $large-text: 1.5rem;
 
 .SentryGun {
+  @include slides.panels($light, $dark);
+
   span {
     font-size: $small-text;
-  }
-  .TopPanelSlide {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 50%;
-    z-index: 1;
-    animation-duration: $animation_load_duration;
-    animation-name: slideouttop;
-    animation-iteration-count: 1;
-    animation-fill-mode: forwards;
-    background-color: $dark;
-    border-bottom: 0.5rem solid $light;
-  }
-  .BottomPanelSlide {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 50%;
-    z-index: 1;
-    animation-duration: $animation_load_duration;
-    animation-name: slideoutbot;
-    animation-fill-mode: forwards;
-    animation-iteration-count: 1;
-    background-color: $dark;
-    border-top: 0.5rem solid $light;
-  }
-
-  @keyframes slideouttop {
-    from {
-      width: 100%;
-      margin-top: 0;
-    }
-
-    to {
-      margin-top: -50%;
-      visibility: hidden;
-    }
-  }
-
-  @keyframes slideoutbot {
-    from {
-      width: 100%;
-      margin-bottom: 0%;
-    }
-
-    to {
-      margin-bottom: -50%;
-      visibility: hidden;
-    }
   }
 
   .SentryBox {

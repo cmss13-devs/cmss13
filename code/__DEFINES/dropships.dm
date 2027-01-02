@@ -35,3 +35,15 @@
 #define SHUTTLE_RAMP_THIRD "third_ramp"
 #define SHUTTLE_RAMP_FOURTH "fourth_ramp"
 #define SHUTTLE_RAMP_FIFTH "fith_ramp"
+
+/// Independent of a hive's normal ceiling protection. Spore pylons provide both effects.
+#define ANTIAIR_DAMAGE_WEAPONS (1<<0)
+#define ANTIAIR_BLOCK_CAMERA (1<<1)
+#define ANTIAIR_BLOCK_DIRECT_FIRE (1<<2)
+#define ANTIAIR_EXTINGUISH_FLARES (1<<3)
+#define ANTIAIR_INTERFERENCE (ANTIAIR_BLOCK_CAMERA | ANTIAIR_BLOCK_DIRECT_FIRE)
+
+/// Corrosion tiers used for field selection and overlay defaults.
+#define CORROSION_WEAK 1
+#define CORROSION_REGULAR 2
+#define CORROSION_STRONG 3

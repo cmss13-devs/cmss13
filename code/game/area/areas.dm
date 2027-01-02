@@ -413,6 +413,8 @@
 #endif
 
 /area/Entered(atom/movable/thing, atom/OldLoc)
+	SHOULD_CALL_PARENT(TRUE)
+	..()
 	if(ismob(thing))
 		if(!OldLoc)
 			return
@@ -427,6 +429,7 @@
 		if(old_area == src || !old_area)
 			return
 		SEND_SIGNAL(mob_thing, COMSIG_MOVABLE_ENTERED_AREA, old_area, new_area)
+		SEND_SIGNAL(src, COMSIG_AREA_MOB_ENTERED, mob_thing, old_area)
 
 		mob_thing?.client?.soundOutput?.update_ambience(src, null, TRUE)
 	else if(istype(thing, /obj/structure/machinery))

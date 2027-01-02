@@ -228,6 +228,11 @@
 	var/obj/effect/overlay/temp/impact_visual = new impact_visual_type(impact, src)
 	return impact_visual
 
+/obj/structure/ship_ammo/proc/can_penetrate_ceiling(ceiling)
+	if(ceiling == CEILING_NONE || ceiling == CEILING_GLASS || cavebreaker)
+		return TRUE
+	return metalbreaker && !CEILING_IS_PROTECTED(ceiling, CEILING_PROTECTION_TIER_2)
+
 /obj/structure/ship_ammo/proc/can_fire_at(turf/impact, mob/user)
 	return TRUE
 

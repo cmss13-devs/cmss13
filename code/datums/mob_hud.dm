@@ -190,6 +190,29 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 /datum/mob_hud/xeno
 	hud_icons = list(HEALTH_HUD_XENO, PLASMA_HUD, SPECIAL_HUD, PHEROMONE_HUD, QUEEN_OVERWATCH_HUD, ARMOR_HUD_XENO, XENO_STATUS_HUD, XENO_BANISHED_HUD, HUNTER_HUD)
 
+/datum/mob_hud/xeno/add_hud_to(mob/user, source)
+	. = ..()
+	user.update_xeno_antiair_markers(TRUE)
+
+/datum/mob_hud/xeno/refresh_hud(mob/user, list/source)
+	. = ..()
+	user.update_xeno_antiair_markers(TRUE)
+
+/datum/mob_hud/xeno/remove_hud_from(mob/user, source)
+	var/was_viewing = (user in hudusers)
+	. = ..()
+	if(. && was_viewing)
+		for(var/datum/mob_hud/xeno/hud in GLOB.huds)
+			if(user in hud.hudusers)
+				return .
+		user.update_xeno_antiair_markers(FALSE)
+
+/mob/proc/update_xeno_antiair_markers(show)
+	if(!client)
+		return
+	for(var/datum/antiair_field/xeno/field in GLOB.antiair_fields)
+		field.set_xeno_markers(src, show)
+
 /datum/mob_hud/xeno/xeno_hive_normal
 /datum/mob_hud/xeno/xeno_hive_corrupted
 /datum/mob_hud/xeno/xeno_hive_alpha
@@ -280,6 +303,10 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 /datum/mob_hud/dropship
 	hud_icons = list(CAS_PROFILING_HUD)
 	var/list/registered_dropship_areas
+	/// Shared by all pilots so overlapping fields have a single tint and perimeter.
+	var/list/antiair_markers
+	/// Turf to shared marker, used for local border updates without searching the image list.
+	var/list/antiair_by_turf
 
 /datum/mob_hud/dropship/proc/can_see_reticles(mob/user)
 	if(!user?.client || !length(hudusers[user]))
@@ -290,8 +317,36 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 	return living_user.is_in_dropship_hud_area()
 
 /datum/mob_hud/dropship/add_hud_to(mob/user, source)
+	register_viewer_signals(user)
+	. = ..()
+	refresh_antiair_markers(user)
+
+/datum/mob_hud/dropship/refresh_hud(mob/user, list/source)
+	register_viewer_signals(user)
+	. = ..()
+	refresh_antiair_markers(user)
+
+/datum/mob_hud/dropship/remove_hud_from(mob/user, source)
+	. = ..()
+	if(.)
+		UnregisterSignal(user, COMSIG_ATOM_AFTER_SHUTTLE_MOVE)
+		refresh_antiair_markers(user)
+
+/datum/mob_hud/dropship/proc/register_viewer_signals(mob/user)
+	if(user in hudusers)
+		return
 	register_dropship_area_signals()
-	return ..()
+	RegisterSignal(user, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(refresh_antiair_markers))
+
+/// Shuttle passengers move before their dropship area, so recheck visibility once the move finishes.
+/datum/mob_hud/dropship/proc/refresh_antiair_markers(mob/user)
+	SIGNAL_HANDLER
+	if(!user.client || !length(antiair_markers))
+		return
+	if(can_see_reticles(user))
+		user.client.images |= antiair_markers
+	else
+		user.client.images -= antiair_markers
 
 /datum/mob_hud/dropship/proc/register_dropship_area_signals()
 	if(length(registered_dropship_areas))
@@ -302,7 +357,7 @@ GLOBAL_LIST_INIT_TYPED(huds, /datum/mob_hud, flatten_numeric_alist(alist(
 		if(!is_type_in_typecache(checked_area, dropship_area_typecache))
 			continue
 		registered_dropship_areas += checked_area
-		RegisterSignal(checked_area, list(COMSIG_MOVABLE_ENTERED_AREA, COMSIG_AREA_MOB_EXITED), PROC_REF(on_dropship_area_changed))
+		RegisterSignal(checked_area, list(COMSIG_AREA_MOB_ENTERED, COMSIG_AREA_MOB_EXITED), PROC_REF(on_dropship_area_changed))
 
 /datum/mob_hud/dropship/proc/on_dropship_area_changed(datum/source, mob/living/changed_mob)
 	SIGNAL_HANDLER
@@ -1192,6 +1247,7 @@ GLOBAL_DATUM_INIT(hud_icon_new_player_3, /image, image('icons/mob/hud/hud.dmi', 
 		dropship_hud.remove_from_single_hud(user, src)
 		dropship_hud.add_to_single_hud(user, src)
 	if(src in dropship_hud.hudusers)
+		dropship_hud.refresh_antiair_markers(src)
 		for(var/mob/target as anything in dropship_hud.hudmobs)
 			dropship_hud.remove_from_single_hud(src, target)
 			dropship_hud.add_to_single_hud(src, target)

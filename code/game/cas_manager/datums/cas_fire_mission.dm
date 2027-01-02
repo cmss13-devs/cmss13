@@ -174,7 +174,7 @@
 				return FIRE_MISSION_BAD_COOLDOWN
 			if(!record.weapon.ammo_equipped)
 				return FIRE_MISSION_WEAPON_OUT_OF_AMMO
-			if(record.weapon.ammo_equipped.fire_mission_delay == 0)
+			if(!record.weapon.can_fire() || record.weapon.ammo_equipped.fire_mission_delay == 0)
 				return FIRE_MISSION_WEAPON_UNUSABLE
 			ammo_left -= record.weapon.ammo_equipped.ammo_used_per_firing
 			if(ammo_left < 0)
@@ -213,6 +213,8 @@
 	if(code_id == FIRE_MISSION_WEAPON_REMOVED)
 		return "Weapon [weapon_string] is no longer located on this dropship."
 	if(code_id == FIRE_MISSION_WEAPON_UNUSABLE)
+		if(!error_weapon.can_fire())
+			return "Weapon [weapon_string] must be repaired before firing."
 		return "Weapon [weapon_string] is loaded with ammunition too dangerous to be used in Fire Mission."
 	if(code_id == FIRE_MISSION_WEAPON_OUT_OF_AMMO)
 		return "Weapon [weapon_string] has not enough ammunition to complete this Fire Mission."
@@ -303,6 +305,7 @@
 	if(initial_turf == null || check(linked_console) != FIRE_MISSION_ALL_GOOD)
 		return FIRE_MISSION_NOT_EXECUTABLE
 
+	var/antiair_hit = FALSE
 	var/list/all_firemission_reticles = list()
 	var/list/all_target_turfs = get_all_target_turfs(initial_turf, direction, steps)
 	for(var/turf/impact_turf as anything in all_target_turfs)
@@ -353,7 +356,12 @@
 				return -1
 			var/turf/shootloc = locate(current_turf.x + sx*offset, current_turf.y + sy*offset, current_turf.z)
 			var/area/area = get_area(shootloc)
-			if(shootloc && !CEILING_IS_PROTECTED(area?.ceiling, CEILING_PROTECTION_TIER_3) && !protected_by_pylon(TURF_PROTECTION_CAS, shootloc))
+			if(!antiair_hit)
+				var/datum/antiair_field/field = shootloc?.get_antiair_field(ANTIAIR_DAMAGE_WEAPONS)
+				if(field && damage_weapons(field.damage_type))
+					antiair_hit = TRUE
+					field.announce_hit(shootloc, linked_console)
+			if(item.weapon?.ammo_equipped && shootloc && !CEILING_IS_PROTECTED(area?.ceiling, CEILING_PROTECTION_TIER_3) && !protected_by_pylon(TURF_PROTECTION_CAS, shootloc))
 				item.weapon.open_fire_firemission(shootloc, user)
 		sleep(step_delay)
 	clear_firemission_reticles(all_firemission_reticles)

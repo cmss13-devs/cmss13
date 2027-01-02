@@ -126,22 +126,11 @@
 
 	var/datum/ammo/flare/explicit_ammo = ammo
 
-	var/obj/item/device/flashlight/flare/fired_flare = new explicit_ammo.flare_type(get_turf(src))
+	var/obj/item/device/flashlight/flare/fired_flare = new explicit_ammo.flare_type(flare_turf)
 	to_chat(user, SPAN_NOTICE("You fire [fired_flare] into the air!"))
-	fired_flare.visible_message(SPAN_WARNING("\A [fired_flare] bursts into brilliant light in the sky!"))
-	fired_flare.invisibility = INVISIBILITY_MAXIMUM
-	fired_flare.mouse_opacity = FALSE
-	fired_flare.explo_proof = TRUE
-	fired_flare.anchored = TRUE
-	fired_flare.fuel = 3 MINUTES
-	fired_flare.light_range = 6
-	fired_flare.light_power = 3
 	playsound(user.loc, fire_sound, 50, 1)
 
-	var/obj/effect/flare_light/light_effect = new (fired_flare, fired_flare.light_range, fired_flare.light_power, fired_flare.light_color)
-	light_effect.RegisterSignal(fired_flare, COMSIG_ATOM_SET_LIGHT_ON, TYPE_PROC_REF(/obj/effect/flare_light, flare_light_change))
-
-	if(fired_flare.activate_signal(user))
+	if(fired_flare.launch_into_sky(user))
 		last_signal_flare_name = fired_flare.name
 
 	update_icon()
@@ -151,19 +140,3 @@
 	. += SPAN_NOTICE("You can fire a loaded flare into the sky with <b>Unique Action</b>.")
 	if(last_signal_flare_name)
 		. += SPAN_NOTICE("The last signal flare fired has the designation: [last_signal_flare_name]")
-
-/obj/effect/flare_light
-	name = "flare light"
-	desc = "You are not supposed to see this. Please report it."
-	icon_state = "" //No sprite
-	invisibility = INVISIBILITY_MAXIMUM
-	light_system = MOVABLE_LIGHT
-
-/obj/effect/flare_light/Initialize(mapload, light_range, light_power, light_color)
-	. = ..()
-	set_light(light_range, light_power, light_color)
-
-/obj/effect/flare_light/proc/flare_light_change(original_flare, new_light_value)
-	if(!new_light_value)
-		qdel(original_flare)
-		qdel(src)

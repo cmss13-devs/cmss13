@@ -209,12 +209,10 @@
 				linked_bottom = new deployable(final_turf)
 				linked_items += linked_bottom
 				linked_bottom.layer = FLY_LAYER + 0.01
-				for(var/obj/effect/attach_point/attachie in loc)
-					linked_bottom.linked_attach_point = attachie
-					linked_bottom.name = linked_bottom.linked_attach_point.name
-					attachie.linked_bottom_point = linked_bottom
-					linked_bottom.pixel_x = offset_x
-					linked_bottom.pixel_y = offset_y
+				linked_bottom.pixel_x = offset_x
+				linked_bottom.pixel_y = offset_y
+				for(var/obj/effect/attach_point/mount in loc)
+					linked_bottom.link_to_mount(mount)
 					break
 			return
 

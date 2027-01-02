@@ -338,6 +338,12 @@
 	var/fuel_rate = AMOUNT_PER_TIME(1 SECONDS, 1 SECONDS)
 	var/on_damage = 7
 	var/ammo_datum = /datum/ammo/flare
+	/// Visible airborne light.
+	var/obj/effect/flare_light/sky_light
+	/// Airborne and chemical flares leave no spent casing.
+	var/delete_on_extinguish = FALSE
+	/// Description shown when examining the light overhead.
+	var/sky_description = "A red flare hangs in the air, shedding sparks and lighting up the ground below."
 
 	/// Whether to use flame overlays for this flare type
 	var/show_flame = TRUE
@@ -383,11 +389,107 @@
 
 /obj/item/device/flashlight/flare/Destroy()
 	STOP_PROCESSING(SSobj, src)
+	QDEL_NULL(sky_light)
 	return ..()
+
+/// Keep signal coordinates on the firing level. Return whether a CAS designation was created.
+/obj/item/device/flashlight/flare/proc/launch_into_sky(mob/user)
+	light_range = 6
+	light_power = 3
+	if(!deploy_sky_light())
+		qdel(src)
+		return FALSE
+
+	visible_message(SPAN_WARNING("\A [src] bursts into brilliant light in the sky!"))
+	invisibility = INVISIBILITY_MAXIMUM
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	explo_proof = TRUE
+	anchored = TRUE
+	fuel = 3 MINUTES
+	return activate_signal(user)
+
+/// Keep the light below the flare even when the visible effect is on a separate level.
+/obj/item/device/flashlight/flare/proc/deploy_sky_light(core_tint = flame_tint, halo_tint = flame_base_tint)
+	var/turf/origin = get_turf(src)
+	if(!origin || sky_light)
+		return FALSE
+	var/turf/above = SSmapping.get_turf_above(origin)
+	if((origin.get_antiair_effects() | above?.get_antiair_effects()) & ANTIAIR_EXTINGUISH_FLARES)
+		visible_message(SPAN_WARNING("[src] fizzles out in the cloud overhead!"))
+		return FALSE
+	delete_on_extinguish = TRUE
+	watch_sky_flare_turf(origin)
+	if(above)
+		watch_sky_flare_turf(above)
+	set_light(light_range, light_power, core_tint)
+	sky_light = new(above || origin, src, halo_tint)
+	return TRUE
+
+/obj/item/device/flashlight/flare/proc/watch_sky_flare_turf(turf/tile)
+	RegisterSignal(tile, COMSIG_TURF_EXTINGUISH_SKY_FLARES, PROC_REF(extinguish_sky_flare))
+	RegisterSignal(tile, COMSIG_PRE_TURF_CHANGE, PROC_REF(on_sky_flare_turf_change))
+
+/// ChangeTurf clears subscriptions, then passes the replacement turf to these callbacks.
+/obj/item/device/flashlight/flare/proc/on_sky_flare_turf_change(turf/source, path, list/new_baseturfs, flags, list/post_change_callbacks)
+	SIGNAL_HANDLER
+	post_change_callbacks += CALLBACK(src, PROC_REF(watch_sky_flare_turf))
+
+/obj/item/device/flashlight/flare/proc/extinguish_sky_flare(turf/source)
+	SIGNAL_HANDLER
+	visible_message(SPAN_WARNING("[src]'s light in the sky fizzles out!"))
+	turn_off()
+
+/obj/effect/flare_light
+	name = "airborne flare"
+	desc = "A brilliant ball of light trailing burning sparks."
+	icon = 'icons/effects/particles/generic_particles.dmi'
+	icon_state = "snow"
+	anchored = TRUE
+	flags_atom = NO_ZFALL
+	explo_proof = TRUE
+	layer = FLY_LAYER
+	mouse_opacity = MOUSE_OPACITY_ICON
+	blocks_emissive = EMISSIVE_BLOCK_NONE
+	light_system = MOVABLE_LIGHT
+
+/obj/effect/flare_light/Initialize(mapload, obj/item/device/flashlight/flare/source, halo_tint)
+	. = ..()
+	if(!source)
+		return INITIALIZE_HINT_QDEL
+	name = "airborne [source.name]"
+	desc = source.sky_description
+	if(z != source.z)
+		set_light(source.light_range, source.light_power, source.light_color)
+	else
+		// On the highest level the source already lights this turf.
+		pixel_y = 20
+
+	add_filter("core", 1, outline_filter(2, COLOR_WHITE))
+	add_filter("rim", 2, outline_filter(2, source.light_color))
+	add_filter("halo", 3, drop_shadow_filter(x = 0, y = 0, size = 6, offset = 2, color = halo_tint))
+	var/obj/effect/abstract/particle_holder/sparks = new(src, /particles/sky_flare)
+	sparks.particles.color = generator(GEN_COLOR, source.light_color, halo_tint)
+	var/rest_height = pixel_y
+	animate(src, pixel_y = rest_height + 2, time = 1.2 SECONDS, easing = SINE_EASING, loop = -1)
+	animate(pixel_y = rest_height, time = 1.2 SECONDS, easing = SINE_EASING)
+
+/particles/sky_flare
+	icon = 'icons/effects/particles/generic_particles.dmi'
+	icon_state = list("pixel" = 5, "cross" = 1)
+	width = 64
+	height = 80
+	count = 32
+	spawning = 2
+	lifespan = 1.2 SECONDS
+	fade = 0.7 SECONDS
+	position = generator(GEN_CIRCLE, 2, 5)
+	velocity = generator(GEN_CIRCLE, 0.4, 1.6)
+	gravity = list(0, -0.28)
 
 /obj/item/device/flashlight/flare/process(delta_time)
 	fuel -= fuel_rate * delta_time
-	flare_burn_down()
+	if(!sky_light)
+		flare_burn_down()
 	if(fuel <= 0 || !on)
 		burn_out()
 
@@ -423,6 +525,8 @@
 
 /obj/item/device/flashlight/flare/proc/burn_out()
 	turn_off()
+	if(QDELETED(src))
+		return
 	fuel = 0
 	burnt_out = TRUE
 	update_icon()
@@ -438,6 +542,9 @@
 	START_PROCESSING(SSobj, src)
 
 /obj/item/device/flashlight/flare/proc/turn_off()
+	if(delete_on_extinguish)
+		qdel(src)
+		return
 	on = FALSE
 	heat_source = 0
 	force = initial(force)
@@ -492,13 +599,18 @@
 /obj/item/device/flashlight/flare/on/illumination
 	name = "illumination flare"
 	desc = "It's really bright, and unreachable."
+	sky_description = "A yellow flare burns beneath a small parachute, lighting up the ground below. A small camera can be seen attached to it."
 	icon_state = "" //No sprite
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	show_flame = FALSE
 	light_range = 7
+	var/overhead = TRUE
+	delete_on_extinguish = TRUE
 
 /obj/item/device/flashlight/flare/on/illumination/Initialize()
 	. = ..()
+	if(overhead && isturf(loc) && !deploy_sky_light("#fff6d9", "#ffb443"))
+		return INITIALIZE_HINT_QDEL
 	fuel = rand(5.0 MINUTES, 6.0 MINUTES) // Approximately half the effective duration of a flare, but justified since it's invincible
 
 /obj/item/device/flashlight/flare/on/illumination/flare_burn_down() // Empty proc to override parent.
@@ -506,10 +618,6 @@
 
 /obj/item/device/flashlight/flare/on/illumination/update_icon()
 	return
-
-/obj/item/device/flashlight/flare/on/illumination/turn_off()
-	..()
-	qdel(src)
 
 /obj/item/device/flashlight/flare/on/illumination/ex_act(severity)
 	return //Nope
@@ -548,6 +656,7 @@
 /obj/item/device/flashlight/flare/on/illumination/chemical
 	name = "chemical light"
 	light_range = 0
+	overhead = FALSE
 
 /obj/item/device/flashlight/flare/on/illumination/chemical/Initialize(mapload, amount)
 	. = ..()
@@ -688,22 +797,23 @@
 	..()
 
 /obj/item/device/flashlight/flare/signal/Destroy()
-	STOP_PROCESSING(SSobj, src)
-	if(signal)
-		GLOB.cas_groups[faction].remove_signal(signal)
-		QDEL_NULL(signal)
+	clear_signal()
 	return ..()
 
 /obj/item/device/flashlight/flare/signal/turn_off()
 	anchored = FALSE
+	clear_signal()
+	return ..()
+
+/obj/item/device/flashlight/flare/signal/proc/clear_signal()
 	if(signal)
 		GLOB.cas_groups[faction].remove_signal(signal)
-		qdel(signal)
-	..()
+		QDEL_NULL(signal)
 
 /// Signal flares deployed by a flare gun
 /obj/item/device/flashlight/flare/signal/gun
 	activate_message = FALSE
+	sky_description = "A green signal flare showers the ground with sparks."
 
 /obj/item/device/flashlight/flare/signal/gun/activate_signal(mob/living/carbon/human/user)
 	turn_on()

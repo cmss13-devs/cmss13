@@ -54,8 +54,10 @@
 
 /obj/effect/alien/resin/special/cluster/Destroy()
 	if(node)
-		for(var/turf/covered_turf in RANGE_TURFS(node.node_range, src))
+		for(var/turf/covered_turf as anything in RANGE_TURFS(node.node_range, src))
 			LAZYREMOVE(covered_turf.linked_pylons, src)
+			if(protection_level >= TURF_PROTECTION_CAS)
+				covered_turf.update_resin_drips()
 	weakrefs_of_bursted = null
 	QDEL_NULL(node)
 	return ..()
@@ -109,10 +111,12 @@
 /obj/effect/alien/resin/special/cluster/proc/scan_for_nested_roof()
 	if(!node)
 		return
-	if(count_nested())
-		protection_level = TURF_PROTECTION_CAS
-	else
-		protection_level = TURF_PROTECTION_NONE
+	var/new_protection = count_nested() ? TURF_PROTECTION_CAS : TURF_PROTECTION_NONE
+	if(protection_level == new_protection)
+		return
+	protection_level = new_protection
+	for(var/turf/covered_turf as anything in RANGE_TURFS(node.node_range, src))
+		covered_turf.update_resin_drips()
 
 /obj/effect/alien/resin/special/cluster/proc/start_boost(source, hive_purchaser)
 	SIGNAL_HANDLER

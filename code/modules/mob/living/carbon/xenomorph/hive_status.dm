@@ -89,6 +89,7 @@
 		XENO_STRUCTURE_RECOVERY = 6,
 		XENO_STRUCTURE_PLASMA_TREE = 3,
 		XENO_STRUCTURE_PYLON = 2,
+		XENO_STRUCTURE_PYLON_ANTIAIR = 3,
 	)
 
 	var/list/hive_structure_types = list(
@@ -97,6 +98,7 @@
 		XENO_STRUCTURE_EGGMORPH = /datum/construction_template/xenomorph/eggmorph,
 		XENO_STRUCTURE_RECOVERY = /datum/construction_template/xenomorph/recovery,
 		XENO_STRUCTURE_PLASMA_TREE = /datum/construction_template/xenomorph/plasma_tree,
+		XENO_STRUCTURE_PYLON_ANTIAIR = /datum/construction_template/xenomorph/antiair_pylon,
 	)
 
 	var/list/list/hive_structures = list() //Stringref list of structures that have been built
@@ -306,6 +308,8 @@
 
 	X.hivenumber = hivenumber
 	X.hive = src
+	if(X.xeno_mobhud)
+		X.update_xeno_antiair_markers(TRUE)
 
 	X.set_faction(internal_faction)
 
@@ -345,6 +349,7 @@
 	// We allow "soft" removals from the hive (the xeno still retains information about the hive)
 	// This is so that xenos can add themselves back to the hive if they should die or otherwise go "on leave" from the hive
 	if(hard)
+		xeno.update_xeno_antiair_markers(FALSE)
 		xeno.hivenumber = 0
 		xeno.hive = null
 #ifndef UNIT_TESTS // Since this is a hard ref, we shouldn't confuse create_and_destroy

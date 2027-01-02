@@ -150,7 +150,7 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 			no_remains = TRUE
 
 	if(!no_remains)
-		new /obj/effect/decal/remains/xeno(get_turf(src), icon, "gibbed-a-corpse", pixel_x)
+		new /obj/effect/decal/remains/xeno(get_turf(src), icon, icon_gibbed, pixel_x)
 
 	var/turf/death_turf = get_turf(src)
 	if(!should_block_game_interaction(src, TRUE) && (is_ground_level(death_turf.z) || is_mainship_level(death_turf.z) || is_reserved_level(death_turf.z)) && !(src in GLOB.xeno_ghost_role_mobs))
@@ -161,7 +161,7 @@ GLOBAL_VAR_INIT(total_dead_xenos, 0)
 	..(cause)
 
 /mob/living/carbon/xenomorph/gib_animation()
-	new /obj/effect/overlay/temp/gib_animation/xeno(loc, src, "gibbed-a", icon)
+	new /obj/effect/overlay/temp/gib_animation/xeno(loc, src, icon_gibbed_anim, icon)
 
 /mob/living/carbon/xenomorph/spawn_gibs()
 	xgibs(get_turf(src))

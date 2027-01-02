@@ -359,6 +359,8 @@
 
 	var/icon_xeno
 	var/icon_xenonid
+	var/icon_gibbed_anim = "gibbed-a"
+	var/icon_gibbed = "gibbed-a-corpse"
 	var/xenonid_pixel_x
 	var/xenonid_pixel_y
 	/// Stores the overlay icon for spitting/drooling when acid-based abilities are selected
